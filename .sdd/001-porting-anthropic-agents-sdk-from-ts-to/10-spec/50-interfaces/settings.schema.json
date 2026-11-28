@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/settings.schema.json",
+  "title": "C001-IF-007 settings file, schema version 1",
+  "description": "Format of every settings layer: the user settings file (storage directory settings.json), the saved-permission file (projects/<key>/permissions.json), the project files .claude/settings.json and .claude/settings.local.json (read only, C001-REQ-0819) and the programmatic settings JSON (C001-REQ-0820). Strict JSON without comments. Only the keys below are honoured (C001-REQ-0814 plus autoCompactWindow, C001-REQ-1016); every other key is ignored without a warning. A loaded file that is not valid JSON is skipped as a whole with a warning (C001-REQ-0818); an entry that does not validate against this schema is skipped with a warning naming the file and the key (C001-REQ-0817), except in programmatic settings, where it is a typed error (C001-REQ-0821).",
+  "type": "object",
+  "properties": {
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "allow": { "$ref": "#/$defs/RuleList" },
+        "ask": { "$ref": "#/$defs/RuleList" },
+        "deny": { "$ref": "#/$defs/RuleList" },
+        "defaultMode": {
+          "description": "bypassPermissions is ignored with a warning when it comes from .claude/settings.json, .claude/settings.local.json or the saved-permission file, or without the bypass opt-in (C001-REQ-0709).",
+          "enum": ["default", "acceptEdits", "dontAsk", "bypassPermissions"]
+        },
+        "additionalDirectories": {
+          "description": "Relative entries resolve against the primary working directory.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "blockReadsOutsideWorkingDirectories": { "type": "boolean" },
+        "blockWritesOutsideWorkingDirectories": { "type": "boolean" }
+      }
+    },
+    "env": {
+      "description": "Variables added to the environment of tool subprocesses and of environment-derived configuration (C001-REQ-0815). Values are secrets for logging purposes (C001-NFR-003).",
+      "type": "object",
+      "propertyNames": { "pattern": "^[^=\\u0000]+$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "apiKeyHelper": {
+      "description": "Shell command whose trimmed standard output is the API key (C001-REQ-0207).",
+      "type": "string",
+      "minLength": 1
+    },
+    "model": { "type": "string", "minLength": 1 },
+    "autoCompactWindow": {
+      "description": "Compaction threshold in tokens (C001-REQ-1016); capped at the model's default threshold (C001-REQ-1018).",
+      "type": "integer",
+      "minimum": 100000
+    }
+  },
+  "$defs": {
+    "RuleList": {
+      "type": "array",
+      "items": {
+        "description": "Permission rule, grammar in C001-IF-011 section 2.",
+        "type": "string",
+        "pattern": "^(\\*|[A-Za-z0-9_-]{1,64})(\\(.+\\))?$"
+      }
+    }
+  }
+}

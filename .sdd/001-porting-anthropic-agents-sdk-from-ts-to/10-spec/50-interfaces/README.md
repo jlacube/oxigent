@@ -1,0 +1,42 @@
+---
+id: "C001-SPEC-IF"
+artifact: spec/interfaces-registry
+change: "CHG-001"
+phase: 10-spec
+status: draft
+---
+# C001 — Interface registry
+
+| ID | Name | Kind | File | Provider | Consumers | REQs |
+|---|---|---|---|---|---|---|
+| C001-IF-001 | `oxigent` facade public Rust API | Conventions (Rust signature sheet) | oxigent-api.md | C001-COMP-014 | C001-COMP-015; P-02 applications | REQ-0101, REQ-0103, REQ-0111, REQ-0112, REQ-0114, REQ-0115, REQ-0122, REQ-0135, REQ-0136, REQ-0137, REQ-0139, REQ-0140, REQ-0141, REQ-0142, REQ-0143, REQ-0144, REQ-0147, REQ-0148, REQ-0149, REQ-0150, REQ-0151, REQ-0152, REQ-0153, REQ-0154, REQ-0201, REQ-0202, REQ-0203, REQ-0204, REQ-0206, REQ-0207, REQ-0212, REQ-0213, REQ-0216, REQ-0218, REQ-0221, REQ-0223, REQ-0235, REQ-0236, REQ-0237, REQ-0238, REQ-0301, REQ-0306, REQ-0307, REQ-0308, REQ-0311, REQ-0312, REQ-0313, REQ-0314, REQ-0320, REQ-0515, REQ-0516, REQ-0517, REQ-0520, REQ-0526, REQ-0612, REQ-0628, REQ-0629, REQ-0701, REQ-0707, REQ-0708, REQ-0710, REQ-0711, REQ-0713, REQ-0714, REQ-0748, REQ-0750, REQ-0751, REQ-0752, REQ-0753, REQ-0754, REQ-0757, REQ-0767, REQ-0769, REQ-0770, REQ-0801, REQ-0808, REQ-0820, REQ-0821, REQ-0822, REQ-0823, REQ-0825, REQ-0826, REQ-0829, REQ-0830, REQ-0901, REQ-0908, REQ-0909, REQ-0910, REQ-0911, REQ-0918, REQ-0919, REQ-0921, REQ-0923, REQ-0925, REQ-0928, REQ-0929, REQ-0930, REQ-1016, REQ-1017, REQ-1101, REQ-1102, REQ-1103, REQ-1104 |
+| C001-IF-002 | `oxigent-protocol` public Rust API | Conventions (Rust signature sheet) | oxigent-protocol-api.md | C001-COMP-001 | C001-COMP-003, C001-COMP-014, C001-COMP-015 | REQ-0116, REQ-0117, REQ-0118, REQ-0119, REQ-0120, REQ-0121, REQ-0122, REQ-0128, REQ-0129, REQ-0130, REQ-0205, REQ-0222, REQ-0224, REQ-0523, REQ-0712, REQ-0757, REQ-0765, REQ-0833, REQ-1004, REQ-1005 |
+| C001-IF-003 | Message JSON form | JSON document (JSON Schema 2020-12) | message.schema.json | C001-COMP-001 | C001-COMP-007, C001-COMP-015; scripts | REQ-0116, REQ-0118, REQ-0119, REQ-0123, REQ-0128, REQ-0129, REQ-0130, REQ-0131, REQ-0137, REQ-0145, REQ-0222, REQ-0765, REQ-0766, REQ-1005, REQ-1013, REQ-1014, NFR-011 |
+| C001-IF-004 | `oxigent` CLI contract | CLI | oxigent-cli.md | C001-COMP-015 | P-03 users and scripts | REQ-0520, REQ-0810, REQ-1201, REQ-1202, REQ-1203, REQ-1204, REQ-1205, REQ-1206, REQ-1207, REQ-1208, REQ-1209, REQ-1210, REQ-1211, REQ-1212, REQ-1213, REQ-1214, REQ-1215, REQ-1216, REQ-1217, REQ-1218, REQ-1219, REQ-1220, REQ-1221, REQ-1222, REQ-1223, REQ-1224, REQ-1225, REQ-1226, REQ-1227, REQ-1228, REQ-1229, REQ-1230, REQ-1231, REQ-1232, REQ-1233, REQ-1234, REQ-1235, REQ-1236, REQ-1237, REQ-1238, REQ-1239, REQ-1240, REQ-1241, REQ-1242, REQ-1243, REQ-1244, REQ-1245, REQ-1246, REQ-1247, REQ-0629, REQ-0929 |
+| C001-IF-005 | CLI json output record | JSON document (JSON Schema 2020-12) | cli-json-result.schema.json | C001-COMP-015 | Scripts | REQ-1206, NFR-011 |
+| C001-IF-006 | CLI JSON-lines output record | JSON document (JSON Schema 2020-12) | cli-jsonl-record.schema.json | C001-COMP-015 | Scripts | REQ-1207, NFR-011 |
+| C001-IF-007 | Settings file format (user settings, saved permissions, project files, programmatic settings) | JSON document (JSON Schema 2020-12) | settings.schema.json | C001-COMP-006 | C001-COMP-005, C001-COMP-008, C001-COMP-010, C001-COMP-014 | REQ-0709, REQ-0759, REQ-0760, REQ-0803, REQ-0811, REQ-0813, REQ-0814, REQ-0815, REQ-0817, REQ-0818, REQ-0820, REQ-0821, REQ-1016 |
+| C001-IF-008 | Trust record | JSON document (JSON Schema 2020-12) | trust-record.schema.json | C001-COMP-006 | C001-COMP-006 | REQ-0825, REQ-0826, REQ-0827, REQ-0828, REQ-0830, REQ-1219 |
+| C001-IF-009 | Session transcript record | JSON document (JSON Schema 2020-12, JSON Lines) | transcript-record.schema.json | C001-COMP-007 | C001-COMP-007 | REQ-0903, REQ-0904, REQ-0905, REQ-0912, REQ-0913, REQ-0915, REQ-0917, REQ-0921, REQ-1010, REQ-1105, NFR-008 |
+| C001-IF-010 | Storage directory layout and file conventions | Conventions | storage-layout.md | C001-COMP-006, C001-COMP-007 | C001-COMP-004, C001-COMP-009, C001-COMP-012 | REQ-0309, REQ-0321, REQ-0324, REQ-0743, REQ-0759, REQ-0760, REQ-0764, REQ-0803, REQ-0808, REQ-0819, REQ-0823, REQ-0825, REQ-0826, REQ-0828, REQ-0904, REQ-0906, REQ-0907, REQ-0908, REQ-0911, REQ-0918, REQ-0919, REQ-0920, REQ-0929, REQ-0924, REQ-0926, REQ-0927, REQ-1107, NFR-007 |
+| C001-IF-011 | Permission rules, Bash analysis and fixed lists | Conventions | permission-rules.md | C001-COMP-005 | C001-COMP-004, C001-COMP-011, C001-COMP-012, C001-COMP-015 | REQ-0604, REQ-0605, REQ-0714, REQ-0717, REQ-0719, REQ-0720, REQ-0721, REQ-0722, REQ-0723, REQ-0724, REQ-0725, REQ-0726, REQ-0727, REQ-0728, REQ-0729, REQ-0730, REQ-0731, REQ-0732, REQ-0733, REQ-0734, REQ-0735, REQ-0736, REQ-0737, REQ-0738, REQ-0739, REQ-0741, REQ-0742, REQ-0746, REQ-0749, REQ-0757, REQ-0758, REQ-0759, REQ-0760, REQ-0761, REQ-0763, REQ-0767, REQ-0768, REQ-0769, REQ-0770, REQ-0771, REQ-0822, REQ-0823, REQ-0834 |
+| C001-IF-012 | Built-in and custom tool conventions | Conventions | builtin-tools.md | C001-COMP-004, C001-COMP-011, C001-COMP-012, C001-COMP-013 | C001-COMP-003 | REQ-0302, REQ-0303, REQ-0304, REQ-0306, REQ-0309, REQ-0318, REQ-0319, REQ-0320, REQ-0321, REQ-0322, REQ-0323, REQ-0402, REQ-0403, REQ-0404, REQ-0405, REQ-0406, REQ-0407, REQ-0408, REQ-0409, REQ-0410, REQ-0411, REQ-0412, REQ-0413, REQ-0414, REQ-0415, REQ-0416, REQ-0417, REQ-0418, REQ-0419, REQ-0420, REQ-0421, REQ-0422, REQ-0423, REQ-0424, REQ-0425, REQ-0426, REQ-0427, REQ-0428, REQ-0429, REQ-0430, REQ-0431, REQ-0432, REQ-0433, REQ-0434, REQ-0435, REQ-0436, REQ-0437, REQ-0438, REQ-0439, REQ-0440, REQ-0441, REQ-0442, REQ-0443, REQ-0444, REQ-0445, REQ-0446, REQ-0447, REQ-0448, REQ-0449, REQ-0450, REQ-0451, REQ-0453, REQ-0454, REQ-0501, REQ-0502, REQ-0503, REQ-0504, REQ-0505, REQ-0506, REQ-0507, REQ-0508, REQ-0509, REQ-0510, REQ-0511, REQ-0512, REQ-0513, REQ-0518, REQ-0519, REQ-0520, REQ-0521, REQ-0522, REQ-0523, REQ-0524, REQ-0525, REQ-0606, REQ-0607, REQ-0608, REQ-0609, REQ-0610, REQ-0611, REQ-0612, REQ-0613, REQ-0614, REQ-0615, REQ-0616, REQ-0617, REQ-0618, REQ-0619, REQ-0620, REQ-0621, REQ-0622, REQ-0623, REQ-0624, REQ-0625, REQ-0626, REQ-0627, REQ-0628, REQ-0629, NFR-006 |
+| C001-IF-013 | Built-in tool input schemas | JSON document (JSON Schema 2020-12) | builtin-tool-inputs.schema.json | C001-COMP-011, C001-COMP-012, C001-COMP-013 | C001-COMP-004; the model through the Messages API | REQ-0304, REQ-0401, REQ-0403, REQ-0407, REQ-0421, REQ-0432, REQ-0438, REQ-0439, REQ-0441, REQ-0443, REQ-0444, REQ-0445, REQ-0446, REQ-0447, REQ-0501, REQ-0503, REQ-0504, REQ-0606, REQ-0620, REQ-0622 |
+| C001-IF-014 | Anthropic Messages API usage (consumed) | Conventions | messages-api-usage.md | External: Anthropic Messages API | C001-COMP-002 | REQ-0201, REQ-0202, REQ-0204, REQ-0236, REQ-0237, REQ-0238, REQ-0208, REQ-0211, REQ-0216, REQ-0217, REQ-0218, REQ-0219, REQ-0220, REQ-0221, REQ-0224, REQ-0226, REQ-0227, REQ-0228, REQ-0229, REQ-0230, REQ-0601, REQ-0620, REQ-0628, REQ-1011, NFR-004, NFR-006 |
+| C001-IF-015 | Model table data format | JSON document (JSON Schema 2020-12) | model-table.schema.json | C001-COMP-002 | C001-COMP-003, C001-COMP-008, C001-COMP-011, C001-COMP-013 | REQ-0136, REQ-0211, REQ-0212, REQ-0217, REQ-0219, REQ-0232, REQ-0234, REQ-0418, REQ-0419, REQ-0607, REQ-1002 |
+
+Error codes of every interface: [errors.md](errors.md). JSON Schema files cross-reference each
+other by relative `$ref` under the shared `$id` base `https://schemas.oxigent.invalid/v1/` (a
+reserved, never-resolving host); the plan publishes them with the crates' documentation.
+
+## Formats chosen
+- **Rust signature sheets** (C001-IF-001, C001-IF-002): the public crates are Rust APIs; Rust has
+  no IDL, and traits, closures, async functions and ownership cannot be expressed in OpenAPI or
+  JSON Schema. Each `rust` block is valid Rust syntax and can be parsed by `syn` in CI; the plan
+  adds that check and a check that every documented item exists in the crate's rustdoc JSON.
+- **JSON Schema 2020-12** for every serialised document and record (C001-IF-003, C001-IF-005 to
+  C001-IF-009, C001-IF-013, C001-IF-015), so that C001-NFR-011 and fixture tests validate against
+  them.
+- **No OpenAPI or AsyncAPI file:** the system provides no HTTP API and no event broker; the
+  Messages API it consumes is Anthropic's (C001-IF-014 records how it is used), and the message
+  stream is an in-process Rust `Stream` described by C001-IF-001 to C001-IF-003.

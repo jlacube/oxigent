@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/trust-record.schema.json",
+  "title": "C001-IF-008 trust record, schema version 1",
+  "description": "File trust.json in the storage directory (C001-IF-010). Holds trusted folders only: an entry is added when a trust handler answers TrustAndRemember (C001-REQ-0826); a decision not to trust is never written, so the question is asked again at a later query (Q-trustno-01). A folder listed here is trusted for both .claude/settings.json and .claude/settings.local.json (C001-REQ-0825, Q-trustlocal-01). Written only by the runtime, never read from a project directory (C001-REQ-0827); mode 0600 on Linux and macOS (C001-REQ-0828); replaced atomically under its lock file. Path keys are canonical absolute paths (C001-IF-010 section 3); a path appears at most once. No entry is removed by the runtime in CHG-001. A file that is not valid against this schema is treated as empty with a warning, and is replaced on the next write.",
+  "type": "object",
+  "required": ["version", "entries"],
+  "properties": {
+    "version": { "const": 1 },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "trusted_at"],
+        "properties": {
+          "path": {
+            "description": "Canonical absolute path of a trusted primary working directory.",
+            "type": "string",
+            "minLength": 1
+          },
+          "trusted_at": {
+            "description": "When the trust-and-remember answer was given (RFC 3339, UTC).",
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

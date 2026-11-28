@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/cli-json-result.schema.json",
+  "title": "C001-IF-005 oxigent CLI json output record, schema version 1",
+  "description": "One line per turn on standard output with --output-format json (C001-REQ-1206): the turn's result message. It holds the subtype, is_error, the result text (subtype success) or the errors list (error subtypes), session_id, usage, model_usage and total_cost_usd. The app's own documented format, not a compatibility promise (C001-CON-09).",
+  "$ref": "message.schema.json#/$defs/ResultMessage"
+}

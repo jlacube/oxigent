@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/transcript-record.schema.json",
+  "title": "C001-IF-009 session transcript record, format version 1",
+  "description": "One line of projects/<key>/sessions/<session-id>.jsonl (C001-IF-010): JSON Lines, UTF-8, one record per line terminated by \\n (C001-REQ-0905). The app's own format; Claude Code's transcript format is never written (C001-NG-07). Records are appended only (C001-INV-10), each with one write call followed by a flush, before the next model request or the end of the turn (C001-REQ-0903). Readers skip a final line without \\n (a write cut by a kill, C001-NFR-008) and records of an unknown kind; any other invalid line makes the transcript unreadable (ERR-SES-004). Resume uses: the last system_prompt record (C001-REQ-1105); the history from the last compaction record onward (C001-REQ-0912); model, permission mode and totals of the last turn_end record (C001-REQ-0913, C001-REQ-0915).",
+  "oneOf": [
+    { "$ref": "#/$defs/SessionStart" },
+    { "$ref": "#/$defs/SystemPrompt" },
+    { "$ref": "#/$defs/MessageRecord" },
+    { "$ref": "#/$defs/Compaction" },
+    { "$ref": "#/$defs/TurnEnd" }
+  ],
+  "$defs": {
+    "Uuid": { "$ref": "message.schema.json#/$defs/Uuid" },
+    "Timestamp": { "type": "string", "format": "date-time" },
+    "SessionStart": {
+      "description": "First record of every transcript.",
+      "type": "object",
+      "required": ["v", "kind", "ts", "session_id", "oxigent_version", "cwd"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "session_start" },
+        "ts": { "$ref": "#/$defs/Timestamp" },
+        "session_id": { "$ref": "#/$defs/Uuid" },
+        "oxigent_version": { "type": "string" },
+        "cwd": { "description": "Canonical primary working directory; the working directory of a resumed session when the transcript has no turn_end record (C001-IF-001 §10).", "type": "string" },
+        "forked_from": {
+          "description": "Present on a fork (C001-REQ-0921): original session and the number of its records copied.",
+          "type": "object",
+          "required": ["session_id", "records"],
+          "properties": {
+            "session_id": { "$ref": "#/$defs/Uuid" },
+            "records": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "SystemPrompt": {
+      "description": "System prompt text built at the first request or after a compaction (C001-REQ-1105, C001-REQ-1006).",
+      "type": "object",
+      "required": ["v", "kind", "ts", "session_id", "text", "config_digest"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "system_prompt" },
+        "ts": { "$ref": "#/$defs/Timestamp" },
+        "session_id": { "$ref": "#/$defs/Uuid" },
+        "text": { "type": "string" },
+        "config_digest": { "description": "Lowercase hex digest of the system-prompt configuration; a change rebuilds the prompt.", "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "MessageRecord": {
+      "description": "One completed conversation message in Messages API shape (C001-REQ-0903).",
+      "type": "object",
+      "required": ["v", "kind", "ts", "session_id", "uuid", "role", "origin", "content"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "message" },
+        "ts": { "$ref": "#/$defs/Timestamp" },
+        "session_id": { "$ref": "#/$defs/Uuid" },
+        "uuid": { "$ref": "#/$defs/Uuid" },
+        "role": { "enum": ["user", "assistant"] },
+        "origin": {
+          "description": "prompt: user input; context: project context or re-injected file content; tool_results: results of one response's tool calls; interrupted: synthetic results of C001-REQ-0138 and C001-REQ-0917; response: a complete model response.",
+          "enum": ["prompt", "context", "tool_results", "interrupted", "response"]
+        },
+        "content": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              { "$ref": "message.schema.json#/$defs/AssistantContentBlock" },
+              { "$ref": "message.schema.json#/$defs/UserContentBlock" }
+            ]
+          }
+        },
+        "api_message_id": { "type": "string" },
+        "model": { "type": "string" },
+        "stop_reason": { "$ref": "message.schema.json#/$defs/StopReason" },
+        "usage": { "$ref": "message.schema.json#/$defs/Usage" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "role": { "const": "assistant" } } },
+          "then": { "required": ["api_message_id", "model"], "properties": { "origin": { "const": "response" } } },
+          "else": { "properties": { "origin": { "not": { "const": "response" } } } }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "Compaction": {
+      "description": "Compact boundary and summary (C001-REQ-1010); resume starts from the last one.",
+      "type": "object",
+      "required": ["v", "kind", "ts", "session_id", "boundary_uuid", "trigger", "pre_tokens", "summary"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "compaction" },
+        "ts": { "$ref": "#/$defs/Timestamp" },
+        "session_id": { "$ref": "#/$defs/Uuid" },
+        "boundary_uuid": { "$ref": "#/$defs/Uuid" },
+        "trigger": { "enum": ["auto", "manual"] },
+        "pre_tokens": { "type": "integer", "minimum": 0 },
+        "summary": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "TurnEnd": {
+      "description": "Session metadata at the end of each turn (C001-REQ-0904).",
+      "type": "object",
+      "required": ["v", "kind", "ts", "session_id", "result_uuid", "subtype", "cwd", "model", "permission_mode", "model_usage", "total_cost_usd"],
+      "properties": {
+        "v": { "const": 1 },
+        "kind": { "const": "turn_end" },
+        "ts": { "$ref": "#/$defs/Timestamp" },
+        "session_id": { "$ref": "#/$defs/Uuid" },
+        "result_uuid": { "$ref": "#/$defs/Uuid" },
+        "subtype": { "$ref": "message.schema.json#/$defs/ResultSubtype" },
+        "terminal_reason": { "$ref": "message.schema.json#/$defs/TerminalReason" },
+        "cwd": { "description": "Canonical primary working directory at the end of the turn; the value of the last turn_end record is the working directory of a resumed session (C001-IF-001 §10).", "type": "string" },
+        "model": { "type": "string" },
+        "permission_mode": { "$ref": "message.schema.json#/$defs/PermissionMode" },
+        "model_usage": {
+          "description": "Cumulative per-model usage and cost of the session.",
+          "type": "object",
+          "additionalProperties": { "$ref": "message.schema.json#/$defs/ModelUsage" }
+        },
+        "total_cost_usd": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

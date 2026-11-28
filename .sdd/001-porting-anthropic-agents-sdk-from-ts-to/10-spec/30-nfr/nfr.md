@@ -1,0 +1,195 @@
+---
+id: "C001-SPEC-NFR"
+artifact: spec/nfr
+change: "CHG-001"
+phase: 10-spec
+status: draft
+---
+# C001 — Non-functional requirements
+
+Every constitution default NFR-D-01 to NFR-D-07 applies (C001-CON-10). Each one is restated below
+with the metric, method and environment that fit this change; the change-specific NFRs follow in
+the same category sections. Workspace crates follow Q-crates-01 and Q-names-02 (questions-log
+Rounds 1–2): the **library crates** are `oxigent` (facade), `oxigent-protocol`, `oxigent-model`,
+`oxigent-core` and `oxigent-tools`; the facade and protocol crates carry the semver promise; the
+cli crate builds the binary `oxigent`. The **mocked model client** is the test seam of ideation §8.
+Each NFR is covered by a DoD item of `70-dod.md`; the DoD field names the item and its evidence
+type, using the evidence names of `70-dod.md` (`command-output` for a CI check, `review-record`
+for a review).
+Constitution defaults map as follows: NFR-D-01 → C001-NFR-010, NFR-D-02 → C001-NFR-001,
+NFR-D-03 → C001-NFR-003, NFR-D-04 → C001-NFR-004, NFR-D-05 → C001-NFR-005, NFR-D-06 →
+C001-NFR-012, NFR-D-07 → C001-NFR-015.
+
+## 1. Performance efficiency
+
+### C001-NFR-001 — SDK overhead per agent step
+- **Category:** Performance efficiency / time behaviour
+- **Statement:** WHEN the runtime processes an agent step, THE runtime SHALL add no more SDK-side processing time than the threshold.
+- **Metric:** SDK-side wall-clock time per agent step, p95 over the benchmark samples. An agent step is one model request–response cycle plus the SDK-side work it triggers: message production, permission evaluation, tool dispatch, settings and session I/O, compaction bookkeeping (ideation G-6). Model and network latency are mocked to zero; tools are no-op tools, so a tool's own process run time and I/O are excluded.
+- **Threshold:** ≤ 5 ms p95 per agent step.
+- **Method:** criterion benchmark with the mocked model client, release build, session persistence on, rules from three settings layers loaded, in four scenarios: (a) a text-only step; (b) a step with one tool call that passes permission evaluation and dispatch; (c) a step with 4 read-only tool calls run concurrently; (d) a step in which the compaction threshold check runs without a summary request. Each scenario reports its own p95.
+- **Environment:** CI Linux runner of the CI matrix; macOS and Windows runners report the same benchmark for information.
+- **Rationale:** NFR-D-02 (v2 method, C001-DEC-003); ideation G-6; C001-GOAL-06; C001-SC-05.
+- **DoD:** C001-DOD-014 — evidence type: benchmark-report.
+
+### C001-NFR-002 — Cancellation and interrupt latency
+- **Category:** Performance efficiency / time behaviour
+- **Statement:** WHEN the developer interrupts a turn or cancels a query while a Bash command with child processes runs, THE runtime SHALL end the message stream and terminate the command's process tree within the threshold.
+- **Metric:** time from the interrupt or cancel call to the later of (a) the delivery of the last message of the stream and (b) the exit of the last process of the command's process tree; maximum over all runs.
+- **Threshold:** ≤ 1 s (1 000 ms), maximum over all runs of each variant and platform.
+- **Method:** integration test with the mocked model client requesting a Bash call that starts a shell with two child processes sleeping 60 s; the test interrupts (and, in a second variant, cancels) after the children have started and checks process existence by process ID; 50 runs per variant and platform. The CLI app's Ctrl+C and termination-signal paths (C001-REQ-1239, C001-REQ-1234) are measured the same way through the binary.
+- **Environment:** CI matrix: Linux, macOS, Windows with Git Bash (Q-winshell-01).
+- **Rationale:** C001-US-0108, C001-US-0504, C001-US-1210; RC-09; threshold per Q-nfr-01 (questions-log Round 3: immediate feel with a short grace period before a forced kill on all three OSes).
+- **DoD:** C001-DOD-015 — evidence type: test-report.
+
+## 2. Security
+
+### C001-NFR-003 — No secrets in logs, Debug output, transcripts or app output
+- **Category:** Security / confidentiality
+- **Statement:** THE runtime SHALL NOT write a secret value to its diagnostics, `Debug` or `Display` output, error values, session transcripts or the messages it produces, within the threshold.
+- **Metric:** number of occurrences of a canary secret value, or of any substring of 8 or more characters of it, in the captured outputs. Secret values: the API key (option and `ANTHROPIC_API_KEY`), the bearer token (option and `ANTHROPIC_AUTH_TOKEN`), the key-helper output, and the values of the `env` option and of the `env` settings key (C001-US-0201, C001-US-0202, C001-US-0503).
+- **Threshold:** 0 occurrences.
+- **Method:** automated test with random canary values for every secret kind, run through the SDK and through the CLI app with the mocked model client in these runs: success, retried request, authentication failure, key-helper failure and key-helper timeout; diagnostics switched to the most detailed level (C001-US-0111). Captured outputs: the diagnostics sink, `{:?}` and `{}` of every public options, settings, credential and error type, session transcript files, spilled tool-output files, and the CLI app's standard output and standard error in the `text`, `json` and JSON-lines formats. Code review checks every new logging site (NFR-D-03 method).
+- **Environment:** CI matrix: Linux, macOS, Windows.
+- **Rationale:** NFR-D-03; C001-CON-06; C001-US-0111.
+- **DoD:** C001-DOD-016 — evidence type: test-report; C001-DOD-017 — evidence type: review-record.
+
+### C001-NFR-004 — TLS through rustls only
+- **Category:** Security / integrity
+- **Statement:** THE workspace SHALL resolve no TLS implementation other than rustls in the dependency graph of any of its crates, within the threshold.
+- **Metric:** number of crates named `openssl`, `openssl-sys` or `native-tls` in the resolved dependency graph of every workspace crate, for all targets and all features.
+- **Threshold:** 0 crates.
+- **Method:** `cargo tree` (or a cargo-deny `bans` rule) check in CI on every pull request.
+- **Environment:** CI Linux runner.
+- **Rationale:** NFR-D-04; constitution, Forbidden technologies; RK-11 (the crypto provider choice is an ADR in 20-plan).
+- **DoD:** C001-DOD-018 — evidence type: command-output.
+
+### C001-NFR-005 — No known vulnerable or unmaintained dependency
+- **Category:** Security / integrity
+- **Statement:** THE workspace SHALL depend on no crate version that has an open RustSec vulnerability or unmaintained advisory, within the threshold.
+- **Metric:** number of RustSec advisories of kind vulnerability and of kind unmaintained that match `Cargo.lock` and are not ignored by a recorded decision.
+- **Threshold:** 0 vulnerability advisories and 0 unmaintained advisories.
+- **Method:** `cargo audit` (or cargo-deny `advisories`) in CI on every pull request and on a weekly schedule.
+- **Environment:** CI Linux runner.
+- **Rationale:** NFR-D-05; constitution, Forbidden technologies (unmaintained crates flagged by RustSec); DOD-G-04.
+- **DoD:** C001-DOD-019 — evidence type: command-output.
+
+### C001-NFR-006 — No network request the user did not initiate
+- **Category:** Security / confidentiality
+- **Statement:** WHILE a session runs, THE runtime SHALL send network requests only to the configured Messages API base URL and to the targets of web-tool calls that the permission engine approved, within the threshold.
+- **Metric:** number of outbound connections and HTTP or HTTPS requests to any other host during a scripted session; a request sent through a proxy counts by its target host.
+- **Threshold:** 0 connections and 0 requests.
+- **Method:** integration test, through the SDK and through the CLI app. A connection-level test seam of the HTTP layer observes direct connections, which a proxy cannot see: a test resolver answers the scripted host names with documentation addresses (RFC 5737), and a test connector records every connection attempt with its target address and host name and routes connections to the scripted addresses to local test servers, so that WebFetch page requests pass the checks of C001-REQ-0612 and are observed (C001-REQ-0628). The base URL points to a local mock Messages API server that `NO_PROXY` lists; `HTTP_PROXY` and `HTTPS_PROXY` point to a recording proxy that refuses and records every request. Scripted sessions run with web tools denied; with one WebFetch call approved by a user rule, once without and once with the WebFetch proxy opt-in (C001-REQ-0629); and with a key-helper credential. 20-plan fixes the seam's API with the HTTP client choice (C001-CON-14). Review checks that no telemetry or update-check dependency exists.
+- **Environment:** CI Linux runner.
+- **Rationale:** C001-CON-05; constitution, Forbidden technologies and user-initiated network calls; C001-DEC-006. The connection-level seam answers critic CR-5: with page requests connecting directly by default (Q-proxy-01, questions-log Round 8), a recording proxy alone would see no WebFetch traffic.
+- **DoD:** C001-DOD-020 — evidence type: test-report; C001-DOD-021 — evidence type: review-record.
+
+### C001-NFR-007 — Owner-only access to the app's own files
+- **Category:** Security / confidentiality
+- **Statement:** WHEN the runtime creates a file or a directory under `~/.oxigent/` on Linux or macOS, THE runtime SHALL give it the access mode of the threshold.
+- **Metric:** Unix permission bits of every file and directory that a scripted session creates under `~/.oxigent/`: session transcripts, spilled tool outputs, the saved-permissions file and the trust record.
+- **Threshold:** files 0600 and directories 0700 (no group or other permission bits).
+- **Method:** integration test after a scripted session with the mocked model client, run with a umask of 0022.
+- **Environment:** CI Linux and macOS runners. On Windows the files inherit the access control list of the user profile directory, and no extra check applies.
+- **Rationale:** transcripts and spilled tool outputs hold file contents and command output (C001-US-0901, C001-US-0305); the trust record and saved permissions decide what the agent may do (C001-DEC-009); Claude Code stores its credential file with mode 0600 (RC-34).
+- **DoD:** C001-DOD-022 — evidence type: test-report.
+
+## 3. Reliability
+
+### C001-NFR-008 — Session transcripts survive process termination
+- **Category:** Reliability / recoverability
+- **Statement:** IF the process is killed while a session runs, THEN THE runtime SHALL resume that session with every transcript record whose write completed before the kill, within the threshold.
+- **Metric:** share of kill-injection runs in which resuming the session succeeds without error and the restored history holds every record completed before the kill; only the record being written at the kill may be missing.
+- **Threshold:** 100 % of runs.
+- **Method:** integration test: a child process runs a scripted multi-turn session with the mocked model client and tool calls; the parent kills it (SIGKILL on Linux and macOS, `TerminateProcess` on Windows) at a random point; the test then resumes the session and compares the history with the records the child reported as completed; 200 runs per platform.
+- **Environment:** CI matrix: Linux, macOS, Windows.
+- **Rationale:** C001-US-0901, C001-US-0903; RC-09 (a resumed session does not rerun a tool that was running when the process died); RC-41 (a terminated turn is left unrecorded).
+- **DoD:** C001-DOD-023 — evidence type: test-report.
+
+### C001-NFR-009 — No panic on malformed input
+- **Category:** Reliability / fault tolerance
+- **Statement:** IF a settings file, a project-context file, a session transcript, a Messages API event stream or a model-produced tool input is malformed, THEN THE runtime SHALL respond with a typed error, a skipped-entry warning or an error tool result instead of a panic, within the threshold.
+- **Metric:** number of panics and aborts over the generated malformed inputs.
+- **Threshold:** 0 panics.
+- **Method:** property-based tests on stable Rust (for example proptest), one generator per input kind, 10 000 cases per input kind on every CI run; failing seeds are kept as regression cases.
+- **Environment:** CI Linux runner.
+- **Rationale:** constitution Principle 5; C001-US-0109; RC-29 (invalid settings entries are skipped with a warning); C001-REQ-1112.
+- **DoD:** C001-DOD-024 — evidence type: test-report.
+
+## 4. Compatibility
+
+### C001-NFR-010 — Minimum supported Rust version
+- **Category:** Compatibility
+- **Statement:** THE workspace SHALL build and pass its tests on the toolchain of the threshold.
+- **Metric:** build and test result on the latest stable Rust release minus 2 releases at the time of the CI run; `rust-version` declared in each crate manifest.
+- **Threshold:** build succeeds, 100 % of tests pass, and every `rust-version` equals that toolchain version.
+- **Method:** CI job pinned to the MSRV toolchain on every pull request.
+- **Environment:** CI Linux runner.
+- **Rationale:** NFR-D-01; constitution, Forbidden technologies (no nightly toolchain for published crates).
+- **DoD:** C001-DOD-025 — evidence type: command-output.
+
+### C001-NFR-011 — Machine-readable output matches its documented schema
+- **Category:** Compatibility / interoperability
+- **Statement:** WHERE the output format is `json` or JSON-lines, THE CLI app SHALL write records that validate against the JSON Schema documented for that format, within the threshold.
+- **Metric:** share of records that validate against the published, versioned schema of their format.
+- **Threshold:** 100 % of records.
+- **Method:** schema validation test over the records of scripted CLI runs with the mocked Messages API (C001-SC-07): single-turn and line-based runs, success, error result, permission denial, interrupted turn and compaction.
+- **Environment:** CI matrix: Linux, macOS, Windows.
+- **Rationale:** C001-DEC-010 and C001-CON-09 (the app's own documented format); C001-SC-07; C001-REQ-1206, C001-REQ-1207.
+- **DoD:** C001-DOD-026 — evidence type: test-report.
+
+## 5. Maintainability
+
+### C001-NFR-012 — Line coverage of the library crates
+- **Category:** Maintainability / testability
+- **Statement:** THE workspace SHALL reach, for each library crate, the line coverage of the threshold.
+- **Metric:** line coverage per library crate from unit, integration and doc tests.
+- **Threshold:** ≥ 80 % per library crate.
+- **Method:** cargo-llvm-cov in CI on every pull request.
+- **Environment:** CI Linux runner.
+- **Rationale:** NFR-D-06; "core crates" read as the five library crates of Q-crates-01.
+- **DoD:** C001-DOD-027 — evidence type: coverage-report.
+
+### C001-NFR-013 — CLI app built on the public API only
+- **Category:** Maintainability / modularity
+- **Statement:** THE CLI app SHALL depend, among the workspace crates, only on the crates that carry the semver promise, within the threshold.
+- **Metric:** number of dependencies of the cli crate on workspace crates other than `oxigent` and `oxigent-protocol`.
+- **Threshold:** 0 dependencies.
+- **Method:** `cargo metadata` check in CI on every pull request.
+- **Environment:** CI Linux runner.
+- **Rationale:** C001-DEC-004 (the app uses only the SDK's public API and exercises it end to end); Q-crates-01.
+- **DoD:** C001-DOD-028 — evidence type: command-output.
+
+### C001-NFR-014 — No unrecorded semver break in the public crates
+- **Category:** Maintainability / modifiability
+- **Statement:** WHEN a release of `oxigent` or `oxigent-protocol` is prepared, THE workspace SHALL contain no breaking public API change beyond the threshold.
+- **Metric:** number of breaking changes reported against the last published version of the crate that have neither a matching version bump nor a recorded decision.
+- **Threshold:** 0 breaking changes.
+- **Method:** cargo-semver-checks in CI on pull requests that touch either crate, from the first published release of that crate onward; before the first release the check does not apply.
+- **Environment:** CI Linux runner.
+- **Rationale:** constitution Principle 3; Q-crates-01 (semver promise on the facade and protocol crates); publishing waits for the RK-1 review (C001-CON-11).
+- **DoD:** C001-DOD-029 — evidence type: command-output.
+
+## 6. Portability
+
+### C001-NFR-015 — Builds and tests on Linux, macOS and Windows
+- **Category:** Portability / adaptability
+- **Statement:** THE workspace SHALL build and pass its test suite on each platform of the threshold.
+- **Metric:** result of each CI matrix job.
+- **Threshold:** 100 % of tests pass on the Linux, macOS and Windows runners, with Git for Windows' Bash on the Windows runner (Q-winshell-01); on a second Windows job without Git Bash, the Bash tool tests pass by asserting the typed shell-not-found error.
+- **Method:** CI matrix on every pull request.
+- **Environment:** CI matrix runners.
+- **Rationale:** NFR-D-07; C001-SC-06; Q-winshell-01; RK-5.
+- **DoD:** C001-DOD-030 — evidence type: test-report (CHG-001 form of DOD-G-01).
+
+## 7. Functional suitability
+
+### C001-NFR-016 — Task success of the prompts written from scratch
+- **Category:** Functional suitability / functional correctness
+- **Statement:** WHEN the evaluation scenarios run with the preset prompt, the runtime's tool descriptions and its compaction prompt, THE runtime SHALL complete the share of scenarios of the threshold.
+- **Metric:** scenarios that the runtime completes, run through the CLI app, divided by the scenarios that the opt-in oracle (Claude Code CLI 2.1.332) completes, with the same model and the same scenario repositories. The scenarios exercise the slice's tools, a run with at least one compaction, and an instruction from a project CLAUDE.md file. Results are recorded with the prompt versions.
+- **Threshold:** ≥ 80 % of the scenarios that the oracle completes, per evaluation run.
+- **Method:** opt-in evaluation suite (not in the default CI run; it needs an API key and the oracle) run before each milestone that changes a prompt and before gate approval of the implementation. Sample: at least 20 scenarios, each run 3 times on each side; a scenario counts as completed on a side when at least 2 of its 3 runs complete [ASSUMPTION: Q-evalsample-01]. The scenario set is defined in the test plan (20-plan).
+- **Environment:** developer machine or opt-in CI job with secrets; model pinned per run.
+- **Rationale:** RK-9 mitigation (evaluation scenarios against the opt-in oracle; prompts versioned and reviewed); C001-CON-07; C001-DEC-003 (oracle opt-in only); C001-REQ-1102, C001-REQ-1003; threshold per Q-nfr-02 (questions-log Round 3: catches clear regressions while tolerating drift, RK-3). Under the majority rule a single flaky run changes no scenario's outcome, and the minimum of 20 scenarios limits the weight of one scenario in the ratio (critic CR-17); recommended option applied under the fatigue rule (Q-fatigue-01).
+- **DoD:** C001-DOD-031 — evidence type: test-report (evaluation report).
