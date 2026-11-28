@@ -21,9 +21,10 @@ slash commands are later changes.
 
 ## Options considered
 
-See C001-OA-003 (4 candidates): Thin app in CHG-001 (chosen); SDK only, app from CHG-002; SDK +
-full interactive app; rejected: App first, SDK facade published later (conflicts with Q-scope-01
-and C001-DEC-002).
+Q-slice-01 (questions-log Round 7; 4 candidates, proposed in the options analyst's hand-back for
+C001-OA-003, which itself only notes the slicing question): Thin app in CHG-001 (chosen); SDK
+only, app from CHG-002; SDK + full interactive app; rejected: App first, SDK facade published
+later (conflicts with Q-scope-01 and C001-DEC-002). Output formats and flags: C001-DEC-010.
 
 ## Consequences
 

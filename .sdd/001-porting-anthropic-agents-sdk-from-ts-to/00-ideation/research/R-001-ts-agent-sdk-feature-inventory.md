@@ -7,6 +7,10 @@ status: draft
 ---
 # R-001 — Feature inventory of the TypeScript Claude Agent SDK
 
+> **Note (2026-11-28, conductor):** the foundation/later classification and the Implications below
+> were written for the CLI-backed design of C001-DEC-001, which C001-DEC-003 superseded (native
+> runtime, no Claude Code). The native reading of each in-scope feature is in C001-DEC-005.
+
 ## Question
 
 Brief (verbatim): "Produce a complete, detailed inventory of every feature of the TypeScript Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`, latest version — record the exact version and date). P-01 asked that ALL features be documented with their details, because CHG-001 ports only a foundation slice and the rest goes to later changes. For each feature give: name, purpose, public API surface (functions, option fields, types, message/event types), behaviour and notable semantics, how it is implemented (e.g. Claude Code CLI subprocess, stream-JSON over stdio, control protocol messages), dependencies on other features, and a proposed classification `foundation` (core agent loop: query + streaming messages, options, custom tools, permissions, errors) or `later` (e.g. MCP servers, hooks, sessions/resume/fork, subagents, slash commands, skills, plugins, sandbox, settings sources, structured output, cost/usage tracking, interrupts…)."

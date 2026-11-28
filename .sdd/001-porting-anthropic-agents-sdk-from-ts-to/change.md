@@ -6,7 +6,7 @@ profile: "full"
 status: active
 phase: 00-ideation
 phases:
-  00-ideation: { status: draft, approved_hash: null, approved_at: null, approved_by: null }
+  00-ideation: { status: approved, approved_hash: "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
   10-spec: { status: not-started, approved_hash: null, approved_at: null, approved_by: null }
   20-plan: { status: not-started, approved_hash: null, approved_at: null, approved_by: null }
 implementation: { status: not-started }
@@ -25,3 +25,4 @@ waivers: []
 ## Gate log
 | Date | Gate | Decision | Words of approver | Waivers | Usage |
 |---|---|---|---|---|---|
+| 2026-11-28 | G1 (ideation) | **Approved** | "Approve" | none | unavailable |

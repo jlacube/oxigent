@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "allocated": { "R": 3, "OA": 3, "DEC": 6 },
+  "allocated": { "R": 3, "OA": 3, "DEC": 10 },
   "blocks": [],
   "tombstones": []
 }

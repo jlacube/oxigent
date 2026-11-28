@@ -39,8 +39,11 @@ stream-JSON mode later is additive (Principle 6).
 - Claude Code behaviour is re-implemented from public documentation only (no proprietary prompts
   or code); drift is checked by the opt-in test oracle.
 - NFR-D-02's method changes from a mocked transport to a mocked model client.
-- The spec must decide whether web tools (e.g. WebFetch) count as user-initiated network calls
-  under the constitution's forbidden list.
+- Web-tool network calls are settled by C001-DEC-006 and constitution v2/v3.
+- C001-OA-002's sensitivity named the loss of a public transport seam as the trigger that makes a
+  single crate the safer layout (Principle 6). That trigger has occurred and no re-check was done
+  in ideation (critic finding CR-7); which crates are published with a semver promise and which
+  are implementation crates is open question OQ-7.
 
 ## Decided
 

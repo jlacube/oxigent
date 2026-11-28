@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-11-28T11:33:30.089Z",
+  "generated_at": "2026-11-28T12:07:19.091Z",
   "nodes": [
     {
       "id": "C001-DEC-001",
@@ -17,7 +17,7 @@
       "file": "00-ideation/decisions/DEC-002-public-api-and-crate-layout.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:86a03f5ba5dac9dd0f663cd59b3546b29a6ff0c3641546f001f7fc48422a459c",
+      "content_hash": "sha256:25927c0c438c322961b6a9551f4cb4104e0f42921f3781a1ba3570c776d8ee62",
       "status": "accepted"
     },
     {
@@ -26,7 +26,7 @@
       "file": "00-ideation/decisions/DEC-003-native-runtime-architecture.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:f6d6e7036fd33177bc70d3eca35417c46d8e821703c152c3266e0393be9b36dc",
+      "content_hash": "sha256:d7f0c458c51a3305961130eaad0f73d29235ea6a157b899c9c7f24810300e279",
       "status": "accepted"
     },
     {
@@ -35,7 +35,7 @@
       "file": "00-ideation/decisions/DEC-004-thin-cli-app-in-chg-001.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:49d983e2399f94965a0aff4886e9b6443057c6aa71eb8af4b68d5b3e0c5d54ff",
+      "content_hash": "sha256:f39556fa06328feb9c83e781afdc7c41c0b87495f44c169577d1b28fb90a5667",
       "status": "accepted"
     },
     {
@@ -44,7 +44,7 @@
       "file": "00-ideation/decisions/DEC-005-foundation-slice.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:fdc67e4e3a7e9b0d8e9085e5b7d170dddc0d84610b7988c4b8c7923d54490eb6",
+      "content_hash": "sha256:fb5b567560d180e52b06464ce813b7e80d6f64fd2f8a82221704f7f3fa5a9b4e",
       "status": "accepted"
     },
     {
@@ -53,7 +53,43 @@
       "file": "00-ideation/decisions/DEC-006-web-tools-network-calls.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:fa4573a15ff3827d20a028d9532f807e7e6d598ef623f06fe61555becc0fbe81",
+      "content_hash": "sha256:8a22c0356fb8409cba054d2392685ebfb2786f728a77b9b9bfc99bb9a262324e",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-007",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-007-reference-sdk-and-version.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:b2a08e24d47188f7df972cfa433d366a69746f8afb7da683216fb4cf5ae7351f",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-008",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-008-parity-of-capability.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:dd213c827685a68aa6ebfbc2b4596fbdfcf50c507f642b56afb4cc04fc2db85a",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-009",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-009-on-disk-files.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:98b4da092619000ccd71bea1992a8cc521e9b89e8935700cb202b1e777308203",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-010",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-010-cli-app-output-and-flags.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:d5897f3cb163cae2f871d13a9aca10a3e4f4dea9067f60c9ea1cc25a2cfe3b30",
       "status": "accepted"
     },
     {
@@ -89,7 +125,7 @@
       "file": "00-ideation/research/R-001-ts-agent-sdk-feature-inventory.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:1842b575754adcf55bc7d9396d1288a1fc1c788f90791804b68be72c90a028af",
+      "content_hash": "sha256:db463c0db69ddc69d4ec105787721a60dd74dafe990e87e76fdb23ada8755464",
       "status": "draft"
     },
     {
@@ -98,7 +134,7 @@
       "file": "00-ideation/research/R-002-rust-prior-art-and-runtime-protocol.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:cbfbb2515690205857188a238c0943dd95fe9b252180203cf717ea4afb3482ec",
+      "content_hash": "sha256:ca39e8b0e75040c50969a95e76b71fb25afc9ad16cd9c574c199e4a86c48b231",
       "status": "draft"
     },
     {
@@ -129,6 +165,11 @@
     },
     {
       "from": "C001-DEC-002",
+      "to": "C001-DEC-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-002",
       "to": "C001-OA-002",
       "relation": "references"
     },
@@ -140,6 +181,16 @@
     {
       "from": "C001-DEC-003",
       "to": "C001-DEC-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-003",
+      "to": "C001-DEC-006",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-003",
+      "to": "C001-OA-002",
       "relation": "references"
     },
     {
@@ -159,7 +210,17 @@
     },
     {
       "from": "C001-DEC-004",
+      "to": "C001-DEC-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-004",
       "to": "C001-OA-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-DEC-001",
       "relation": "references"
     },
     {
@@ -179,6 +240,21 @@
     },
     {
       "from": "C001-DEC-005",
+      "to": "C001-DEC-009",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-DEC-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-OA-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
       "to": "C001-R-001",
       "relation": "references"
     },
@@ -190,6 +266,41 @@
     {
       "from": "C001-DEC-006",
       "to": "C001-DEC-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-007",
+      "to": "C001-R-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-007",
+      "to": "C001-R-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-008",
+      "to": "C001-DEC-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-008",
+      "to": "C001-DEC-007",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-009",
+      "to": "C001-DEC-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-009",
+      "to": "C001-R-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-010",
+      "to": "C001-DEC-004",
       "relation": "references"
     },
     {
@@ -248,8 +359,28 @@
       "relation": "references"
     },
     {
+      "from": "C001-R-001",
+      "to": "C001-DEC-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-001",
+      "to": "C001-DEC-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-001",
+      "to": "C001-DEC-005",
+      "relation": "references"
+    },
+    {
       "from": "C001-R-002",
       "to": "C001-DEC-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-002",
+      "to": "C001-DEC-003",
       "relation": "references"
     },
     {

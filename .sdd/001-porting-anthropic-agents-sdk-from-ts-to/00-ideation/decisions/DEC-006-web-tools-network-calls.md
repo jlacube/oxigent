@@ -27,11 +27,15 @@ permission-gated (chosen); Server-side tools only; rejected: unrestricted client
 
 ## Consequences
 
-- The constitution's Forbidden technologies rule needs a clarification that permission-approved
-  tool calls are user-initiated; how and when it is amended is a separate P-01 decision.
-- The default permission behaviour for web tools (ask vs allow) is set in the spec.
+- The constitution's Forbidden technologies rule was clarified in v2 (Q-amend-01) and refined in
+  v3 for permission modes (Q-webperm-01).
+- **Refinement (Q-webperm-01, Round 11):** a permission mode the user explicitly selects (for
+  example acceptEdits or bypassPermissions) or an allow rule the user configured counts as
+  approval. With no such configuration, every web-tool call prompts (default "ask"); there is no
+  built-in allow default and no preapproved domain list.
 
 ## Decided
 
 - **Date:** 2026-11-28 · **Decider:** P-01 · **Question:** Q-web-01 (questions-log Round 9)
 - **Words (verbatim):** On by default, permission-gated
+- **Refinement:** Q-webperm-01 (Round 11) — "User-set modes count; default ask (Recommended)"

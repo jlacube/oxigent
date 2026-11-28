@@ -32,6 +32,10 @@ that a single crate is more reversible (Principle 6).
 
 ## Consequences
 
+- **Amended by C001-DEC-003:** the transport crate is replaced (model, core, tools and cli crates);
+  the test seam is a mock model client, not a mock transport. The bullets below are read with that
+  amendment.
+
 - Several crates are published and versioned; their public surfaces fall under strict semver.
 - Protocol fixtures can be tested without I/O; a mock transport supports tests and the NFR-D-02
   benchmark.

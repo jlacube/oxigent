@@ -233,3 +233,94 @@ P-01 chose to clarify the round in the question dialog and answered as plain tex
 - **Sources:** C001-DEC-006, C001-DEC-003, Q-licence-02
 - **Answer:** Amend now, re-approve G0 (Recommended)
 - **Extracted instructions:** none
+
+Closure note (Round 7): Q-cli-01 is closed as moot by C001-DEC-003 (Q-native-02); no CLI is provisioned.
+
+## Round 11 — 2026-11-28
+
+Questions from the readiness review (critic-report.md CR-3, CR-4, CR-5, CR-8).
+
+### Q-constitution-01 — Constitution Principle 1 requires matching the TS SDK's wire formats, but DEC-003 and NG-2 leave Claude Code's stream-JSON protocol out. When and how should they be reconciled?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (critic-report CR-4)
+- **Why it matters:** The CHG-001 spec is reviewed for consistency with the constitution and against DOD-G-07 parity notes.
+- **Options:**
+  1. Amend before 10-spec (Recommended) — Constitution v3: parity means capabilities, message types and observable behaviour, wire formats only where a peer protocol exists; one more G0 re-approval.
+  2. Waiver for CHG-001 — waive Principle 1's "wire formats" at G1 and amend before CHG-002.
+- **Rejected:** Keep Principle 1 and add stream-JSON compatibility to CHG-001 — reverses NG-2 and C001-DEC-003; Keep the text and read "where one exists" into it — the approved text would still contradict NG-2.
+- **Sources:** C001-DEC-003, C001-OA-003, Q-latitude-01, Q-amend-01, CR-4
+- **Answer:** Amend before 10-spec (Recommended)
+- **Extracted instructions:** none
+
+### Q-ondisk-01 — Should the native runtime and CLI app read/write Claude Code's on-disk files (.claude/settings*.json, CLAUDE.md, ~/.claude/projects transcripts), or use their own locations?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (critic-report CR-8)
+- **Why it matters:** Decides file locations in the settings (RC-29), sessions (RC-30) and CLAUDE.md (RC-31) requirements.
+- **Options:**
+  1. Read project files, own storage (Recommended) — read a project's .claude/settings.json, settings.local.json and CLAUDE.md; user-level settings and transcripts under the app's own directory, never in Claude Code's internal format.
+  2. Own names everywhere — own config directory and memory-file name.
+- **Rejected:** Full read-write compatibility including transcripts — internal, unstable format; risk of corrupting Claude Code sessions; Configurable, both layouts in CHG-001 — doubles the surface (risk RK-2).
+- **Sources:** C001-R-003, OQ-1, CR-8
+- **Answer:** Read project files, own storage (Recommended)
+- **Extracted instructions:** none
+
+### Q-webperm-01 — For web-tool calls (DEC-006), does a permission mode the user explicitly selects (acceptEdits, bypassPermissions) count as user approval, and what is the default?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 3 (inline; critic-report CR-5)
+- **Why it matters:** The spec cannot write the permission requirements for web tools until settled; an "allow" default would conflict with constitution v2.
+- **Options:**
+  1. User-set modes count; default ask (Recommended) — a mode or allow rule the user configured counts as approval; with no configuration each web call prompts.
+  2. Per-call or explicit rule only — even bypassPermissions does not approve web calls.
+- **Rejected:** Built-in allow default / preapproved domain list — not configured by the user; conflicts with constitution v2.
+- **Sources:** C001-DEC-006, C001-R-003 RC-24, CR-5
+- **Answer:** User-set modes count; default ask (Recommended)
+- **Extracted instructions:** none
+
+### Q-output-01 — Which output formats should the thin CLI app (RC-41) offer, given NG-2 excludes Claude Code stream-JSON compatibility?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 3 (inline; critic-report CR-3)
+- **Why it matters:** Fixes the CLI-app surface of CHG-001.
+- **Options:**
+  1. text, json, own json-lines (Recommended) — text, a final json result, and a JSON-lines event stream of the Rust protocol types (the app's own format, not Claude Code-compatible); basic flag list fixed in the spec.
+  2. text and json only — smallest surface.
+- **Rejected:** Claude Code-compatible stream-json — excluded by NG-2 and C001-DEC-003.
+- **Sources:** C001-DEC-004, C001-R-003 RC-41/RC-44, CR-3
+- **Answer:** text, json, own json-lines (Recommended)
+- **Extracted instructions:** none
+
+## Round 12 — 2026-11-28
+
+Questions from the focused re-review (critic-report.md CR-16, CR-17).
+
+### Q-trust-01 — Which keys of a repository's shared .claude/settings.json apply without the user's confirmation, and does CHG-001 include a workspace-trust step?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (critic-report CR-16)
+- **Why it matters:** Under the constitution's user-initiated rule, allow rules or a mode from a file someone else committed could approve web calls; env or apiKeyHelper could redirect API traffic carrying the user's key or run a script.
+- **Options:**
+  1. Trust step for sensitive keys (Recommended) — deny/ask rules apply at once; allow rules, default mode, env and apiKeyHelper from the shared file apply only after the user trusts the folder once, recorded in the app's own directory.
+  2. Never apply sensitive keys — shared files supply only deny/ask rules and harmless keys; no trust step; project allow lists stop working.
+- **Rejected:** Apply every key without confirmation — conflicts with the user-initiated rule; Ignore shared project settings entirely — reverses part of Q-ondisk-01.
+- **Sources:** C001-DEC-009, C001-DEC-006, C001-R-003, CR-16
+- **Answer:** Trust step for sensitive keys (Recommended)
+- **Extracted instructions:** none
+
+### Q-permpersist-01 — Where should approved permission updates with a project or local destination, and the CLI app's "don't ask again", be saved, given NG-7 forbids writing Claude Code's files?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (critic-report CR-17)
+- **Why it matters:** Fixes the settings precedence, the permission-callback interface and the CLI prompt.
+- **Options:**
+  1. Own per-project file (Recommended) — per-project file under the app's own directory, read as an extra layer above .claude/settings.local.json; NG-7 unchanged.
+  2. Session only in CHG-001 — persistent destinations later.
+  3. Write settings.local.json — share approvals with Claude Code; requires narrowing NG-7 and C001-DEC-009.
+- **Rejected:** User-level file only — loses per-project scope.
+- **Sources:** C001-DEC-009, C001-DEC-005, C001-DEC-004, C001-R-001, CR-17
+- **Answer:** Own per-project file (Recommended)
+- **Extracted instructions:** none
+
+## Deferred questions
+
+Not asked in ideation; deferred with an owner (ideation.md §11). IDs for clarification markers in
+later phases.
+
+| ID | Question | Owner | Needed by |
+|---|---|---|---|
+| Q-names-01 | Crate, binary and own config-directory names (OQ-1) | P-01 | 10-spec |
+| Q-mclient-01 | Messages API client / agent-loop base and TLS crypto provider (OQ-2) | P-01 (sdd-architect proposes, ADR) | 20-plan |
+| Q-winshell-01 | Windows shell strategy for the Bash tool (OQ-3) | P-01 (sdd-architect proposes) | 10-spec |
+| Q-settingsdefault-01 | Default settings sources (OQ-5) | P-01 | 10-spec |
+| Q-crates-01 | Published vs implementation crates; re-check of C001-OA-002's single-crate trigger (OQ-7) | P-01 (sdd-architect proposes) | 10-spec |
+| Q-policyfiles-01 | Which managed-policy and user-level Claude Code files (if any) are read, besides the project files of C001-DEC-009 (OQ-8, critic CR-19) | P-01 (sdd-spec-writer proposes) | 10-spec |

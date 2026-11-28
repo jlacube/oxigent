@@ -315,7 +315,7 @@ CLI-reference page for flags and for telemetry behaviour under SDK use.
 
 ## Implications
 
-- C001-DEC-001 stands: the evidence supports a transport trait with the CLI subprocess first, and
+- (Superseded 2026-11-28: C001-DEC-001 was replaced by C001-DEC-003, native runtime; the protocol findings remain reference material.) C001-DEC-001 stands: the evidence supports a transport trait with the CLI subprocess first, and
   closes one of its two open assumptions (embedding the binary is impossible: 402 MB against the
   10 MB limit). The second is only partly confirmed: nonessential traffic can be switched off by
   environment variable, but the SDK would need to document it and decide whether to set it by
