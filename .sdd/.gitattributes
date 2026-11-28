@@ -1,0 +1,2 @@
+# Keep spec files byte-stable across platforms (approval hashes depend on content).
+* text eol=lf
