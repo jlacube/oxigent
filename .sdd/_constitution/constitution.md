@@ -2,7 +2,7 @@
 id: CONSTITUTION
 artifact: constitution
 status: approved
-version: 2
+version: 3
 updated: "2026-11-28"
 ---
 # Constitution
@@ -10,15 +10,16 @@ updated: "2026-11-28"
 <!-- Drafted by /architect:init from interview rounds 1–2 (questions-log.md); approved at gate G0
 (`/architect:gate constitution`). Every change inherits these rules. -->
 
-Project: **rust-agents-sdk**, a Rust port of Anthropic's TypeScript Agent SDK (Q-principles-01,
-Q-port-01).
+Project: **rust-agents-sdk**, a Rust counterpart of Anthropic's TypeScript Claude Agent SDK: an
+SDK with a native, in-process agent runtime and a CLI app built on it (Q-principles-01,
+Q-port-01; v3: CHG-001 C001-DEC-003, C001-DEC-008).
 
 ## Principles
 
-1. **Behaviour parity, idiomatic API.** Every ported feature matches the TypeScript Agent SDK's
-   features, protocol messages and observable behaviour (wire formats, options, events), but is
-   expressed with idiomatic Rust types (builders, enums, `Result`, `Stream`). Each change cites the
-   TypeScript SDK version it ports.
+1. **Parity of capability, idiomatic API.** Every ported feature matches the TypeScript Claude
+   Agent SDK's capabilities, message types and observable behaviour (options, events), expressed
+   with idiomatic Rust types (builders, enums, `Result`, `Stream`). Wire formats are matched only
+   where a peer protocol exists. Each change cites the TypeScript SDK version it ports. (v3)
 2. **Safe Rust by default.** No `unsafe` code without an ADR that justifies it.
 3. **Small, stable public API.** Strict semantic versioning; any public API break is an explicit,
    recorded decision.
@@ -68,12 +69,15 @@ Q-port-01).
 | Copyleft-licensed dependencies (GPL, AGPL, LGPL) | Licence compatibility of the published crates |
 | OpenSSL / native-tls | Use rustls only (NFR-D-04): pure Rust, consistent across platforms |
 | Unmaintained crates flagged by RustSec | Supply-chain risk |
-| Telemetry or any network call not initiated by the user | Privacy; the SDK only talks to endpoints the user configures |
+| Telemetry or any network call not initiated by the user | Privacy; the SDK only talks to endpoints the user configures or approves (see the rule below) |
 | Nightly Rust toolchain for the published crates | Stability; published crates build on stable (NFR-D-01) |
 
 **User-initiated network calls (v2, C001-DEC-006).** A tool call made by the model (for example
 WebFetch or WebSearch) counts as initiated by the user when the permission engine approved it,
-either through a prompt the user answered or through a permission rule the user configured.
+either through a prompt the user answered, through a permission rule the user configured, or
+through a permission mode the user explicitly selected (v3, Q-webperm-01). A built-in default or
+preapproved list shipped by the SDK is not user approval: with no user configuration, such calls
+prompt.
 
 ## Profile thresholds
 
@@ -111,10 +115,14 @@ other changes are staged. -->
 | 2 | 2026-11-28 | NFR-D-02 method: mocked model client instead of mocked transport | C001-DEC-003 |
 | 2 | 2026-11-28 | Forbidden technologies: permission-approved tool calls are user-initiated | C001-DEC-006 |
 | 2 | 2026-11-28 | Language & conventions: crate licence MIT OR Apache-2.0 | Q-licence-02 (CHG-001 questions log, Round 6) |
+| 3 | 2026-11-28 | Project line and Principle 1: parity of capability and message types; wire formats only where a peer protocol exists | Q-constitution-01, C001-DEC-008 (CHG-001 Round 11) |
+| 3 | 2026-11-28 | User-initiated rule: user-selected permission modes count; SDK defaults do not | Q-webperm-01, C001-DEC-006 (CHG-001 Round 11) |
 
 ## Approval
 
 - **Gate:** G0 · **Version:** 1 · **Date:** 2026-11-28 · **Approver:** P-01
 - **Decision (verbatim):** Approve
 - **Gate:** G0 · **Version:** 2 · **Date:** 2026-11-28 · **Approver:** P-01
+- **Decision (verbatim):** Approve
+- **Gate:** G0 · **Version:** 3 · **Date:** 2026-11-28 · **Approver:** P-01
 - **Decision (verbatim):** Approve
