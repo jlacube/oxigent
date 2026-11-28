@@ -1,0 +1,286 @@
+{
+  "change": "CHG-001",
+  "generated_at": "2026-11-28T11:33:30.089Z",
+  "nodes": [
+    {
+      "id": "C001-DEC-001",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-001-runtime-architecture.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:fa2bb4c39fe5c08370e8525f206edd07b1e50ff56a29b694bbf55bf62bce38b5",
+      "status": "superseded"
+    },
+    {
+      "id": "C001-DEC-002",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-002-public-api-and-crate-layout.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:86a03f5ba5dac9dd0f663cd59b3546b29a6ff0c3641546f001f7fc48422a459c",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-003",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-003-native-runtime-architecture.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:f6d6e7036fd33177bc70d3eca35417c46d8e821703c152c3266e0393be9b36dc",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-004",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-004-thin-cli-app-in-chg-001.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:49d983e2399f94965a0aff4886e9b6443057c6aa71eb8af4b68d5b3e0c5d54ff",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-005",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-005-foundation-slice.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:fdc67e4e3a7e9b0d8e9085e5b7d170dddc0d84610b7988c4b8c7923d54490eb6",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-DEC-006",
+      "type": "DEC",
+      "file": "00-ideation/decisions/DEC-006-web-tools-network-calls.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:fa4573a15ff3827d20a028d9532f807e7e6d598ef623f06fe61555becc0fbe81",
+      "status": "accepted"
+    },
+    {
+      "id": "C001-OA-001",
+      "type": "OA",
+      "file": "00-ideation/options/OA-001-runtime-architecture.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:70db4f3bdcaa42fd81a7b88e8bd9086a28eb2854e98b3119a93bc4c2c05419b7",
+      "status": "draft"
+    },
+    {
+      "id": "C001-OA-002",
+      "type": "OA",
+      "file": "00-ideation/options/OA-002-public-api-and-crate-layout.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:ea8a42b7610d185c13e91d6ad4fc7b6e593e686ffebe6d2865efc66ec15a15df",
+      "status": "draft"
+    },
+    {
+      "id": "C001-OA-003",
+      "type": "OA",
+      "file": "00-ideation/options/OA-003-native-runtime-sdk-and-cli-architecture.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:03e7b51fa04982a974c898af928e8622d2f562d950b75688c988980b04adcd13",
+      "status": "draft"
+    },
+    {
+      "id": "C001-R-001",
+      "type": "R",
+      "file": "00-ideation/research/R-001-ts-agent-sdk-feature-inventory.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:1842b575754adcf55bc7d9396d1288a1fc1c788f90791804b68be72c90a028af",
+      "status": "draft"
+    },
+    {
+      "id": "C001-R-002",
+      "type": "R",
+      "file": "00-ideation/research/R-002-rust-prior-art-and-runtime-protocol.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:cbfbb2515690205857188a238c0943dd95fe9b252180203cf717ea4afb3482ec",
+      "status": "draft"
+    },
+    {
+      "id": "C001-R-003",
+      "type": "R",
+      "file": "00-ideation/research/R-003-claude-code-runtime-for-native-port.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:46e6c1c0005d3f1ab7c76c83c604f1f6d78e122d9ffac39d94196348e2476fea",
+      "status": "draft"
+    }
+  ],
+  "edges": [
+    {
+      "from": "C001-DEC-001",
+      "to": "C001-OA-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-001",
+      "to": "C001-R-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-002",
+      "to": "C001-DEC-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-002",
+      "to": "C001-OA-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-003",
+      "to": "C001-DEC-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-003",
+      "to": "C001-DEC-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-003",
+      "to": "C001-OA-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-004",
+      "to": "C001-DEC-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-004",
+      "to": "C001-DEC-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-004",
+      "to": "C001-OA-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-DEC-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-DEC-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-DEC-006",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-R-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-005",
+      "to": "C001-R-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DEC-006",
+      "to": "C001-DEC-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-001",
+      "to": "C001-R-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-001",
+      "to": "C001-R-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-002",
+      "to": "C001-OA-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-002",
+      "to": "C001-R-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-002",
+      "to": "C001-R-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-003",
+      "to": "C001-DEC-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-003",
+      "to": "C001-DEC-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-003",
+      "to": "C001-OA-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-003",
+      "to": "C001-OA-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-003",
+      "to": "C001-R-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-003",
+      "to": "C001-R-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-002",
+      "to": "C001-DEC-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-002",
+      "to": "C001-OA-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-002",
+      "to": "C001-R-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-003",
+      "to": "C001-DEC-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-003",
+      "to": "C001-OA-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-003",
+      "to": "C001-R-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-003",
+      "to": "C001-R-002",
+      "relation": "references"
+    }
+  ]
+}

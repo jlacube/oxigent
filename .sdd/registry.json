@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-11-28T10:39:40Z",
+  "generated_at": "2026-11-28T10:45:29Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -12,7 +12,7 @@
       "phase": "00-ideation",
       "phases": {
         "00-ideation": {
-          "status": "not-started",
+          "status": "draft",
           "approved_hash": null,
           "approved_at": null,
           "approved_by": null

@@ -2,7 +2,7 @@
 id: CONSTITUTION
 artifact: constitution
 status: approved
-version: 1
+version: 2
 updated: "2026-11-28"
 ---
 # Constitution
@@ -42,7 +42,7 @@ Q-port-01).
 | ID | Category | Default | Metric / method |
 |---|---|---|---|
 | NFR-D-01 | Compatibility | MSRV = latest stable Rust minus 2 releases | CI job on the MSRV toolchain |
-| NFR-D-02 | Performance | SDK overhead ≤ 5 ms p95 per agent step, excluding model and network latency | Benchmark (criterion) with a mocked transport |
+| NFR-D-02 | Performance | SDK overhead ≤ 5 ms p95 per agent step, excluding model and network latency | Benchmark (criterion) with a mocked model client (v2, C001-DEC-003) |
 | NFR-D-03 | Security | No secrets (API keys, tokens) in logs or `Debug` output | Test asserting redaction; code review |
 | NFR-D-04 | Security | TLS through rustls only | `cargo tree` check in CI |
 | NFR-D-05 | Security | 0 known vulnerabilities in dependencies | `cargo audit` in CI |
@@ -71,6 +71,10 @@ Q-port-01).
 | Telemetry or any network call not initiated by the user | Privacy; the SDK only talks to endpoints the user configures |
 | Nightly Rust toolchain for the published crates | Stability; published crates build on stable (NFR-D-01) |
 
+**User-initiated network calls (v2, C001-DEC-006).** A tool call made by the model (for example
+WebFetch or WebSearch) counts as initiated by the user when the permission engine approved it,
+either through a prompt the user answered or through a permission rule the user configured.
+
 ## Profile thresholds
 
 A change is proposed as **lite** when all of these hold; otherwise **full**:
@@ -96,10 +100,21 @@ other changes are staged. -->
 - Specs, code, identifiers and comments are written in English.
 - Naming follows the Rust API Guidelines and RFC 430; formatting follows rustfmt defaults.
 - Code is organised as a Cargo workspace; crate names share the SDK name as a prefix.
+- Published crates are licensed `MIT OR Apache-2.0` (v2, Q-licence-02 in CHG-001).
 - Glossary: `.sdd/_living/glossary.md`, including a mapping from TypeScript SDK terms to Rust names.
 - Toolchain record: `.sdd/_constitution/toolchain.md`.
 
+## Amendments
+
+| Version | Date | Change | Source |
+|---|---|---|---|
+| 2 | 2026-11-28 | NFR-D-02 method: mocked model client instead of mocked transport | C001-DEC-003 |
+| 2 | 2026-11-28 | Forbidden technologies: permission-approved tool calls are user-initiated | C001-DEC-006 |
+| 2 | 2026-11-28 | Language & conventions: crate licence MIT OR Apache-2.0 | Q-licence-02 (CHG-001 questions log, Round 6) |
+
 ## Approval
 
-- **Gate:** G0 · **Date:** 2026-11-28 · **Approver:** P-01
+- **Gate:** G0 · **Version:** 1 · **Date:** 2026-11-28 · **Approver:** P-01
+- **Decision (verbatim):** Approve
+- **Gate:** G0 · **Version:** 2 · **Date:** 2026-11-28 · **Approver:** P-01
 - **Decision (verbatim):** Approve
