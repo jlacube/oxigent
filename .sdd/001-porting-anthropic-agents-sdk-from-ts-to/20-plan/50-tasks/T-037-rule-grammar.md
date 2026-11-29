@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-007]
 implements: [C001-REQ-0714, C001-REQ-0719, C001-REQ-0720, C001-REQ-0723, C001-REQ-0724, C001-REQ-0725]
 satisfies_ac: []
-verified_by: [C001-TS-0722, C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-0733, C001-TS-0734]
+verified_by: [C001-TC-035]
 components: [C001-COMP-005, C001-COMP-001]
 risk_refs: []
 estimate: M
@@ -26,6 +26,7 @@ deny and ask rules, support parameter-level deny and ask rules, warn about rules
 and fail the query on invalid rules in options.
 
 - **Interfaces:** C001-IF-011 §1 to §3; C001-IF-002 §6; C001-IF-001 §8.
+- **Scenarios run elsewhere (ordering gap found by the test designer; `60-test-plan.md` §8):** the rule scenarios read rules from settings files and the programmatic layer and end in a permission outcome, or fail the query through the options builder; the settings tasks, the engine (C001-T-043) and the callback (C001-T-045) all come after this task. C001-TS-0722, C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-0733 and C001-TS-0734 therefore run as written in C001-T-119 (permission scenarios, batch 1). This task owns the module-level part of C001-TC-035: the grammar table, the layered rule set and the property test.
 - **DoD:** C001-DOD-007.
 
 ## Targets
@@ -34,7 +35,7 @@ and fail the query on invalid rules in options.
 |---|---|---|
 | add | `crates/oxigent-protocol/src/permission.rs` › `impl FromStr for PermissionRule` | Grammar of C001-IF-011 §2 |
 | add | `crates/oxigent-core/src/permission/rules.rs` › layered rule set | Per source and behaviour |
-| add | `crates/oxigent-core/tests/rule_grammar.rs` › tests and property tests | Every grammar case, no panic on any string |
+| add | `crates/oxigent-core/tests/rule_grammar.rs` › tests and property tests | Module level: every grammar case, the parsed rule per example row, no panic on any string; C001-T-119 adds the scenarios as written to the same file |
 
 ## Preconditions
 
@@ -54,5 +55,5 @@ and fail the query on invalid rules in options.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-007)
+- [ ] The module-level part of C001-TC-035 passes on Linux, macOS and Windows: each grammar case parses to its rule or fails with its error, `*` is refused in allow rules, a rule that cannot match gives its warning; its scenarios count through C001-T-119 (C001-DOD-007)
 - [ ] Progress reported

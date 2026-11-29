@@ -6,10 +6,10 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
 status: todo
-depends_on: [C001-T-035, C001-T-084]
+depends_on: [C001-T-035, C001-T-084, C001-T-085]
 implements: [C001-REQ-1218, C001-REQ-1219, C001-REQ-1220]
 satisfies_ac: []
-verified_by: [C001-TS-1241, C001-TS-1242, C001-TS-1243, C001-TS-1244, C001-TS-1246, C001-TS-1247, C001-TS-1248, C001-TS-1249, C001-TS-1297, C001-TS-1298, C001-TS-1299, C001-TS-1300, C001-TS-1319, C001-TS-1303, C001-TS-1313, C001-TS-1328]
+verified_by: [C001-TS-1241, C001-TS-1242, C001-TS-1243, C001-TS-1244, C001-TS-1246, C001-TS-1247, C001-TS-1248, C001-TS-1249, C001-TS-1297, C001-TS-1298, C001-TS-1299, C001-TS-1300, C001-TS-1319, C001-TS-1303, C001-TS-1313, C001-TS-1328, C001-TS-0823]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016]
 estimate: L
@@ -26,18 +26,19 @@ handler when no terminal is attached, so a recorded folder stays trusted in unat
 
 - **Interfaces:** C001-IF-004 "Commands" (trust prompt); C001-IF-001 §9; C001-IF-008.
 - **Trust-prompt checks of C001-T-082 and C001-T-083:** C001-TS-1303 (escaped folder path, in `cli_escape.rs`), C001-TS-1313 (input waiting before the trust question is discarded) and C001-TS-1328 (restore sequence before the trust question, in `cli_terminal.rs`) are written here because they need the trust prompt.
-- **DoD:** C001-DOD-012.
+- **Full CLI session (`60-test-plan.md` §8, critic CR-12):** C001-TS-0823 (from C001-T-032) runs a full CLI session with trust and permission prompts and checks that no `.claude` folder is touched, so it runs here (C001-TC-088), with the permission prompts of C001-T-085 (in-milestone dependency added by the plan re-review).
+- **DoD:** C001-DOD-008, C001-DOD-012.
 
 ## Targets
 
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-cli/src/prompts/trust.rs` › `TrustHandler` implementation | Prompt text and answers |
-| add | `crates/oxigent-it/tests/cli_trust.rs` › pty tests | Every scenario |
+| add | `crates/oxigent-it/tests/cli_trust.rs` › pty tests | Every scenario; C001-TS-0823 with read-only `.claude` fixture folders |
 
 ## Preconditions
 
-- C001-T-035 and C001-T-084 done.
+- C001-T-035, C001-T-084 and C001-T-085 done.
 
 ## Step outline (no production code)
 
@@ -55,5 +56,5 @@ handler when no terminal is attached, so a recorded folder stays trusted in unat
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass against the binary on Linux, macOS and Windows (C001-DOD-012)
+- [ ] All scenarios in `verified_by` pass against the binary on Linux, macOS and Windows (C001-DOD-008, C001-DOD-012)
 - [ ] Progress reported

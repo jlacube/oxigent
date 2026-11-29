@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/model-table.schema.json",
+  "title": "C001-IF-015 model table, format version 1",
+  "description": "Release data compiled into oxigent-model (RK-10): model aliases, the default model, and per model ID the context window, output limit, thinking and effort support, prior-read policy and prices. Values are chosen and reviewed per release (20-plan); a model ID not in the table passes through unchanged (C001-REQ-0211) with these fallbacks: context window 200000 (C001-REQ-1002), max_output_tokens 32000, thinking and effort sent as configured (C001-REQ-0219), prior read required (C001-REQ-0418), no price (C001-REQ-0234).",
+  "type": "object",
+  "required": ["version", "default_model", "aliases", "models"],
+  "properties": {
+    "version": { "const": 1 },
+    "default_model": { "description": "C001-REQ-0212; must be a key of models.", "type": "string" },
+    "aliases": {
+      "description": "C001-REQ-0211; at least opus, sonnet and haiku (haiku is used by WebFetch, C001-REQ-0607). Targets must be keys of models.",
+      "type": "object",
+      "required": ["opus", "sonnet", "haiku"],
+      "additionalProperties": { "type": "string" }
+    },
+    "models": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/Model" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "UsdPerMillion": { "type": "number", "minimum": 0 },
+    "Model": {
+      "type": "object",
+      "required": ["context_window", "max_output_tokens", "thinking", "effort", "prior_read"],
+      "properties": {
+        "context_window": { "type": "integer", "minimum": 1 },
+        "max_output_tokens": { "type": "integer", "minimum": 1 },
+        "thinking": {
+          "type": "object",
+          "required": ["adaptive", "enabled"],
+          "properties": {
+            "adaptive": { "description": "Default thinking mode when the developer sets none (C001-REQ-0217).", "type": "boolean" },
+            "enabled": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "effort": {
+          "description": "Supported effort levels; empty when the model takes no effort parameter (C001-REQ-0219).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["low", "medium", "high", "xhigh", "max"] }
+        },
+        "prior_read": {
+          "description": "required: C001-REQ-0418 and C001-REQ-0429; relaxed: C001-REQ-0419 and C001-REQ-0430.",
+          "enum": ["required", "relaxed"]
+        },
+        "prices": {
+          "description": "Absent: cost counted as 0 USD with a warning (C001-REQ-0234), and a budget cannot be combined with the model (C001-REQ-0136).",
+          "type": "object",
+          "required": ["input", "output", "cache_read", "cache_write_5m", "web_search_per_1000"],
+          "properties": {
+            "input": { "$ref": "#/$defs/UsdPerMillion" },
+            "output": { "$ref": "#/$defs/UsdPerMillion" },
+            "cache_read": { "$ref": "#/$defs/UsdPerMillion" },
+            "cache_write_5m": { "$ref": "#/$defs/UsdPerMillion" },
+            "web_search_per_1000": { "description": "USD per 1000 server-side web searches.", "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

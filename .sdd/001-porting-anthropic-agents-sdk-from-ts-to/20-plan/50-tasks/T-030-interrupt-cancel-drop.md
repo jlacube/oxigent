@@ -6,10 +6,10 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
 status: todo
-depends_on: [C001-T-028]
+depends_on: [C001-T-024, C001-T-028]
 implements: [C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0143, C001-REQ-0154, C001-NFR-002]
 satisfies_ac: []
-verified_by: [C001-TS-01070, C001-TS-01071, C001-TS-01072, C001-TS-01073, C001-TS-01074, C001-TS-01075, C001-TS-01076, C001-TS-01077, C001-TS-01078, C001-TS-01079, C001-TS-01080, C001-TS-01081, C001-TS-01082, C001-TS-01083, C001-TS-01084, C001-TS-01085, C001-TS-01107, C001-TS-01108]
+verified_by: [C001-TS-01070, C001-TS-01071, C001-TS-01072, C001-TS-01073, C001-TS-01074, C001-TS-01075, C001-TS-01076, C001-TS-01077, C001-TS-01078, C001-TS-01079, C001-TS-01080, C001-TS-01081, C001-TS-01082, C001-TS-01083, C001-TS-01084, C001-TS-01085, C001-TS-01107, C001-TS-01108, C001-TS-01047, C001-TS-01050, C001-TS-01054, C001-TS-01056, C001-TS-03024]
 components: [C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: L
@@ -27,7 +27,8 @@ work; close ends a session, a repeated close completes, and a closed session rej
 on their own tasks are abandoned without waiting (C001-CON-18).
 
 - **Interfaces:** C001-IF-001 §14; `60-architecture/sequences/interrupt.md`.
-- **DoD:** C001-DOD-001, C001-DOD-015 (SDK half; measured in C001-T-090).
+- **Scenarios added by the plan re-review (`60-test-plan.md` §8, critic CR-12):** the interrupt and cancel rows of C001-TS-01047 (partial messages, hence the dependency on C001-T-024), C001-TS-01050, the two interrupt rows of C001-TS-01054 and the `aborted_tools` row of C001-TS-01056 in C001-TC-028, and C001-TS-03024 as the extension of C001-TC-019. They are rows of behaviour this task already drives through the delayed tool, so the task stays L with 23 scenarios (critic CR-14 reviewed).
+- **DoD:** C001-DOD-001, C001-DOD-003, C001-DOD-015 (SDK half; measured in C001-T-090).
 
 ## Targets
 
@@ -35,11 +36,11 @@ on their own tasks are abandoned without waiting (C001-CON-18).
 |---|---|---|
 | add | `crates/oxigent-core/src/session/cancel.rs` › token tree | Child tokens per turn and call |
 | modify | `crates/oxigent/src/client.rs` › `interrupt()`, `cancel()`, `close()`, `Drop` | Public operations |
-| add | `crates/oxigent/tests/interrupt.rs` › tests with the delayed tool | Every scenario |
+| add | `crates/oxigent/tests/interrupt.rs` › tests with the delayed tool | Every scenario; the interrupt and cancel rows of C001-TS-01047, C001-TS-01050, the interrupt rows of C001-TS-01054, the `aborted_tools` row of C001-TS-01056; C001-TS-03024 as the extension of C001-TC-019 |
 
 ## Preconditions
 
-- C001-T-028 done.
+- C001-T-024 and C001-T-028 done.
 
 ## Step outline (no production code)
 
@@ -55,6 +56,6 @@ on their own tasks are abandoned without waiting (C001-CON-18).
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-001)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows, C001-TS-01047, C001-TS-01054 and C001-TS-01056 with the rows `60-test-plan.md` §8 gives this task (C001-DOD-001, C001-DOD-003)
 - [ ] No spawned task outlives a cancelled session (checked by a task-count probe)
 - [ ] Progress reported

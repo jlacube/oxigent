@@ -12,7 +12,7 @@ satisfies_ac: []
 verified_by: [C001-TS-1214, C001-TS-1215, C001-TS-1216, C001-TS-1217, C001-TS-1218, C001-TS-1219, C001-TS-1220, C001-TS-1221, C001-TS-1222, C001-TS-1223, C001-TS-1224, C001-TS-1225, C001-TS-1293]
 components: [C001-COMP-015]
 risk_refs: []
-estimate: M
+estimate: L
 report: { commit: null, completed_at: null, notes: null }
 ---
 
@@ -26,6 +26,7 @@ records of the scripted runs of C001-NFR-011 against the versioned schemas C001-
 C001-IF-006.
 
 - **Interfaces:** C001-IF-004 "Output"; C001-IF-005; C001-IF-006; C001-IF-003.
+- **Size (critic CR-20):** L (was M): 13 scenarios, above the 12-scenario limit of M in the sizing rule of `10-strategy.md` §6. Off the critical path: it ends before C001-T-084, so C001-T-088 is not delayed (`40-work-breakdown.md`).
 - **DoD:** C001-DOD-012, C001-DOD-026.
 
 ## Targets

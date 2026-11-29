@@ -6,10 +6,10 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
 status: todo
-depends_on: [C001-T-043, C001-T-051, C001-T-053, C001-T-054, C001-T-056, C001-T-058, C001-T-061, C001-T-064, C001-T-065]
+depends_on: [C001-T-043, C001-T-051, C001-T-053, C001-T-054, C001-T-056, C001-T-058, C001-T-061, C001-T-064, C001-T-065, C001-T-123]
 implements: [C001-REQ-0312, C001-REQ-0313, C001-REQ-0314, C001-REQ-0316, C001-REQ-0317, C001-REQ-0319, C001-REQ-0452]
 satisfies_ac: []
-verified_by: [C001-TS-03025, C001-TS-03026, C001-TS-03027, C001-TS-03029, C001-TS-03030, C001-TS-03031, C001-TS-03034, C001-TS-0498]
+verified_by: [C001-TS-03025, C001-TS-03026, C001-TS-03027, C001-TS-03029, C001-TS-03030, C001-TS-03031, C001-TS-03034, C001-TS-0498, C001-TS-01036]
 components: [C001-COMP-004, C001-COMP-011, C001-COMP-012, C001-COMP-013, C001-COMP-014]
 risk_refs: []
 estimate: M
@@ -27,7 +27,9 @@ version identifier (texts written from scratch, C001-CON-07).
 
 - **Interfaces:** C001-IF-012 §1; C001-IF-013; C001-IF-001 §7.
 - **Oracle:** C001-TS-03035 runs in C001-T-096.
-- **DoD:** C001-DOD-003, C001-DOD-004, C001-DOD-036 (feeds).
+- **Scenario from C001-T-019 (`60-test-plan.md` §8, critic CR-12):** C001-TS-01036 checks the init message of a one-shot query with the default tool set and the custom tool "echo", so it runs here (C001-TC-067).
+- **WebFetch complete:** the set depends on C001-T-123 as well as C001-T-064, so the WebFetch tool it offers has the body cap, the decoding and the content-coding check.
+- **DoD:** C001-DOD-001, C001-DOD-003, C001-DOD-004, C001-DOD-036 (feeds).
 
 ## Targets
 
@@ -35,11 +37,11 @@ version identifier (texts written from scratch, C001-CON-07).
 |---|---|---|
 | add | `crates/oxigent/src/tools.rs` › built-in registration and selection | Wires `oxigent-tools` into the facade |
 | add | `crates/oxigent-tools/src/descriptions/` › versioned description texts | One file per tool with a version header |
-| add | `crates/oxigent/tests/tool_set.rs` › tests | Every scenario; IF-013 schemas compiled once |
+| add | `crates/oxigent/tests/tool_set.rs` › tests | Every scenario; IF-013 schemas compiled once; C001-TS-01036 with the mocked model client |
 
 ## Preconditions
 
-- The listed built-in tool tasks and C001-T-043 done. C001-T-052 may still be blocked by Q-bashcwd-01; the set does not depend on it.
+- The listed built-in tool tasks, C001-T-123 and C001-T-043 done. C001-T-052 and C001-T-122 are not needed by the set.
 
 ## Step outline (no production code)
 
@@ -56,6 +58,6 @@ version identifier (texts written from scratch, C001-CON-07).
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-003, C001-DOD-004)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-001, C001-DOD-003, C001-DOD-004)
 - [ ] Every description carries a version identifier
 - [ ] Progress reported

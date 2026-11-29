@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-022, C001-T-040, C001-T-041, C001-T-042]
 implements: [C001-REQ-0715, C001-REQ-0716, C001-REQ-0717, C001-REQ-0718, C001-REQ-0721, C001-REQ-0722, C001-REQ-0765, C001-REQ-0766, C001-REQ-0315]
 satisfies_ac: []
-verified_by: [C001-TS-0723, C001-TS-0724, C001-TS-0725, C001-TS-0726, C001-TS-0727, C001-TS-0730, C001-TS-0731, C001-TS-0782, C001-TS-0783, C001-TS-0792, C001-TS-03028]
+verified_by: [C001-TS-0724, C001-TS-0725, C001-TS-0726, C001-TS-0727, C001-TS-0731, C001-TS-0782, C001-TS-0783, C001-TS-03028, C001-TS-01008, C001-TS-03011]
 components: [C001-COMP-005, C001-COMP-003, C001-COMP-004]
 risk_refs: [C001-RISK-006]
 estimate: L
@@ -28,7 +28,8 @@ file-writing tool, a Read deny rule also blocks writes; every denial emits a per
 message and is listed in the result.
 
 - **Interfaces:** C001-IF-011 §1 to §8; C001-IF-001 §8; C001-IF-002 §4, §5; `60-architecture/sequences/query-tool-permission.md`.
-- **DoD:** C001-DOD-007, C001-DOD-003.
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** this task also runs C001-TS-01008 (from C001-T-023) and C001-TS-03011 (from C001-T-022), deny rules on the test tool "echo" and the custom tool "lookup_order", in `dispatch.rs`. C001-TS-0723 and C001-TS-0730 register a recording permission callback and expect "the callback is asked" for some rows; the callback comes with C001-T-045, which depends on this task, so they run as written in C001-T-119 (ordering gap found by the test designer). C001-TS-0792 needs a spill file of the current session, which C001-T-054 (C001-M-04) creates, so it runs there.
+- **DoD:** C001-DOD-001, C001-DOD-003, C001-DOD-007.
 
 ## Targets
 
@@ -37,7 +38,8 @@ message and is listed in the result.
 | add | `crates/oxigent-core/src/permission/engine.rs` › `PermissionEngine` | Decision order; implements the gate trait |
 | modify | `crates/oxigent-core/src/tools/registry.rs` › bare-deny filtering | Tool removed from definitions |
 | modify | `crates/oxigent-core/src/session/result.rs` › denial list | Denials of the turn in the result |
-| add | `crates/oxigent-core/tests/decision_order.rs` › tests | Every scenario |
+| add | `crates/oxigent-core/tests/decision_order.rs` › tests | Every scenario of this task in that file; module level: the stage order per example row of C001-TS-0723 and C001-TS-0730 with the ask outcome as a value; stub tools under the built-in names (`60-test-plan.md` §8 rule 3) |
+| modify | `crates/oxigent-core/tests/dispatch.rs` › dispatch tests (created by C001-T-022) | C001-TS-01008, C001-TS-03011 |
 
 ## Preconditions
 
@@ -58,6 +60,6 @@ message and is listed in the result.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-007)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-001, C001-DOD-003, C001-DOD-007)
 - [ ] The interim gate is removed
 - [ ] Progress reported

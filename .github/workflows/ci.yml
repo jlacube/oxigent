@@ -82,6 +82,8 @@ jobs:
       # (C001-T-011) to this job.
       - run: cargo test --workspace --all-targets
       - run: cargo test --workspace --doc
+      - name: Converter gate in a release build (C001-T-005, 10 s bound)
+        run: cargo test --release -p oxigent-tools --test markdown_gate
 
   test-windows-no-gitbash:
     name: test-windows-no-gitbash
@@ -100,12 +102,14 @@ jobs:
           "PATH=$($kept -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "OXIGENT_GIT_BASH_PATH=" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Check that no Git Bash is on PATH
-        # The WSL launcher %SystemRoot%\System32\bash.exe may stay: the SDK never uses it
-        # (C001-REQ-0522, C001-TS-0541).
+        # The WSL launchers may stay: %SystemRoot%\System32\bash.exe, which the SDK never uses
+        # (C001-REQ-0522, C001-TS-0541), and the WSL app-execution alias in
+        # %LOCALAPPDATA%\Microsoft\WindowsApps (raised for C001-T-100).
         run: |
-          $wsl = Join-Path $env:SystemRoot 'System32'
+          $wsl = @((Join-Path $env:SystemRoot 'System32'),
+                   (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps'))
           $found = @(Get-Command bash -All -ErrorAction SilentlyContinue |
-            Where-Object { (Split-Path $_.Source -Parent) -ne $wsl } |
+            Where-Object { $wsl -notcontains (Split-Path $_.Source -Parent) } |
             ForEach-Object Source)
           if ($found.Count -gt 0) { Write-Error "Git Bash still on PATH: $($found -join ', ')"; exit 1 }
           Write-Output "no Git Bash on PATH"
@@ -205,6 +209,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: C001-NFR-013 and publish guard
         run: python3 scripts/ci/check_metadata.py
+      - name: Schema copies byte-identical to the spec (C001-T-008)
+        run: python3 scripts/ci/check_schemas.py
 
   semver:
     name: semver
@@ -237,17 +243,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --doc
       - name: Documentation and link check
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --workspace --no-deps
-      - name: Signature sheets parse (blocking from C001-T-008)
-        continue-on-error: true
-        run: python3 scripts/ci/signature-sheets/check.py
+      # Signature sheets (C001-T-008): syn parse of every rust block of C001-IF-001 and
+      # C001-IF-002, then a lookup of each documented item in the rustdoc JSON of its crate.
+      # Rustdoc JSON is unstable, so it comes from a pinned nightly; items not implemented yet
+      # are listed in scripts/ci/signature-sheets/allow.txt.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-11-28
+      - name: Rustdoc JSON of oxigent and oxigent-protocol
+        run: |
+          for crate in oxigent-protocol oxigent; do
+            cargo +nightly-2026-11-28 rustdoc -p "$crate" -- -Z unstable-options --output-format json
+          done
+      - name: Signature sheets
+        run: cargo +stable run --locked --manifest-path scripts/ci/signature-sheets/Cargo.toml
 
   nfr:
     name: nfr (${{ matrix.os }})

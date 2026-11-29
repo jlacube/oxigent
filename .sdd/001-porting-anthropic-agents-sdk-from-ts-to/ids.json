@@ -1,6 +1,8 @@
 {
   "change": "CHG-001",
-  "allocated": { "R": 3, "OA": 3, "DEC": 10, "CAP": 12, "US": 2, "GOAL": 6, "SC": 7, "NG": 7, "AS": 4, "CON": 18, "COMP": 16, "IF": 15, "INV": 15, "ADR": 11, "M": 7, "T": 112, "RISK": 27, "TC": 1, "RB": 5 },
+  "allocated": { "R": 3, "OA": 3, "DEC": 10, "CAP": 12, "US": 2, "GOAL": 6, "SC": 7, "NG": 7, "AS": 4, "CON": 19, "COMP": 16, "IF": 15, "INV": 15, "ADR": 12, "M": 7, "T": 124, "RISK": 28, "TC": 108, "RB": 5, "REQ": 1249, "DOD": 37 },
   "blocks": [],
-  "tombstones": []
+  "tombstones": [
+    { "id": "C001-TC-106", "reason": "Allocated for the plan critic CR-12 fix; not used: the start-check scenarios run in the C001-T-028 extension of C001-TC-009", "date": "2026-11-29" }
+  ]
 }

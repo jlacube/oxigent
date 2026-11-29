@@ -28,6 +28,7 @@ through the base-URL option.
 
 - **Interfaces:** C001-IF-001 §1 to §3, §15.
 - **Constraints:** C001-CON-12, C001-CON-15.
+- **CAP-02 scenarios of the builder (`60-test-plan.md` §8 rule 1, §11 item 30, critic CR-12 and CR-14):** the option and start-error scenarios that the builder makes runnable (C001-TS-02002, C001-TS-02073, C001-TS-02074, C001-TS-02076 to C001-TS-02078 and C001-TS-02081 of C001-TC-025, and C001-TS-02007, C001-TS-02012, C001-TS-02013 of the C001-TC-015 extension) are split into C001-T-114, which depends on this task, so that this task stays within the L cap; this task builds the validation they check.
 - **DoD:** C001-DOD-001, C001-DOD-033 (feeds), DOD-G-03.
 
 ## Targets

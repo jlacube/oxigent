@@ -25,7 +25,7 @@
       }
     },
     "env": {
-      "description": "Variables added to the environment of tool subprocesses and of environment-derived configuration (C001-REQ-0815). Values are secrets for logging purposes (C001-NFR-003).",
+      "description": "Variables added to the environment of tool subprocesses and of environment-derived configuration (C001-REQ-0815). Values are secrets for logging purposes (C001-NFR-003). Applied at query start. At each turn start only the proxy variables of this key (HTTP_PROXY, HTTPS_PROXY, NO_PROXY and their lower-case forms) are re-applied, to the proxy rules of C001-IF-014 section 2 and nothing else: they are taken from the settings layers as reloaded at that turn start (C001-IF-011 section 10; a broken file keeps its previous content, C001-REQ-0835; the withholding of sensitive keys of C001-REQ-0823 applies to the reloaded project files under the trust state of the query) and merged with the host process values read at query start, which are not read again. A proxy variable that the reloaded layers no longer set falls back to that host process value. Every other variable of this key, and the whole environment of tool subprocesses and of the key helper, proxy variables included, stay as applied at query start (C001-REQ-0836; Q-proxyreload-01, 10-spec questions-log Round 13). The re-applied values go through the proxy value check of C001-IF-014 section 2, case 2, at the first request of the turn.",
       "type": "object",
       "propertyNames": { "pattern": "^[^=\\u0000]+$" },
       "additionalProperties": { "type": "string" }

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/settings.schema.json",
+  "title": "C001-IF-007 settings file, schema version 1",
+  "description": "Format of every settings layer: the user settings file (storage directory settings.json), the saved-permission file (projects/<key>/permissions.json), the project files .claude/settings.json and .claude/settings.local.json (read only, C001-REQ-0819) and the programmatic settings JSON (C001-REQ-0820). Strict JSON without comments. Only the keys below are honoured (C001-REQ-0814 plus autoCompactWindow, C001-REQ-1016); every other key is ignored without a warning. A loaded file that is not valid JSON is skipped as a whole with a warning (C001-REQ-0818); an entry that does not validate against this schema is skipped with a warning naming the file and the key (C001-REQ-0817), except in programmatic settings, where it is a typed error (C001-REQ-0821).",
+  "type": "object",
+  "properties": {
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "allow": { "$ref": "#/$defs/RuleList" },
+        "ask": { "$ref": "#/$defs/RuleList" },
+        "deny": { "$ref": "#/$defs/RuleList" },
+        "defaultMode": {
+          "description": "bypassPermissions is ignored with a warning when it comes from .claude/settings.json, .claude/settings.local.json or the saved-permission file, or without the bypass opt-in (C001-REQ-0709).",
+          "enum": ["default", "acceptEdits", "dontAsk", "bypassPermissions"]
+        },
+        "additionalDirectories": {
+          "description": "Relative entries resolve against the primary working directory.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "blockReadsOutsideWorkingDirectories": { "type": "boolean" },
+        "blockWritesOutsideWorkingDirectories": { "type": "boolean" }
+      }
+    },
+    "env": {
+      "description": "Variables added to the environment of tool subprocesses and of environment-derived configuration (C001-REQ-0815). Values are secrets for logging purposes (C001-NFR-003). Applied at query start. At each turn start only the proxy variables of this key (HTTP_PROXY, HTTPS_PROXY, NO_PROXY and their lower-case forms) are re-applied, to the proxy rules of C001-IF-014 section 2 and nothing else: they are taken from the settings layers as reloaded at that turn start (C001-IF-011 section 10; a broken file keeps its previous content, C001-REQ-0835; the withholding of sensitive keys of C001-REQ-0823 applies to the reloaded project files under the trust state of the query) and merged with the host process values read at query start, which are not read again. A proxy variable that the reloaded layers no longer set falls back to that host process value. Every other variable of this key, and the whole environment of tool subprocesses and of the key helper, proxy variables included, stay as applied at query start (C001-REQ-0836; Q-proxyreload-01, 10-spec questions-log Round 13). The re-applied values go through the proxy value check of C001-IF-014 section 2, case 2, at the first request of the turn.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[^=\\u0000]+$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "apiKeyHelper": {
+      "description": "Shell command whose trimmed standard output is the API key (C001-REQ-0207).",
+      "type": "string",
+      "minLength": 1
+    },
+    "model": { "type": "string", "minLength": 1 },
+    "autoCompactWindow": {
+      "description": "Compaction threshold in tokens (C001-REQ-1016); capped at the model's default threshold (C001-REQ-1018).",
+      "type": "integer",
+      "minimum": 100000
+    }
+  },
+  "$defs": {
+    "RuleList": {
+      "type": "array",
+      "items": {
+        "description": "Permission rule, grammar in C001-IF-011 section 2.",
+        "type": "string",
+        "pattern": "^(\\*|[A-Za-z0-9_-]{1,64})(\\(.+\\))?$"
+      }
+    }
+  }
+}

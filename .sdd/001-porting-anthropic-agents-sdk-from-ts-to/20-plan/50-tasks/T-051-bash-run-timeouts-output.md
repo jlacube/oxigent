@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-022, C001-T-039, C001-T-043, C001-T-049]
 implements: [C001-REQ-0501, C001-REQ-0503, C001-REQ-0504, C001-REQ-0505, C001-REQ-0506, C001-REQ-0322, C001-REQ-0323]
 satisfies_ac: []
-verified_by: [C001-TS-0501, C001-TS-0502, C001-TS-0503, C001-TS-0504, C001-TS-0506, C001-TS-0507, C001-TS-0508, C001-TS-0510, C001-TS-0511, C001-TS-0512, C001-TS-03039, C001-TS-03040, C001-TS-03048]
+verified_by: [C001-TS-0501, C001-TS-0502, C001-TS-0503, C001-TS-0504, C001-TS-0506, C001-TS-0507, C001-TS-0508, C001-TS-0510, C001-TS-0511, C001-TS-0512, C001-TS-03039, C001-TS-03040, C001-TS-03048, C001-TS-0765]
 components: [C001-COMP-012]
 risk_refs: []
 estimate: L
@@ -28,7 +28,8 @@ file capped at 64 MiB.
 
 - **Interfaces:** C001-IF-012 §9; C001-IF-013 (Bash input); C001-IF-010 §7.
 - **Oracle:** C001-TS-0509 runs in C001-T-096. `@slow` cases (C001-TS-0506, C001-TS-0508) run in the scheduled job.
-- **DoD:** C001-DOD-005, C001-DOD-003.
+- **Changed input through the callback (found in this pass; `60-test-plan.md` §8 rule 3):** C001-TS-0765 (from C001-T-045) asserts that the Bash tool ran the command a permission callback changed and returned its output; a stand-in cannot give that result, so it runs here with the real Bash tool and the callback of C001-T-045 (C001-M-03).
+- **DoD:** C001-DOD-005, C001-DOD-003, C001-DOD-007.
 
 ## Targets
 
@@ -36,7 +37,7 @@ file capped at 64 MiB.
 |---|---|---|
 | add | `crates/oxigent-tools/src/bash/mod.rs` › Bash tool | Definition, input, run, result |
 | add | `crates/oxigent-tools/src/bash/output.rs` › bounded output and spill | Head and tail kept, spill file with cap |
-| add | `crates/oxigent-tools/tests/bash_run.rs` › tests | Every scenario |
+| add | `crates/oxigent-tools/tests/bash_run.rs` › tests | Every scenario; C001-TS-0765 through the session with the mocked model client and a permission callback that answers allow with a changed input |
 
 ## Preconditions
 
@@ -56,5 +57,5 @@ file capped at 64 MiB.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows with Git Bash (C001-DOD-005)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows with Git Bash (C001-DOD-003, C001-DOD-005, C001-DOD-007)
 - [ ] Progress reported

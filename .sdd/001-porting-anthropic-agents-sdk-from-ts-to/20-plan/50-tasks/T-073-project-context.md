@@ -27,6 +27,7 @@ Claude Code's user-level or managed-policy CLAUDE.md, and skip an unreadable fil
 
 - **Interfaces:** C001-IF-010 §8; C001-IF-001 §6.
 - **Oracle:** C001-TS-1136 and C001-TS-1137 run in C001-T-096.
+- **Scenarios of C001-TC-074 from earlier tasks (`60-test-plan.md` §8 and §11 item 39, critic CR-12 and CR-14):** C001-TS-02054 (from C001-T-014, project context as a cached prefix against `mock-api`), C001-TS-0758 (from C001-T-041, a CLAUDE.md file in an added directory) and C001-TS-0808 (from C001-T-031, own files with a transcript and CLAUDE.md files) need this task's loader. With them this task would hold 26 scenarios, above the L cap, so they run in C001-T-124 as an extension of C001-TC-074, after this task.
 - **DoD:** C001-DOD-011, C001-DOD-024 (feeds).
 
 ## Targets

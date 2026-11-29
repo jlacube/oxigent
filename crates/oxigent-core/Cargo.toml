@@ -13,6 +13,8 @@ readme = "README.md"
 [dependencies]
 oxigent-protocol.workspace = true
 oxigent-model.workspace = true
+# C001-ADR-002: Bash parser behind the permission engine's adapter (C001-T-004 spike, C001-T-039).
+brush-parser.workspace = true
 
 [lints]
 workspace = true

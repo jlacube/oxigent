@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-015, C001-T-023]
 implements: [C001-REQ-0213, C001-REQ-0214, C001-REQ-0215]
 satisfies_ac: []
-verified_by: [C001-TS-02026, C001-TS-02027, C001-TS-02028, C001-TS-02029, C001-TS-02030, C001-TS-02031, C001-TS-02032]
+verified_by: [C001-TS-01019, C001-TS-02029]
 components: [C001-COMP-002, C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: M
@@ -24,7 +24,8 @@ Validate the fallback-model option, switch to the next fallback model after a re
 persistent overload as C001-REQ-0214 and C001-REQ-0215 state, and report the switch.
 
 - **Interfaces:** C001-IF-001 §4; C001-IF-014 §7.
-- **DoD:** C001-DOD-002.
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** this task runs C001-TS-01019 (from C001-T-023) and C001-TS-02029 in C001-TC-023, with the module-level checks of the fallback walk. C001-TS-02026 to C001-TS-02028 and C001-TS-02030 to C001-TS-02032 need the options builder, per-model usage or HTTP retries and run in the C001-T-118 extension of C001-TC-023.
+- **DoD:** C001-DOD-001, C001-DOD-002.
 
 ## Targets
 
@@ -51,5 +52,5 @@ persistent overload as C001-REQ-0214 and C001-REQ-0215 state, and report the swi
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-002)
+- [ ] C001-TS-01019, C001-TS-02029 and the module-level checks of the fallback walk in C001-TC-023 pass on Linux, macOS and Windows (C001-DOD-001, C001-DOD-002)
 - [ ] Progress reported

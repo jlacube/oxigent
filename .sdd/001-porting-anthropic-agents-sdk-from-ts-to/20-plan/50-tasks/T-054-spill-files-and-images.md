@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-022, C001-T-031, C001-T-041]
 implements: [C001-REQ-0309, C001-REQ-0321, C001-REQ-0324]
 satisfies_ac: []
-verified_by: [C001-TS-03019, C001-TS-03020, C001-TS-03021, C001-TS-03037, C001-TS-03038, C001-TS-03041, C001-TS-03042, C001-TS-03043, C001-TS-03047, C001-TS-03049]
+verified_by: [C001-TS-03019, C001-TS-03021, C001-TS-03037, C001-TS-03041, C001-TS-03042, C001-TS-03043, C001-TS-03047, C001-TS-03049, C001-TS-0792]
 components: [C001-COMP-004, C001-COMP-007]
 risk_refs: []
 estimate: M
@@ -26,7 +26,8 @@ images of an unsupported media type as files, and let the model read its own spi
 the Read tool without a prompt. The temporary variant for persistence off is C001-T-071.
 
 - **Interfaces:** C001-IF-010 §7; C001-IF-012 §1; C001-IF-011 §8.
-- **DoD:** C001-DOD-003, C001-DOD-022 (owner-only modes).
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** C001-TS-03020 and C001-TS-03038 need persistence off and run in C001-TC-072 (C001-T-071, C001-M-05). C001-TS-0792 (from C001-T-043, found in this pass) reads a spill file of the current session and of another session under the decision order of C001-T-043 (step 1a); the spill files exist only with this task, so it runs here with the engine of C001-M-03.
+- **DoD:** C001-DOD-003, C001-DOD-007, C001-DOD-022 (owner-only modes).
 
 ## Targets
 
@@ -35,7 +36,7 @@ the Read tool without a prompt. The temporary variant for persistence off is C00
 | add | `crates/oxigent-core/src/store/spill.rs` › spill directory provider | Persistent mode, owner-only |
 | add | `crates/oxigent-core/src/tools/spill.rs` › result spilling and image saving | Size limit, pointer text |
 | modify | `crates/oxigent-core/src/permission/dirs.rs` › spill directory read grant | Read-only grant for the session's own spill directory |
-| add | `crates/oxigent-core/tests/spill.rs` › tests | Every scenario |
+| add | `crates/oxigent-core/tests/spill.rs` › tests | Every scenario; C001-TS-0792 with a stub Read tool and the recording permission handler |
 
 ## Preconditions
 
@@ -55,5 +56,5 @@ the Read tool without a prompt. The temporary variant for persistence off is C00
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-003)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-003, C001-DOD-007)
 - [ ] Progress reported

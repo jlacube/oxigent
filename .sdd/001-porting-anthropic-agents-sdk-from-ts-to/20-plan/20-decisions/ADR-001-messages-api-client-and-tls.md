@@ -180,3 +180,94 @@ The decision text above is unchanged. The notes below take precedence where they
   instead of rebuilding the client), and on WebFetch's opt-in proxy path.
 - **Tasks:** C001-T-011, C001-T-013, C001-T-047, C001-T-063, and C001-T-100 (spec revision of
   C001-IF-014 §2 and `errors.md`).
+
+### 2026-11-29 — Point 4, error code, scheme-less values and the turn-start reload (spec revision of C001-T-100)
+
+- **Concerns:** point 4 and the amendment above. It states them in the terms of the revised spec;
+  the decision is unchanged.
+- **Deciders:** P-01, in the [10-spec questions log](../../10-spec/questions-log.md):
+  Q-proxyscheme-03 (open sub-case O-3), Round 11, answer (verbatim) "Configuration error
+  (Recommended)"; Q-proxyreload-01, Round 13, answer (verbatim) "Re-apply proxy vars
+  (Recommended)".
+- **Error code:** the configuration error of the amendment above is **ERR-CFG-021** of
+  C001-IF-014 §2, "Proxy value check" (`10-spec/50-interfaces/errors.md`).
+  - It names the first rejected variable, in the order `HTTPS_PROXY`, `https_proxy`,
+    `HTTP_PROXY`, `http_proxy`, as it is set, and never its value.
+  - A value without a scheme, such as `proxy.local:3128`, is rejected like any other non-`http(s)`
+    value (Q-proxyscheme-03), the same rule that C001-REQ-0237 applies to the base URL.
+  - Requirements: C001-REQ-0239 (session start), C001-REQ-0240 (turn after a reload),
+    C001-REQ-0634 (WebFetch opt-in path, C001-ADR-009 amendments).
+- **Merged environment at a turn start** (C001-REQ-0836, the requirement the spec revision added
+  for Q-proxyreload-01):
+  - In point 4, "the session's merged environment" means the host process environment read at
+    query start, merged with the applied `env` settings key.
+  - At each turn start, the reload re-applies only the proxy variables of the `env` key from the
+    reloaded settings files. The rest of `env` stays as applied at query start, and the SDK
+    neither re-reads nor writes the process environment (C001-REQ-0816).
+  - So "a turn-start reload changes the merged proxy variables" (point 4) can happen only through
+    the proxy variables of `env`.
+- **Rebuild or fail:** the check runs at the first request of a turn whose merged proxy variables
+  differ from the values that last passed it (C001-IF-014 §2, case 2).
+  - If the values pass, the client is rebuilt with them, and every request of that turn uses them.
+  - If they fail, no client is rebuilt. The turn ends before that request with the result subtype
+    `error_during_execution`, the terminal reason `turn_setup_failed` and the ERR-CFG-021 message
+    (C001-REQ-0240). The session stays open, and the next turn evaluates again.
+- **Tasks:** C001-T-011, C001-T-013, C001-T-047.
+- **Correction, 2026-11-29 (plan critic CR-16):**
+  - This note first cited C001-REQ-0834 for the proxy reload.
+  - After the spec revision, C001-REQ-0834 covers only the permission rules and the additional
+    directories.
+  - The proxy reload is C001-REQ-0836. The wording of the note is otherwise unchanged.
+
+## Verification outcome (C001-T-003)
+
+Source: C001-T-003 (commits 6f4bc33 and fd159ed), `docs/dependencies.md`, section
+"C001-ADR-001". Every check passed and no fallback was applied, so the decision stands. Pinned:
+reqwest 0.13.5, rustls 0.23.46, ring 0.17.14, rustls-platform-verifier 0.7.1. RustSec forces these
+minimum versions: rustls 0.23.46, url 2.5.9, ring 0.17.12 and rustls-webpki 0.103.16
+(transitive).
+
+Names that differ, with the same behaviour (`10-strategy.md` §5, row "API or feature names
+differ"; no decision change):
+
+- **Point 2:** `ClientBuilder::use_preconfigured_tls` is a deprecated alias in reqwest 0.13. The
+  pinned name is **`ClientBuilder::tls_backend_preconfigured`**, which uses the
+  `rustls::ClientConfig` as given.
+- **Point 1:** the rustls feature without a bundled provider is `rustls-no-provider`. It also makes
+  `rustls-platform-verifier` a reqwest dependency, so the `webpki-roots` fallback of point 3 would
+  not remove that crate from the graph. The new 0.13 default feature `system-proxy` is off with
+  default features off.
+- **Point 3:** the verifier is built with `Verifier::new(provider)` or
+  `Verifier::new_with_extra_roots(roots, provider)`. `ConfigVerifierExt::with_platform_verifier` is
+  not used, because it builds the configuration with the process-wide default provider
+  (C001-CON-19).
+
+Precisions found by the check (no decision change):
+
+- **Point 1:** reqwest sets no ALPN on a preconfigured configuration. The model client's
+  `ClientConfig` sets `alpn_protocols` to `http/1.1` itself or leaves it empty, which matches the
+  HTTP/1.1-only rule.
+- **Point 7:** a base URL whose host is an IP literal causes no lookup, because hyper-util
+  connects without calling the resolver. The seam therefore sees every model-layer lookup, as
+  point 7 states, but not every model-layer connection.
+
+Open point for the conductor (outside this ADR's authority): by default, reqwest follows up to 10
+redirects. C001-IF-014 does not say what a 3xx answer to a model request does, and a redirect to
+another host would contact a host that C001-IF-014 §2 excludes (C001-NFR-006).
+
+Resolution of the open point (no change to the decision):
+
+- **Decider:** P-01, Q-apiredirect-01, Round 14 of the
+  [10-spec questions log](../../10-spec/questions-log.md), answer (verbatim) "Never follow
+  (Recommended)".
+- **Rule:** the model client follows no redirect. Point 4's `reqwest::Client` is built with the
+  redirect policy none (`ClientBuilder::redirect(reqwest::redirect::Policy::none())`; C001-T-011
+  confirms the name against the pinned 0.13.5, as C001-T-003 did for point 1). The retry loop of point 6 classifies a 300–399
+  answer as the non-retried API error ERR-API-009, whose text names the status; no request goes
+  to the `Location` URL (C001-REQ-0241; C001-IF-014 §2 "Redirects" and §7). The credential header
+  is therefore sent only to the base URL, through the configured proxy when one applies.
+- **Rejected:** reqwest's default policy (on a cross-host redirect it strips standard sensitive
+  headers such as `authorization`, and `x-api-key` may not be among them), following same-host
+  redirects only, and retrying a redirect as a transient failure (it would hide a misconfigured
+  base URL).
+- **Tasks:** C001-T-011.

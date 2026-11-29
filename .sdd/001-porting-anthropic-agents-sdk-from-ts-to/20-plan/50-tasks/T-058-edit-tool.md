@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-051, C001-T-057]
 implements: [C001-REQ-0420, C001-REQ-0421, C001-REQ-0422, C001-REQ-0423, C001-REQ-0424, C001-REQ-0425, C001-REQ-0426, C001-REQ-0427, C001-REQ-0428, C001-REQ-0429, C001-REQ-0430, C001-REQ-0431]
 satisfies_ac: []
-verified_by: [C001-TS-0449, C001-TS-0450, C001-TS-0451, C001-TS-0452, C001-TS-0453, C001-TS-0454, C001-TS-0455, C001-TS-0456, C001-TS-0457, C001-TS-0458, C001-TS-0460, C001-TS-0461, C001-TS-0462, C001-TS-0463, C001-TS-0464, C001-TS-0465, C001-TS-0466, C001-TS-0467, C001-TS-0468, C001-TS-0469]
+verified_by: [C001-TS-0449, C001-TS-0450, C001-TS-0451, C001-TS-0452, C001-TS-0453, C001-TS-0454, C001-TS-0455, C001-TS-0456, C001-TS-0457, C001-TS-0458, C001-TS-0460, C001-TS-0461, C001-TS-0462, C001-TS-0463, C001-TS-0464, C001-TS-0465, C001-TS-0466, C001-TS-0467, C001-TS-0468, C001-TS-0469, C001-TS-0705]
 components: [C001-COMP-011, C001-COMP-012]
 risk_refs: []
 estimate: L
@@ -27,7 +27,8 @@ by the Bash tool counts as a read.
 
 - **Interfaces:** C001-IF-012 §6, §9; C001-IF-013 (Edit input).
 - **Oracle:** C001-TS-0459 runs in C001-T-096.
-- **DoD:** C001-DOD-004.
+- **Scenario from C001-T-042 (`60-test-plan.md` §8 rule 3, critic CR-12):** C001-TS-0705 checks the content written by Write and Edit in `acceptEdits`, so it runs here with both real tools (C001-TC-058).
+- **DoD:** C001-DOD-004, C001-DOD-007.
 
 ## Targets
 
@@ -54,5 +55,5 @@ by the Bash tool counts as a read.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-004)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-004, C001-DOD-007)
 - [ ] Progress reported

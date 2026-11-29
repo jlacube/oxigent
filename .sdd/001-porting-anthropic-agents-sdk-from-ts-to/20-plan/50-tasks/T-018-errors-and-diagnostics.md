@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-007]
 implements: [C001-REQ-0144, C001-REQ-0145, C001-REQ-0146, C001-REQ-0151, C001-REQ-0152, C001-NFR-009]
 satisfies_ac: []
-verified_by: [C001-TS-01086, C001-TS-01087, C001-TS-01088, C001-TS-01089, C001-TS-01090, C001-TS-01097, C001-TS-01098, C001-TS-01099, C001-TS-01100, C001-TS-01103]
+verified_by: [C001-TS-01086, C001-TS-01087]
 components: [C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: M
@@ -28,6 +28,7 @@ diagnostics mechanism: a `DiagnosticSink` trait, nothing written anywhere withou
 
 - **Interfaces:** C001-IF-001 §12, §13; errors.md §1, §5.
 - **Constraints:** C001-CON-15 (`Error::RuntimeUnavailable`), C001-CON-18.
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** C001-TS-01097 to C001-TS-01100 and C001-TS-01103 need the unpriced-model warning of C001-T-016 and a retried request, so they run in the C001-T-117 extension of C001-TC-016 (`diagnostics.rs`); C001-TS-01088 and C001-TS-01089 need session persistence (C001-TC-068, C001-T-067); C001-TS-01090 runs in C001-TC-097 only (C001-T-094).
 - **DoD:** C001-DOD-001, C001-DOD-021 (diagnostics stay in process), C001-DOD-024, C001-DOD-033.
 
 ## Targets
@@ -64,7 +65,7 @@ diagnostics mechanism: a `DiagnosticSink` trait, nothing written anywhere withou
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-001)
+- [ ] C001-TS-01086, C001-TS-01087 and the module-level diagnostics checks of C001-TC-016 (record fields, levels, routing, redaction of a given record) pass on Linux, macOS and Windows; C001-TS-01097 to C001-TS-01100 and C001-TS-01103 count through the C001-T-117 extension, C001-TS-01088 and C001-TS-01089 through C001-TC-068, C001-TS-01090 through C001-TC-097 (C001-DOD-001)
 - [ ] The error enum is `#[non_exhaustive]`, `Send`, `Sync` and `'static`
 - [ ] The downstream fixture compiles unchanged with one probe variant added to each of the message, system-subtype and error enums
 - [ ] Progress reported

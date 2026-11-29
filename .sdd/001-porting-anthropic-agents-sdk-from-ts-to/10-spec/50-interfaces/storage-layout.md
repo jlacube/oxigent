@@ -68,8 +68,8 @@ and `DirBuilder` mode), not by a later `chmod`, so the umask cannot widen them.
   option first. No match: `Error::SessionNotFound`.
 - **Continue** (C001-REQ-0908): among `projects/<key>/sessions/*.jsonl` of the primary working
   directory, the file with the latest modification time; ties broken by the larger file name.
-- **Working directory and project key of a resumed session** (C001-REQ-0929)
-  [ASSUMPTION: Q-resumecwd-01]. The session runs in the directory recorded in its transcript
+- **Working directory and project key of a resumed session** (C001-REQ-0929; Q-resumecwd-01,
+  confirmed by P-01 in Round 12, Q-assumptions-01). The session runs in the directory recorded in its transcript
   (C001-IF-001 §10). New records are
   appended to the transcript file where it was found, in the project of the recorded directory,
   whatever the key of the resuming query's `cwd` option. A later continue from the recorded

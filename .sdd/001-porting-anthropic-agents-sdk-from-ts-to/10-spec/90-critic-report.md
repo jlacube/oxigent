@@ -4,9 +4,1026 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-REQ-0207, C001-REQ-0223, C001-REQ-0515, C001-REQ-0612, C001-REQ-0628, C001-REQ-0629, C001-REQ-0704, C001-REQ-0715, C001-REQ-0732, C001-REQ-0749, C001-REQ-0757, C001-REQ-0758, C001-REQ-0768, C001-REQ-0769, C001-REQ-0770, C001-REQ-0771, C001-REQ-0830, C001-REQ-0909, C001-REQ-0920, C001-REQ-0929, C001-REQ-0930, C001-REQ-1002, C001-REQ-1013, C001-REQ-1014, C001-REQ-1107, C001-REQ-1109, C001-REQ-1209, C001-REQ-1214, C001-REQ-1216, C001-REQ-1220, C001-REQ-1228, C001-REQ-1232, C001-REQ-1236, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-1246, C001-REQ-1247, C001-AC-0223.1, C001-AC-0612.1, C001-AC-0628.1, C001-AC-0629.1, C001-AC-0715.1, C001-AC-0768.1, C001-AC-0769.1, C001-AC-0770.1, C001-AC-0771.1, C001-AC-0920.1, C001-AC-0929.1, C001-AC-0930.1, C001-AC-1209.1, C001-AC-1214.1, C001-AC-1216.1, C001-AC-1220.1, C001-AC-1242.1, C001-AC-1243.1, C001-AC-1244.1, C001-AC-1245.1, C001-AC-1246.1, C001-AC-1247.1, C001-TS-02083, C001-TS-0661, C001-TS-0662, C001-TS-0663, C001-TS-0664, C001-TS-0665, C001-TS-0666, C001-TS-0667, C001-TS-0668, C001-TS-0669, C001-TS-0792, C001-TS-0793, C001-TS-0794, C001-TS-0795, C001-TS-0796, C001-TS-0797, C001-TS-0798, C001-TS-0939, C001-TS-0941, C001-TS-0942, C001-TS-0943, C001-TS-0944, C001-TS-1136, C001-TS-1137, C001-TS-1294, C001-TS-1295, C001-TS-1301, C001-TS-1304, C001-TS-1310, C001-TS-1311, C001-TS-1312, C001-TS-1313, C001-TS-1314, C001-TS-1316, C001-TS-1317, C001-TS-1318, C001-TS-1319, C001-TS-1320, C001-TS-1321, C001-TS-1322, C001-TS-1323, C001-NFR-006, C001-NFR-016, C001-DOD-006, C001-DOD-007, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-020, C001-DOD-031, C001-IF-001, C001-IF-004, C001-IF-010, C001-IF-011, C001-IF-012, C001-IF-014, C001-CON-05, C001-CON-16, C001-COMP-005, C001-COMP-007, C001-COMP-013, C001-COMP-015, C001-US-0601, C001-US-0706, C001-US-0707, C001-US-0903, C001-US-1203, C001-US-1204, C001-US-1205, C001-US-1206, C001-US-1207, C001-US-1209]
+reviewed_ids: [C001-REQ-0153, C001-REQ-0154, C001-REQ-0203, C001-REQ-0204, C001-REQ-0221, C001-REQ-0237, C001-REQ-0239, C001-REQ-0240, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0449, C001-REQ-0453, C001-REQ-0509, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0520, C001-REQ-0522, C001-REQ-0523, C001-REQ-0525, C001-REQ-0526, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0608, C001-REQ-0609, C001-REQ-0612, C001-REQ-0618, C001-REQ-0628, C001-REQ-0629, C001-REQ-0630, C001-REQ-0631, C001-REQ-0632, C001-REQ-0633, C001-REQ-0634, C001-REQ-0767, C001-REQ-0769, C001-REQ-0770, C001-REQ-0771, C001-REQ-0834, C001-REQ-0929, C001-REQ-0930, C001-REQ-1231, C001-REQ-1244, C001-REQ-1248, C001-NFR-004, C001-NFR-016, C001-AS-01, C001-AS-02, C001-AS-03, C001-AS-04, C001-AC-0239.1, C001-AC-0240.1, C001-AC-0303.1, C001-AC-0325.1, C001-AC-0326.1, C001-AC-0449.1, C001-AC-0511.1, C001-AC-0512.1, C001-AC-0522.1, C001-AC-0527.1, C001-AC-0528.1, C001-AC-0529.1, C001-AC-0530.1, C001-AC-0618.1, C001-AC-0628.1, C001-AC-0629.1, C001-AC-0630.1, C001-AC-0631.1, C001-AC-0632.1, C001-AC-0633.1, C001-AC-0634.1, C001-AC-0834.1, C001-AC-1231.1, C001-AC-1248.1, C001-TS-02085, C001-TS-02086, C001-TS-02087, C001-TS-02088, C001-TS-02089, C001-TS-02090, C001-TS-02091, C001-TS-03005, C001-TS-03050, C001-TS-03051, C001-TS-03052, C001-TS-03053, C001-TS-03054, C001-TS-0494, C001-TS-0517, C001-TS-0519, C001-TS-0557, C001-TS-0558, C001-TS-0559, C001-TS-0560, C001-TS-0561, C001-TS-0562, C001-TS-0563, C001-TS-0564, C001-TS-0636, C001-TS-0661, C001-TS-0664, C001-TS-0665, C001-TS-0672, C001-TS-0673, C001-TS-0674, C001-TS-0675, C001-TS-0676, C001-TS-0677, C001-TS-0678, C001-TS-0679, C001-TS-0680, C001-TS-0681, C001-TS-0682, C001-TS-0683, C001-TS-0856, C001-TS-1332, C001-TS-1334, C001-US-0201, C001-US-0301, C001-US-0405, C001-US-0502, C001-US-0503, C001-US-0504, C001-US-0505, C001-US-0601, C001-US-0807, C001-US-1208, C001-DOD-002, C001-DOD-003, C001-DOD-005, C001-DOD-006, C001-DOD-012, C001-DOD-018, C001-DOD-031, C001-DOD-037, C001-IF-001, C001-IF-004, C001-IF-007, C001-IF-010, C001-IF-011, C001-IF-012, C001-IF-014, C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-006, C001-COMP-012, C001-COMP-013, C001-COMP-015, C001-CON-16, C001-CON-19, C001-REQ-0241, C001-REQ-0531, C001-REQ-0635, C001-REQ-0836, C001-REQ-0757, C001-REQ-1239, C001-AC-0241.1, C001-AC-0513.1, C001-AC-0525.1, C001-AC-0531.1, C001-AC-0635.1, C001-AC-0757.1, C001-AC-0836.1, C001-AC-1239.1, C001-TS-02092, C001-TS-02093, C001-TS-02094, C001-TS-04510, C001-TS-0565, C001-TS-0566, C001-TS-0567, C001-TS-0568, C001-TS-0569, C001-TS-0684, C001-TS-0685, C001-TS-0686, C001-TS-07501, C001-TS-07502, C001-TS-0857, C001-TS-0858, C001-TS-0859, C001-TS-0860, C001-TS-1289, C001-TS-1290, C001-US-0205, C001-US-0506, C001-US-1210, C001-DOD-008, C001-IF-002, C001-IF-003]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — C001-T-100 (2026-11-29)
+
+**Scope.** This is a focused re-review of the 10-spec revision of C001-T-100 (Gate log
+2026-11-29, "Revise"). It covers the IDs the revision added or changed and the IDs linked to them,
+nothing else. The set is in the frontmatter. It comprises:
+- the new requirements C001-REQ-0239, 0240, 0325, 0326, 0527 to 0530 and 0630 to 0634, with
+  their AC and TS (C001-TS-02085 to 02091, 03050 to 03054, 0557 to 0564, 0672 to 0683, 0856 and
+  1334);
+- the amended requirements C001-REQ-0303, 0449, 0510 to 0513, 0520, 0522, 0523, 0608, 0609,
+  0618, 0629 and 0834, and C001-NFR-004;
+- the requirements, NFR and assumptions whose `[ASSUMPTION]` marker was removed under
+  Q-assumptions-01: C001-REQ-0153, 0154, 0203, 0204, 0221, 0237, 0453, 0526, 0612, 0767, 0769
+  to 0771, 0929 and 0930, C001-NFR-016, and C001-AS-01 to C001-AS-04;
+- the adjusted scenarios and notes: C001-TS-0519, 0636, 0661, 0664 and 0665; the notes under
+  C001-TS-03005 and C001-TS-1332; the titles of C001-AC-0512.1, 0522.1 and 0834.1; and the
+  scenarios whose `@assumption` tag was removed (checked for the tag only);
+- C001-DOD-002, 003, 005, 006 and 037, plus C001-DOD-018 and 031 through C001-NFR-004 and
+  C001-NFR-016;
+- interfaces:
+  - C001-IF-001 §2, §11 and §13;
+  - C001-IF-004 "Terminal input", "Terminal state" and "Exit codes";
+  - C001-IF-007 `env`;
+  - C001-IF-010;
+  - C001-IF-011 §6 and §10;
+  - C001-IF-012 §2, §9 and §10;
+  - C001-IF-014 §1, §2 and §7;
+  - errors.md ERR-CFG-009, ERR-CFG-021, ERR-TOOL-001, ERR-TOOL-012 and ERR-TOOL-020;
+- architecture C001-COMP-002, 004, 005, 006, 012, 013 and 015, the §6 table, §6.1 and §6.2;
+  C001-CON-16 and C001-CON-19;
+- the glossary entries "Final directory" and "Git Bash path option", 00-index and 70-dod.
+
+Not in the set:
+- the 20-plan task files that cite these IDs, which belong to the G3 re-approval;
+- the earlier findings CR-9, CR-19, CR-20 and CR-22, whose IDs the revision does not touch.
+
+P-01's decisions taken as final:
+- questions-log Rounds 11 to 13: Q-bashcwdnone-01, Q-webfetchcharset-02, Q-proxyscheme-03,
+  Q-macoscase-01, Q-wslalias-01, Q-assumptions-01, Q-proxyreload-01 and Q-bashcwdbad-01;
+- the 20-plan answers they build on: Q-bashcwd-01, Q-webfetchbody-01, Q-webfetchcharset-01,
+  Q-proxyscheme-01, Q-proxyscheme-02 and Q-mintty-01.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 47 errors, 0 warnings, 0 info.
+  - All 47 are TR-06 (13 new requirements implemented by no task) or TR-08 (34 new scenarios
+    mapped to no test case).
+  - 20-plan is being re-mapped in parallel, so they are not reported as spec findings.
+- `sdd trace 001`:
+  - TR-01 to TR-05 at 100 % (73 US, 452 REQ, 452 AC with scenarios, 16 NFR, every REQ and NFR
+    covered by a DoD item), with 930 TS;
+  - "open items: 4". All four lie outside 10-spec, and `85-open-items.md` lists 0.
+- `git diff HEAD` of `10-spec/` for the changed lines.
+
+**Limitations.**
+- The spec files were edited while this review ran.
+  - A first search found 31 scenarios still tagged `@assumption`; at the end of the review none
+    was left. The index TS column was also updated during the review.
+  - Evidence lines below are those of the files at the end of the review, re-checked before
+    writing.
+- CR-25 rests on Git for Windows' default mount of `/tmp` on the user's temporary directory. The
+  critic knows this fact but did not check it on a Windows runner in this review.
+- Facts not checked against running software:
+  - the Encoding Standard label facts of CR-24 (not run against `encoding_rs`);
+  - the bash redirection order and errexit behaviour of CR-36 (not run in bash).
+- Not re-read: the unchanged requirements of the touched capabilities, the research notes, and the
+  20-plan ADRs, which are cited only as the spec cites them.
+
+### Summary (this revision)
+| blocker | major | minor |
+|---|---|---|
+| 0 | 5 | 8 |
+
+- **Major:**
+  - CR-24: the requirement and the interface decode a `replacement` label (for example
+    `iso-2022-kr`) differently.
+    - C001-REQ-0632, read literally, decodes it per the Encoding Standard.
+    - C001-IF-012 §10 and C001-TS-0678 decode it as UTF-8.
+    - Owner: spec writer.
+  - CR-25: on Windows, a report in a Git Bash mount form such as `/tmp/...` counts as a bad
+    report.
+    - The test workspace W lies under `%TEMP%`, so it is affected.
+    - Owner: architect, with the spec writer for C001-REQ-0525.
+  - CR-26: no outcome is defined when the session's current directory no longer exists.
+    - Under C001-REQ-0527 the Bash tool can stay stuck in a deleted directory.
+    - Owner: P-01 (Q-bashcwdgone-01), then the spec writer, architect and test designer.
+  - CR-27: the outcome for a report path that holds no regular file is defined only in
+    C001-IF-012 §9.
+    - It conflicts with a link-following reading of C001-REQ-0527.
+    - No scenario tests the guard.
+    - Owner: spec writer and test designer.
+  - CR-28: the new metric parts of C001-NFR-004 (the `aws-lc-sys` ban, no process-wide
+    provider) have no DoD evidence; C001-DOD-018 is unchanged. Owner: spec writer.
+- **Minor:**
+  - CR-29: C001-REQ-0634 cannot be observed at the system boundary.
+  - CR-30: the body-cap wording.
+  - CR-31: C001-REQ-0834 bundles two reloads, and C001-TS-0856 misses one check.
+  - CR-32: the component and interface registries.
+  - CR-33: C001-REQ-0449 outside a git repository.
+  - CR-34: the size hint of C001-US-0502.
+  - CR-35: the DoD preamble and the index counts.
+  - CR-36: the Bash epilogue.
+
+### Earlier findings touched by the revision
+| Finding | Status after this revision | Evidence |
+|---|---|---|
+| CR-12 | resolved | Q-webfetch-01 is now confirmed by P-01: "Unspecified addresses (Q-loopback-01) and link-local addresses (Q-webfetch-01) confirmed by P-01, Q-assumptions-01 (10-spec Round 12)." — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:153` |
+| CR-13 | resolved for the items it lists | 0 markers ("Total: 0 (none)", `10-spec/85-open-items.md:12`); no "pending" and no backticked Acceptance field is left in a requirements file; the index REQ, AC and TS counts match `sdd trace 001`. The new stale counts are CR-35 |
+| CR-14 | resolved | The CAP-07 overflow block is documented (`10-spec/00-index.md:85`). Every new TS ID lies inside its capability's block, with C001-TS-1334 in CAP-12's overflow |
+| CR-21 | resolved | The statement of C001-REQ-0612 refuses "one of the two cloud metadata addresses `fd00:ec2::254` (in any IPv6 notation) and `100.100.100.200`" — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:152`; P-01 answered Q-webfetch-02 in Round 10 |
+| CR-23 | resolved | "Then starting the query fails with the configuration error ERR-CFG-004, whose option is "resume"" — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:445`; CLI scenario C001-TS-1325 |
+| CR-9, CR-19, CR-20, CR-22 | not re-reviewed | outside the revision set |
+
+### Brief-specific checks
+1. **C001-REQ-0834 applies proxy variables to the proxy rules only.** Consistent across the
+   artifacts:
+   - C001-REQ-0834 applies the re-read proxy variables "to the proxy rules of C001-IF-014 §2".
+   - The `env` description of C001-IF-007 keeps "the whole environment of tool subprocesses and
+     of the key helper, proxy variables included" as applied at query start.
+   - C001-IF-014 §2, C001-IF-011 §10 item 4 and the consumer table of C001-IF-001 §11 say the
+     same.
+   - The scenario does not check the Bash side for a proxy variable: CR-31.
+2. **C001-REQ-0527 against C001-REQ-0512 and C001-IF-012 §9 step 3.**
+   - The no-report cases do not overlap with the report cases. The no-report cases are a missing
+     file, a zero-byte file and a terminated process tree. C001-REQ-0512 explicitly lets
+     C001-REQ-0527 decide first.
+   - `cd sub && exit 0` gives no report (C001-TS-0519 row 3, C001-TS-0557).
+   - Content that the command writes before `exit` is judged like any other report
+     (C001-TS-0560).
+   - Two cases are left open: a path that holds no regular file (CR-27) and a start directory
+     that the command deleted (CR-26).
+3. **Details the architect added.**
+   - The 131 074-byte read limit is consistent: 131 072 bytes of path, one line feed, and one
+     byte more.
+     - Its only observable effect is a bad report.
+     - Row 5 of C001-TS-0559 cannot tell the length limit from a missing directory, because both
+       reset with the notice.
+     - No finding: both branches give the same outcome.
+   - No following of symbolic links, and a regular file only: CR-27.
+   - `/usr/bin` as a bad report is right for `/usr/bin`, but the same rule also catches `/tmp/...`:
+     CR-25.
+   - A `replacement` label counted as unknown: CR-24.
+4. **C001-REQ-0634 is reachable only at unit level:** CR-29.
+5. **CLI exit code 3 in C001-TS-1334:** consistent with the interfaces.
+   - C001-IF-004 gives code 3 for "an SDK error before or during a run: ... invalid
+     configuration" (`10-spec/50-interfaces/oxigent-cli.md:277`).
+   - ERR-CLI-003 writes `error: <Error Display> (<code>)`.
+   - The ERR-CFG-021 row says "the CLI app reports it as ERR-CLI-003".
+   - The Targets row of C001-T-100 still says "exits with the failed-run status". That is plan
+     text for the planner to align, not a spec finding.
+6. **Leftover `@assumption` tags:** none is left in any scenario at the end of the review. The
+   70-dod.md preamble still describes them: CR-35.
+7. **00-index counts:**
+   - The TS column now sums to 930, which equals `sdd trace 001`.
+   - Each capability's increase equals its number of new scenarios.
+   - REQ and AC are 452.
+   - CON and DOD still read 18 and 36: CR-35.
+8. **C001-US-0502 with 11 requirements:** CR-34.
+9. **P-01's decisions of Rounds 11 to 13:** no contradiction found.
+   - Q-bashcwdnone-01 → C001-REQ-0527.
+   - Q-webfetchcharset-02 → C001-REQ-0632 (with the gap of CR-24).
+   - Q-proxyscheme-03 → C001-REQ-0239, 0240 and 0634, and C001-IF-014 §2.
+   - Q-macoscase-01 → C001-IF-011 §6 and architecture §6.1.
+   - Q-wslalias-01 → C001-REQ-0522 and 0523, C001-IF-012 §9 and C001-TS-0564.
+   - Q-assumptions-01 → no marker left.
+   - Q-proxyreload-01 → C001-REQ-0834.
+   - Q-bashcwdbad-01 → C001-REQ-0512, C001-REQ-0513 and C001-TS-0559.
+
+### CR-24 — A label that names the replacement encoding: the requirement decodes with it, the interface and the scenario decode as UTF-8
+- **Severity:** major
+- **Refs:** C001-REQ-0632, C001-AC-0632.1, C001-TS-0678, C001-IF-012
+- **Evidence:**
+  - "otherwise with the encoding that the `charset` parameter of the `Content-Type` header names in the WHATWG Encoding Standard, and otherwise as UTF-8" — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:210`
+  - "no `charset` parameter, or a label that the WHATWG Encoding Standard does not define, gives UTF-8" — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:211`
+  - "a label that the Encoding Standard maps to its `replacement` encoding counts as unknown;" — `10-spec/50-interfaces/builtin-tools.md:408-409`
+  - "| a label that maps to the replacement encoding | text/plain; charset=iso-2022-kr  | 63 61 66 C3 A9  | "café"" — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:835`
+  - "UTF-8, BOM wins, no meta (Recommended) — matches the encoding_rs API checked by C001-T-003 (`Encoding::for_label`, UTF-8 fallback," — `10-spec/questions-log.md:325`
+- **Why it matters:**
+  - The Encoding Standard defines `iso-2022-kr`, `iso-2022-cn`, `hz-gb-2312` and `csiso2022kr`
+    as labels.
+    - They name its `replacement` encoding, which decodes a non-empty body to a single U+FFFD.
+    - `Encoding::for_label` returns that encoding for them.
+  - Read literally, C001-REQ-0632 gives one U+FFFD for row 4 of C001-TS-0678. So does the option
+    text P-01 chose.
+  - The interface and the scenario expect "café" for the same row. A tester working from the
+    requirement fails a correct implementation, and the reverse.
+  - The interface's rule is the better one: a page decoded to one character helps nobody. It
+    refines Q-webfetchcharset-02, though, and P-01 sees that refinement only in the interface.
+- **Suggested fix:**
+  - Add to the statement of C001-REQ-0632: "a label that the standard maps to its replacement
+    encoding counting as not defined".
+  - Note in the rationale that this refines Q-webfetchcharset-02: the lookup runs without the
+    replacement encoding.
+  - Present the refinement to P-01 at the G2 re-approval.
+- **Status:** open
+
+### CR-25 — On Windows, a directory under a Git Bash mount point such as /tmp gives a bad report, and the test workspace lies under %TEMP%
+- **Severity:** major
+- **Refs:** C001-REQ-0525, C001-REQ-0510, C001-REQ-0512, C001-IF-012, C001-TS-0517
+- **Evidence:**
+  - "On Windows they must be UTF-8, a Git Bash form (`/c/dir`) is mapped to `C:\dir` (C001-REQ-0525), and the result must be an absolute Windows path (a Git Bash path outside a drive, such as `/usr/bin`, is not);" — `10-spec/50-interfaces/builtin-tools.md:227-229`
+  - "THE Bash tool SHALL treat a directory written in Windows form (`C:\dir`) and the same directory written in Git Bash form (`/c/dir`) as one directory" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:272`
+  - "`oxigent_status=$?; pwd -P >| "$OXIGENT_CWD_FILE" 2>/dev/null; exit "$oxigent_status"`" — `10-spec/50-interfaces/builtin-tools.md:194`
+  - "`W` is a fresh temporary directory and the working directory of the query" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:16`
+  - "On Windows, directories printed by `pwd` are compared per C001-REQ-0525" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:25-26`
+- **Why it matters:**
+  - Git Bash prints a directory in the form of its mount table.
+    - Git for Windows mounts `/tmp` on the user's temporary directory. In
+      `C:\Users\u\AppData\Local\Temp\x`, `pwd -P` therefore prints `/tmp/x`, not
+      `/c/Users/u/AppData/Local/Temp/x`.
+    - The Git installation itself prints as `/`, `/usr` and `/mingw64`.
+  - Under step 3, such a report is a bad report: the directory resets and the notice is appended,
+    whatever the command did.
+  - The CAP-05 scenarios run on Windows with W under `%TEMP%`, as a "fresh temporary directory".
+    - Every command there, `pwd` included, would end with "Shell cwd was reset to" W.
+    - Carry-over (C001-TS-0517) would fail.
+    - A user whose project lies under `%TEMP%` meets the same problem.
+  - The comparison rule of the scenarios ("compared per C001-REQ-0525") has the same gap.
+  - Verification: the mount fact comes from Git for Windows' default `/etc/fstab`. It was not
+    checked on a runner here; C001-T-052 can check it with one command.
+- **Suggested fix:**
+  - On Windows, have the epilogue write the Windows form, for example with MSYS bash's `pwd -W`
+    or with `cygpath -m "$(pwd -P)"`. Alternatively, map every Git Bash absolute path through the
+    mount table.
+  - Keep the bad-report rule for paths that still have no drive form.
+  - Extend C001-REQ-0525 to every Git Bash form of the directory, mount points included, and
+    extend the scenarios' comparison rule with it.
+  - Add a `@windows-gitbash` row with W under `%TEMP%` to C001-TS-0517 or C001-TS-0559.
+- **Status:** open
+
+### CR-26 — No outcome when the session's current directory no longer exists; the Bash tool can stay in a deleted directory for the rest of the session
+- **Severity:** major
+- **Refs:** C001-REQ-0527, C001-REQ-0509, C001-US-0502, C001-IF-012, C001-TS-0561
+- **Evidence:**
+  - "IF a command leaves no directory report, its report file (C001-IF-012 §9) being missing or empty when the command's process has exited or the Bash tool having terminated the command's process tree (C001-REQ-0518), THEN THE Bash tool SHALL start the next command of the session in the directory in which that command started" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:134`
+  - "or `pwd -P` printed nothing (bash does so when the final directory was deleted), so the epilogue left the file empty." — `10-spec/50-interfaces/builtin-tools.md:249-250`
+  - "started in the session's current directory (C001-REQ-0501," — `10-spec/50-interfaces/builtin-tools.md:190`
+  - "| fails to start                | the session's current directory W/sub was removed after the previous call | true" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:460`
+  - Only the first command is covered: "n/a: a missing working directory fails the query start (C001-REQ-0147)" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:898`
+- **Why it matters:**
+  - Some commands delete the directory they run in, for example `make distclean` or
+    `git checkout` run from `W/build`, or `rm -rf "$PWD"`.
+    - Such a command leaves `pwd -P` empty, so it leaves no report.
+    - The session then keeps the deleted directory (C001-REQ-0527).
+    - Another process can also delete the directory, as C001-TS-0561 assumes.
+  - The next command cannot start in that directory.
+    - Its report file stays empty, which again counts as "no report", so the directory is kept.
+    - Every later Bash call of the session fails the same way.
+    - The model cannot `cd` out, because no command runs.
+  - No requirement or interface line says what the call returns in that case. The "fails to
+    start" row of C001-TS-0561 therefore rests on an undefined outcome.
+  - P-01 decided the neighbouring cases but not this one:
+    - Q-bashcwdnone-01: no report keeps the directory unchanged;
+    - Q-bashcwdbad-01: a report that names a missing directory resets with the notice.
+- **Suggested fix:**
+  - Put Q-bashcwdgone-01 to P-01 (questions block of this review).
+  - Then add a CAP-05 requirement with AC and TS. For example: IF the session's current directory
+    does not exist when a Bash command starts, THEN THE Bash tool SHALL start it in the query's
+    working directory and append the notice of C001-REQ-0513.
+  - Mirror the rule in C001-IF-012 §9, and give the C001-TS-0561 row its outcome.
+- **Status:** open
+
+### CR-27 — A report path that holds no regular file: outcome only in the interface, at odds with a link-following reading of C001-REQ-0527, and no scenario for the guard
+- **Severity:** major
+- **Refs:** C001-REQ-0527, C001-REQ-0512, C001-AC-0512.1, C001-TS-0559, C001-IF-012
+- **Evidence:**
+  - "inspects that path without following a symbolic link." — `10-spec/50-interfaces/builtin-tools.md:215-216`
+  - "Otherwise the runtime reads the file when it is a regular file, at most 131 074 bytes (one more than the longest directory report), so that a link, FIFO or device put in its place cannot block or flood the read." — `10-spec/50-interfaces/builtin-tools.md:222-224`
+  - A bad report covers the case where "the path holds no regular file (a directory, a symbolic link, a FIFO) or the read fails" — `10-spec/50-interfaces/builtin-tools.md:231-232`
+  - "its report file (C001-IF-012 §9) being missing or empty" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:134`
+  - "or holds content that does not name an existing directory by an absolute path" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:118`
+  - The rows of C001-TS-0559 are a relative path, a missing directory, a regular file, two line feeds, an over-long path and non-UTF-8 bytes (`10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:353-362`). No scenario puts a link, a FIFO or a directory at the report path.
+- **Why it matters:**
+  - A command can replace the runtime's file, for example with
+    `rm "$OXIGENT_CWD_FILE"; mkfifo "$OXIGENT_CWD_FILE"` or with `ln -s`.
+    - Opening a FIFO that has no writer blocks.
+    - An implementation that simply opens and reads the path would hang the session task after
+      the call, with no timeout.
+    - The interface guards against this, but nothing tests the guard.
+  - The requirements do not state the rule:
+    - A symbolic link to an empty file is "empty" if the link is followed. C001-REQ-0527 then
+      keeps the directory with no notice, while the interface gives a bad report, which resets
+      with a notice.
+    - A FIFO or a directory neither "holds content" nor is "missing or empty".
+- **Suggested fix:**
+  - State in C001-REQ-0512 that a report path holding anything other than a regular file, or a
+    file that cannot be read, counts as content that names no directory.
+  - State in C001-REQ-0527 that the file is inspected without following links.
+  - Add rows to C001-TS-0559. Each row expects W with the notice and a call that ends within its
+    timeout:
+    - a symbolic link to a file that holds the absolute path of W/sub;
+    - a FIFO (Unix);
+    - a directory.
+- **Status:** open
+
+### CR-28 — The new parts of C001-NFR-004 have no DoD evidence
+- **Severity:** major
+- **Refs:** C001-NFR-004, C001-DOD-018, C001-CON-19
+- **Evidence:**
+  - "**Statement:** THE workspace SHALL resolve no TLS implementation other than rustls in the dependency graph of any of its crates, within the threshold." — `10-spec/30-nfr/nfr.md:59`
+  - "and, while ring is the rustls crypto provider, of crates named `aws-lc-sys`; (b) number of calls in workspace sources that install a process-wide rustls `CryptoProvider`." — `10-spec/30-nfr/nfr.md:60`
+  - "**Threshold:** 0 crates and 0 calls." — `10-spec/30-nfr/nfr.md:61`
+  - "| C001-DOD-018 | The CI dependency check reports 0 crates named `openssl`, `openssl-sys` or `native-tls` in the resolved graph of every workspace crate for all targets and features | command-output | C001-NFR-004 |" — `10-spec/70-dod.md:67`
+  - "the C001-NFR-004 check runs it" — `10-spec/60-architecture/constraints.md:20`
+- **Why it matters:**
+  - C001-DOD-018 is the only DoD evidence of C001-NFR-004.
+    - It can pass with `aws-lc-sys` in the graph, and with a workspace crate that installs a
+      process-wide provider.
+    - The two constraints that C001-T-100 recorded from C001-ADR-001 are therefore never checked
+      at the implementation gate.
+  - The statement speaks of TLS implementations other than rustls.
+    - `aws-lc-sys`, a rustls provider, is not one, and neither is a call that installs a
+      process-wide provider.
+    - Only the metric carries these two rules.
+- **Suggested fix:**
+  - Extend C001-DOD-018 to the full threshold:
+    - 0 crates named `openssl`, `openssl-sys` or `native-tls`;
+    - 0 crates named `aws-lc-sys` while ring is the provider;
+    - 0 process-wide provider installs found by the source search.
+  - Widen the statement of C001-NFR-004 to "no TLS implementation other than rustls and no second
+    or process-wide rustls provider", or move the provider rules to a second NFR.
+- **Status:** open
+
+### CR-29 — C001-REQ-0634 describes a call outcome that no run can reach, and its scenario tests an internal function
+- **Severity:** minor
+- **Refs:** C001-REQ-0634, C001-AC-0634.1, C001-TS-0682, C001-TS-0683
+- **Evidence:**
+  - "THEN THE WebFetch tool SHALL fail the call with the proxy-value configuration error of C001-IF-014 §2 that names the variable without its value, without a connection attempt." — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:252`
+  - "When the WebFetch page-request path selects the proxy for a page request to "<scheme>://docs.example.test/page" with the proxy opt-in, through the proxy rule function of C001-IF-014 §2" — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:1050`
+  - "Unit-level check: an end-to-end run cannot reach this path." — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:1061`
+- **Why it matters:**
+  - An observer outside the system cannot decide pass or fail (R2): C001-REQ-0239 and
+    C001-REQ-0240 end the query or the turn first.
+  - How "fail the call" would show is left undefined: as an error tool result, or as a query
+    error.
+  - C001-TS-0682 binds the test to the name and shape of an internal function. A refactoring that
+    keeps the behaviour still breaks the scenario.
+  - The guarantee that matters end to end is that no page request goes through a proxy whose
+    value fails the check. C001-TS-0683 shows that, but the requirement does not state it.
+- **Suggested fix:**
+  - Restate C001-REQ-0634 as the observable guarantee, for example: "WHERE the application gives
+    the WebFetch proxy opt-in, THE WebFetch tool SHALL send no page request through a proxy whose
+    variable fails the proxy value check of C001-IF-014 §2". C001-TS-0683 verifies it.
+  - Keep the shared-function check of Q-proxyscheme-02 in case 3 of C001-IF-014 §2 "Where it
+    runs", and as a unit test in the test plan.
+- **Status:** open
+
+### CR-30 — The body-cap requirements leave three points to the interface
+- **Severity:** minor
+- **Refs:** C001-REQ-0630, C001-REQ-0631, C001-REQ-0617, C001-REQ-0618, C001-TS-0675, C001-IF-012
+- **Evidence:**
+  - "IF the body of the response to a page request is larger than 10 485 760 bytes, whether the page request connects directly or through a proxy, THEN THE WebFetch tool SHALL return an error result of kind `too_large`" — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:119`
+  - "SHALL close the connection of that page request after reading at most 10 485 760 bytes of the body" — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:127`
+  - "a body without `Content-Length` (chunked, or ended by closing the connection) stops being read at byte 10 485 761." — `10-spec/50-interfaces/builtin-tools.md:394-395`
+  - "a `Content-Length` above 10 485 760 is refused when the headers arrive, after the status check and the media-type check on the headers" — `10-spec/50-interfaces/builtin-tools.md:392-393`
+  - "Scenario Outline: C001-TS-0675 — With a Content-Length above the cap, <check> decides first" — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:348`
+  - "counted after chunked transfer decoding" — `10-spec/50-interfaces/builtin-tools.md:388`
+- **Why it matters:**
+  - **Precedence.** Take a 404 or `image/png` response with a 20 MiB `Content-Length`.
+    - It meets C001-REQ-0630 (`too_large`) and also C001-REQ-0617 or C001-REQ-0618.
+    - Only the interface says which error wins, and C001-TS-0675 tests that order.
+  - **Byte count.** The requirement promises that at most 10 485 760 bytes are read, while the
+    interface reads byte 10 485 761 to detect the excess. Neither number can be observed, as the
+    16 MiB margin of C001-TS-0676 shows.
+  - **Content codings.**
+    - The cap counts bytes after transfer decoding.
+    - Nothing says whether WebFetch accepts a `Content-Encoding` such as gzip, or whether the cap
+      counts decoded bytes.
+    - A small compressed body that the client decodes can break the memory bound that the cap
+      exists for.
+- **Suggested fix:**
+  - State the precedence in C001-REQ-0630: the cap applies after the status and media-type
+    checks.
+  - Reword C001-REQ-0631 to "stop reading once more than 10 485 760 bytes have arrived".
+  - State in C001-IF-012 §10 whether page requests accept content codings and, if they do, that
+    the cap counts decoded bytes.
+- **Status:** open
+
+### CR-31 — C001-REQ-0834 bundles two reloads, and C001-TS-0856 does not check that the Bash environment keeps its proxy variables
+- **Severity:** minor
+- **Refs:** C001-REQ-0834, C001-AC-0834.1, C001-TS-0856, C001-IF-007
+- **Evidence:**
+  - "THE runtime SHALL apply the permission rules and additional directories of the loaded settings files, and the proxy variables `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, `http_proxy`, `https_proxy` and `no_proxy` of their `env` key to the proxy rules of C001-IF-014 §2, as these files are on disk at that moment." — `10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/requirements.md:302`
+  - "When the model requests a Bash call "echo \"[$MARKER]\"" in turn 2" — `10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md:788`
+  - "And the Bash tool result holds the standard output "[v1]"" — `10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md:791`
+  - "and the whole environment of tool subprocesses and of the key helper, proxy variables included, stay as applied at query start" — `10-spec/50-interfaces/settings.schema.json:28`
+- **Why it matters:**
+  - Two outcomes that can fail independently share one SHALL (R1): the permission reload and the
+    proxy reload.
+    - C001-REQ-0240 depends on the second one only.
+    - This is minor, not major: the trigger is the same, so is the priority (Could), and the
+      scenarios are already separate.
+  - Q-proxyreload-01 re-applies the proxy variables to the proxy rules only.
+    - C001-TS-0856 shows that `MARKER` stays at v1.
+    - An implementation that also re-applies `HTTP_PROXY` to the Bash environment still passes
+      it.
+- **Suggested fix:**
+  - Split the proxy reload into its own requirement; C001-REQ-0240 then cites it.
+  - Add to C001-TS-0856 a Bash call `echo "[$HTTP_PROXY]"` whose output is "[]".
+- **Status:** open
+
+### CR-32 — The component and interface registries do not list the new requirements
+- **Severity:** minor
+- **Refs:** C001-COMP-002, C001-COMP-004, C001-COMP-006, C001-COMP-012, C001-COMP-013, C001-IF-012, C001-IF-014
+- **Evidence:**
+  - The Realizes lists of C001-COMP-002 (`10-spec/60-architecture/architecture.md:57`), C001-COMP-004 (`:75`), C001-COMP-012 (`:147`) and C001-COMP-013 (`:156`) name none of C001-REQ-0239, 0240, 0325, 0326, 0527 to 0530 or 0630 to 0634. A search of architecture.md for these IDs finds none.
+  - "reloads permission settings at turn start" — `10-spec/60-architecture/architecture.md:92`. This is C001-COMP-006, which realizes C001-REQ-0834, and C001-REQ-0834 now also reloads proxy variables.
+  - The C001-IF-012 row of `10-spec/50-interfaces/README.md:23` lists C001-REQ-0527 to 0530 but not C001-REQ-0325, 0326 or 0630 to 0634. The C001-IF-014 row (`:25`) lacks C001-REQ-0634.
+  - "SIGTERM and SIGCONT, 500 ms grace, SIGKILL" — `10-spec/60-architecture/architecture.md:251`
+  - "SIGTERM to the group, 500 ms grace, SIGKILL to the group" — `10-spec/50-interfaces/builtin-tools.md:286`
+- **Why it matters:**
+  - The planner assigns tasks through components (C001-T-100 step 5). The G3 re-approval checks
+    the re-mapping through the trace from requirement to component (D4).
+  - The SIGCONT step exists in one place only, so an implementer of C001-IF-012 §9 leaves it out.
+- **Suggested fix:**
+  - Add the 13 requirements to the Realizes lists:
+    - C001-REQ-0239 and 0240 to C001-COMP-002;
+    - C001-REQ-0325 and 0326 to C001-COMP-004;
+    - C001-REQ-0527 to 0530 to C001-COMP-012;
+    - C001-REQ-0630 to 0634 to C001-COMP-013.
+  - Extend the responsibility of C001-COMP-006 with the proxy reload.
+  - Complete the two README rows.
+  - Either add the SIGCONT step to C001-IF-012 §9 or drop it from §6.1.
+- **Status:** open
+
+### CR-33 — Grep outside a git repository has no scenario
+- **Severity:** minor
+- **Refs:** C001-REQ-0449, C001-AC-0449.1, C001-TS-0494
+- **Evidence:**
+  - "**Parity:** ripgrep applies `.gitignore` rules only inside a git repository by default; the Grep tool applies them outside a git repository too (C001-ADR-006)." — `10-spec/20-capabilities/CAP-04-file-and-search-tools/requirements.md:448`
+  - "Given W is a git repository whose ".gitignore" holds the line "target/"" — `10-spec/20-capabilities/CAP-04-file-and-search-tools/acceptance.md:1141`. This is the only scenario of C001-AC-0449.1.
+- **Why it matters:**
+  - The revision records a behaviour that differs from ripgrep's default and from the library
+    default.
+  - An implementation that keeps the default passes C001-TS-0494 and still breaks the recorded
+    behaviour.
+  - The parity note then documents something that no test shows.
+- **Suggested fix:** Add a row or scenario to C001-AC-0449.1 in which W is not a git repository
+  and its `.gitignore` excludes `target/`.
+- **Status:** open
+
+### CR-34 — C001-US-0502 grew to 11 requirements with size hint S
+- **Severity:** minor
+- **Refs:** C001-US-0502, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530
+- **Evidence:**
+  - "- **Priority:** Should · **Size hint:** S · **Capability:** C001-CAP-05" — `10-spec/20-capabilities/CAP-05-bash-tool/stories.md:30`
+  - "C001-REQ-0525, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530" — `10-spec/20-capabilities/CAP-05-bash-tool/stories.md:32`
+- **Why it matters:**
+  - The story is still one outcome, so INVEST holds for independence and value. "Small" no longer
+    holds.
+  - The story now carries the whole report-file mechanism:
+    - creation of the file;
+    - validation into three outcomes;
+    - clean-up;
+    - the exemption from the `env` inputs;
+    - simultaneous commands.
+  - For comparison, C001-US-0504 has three requirements and is sized M.
+  - Size hints feed the plan estimates.
+- **Suggested fix:** Raise the size hint to M, or move C001-REQ-0527 to C001-REQ-0530 into a story
+  of their own ("report the final directory reliably").
+- **Status:** open
+
+### CR-35 — The DoD preamble and the index ID counts are not updated
+- **Severity:** minor
+- **Refs:** C001-DOD-031, C001-NFR-016, C001-CON-19, C001-DOD-037
+- **Evidence:**
+  - "Scenarios tagged `@assumption` check behaviour that a requirement marks with an assumption" — `10-spec/70-dod.md:16`
+  - "follows the assumption Q-evalsample-01 that C001-NFR-016 marks" — `10-spec/70-dod.md:20`
+  - "| CON | 18 |" — `10-spec/00-index.md:101`. C001-CON-19 is defined at `10-spec/60-architecture/constraints.md:20`.
+  - "| DOD | 36 |" — `10-spec/00-index.md:111`. C001-DOD-037 is defined at `10-spec/70-dod.md:86`.
+  - "the other counts at the critic fixes of spec step 7" — `10-spec/00-index.md:93`. The TS count (930) is the revision's.
+- **Why it matters:**
+  - No scenario carries the tag any more, and C001-NFR-016 no longer marks an assumption. The
+    preamble still tells readers to expect scenarios that may change at G2.
+  - The index is P-01's navigation for the G2 re-approval.
+- **Suggested fix:**
+  - Replace the preamble sentences with "the fatigue-guard choices were confirmed by P-01 in
+    Q-assumptions-01".
+  - Set CON to 19 and DOD to 37, and make the note say which counts date from the revision.
+- **Status:** open
+
+### CR-36 — The epilogue's error redirection comes too late, and inherited shell options can change the exit status
+- **Severity:** minor
+- **Refs:** C001-IF-012, C001-REQ-0527, C001-TS-0557
+- **Evidence:**
+  - "`oxigent_status=$?; pwd -P >| "$OXIGENT_CWD_FILE" 2>/dev/null; exit "$oxigent_status"`" — `10-spec/50-interfaces/builtin-tools.md:194`
+  - "| unsets the report variable                  | cd sub && unset OXIGENT_CWD_FILE" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:418`
+- **Why it matters:**
+  - Bash performs redirections left to right.
+    - `>| "$OXIGENT_CWD_FILE"` fails when the variable is unset, as in that row of C001-TS-0557,
+      or when it points at a path that cannot be written.
+    - Its error is written before `2>/dev/null` takes effect.
+    - A line such as `bash: : No such file or directory` therefore lands in the tool result that
+      the model reads.
+  - `eval "$1"` runs in the same shell, so options the command set stay in force for the epilogue.
+    - Under `set -e`, a failing `pwd -P` (deleted directory) or a failing redirection exits the
+      shell with status 1 before `exit "$oxigent_status"` runs.
+    - Under `set -u`, an unset variable has the same effect.
+    - The call then reports exit code 1 for a command that succeeded.
+- **Suggested fix:**
+  - Write the epilogue as
+    `oxigent_status=$?; set +eu; { pwd -P >| "$OXIGENT_CWD_FILE"; } 2>/dev/null; exit "$oxigent_status"`,
+    or put `2>/dev/null` before the output redirection.
+  - Add to the unset row of C001-TS-0557 that standard error holds no line from the epilogue.
+- **Status:** open
+
+### Rubric (revision set)
+The rows apply to the reviewed set only. The plan and ideation-readiness rubrics do not apply to
+this phase: TR-06 and TR-08 belong to 20-plan's re-mapping.
+
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | pass |
+| stories | S2 Value / outcome stated | pass |
+| stories | S3 INVEST | CR-34 |
+| stories | S4 Every story has ≥ 1 requirement | pass |
+| stories | S5 Out of scope stated where a neighbour exists | pass |
+| stories | S6 Traces to the ideation | pass |
+| requirements | R1 Singular outcome | CR-31 |
+| requirements | R2 Testable | CR-29 |
+| requirements | R3 Unambiguous | CR-27, CR-30 |
+| requirements | R4 Correct EARS pattern | pass |
+| requirements | R5 Implementation-free | pass |
+| requirements | R6 Complete | CR-26 |
+| requirements | R7 Consistent | CR-24, CR-25 |
+| requirements | R8 Feasible | pass |
+| requirements | R9 Necessary | pass |
+| requirements | R10 Measurable values carry units and limits | pass |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass |
+| NFRs | N1 ISO 25010 category | pass |
+| NFRs | N2 Metric with unit | pass |
+| NFRs | N3 Threshold set | pass |
+| NFRs | N4 Feasible method and environment | pass |
+| NFRs | N5 Covered by a DoD item | CR-28 |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass |
+| acceptance | A2 Scenarios observable and concrete | pass |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases present | CR-27, CR-31, CR-33 |
+| acceptance | A5 `n/a` cells justified | pass |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | n/a: no domain entity or invariant changed; only two glossary entries |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | n/a: no lifecycle changed; the three report outcomes of C001-IF-012 §9 form a decision table, not a lifecycle |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | pass |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | CR-32 |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | pass |
+| DoD and index | O1 Every REQ and NFR covered | pass |
+| DoD and index | O2 Evidence types fit the statements | CR-28 |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | CR-35 |
+
+Notes on the rows marked pass:
+- **S1, S2, S5, S6:** stories whose requirement lists grew keep their persona, value line,
+  out-of-scope line and "Traces to" line: C001-US-0201, 0301, 0502, 0503, 0504 and 0601. Each
+  new requirement traces to a question answer or an ADR in its rationale.
+- **R4:**
+  - unwanted-behaviour for the error cases: C001-REQ-0239, 0325, 0326, 0527, 0630, 0631, 0633
+    and 0634;
+  - event-driven: C001-REQ-0240, 0528, 0529 and 0632;
+  - state-driven: C001-REQ-0530.
+- **R5:**
+  - The report file and `OXIGENT_CWD_FILE` in C001-REQ-0510 to 0513 and 0527 to 0530 count as
+    interface, not design: the command can observe them (C001-IF-001 §11), and P-01 decided them
+    (Q-bashcwd-01).
+  - Library names (`encoding_rs`, html5ever, the `regex` crate) appear only in rationales and
+    interfaces.
+- **R8:** the Windows path mapping (CR-25) is a mapping gap, not an infeasible requirement.
+- **R9:** each new requirement cites the question or ADR it records. C001-REQ-0634 records
+  Q-proxyscheme-02; its form is CR-29.
+- **R10:** sizes and times carry units: 10 485 760 bytes, 131 072 bytes, 1 s, 16 777 216 bytes.
+- **R12:** each new priority follows the related requirement or story:
+  - C001-REQ-0240 is Could, like C001-REQ-0834;
+  - C001-REQ-0527 to 0530 are Should, like C001-US-0502;
+  - C001-REQ-0630 and 0631 are Must, following C001-REQ-0609;
+  - C001-REQ-0632 and 0633 are Should, following C001-REQ-0618;
+  - C001-REQ-0634 is Should, like C001-REQ-0629;
+  - C001-REQ-0325 and 0326 are Must, like C001-REQ-0303.
+- **N1 to N4:** C001-NFR-004 stays Security / integrity. Its metric and threshold are counts, and
+  the cargo-deny bans and the source search run on the CI Linux runner.
+- **A2:** the values are concrete (byte sequences, sizes, labels). By design, the canary proxy URL
+  is written out only in the test code.
+- **A3:** C001-TS-0519 now mixes one C001-REQ-0511 row with two C001-REQ-0527 rows, as C001-T-100
+  asked. Accepted: the outcome is the same, and C001-TS-0557 holds the C001-REQ-0527 cases on
+  their own.
+- **A5:** the new `n/a` cells give reasons, for example "n/a: decoding never fails; invalid
+  sequences are C001-REQ-0633".
+- **D3:**
+  - ERR-CFG-021 is added, with `ConfigErrorKind::UnsupportedProxyValue`.
+  - ERR-TOOL-001, ERR-TOOL-012 and ERR-TOOL-020 are updated.
+  - The retry table of C001-IF-014 §7 has the proxy-value row.
+- **D5:** C001-ADR-001 to C001-ADR-010 are cited. The superseding notes for C001-ADR-005 and for
+  point 4 of C001-ADR-009 are architect follow-ups in 20-plan, outside this phase.
+- **O1:**
+  - C001-DOD-002, 003, 005 and 006 extend their ranges to 0240, 0326, 0530 and 0634.
+  - C001-DOD-037 covers the unit-level Windows terminal checks.
+  - TR-05 is at 100 %.
+
+Spec dimensions of the findings of this revision:
+
+| Dimension | Findings |
+|---|---|
+| Completeness | CR-26, CR-33 |
+| Consistency | CR-24, CR-25, CR-27, CR-35 |
+| Testability | CR-29, CR-31 |
+| Traceability | CR-28, CR-32, CR-34 |
+| Ambiguity | CR-30 |
+| Security (highest-risk areas) | CR-27, CR-30, CR-36 |
+
+### G2 readiness after the revision
+**Not ready as is.** No blocker is open, but five majors are.
+
+Before the re-approval:
+- fix CR-24, CR-27 and CR-28 (small edits);
+- fix CR-25 (architect), after checking the mount fact on a Windows runner;
+- P-01 answers Q-bashcwdgone-01 (CR-26; blocking for the re-approval), and the spec writer then
+  adds the requirement.
+
+The minors can be fixed in the same pass. CR-32 matters for the G3 re-mapping.
+
+**Reviewed set of the 2026-11-28 re-review.** The frontmatter now holds this revision's set, so
+the earlier set is reproduced here. The sentence "The reviewed set is in the frontmatter" in the
+section below refers to this list: [C001-REQ-0207, C001-REQ-0223, C001-REQ-0515, C001-REQ-0612,
+C001-REQ-0628, C001-REQ-0629, C001-REQ-0704, C001-REQ-0715, C001-REQ-0732, C001-REQ-0749,
+C001-REQ-0757, C001-REQ-0758, C001-REQ-0768, C001-REQ-0769, C001-REQ-0770, C001-REQ-0771,
+C001-REQ-0830, C001-REQ-0909, C001-REQ-0920, C001-REQ-0929, C001-REQ-0930, C001-REQ-1002,
+C001-REQ-1013, C001-REQ-1014, C001-REQ-1107, C001-REQ-1109, C001-REQ-1209, C001-REQ-1214,
+C001-REQ-1216, C001-REQ-1220, C001-REQ-1228, C001-REQ-1232, C001-REQ-1236, C001-REQ-1242,
+C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-1246, C001-REQ-1247, C001-AC-0223.1,
+C001-AC-0612.1, C001-AC-0628.1, C001-AC-0629.1, C001-AC-0715.1, C001-AC-0768.1, C001-AC-0769.1,
+C001-AC-0770.1, C001-AC-0771.1, C001-AC-0920.1, C001-AC-0929.1, C001-AC-0930.1, C001-AC-1209.1,
+C001-AC-1214.1, C001-AC-1216.1, C001-AC-1220.1, C001-AC-1242.1, C001-AC-1243.1, C001-AC-1244.1,
+C001-AC-1245.1, C001-AC-1246.1, C001-AC-1247.1, C001-TS-02083, C001-TS-0661, C001-TS-0662,
+C001-TS-0663, C001-TS-0664, C001-TS-0665, C001-TS-0666, C001-TS-0667, C001-TS-0668,
+C001-TS-0669, C001-TS-0792, C001-TS-0793, C001-TS-0794, C001-TS-0795, C001-TS-0796,
+C001-TS-0797, C001-TS-0798, C001-TS-0939, C001-TS-0941, C001-TS-0942, C001-TS-0943,
+C001-TS-0944, C001-TS-1136, C001-TS-1137, C001-TS-1294, C001-TS-1295, C001-TS-1301,
+C001-TS-1304, C001-TS-1310, C001-TS-1311, C001-TS-1312, C001-TS-1313, C001-TS-1314,
+C001-TS-1316, C001-TS-1317, C001-TS-1318, C001-TS-1319, C001-TS-1320, C001-TS-1321,
+C001-TS-1322, C001-TS-1323, C001-NFR-006, C001-NFR-016, C001-DOD-006, C001-DOD-007,
+C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-020, C001-DOD-031, C001-IF-001, C001-IF-004,
+C001-IF-010, C001-IF-011, C001-IF-012, C001-IF-014, C001-CON-05, C001-CON-16, C001-COMP-005,
+C001-COMP-007, C001-COMP-013, C001-COMP-015, C001-US-0601, C001-US-0706, C001-US-0707,
+C001-US-0903, C001-US-1203, C001-US-1204, C001-US-1205, C001-US-1206, C001-US-1207,
+C001-US-1209]
+
+### Fix verification (2026-11-29)
+
+**Scope.** This sub-section verifies the fixes for CR-24 to CR-36 made in the critic fix pass of
+spec step 7, and reviews the IDs that the fix pass added or changed and the IDs linked to them.
+The IDs added for this verification are appended at the end of the frontmatter list, from
+C001-REQ-0241 on; the earlier IDs of the list are unchanged. The set comprises:
+- the new requirements C001-REQ-0241, 0531, 0635 and 0836, with C001-AC-0241.1, 0531.1, 0635.1
+  and 0836.1 and their scenarios (C001-TS-02092 to 02094, 0566, 0568, 0684 to 0686, 0857, 0859
+  and 0860), and the new story C001-US-0506;
+- the amended requirements C001-REQ-0512, 0513, 0525, 0527, 0528, 0630 to 0632, 0634, 0834 and
+  1239, C001-NFR-004, C001-DOD-018 and the 70-dod preamble;
+- the new or changed scenarios C001-TS-04510, 0561, 0565, 0567, 0569, 0674, 0675, 0678, 07501,
+  07502, 0856 and 0858;
+- the linked IDs: C001-AC-0513.1, 0525.1, 0757.1 (with C001-REQ-0757) and 1239.1 (with
+  C001-TS-1289 and 1290); C001-US-0205, 0502, 0601, 0807 and 1210; C001-DOD-002, 005, 006, 008
+  and 012; C001-COMP-002, 004, 006, 012 and 013;
+- interfaces: C001-IF-012 §9 and §10; C001-IF-014 §2 and §7; errors.md ERR-API-009, ERR-CFG-021,
+  ERR-TOOL-009, ERR-TOOL-012 and ERR-TOOL-022; C001-IF-002 §1 and §6 and the C001-IF-003 `$defs`
+  of the permission values (D-001); the C001-IF-012 and C001-IF-014 rows of the interface
+  register;
+- architecture §6.1, §6.2 and the Realizes lists; the 00-index counts.
+
+P-01's answers of questions-log Rounds 14 to 16 are taken as final: Q-ctrlcinherit-01,
+Q-apiredirect-01, Q-bashcwdgone-01, Q-permjson-01 (D-001) and Q-bashwdgone-01.
+
+Not in the set:
+- lint TR-06 for C001-REQ-0241, 0531, 0635 and 0836: the planner adds the `implements` entries in
+  parallel;
+- the earlier findings CR-9, CR-19, CR-20 and CR-22, which keep their last status.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 4 errors, 0 warnings, 0 info. All four are TR-06 for
+  C001-REQ-0241, 0531, 0635 and 0836. The 34 TR-08 errors of the revision review are gone.
+- `sdd trace 001`:
+  - TR-01 to TR-05 at 100 % (74 US, 456 REQ, 456 AC with scenarios, 16 NFR, every REQ and NFR
+    covered by a DoD item);
+  - TR-08 at 948 of 948, TR-06 at 452 of 456 (the four above);
+  - "open items: 4". No marker is live in 10-spec: every marker text found there sits in
+    backticks in questions-log.md.
+- `sdd status`: 10-spec in-revision, one open defect (D-001).
+- `git diff HEAD` of `10-spec/` for the changed lines.
+
+**Limitations.**
+- Not run:
+  - the zsh `pwd` behaviour of CR-39, taken from zsh's source as the critic knows it;
+  - MSYS bash's `pwd -W` and Git for Windows' `/tmp` mount. C001-IF-012 §9 has C001-T-052 verify
+    `pwd -W`, and the second Given of C001-TS-0569 checks the mount on the runner.
+- The JSON Schema was read, not validated by a tool; the signature sheet was read, not compiled.
+- Not re-read: the unchanged requirements of the touched capabilities, the state machines and the
+  20-plan files.
+
+### Fix verification — status of CR-24 to CR-36
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-24 | major | resolved | The statement of C001-REQ-0632 now holds "a label that the standard maps to its `replacement` encoding counting as naming no encoding" (`10-spec/20-capabilities/CAP-06-web-tools/requirements.md:219`). The rationale records "This refines Q-webfetchcharset-02, whose label lookup now runs without the replacement encoding, and is presented to P-01 at the G2 re-approval" (`:220`). C001-TS-0678 adds a `hz-gb-2312` row (`10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:897`) |
+| CR-25 | major | resolved | "Windows (Git Bash): the same with `builtin pwd -W` in place of `builtin pwd -P`." (`10-spec/50-interfaces/builtin-tools.md:221`). C001-REQ-0525 covers the mount form (`10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:282`). The conventions put W under `%TEMP%` (`10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:25-28`), and C001-TS-0569 adds the case (`:991`). The runner checks stay with C001-T-052 (`builtin-tools.md:233-236`). A wording gap is left: CR-37 |
+| CR-26 | major | resolved | Q-bashcwdgone-01 was answered "Reset with notice" (`10-spec/questions-log.md:446`). C001-REQ-0531 (`10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:153`); the start-directory check of C001-IF-012 §9 (`10-spec/50-interfaces/builtin-tools.md:195-207`); C001-TS-0566 and 0567. The C001-TS-0561 row is now "does not run its command" (`10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:549`). The working-directory case that the fix opened went to P-01 (Q-bashwdgone-01, Round 16). New: CR-38, CR-39 |
+| CR-27 | major | resolved | C001-REQ-0512: "or holds anything other than a readable regular file whose content names an existing directory by an absolute path, a symbolic link, a directory and a FIFO included" (`10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:118`). C001-REQ-0527: "inspected without following a symbolic link" (`:145`). C001-TS-0565 puts a directory, three kinds of link and a FIFO at the report path, bounded by a 10 000 ms timeout (`10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:389-408`) |
+| CR-28 | major | resolved | C001-NFR-004: "THE workspace SHALL hold no TLS implementation other than rustls, no second rustls crypto provider and no process-wide installation of a rustls crypto provider" (`10-spec/30-nfr/nfr.md:59`), with metric parts (a) to (c) and one CI check per part (`:60-65`). C001-DOD-018: "The three CI checks of C001-NFR-004 each report 0" (`10-spec/70-dod.md:66`) |
+| CR-29 | minor | resolved | C001-REQ-0634: "THE WebFetch tool SHALL NOT send a page request to, or open a connection to, a proxy" (`10-spec/20-capabilities/CAP-06-web-tools/requirements.md:261`), verified at the boundary by C001-TS-0683. C001-TS-0682 is tagged `@unit`, with the reason (`10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:1137-1144`), and C001-DOD-006 counts `@unit` scenarios as unit tests (`10-spec/70-dod.md:54`) |
+| CR-30 | minor | resolved | C001-REQ-0630: "not already refused for its HTTP status (C001-REQ-0617), its `Content-Type` header (C001-REQ-0618) or its content coding (C001-REQ-0635)" (`10-spec/20-capabilities/CAP-06-web-tools/requirements.md:119`). C001-REQ-0631: "without reading further from it once the count has passed 10 485 760 bytes" (`:127`). C001-IF-012 §10 has "Content coding", "Counted bytes" and the order of checks (`10-spec/50-interfaces/builtin-tools.md:441-468`). The new C001-REQ-0635 lacks the same precedence clause: CR-42 |
+| CR-31 | minor | resolved | C001-REQ-0834 keeps the permission reload only (`10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/requirements.md:302`); C001-REQ-0836 holds the proxy reload (`:310`). C001-TS-0857: "And the Bash tool result holds the standard output "[]"" (`10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md:814`). A stale link to C001-REQ-0834 is left: CR-41 |
+| CR-32 | minor | resolved | Realizes lists of C001-COMP-002 (`10-spec/60-architecture/architecture.md:57`), 004 (`:75`), 006 (`:93`, responsibility `:92`), 012 (`:147`) and 013 (`:156`); register rows of C001-IF-012 and C001-IF-014 (`10-spec/50-interfaces/README.md:23, 25`); "stop = SIGTERM, then SIGCONT, to the group" (`10-spec/50-interfaces/builtin-tools.md:340-341`) |
+| CR-33 | minor | resolved | "Scenario: C001-TS-04510 — Outside a git repository the .gitignore rules still apply" (`10-spec/20-capabilities/CAP-04-file-and-search-tools/acceptance.md:1148`), listed in the coverage row (`:1260`) |
+| CR-34 | minor | resolved | C001-US-0502 now has "**Size hint:** M" (`10-spec/20-capabilities/CAP-05-bash-tool/stories.md:30`); the new C001-US-0506 holds C001-REQ-0527 to 0531 (`:66-74`) |
+| CR-35 | minor | resolved | Preamble: "were confirmed by P-01 in Q-assumptions-01 (questions-log Round 12), so no scenario and no item rests on an assumption" (`10-spec/70-dod.md:16-18`). Index: "| CON | 19 |" and "| DOD | 37 |" (`10-spec/00-index.md:101, 111`); its REQ (456) and TS (948) counts equal `sdd trace 001` |
+| CR-36 | minor | partly resolved | The epilogue is now `oxigent_status=$?; set +eu; { builtin pwd -P >| "$OXIGENT_CWD_FILE"; } 2>/dev/null; exit "$oxigent_status"` (`10-spec/50-interfaces/builtin-tools.md:219`), with its reasons (`:222-228`). Open: no scenario checks either property. The row "unsets the report variable" of C001-TS-0557 (`10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:462`) still checks only the directory and the notice (`:453-454`), and no scenario runs a command that leaves `set -e` or `set -u` in force. Owner: test designer |
+
+### Fix verification — summary
+Open in the reviewed set after this verification:
+
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 7 |
+
+- CR-24 to CR-35 are resolved. CR-36 is partly resolved: its scenario part is open.
+- New, all minor: CR-37 to CR-42.
+- Owners:
+  - spec writer: CR-37, CR-38, CR-40, CR-42, and CR-41 for C001-REQ-0528;
+  - test designer: CR-36, CR-39, the AC split of CR-38, and CR-41 for the note under
+    C001-TS-02090;
+  - architect: the C001-IF-012 parts of CR-39 and CR-42.
+
+### Fix verification — brief-specific checks
+1. **The architect's two details in "Working directory gone too" match C001-REQ-0531.**
+   - Current directory: "The session's current directory is left as it was, so the next Bash
+     call runs the check again" (`10-spec/50-interfaces/builtin-tools.md:213-214`) matches "No
+     command ran, so the start directory stays as selected, and every later Bash call fails the
+     same way until the working directory exists again."
+     (`10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:154`).
+   - Report file: "A report file created for the call is removed (C001-REQ-0528)."
+     (`builtin-tools.md:214-215`). The trigger of C001-REQ-0528, "WHEN a Bash call ends", covers
+     this ending, and the row "does not run its command" of C001-TS-0561 tests it. The list of
+     endings and the rationale of C001-REQ-0528 do not name it: CR-41.
+   - No reset notice on the error result: the interface (`builtin-tools.md:212-213`), the
+     rationale of C001-REQ-0531 and C001-TS-0568 agree.
+2. **C001-IF-012 §9, other parts.**
+   - The `pwd -W` epilogue, the link and FIFO handling and the start-directory check agree with
+     C001-REQ-0512, 0513, 0525, 0527 and 0531.
+   - A tool result carries the notice once (C001-REQ-0513 rationale; C001-TS-0567).
+   - The mount-form wording of C001-REQ-0525 is CR-37. The bash-only assumption of the
+     deleted-directory case is CR-39.
+3. **C001-IF-012 §10.**
+   - The check order (redirect, status, media type and coding, `Content-Length`;
+     `builtin-tools.md:457-465`) matches the clause of C001-REQ-0630 and C001-TS-0675.
+   - The cap counts the bytes received (`:453-456`), as the rationale of C001-REQ-0630 says.
+   - A coded body is refused (`:441-446`) with the third text of ERR-TOOL-022, which
+     C001-TS-0684 expects.
+   - The precedence in C001-REQ-0635 itself is CR-42.
+4. **C001-IF-014 §2 and §7, ERR-API-009.** Consistent with C001-REQ-0241 and its scenarios:
+   - "A response with a status from 300 to 399 is an API error: it is not retried (§7), no
+     request is sent to the `Location` URL" (`10-spec/50-interfaces/messages-api-usage.md:79-80`);
+     the §7 row (`:159`);
+   - ERR-API-009, whose text "Messages API answered HTTP <status> (redirect not followed); check
+     the base URL" (`10-spec/50-interfaces/errors.md:96`) holds both strings C001-TS-02092
+     expects;
+   - the absent `api_error_status` follows C001-REQ-0225, and C001-TS-02093 expects the category
+     `unknown`, as the row gives.
+5. **D-001.** The spelling table of C001-IF-002 §6
+   (`10-spec/50-interfaces/oxigent-protocol-api.md:539-548`), the C001-IF-003 `$defs`
+   (`10-spec/50-interfaces/message.schema.json:20-90`) and C001-TS-07501 and 07502 agree. The
+   schema's tool-name pattern matches the grammar of C001-IF-011 §2. Two points apply P-01's
+   "snake_case everywhere" in a way worth one line at the G2 presentation; they are not findings:
+   - the `mode` of a `set_mode` update keeps "acceptEdits", under the existing rule "permission
+     modes keep the reference spelling (`acceptEdits`) because settings files share it"
+     (`oxigent-protocol-api.md:22-23`); Q-permjson-01 did not list PermissionMode;
+   - the rule field is `specifier`, the Rust field name, where the reference has `ruleContent`;
+     the parity column records it (`:541`).
+6. **Q-ctrlcinherit-01** is applied in architecture §6.1 (`10-spec/60-architecture/architecture.md:253`),
+   §6.2 (`:342-343`), the rationale of C001-REQ-1239 and the harness note under C001-TS-1290.
+   The statement of C001-REQ-1239 is CR-40.
+7. **Rounds 14 to 16:** no contradiction with P-01's answers found.
+   - Q-apiredirect-01 → C001-REQ-0241, C001-IF-014 §2 and §7, ERR-API-009.
+   - Q-bashcwdgone-01 → C001-REQ-0531, C001-REQ-0513, C001-IF-012 §9.
+   - Q-bashwdgone-01 → C001-REQ-0531, ERR-TOOL-009.
+   - Q-permjson-01 → C001-IF-002 §6, C001-IF-003, C001-TS-07501 and 07502.
+   - Q-ctrlcinherit-01 → as point 6.
+8. **Index and DoD:** the index counts equal `sdd trace 001` (74 US, 456 REQ and AC, 948 TS). The
+   ranges of C001-DOD-002, 005, 006 and 008 reach 0241, 0531, 0635 and 0836.
+
+### CR-37 — C001-REQ-0525 treats a mount form of the shell's final directory as that directory, while C001-IF-012 §9 and its own rationale make a mount form in the report a bad report
+- **Severity:** minor
+- **Refs:** C001-REQ-0525, C001-AC-0525.1, C001-TS-0569, C001-IF-012
+- **Evidence:**
+  - "and the same directory shown by Git Bash under one of its own mount points (for example `/tmp/dir`) while it is the shell's current directory at the end of a command, as one directory when it applies C001-REQ-0510 to C001-REQ-0513." — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:282`
+  - "Report content that a command writes into the file itself is mapped only from the drive form: a mount form such as `/tmp/dir` or `/usr/bin` written there names no Windows directory and stays a bad report" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:283`
+  - "or it is a Git Bash path without a drive letter, such as `/usr/bin` or `/tmp/w`, which only the shell's mount table could map (the epilogue never writes this form; only a command that writes the file itself can);" — `10-spec/50-interfaces/builtin-tools.md:281-283`
+  - Row 3 of C001-TS-0569 writes "printf '/tmp/%s/sub' "${PWD##*/}" > "$OXIGENT_CWD_FILE"; exit 0" while the shell stays in W — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:1003`
+- **Why it matters:**
+  - Take W under `%TEMP%` and the command
+    `cd sub && printf '%s' "$PWD" > "$OXIGENT_CWD_FILE" && exit 0`.
+    - The report holds `/tmp/<name>/sub`: the mount form of the shell's current directory at the
+      end of the command.
+    - The statement makes it W/sub: inside, exit code 0, so it carries over without a notice.
+    - The interface and the rationale make it a bad report: reset to W with the notice.
+  - The runtime sees only the content. It cannot tell whether a path was the shell's current
+    directory, so the qualifier of the statement cannot be decided at the boundary.
+  - Row 3 of C001-TS-0569 does not reach the conflict, because its path is not the shell's
+    directory.
+  - Minor: the case needs a command that writes the report itself, and the rationale of the same
+    entry states the rule.
+- **Suggested fix:**
+  - Restate the third form as what the runtime receives, for example "a final directory under one
+    of Git Bash's mount points (for example `/tmp`), which the directory report gives in its
+    Windows form".
+  - State in C001-REQ-0512 that a mount form in the report names no directory, or add this case
+    to C001-TS-0569 with the reset outcome.
+- **Status:** open
+
+### CR-38 — C001-REQ-0531 bundles two outcomes under one SHALL
+- **Severity:** minor
+- **Refs:** C001-REQ-0531, C001-AC-0531.1, C001-TS-0566, C001-TS-0568
+- **Evidence:**
+  - "THEN THE Bash tool SHALL start that command in the working directory of the query when that working directory is an existing directory at that moment, and otherwise return, without running the command, an error result that carries the not-found error kind and names the working directory of the query." — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:153`
+  - "### C001-REQ-0531 — Start in the working directory when the start directory no longer exists, or return an error when that is gone too" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:151`
+- **Why it matters:**
+  - R1: the reset (Q-bashcwdgone-01) and the `not_found` error (Q-bashwdgone-01) have different
+    conditions and outcomes and can fail independently. C001-TS-0566 and C001-TS-0568 already
+    test them apart.
+  - This is the pattern of CR-31, which the fix pass split. It is minor for the same reasons: one
+    trigger, one priority, separate scenarios.
+- **Suggested fix:** Split C001-REQ-0531 into the start in the working directory (with the notice
+  of C001-REQ-0513) and the `not_found` error result when the working directory is gone too, each
+  with its own AC; or record in the rationale why one statement is kept.
+- **Status:** open
+
+### CR-39 — The deleted-directory row of C001-TS-0566 assumes bash, while C001-REQ-0507 also runs commands with zsh
+- **Severity:** minor
+- **Refs:** C001-TS-0566, C001-REQ-0531, C001-REQ-0507, C001-IF-012
+- **Evidence:**
+  - "the previous Bash command, started in W/sub, was "rm -rf \"$PWD\"" and exited with code 0, so it left no directory report (C001-REQ-0527)" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:505`
+  - "Then the standard output in the tool result is W and the exit code is 0" and "And the tool result ends with "Shell cwd was reset to " followed by W" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:493-494`
+  - "or `pwd` printed nothing (bash does so when the final directory was deleted), so the epilogue left the file empty." — `10-spec/50-interfaces/builtin-tools.md:299-300`
+  - "THE Bash tool SHALL run commands with the shell named by the runtime process's `SHELL` environment variable when that shell is bash or zsh" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:75`
+  - "It then leaves no directory report, so C001-REQ-0527 keeps the deleted directory" — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:154`
+- **Why it matters:**
+  - zsh's `pwd` builtin, `-P` included, falls back to the logical `$PWD` when the physical lookup
+    fails, and returns 0. Under zsh the epilogue therefore writes the deleted path, which is a bad
+    report (C001-REQ-0512):
+    - the deleting command's tool result gets the notice;
+    - the next `pwd` starts in W through the report reset, without a notice.
+  - The row expects the notice on the `pwd` call. On a Linux or macOS job whose `SHELL` is zsh
+    (macOS's default login shell), it fails against a correct implementation.
+  - The end state is the same either way: the next start is in W, and one notice is given.
+  - Verification: zsh's behaviour is taken from its source as the critic knows it; it was not run
+    in this review.
+- **Suggested fix:**
+  - Give the row the Given "SHELL names bash", or let the Then accept the notice on either call.
+  - Add to C001-IF-012 §9 step 4 and to the rationale of C001-REQ-0531 that zsh reports the
+    deleted path, which resets through C001-REQ-0512.
+- **Status:** open
+
+### CR-40 — C001-REQ-1239 promises the interrupt without a condition while its rationale says it is not met on Windows when the parent ignores Ctrl+C
+- **Severity:** minor
+- **Refs:** C001-REQ-1239, C001-AC-1239.1, C001-TS-1289
+- **Evidence:**
+  - "WHILE a turn runs, WHEN the user sends an interrupt signal (Ctrl+C), THE CLI app SHALL interrupt the turn through the SDK so that the turn ends with its result recorded in the session." — `10-spec/20-capabilities/CAP-12-cli-app/requirements.md:430`
+  - "On Windows the requirement is not met when the parent process started the CLI app with Ctrl+C ignored; P-01 accepted that residual risk" — `10-spec/20-capabilities/CAP-12-cli-app/requirements.md:431`
+  - "On Windows the harness starts oxigent with Ctrl+C handling enabled." — `10-spec/20-capabilities/CAP-12-cli-app/acceptance.md:1562`
+- **Why it matters:**
+  - P-01's acceptance (Q-ctrlcinherit-01) is applied correctly in architecture §6.1, the parity
+    notes and the harness note.
+  - The statement still promises the interrupt in every setting. A tester who starts `oxigent`
+    from Git Bash on Windows records a failure of a requirement that the spec itself declares
+    unmet there (R7).
+- **Suggested fix:** Put the condition in the statement, for example "WHILE a turn runs and the CLI
+  app's process has Ctrl+C processing enabled, WHEN the user sends an interrupt signal (Ctrl+C),
+  …", and keep the Windows case and Q-ctrlcinherit-01 in the rationale.
+- **Status:** open
+
+### CR-41 — Two links still describe the state before the split of C001-REQ-0834 and before Round 16
+- **Severity:** minor
+- **Refs:** C001-TS-02090, C001-REQ-0240, C001-REQ-0836, C001-REQ-0528, C001-TS-0561
+- **Evidence:**
+  - "The reload re-applies the proxy variables of the `env` settings key (C001-REQ-0834 as amended under Q-proxyreload-01, questions-log Round 13)" — `10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md:349-350`
+  - "WHEN a turn starts, THE runtime SHALL apply the permission rules and additional directories of the loaded settings files as these files are on disk at that moment." — `10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/requirements.md:302`
+  - "WHEN a Bash call ends, whether its command exited, timed out, was interrupted or cancelled, or failed to start, THE Bash tool SHALL remove the report file (C001-IF-012 §9) that it created for that call before it reports the call as ended." — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:161`
+  - "A start directory that no longer exists no longer makes a command fail to start (C001-REQ-0531)." — `10-spec/20-capabilities/CAP-05-bash-tool/requirements.md:162`
+  - The C001-TS-0561 row "does not run its command" with the setup "the test removed the working directory W after the previous call" — `10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md:549`
+- **Why it matters:**
+  - The note under C001-TS-02090 sends the reader to a requirement that no longer holds the proxy
+    reload. C001-REQ-0240 now depends on C001-REQ-0836.
+  - The list of endings in C001-REQ-0528 and its rationale omit the call that C001-REQ-0531 ends
+    without running the command when the working directory is gone too. C001-TS-0561 tests that
+    ending under C001-AC-0528.1, and C001-IF-012 §9 removes its report file.
+  - The trigger "WHEN a Bash call ends" still covers the ending, so this is wording only.
+- **Suggested fix:**
+  - Cite C001-REQ-0836 in the note under C001-TS-02090.
+  - Add "or was not run (C001-REQ-0531)" to the list in C001-REQ-0528, and replace the rationale
+    sentence with: a missing start directory starts the command in the working directory, a
+    missing working directory ends the call without running it (C001-REQ-0531), and both remove
+    the file.
+- **Status:** open
+
+### CR-42 — C001-REQ-0635 leaves its precedence, and the Accept-Encoding rule that its AC tests, to the rationale
+- **Severity:** minor
+- **Refs:** C001-REQ-0635, C001-AC-0635.1, C001-TS-0675, C001-TS-0686, C001-REQ-0617, C001-IF-012
+- **Evidence:**
+  - "IF the response to a page request has a `Content-Encoding` header whose value, compared without regard to letter case and surrounding white space, is non-empty and other than `identity`, THEN THE WebFetch tool SHALL return an error result of kind `unsupported_media_type` that names the content coding, without sending the secondary request." — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:210`
+  - "IF a page request fails, is answered with a further same-host redirect after the call has followed 10 redirects (C001-REQ-0614), is answered with an HTTP status of 400 or above, or the secondary request fails, THEN THE WebFetch tool SHALL return an error result that names the failure and, when there is one, the HTTP status code." — `10-spec/20-capabilities/CAP-06-web-tools/requirements.md:193`
+  - "the header "Content-Encoding: gzip" | http_status (ERR-TOOL-021) naming the status code 404" — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:364`
+  - "#### C001-AC-0635.1 — A response with a Content-Encoding other than identity is refused as unsupported_media_type naming the coding, before its body is read and without a secondary request; page requests send no Accept-Encoding" — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:810`
+  - "Scenario Outline: C001-TS-0686 — A page request sends no Accept-Encoding header: <path>" — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:847`
+- **Why it matters:**
+  - A 404 with `Content-Encoding: gzip` meets both statements, with different kinds. So does a
+    same-host redirect whose body the server compressed, which C001-REQ-0614 follows.
+    C001-REQ-0630 received the clause "not already refused for its HTTP status" for exactly this
+    reason (CR-30); C001-REQ-0635 did not. Only the rationale and C001-IF-012 §10 give the order.
+  - No requirement statement says that page requests send no `Accept-Encoding`, or that the coded
+    body is refused before it is read. C001-AC-0635.1, C001-TS-0684 and C001-TS-0686 verify rules
+    that only the rationale and the interface state.
+  - Which text wins for a response refused for both its media type and its coding (`image/png`
+    with gzip) is not stated either. Both give `unsupported_media_type`, with different texts.
+- **Suggested fix:**
+  - Add to the statement of C001-REQ-0635 "not already refused or followed for its HTTP status
+    (C001-REQ-0614, C001-REQ-0615, C001-REQ-0617)" and "before reading any body byte".
+  - State the absent `Accept-Encoding` header in a requirement statement (C001-REQ-0610 or a new
+    one), or move C001-TS-0686 under the requirement that states it.
+  - Name in C001-IF-012 §10 the text that wins when the media type and the coding both fail.
+- **Status:** open
+
+### Fix verification — rubric (fix set)
+The rows apply to the IDs of this verification only. The plan and ideation-readiness rubrics do
+not apply to this phase.
+
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | pass |
+| stories | S2 Value / outcome stated | pass |
+| stories | S3 INVEST | pass |
+| stories | S4 Every story has ≥ 1 requirement | pass |
+| stories | S5 Out of scope stated where a neighbour exists | pass |
+| stories | S6 Traces to the ideation | pass |
+| requirements | R1 Singular outcome | CR-38 |
+| requirements | R2 Testable | pass |
+| requirements | R3 Unambiguous | CR-37, CR-41 |
+| requirements | R4 Correct EARS pattern | pass |
+| requirements | R5 Implementation-free | pass |
+| requirements | R6 Complete | pass |
+| requirements | R7 Consistent | CR-37, CR-40, CR-42 |
+| requirements | R8 Feasible | pass |
+| requirements | R9 Necessary | pass |
+| requirements | R10 Measurable values carry units and limits | pass |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass |
+| NFRs | N1 ISO 25010 category | pass |
+| NFRs | N2 Metric with unit | pass |
+| NFRs | N3 Threshold set | pass |
+| NFRs | N4 Feasible method and environment | pass |
+| NFRs | N5 Covered by a DoD item | pass |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass |
+| acceptance | A2 Scenarios observable and concrete | CR-39 |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases present | CR-36 |
+| acceptance | A5 `n/a` cells justified | pass |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | n/a: no domain entity or invariant changed; the D-001 JSON form is an interface of existing values |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | n/a: no lifecycle changed |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | pass |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | pass |
+| DoD and index | O1 Every REQ and NFR covered | pass |
+| DoD and index | O2 Evidence types fit the statements | pass |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | pass |
+
+Notes on the rows marked pass:
+- **S1 to S6:** C001-US-0506 names P-02, states its value ("no session stuck on a deleted or
+  unknown directory"), is sized M for five requirements, has an out-of-scope line towards
+  C001-US-0502 (and C001-US-0502 one towards it), and traces to C001-GOAL-03.
+- **R2:** C001-REQ-0634 is now an observable guarantee (C001-TS-0683); C001-REQ-0241 is observed
+  through the result text and the second server R of C001-TS-02092.
+- **R4:** unwanted-behaviour for C001-REQ-0241, 0531 and 0635; event-driven for C001-REQ-0836;
+  optional-feature with SHALL NOT for C001-REQ-0634.
+- **R5:** `pwd -W`, `set +eu`, `O_NOFOLLOW` and `O_NONBLOCK` stay in C001-IF-012 §9; the
+  requirements name observable outcomes only.
+- **R6:** inputs, outputs and error cases of the four new requirements are in C001-IF-012 §9 and
+  §10, C001-IF-014 §2 and §7 and errors.md.
+- **R8:** `pwd -W` has the `cygpath -m` fallback and a runner check in C001-T-052; the open flags
+  go through the safe `OpenOptionsExt::custom_flags` (C001-CON-16).
+- **R9:** each new requirement cites a P-01 answer of Rounds 14 to 16 or a critic finding.
+  C001-REQ-0635 is the architect's rule that CR-30 asked for, with a parity note, flagged for the
+  G2 re-approval.
+- **R10:** 10 485 760 bytes, 10 000 ms, HTTP 300 to 399.
+- **R12:** C001-REQ-0241 is Must, like C001-REQ-0221 and 0224; C001-REQ-0531 is Should, like
+  C001-US-0506; C001-REQ-0635 is Should, like C001-REQ-0618; C001-REQ-0836 is Could, like
+  C001-REQ-0834, and C001-REQ-0240 follows it.
+- **N1 to N5:** C001-NFR-004 stays Security / integrity, counts with threshold 0 for each part,
+  three CI checks on the Linux runner, and C001-DOD-018 covers all three.
+- **A1, A3, A5:** TR-02 and TR-03 are at 100 %; each new scenario checks one behaviour; the new
+  coverage cells give reasons.
+- **D3:** ERR-API-009 (category `unknown`, no retry), the second text of ERR-TOOL-009, the third
+  text of ERR-TOOL-022 and ERR-CFG-021 citing C001-REQ-0836; their texts match C001-TS-02092,
+  C001-TS-0568 and C001-TS-0684.
+- **D4:** C001-REQ-0241 and 0836 are in the Realizes list of C001-COMP-002, 0836 in that of
+  C001-COMP-006, 0531 in that of C001-COMP-012 and 0635 in that of C001-COMP-013.
+- **D5:** architecture §6.2 records the answers of Rounds 14 to 16 and the architect's choices of
+  the fix pass (`10-spec/60-architecture/architecture.md:332-354`).
+- **O1 to O3, X1:** see brief-specific check 8; C001-DOD-018 evidence is command output for three
+  counts; the index stays navigation only.
+
+### Fix verification — G2 readiness
+**Ready for the re-approval as far as the revision set goes.** No blocker and no major is open
+among CR-24 to CR-42.
+
+- Before the re-approval: the planner's `implements` entries for C001-REQ-0241, 0531, 0635 and
+  0836 (TR-06).
+- The seven open minors (CR-36 partly, CR-37 to CR-42) are small edits. Fix them in the same pass
+  or carry them into 20-plan; CR-39 matters for the macOS CI job.
+- At the re-approval, P-01 sees:
+  - the replacement-label refinement of Q-webfetchcharset-02 (C001-REQ-0632);
+  - the refusal of content-coded page bodies, a parity difference (C001-REQ-0635);
+  - the two spelling points of D-001 (brief-specific check 5).
+- CR-9, CR-19, CR-20 and CR-22 were not re-reviewed. The 2026-11-28 re-review left CR-9 and CR-19
+  open as majors.
 
 ## Re-review (spec step 7 re-run, 2026-11-28)
 

@@ -30,8 +30,17 @@ Requirements: [requirements.md](requirements.md). TS IDs of this capability use 
   delay of at least B ms and at most the smaller of 1.25 × B ms and the maximum backoff: the
   jitter of up to 25 % stays within the cap (C001-IF-001 §4). With the defaults, a delay whose
   doubled base reaches 32000 ms is therefore exactly 32000 ms.
-- `@assumption` — the scenario checks behaviour that a requirement marks
-  `[ASSUMPTION: Q-…]`; revisit it when the question is answered.
+- `@unix` — the examples run on the Linux and macOS jobs only: they set an upper-case and a
+  lower-case environment variable of the same name, which Windows cannot hold at once.
+- Proxy-value scenarios (C001-REQ-0239, C001-REQ-0240): unless a scenario says otherwise, the four
+  proxy variables `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY` and `http_proxy` and `NO_PROXY` are
+  unset, and the base URL is the mock server's `http://127.0.0.1:<port>` URL. A TCP listener on
+  `127.0.0.1:1080` records every connection it receives. **The canary proxy URL** is the URL with
+  the scheme `socks5`, the host `127.0.0.1`, the port `1080` and user information holding the
+  user name `user` and the password `s3cret` (written out only in the test code, never in an
+  artifact, so that no secret-like string sits in the spec). "Names the variable without its value"
+  means that the error's Display text and its Debug output hold the variable's name as it is set
+  and contain neither the rejected value nor the canary `s3cret` (C001-NFR-003).
 
 ## C001-REQ-0201 — Send an API key in the x-api-key header
 
@@ -107,7 +116,7 @@ Scenario: C001-TS-02007 — Claude Code credentials are not a source
   And the mock server received no request
 ```
 ```gherkin
-@mock-http @assumption
+@mock-http
 Scenario Outline: C001-TS-02068 — An empty <empty> is skipped in favour of <winner>
   Given exactly these credential sources are set: <sources>
   When the developer runs query() with the prompt "Hi"
@@ -152,7 +161,7 @@ Scenario: C001-TS-02010 — A base URL with a path prefix keeps the prefix
   Then the mock server received the request on the path "/gateway/v1/messages"
 ```
 ```gherkin
-@mock-http @assumption
+@mock-http
 Scenario Outline: C001-TS-02075 — An empty <empty> counts as not set
   Given the base-URL option <option> and ANTHROPIC_BASE_URL <env>, and HTTPS_PROXY pointing to a recording proxy that refuses every request
   When the developer runs query() with the prompt "Hi"
@@ -200,7 +209,7 @@ Scenario Outline: C001-TS-02077 — Base-URL option "<url>" is accepted
 
 #### C001-AC-0237.1 — With no option set, an invalid non-empty ANTHROPIC_BASE_URL fails the start with the configuration error naming the URL and sends nothing
 ```gherkin
-@mock-http @assumption
+@mock-http
 Scenario Outline: C001-TS-02078 — ANTHROPIC_BASE_URL "<url>" fails the <entry> start
   Given no base-URL option and ANTHROPIC_BASE_URL "<url>"
   When the developer <entry_action>
@@ -213,7 +222,7 @@ Scenario Outline: C001-TS-02078 — ANTHROPIC_BASE_URL "<url>" fails the <entry>
     | ftp://gateway.local | Client | opens a Client session with Client::connect | the error returned by connecting      |
 ```
 ```gherkin
-@mock-http @assumption
+@mock-http
 Scenario: C001-TS-02079 — An invalid variable is not read when the option is set
   Given the base-URL option "http://127.0.0.1:<port1>" and ANTHROPIC_BASE_URL "not a url"
   When the developer runs query() with the prompt "Hi"
@@ -221,12 +230,133 @@ Scenario: C001-TS-02079 — An invalid variable is not read when the option is s
   And the result message has subtype "success"
 ```
 ```gherkin
-@mock-http @assumption
+@mock-http
 Scenario: C001-TS-02080 — An invalid value applied through the env settings key fails the start
   Given no base-URL option, the listed user settings source holding "env": {"ANTHROPIC_BASE_URL": "gateway.local"}, and the variable unset in the process
   When the developer runs query() with the prompt "Hi"
   Then the first item of the query stream is the typed configuration error (code ERR-CFG-016) naming "gateway.local"
   And no Messages API request was sent to any host
+```
+
+## C001-REQ-0239 — Fail the start on a proxy variable that is not an http or https URL
+
+#### C001-AC-0239.1 — A non-empty proxy variable that is not an absolute http or https URL, a scheme-less value included, fails the start with ERR-CFG-021 naming the variable without its value, and nothing is sent
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02085 — <variable> holding a socks5 URL fails the start
+  Given <variable> is the canary proxy URL and the other three proxy variables are unset
+  When the developer runs query() with the prompt "Hi"
+  Then the first item of the query stream is the typed configuration error (code ERR-CFG-021) with the message "<variable>: the value is not an http or https URL"
+  And the error names the variable without its value
+  And the mock server received no request, the listener on 127.0.0.1:1080 recorded no connection and the stream yields no API retry message
+
+  Examples:
+    | variable    |
+    | HTTPS_PROXY |
+    | HTTP_PROXY  |
+    | https_proxy |
+    | http_proxy  |
+```
+The `HTTPS_PROXY` and `https_proxy` rows also show that the check runs although the mock's `http`
+base URL would not use these variables (C001-IF-014 §2 "Where it runs", case 1).
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02086 — HTTPS_PROXY "<value>" fails the <entry> start
+  Given HTTPS_PROXY is "<value>" and the other three proxy variables are unset
+  When the developer <entry_action>
+  Then <surface> is the typed configuration error (code ERR-CFG-021) naming "HTTPS_PROXY"
+  And neither its Display text nor its Debug output contains "<value>"
+  And the mock server received no request
+
+  Examples:
+    | value                      | entry  | entry_action                                | surface                            |
+    | proxy.local:3128           | query  | runs query() with the prompt "Hi"           | the first item of the query stream |
+    | proxy.local:3128           | Client | opens a Client session with Client::connect | the error returned by connecting   |
+    | 127.0.0.1:3128             | query  | runs query() with the prompt "Hi"           | the first item of the query stream |
+    | socks5h://proxy.local:1080 | query  | runs query() with the prompt "Hi"           | the first item of the query stream |
+    | ftp://proxy.local          | Client | opens a Client session with Client::connect | the error returned by connecting   |
+    | not a url                  | query  | runs query() with the prompt "Hi"           | the first item of the query stream |
+```
+The first three rows are values without a scheme: open sub-case O-3, decided by P-01 in
+Q-proxyscheme-03 (questions-log Round 11, "Configuration error").
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02087 — With <set> the error names <named>
+  Given exactly these proxy variables are set: <set>
+  When the developer runs query() with the prompt "Hi"
+  Then the first item of the query stream is the typed configuration error (code ERR-CFG-021) naming "<named>"
+  And the mock server received no request
+
+  Examples: one variable of each name
+    | set                                                     | named       |
+    | NO_PROXY "*" and HTTP_PROXY "proxy.local:3128"          | HTTP_PROXY  |
+    | https_proxy "proxy.local:3128" and HTTP_PROXY "ftp://b.local" | https_proxy |
+
+  @unix
+  Examples: an upper-case and a lower-case variable of one name
+    | set                                                                      | named       |
+    | HTTPS_PROXY "socks5://a.local:1080" and https_proxy "http://127.0.0.1:3128" | HTTPS_PROXY |
+    | HTTP_PROXY "http://127.0.0.1:3128" and http_proxy "socks5://c.local:1080"   | http_proxy  |
+```
+The error names the first rejected variable in the order `HTTPS_PROXY`, `https_proxy`,
+`HTTP_PROXY`, `http_proxy`, also one that its lower-case counterpart hides, and `NO_PROXY` does
+not exempt a value from the check (C001-IF-014 §2 "Checked values").
+```gherkin
+@mock-http
+Scenario: C001-TS-02088 — A proxy value applied through the env settings key fails the start
+  Given the listed user settings source holds "env": {"HTTPS_PROXY": "proxy.local:3128"} and no proxy variable is set in the process
+  When the developer runs query() with the prompt "Hi"
+  Then the first item of the query stream is the typed configuration error (code ERR-CFG-021) naming "HTTPS_PROXY"
+  And no Messages API request was sent to any host
+```
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02089 — HTTPS_PROXY <value> passes the check
+  Given HTTPS_PROXY is <value> and the other three proxy variables are unset
+  When the developer runs query() with the prompt "Hi"
+  Then the mock server received the request
+  And the result message has subtype "success"
+
+  Examples:
+    | value                               |
+    | "http://127.0.0.1:3128"             |
+    | "HTTPS://proxy.example.test"        |
+    | an http URL of proxy.local:3128 with user information and the path "/" |
+    | ""                                  |
+```
+An empty value counts as not set and is not checked; the mock's `http` base URL does not use
+`HTTPS_PROXY`, so the request reaches the mock server directly.
+
+## C001-REQ-0240 — Fail a turn on a proxy value that a turn-start reload introduces
+
+#### C001-AC-0240.1 — A proxy value that a turn-start reload introduces and that is not an http or https URL fails that turn with ERR-CFG-021 before its first request
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02090 — A reload that introduces HTTP_PROXY <value> fails that turn
+  Given a Client session with the "user" settings source listed, whose user settings file holds no "env" key
+  And turn 1 has ended with a result of subtype "success"
+  And the user settings file is then rewritten so that its "env" key sets HTTP_PROXY to <value>
+  When the developer sends the user message "Next"
+  Then the turn 2 result message has subtype "error_during_execution", terminal reason "turn_setup_failed" and an errors list holding "HTTP_PROXY: the value is not an http or https URL"
+  And the mock server received exactly 1 request in the session, the request of turn 1
+  And the stream yields no API retry message and no message of the stream contains <hidden>
+
+  Examples:
+    | value                 | hidden                       |
+    | the canary proxy URL  | "s3cret" or "127.0.0.1:1080" |
+    | "proxy.local:3128"    | "proxy.local"                |
+```
+The reload re-applies the proxy variables of the `env` settings key (C001-REQ-0834 as amended
+under Q-proxyreload-01, questions-log Round 13); the second row is the O-3 case
+(Q-proxyscheme-03).
+```gherkin
+@mock-http
+Scenario: C001-TS-02091 — The session stays open and the next turn checks again
+  Given a Client session whose turn 2 failed with the proxy-value configuration error (ERR-CFG-021) after a reload introduced HTTP_PROXY "proxy.local:3128"
+  And the user settings file is then rewritten to hold "env": {"HTTP_PROXY": ""}
+  When the developer sends the user message "Try again"
+  Then the mock server received the turn 3 request
+  And the turn 3 result message has subtype "success"
 ```
 
 ## C001-REQ-0205 — Report the credential source
@@ -270,7 +400,7 @@ Scenario: C001-TS-02013 — Client without any credential
   And the mock server received no request
 ```
 ```gherkin
-@mock-http @assumption
+@mock-http
 Scenario: C001-TS-02069 — Every source set to the empty string counts as no credential
   Given the bearer-token, API-key and key-helper options and the variables ANTHROPIC_AUTH_TOKEN and ANTHROPIC_API_KEY are all set to ""
   And the listed user settings source holds "apiKeyHelper": ""
@@ -662,7 +792,7 @@ Scenario Outline: C001-TS-02040 — <failure> is retried
     | HTTP 200 whose event stream holds message_start and then an error event of type "overloaded_error" |
 ```
 ```gherkin
-@mock-http @assumption
+@mock-http
 Scenario Outline: C001-TS-02041 — retry-after "<value>" sets the delay floor
   Given the mock server answers request 1 with HTTP 429 and the header "retry-after: <value>", and request 2 with a successful response
   When the developer runs query() with the prompt "Hi"
@@ -828,6 +958,57 @@ Scenario: C001-TS-02053 — Connection drop before any complete block is retried
   Given the mock server streams message_start and one content_block_delta for request 1, then resets the connection, and answers request 2 with a successful response
   When the developer runs query() with the prompt "Hi"
   Then the mock server received exactly 2 requests and the result has subtype "success"
+```
+
+## C001-REQ-0241 — Follow no redirect of a Messages API request
+
+#### C001-AC-0241.1 — A 3xx answer to a Messages API request fails it at once, without a retry, with a failure that names the status, and nothing is sent to the location it names
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02092 — HTTP <status> with a Location on another server is not followed
+  Given the default retry policy of 10 retries
+  And a second local server R on another port of 127.0.0.1 records every request and every request header it receives
+  And the mock server answers request 1 with HTTP <status> and the header "Location: http://127.0.0.1:<R port>/v1/messages"
+  When the developer runs query() with the prompt "Hi"
+  Then the result message has subtype "success", is_error true and terminal reason "api_error", and it carries no HTTP status
+  And its result text contains "HTTP <status>" and "redirect not followed"
+  And the mock server received exactly 1 request and the stream holds no API retry message
+  And R received no request, so no request header "x-api-key" holding "sk-test-0001" reached it
+
+  Examples:
+    | status |
+    | 300    |
+    | 301    |
+    | 302    |
+    | 303    |
+    | 307    |
+    | 308    |
+    | 399    |
+```
+The failure is ERR-API-009 with category `unknown` (errors.md; C001-IF-014 §2 "Redirects"); the
+HTTP status stays absent below 400 (C001-REQ-0225). Rows 300 and 399 are the edges of the range.
+
+```gherkin
+@mock-http
+Scenario: C001-TS-02093 — A redirect to the same base URL is not followed either, and the bearer token stays with the first request
+  Given the API-key option is unset and ANTHROPIC_AUTH_TOKEN is "tok-test-0002"
+  And the mock server answers request 1 with HTTP 307 and the header "Location: /v1/messages?retry=1", a path on the same server
+  When the developer runs query() with the prompt "Hi"
+  Then the mock server received exactly 1 request, the one to "/v1/messages", which carried "Authorization: Bearer tok-test-0002"
+  And the assistant message's error field holds the category "unknown"
+  And the result message has terminal reason "api_error" and a result text that contains "HTTP 307"
+```
+
+```gherkin
+@mock-http
+Scenario: C001-TS-02094 — A redirect answer to the WebFetch secondary request is not followed
+  Given the query options hold the allow rule "WebFetch" and a page "http://docs.example.test/faq.txt" served through the connection-level test seam of C001-CAP-06
+  And a second local server R on another port of 127.0.0.1 records every request it receives
+  And the mock server plays the agent loop with a WebFetch call for that page and answers the secondary request with HTTP 302 and the header "Location: http://127.0.0.1:<R port>/v1/messages"
+  When the developer runs query() with the prompt "Summarise the FAQ"
+  Then the WebFetch tool result is an error result that names the HTTP status 302
+  And the mock server received exactly 1 secondary request and R received no request
+  And the query goes on: the next agent-loop request carries that tool result
 ```
 
 ## C001-REQ-0227 — Keep the request prefix stable
@@ -1010,6 +1191,8 @@ Scenario Outline: C001-TS-02074 — Retry policy at the edge <edge> is accepted
 | C001-REQ-0204 | TS-02008 | TS-02009 | TS-02010, TS-02075 | n/a: unreachable base URL is C001-REQ-0221; invalid values are C001-REQ-0236 and C001-REQ-0237 | n/a | n/a: fixed per session | n/a: the URL is user-configured (constitution, Forbidden technologies) |
 | C001-REQ-0236 | TS-02076 | TS-02077 | TS-02077 | TS-02076 | n/a | n/a: options are built once | TS-02076 |
 | C001-REQ-0237 | TS-02078 | TS-02080 | TS-02079 | TS-02078 | n/a | n/a: checked once at start | TS-02080 |
+| C001-REQ-0239 | TS-02085 | TS-02086, TS-02088 | TS-02087, TS-02089 | TS-02085, TS-02086 | n/a | n/a: checked once at start | TS-02085, TS-02087, TS-02088 |
+| C001-REQ-0240 | TS-02090 | TS-02091 | TS-02090 | TS-02090 | n/a | n/a: checked at the first request of a turn; the turns of a session run one at a time | TS-02090 |
 | C001-REQ-0205 | TS-02011 | TS-02011 | n/a: closed value set | n/a: no credential is C001-REQ-0206 | n/a | n/a: one init per session | TS-02011 |
 | C001-REQ-0206 | TS-02012 | TS-02013 | TS-02069 | TS-02012 | n/a | n/a: checked once at start | TS-02007 |
 | C001-REQ-0207 | TS-02014 | TS-02015, TS-02084 | TS-02014 | TS-02021 | TS-02005 | n/a: helper runs once per session | TS-02016 |
@@ -1033,6 +1216,7 @@ Scenario Outline: C001-TS-02074 — Retry policy at the edge <edge> is accepted
 | C001-REQ-0224 | TS-02049 | TS-02049 | TS-02049 | TS-02049 | n/a | n/a: one failure per request | TS-02049 |
 | C001-REQ-0225 | TS-02050 | TS-02051 | TS-02072 | TS-02050, TS-02072 | n/a | n/a: one result per turn | n/a: error text comes from the API |
 | C001-REQ-0226 | TS-02052 | TS-02053 | TS-02053 | TS-02052 | n/a | n/a: single response | n/a: no external input |
+| C001-REQ-0241 | TS-02092 | TS-02093, TS-02094 | TS-02092 | TS-02092, TS-02093 | n/a | n/a: a redirect answer ends its request; nothing is resent | TS-02092, TS-02093 |
 | C001-REQ-0227 | TS-02054 | TS-02055 | TS-02055 | n/a: no failure path | n/a | n/a: sequential requests | n/a: no external input |
 | C001-REQ-0228 | TS-02056 | n/a: one rule | TS-02057 | n/a: no failure path | n/a | n/a: per request | n/a: no external input |
 | C001-REQ-0229 | TS-02058 | n/a: one rule | n/a: one value | n/a: no failure path | n/a | n/a: per request | n/a: no external input |
@@ -1046,4 +1230,5 @@ Scenario Outline: C001-TS-02074 — Retry policy at the edge <edge> is accepted
 Column authorization: n/a where no cell reason is given, because the model client has no roles
 or caller identities; credential selection from untrusted project files (workspace trust,
 C001-DEC-009) is the one authorization concern and is covered for C001-REQ-0203 and
-C001-REQ-0207.
+C001-REQ-0207. The credential that a redirect could carry to another host is the abuse case of
+C001-REQ-0241 (TS-02092, TS-02093).

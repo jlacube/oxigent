@@ -101,7 +101,7 @@ Principle 6).
 ### C001-REQ-0608 — Convert HTML to Markdown
 - **Pattern:** event-driven
 - **Statement:** WHEN the content retrieved for a WebFetch call has the media type `text/html`, THE WebFetch tool SHALL convert it to Markdown before the secondary request.
-- **Rationale:** RC-18 (`Accept` prefers Markdown; the model reads Markdown).
+- **Rationale:** RC-18 (`Accept` prefers Markdown; the model reads Markdown). The statement names no converter. The candidate of C001-ADR-005 (htmd) failed its robustness gate of 100 000 nesting levels and a 10 MiB page, so the converter is the runtime's own, built on the html5ever tokenizer without a document tree or recursion (C001-T-005 outcome, `docs/dependencies.md`; the superseding ADR of C001-ADR-005 is an architect follow-up of C001-T-100). The converter receives a body of at most 10 MiB (C001-REQ-0630), decoded per C001-REQ-0632.
 - **Stories:** C001-US-0601
 - **Priority:** Must
 - **Acceptance:** C001-AC-0608.1
@@ -109,10 +109,26 @@ Principle 6).
 ### C001-REQ-0609 — Cap the content passed to the secondary request
 - **Pattern:** ubiquitous
 - **Statement:** THE WebFetch tool SHALL pass at most the first 100 000 characters of the retrieved, converted content to the secondary request.
-- **Rationale:** RC-18 (first 100 000 characters).
+- **Rationale:** RC-18 (first 100 000 characters). The 10 MiB cap of C001-REQ-0630 limits the body before conversion; this cap limits the converted text.
 - **Stories:** C001-US-0601
 - **Priority:** Must
 - **Acceptance:** C001-AC-0609.1
+
+### C001-REQ-0630 — Refuse a page body larger than 10 MiB
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the response to a page request, not already refused for its HTTP status (C001-REQ-0617), its `Content-Type` header (C001-REQ-0618) or its content coding (C001-REQ-0635), announces in its `Content-Length` header a body of more than 10 485 760 bytes or delivers more than 10 485 760 bytes of body, counted after the removal of the transfer coding, whether the page request connects directly or through a proxy, THEN THE WebFetch tool SHALL return an error result of kind `too_large` that names the cap of 10 485 760 bytes, without sending the secondary request.
+- **Rationale:** Q-webfetchbody-01 (20-plan questions-log Round 4, "10 MiB cap, too_large error"): the memory of the conversion grows with the body, and the cap matches the 10 MiB page of the robustness gate of C001-ADR-005. Truncating the body instead would give misleading converted text (a rejected option of Q-webfetchbody-01). A body of exactly 10 485 760 bytes is converted. Order of checks (critic CR-30): the HTTP status, the `Content-Type` header and the `Content-Encoding` header are known when the headers arrive and decide first, so a 404 or an `image/png` answer with a large `Content-Length` gives the error of C001-REQ-0617 or C001-REQ-0618, as C001-IF-012 §10 orders it; a redirect answer is decided on its headers (C001-REQ-0614, C001-REQ-0615). The body test of C001-REQ-0618 for content without a `Content-Type` header runs on a body within the cap. Count: WebFetch decodes no content coding and refuses a coded response (C001-REQ-0635), so the counted bytes are the bytes received after chunked transfer decoding, and they are the bytes that character decoding (C001-REQ-0632) and conversion receive: no decompression step can expand a body past the cap. A `Content-Length` above the cap refuses the body before any body byte is read (C001-REQ-0631). Kind `too_large` and its text: C001-IF-012 §10 and [errors.md](../../50-interfaces/errors.md) §2.
+- **Stories:** C001-US-0601
+- **Priority:** Must
+- **Acceptance:** C001-AC-0630.1
+
+### C001-REQ-0631 — Stop reading a page body at the cap
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the `Content-Length` header of the response to a page request announces more than 10 485 760 bytes, or more than 10 485 760 bytes of its body have arrived, counted as in C001-REQ-0630, THEN THE WebFetch tool SHALL close the connection of that page request, before reading any body byte in the first case, and without reading further from it once the count has passed 10 485 760 bytes in the second.
+- **Rationale:** Q-webfetchbody-01: memory stays bounded by the cap whatever the server sends, also for a body without `Content-Length` (chunked transfer coding, or ended by closing the connection) or with a larger announced length. Which check decides (critic CR-30): the `Content-Length` check runs first, when the headers arrive; the count of body bytes decides for a body without `Content-Length`, while a `Content-Length` of at most 10 485 760 bytes ends the body at that length (C001-IF-012 §10). The read that takes the count past the cap is the last read, so the only data beyond the cap that is read is the excess that this read carries; the earlier wording "at most 10 485 760 bytes" could not hold, because detecting the excess needs that read. Applies on the direct and the proxy path (C001-IF-012 §10). The result of the call is C001-REQ-0630.
+- **Stories:** C001-US-0601
+- **Priority:** Must
+- **Acceptance:** C001-AC-0631.1
 
 ### C001-REQ-0610 — Prefer Markdown in the request
 - **Pattern:** ubiquitous
@@ -133,8 +149,8 @@ Principle 6).
 
 ### C001-REQ-0612 — Refuse local, link-local, cloud metadata and dotless hosts
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF the host of a WebFetch call's URL is `localhost`, a host name without a dot, a loopback address (127.0.0.0/8 in dotted, integer, octal or hexadecimal IPv4 notation, `::1`, or an IPv4-mapped IPv6 form of 127.0.0.0/8), an unspecified address (`0.0.0.0`, `::`) [ASSUMPTION: Q-loopback-01], a link-local address (169.254.0.0/16 in any of these IPv4 notations, fe80::/10, or an IPv4-mapped IPv6 form of 169.254.0.0/16) [ASSUMPTION: Q-webfetch-01], one of the two cloud metadata addresses `fd00:ec2::254` (in any IPv6 notation) and `100.100.100.200` (in any of these IPv4 notations or its IPv4-mapped IPv6 form), or, when the page request connects directly (C001-REQ-0628), a host name with at least one resolved address of these kinds, THEN THE WebFetch tool SHALL return an error result without sending a page request.
-- **Rationale:** RC-18 (refuses `localhost` and dotless hosts). The checks run after approval (C001-REQ-0602), so the name lookup is no unapproved network call. On a direct connection the page request connects only to the addresses checked, so a second name lookup cannot bypass the check; through a proxy, which resolves the name itself, only the literal host is checked (C001-REQ-0629, Q-proxy-01). Cloud metadata endpoints hand out credentials in answer to a GET without headers. 169.254.169.254 lies in the link-local range. AWS's IPv6 endpoint `fd00:ec2::254` (in fc00::/7) and Alibaba Cloud's `100.100.100.200` (in the shared address space 100.64.0.0/10) lie outside it, so they are refused as two single addresses (Q-webfetch-02, answered by P-01 in questions-log Round 10, "Refuse the two"; critic CR-21). All of these are refused after a bare `WebFetch` allow rule and in `bypassPermissions` too. The rest of fc00::/7 and of 100.64.0.0/10 stays reachable after approval (Q-webfetch-02, Round 10), and so do private-network (RFC 1918) hosts (Q-webfetch-01: intranet hosts reachable after approval). Each followed redirect target is checked again (C001-REQ-0614). Kind `url_rejected` (ERR-TOOL-023); check order in C001-IF-012 §10.
+- **Statement:** IF the host of a WebFetch call's URL is `localhost`, a host name without a dot, a loopback address (127.0.0.0/8 in dotted, integer, octal or hexadecimal IPv4 notation, `::1`, or an IPv4-mapped IPv6 form of 127.0.0.0/8), an unspecified address (`0.0.0.0`, `::`), a link-local address (169.254.0.0/16 in any of these IPv4 notations, fe80::/10, or an IPv4-mapped IPv6 form of 169.254.0.0/16), one of the two cloud metadata addresses `fd00:ec2::254` (in any IPv6 notation) and `100.100.100.200` (in any of these IPv4 notations or its IPv4-mapped IPv6 form), or, when the page request connects directly (C001-REQ-0628), a host name with at least one resolved address of these kinds, THEN THE WebFetch tool SHALL return an error result without sending a page request.
+- **Rationale:** RC-18 (refuses `localhost` and dotless hosts). The checks run after approval (C001-REQ-0602), so the name lookup is no unapproved network call. On a direct connection the page request connects only to the addresses checked, so a second name lookup cannot bypass the check; through a proxy, which resolves the name itself, only the literal host is checked (C001-REQ-0629, Q-proxy-01). Cloud metadata endpoints hand out credentials in answer to a GET without headers. 169.254.169.254 lies in the link-local range. AWS's IPv6 endpoint `fd00:ec2::254` (in fc00::/7) and Alibaba Cloud's `100.100.100.200` (in the shared address space 100.64.0.0/10) lie outside it, so they are refused as two single addresses (Q-webfetch-02, answered by P-01 in questions-log Round 10, "Refuse the two"; critic CR-21). All of these are refused after a bare `WebFetch` allow rule and in `bypassPermissions` too. The rest of fc00::/7 and of 100.64.0.0/10 stays reachable after approval (Q-webfetch-02, Round 10), and so do private-network (RFC 1918) hosts (Q-webfetch-01: intranet hosts reachable after approval). Each followed redirect target is checked again (C001-REQ-0614). Kind `url_rejected` (ERR-TOOL-023); check order in C001-IF-012 §10. Unspecified addresses (Q-loopback-01) and link-local addresses (Q-webfetch-01) confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Parity:** Claude Code refuses `localhost` and dotless hosts (RC-18); CHG-001 also refuses loopback, unspecified and link-local addresses and the two cloud metadata addresses in every spelling and, on a direct connection, host names that resolve to them, closing the same local-access and credential path.
 - **Stories:** C001-US-0601
 - **Priority:** Must
@@ -182,12 +198,38 @@ Principle 6).
 
 ### C001-REQ-0618 — Refuse content that is not text
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF the content retrieved for a WebFetch call has a media type, compared without its parameters and without regard to letter case, other than `text/*`, `application/json`, `application/xml`, `application/xhtml+xml` or a type with the structured-syntax suffix `+json` or `+xml`, or has no `Content-Type` header and is not valid UTF-8 or contains a NUL byte, THEN THE WebFetch tool SHALL return an error result that names the media type, or states that none was given [ASSUMPTION: Q-webmedia-01].
-- **Rationale:** RC-18 (the tool returns an answer about page text); binary forms such as PDF and images are outside C001-US-0601. Structured-syntax suffixes (RFC 6839) mark JSON and XML text, for example `application/ld+json` and `application/atom+xml`. Content without a `Content-Type` that passes the test goes on as plain text (C001-REQ-0606); the NUL-byte test mirrors the Read tool's binary test (C001-REQ-0411). Kind `unsupported_media_type` (ERR-TOOL-022).
+- **Statement:** IF the content retrieved for a WebFetch call has a media type, compared without its parameters and without regard to letter case, other than `text/*`, `application/json`, `application/xml`, `application/xhtml+xml` or a type with the structured-syntax suffix `+json` or `+xml`, or has no `Content-Type` header and is not valid UTF-8 or contains a NUL byte, THEN THE WebFetch tool SHALL return an error result that names the media type, or states that none was given.
+- **Rationale:** RC-18 (the tool returns an answer about page text); binary forms such as PDF and images are outside C001-US-0601. Structured-syntax suffixes (RFC 6839) mark JSON and XML text, for example `application/ld+json` and `application/atom+xml`. Content without a `Content-Type` that passes the test goes on as plain text (C001-REQ-0606); the NUL-byte test mirrors the Read tool's binary test (C001-REQ-0411). Kind `unsupported_media_type` (ERR-TOOL-022). Media types and the test for content without a `Content-Type`: Q-webmedia-01, confirmed by P-01, Q-assumptions-01 (10-spec Round 12). The `charset` parameter, which this test ignores, selects the decoding of accepted content (C001-REQ-0632, C001-REQ-0633; Q-webfetchcharset-01, Q-webfetchcharset-02).
 - **Open items:** RC-18 does not state Claude Code's handling of non-text media types; the opt-in differential oracle (C001-DEC-003) checks it and the parity notes record any difference.
 - **Stories:** C001-US-0601
 - **Priority:** Should
 - **Acceptance:** C001-AC-0618.1
+
+### C001-REQ-0635 — Refuse a page body with a content coding
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the response to a page request has a `Content-Encoding` header whose value, compared without regard to letter case and surrounding white space, is non-empty and other than `identity`, THEN THE WebFetch tool SHALL return an error result of kind `unsupported_media_type` that names the content coding, without sending the secondary request.
+- **Rationale:** C001-IF-012 §10, "Content coding" (critic CR-30): page requests send no `Accept-Encoding` header (C001-ADR-009), and WebFetch decodes no content coding. A server that still applies one sends bytes that are not the page text, so they are refused instead of being decoded as text. This keeps the body cap of C001-REQ-0630 on the bytes received, with no decompression step that could expand a small body past the cap. The coding is checked with the media type, after the HTTP status and before the `Content-Length` (C001-IF-012 §10). Kind `unsupported_media_type` (ERR-TOOL-022), as for C001-REQ-0618. Stated here so that P-01 sees at the G2 re-approval the rule that the interface introduced.
+- **Parity:** C001-IF-012 §10 records that the reference accepts and decodes gzip, deflate and brotli; the WebFetch tool refuses a coded body. Accepting content codings with a cap on the decoded bytes is additive in a later release (constitution Principle 6).
+- **Stories:** C001-US-0601
+- **Priority:** Should
+- **Acceptance:** C001-AC-0635.1
+
+### C001-REQ-0632 — Decode text content by byte-order mark, declared charset or UTF-8
+- **Pattern:** event-driven
+- **Statement:** WHEN the WebFetch tool accepts retrieved content as text under C001-REQ-0618, THE WebFetch tool SHALL decode the body with the encoding of its UTF-8, UTF-16LE or UTF-16BE byte-order mark when the body starts with one, otherwise with the encoding that the `charset` parameter of the `Content-Type` header names in the WHATWG Encoding Standard, a label that the standard maps to its `replacement` encoding counting as naming no encoding, and otherwise as UTF-8, without reading an HTML `<meta charset>` declaration.
+- **Rationale:** Q-webfetchcharset-01 (20-plan questions-log Round 4, "Decode with encoding_rs"): pages that declare a legacy charset such as `windows-1252` or `Shift_JIS` would otherwise show replacement characters. Open sub-case O-2 of `20-plan/10-strategy.md` §4.2, decided by P-01 in Q-webfetchcharset-02 (10-spec questions-log Round 11, "UTF-8, BOM wins, no meta"): no `charset` parameter, or a label that the WHATWG Encoding Standard does not define, gives UTF-8; a byte-order mark wins over the label; `<meta charset>` is not read. A label that the standard maps to its `replacement` encoding (for example `iso-2022-kr` or `hz-gb-2312`) also gives UTF-8, as in step 2 of the character-encoding procedure of C001-IF-012 §10: the replacement encoding decodes a non-empty body to a single U+FFFD, which leaves nothing to answer from. This refines Q-webfetchcharset-02, whose label lookup now runs without the replacement encoding, and is presented to P-01 at the G2 re-approval (critic CR-24). This is the WHATWG decode order that the C001-T-003 check found in `encoding_rs` (`docs/dependencies.md`, C001-ADR-009 section). Labels follow the standard's label table, so `iso-8859-1` decodes as `windows-1252`. Decoding happens after the size cap (C001-REQ-0630) and before the HTML conversion (C001-REQ-0608); C001-IF-012 §10 gives the procedure.
+- **Parity:** Browsers also read an HTML `<meta charset>` declaration; the WebFetch tool does not (Q-webfetchcharset-02). RC-18 does not state Claude Code's decoding; the parity notes record any difference the opt-in differential oracle (C001-DEC-003) finds.
+- **Stories:** C001-US-0601
+- **Priority:** Should
+- **Acceptance:** C001-AC-0632.1
+
+### C001-REQ-0633 — Decode invalid byte sequences as U+FFFD
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the body of content decoded under C001-REQ-0632 holds a byte sequence that is not valid in the encoding chosen there, THEN THE WebFetch tool SHALL put the replacement character U+FFFD in place of that sequence in the decoded text.
+- **Rationale:** Q-webfetchcharset-01 (invalid sequences become U+FFFD; C001-T-100 Targets). A page with a few broken bytes stays readable instead of failing the call; the WHATWG decode algorithm replaces malformed sequences the same way (`docs/dependencies.md`, C001-ADR-009 section).
+- **Stories:** C001-US-0601
+- **Priority:** Should
+- **Acceptance:** C001-AC-0633.1
 
 ### C001-REQ-0619 — Reuse a page fetched in the last 15 minutes
 - **Pattern:** optional-feature
@@ -209,10 +251,18 @@ Principle 6).
 ### C001-REQ-0629 — Use the proxy variables for page requests by opt-in
 - **Pattern:** optional-feature
 - **Statement:** WHERE the application gives the WebFetch proxy opt-in, THE WebFetch tool SHALL send each page request through the proxy that `HTTPS_PROXY` names for an `https` URL or `HTTP_PROXY` names for an `http` URL, except for a host that `NO_PROXY` lists.
-- **Rationale:** Q-proxy-01 (questions-log Round 8, "Proxy only by opt-in": direct by default; an explicit option enables the proxy, with the weaker check documented). Through a proxy, C001-REQ-0612 checks the literal host only, because the proxy resolves the name; a host name that resolves to a loopback, unspecified or link-local address or to one of the two cloud metadata addresses is then not refused. C001-IF-001 documents this with the option and C001-IF-012 §10 gives the check order. A host that `NO_PROXY` lists, or a URL scheme whose variable is unset or empty, gets the direct connection of C001-REQ-0628 with the full check. The variables are read like the model layer's (C001-IF-014 §2). The CLI app gives the opt-in when the environment variable `OXIGENT_WEBFETCH_PROXY` is non-empty (C001-REQ-1247; Q-proxycli-01, questions-log Round 9).
+- **Rationale:** Q-proxy-01 (questions-log Round 8, "Proxy only by opt-in": direct by default; an explicit option enables the proxy, with the weaker check documented). Through a proxy, C001-REQ-0612 checks the literal host only, because the proxy resolves the name; a host name that resolves to a loopback, unspecified or link-local address or to one of the two cloud metadata addresses is then not refused. C001-IF-001 documents this with the option and C001-IF-012 §10 gives the check order. A host that `NO_PROXY` lists, or a URL scheme whose variable is unset or empty, gets the direct connection of C001-REQ-0628 with the full check. The variables are read like the model layer's (C001-IF-014 §2). The CLI app gives the opt-in when the environment variable `OXIGENT_WEBFETCH_PROXY` is non-empty (C001-REQ-1247; Q-proxycli-01, questions-log Round 9). No page request goes through a proxy whose value is not an `http` or `https` URL (C001-REQ-0634); on the WebFetch path such a value gives the proxy-value configuration error of C001-IF-014 §2, not `network_failure` (Q-proxyscheme-02, 20-plan questions-log Round 6; C001-IF-012 §10).
 - **Stories:** C001-US-0601
 - **Priority:** Should
 - **Acceptance:** C001-AC-0629.1
+
+### C001-REQ-0634 — Send no page request through a proxy whose value is not an http or https URL
+- **Pattern:** optional-feature
+- **Statement:** WHERE the application gives the WebFetch proxy opt-in, THE WebFetch tool SHALL NOT send a page request to, or open a connection to, a proxy that a proxy variable of C001-IF-014 §2 names with a non-empty value that is not an absolute URL with the scheme `http` or `https`, a value without a scheme included.
+- **Rationale:** Q-proxyscheme-02 (20-plan questions-log Round 6, "Same config error everywhere"): one check in the proxy rule function that WebFetch shares with the model layer (C001-ADR-001, amendment of 2026-11-29), so one input has one outcome. That check fails the start (C001-REQ-0239) or the turn (C001-REQ-0240) before any WebFetch call of it runs, so no run reaches the WebFetch path with such a value. The requirement therefore states the guarantee that a run can observe: no page request and no connection reach such a proxy (critic CR-29). The outcome on the WebFetch path itself, the configuration error ERR-CFG-021 and never `network_failure`, is fixed in C001-IF-012 §10 and C001-IF-014 §2 and checked below the system boundary. C001-ADR-009 point 4 gave `network_failure` naming the proxy for this case; it is superseded on this point (architect follow-up of C001-T-100). A value without a scheme is treated the same (O-3, Q-proxyscheme-03, 10-spec questions-log Round 11). The value is never shown, because it can carry credentials (C001-NFR-003).
+- **Stories:** C001-US-0601
+- **Priority:** Should
+- **Acceptance:** C001-AC-0634.1
 
 ## WebSearch (C001-US-0602)
 

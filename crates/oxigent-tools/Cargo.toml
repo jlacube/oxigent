@@ -14,6 +14,8 @@ readme = "README.md"
 oxigent-protocol.workspace = true
 oxigent-model.workspace = true
 oxigent-core.workspace = true
+# C001-ADR-005 candidate B: own converter on the html5ever tokenizer (C001-T-005 gate outcome).
+html5ever.workspace = true
 
 [lints]
 workspace = true

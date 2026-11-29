@@ -5,15 +5,15 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-001]
 implements: [C001-REQ-0727, C001-REQ-0728, C001-REQ-0729]
 satisfies_ac: []
-verified_by: [C001-TS-0736, C001-TS-0737, C001-TS-0738, C001-TS-0739]
+verified_by: [C001-TC-005]
 components: [C001-COMP-005]
 risk_refs: [C001-RISK-006, C001-RISK-012]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 05457bb, completed_at: 2026-11-29, notes: "brush-parser 0.5.0 bash mode passes every IF-011 §4.1 construct (16 tests kept as adapter regression suite); spans give §4.4 text; decision adopt, T-039 proceeds." }
 ---
 
 # C001-T-004 — Spike: brush-parser on every C001-IF-011 §4.1 construct
@@ -28,6 +28,7 @@ spike decides between going on with the adapter (C001-T-039) and the ADR's fallb
 - **Interfaces:** C001-IF-011 §4.1 to §4.4, §4.6.
 - **ADRs:** C001-ADR-002 (fallback: `tree-sitter-bash`, then a superseding ADR by the architect).
 - **DoD:** C001-DOD-007 (feeds), DOD-G-07 (parser differences recorded as parity notes).
+- **Record correction (plan re-review, critic CR-12; `60-test-plan.md` §8 and §11 item 9):** this task owns the module-level part of C001-TC-005 (the construct table). C001-TS-0736 to C001-TS-0739 need the permission engine, the callback and a Bash call, so they run as written in the C001-TC-005 extension (`bash_rules.rs`), which C001-T-120 runs after C001-T-039 builds the adapter. The task stays done; its module-level tests exist.
 
 ## Targets
 

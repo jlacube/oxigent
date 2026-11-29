@@ -105,3 +105,30 @@ Configuration fixed by this decision:
     near tie (see its Sensitivity), and a superseding ADR is worth considering.
 - **Risk:** feature drift (a later dependency enables a default feature again). Mitigation: the
   `cargo tree` check above runs in CI next to the C001-NFR-004 check.
+
+## Verification outcome (C001-T-003)
+
+Source: C001-T-003 (commits 6f4bc33 and fd159ed), `docs/dependencies.md`, section
+"C001-ADR-004". Pinned: `jsonschema` 0.63.2 (MIT, `rust-version` 1.85, no RustSec advisory) with
+default features off. Neither `reqwest` nor a resolver feature is reachable, and the meta-schema
+check is always on. A 65-case smoke sample from the JSON-Schema-Test-Suite passed under draft-07
+and 2020-12. No fallback was applied, so the decision stands.
+
+- **Pinned builder names for items 3 to 6** (`10-strategy.md` §5, row "API or feature names
+  differ"; no decision change): `jsonschema::options()` with
+  `.with_draft(Draft::Draft7 | Draft::Draft202012)`, `.should_validate_formats(false)`,
+  `.with_retriever(<in-memory Retrieve>)` and `.with_pattern_options(PatternOptions::regex())`,
+  plus `.with_registry(&registry)` for the resources registered in memory. A pattern with
+  look-around or backreferences fails at build time with a message that names the pattern, so the
+  §5 pre-check fallback is not needed.
+- **`serde_json/float_roundtrip`.** `jsonschema` enables this feature unconditionally, and Cargo
+  feature unification turns it on for every `serde_json` user in the workspace. It is not
+  `arbitrary_precision`, so item 2 holds. It makes floats survive a JSON text round trip exactly,
+  at some cost in parsing speed. `oxigent-protocol` enables it itself for C001-REQ-0118
+  (C001-T-006).
+- **Licence.** `borrow-or-share` 0.2.4, reached through `referencing` and `fluent-uri`, is licensed
+  MIT-0. P-01 allowed MIT-0 on 2026-11-29 (decision 1 of `docs/dependencies.md`; `deny.toml` allow
+  list). The §5 licence row, which would have superseded this ADR with `boon`, therefore did not
+  apply.
+- **`boon`.** One maintainer, last release on 2025-01-07: the near-tie condition of C001-OA-010 is
+  not met.

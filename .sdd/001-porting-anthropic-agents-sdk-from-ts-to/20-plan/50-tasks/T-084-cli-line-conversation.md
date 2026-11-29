@@ -26,7 +26,7 @@ turn, send lines typed during a turn as later turns through a type-ahead queue t
 discards, and never send a prompt answer as a message.
 
 - **Interfaces:** C001-IF-004 "Commands", "Terminal input".
-- **Binding rule (C001-ADR-010):** on Windows the stdin reader keeps no cooked console read pending while a turn runs; typed-ahead input stays in the console buffer until the turn ends and is then read line by line. C001-T-100 records this rule in C001-IF-004 (Q-specrev-01); this task depends on that revision through C001-T-083.
+- **Binding rule (C001-ADR-010; C001-IF-004 "Terminal input", recorded by C001-T-100 under Q-specrev-01):** on Windows the stdin reader keeps no cooked console read pending while a turn runs; typed-ahead input stays in the console buffer until the turn ends and is then read line by line. This task depends on that revision through C001-T-083.
 - **Terminal state at the input prompt:** C001-TS-1329 (restore sequence at each return to the input prompt, C001-REQ-1248) is written here, in `crates/oxigent-it/tests/cli_terminal.rs`, because it needs the conversation loop.
 - **DoD:** C001-DOD-012.
 

@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-038]
 implements: [C001-REQ-0739, C001-REQ-0740, C001-REQ-0741, C001-REQ-0742, C001-REQ-0743, C001-REQ-0744, C001-REQ-0745, C001-REQ-0746]
 satisfies_ac: []
-verified_by: [C001-TS-0752, C001-TS-0753, C001-TS-0754, C001-TS-0755, C001-TS-0756, C001-TS-0757, C001-TS-0758, C001-TS-0759, C001-TS-0760, C001-TS-0761, C001-TS-0787]
+verified_by: [C001-TC-039]
 components: [C001-COMP-005]
 risk_refs: []
 estimate: M
@@ -26,6 +26,7 @@ grant added directories file access only, apply `blockReadsOutside` and `blockWr
 apply Read rules to Glob and Grep search directories.
 
 - **Interfaces:** C001-IF-011 §6, §8; C001-IF-010 §8.
+- **Scenarios run elsewhere (ordering gap found by the test designer; `60-test-plan.md` §8):** the working-directory scenarios end in a permission outcome, and some need settings files, workspace trust or add-directories updates; the engine (C001-T-043), the callback (C001-T-045), trust (C001-T-035) and updates (C001-T-046) all come after this task. C001-TS-0752 to C001-TS-0757, C001-TS-0759 to C001-TS-0761 and C001-TS-0787 therefore run as written in C001-T-120 (permission scenarios, batch 2); C001-TS-0758 needs project context from CLAUDE.md files (C001-TC-074, C001-T-073, C001-M-05). This task owns the module-level part of C001-TC-039: containment, protected names under the case rule and the outside-access blocks per example row.
 - **DoD:** C001-DOD-007.
 
 ## Targets
@@ -34,7 +35,7 @@ apply Read rules to Glob and Grep search directories.
 |---|---|---|
 | add | `crates/oxigent-core/src/permission/dirs.rs` › working directories | Layered, both path forms |
 | add | `crates/oxigent-core/src/permission/protected.rs` › protected path list | Storage directory, `.claude`, `.git`, shell start-up files; case rule |
-| add | `crates/oxigent-core/tests/working_dirs.rs` › tests | Every scenario |
+| add | `crates/oxigent-core/tests/working_dirs.rs` › tests | Module level: decision per example row of C001-TC-039; C001-T-120 adds the scenarios as written, with stub Read, Write, Edit, Glob, Grep and Bash tools, to the same file |
 
 ## Preconditions
 
@@ -53,5 +54,5 @@ apply Read rules to Glob and Grep search directories.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-007)
+- [ ] The module-level part of C001-TC-039 passes on Linux, macOS and Windows, the case-tagged rows on their platforms; its scenarios count through C001-T-120 and C001-TC-074 (C001-DOD-007)
 - [ ] Progress reported

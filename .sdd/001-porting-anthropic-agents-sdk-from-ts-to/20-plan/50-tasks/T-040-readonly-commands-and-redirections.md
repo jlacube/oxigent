@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-038, C001-T-039]
 implements: [C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736]
 satisfies_ac: []
-verified_by: [C001-TS-0744, C001-TS-0745, C001-TS-0746, C001-TS-0747]
+verified_by: [C001-TC-038]
 components: [C001-COMP-005]
 risk_refs: []
 estimate: M
@@ -25,6 +25,7 @@ keep the network commands of §7 out of the set, and check redirection targets a
 as file accesses through the path checks of C001-T-038.
 
 - **Interfaces:** C001-IF-011 §4.6, §5, §7.
+- **Scenarios run elsewhere (ordering gap found by the test designer; `60-test-plan.md` §8):** C001-TS-0744 to C001-TS-0747 end in a permission outcome through a Bash call, which needs the permission engine of C001-T-043 and the callback of C001-T-045; both depend on this task. They run as written in C001-T-120 (permission scenarios, batch 2). This task owns the module-level part of C001-TC-038: the read-only, exclusion, network and redirection decision per example row.
 - **DoD:** C001-DOD-007, C001-DOD-034 (feeds the published read-only list).
 
 ## Targets
@@ -33,7 +34,7 @@ as file accesses through the path checks of C001-T-038.
 |---|---|---|
 | add | `crates/oxigent-core/src/permission/bash/readonly.rs` › read-only set and exclusions | Data table from C001-IF-011 §5 |
 | add | `crates/oxigent-core/src/permission/bash/redirect.rs` › redirection checks | Targets as reads or writes |
-| add | `crates/oxigent-core/tests/bash_readonly.rs` › tests | Every scenario |
+| add | `crates/oxigent-core/tests/bash_readonly.rs` › tests | Module level: decision per example row of C001-TC-038; C001-T-120 adds the scenarios as written, with the stub Bash tool, to the same file |
 
 ## Preconditions
 
@@ -51,5 +52,5 @@ as file accesses through the path checks of C001-T-038.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-007)
+- [ ] The module-level part of C001-TC-038 passes on Linux, macOS and Windows; its scenarios count through C001-T-120 (C001-DOD-007)
 - [ ] Progress reported

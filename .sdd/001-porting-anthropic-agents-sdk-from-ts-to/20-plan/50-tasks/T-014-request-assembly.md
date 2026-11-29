@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-009, C001-T-010]
 implements: [C001-REQ-0216, C001-REQ-0217, C001-REQ-0218, C001-REQ-0219, C001-REQ-0227, C001-REQ-0228, C001-REQ-0229, C001-REQ-0238]
 satisfies_ac: []
-verified_by: [C001-TS-02033, C001-TS-02034, C001-TS-02035, C001-TS-02036, C001-TS-02037, C001-TS-02054, C001-TS-02055, C001-TS-02056, C001-TS-02057, C001-TS-02058, C001-TS-02081, C001-TS-02082]
+verified_by: [C001-TC-012]
 components: [C001-COMP-002]
 risk_refs: []
 estimate: M
@@ -27,6 +27,7 @@ thinking and effort left out where the model table says they are unsupported.
 
 - **Interfaces:** C001-IF-014 §3, §4; C001-IF-001 §4; C001-IF-015.
 - **Note:** re-check the C001-IF-014 "verify" items (effort field placement) against live documentation (C001-ADR-001 follow-up 2).
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** the multi-request and `Client` scenarios run in the C001-T-116 extension of C001-TC-012 (`request_shape.rs`), C001-TS-02081 in C001-TC-025 (C001-T-114) and C001-TS-02054 in C001-TC-074 (C001-T-073); this task owns the golden bodies of C001-TC-012.
 - **DoD:** C001-DOD-002.
 
 ## Targets
@@ -34,7 +35,7 @@ thinking and effort left out where the model table says they are unsupported.
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-model/src/request.rs` › request builder | Prefix order, thinking, effort, breakpoints |
-| add | `crates/oxigent-model/tests/request.rs` › golden request bodies | One golden JSON per scenario |
+| add | `crates/oxigent-model/tests/request.rs` › golden request bodies | Golden request bodies per thinking, effort, unsupported-parameter and cache-marker case (module level) |
 
 ## Preconditions
 
@@ -54,6 +55,6 @@ thinking and effort left out where the model table says they are unsupported.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-002)
+- [ ] The golden bodies of C001-TC-012 pass on Linux, macOS and Windows (thinking modes and budget, effort, unsupported parameters dropped, at most 4 cache markers, none with the 1-hour lifetime); its scenarios count through C001-TC-025, the C001-T-116 extension and C001-TC-074 (C001-DOD-002)
 - [ ] Two consecutive requests of one session share a byte-identical prefix up to the last breakpoint
 - [ ] Progress reported

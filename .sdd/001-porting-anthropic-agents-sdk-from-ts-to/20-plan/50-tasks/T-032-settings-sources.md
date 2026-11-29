@@ -6,13 +6,13 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
 status: todo
-depends_on: [C001-T-018, C001-T-031]
+depends_on: [C001-T-018, C001-T-031, C001-T-045]
 implements: [C001-REQ-0801, C001-REQ-0802, C001-REQ-0803, C001-REQ-0804, C001-REQ-0805, C001-REQ-0806, C001-REQ-0807, C001-REQ-0809, C001-REQ-0819]
 satisfies_ac: []
-verified_by: [C001-TS-0801, C001-TS-0802, C001-TS-0803, C001-TS-0804, C001-TS-0805, C001-TS-0806, C001-TS-0807, C001-TS-0810, C001-TS-0823, C001-TS-0824]
+verified_by: [C001-TS-0810, C001-TC-030]
 components: [C001-COMP-006]
 risk_refs: []
-estimate: M
+estimate: S
 report: { commit: null, completed_at: null, notes: null }
 ---
 
@@ -27,6 +27,9 @@ empty layer; Claude Code's user-level and managed-policy files are never read, a
 file is ever written.
 
 - **Interfaces:** C001-IF-007; C001-IF-010 §2, §8; C001-IF-001 §9.
+- **Order inside C001-M-03 (ordering gap found by the test designer; `60-test-plan.md` §8 rule 3):** the source scenarios observe permission outcomes ("the call is denied", "the callback is asked", "the call runs silently") through stand-in tools, which need the permission engine of C001-T-043 and the callback of C001-T-045. This task therefore depends on C001-T-045, so the settings, trust and sensitive-key tasks C001-T-032 to C001-T-036 run after the permission tasks C001-T-037 to C001-T-045; the edge gives the settings tasks after it (C001-T-033 to C001-T-036) the engine and the callback for their permission-outcome scenarios. Neither line depends on the other otherwise.
+- **Scenarios run elsewhere:** C001-TS-0823 needs the CLI app (C001-TC-088, C001-T-086, C001-M-06); C001-TS-0824 saves a "local" permission update, so it runs in C001-T-046. C001-TS-0802 to C001-TS-0807 need the merge of C001-T-034 and run in the C001-T-035 extension of C001-TC-030; C001-TS-0801 also needs the trusted-folder keys applied (C001-REQ-0824) and runs in the C001-T-036 extension (`60-test-plan.md` §8, critic CR-19).
+- **Size:** S: one scenario and module-level checks; the scenario work moves to C001-T-035 and C001-T-036 (`60-test-plan.md` §11 items 51 and 63).
 - **DoD:** C001-DOD-008.
 
 ## Targets
@@ -36,11 +39,11 @@ file is ever written.
 | add | `crates/oxigent-core/src/settings/sources.rs` › source enumeration and file paths | User, project, local, saved permissions |
 | add | `crates/oxigent-core/src/settings/load.rs` › layer loading | Raw JSON per layer, missing file empty |
 | add | `crates/oxigent/src/options.rs` › settings-sources setter | Public option, empty by default |
-| add | `crates/oxigent-core/tests/settings_sources.rs` › tests | Every source scenario, write-protection check on Claude Code files |
+| add | `crates/oxigent-core/tests/settings_sources.rs` › tests | Module level: the file path of each source for the default and a configured storage directory, the raw JSON per layer, a missing file as an empty layer, Claude Code files never opened and never written; C001-TS-0810. C001-T-035 and C001-T-036 add the other scenarios of C001-TC-030 to the same file |
 
 ## Preconditions
 
-- C001-T-018 and C001-T-031 done.
+- C001-T-018, C001-T-031 and C001-T-045 done (through C001-T-045 the permission engine of C001-T-043 and its rule, mode and working-directory stages).
 
 ## Step outline (no production code)
 
@@ -55,5 +58,5 @@ file is ever written.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-008)
+- [ ] C001-TS-0810 and the module-level part of C001-TC-030 pass on Linux, macOS and Windows: each selection of sources yields exactly the files of C001-REQ-0801 to C001-REQ-0806, the saved-permission file with the local source only, each loaded layer holds the raw JSON of its file, a missing file gives an empty layer without a warning, and a file-open probe records no open of the Claude Code files of C001-TS-0807; C001-TS-0801 to C001-TS-0807 count through the C001-T-035 and C001-T-036 extensions of C001-TC-030 (C001-DOD-008)
 - [ ] Progress reported

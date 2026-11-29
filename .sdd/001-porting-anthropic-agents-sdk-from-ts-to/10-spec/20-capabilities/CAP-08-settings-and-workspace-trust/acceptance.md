@@ -765,7 +765,7 @@ Scenario: C001-TS-0843 — Informational message for withheld keys
 
 ## C001-REQ-0834
 
-#### C001-AC-0834.1 — Permission rules and directories are re-read at each turn start
+#### C001-AC-0834.1 — Permission rules and additional directories are re-read at each turn start; the other keys, the env entries included, keep their query-start value
 ```gherkin
 Scenario: C001-TS-0844 — A deny rule added between turns applies to the next turn
   Given an open Client with the "local" source
@@ -780,6 +780,66 @@ Scenario: C001-TS-0845 — Non-permission keys keep their query-start value
   When turn 2 starts
   Then the model request of turn 2 names the model "m-1"
 ```
+```gherkin
+Scenario: C001-TS-0858 — An additional directory added between turns applies to the next turn
+  Given an open Client with the "local" source whose local file holds {} at query start
+  And the file "/work/shared/notes.txt" exists
+  And after turn 1 the local file is rewritten to hold {"permissions":{"additionalDirectories":["/work/shared"]}}
+  When the model requests a Read call on "/work/shared/notes.txt" in turn 2
+  Then the call runs silently
+```
+```gherkin
+Scenario: C001-TS-0856 — A turn start keeps the env entries other than the proxy variables at their query-start value
+  Given "/work/proj" is trusted and the process environment sets none of HTTP_PROXY, HTTPS_PROXY and NO_PROXY, instead of the fixture's recording proxy
+  And an open Client with the "local" source whose local file holds {"env":{"MARKER":"v1"}} at query start
+  And after turn 1 the local file is rewritten to hold {"env":{"MARKER":"v2","ANTHROPIC_BASE_URL":"http://127.0.0.1:9666"}}
+  When the model requests a Bash call "echo \"[$MARKER]\"" in turn 2
+  Then the Bash tool result holds the standard output "[v1]"
+  And every model request of turn 2 reaches the mock server at "127.0.0.1:9001", and the mock server at "127.0.0.1:9666" receives no request
+```
+The default mode, `apiKeyHelper`, `model` (TS-0845) and the `env` key keep their query-start
+values (C001-REQ-0834). The proxy variables of the `env` key are the one exception: C001-REQ-0836
+re-applies them to the proxy rules (TS-0857).
+
+## C001-REQ-0836
+
+#### C001-AC-0836.1 — A turn start applies the proxy variables of the env key, as on disk, to the proxy rules of the model requests only; tool subprocesses keep the values applied at query start
+```gherkin
+Scenario: C001-TS-0857 — A proxy variable added between turns reaches the proxy rules and not the Bash environment
+  Given "/work/proj" is trusted and the process environment sets none of HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy and no_proxy, instead of the fixture's recording proxy
+  And an open Client with the "local" source whose local file holds {"env":{}} at query start, whose turn 1 model request reached "127.0.0.1:9001" directly
+  And after turn 1 the local file is rewritten to hold {"env":{"HTTP_PROXY":"http://127.0.0.1:9100"}}, where "127.0.0.1:9100" is a forwarding proxy that records each request and forwards it to its target
+  When the model requests a Bash call "echo \"[$HTTP_PROXY]\"" in turn 2
+  Then the forwarding proxy at "127.0.0.1:9100" records each model request of turn 2, each for "http://127.0.0.1:9001/v1/messages"
+  And the Bash tool result holds the standard output "[]"
+```
+Q-proxyreload-01 (questions-log Round 13, "Re-apply proxy vars"): the reload feeds the proxy rules
+of C001-IF-014 §2 only; the Bash environment keeps the values applied at query start, where
+`HTTP_PROXY` was unset (C001-REQ-0515; critic CR-31). A reloaded value that fails the proxy value
+check fails that turn (C001-REQ-0240, TS-02090).
+
+```gherkin
+Scenario: C001-TS-0859 — NO_PROXY added between turns sends the next model requests directly
+  Given "/work/proj" is trusted and the process environment sets none of the six proxy variables, instead of the fixture's recording proxy
+  And an open Client with the "local" source whose local file holds {"env":{"HTTP_PROXY":"http://127.0.0.1:9100"}} at query start, where "127.0.0.1:9100" is a forwarding proxy that records each request and forwards it to its target
+  And the forwarding proxy recorded the model request of turn 1
+  And after turn 1 the local file is rewritten to hold {"env":{"HTTP_PROXY":"http://127.0.0.1:9100","NO_PROXY":"127.0.0.1"}}
+  When turn 2 starts with the user message "Hi again"
+  Then every model request of turn 2 reaches "127.0.0.1:9001" directly
+  And the forwarding proxy records no request of turn 2
+```
+
+```gherkin
+Scenario: C001-TS-0860 — A proxy variable written into an untrusted project file is not re-applied
+  Given "/work/proj" is not trusted, no trust handler is registered, and the process environment sets none of the six proxy variables, instead of the fixture's recording proxy
+  And an open Client with the "project" source whose ".claude/settings.json" holds {} at query start
+  And after turn 1 ".claude/settings.json" is rewritten to hold {"env":{"HTTP_PROXY":"http://127.0.0.1:9100"}}, where "127.0.0.1:9100" is a forwarding proxy that records every request
+  When turn 2 starts with the user message "Hi again"
+  Then every model request of turn 2 reaches "127.0.0.1:9001" directly
+  And the forwarding proxy records no request
+```
+Trust rules apply to reloaded content (C001-REQ-0822, C001-REQ-0823): the `env` key of a shared
+project file stays withheld while the folder is not trusted.
 
 ## C001-REQ-0835
 
@@ -830,7 +890,8 @@ Scenario: C001-TS-0846 — Half-saved file during a session
 | C001-REQ-0831 | TS-0841 | n/a | n/a | n/a | TS-0841 | n/a | TS-0841 |
 | C001-REQ-0832 | TS-0842 | n/a | n/a | TS-0842 | TS-0842 | n/a | n/a |
 | C001-REQ-0833 | TS-0843 | n/a | n/a | n/a | n/a | n/a | TS-0843 |
-| C001-REQ-0834 | TS-0844 | TS-0845 | n/a | n/a | TS-0831 | n/a | n/a |
+| C001-REQ-0834 | TS-0844 | TS-0845, TS-0856, TS-0858 | n/a | n/a: a file that is not valid JSON at the reload is C001-REQ-0835 | TS-0831 | n/a | n/a |
+| C001-REQ-0836 | TS-0857 | TS-0859 | n/a | TS-02090 | TS-0860 | n/a | TS-0857, TS-0860 |
 | C001-REQ-0835 | TS-0846 | n/a | n/a | TS-0846 | n/a | n/a | TS-0846 |
 
 Reasons for a bare `n/a` in a column:

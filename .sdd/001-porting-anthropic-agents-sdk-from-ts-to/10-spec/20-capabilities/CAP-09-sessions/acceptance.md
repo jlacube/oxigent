@@ -20,9 +20,9 @@ primary working directory `/work/a`, whose transcript records `/work/a`; `/work/
 are distinct existing directories.
 
 Tags: `@oracle` = needs the opt-in Claude Code oracle (C001-DEC-003), is not part of the default CI
-run, and the parity notes (DOD-G-07) record any difference from Claude Code 2.1.332;
-`@assumption` = the scenario checks behaviour that a requirement marks `[ASSUMPTION: Q-…]`, to
-revisit when the question is answered (Q-resumecwd-01: C001-TS-0940 to C001-TS-0945).
+run, and the parity notes (DOD-G-07) record any difference from Claude Code 2.1.332. Answer
+applied: Q-resumecwd-01 (C001-TS-0940 to C001-TS-0945; confirmed by P-01 in Q-assumptions-01, so
+no scenario rests on an assumption).
 
 ## C001-REQ-0901
 
@@ -231,7 +231,6 @@ Scenario: C001-TS-0916 — Resumed turns join the existing transcript
   And session storage holds no additional transcript
 ```
 ```gherkin
-@assumption
 Scenario: C001-TS-0940 — A session resumed from another directory stays under its project key
   Given session T with N transcript lines and no session of "/work/b"
   When a query in "/work/b" resumes T and completes one turn
@@ -407,7 +406,6 @@ The working directory of that session and the warning are C001-AC-0929.1 and C00
 
 #### C001-AC-0929.1 — A resumed or forked session runs in the working directory recorded in its transcript
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0941 — Resume T from "/work/b" (<mode>)
   Given session T, whose recorded system prompt states the working directory "/work/a"
   And "/work/a/notes.txt" holds "A-NOTES" and "/work/b/notes.txt" holds "B-NOTES"
@@ -423,7 +421,6 @@ Scenario Outline: C001-TS-0941 — Resume T from "/work/b" (<mode>)
     | resumes with the fork of | the fork's transcript lies under the project key of "/work/a" and records the working directory "/work/a" |
 ```
 ```gherkin
-@assumption
 Scenario: C001-TS-0942 — Settings, trust and the working-directory boundary come from the recorded directory
   Given the "project" settings source is selected and the trust record holds "/work/a" and "/work/b"
   And "/work/a/.claude/settings.json" allows "Bash(make a)" and "/work/b/.claude/settings.json" allows "Bash(make b)"
@@ -433,7 +430,6 @@ Scenario: C001-TS-0942 — Settings, trust and the working-directory boundary co
   And the callback is called for "make b" and for the Read on "/work/b/notes.txt"
 ```
 ```gherkin
-@assumption
 Scenario: C001-TS-0943 — Tool selection and rules still come from the resuming query
   Given session T ran with the allow rule "Bash(make t)"
   And a recording permission callback is registered
@@ -442,7 +438,6 @@ Scenario: C001-TS-0943 — Tool selection and rules still come from the resuming
   And the tool definitions of the first model request do not contain WebSearch
 ```
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0945 — Resume T after its recorded directory <change> (<mode>)
   Given session T, and "/work/a" <state>
   And the transcript of T is copied byte for byte before the query starts
@@ -463,7 +458,6 @@ Scenario Outline: C001-TS-0945 — Resume T after its recorded directory <change
 
 #### C001-AC-0930.1 — A resume or fork from another working directory emits a warning that names both directories
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0944 — Warning for a query in <where>
   Given session T
   When a query <how> T with <cwd>

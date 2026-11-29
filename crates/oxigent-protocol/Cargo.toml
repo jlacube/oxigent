@@ -11,6 +11,15 @@ publish = false
 readme = "README.md"
 
 [dependencies]
+# Only serde and serde_json (C001-COMP-001, C001-CON-12).
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+# Schema checks through the registry helper of oxigent-it, included by path (C001-T-008,
+# C001-ADR-004 item 8).
+jsonschema.workspace = true
 
 [lints]
 workspace = true

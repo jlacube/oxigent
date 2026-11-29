@@ -28,8 +28,6 @@ Requirements: [requirements.md](requirements.md). TS IDs of this capability use 
   `slow_echo` (declared read-only; waits the given milliseconds, then returns the text; observes
   cancellation), `write_note` (not declared read-only; returns "ok").
 - "Request n" means the n-th model request that the mock model client received in the session.
-- `@assumption` — the scenario checks behaviour that a requirement marks
-  `[ASSUMPTION: Q-…]`; revisit it when the question is answered.
 
 ## C001-REQ-0101 — Deliver a session's messages on one ordered stream
 
@@ -1185,7 +1183,7 @@ Scenario: C001-TS-01100 — Diagnostics routed to standard error appear there
 
 #### C001-AC-0153.1 — An image with empty or non-base64 data is rejected before any model request and is not added to the session
 ```gherkin
-@mock-model @assumption
+@mock-model
 Scenario Outline: C001-TS-01104 — A Client message whose image data is <case> is rejected
   Given a Client session whose first turn "Question 1" has ended with its result message
   When the developer sends a user message with the text "Describe this" and an "image/png" image whose data is "<data>"
@@ -1200,7 +1198,7 @@ Scenario Outline: C001-TS-01104 — A Client message whose image data is <case> 
     | in the URL-safe alphabet of RFC 4648 §5 | iVBOR-w0KGgo_AAA  |
 ```
 ```gherkin
-@mock-model @assumption
+@mock-model
 Scenario: C001-TS-01105 — A query() prompt with an empty image starts no turn
   Given the mock model client scripts response 1: text "Ok" with stop reason "end_turn"
   When the developer runs query() with a prompt holding the text "Describe this" and an "image/jpeg" image with empty data
@@ -1208,7 +1206,7 @@ Scenario: C001-TS-01105 — A query() prompt with an empty image starts no turn
   And the mock model client received no request and the stream yields no result message
 ```
 ```gherkin
-@mock-model @assumption
+@mock-model
 Scenario: C001-TS-01106 — Valid padded base64 data is accepted
   Given a Client session
   When the developer sends a user message with an "image/gif" image whose data is "R0lGODlhAQABAIAAAP8AAP8AACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw=="
@@ -1220,7 +1218,7 @@ Scenario: C001-TS-01106 — Valid padded base64 data is accepted
 
 #### C001-AC-0154.1 — Closing a closing, closed or cancelled session completes without an error and without a further message
 ```gherkin
-@mock-model @assumption
+@mock-model
 Scenario Outline: C001-TS-01107 — Close after the session was <ending>
   Given a Client session that the developer has <ending> and whose message stream has ended
   When the developer closes the session
@@ -1233,7 +1231,7 @@ Scenario Outline: C001-TS-01107 — Close after the session was <ending>
     | cancelled |
 ```
 ```gherkin
-@mock-model @assumption
+@mock-model
 Scenario: C001-TS-01108 — Two clones close a running session at the same time
   Given a Client session and a clone of it, with a turn in which a "slow_echo" call waiting 60 000 ms runs
   When the two clones close the session at the same time

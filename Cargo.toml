@@ -26,9 +26,64 @@ oxigent-core = { path = "crates/oxigent-core", version = "0.1.0" }
 oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0" }
 oxigent = { path = "crates/oxigent", version = "0.1.0" }
 
+# C001-T-006: the only dependencies of oxigent-protocol (C001-COMP-001, C001-CON-12).
+# float_roundtrip: f64 values (costs) survive a JSON text round trip exactly (C001-REQ-0118).
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+# C001-T-006: dev-dependencies (property tests, downstream-compatibility suite C001-TC-001).
+proptest = "1.9.0"
+trybuild = "1.0.110"
+
+# Third-party crates pinned by C001-T-003 (docs/dependencies.md). Minimum versions here,
+# exact versions in Cargo.lock. A crate is added to a member only by the task that uses it.
+# C001-ADR-001 (oxigent-model only)
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "stream"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-platform-verifier = "0.7.1"
+# C001-ADR-009
+hyper = { version = "1.13.0", features = ["client", "http1"] }
+hyper-util = { version = "0.1.21", features = ["tokio"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
+url = "2.5.9"
+encoding_rs = "0.8.44"
+# C001-ADR-002 (oxigent-core only)
+brush-parser = "0.5.0"
+# C001-ADR-003 (oxigent-core only)
+process-wrap = { version = "11.0.0", default-features = false, features = ["tokio1", "job-object", "kill-on-drop", "process-group"] }
+# C001-ADR-003, C001-ADR-008, C001-ADR-010 (Unix targets only)
+nix = { version = "0.32.0", features = ["signal", "process", "fs", "feature", "user", "term"] }
+# C001-ADR-004 (oxigent-core only; dev-dependency elsewhere)
+jsonschema = { version = "0.63.2", default-features = false }
+# C001-ADR-005 candidate B (oxigent-tools only): htmd failed the C001-T-005 gate
+html5ever = "0.40.1"
+# C001-ADR-006
+ignore = "0.4.35"
+globset = "0.4.22"
+grep-regex = "0.1.15"
+grep-searcher = "0.1.18"
+grep-matcher = "0.1.10"
+# C001-ADR-007 (oxigent-cli only)
+lexopt = "0.3.2"
+# C001-ADR-010 (oxigent-cli, Windows targets only)
+crossterm_winapi = "0.9.1"
+winapi-util = "0.1.11"
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"
+# The semver probe of C001-TC-001 (C001-T-006): only the downstream-compatibility suite sets it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(oxigent_semver_probe)'] }
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# The HTML tokenizer stack runs on pages of up to 10 MiB in tests (C001-T-005 gate); optimise it
+# in debug builds so test timings stay far from the gate's 10 s bound on CI runners.
+[profile.dev.package.html5ever]
+opt-level = 3
+
+[profile.dev.package.markup5ever]
+opt-level = 3
+
+[profile.dev.package.tendril]
+opt-level = 3

@@ -36,8 +36,8 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 
 ### C001-REQ-0203 — Select the credential by a fixed precedence
 - **Pattern:** ubiquitous
-- **Statement:** THE SDK SHALL take the credential of a session from the first of these sources that is set to a non-empty value: the bearer-token option, the API-key option, the key-helper option, the `ANTHROPIC_AUTH_TOKEN` environment variable, the `ANTHROPIC_API_KEY` environment variable, the `apiKeyHelper` settings key (C001-CAP-08), a source set to the empty string counting as not set [ASSUMPTION: Q-credempty-01].
-- **Rationale:** RC-34 order (bearer token, then API key, then key helper), applied first to options set in code and then to the environment and settings. An empty value cannot authenticate, so selection moves on to the next source instead of sending a request that the API refuses with HTTP 401. Resolver: C001-COMP-010; options: C001-IF-001 §5. `query()` reads settings files only from the sources the caller lists (Q-settingsdefault-01); an `apiKeyHelper` from a shared project file applies only after workspace trust (C001-DEC-009, C001-US-0805).
+- **Statement:** THE SDK SHALL take the credential of a session from the first of these sources that is set to a non-empty value: the bearer-token option, the API-key option, the key-helper option, the `ANTHROPIC_AUTH_TOKEN` environment variable, the `ANTHROPIC_API_KEY` environment variable, the `apiKeyHelper` settings key (C001-CAP-08), a source set to the empty string counting as not set.
+- **Rationale:** RC-34 order (bearer token, then API key, then key helper), applied first to options set in code and then to the environment and settings. An empty value cannot authenticate, so selection moves on to the next source instead of sending a request that the API refuses with HTTP 401 (Q-credempty-01, confirmed by P-01, Q-assumptions-01, 10-spec Round 12). Resolver: C001-COMP-010; options: C001-IF-001 §5. `query()` reads settings files only from the sources the caller lists (Q-settingsdefault-01); an `apiKeyHelper` from a shared project file applies only after workspace trust (C001-DEC-009, C001-US-0805).
 - **Parity note:** The reference has no credential options and reads only the environment and settings (F-03); here options set in code come first. `CLAUDE_CODE_OAUTH_TOKEN`, Claude Code's credential store and cloud-provider selection are not credential sources (C001-CON-06, C001-NG-03; RC-35 later).
 - **Stories:** C001-US-0201, C001-US-0202
 - **Priority:** Must
@@ -45,8 +45,8 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 
 ### C001-REQ-0204 — Send requests to the configured base URL
 - **Pattern:** optional-feature
-- **Statement:** WHERE a base URL is set through the base-URL option or the `ANTHROPIC_BASE_URL` environment variable, THE SDK SHALL send every Messages API request to that base URL instead of `https://api.anthropic.com`, the option taking precedence over the variable, a source set to the empty string counting as not set [ASSUMPTION: Q-baseurl-02].
-- **Rationale:** F-03, RC-01, RC-34 (gateways). The base URL is an endpoint the user configures (constitution, Forbidden technologies). The empty-string rule is the one of C001-REQ-0203, so an exported but empty variable leaves the default in place. Invalid values: C001-REQ-0236 (option), C001-REQ-0237 (variable).
+- **Statement:** WHERE a base URL is set through the base-URL option or the `ANTHROPIC_BASE_URL` environment variable, THE SDK SHALL send every Messages API request to that base URL instead of `https://api.anthropic.com`, the option taking precedence over the variable, a source set to the empty string counting as not set.
+- **Rationale:** F-03, RC-01, RC-34 (gateways). The base URL is an endpoint the user configures (constitution, Forbidden technologies). The empty-string rule is the one of C001-REQ-0203, so an exported but empty variable leaves the default in place (Q-baseurl-02, confirmed by P-01, Q-assumptions-01, 10-spec Round 12). Invalid values: C001-REQ-0236 (option), C001-REQ-0237 (variable).
 - **Stories:** C001-US-0201
 - **Priority:** Must
 - **Acceptance:** C001-AC-0204.1
@@ -61,11 +61,27 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 
 ### C001-REQ-0237 — Fail the start on an invalid ANTHROPIC_BASE_URL
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF no base-URL option is set and the `ANTHROPIC_BASE_URL` environment variable holds a non-empty value that is not an absolute URL with the scheme `http` or `https` when a query or `Client` session starts, THEN THE SDK SHALL fail the start with a typed configuration error that names the rejected URL, without sending a Messages API request [ASSUMPTION: Q-baseurl-01].
-- **Rationale:** Constitution Principle 5. The variable is read when the session starts, not by `OptionsBuilder::build`, so the error surfaces from `Client::connect` or as the first item of a `Query` (C001-IF-001 §3); code ERR-CFG-016 ([errors.md](../../50-interfaces/errors.md) §1). Failing instead of falling back to `https://api.anthropic.com` keeps a credential selected for a gateway from reaching another host. The variable can come from the applied `env` settings key (C001-REQ-0815); with the option set it is not read (C001-REQ-0204).
+- **Statement:** IF no base-URL option is set and the `ANTHROPIC_BASE_URL` environment variable holds a non-empty value that is not an absolute URL with the scheme `http` or `https` when a query or `Client` session starts, THEN THE SDK SHALL fail the start with a typed configuration error that names the rejected URL, without sending a Messages API request.
+- **Rationale:** Constitution Principle 5. The variable is read when the session starts, not by `OptionsBuilder::build`, so the error surfaces from `Client::connect` or as the first item of a `Query` (C001-IF-001 §3); code ERR-CFG-016 ([errors.md](../../50-interfaces/errors.md) §1). Failing instead of falling back to `https://api.anthropic.com` keeps a credential selected for a gateway from reaching another host (Q-baseurl-01, confirmed by P-01, Q-assumptions-01, 10-spec Round 12). The variable can come from the applied `env` settings key (C001-REQ-0815); with the option set it is not read (C001-REQ-0204).
 - **Stories:** C001-US-0201
 - **Priority:** Must
 - **Acceptance:** C001-AC-0237.1
+
+### C001-REQ-0239 — Fail the start on a proxy variable that is not an http or https URL
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` or `https_proxy` holds a non-empty value that is not an absolute URL with the scheme `http` or `https`, a value without a scheme such as `proxy.local:3128` included, when a query or `Client` session starts, THEN THE SDK SHALL fail the start with the proxy-value configuration error of C001-IF-014 §2 that names the variable without its value, without sending a Messages API request.
+- **Rationale:** Q-proxyscheme-01 (20-plan questions-log Round 5, "Config error at start"): under C001-IF-014 §7 the failed proxy connection would otherwise count as a connection failure and be retried up to 10 times (C001-REQ-0221, C001-REQ-0223). No request is sent, so nothing is retried and no API retry message appears (C001-REQ-0222). The value is never shown, because a proxy URL can carry credentials in its user information (C001-NFR-003). A value without a scheme gives the same error, matching the absolute-URL rule of C001-REQ-0237: open sub-case O-3 of `20-plan/10-strategy.md` §4.2, decided by P-01 in Q-proxyscheme-03 (10-spec questions-log Round 11, "Configuration error"). The values come from the host process environment merged with the applied `env` settings key (C001-REQ-0815; C001-IF-014 §2). The error surfaces from `Client::connect` or as the first item of a `Query`, as for C001-REQ-0237 (C001-IF-001 §3); its code is the proxy-value row of [errors.md](../../50-interfaces/errors.md) §1. One check in the proxy rule function that the model layer shares with WebFetch's opt-in path produces it (Q-proxyscheme-02; C001-ADR-001, amendment of 2026-11-29); after a turn-start reload: C001-REQ-0240; on the WebFetch path: C001-REQ-0634.
+- **Stories:** C001-US-0201
+- **Priority:** Must
+- **Acceptance:** C001-AC-0239.1
+
+### C001-REQ-0240 — Fail a turn on a proxy value that a turn-start reload introduces
+- **Pattern:** event-driven
+- **Statement:** WHEN a turn starts after the turn-start reload of C001-REQ-0836 has given `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` or `https_proxy` a non-empty value that is not an absolute URL with the scheme `http` or `https`, a value without a scheme included, THE SDK SHALL fail that turn with the proxy-value configuration error of C001-IF-014 §2 that names the variable without its value, without sending a Messages API request in that turn.
+- **Rationale:** Q-proxyscheme-02 (20-plan questions-log Round 6, "Same config error everywhere"): the check of C001-REQ-0239 runs at every evaluation of the shared proxy rule function, so a value that appears after the session started gives the same error instead of a retried connection failure (C001-IF-014 §7). The turn-start reload re-applies the proxy variables of the `env` settings key (C001-REQ-0836, split from C001-REQ-0834 by critic CR-31; Q-proxyreload-01, 10-spec questions-log Round 13, "Re-apply proxy vars"), so a settings file edited during a session can introduce such a value. C001-ADR-001 (point 4 and its amendment of 2026-11-29) rebuilds the model client when a turn-start reload changes the merged proxy variables. O-3 as in C001-REQ-0239 (Q-proxyscheme-03). Priority follows C001-REQ-0836, on whose reload this requirement depends.
+- **Stories:** C001-US-0201
+- **Priority:** Could
+- **Acceptance:** C001-AC-0240.1
 
 ### C001-REQ-0205 — Report the credential source
 - **Pattern:** ubiquitous
@@ -212,8 +228,8 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 
 ### C001-REQ-0221 — Retry transient Messages API failures
 - **Pattern:** event-driven
-- **Statement:** WHEN a Messages API request fails with HTTP 429, an HTTP status from 500 to 599, a retryable stream error event (C001-IF-014 §7), a connection failure or no response headers within the header timeout, before the SDK has emitted an assistant message of that response, THE SDK SHALL resend the request, up to the maximum number of retries (C001-REQ-0223), after an exponential-backoff delay (C001-IF-001 §4) of at least the duration of the response's `retry-after` header when that header holds a number of seconds or an HTTP date, that duration counting as at most 60 s [ASSUMPTION: Q-retryafter-01].
-- **Rationale:** RC-01 (rate limit, overload, server error and a missing-headers timeout are retry causes; streaming over server-sent events). HTTP 529 is the overload status. The 60 s ceiling keeps a server-supplied value from stalling an unattended run while never retrying earlier than 60 s when the server asks for longer; a `retry-after` value in another form is ignored. Classification: C001-IF-014 §7, [errors.md](../../50-interfaces/errors.md) §3; component C001-COMP-002.
+- **Statement:** WHEN a Messages API request fails with HTTP 429, an HTTP status from 500 to 599, a retryable stream error event (C001-IF-014 §7), a connection failure or no response headers within the header timeout, before the SDK has emitted an assistant message of that response, THE SDK SHALL resend the request, up to the maximum number of retries (C001-REQ-0223), after an exponential-backoff delay (C001-IF-001 §4) of at least the duration of the response's `retry-after` header when that header holds a number of seconds or an HTTP date, that duration counting as at most 60 s.
+- **Rationale:** RC-01 (rate limit, overload, server error and a missing-headers timeout are retry causes; streaming over server-sent events). HTTP 529 is the overload status. The 60 s ceiling keeps a server-supplied value from stalling an unattended run while never retrying earlier than 60 s when the server asks for longer; a `retry-after` value in another form is ignored (Q-retryafter-01, confirmed by P-01, Q-assumptions-01, 10-spec Round 12). Classification: C001-IF-014 §7, [errors.md](../../50-interfaces/errors.md) §3; component C001-COMP-002.
 - **Stories:** C001-US-0205
 - **Priority:** Must
 - **Acceptance:** C001-AC-0221.1
@@ -258,6 +274,14 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 - **Stories:** C001-US-0205
 - **Priority:** Must
 - **Acceptance:** C001-AC-0226.1
+
+### C001-REQ-0241 — Follow no redirect of a Messages API request
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF a Messages API request is answered with an HTTP status from 300 to 399, THEN THE SDK SHALL fail that request, without a retry and without sending a request to the location that the answer names, with a failure that names the HTTP status.
+- **Rationale:** Q-apiredirect-01 (10-spec questions-log Round 14, "Never follow"). A followed redirect could carry the credential header of C001-REQ-0201 or C001-REQ-0202 to another host, and the `x-api-key` header is not a standard authorization header that an HTTP client strips on a cross-host redirect (rejected option of Q-apiredirect-01). Not following keeps the credential on the configured base URL (C001-REQ-0204, C001-REQ-0237; C001-NFR-006). A redirect answer is not a retry cause of C001-REQ-0221; retrying it would hide a misconfigured base URL (the other rejected option). The rule covers every Messages API request, the secondary requests of the web tools included (C001-REQ-0606, C001-REQ-0620). An agent-loop request reports the failure through C001-REQ-0224 and C001-REQ-0225, whose result text names the status, while the `api_error_status` field stays absent below 400 (C001-REQ-0225). The redirect policy, the error category and the retry table row belong to C001-IF-014 (C001-ADR-001 verification outcome).
+- **Stories:** C001-US-0205
+- **Priority:** Must
+- **Acceptance:** C001-AC-0241.1
 
 ### C001-REQ-0227 — Keep the request prefix stable
 - **Pattern:** ubiquitous

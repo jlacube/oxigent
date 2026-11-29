@@ -22,8 +22,11 @@ previous one. Each milestone C001-M-01 to C001-M-07 ends with this release proce
 implementer:
 
 1. Check the milestone exit criterion of `10-strategy.md` §3 on the head of the main branch: every
-   required CI job green on Linux, macOS, Windows and the Windows job without Git Bash, and the
-   latest `nfr`, `bench` and `slow-tests` runs green for the test cases already implemented.
+   test case of the milestone's "Test cases" column of `60-test-plan.md` §8 passes, with the
+   extending tasks of the milestone done (the test cases numbered outside the ranges, such as
+   C001-TC-105 for C001-M-01, included); every required CI job green on Linux, macOS, Windows and
+   the Windows job without Git Bash; and the latest `nfr`, `bench` and `slow-tests` runs green for
+   the test cases already implemented.
 2. Set the workspace version to the milestone's pre-release: `0.1.0-alpha.1` for C001-M-01 up to
    `0.1.0-alpha.7` for C001-M-07 (semver pre-releases; no stability promise before `0.1.0`).
 3. Move the CHANGELOG "Unreleased" entries under that version (DOD-G-05) and update
@@ -32,7 +35,7 @@ implementer:
    `cargo deny` output and the test reports as build artifacts of the tag (`78-observability.md`).
 5. Report the milestone to P-01 with the tag, the evidence links and, from C001-M-02 on, the p95
    values of the `bench` report (C001-T-104, C001-RISK-026). C001-M-01 is complete only with
-   C001-T-100 done (spec revision, G2 and G3 approved again, `C001-ADR-011` accepted); C001-M-02 is
+   C001-T-100 done (spec revision, G2 and G3 approved again, C001-ADR-011 accepted); C001-M-02 is
    complete only with one passing `api-smoke` run against the real API (C001-T-105), its event log
    attached to the tag.
 6. After C001-M-07, C001-T-101 archives the change; `0.1.0` (without a pre-release suffix) is only
@@ -55,8 +58,8 @@ spec and the ADRs.
 | ID | Trigger | Steps | Linked to |
 |---|---|---|---|
 | C001-RB-001 | A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed) | Never move or delete the tag. Record the tag as withdrawn in the CHANGELOG with the reason; revert the faulty task commits on the main branch or fix forward; tag the next pre-release number once the exit criterion holds again | C001-M-01, C001-M-02, C001-M-03, C001-M-04, C001-M-05, C001-M-06, C001-M-07 |
-| C001-RB-002 | A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned | Revert the pin commit; apply the outcome rule of its `10-strategy.md` §5 row (fallback, or stop and raise to P-01); the architect writes the superseding ADR or `C001-ADR-011`; C001-T-100 words the affected items for the fallback | C001-T-003, C001-T-004, C001-T-005, C001-T-103, C001-T-100 |
-| C001-RB-003 | P-01 does not approve the revised spec at G2 (C001-T-100), or rejects one of its items | Keep the approved wording for the rejected items; mark the dependent tasks (C001-T-011, C001-T-020, C001-T-039, C001-T-052, C001-T-060, C001-T-064, C001-T-083) `blocked` with the reason; the planner re-plans those tasks with P-01. C001-T-052 cannot follow the old fd-3 wording without `unsafe` code (C001-CON-16), so it stays blocked until P-01 decides. Under serial milestones C001-M-02 does not start until the rejection is resolved | C001-T-100, C001-T-052 |
+| C001-RB-002 | A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned | Revert the pin commit; apply the outcome rule of its `10-strategy.md` §5 row (fallback, or stop and raise to P-01); the architect writes the superseding ADR or C001-ADR-011; C001-T-100 words the affected items for the fallback | C001-T-003, C001-T-004, C001-T-005, C001-T-103, C001-T-100 |
+| C001-RB-003 | P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100) | Keep the approved wording for the rejected items; mark the dependent tasks (C001-T-011, C001-T-020, C001-T-034, C001-T-039, C001-T-047, C001-T-048, C001-T-052, C001-T-060, C001-T-063, C001-T-064, C001-T-083, C001-T-084, C001-T-087, and the scenario tasks C001-T-115, C001-T-116, C001-T-122 and C001-T-123, as far as they build or test a rejected item) `blocked` with the reason; the planner re-plans those tasks with P-01. C001-T-052 cannot follow the old fd-3 wording without `unsafe` code (C001-CON-16), so it stays blocked until P-01 decides. Under serial milestones C001-M-02 does not start until the rejection is resolved | C001-T-100, C001-T-052 |
 | C001-RB-004 | A RustSec advisory or licence problem appears on a pinned crate after a pre-release | Update to a fixed version, or apply the ADR fallback (ring to aws-lc-rs per C001-ADR-001, crossterm_winapi per `10-strategy.md` §5 with a P-01 constraint decision); the weekly audit job (C001-T-102) shows the fix; tag the next pre-release | C001-T-102, C001-T-003 |
 | C001-RB-005 | A crate is published to crates.io by mistake (the guard was bypassed) | Run `cargo yank --version <v>` for every published crate at once; tell P-01, who starts the RK-1 review; restore `publish = false` and find why the `metadata` job's guard check (C001-T-002) did not stop it | C001-T-001, C001-T-002 |
 

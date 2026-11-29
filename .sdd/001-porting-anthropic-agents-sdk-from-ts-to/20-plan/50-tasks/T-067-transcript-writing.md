@@ -9,10 +9,10 @@ status: todo
 depends_on: [C001-T-008, C001-T-019, C001-T-031]
 implements: [C001-REQ-0901, C001-REQ-0902, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-NFR-008]
 satisfies_ac: []
-verified_by: [C001-TS-0901, C001-TS-0902, C001-TS-0903, C001-TS-0904, C001-TS-0905, C001-TS-0906, C001-TS-0907, C001-TS-0908, C001-TS-0909, C001-TS-0910, C001-TS-0911]
+verified_by: [C001-TS-0901, C001-TS-0902, C001-TS-0903, C001-TS-0904, C001-TS-0905, C001-TS-0906, C001-TS-0907, C001-TS-0908, C001-TS-0909, C001-TS-0910, C001-TS-0911, C001-TS-01088, C001-TS-01089, C001-TS-0530]
 components: [C001-COMP-007]
 risk_refs: []
-estimate: M
+estimate: L
 report: { commit: null, completed_at: null, notes: null }
 ---
 
@@ -26,7 +26,8 @@ record the metadata resume needs (working directory, model, mode, system prompt,
 the own record format of C001-IF-009. A record is complete or absent after a kill (C001-NFR-008).
 
 - **Interfaces:** C001-IF-009 (`transcript-record.schema.json`); C001-IF-010 §2 to §4.
-- **DoD:** C001-DOD-009, C001-DOD-023 (feeds), C001-DOD-034 (format doc feeds).
+- **Scenarios moved here (`60-test-plan.md` §8, critic CR-12):** C001-TS-01088 and C001-TS-01089 (from C001-T-018) need session persistence, and C001-TS-0530 (from C001-T-053) searches the session transcript for a Bash `env` value; all three run in C001-TC-068. With 14 scenarios the estimate is L (was M, critic CR-14).
+- **DoD:** C001-DOD-001, C001-DOD-005, C001-DOD-009, C001-DOD-023 (feeds), C001-DOD-034 (format doc feeds).
 
 ## Targets
 
@@ -34,7 +35,7 @@ the own record format of C001-IF-009. A record is complete or absent after a kil
 |---|---|---|
 | add | `crates/oxigent-core/src/store/transcript.rs` › transcript writer | Append with one `write_all` per record plus newline, flush per record |
 | add | `crates/oxigent-core/src/store/record.rs` › record types | C001-IF-009 shapes |
-| add | `crates/oxigent-core/tests/transcript.rs` › tests and schema validation | Every scenario |
+| add | `crates/oxigent-core/tests/transcript.rs` › tests and schema validation | Every scenario; C001-TS-01088, C001-TS-01089 with the recording diagnostics sink; C001-TS-0530 with the Bash tool |
 
 ## Preconditions
 
@@ -54,6 +55,6 @@ the own record format of C001-IF-009. A record is complete or absent after a kil
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-009)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-001, C001-DOD-005, C001-DOD-009)
 - [ ] Records validate against `transcript-record.schema.json`
 - [ ] Progress reported

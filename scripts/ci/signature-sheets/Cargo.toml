@@ -1,0 +1,18 @@
+[package]
+name = "signature-sheets"
+description = "Signature-sheet checker of C001-IF-001 and C001-IF-002 (C001-T-008); CI tool, never published."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Own workspace: a CI tool, not a member of the oxigent workspace.
+[workspace]
+
+[dependencies]
+syn = { version = "=2.0.119", default-features = false, features = ["full", "parsing", "printing", "proc-macro"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"

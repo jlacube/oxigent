@@ -27,8 +27,6 @@ otherwise:
 - Tag `@oracle`: needs the opt-in Claude Code oracle (C001-DEC-003) and is not part of the default
   CI run; the scenario runs the same call through Claude Code 2.1.332 and the parity notes
   (DOD-G-07) record any difference.
-- Tag `@assumption`: the scenario checks behaviour that a requirement marks `[ASSUMPTION: Q-…]`;
-  revisit it when the question is answered.
 - TS IDs: `C001-TS-0401`–`C001-TS-0498` (first issue); scenarios added later use the block
   `C001-TS-04501`–`C001-TS-04999`.
 
@@ -232,7 +230,6 @@ Scenario Outline: C001-TS-04502 — allow_large with a result text of <estimate>
 
 #### C001-AC-0453.1 — An allow_large read whose token estimate exceeds the remaining space is refused with both numbers and advice, without a partial view
 ```gherkin
-@assumption
 Scenario: C001-TS-04503 — allow_large whole-file read above the remaining space
   Given the remaining space is 20 000 tokens
   And the file "W/mid.txt" of 120 000 bytes holding 3 000 lines whose whole-file result text has a token estimate of 32 000
@@ -242,7 +239,6 @@ Scenario: C001-TS-04503 — allow_large whole-file read above the remaining spac
   And the tool result contains no line of the file and no partial-view notice
 ```
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-04504 — allow_large range of <estimate> estimated tokens against 40 000 tokens of remaining space
   Given the remaining space is 40000 tokens
   And the file "W/range.txt" whose lines 1 to 2000 give a result text with a token estimate of <estimate>
@@ -255,7 +251,6 @@ Scenario Outline: C001-TS-04504 — allow_large range of <estimate> estimated to
     | 40001    | the tool result is an error result that states the token estimate 40001 and the remaining space 40000 |
 ```
 ```gherkin
-@assumption
 Scenario: C001-TS-04505 — allow_large on a 1 MB file with little remaining space
   Given the remaining space is 5 000 tokens
   And the file "W/dump.txt" of 1 048 576 bytes of text
@@ -264,7 +259,7 @@ Scenario: C001-TS-04505 — allow_large on a 1 MB file with little remaining spa
   And the tool result contains no line of the file
 ```
 ```gherkin
-@oracle @assumption
+@oracle
 Scenario: C001-TS-04506 — Compare the over-limit allow_large outcome with Claude Code
   Given a session whose remaining space is smaller than the token estimate of the file "W/mid.txt"
   When the runtime and Claude Code 2.1.332 each run Read on "W/mid.txt" with allow_large true
@@ -1149,6 +1144,19 @@ Scenario: C001-TS-0494 — A gitignored file is not searched
   Then the tool result lists exactly the path "W/src/main.rs"
 ```
 
+```gherkin
+Scenario: C001-TS-04510 — Outside a git repository the .gitignore rules still apply
+  Given W is not inside a git repository: neither W nor any of its parent directories holds a ".git" entry
+  And W's ".gitignore" holds the line "target/"
+  And "W/src/main.rs" and "W/target/out.rs" both contain "needle"
+  When the model calls Grep with pattern "needle"
+  Then the tool result lists exactly the path "W/src/main.rs"
+```
+ripgrep's default would also list `W/target/out.rs` here, because it applies `.gitignore` only
+inside a git repository; the Grep tool applies it outside one too (parity note of C001-REQ-0449,
+C001-ADR-006; critic CR-33). The test creates W in a temporary directory that no git repository
+encloses and checks that precondition before the call.
+
 ## C001-REQ-0450
 
 #### C001-AC-0450.1 — An invalid pattern returns the regex engine's diagnostic
@@ -1249,7 +1257,7 @@ Scenario Outline: C001-TS-0498 — Default tool set per platform
 | C001-REQ-0446 | TS-0490 | TS-0490 | n/a: no limit | n/a: failures are C001-REQ-0450 | n/a | n/a | TS-0481 |
 | C001-REQ-0447 | TS-0491 | TS-0491 | TS-0492 | n/a: an offset past the entries is C001-REQ-0448 | n/a | n/a | n/a: paging only reduces output; the overall size bound is C001-REQ-0321 (TS-03047) |
 | C001-REQ-0448 | TS-0493 | TS-0493 | TS-0493 | n/a: the notice is not an error | n/a | n/a | n/a: no output beyond the notice |
-| C001-REQ-0449 | TS-0494 | n/a: one rule | n/a: no limit | n/a: the rule cannot fail | n/a | n/a | n/a: Read deny rules on results are C001-REQ-0747 |
+| C001-REQ-0449 | TS-0494 | TS-04510 | n/a: no limit | n/a: the rule cannot fail | n/a | n/a | n/a: Read deny rules on results are C001-REQ-0747 |
 | C001-REQ-0450 | TS-0495 | n/a: one refusal form | TS-0496 | TS-0495 | n/a | n/a | TS-0496 |
 | C001-REQ-0451 | TS-0497 | n/a: one condition | n/a: no limit | n/a: the requirement states no failure | n/a | n/a | TS-0497 |
 | C001-REQ-0452 | TS-0498 | TS-0498 | n/a: no limit | n/a: tool-set selection errors are C001-REQ-0314 | n/a | n/a | n/a: no input |

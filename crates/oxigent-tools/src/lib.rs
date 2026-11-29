@@ -5,4 +5,5 @@
 
 pub mod bash;
 pub mod file;
-pub mod web;
+#[doc(hidden)]
+pub mod web_fetch;

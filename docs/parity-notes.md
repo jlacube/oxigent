@@ -45,6 +45,7 @@ outcome of an `@oracle` run. Status is `match` or `parity note`.
 
 | ID | Reference behaviour | oxigent behaviour | Status | Source |
 |---|---|---|---|---|
+| C001-REQ-0757 | Permission values in camelCase: `toolName`/`ruleContent`, `addRules`, `replaceRules`, `removeRules`, `setMode`, `addDirectories`, `removeDirectories`, destinations `projectSettings`, `localSettings`, `userSettings` and `cliArg` | snake_case: `tool_name`/`specifier`, `add_rules` … `remove_directories`, `project_settings`, `local_settings`, `user_settings`; no `cliArg`; the camelCase spellings are rejected. `mode` keeps `acceptEdits` | parity note | C001-IF-002 §6, Q-permjson-01 (D-001), C001-T-007 |
 
 ## C001-CAP-08 — Settings and workspace trust
 

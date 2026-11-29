@@ -19,8 +19,8 @@ reaches through the model-client seam of §1. Facts about the API are from the s
   cancellation signal. The HTTP implementation and the mocked model client (test seam, C001-NFR-001)
   both implement it.
 - The HTTP client crate and the rustls crypto provider are chosen by an ADR in 20-plan (OQ-2,
-  Q-mclient-01, C001-CON-14); TLS through rustls only (C001-NFR-004). The spec fixes only the wire
-  behaviour below.
+  Q-mclient-01, C001-CON-14; decided by C001-ADR-001, provider rule C001-CON-19); TLS through
+  rustls only (C001-NFR-004). The spec fixes only the wire behaviour below.
 
 ## §2 Endpoint and headers
 - `POST {base}/v1/messages`, `base` from C001-REQ-0204: the `base_url` option, else
@@ -34,8 +34,55 @@ reaches through the model-client seam of §1. Facts about the API are from the s
     empty value counts as not set.
   - `NO_PROXY` is a comma-separated list of host names or domain suffixes; `*` excludes every host.
   - Values come from the host process environment merged with the applied `env` settings key
-    (C001-REQ-0815; C001-IF-001 §11).
-  - The client ADR of 20-plan verifies that the chosen client follows these rules.
+    (C001-REQ-0815; C001-IF-001 §11). At each turn start the proxy variables of the `env` key,
+    and no other variable of it, are re-applied from the reloaded settings files, merged with the
+    host process values read at query start (C001-REQ-0836; Q-proxyreload-01, answered by P-01
+    in Round 13 of the 10-spec questions log; rule in the `env` description of C001-IF-007). From the first request of that turn, every request listed above uses the
+    re-applied values once they pass the check below (case 2).
+  - The rules are own code in one proxy rule function of C001-COMP-002, shared by the model client
+    and WebFetch's opt-in path (C001-ADR-001 point 4, C001-ADR-009 point 4).
+- **Proxy value check** (Q-proxyscheme-01, answered by P-01 in Round 5, and Q-proxyscheme-02,
+  Round 6, of the 20-plan questions log; Q-proxyscheme-03, answered by P-01 in Round 11, open
+  sub-case O-3; C001-ADR-001 and C001-ADR-009 amendments of 2026-11-29):
+  - **Checked values:** every non-empty value of `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY` and
+    `http_proxy` in the merged environment, in this order, also a value that the case rule above
+    hides behind its lower-case counterpart; an empty value counts as not set. `NO_PROXY` holds no
+    URL and is not checked.
+  - **Accepted:** an absolute URL with the scheme `http` or `https` (any letter case) and a host,
+    the rule C001-REQ-0237 applies to the base URL; a port, user info (credentials, secrets under
+    C001-NFR-003) and a path such as `/` are allowed.
+  - **Rejected:** every other value: another scheme (`socks5://127.0.0.1:1080`, `socks5h://…`,
+    `ftp://…`), a value without a scheme (`proxy.local:3128`, `127.0.0.1:3128`), or text that does
+    not parse as a URL.
+  - **Outcome:** one configuration error, ERR-CFG-021, naming the first rejected variable in the
+    order above as it is set (for example `https_proxy`) and never its value. It is never retried
+    under §7: no request is sent and no API retry message appears.
+  - **Where it runs:** in the proxy rule function, at every evaluation of the merged proxy
+    variables:
+    1. at session start, before any request, whatever the base URL's scheme and whether the
+       WebFetch opt-in is given: a start failure of the query or `Client` (C001-IF-001 §2), like an
+       invalid `ANTHROPIC_BASE_URL` (C001-REQ-0239);
+    2. at the first request of each turn whose merged proxy variables differ from the values that
+       last passed the check, which happens when the turn-start reload re-applied changed proxy
+       variables of the `env` settings key (the only part of `env` it re-applies; C001-REQ-0836,
+       Q-proxyreload-01): the turn ends before that request with a
+       result message of subtype `error_during_execution`, terminal reason `turn_setup_failed` and
+       the ERR-CFG-021 message in `errors` (C001-REQ-0145, C001-REQ-0240); the session stays
+       open, and the next turn evaluates again;
+    3. on WebFetch's opt-in proxy path (C001-IF-012 §10 "Proxy use", C001-REQ-0634): the same
+       error, never
+       `network_failure`; as cases 1 and 2 run first on the same values, a WebFetch call does not
+       meet an unchecked value.
+- **Redirects** (C001-REQ-0241; Q-apiredirect-01, answered by P-01 in Round 14 of the 10-spec
+  questions log, "Never follow"): the model client follows no redirect, for every request listed
+  under "Proxy variables" (redirect policy none, C001-ADR-001 verification outcome). A response
+  with a status from 300 to 399 is an API error: it is not retried (§7), no request is sent to the
+  `Location` URL, and the error text names the status (ERR-API-009, category `unknown`). An
+  agent-loop request ends the turn as for any other API error (C001-REQ-0224, C001-REQ-0225): the
+  result text names the status, and `api_error_status` stays absent, as for every status below
+  400 (C001-REQ-0225). The credential header (`x-api-key` or `authorization`) is therefore sent only in
+  requests to the base URL (through the configured proxy when one applies), never to a host that
+  a redirect names.
 - No other host is contacted by the model layer (C001-NFR-006).
 - WebFetch page requests are not model requests: they connect directly and ignore the proxy
   variables unless the application sets the opt-in `web_fetch_via_proxy` (C001-REQ-0628,
@@ -109,7 +156,9 @@ blocks with `title` and `url` per result.
 | any failure after an assistant message of the response was emitted | no | C001-REQ-0226 |
 | HTTP 401 or 403 with a key-helper credential | rerun the helper, resend, at most 2 times, no retry message | C001-REQ-0208 |
 | HTTP 400 `invalid_request_error` whose message starts with `prompt is too long` (case-insensitive) | no; compaction path | C001-REQ-1011, C001-REQ-1013 |
+| HTTP 300–399 (redirect) | no; never followed | ERR-API-009 (C001-REQ-0241, Q-apiredirect-01; §2 "Redirects") |
 | other 4xx, unparseable response data | no | C001-REQ-0224 |
+| proxy value rejected by the proxy value check of §2 | no; no request is sent | ERR-CFG-021 (Q-proxyscheme-01) |
 
 Policy values: C001-IF-001 §4. HTTP 529 after the last retry falls back to the next untried model
 (C001-REQ-0215). Categories: [errors.md](errors.md) §3.

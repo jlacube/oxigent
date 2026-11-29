@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-009, C001-T-018]
 implements: [C001-REQ-0101, C001-REQ-0103, C001-REQ-0119, C001-REQ-0127, C001-REQ-0128, C001-REQ-0129, C001-REQ-0130, C001-REQ-0131]
 satisfies_ac: []
-verified_by: [C001-TS-01001, C001-TS-01002, C001-TS-01005, C001-TS-01036, C001-TS-01037, C001-TS-01049, C001-TS-01050, C001-TS-01051, C001-TS-01052, C001-TS-01053, C001-TS-01054, C001-TS-01056, C001-TS-01102]
+verified_by: [C001-TS-01001, C001-TS-01002, C001-TS-01037, C001-TS-01039]
 components: [C001-COMP-003]
 risk_refs: []
 estimate: L
@@ -28,6 +28,7 @@ its result.
 
 - **Interfaces:** C001-IF-001 §2, §14; C001-IF-002 §4, §5; C001-IF-003.
 - **Constraints:** C001-CON-15, C001-CON-18.
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** this task runs C001-TS-01001, C001-TS-01002, C001-TS-01037 and C001-TS-01039 (from C001-T-006). C001-TS-01038, C001-TS-01049 and C001-TS-01102 need tool rounds, stop reasons and failed requests and run in the C001-T-023 extension of C001-TC-017; C001-TS-01005, C001-TS-01051 to C001-TS-01054 and C001-TS-01056 need limits, budget and cost and run in its C001-T-029 extension; C001-TS-01050 needs cancel (C001-TC-028, C001-T-030) and C001-TS-01036 the default tool set (C001-TC-067, C001-T-066). C001-T-023 and C001-T-029 extend `session_stream.rs`.
 - **DoD:** C001-DOD-001.
 
 ## Targets

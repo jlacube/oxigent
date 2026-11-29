@@ -220,3 +220,27 @@ The decision text above is unchanged. The notes below take precedence where they
 - **Tasks:** C001-T-011 (the check in the shared rule function), C001-T-013 (model client build
   and rebuild), C001-T-047 (turn-start reload), C001-T-063 (WebFetch opt-in path), C001-T-100
   (records the error in C001-IF-014 §2 and `errors.md` in the spec revision).
+
+### 2026-11-29 — Point 4, error code and scheme-less values (spec revision of C001-T-100)
+
+- **Supersedes:** point 4, last bullet, the sentence "Any other proxy scheme gives
+  `network_failure` naming the proxy", in the exact terms of the revised spec. It completes the
+  amendment above and does not change it.
+- **Deciders:** P-01: Q-proxyscheme-02, Round 6 of the [20-plan questions log](../questions-log.md),
+  answer (verbatim) "Same config error everywhere (Recommended)"; Q-proxyscheme-03 (open sub-case
+  O-3), Round 11 of the [10-spec questions log](../../10-spec/questions-log.md), answer (verbatim)
+  "Configuration error (Recommended)".
+- **Rule:** on the opt-in proxy path, the proxy variable selected for the page URL's scheme may
+  hold a non-empty value that is not an absolute `http` or `https` URL with a host. That value can
+  be another scheme (`socks5://…`), a value without a scheme (`proxy.local:3128`) or text that
+  does not parse as a URL. It gives the configuration error **ERR-CFG-021** of C001-IF-014 §2
+  ("Proxy value check", case 3; `10-spec/50-interfaces/errors.md`). The error names the variable
+  as it is set and never its value. WebFetch attempts no connection and never returns
+  `network_failure` (ERR-TOOL-020) for it (C001-REQ-0634, C001-AC-0634.1; C001-REQ-0629).
+- **Where the check lives:** the proxy rule function of C001-COMP-002 that WebFetch shares with the
+  model client (C001-ADR-001 point 4). The session-start check (C001-REQ-0239) and the turn-start
+  check (C001-REQ-0240) run first on the same values, so a WebFetch call does not normally meet an
+  unchecked value. The WebFetch outcome stays defined for any value that reaches it.
+- **Unchanged:** `network_failure` (ERR-TOOL-020) for a `CONNECT` status other than 2xx, and the
+  rest of point 4.
+- **Tasks:** C001-T-011 (the check), C001-T-063 (the WebFetch opt-in path).

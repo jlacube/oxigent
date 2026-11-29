@@ -18,7 +18,7 @@ Scope of the capability: [scope.md §1](../../10-context/scope.md#1-in-scope), r
 - **Priority:** Must · **Size hint:** S · **Capability:** C001-CAP-02
 - **Context & notes:** F-03 is kept in part: API key, base URL, bearer token, key helper (C001-DEC-005); header use per RC-34 and RC-01. Secrets never appear in logs or `Debug` output (NFR-D-03). Credential-related keys from a shared project settings file wait for workspace trust (C001-DEC-009, C001-US-0805). The init message reports which credential source is in use (F-03).
 - **Out of scope:** OAuth and subscription tokens (C001-NG-03); cloud providers (RC-35, later).
-- **Requirements:** C001-REQ-0201, C001-REQ-0202, C001-REQ-0203, C001-REQ-0204, C001-REQ-0205, C001-REQ-0206, C001-REQ-0236, C001-REQ-0237
+- **Requirements:** C001-REQ-0201, C001-REQ-0202, C001-REQ-0203, C001-REQ-0204, C001-REQ-0205, C001-REQ-0206, C001-REQ-0236, C001-REQ-0237, C001-REQ-0239, C001-REQ-0240
 - **Traces to:** C001-GOAL-02; F-03; RC-01, RC-34; C001-DEC-005; C001-CON-06
 
 ### C001-US-0202 — Obtain the API key from a key-helper command
@@ -58,8 +58,8 @@ Scope of the capability: [scope.md §1](../../10-context/scope.md#1-in-scope), r
 - **So that** runs survive transient faults and my application can show what is happening
 - **Value / outcome:** fewer failed runs, observable waiting
 - **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-02
-- **Context & notes:** RC-01 retry behaviour (retry event with attempt, maximum retries, delay, HTTP status and error category from the F-07 set of assistant-message errors); streaming over server-sent events (RC-01). Non-retryable failures end the turn with a typed error (C001-US-0109) or an error result (C001-US-0106). The client base and TLS provider are decided by an ADR in 20-plan (Q-mclient-01, RK-7, RK-11).
-- **Requirements:** C001-REQ-0215, C001-REQ-0221, C001-REQ-0222, C001-REQ-0223, C001-REQ-0224, C001-REQ-0225, C001-REQ-0226, C001-REQ-0235
+- **Context & notes:** RC-01 retry behaviour (retry event with attempt, maximum retries, delay, HTTP status and error category from the F-07 set of assistant-message errors); streaming over server-sent events (RC-01). Non-retryable failures end the turn with a typed error (C001-US-0109) or an error result (C001-US-0106); a redirect answer is such a failure and is never followed (Q-apiredirect-01, 10-spec questions-log Round 14). The client base and TLS provider are decided by an ADR in 20-plan (Q-mclient-01, RK-7, RK-11).
+- **Requirements:** C001-REQ-0215, C001-REQ-0221, C001-REQ-0222, C001-REQ-0223, C001-REQ-0224, C001-REQ-0225, C001-REQ-0226, C001-REQ-0235, C001-REQ-0241
 - **Traces to:** C001-GOAL-02; F-07, F-08, F-14; RC-01
 
 ### C001-US-0206 — Benefit from prompt caching without configuration

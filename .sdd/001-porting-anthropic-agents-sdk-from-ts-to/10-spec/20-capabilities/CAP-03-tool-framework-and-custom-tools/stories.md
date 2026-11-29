@@ -18,7 +18,7 @@ Scope of the capability: [scope.md §1](../../10-context/scope.md#1-in-scope), r
 - **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-03
 - **Context & notes:** F-11 is kept in part: custom tools through the RC-10 tool trait (C001-DEC-005). Input is described by JSON Schema and validated before the handler runs (RC-10). The declaration style (trait, closure or macro) follows the C001-OA-002 design points and is settled in the interface step; async-closure callbacks rely on C001-AS-03. Custom tools pass the permission engine like built-in tools (F-11, C001-CAP-07).
 - **Out of scope:** the in-process MCP server form (`createSdkMcpServer`) and `mcp__` tool names (F-11 part, RC-37, later).
-- **Requirements:** C001-REQ-0301, C001-REQ-0302, C001-REQ-0303, C001-REQ-0304, C001-REQ-0305
+- **Requirements:** C001-REQ-0301, C001-REQ-0302, C001-REQ-0303, C001-REQ-0304, C001-REQ-0305, C001-REQ-0325, C001-REQ-0326
 - **Traces to:** C001-GOAL-01, C001-GOAL-03; F-11; RC-10; C001-DEC-002, C001-DEC-005
 
 ### C001-US-0302 — Return rich results and errors from a custom tool

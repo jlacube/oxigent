@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: todo
-depends_on: [C001-T-024, C001-T-025, C001-T-029, C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-085, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106]
+depends_on: [C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124]
 implements: [C001-REQ-0102]
 satisfies_ac: []
 verified_by: [C001-TS-01003]
@@ -27,7 +27,7 @@ no defect is open, then run `sdd archive 001` so the approved spec becomes the l
 its own status does not block the archive.
 
 - **Links:** the archive carries the whole spec into `_living/`; `implements` and `verified_by` name the change's central requirement and its scenario, already built and tested by earlier tasks.
-- **Depends on:** every task that no other task depends on, so all work is finished first.
+- **Depends on:** every task that no other task depends on, so all work is finished first (C001-T-115 and C001-T-117 come in through C001-T-099).
 - **Owner:** the conductor with P-01 (the implementation gate precedes the archive).
 
 ## Targets
@@ -40,7 +40,7 @@ its own status does not block the archive.
 
 ## Preconditions
 
-- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-112) is `done`.
+- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-124) is `done`.
 - `70-dod.md` evidence is filled for every DoD item; `sdd defect` lists no open defect.
 - The implementation gate is approved by P-01.
 

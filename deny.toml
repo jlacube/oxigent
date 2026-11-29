@@ -3,6 +3,15 @@
 
 [graph]
 all-features = true
+# The supported platforms (C001-NFR-015); other targets are neither built nor shipped.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+]
 
 [advisories]
 # 0 known vulnerabilities (NFR-D-05); unmaintained crates are forbidden by the constitution.
@@ -14,6 +23,7 @@ ignore = []
 # Permissive licences only; copyleft (GPL, AGPL, LGPL) is denied by not being listed.
 allow = [
     "MIT",
+    "MIT-0", # borrow-or-share via jsonschema; P-01 2026-11-29 (docs/dependencies.md)
     "Apache-2.0",
     "BSD-3-Clause", # encoding_rs
     "ISC",

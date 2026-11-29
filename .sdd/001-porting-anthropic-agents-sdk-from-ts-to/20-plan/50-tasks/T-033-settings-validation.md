@@ -9,10 +9,10 @@ status: todo
 depends_on: [C001-T-008, C001-T-032]
 implements: [C001-REQ-0817, C001-REQ-0818, C001-REQ-0820, C001-REQ-0821]
 satisfies_ac: []
-verified_by: [C001-TS-0821, C001-TS-0822, C001-TS-0825, C001-TS-0826, C001-TS-0827, C001-TS-0854]
+verified_by: [C001-TS-0827, C001-TS-0854, C001-TC-031]
 components: [C001-COMP-006, C001-COMP-014]
 risk_refs: []
-estimate: M
+estimate: S
 report: { commit: null, completed_at: null, notes: null }
 ---
 
@@ -26,6 +26,8 @@ settings layer whose invalid content fails the query with a typed error. No malf
 panic the runtime (C001-NFR-009).
 
 - **Interfaces:** C001-IF-007 (`settings.schema.json`); C001-IF-001 §9; errors.md §1, §5.
+- **Scenarios run elsewhere:** C001-TS-0821, C001-TS-0822 and C001-TS-0825 end in a deny outcome, which needs the merge of C001-T-034, and run in the C001-T-035 extension of C001-TC-031; C001-TS-0826 checks that the trust filter does not withhold the programmatic layer and runs in the C001-T-036 extension (`60-test-plan.md` §8, critic CR-19).
+- **Size:** S: two scenarios and module-level checks (`60-test-plan.md` §11 items 52 and 63).
 - **DoD:** C001-DOD-008, C001-DOD-024 (feeds).
 
 ## Targets
@@ -34,7 +36,7 @@ panic the runtime (C001-NFR-009).
 |---|---|---|
 | add | `crates/oxigent-core/src/settings/validate.rs` › per-entry validation | Typed layer from raw JSON, warnings with file and key names, no values |
 | add | `crates/oxigent/src/options.rs` › programmatic settings setter and validation | Typed configuration error |
-| add | `crates/oxigent-core/tests/settings_validate.rs` › tests and schema fixtures | Every invalid-entry kind |
+| add | `crates/oxigent-core/tests/settings_validate.rs` › tests and schema fixtures | Module level: every invalid-entry kind, every unparseable text, the programmatic layer parsed; C001-TS-0827, C001-TS-0854. C001-T-035 and C001-T-036 add the other scenarios of C001-TC-031 to the same file |
 
 ## Preconditions
 
@@ -53,6 +55,6 @@ panic the runtime (C001-NFR-009).
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-008)
+- [ ] C001-TS-0827, C001-TS-0854 and the module-level part of C001-TC-031 pass on Linux, macOS and Windows: each invalid entry of C001-TS-0821 is dropped from the typed layer with one warning of code "settings.invalid_entry" naming the file and the key while the other entries stay, each text of C001-TS-0822 gives an empty layer and one warning naming the file, and the programmatic layer of C001-TS-0825 parses into a typed layer; C001-TS-0821, C001-TS-0822, C001-TS-0825 and C001-TS-0826 count through the C001-T-035 and C001-T-036 extensions of C001-TC-031 (C001-DOD-008)
 - [ ] Warnings name files and keys, never values
 - [ ] Progress reported

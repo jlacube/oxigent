@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-002]
 implements: [C001-REQ-0503, C001-REQ-0504, C001-REQ-0616, C001-NFR-001, C001-NFR-002, C001-NFR-005, C001-NFR-008]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0506, C001-TS-0508, C001-TS-0631]
 components: [C001-COMP-014]
 risk_refs: [C001-RISK-021]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: c6bf75e, completed_at: 2026-11-29, notes: "nfr and bench jobs in ci.yml, audit and slow-tests in scheduled.yml; dispatch runs 46253586634 and 46254044461 green with skip notices; never on PRs." }
 ---
 
 # C001-T-102 — Set up the nfr, bench and scheduled CI jobs
