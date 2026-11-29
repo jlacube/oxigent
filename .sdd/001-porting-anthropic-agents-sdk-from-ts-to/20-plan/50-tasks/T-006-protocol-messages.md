@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-001]
 implements: [C001-REQ-0116, C001-REQ-0117, C001-REQ-0118, C001-REQ-0120, C001-REQ-0122, C001-NFR-014]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01031, C001-TS-01032, C001-TS-01033, C001-TS-01034, C001-T
 components: [C001-COMP-001]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: c11edd6, completed_at: 2026-11-29, notes: "oxigent-protocol messages/content/ids/usage per IF-002 §1-3 with JSON round trip and unknown fallback; §4 system msgs and most §5 types ahead of T-007; downstream_compat green on Linux CI; spec questions logged for T-100." }
 ---
 
 # C001-T-006 — Protocol types: messages, content blocks and identifiers
