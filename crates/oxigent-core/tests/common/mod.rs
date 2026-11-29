@@ -109,6 +109,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         tool_definitions: definitions,
         tools: dispatch,
         gate: Arc::new(AllowAll),
+        partial_messages: false,
     }
 }
 

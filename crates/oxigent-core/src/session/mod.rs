@@ -28,8 +28,8 @@ use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
     ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
-    DiagnosticCode, DiagnosticLevel, Message, MessageId, SessionId, SystemMessage, TerminalReason,
-    ToolResultBlock, UserContentBlock, UserMessage,
+    DiagnosticCode, DiagnosticLevel, Message, MessageId, SessionId, StreamEventMessage,
+    SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock, UserMessage,
 };
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, oneshot};
@@ -75,6 +75,9 @@ pub struct SessionSpec {
     pub tools: Vec<DispatchTool>,
     /// The permission gate of dispatch (C001-T-022; the engine from C001-T-043).
     pub gate: Arc<dyn PermissionGate>,
+    /// Whether raw stream events are forwarded as stream-event messages (C001-REQ-0123; off by
+    /// default, C001-REQ-0126).
+    pub partial_messages: bool,
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -405,14 +408,30 @@ impl Session {
         );
         let mut assembler = Assembler::new(spec.session_id);
         let mut failure = None;
+        // Whether a forwarded response still lacks its message_stop (partial messages only).
+        let mut open_response = false;
         while let Some(item) = stream.next().await {
             match item {
                 Ok(RetryItem::Event(event)) => {
-                    if let Some(message) = assembler.push(&event) {
+                    let complete = assembler.push(&event);
+                    // A complete assistant message goes before the event that stops its block
+                    // (C001-REQ-0124).
+                    if let Some(message) = complete {
                         self.emit(Message::Assistant(message)).await?;
+                    }
+                    if self.spec.partial_messages && event.event != "ping" {
+                        open_response = match event.event.as_str() {
+                            "message_start" => true,
+                            "message_stop" => false,
+                            _ => open_response,
+                        };
+                        self.emit_event(event.data).await?;
                     }
                 }
                 Ok(RetryItem::Retrying(notice)) => {
+                    if std::mem::take(&mut open_response) {
+                        self.emit_event(json!({"type": "message_stop"})).await?;
+                    }
                     assembler = Assembler::new(self.spec.session_id);
                     let mut retry = ApiRetryMessage::new(
                         MessageId::new_random(),
@@ -429,6 +448,10 @@ impl Session {
                 Err(final_failure) => failure = Some(final_failure),
             }
         }
+        if open_response {
+            // A cut stream is closed with a synthetic message_stop (C001-REQ-0125).
+            self.emit_event(json!({"type": "message_stop"})).await?;
+        }
         stats.duration_api += api_started.elapsed();
         self.record_usage(&assembler);
         if !assembler.raw_blocks().is_empty() {
@@ -438,6 +461,12 @@ impl Session {
                 .push(json!({"role": "assistant", "content": assembler.raw_blocks()}));
         }
         Ok((assembler, failure))
+    }
+
+    /// A stream-event message carrying a raw event (C001-REQ-0123).
+    async fn emit_event(&self, event: Value) -> Result<(), StreamDropped> {
+        let message = StreamEventMessage::new(MessageId::new_random(), self.spec.session_id, event);
+        self.emit(Message::StreamEvent(message)).await
     }
 
     /// Answers calls in one user message (C001-REQ-0105), on the stream and in the conversation.

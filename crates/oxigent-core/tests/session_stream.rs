@@ -43,6 +43,7 @@ fn spec() -> SessionSpec {
         tool_definitions: Vec::new(),
         tools: Vec::new(),
         gate: Arc::new(AllowAll),
+        partial_messages: false,
     }
 }
 
