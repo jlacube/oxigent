@@ -52,7 +52,7 @@ outside pull requests (`nfr`, `bench`, `audit`, `slow-tests`) are C001-T-102.
 4. Job `deny` running `cargo deny check licenses bans advisories sources`; plus `cargo tree -e features -i jsonschema` and `cargo tree -i aws-lc-sys` assertions; a `release-features` step that prints "not yet enabled" until C001-T-092.
 5. Job `coverage` with cargo-llvm-cov producing a per-crate line-coverage report artifact.
 6. Job `metadata` running the C001-NFR-013 check and asserting that every workspace package has `publish = false` (an empty `publish` list in `cargo metadata`; publish guard of `75-rollout.md`); job `semver` running cargo-semver-checks for `oxigent` and `oxigent-protocol`, reporting "not published" until a first release exists.
-7. Job `test-linux-root`: in a Linux container running as user ID 0, run `cargo test -p oxigent-core --test modes -- linux_root_` (C001-TS-0714, named with that prefix by C001-T-042). Skip with a printed notice while `crates/oxigent-core/tests/modes.rs` does not exist; once it exists, fail when 0 `linux_root_` tests ran, as for the `nogitbash_` filter.
+7. Job `test-linux-root`: in a Linux container running as user ID 0, run `cargo test -p oxigent-core --test modes -- linux_root_`: the root-gated module test of C001-T-042, and C001-TS-0714 and the root row of C001-TS-0721 added by C001-T-121, all with that prefix (record correction, `60-test-plan.md` §11 item 47; the job itself does not change). Skip with a printed notice while `crates/oxigent-core/tests/modes.rs` does not exist; once it exists, fail when 0 `linux_root_` tests ran, as for the `nogitbash_` filter.
 8. Branch protection: every pull-request job required (`coverage` gate from C001-T-095 on); one reviewer required.
 
 ## Verification

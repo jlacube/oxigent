@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: todo
-depends_on: [C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112]
+depends_on: [C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117]
 implements: [C001-REQ-0102, C001-REQ-0116, C001-REQ-0122, C001-REQ-0144, C001-REQ-0152, C001-REQ-0211, C001-REQ-0212, C001-REQ-0217, C001-REQ-0219, C001-REQ-0232, C001-REQ-0607, C001-REQ-1003, C001-REQ-1102]
 satisfies_ac: []
 verified_by: [C001-TS-01003, C001-TS-01031, C001-TS-01042, C001-TS-01086, C001-TS-01099, C001-TS-02023, C001-TS-02025, C001-TS-1103]
@@ -40,7 +40,7 @@ than the implementer.
 
 ## Preconditions
 
-- The listed tasks done (C001-T-052 for the directory report file of C001-IF-012 §9 and its residual case in architecture §6.1).
+- The listed tasks done (C001-T-052 for the directory report file of C001-IF-012 §9 and its residual case in architecture §6.1; C001-T-115 and C001-T-117, which run C001-TS-02023, C001-TS-02025 and C001-TS-01099 of this task's `verified_by`, `60-test-plan.md` §11 item 46).
 
 ## Step outline (no production code)
 

@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-001]
 implements: [C001-REQ-0808, C001-REQ-0828, C001-NFR-007]
 satisfies_ac: []
-verified_by: [C001-TS-0808, C001-TS-0809, C001-TS-0837]
+verified_by: [C001-TC-029]
 components: [C001-COMP-006, C001-COMP-007]
 risk_refs: []
 estimate: M
@@ -27,6 +27,7 @@ under an exclusive lock file with owner-only modes set at creation (C001-CON-17)
 
 - **Interfaces:** C001-IF-010 §1 to §3, §5, §6, §9.
 - **Constraints:** C001-CON-04, C001-CON-08, C001-CON-17.
+- **Scenarios run elsewhere (`60-test-plan.md` §8, critic CR-12; ordering gap found by the test designer):** this task is the first of C001-M-03 and has no settings, trust, permission engine or callback in its closure, so it owns the module-level part of C001-TC-029 only (key vectors, locks, atomic replace, modes). C001-TS-0808 needs a transcript and CLAUDE.md files (C001-TC-074, C001-T-073, C001-M-05); C001-TS-0809 needs a trust record per tenant, the callback and the trust filter, so it runs in C001-T-036 (critic CR-19); C001-TS-0837 needs a trust record and saved permission updates, so it runs in C001-T-046.
 - **DoD:** C001-DOD-008, C001-DOD-022 (feeds).
 
 ## Targets
@@ -37,7 +38,7 @@ under an exclusive lock file with owner-only modes set at creation (C001-CON-17)
 | add | `crates/oxigent-core/src/store/key.rs` › canonical path and project key | FNV-1a per C001-IF-010 §3 |
 | add | `crates/oxigent-core/src/store/lock.rs` › session lock and lock file | `std::fs::File::try_lock` |
 | add | `crates/oxigent-core/src/store/atomic.rs` › atomic replace | Temporary file 0600, `sync_all`, rename, lock file |
-| add | `crates/oxigent-core/tests/store.rs` › tests | Modes under umask 0022, concurrent writers, key vectors |
+| add | `crates/oxigent-core/tests/store.rs` › tests | Module level: modes under umask 0022, concurrent writers, key vectors; C001-T-036 and C001-T-046 add C001-TS-0809 and C001-TS-0837 to the same file |
 
 ## Preconditions
 
@@ -58,6 +59,6 @@ under an exclusive lock file with owner-only modes set at creation (C001-CON-17)
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-008)
+- [ ] The module-level part of C001-TC-029 passes on Linux, macOS and Windows: the project-key vectors of C001-IF-010 §3, two concurrent writers ending with one complete file, a held session lock refusing a second holder and released on drop; its scenarios count through C001-T-035, C001-T-046 and C001-TC-074 (C001-DOD-008)
 - [ ] Files and directories are created with owner-only modes on Unix
 - [ ] Progress reported

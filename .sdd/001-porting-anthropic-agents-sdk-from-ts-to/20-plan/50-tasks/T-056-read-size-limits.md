@@ -12,7 +12,7 @@ satisfies_ac: []
 verified_by: [C001-TS-0410, C001-TS-0411, C001-TS-0412, C001-TS-0413, C001-TS-0414, C001-TS-0415, C001-TS-0416, C001-TS-0417, C001-TS-04501, C001-TS-04502, C001-TS-04503, C001-TS-04504, C001-TS-04505]
 components: [C001-COMP-011, C001-COMP-008]
 risk_refs: []
-estimate: M
+estimate: L
 report: { commit: null, completed_at: null, notes: null }
 ---
 
@@ -27,6 +27,7 @@ above that window.
 
 - **Interfaces:** C001-IF-012 §3, §4; C001-IF-015 (context window).
 - **Oracle:** C001-TS-04506 runs in C001-T-096.
+- **Size (critic CR-20):** L (was M): 13 scenarios, above the 12-scenario limit of M in the sizing rule of `10-strategy.md` §6.
 - **DoD:** C001-DOD-004.
 
 ## Targets

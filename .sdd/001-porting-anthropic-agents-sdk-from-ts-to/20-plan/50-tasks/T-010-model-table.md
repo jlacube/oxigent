@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-001]
 implements: [C001-REQ-0211, C001-REQ-0212]
 satisfies_ac: []
-verified_by: [C001-TS-02023, C001-TS-02024, C001-TS-02025]
+verified_by: [C001-TC-008]
 components: [C001-COMP-002]
 risk_refs: [C001-RISK-009]
 estimate: S
@@ -25,6 +25,7 @@ the default model, thinking and effort support, context windows, compaction defa
 Alias resolution and the default model come from this table only.
 
 - **Interfaces:** C001-IF-015 (`model-table.schema.json`).
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** C001-TS-02023 to C001-TS-02025 are `@mock-http` queries, so they run in the C001-T-115 extension of C001-TC-008 (`model_selection.rs`); this task owns the module-level part of C001-TC-008.
 - **DoD:** C001-DOD-002, C001-DOD-035 (review of the table against Anthropic's published pages on the release date).
 
 ## Targets
@@ -32,7 +33,7 @@ Alias resolution and the default model come from this table only.
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-model/data/model-table.json` › table | Data validated against C001-IF-015 at build or test time |
-| add | `crates/oxigent-model/src/table.rs` › `ModelTable`, alias resolution, default model | Parsed once per process |
+| add | `crates/oxigent-model/src/table.rs` › `ModelTable`, alias resolution, default model | Module level: schema validation, alias resolution, non-alias pass-through, default model |
 | add | `crates/oxigent-model/tests/table.rs` › schema and resolution tests | Uses the C001-T-008 harness when available, else a local schema copy |
 
 ## Preconditions
@@ -52,6 +53,6 @@ Alias resolution and the default model come from this table only.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-002)
+- [ ] The module-level part of C001-TC-008 passes on Linux, macOS and Windows: every alias resolves to its model ID, a non-alias value passes unchanged, no model gives the table's default; its scenarios count through the C001-T-115 extension (C001-DOD-002)
 - [ ] The table validates against `model-table.schema.json`
 - [ ] Progress reported

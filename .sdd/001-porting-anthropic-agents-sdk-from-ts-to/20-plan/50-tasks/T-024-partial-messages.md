@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-023]
 implements: [C001-REQ-0123, C001-REQ-0124, C001-REQ-0125, C001-REQ-0126]
 satisfies_ac: []
-verified_by: [C001-TS-01044, C001-TS-01045, C001-TS-01046, C001-TS-01047, C001-TS-01048]
+verified_by: [C001-TS-01031, C001-TS-01044, C001-TS-01045, C001-TS-01046, C001-TS-01047, C001-TS-01048]
 components: [C001-COMP-003]
 risk_refs: []
 estimate: M
@@ -25,6 +25,7 @@ unknown types included, while still emitting the complete assistant messages; cl
 stream with a synthetic `message_stop`; emit no stream events by default.
 
 - **Interfaces:** C001-IF-002 §3 (stream-event variant); C001-IF-014 §5.
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** this task also runs C001-TS-01031 (from C001-T-006, C001-TC-022) and C001-TS-01044 as its extension of C001-TC-010 (from C001-T-012). It runs the transport-failure row of C001-TS-01047; the interrupt and cancel rows of that scenario run in C001-TC-028 (C001-T-030, rule 4 of §8).
 - **DoD:** C001-DOD-001.
 
 ## Targets
@@ -32,7 +33,7 @@ stream with a synthetic `message_stop`; emit no stream events by default.
 | Kind | Target | Change |
 |---|---|---|
 | modify | `crates/oxigent-core/src/session/turn.rs` › event forwarding | Option-controlled forwarding |
-| add | `crates/oxigent-core/tests/partial_messages.rs` › tests | Default off, on, unknown events, cut stream |
+| add | `crates/oxigent-core/tests/partial_messages.rs` › tests | Default off, on, unknown events, cut stream; C001-TS-01031; the transport-failure row of C001-TS-01047; C001-TS-01044 as the extension of C001-TC-010 |
 
 ## Preconditions
 

@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-022, C001-T-041]
 implements: [C001-REQ-0401, C001-REQ-0402, C001-REQ-0403, C001-REQ-0408, C001-REQ-0409, C001-REQ-0410, C001-REQ-0411, C001-REQ-0412, C001-REQ-0413]
 satisfies_ac: []
-verified_by: [C001-TS-0401, C001-TS-0402, C001-TS-0403, C001-TS-0404, C001-TS-0405, C001-TS-0406, C001-TS-0407, C001-TS-0408, C001-TS-0409, C001-TS-0419, C001-TS-0420, C001-TS-0421, C001-TS-0422, C001-TS-0423, C001-TS-0424, C001-TS-0425, C001-TS-0426, C001-TS-0427, C001-TS-0428, C001-TS-0429]
+verified_by: [C001-TS-0401, C001-TS-0402, C001-TS-0403, C001-TS-0404, C001-TS-0405, C001-TS-0406, C001-TS-0407, C001-TS-0408, C001-TS-0409, C001-TS-0419, C001-TS-0420, C001-TS-0421, C001-TS-0422, C001-TS-0423, C001-TS-0424, C001-TS-0425, C001-TS-0426, C001-TS-0427, C001-TS-0428, C001-TS-0429, C001-TS-03008]
 components: [C001-COMP-011]
 risk_refs: []
 estimate: L
@@ -27,7 +27,8 @@ text content with U+FFFD for invalid sequences, and report a missing file. Recor
 canonical path for Write and Edit.
 
 - **Interfaces:** C001-IF-012 §4; C001-IF-013 (Read input).
-- **DoD:** C001-DOD-004, C001-DOD-034 (binary-extension list feeds the docs).
+- **Scenario from C001-T-020 (`60-test-plan.md` §8, critic CR-12):** C001-TS-03008 calls the built-in Read tool through the session, so it runs here (C001-TC-055).
+- **DoD:** C001-DOD-003, C001-DOD-004, C001-DOD-034 (binary-extension list feeds the docs).
 
 ## Targets
 
@@ -35,7 +36,7 @@ canonical path for Write and Edit.
 |---|---|---|
 | add | `crates/oxigent-tools/src/read/mod.rs` › Read tool | Definition, description, input, output |
 | add | `crates/oxigent-tools/src/read_state.rs` › read state per canonical path | Shared with Write and Edit |
-| add | `crates/oxigent-tools/tests/read.rs` › tests | Every scenario |
+| add | `crates/oxigent-tools/tests/read.rs` › tests | Every scenario; C001-TS-03008 through the session with the mocked model client |
 
 ## Preconditions
 
@@ -55,5 +56,5 @@ canonical path for Write and Edit.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-004)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-003, C001-DOD-004)
 - [ ] Progress reported

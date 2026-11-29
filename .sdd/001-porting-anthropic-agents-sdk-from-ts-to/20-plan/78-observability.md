@@ -34,7 +34,7 @@ merge.
 | NFR | Signal (log, metric, trace or alert) | Implemented by | DoD evidence | Collected in |
 |---|---|---|---|---|
 | C001-NFR-001 | Metric: criterion p95 SDK time per agent step; scenarios (a) and (b) from the C001-M-02 exit, information only, named in each milestone report (C001-RISK-026); scenarios (a) to (d) from C001-T-089; alert: from C001-T-089 on, the `bench` job fails when any p95 exceeds 5 ms on the Linux runner | C001-T-104 (early report), C001-T-089 (full benchmark and gate), on the seam of C001-T-009; job by C001-T-102 | C001-DOD-014 benchmark-report | `bench` job artifact `bench-report` (push to main, before each tag); macOS and Windows reports for information |
-| C001-NFR-002 | Log: per run, time from interrupt or cancel to the later of last message and last process exit, with process IDs; metric: maximum per variant and platform; alert: any run over 1 000 ms fails the job | C001-T-090 (process tree of C001-T-049, cancel of C001-T-030, CLI signals of C001-T-088); `nfr` job by C001-T-102 | C001-DOD-015 test-report | `nfr` job artifact `latency-report` per platform (push to main, nightly, before each tag) |
+| C001-NFR-002 | Log: per run, time from interrupt or cancel to the later of last message and last process exit, with process IDs; metric: maximum per variant and platform; alert: any run over 1 000 ms fails the job | C001-T-090 (process tree of C001-T-049, cancel of C001-T-030, CLI signals of C001-T-088); `nfr` job by C001-T-102, whose Windows `nfr002_latency` step C001-T-090 runs under `shell: pwsh` with the CLI variants in ConPTY mode and the Ctrl+C preflight of C001-T-077 first, so a failed delivery is logged as a runner or shell fault naming the inherited flag, never as a latency figure (C001-ADR-011 rules 3 and 5, C001-RISK-028) | C001-DOD-015 test-report | `nfr` job artifact `latency-report` per platform (push to main, nightly, before each tag) |
 | C001-NFR-003 | Metric: canary occurrences (and 8-character substrings) per captured output kind; alert: any occurrence fails the job; review log of every logging site | C001-T-091 (Secret type C001-T-017, sink C001-T-018); review C001-T-099 | C001-DOD-016 test-report; C001-DOD-017 review-record | CI matrix artifact `canary-report`; `docs/reviews/` |
 | C001-NFR-004 | Log: (a) `cargo deny check bans` and `cargo tree -i openssl-sys`, `-i native-tls`, `-i aws-lc-sys` output; (b) the `no-process-wide-provider` source search listing every rustls `CryptoProvider` install call found (C001-CON-19); alert: job `deny` fails on either | C001-T-002 (method (a)), C001-T-011 (method (b) and the explicit provider wiring) | C001-DOD-018 command-output | Job `deny` log on every pull request |
 | C001-NFR-005 | Log: `cargo deny check advisories` per pull request and weekly `cargo audit`; alert: a red scheduled run notifies the repository owner | C001-T-002 (`deny`), C001-T-102 (weekly `audit`); pins and ignores recorded by C001-T-003 | C001-DOD-019 command-output | Job `deny` log; scheduled workflow `audit` log |
@@ -44,7 +44,7 @@ merge.
 | C001-NFR-009 | Metric: cases run and panics per input kind (10 000 cases each); log: failing seeds persisted as regression cases; alert: any panic fails the job | C001-T-094 | C001-DOD-024 test-report | CI artifact `proptest-report`; regression seed files in the repository |
 | C001-NFR-010 | Log: MSRV job toolchain version, build and test result, `rust-version` of each manifest; alert: job `msrv` fails | C001-T-002 (evidence finished by C001-T-095) | C001-DOD-025 command-output | Job `msrv` log |
 | C001-NFR-011 | Metric: records validated against the versioned schema over total records, per format and scripted run; alert: one invalid record fails the job | C001-T-081 (harness C001-T-008) | C001-DOD-026 test-report | CI matrix artifact `schema-report` |
-| C001-NFR-012 | Metric: line coverage per library crate (cargo-llvm-cov); alert: the gate fails below 80 % from C001-T-095 on, reported only before | C001-T-002 (report), C001-T-095 (gate) | C001-DOD-027 coverage-report | Job `coverage` artifact per pull request and per tag |
+| C001-NFR-012 | Metric: line coverage per library crate (cargo-llvm-cov); alert: the gate fails below 80 % from C001-T-095 on, reported only before | C001-T-002 (report), C001-T-095 (gate, and the `terminal-reasons` step of C001-TS-01055) | C001-DOD-027 coverage-report | Job `coverage` artifact per pull request and per tag |
 | C001-NFR-013 | Log: `cargo metadata` check listing the cli crate's workspace dependencies; alert: job `metadata` fails on any crate other than `oxigent` and `oxigent-protocol` | C001-T-002 (layout C001-T-001) | C001-DOD-028 command-output | Job `metadata` log |
 | C001-NFR-014 | Log: cargo-semver-checks output for `oxigent` and `oxigent-protocol` ("not published" until a first release); alert: job `semver` fails on an unrecorded break | C001-T-002 (evidence finished by C001-T-095) | C001-DOD-029 command-output | Job `semver` log |
 | C001-NFR-015 | Metric: result of each matrix job (Linux, macOS, Windows with Git Bash, Windows without Git Bash); alert: any red job blocks the merge (required checks) | C001-T-002 | C001-DOD-030 test-report | GitHub Actions run summary of every pull request and tag |
@@ -55,12 +55,14 @@ merge.
 The job list follows `60-test-plan.md` §7.
 
 - **Pull-request pipeline** (`.github/workflows/ci.yml`, C001-T-002): required checks `fmt`,
-  `clippy`, `test` (three-OS matrix), `test-linux-root`, `test-windows-no-gitbash`, `msrv`, `deny`
+  `clippy`, `test` (three-OS matrix; its Windows leg starts `cargo test` under `shell: pwsh` from
+  C001-T-077 on, C001-ADR-011 rule 5), `test-linux-root`, `test-windows-no-gitbash`, `msrv`, `deny`
   (with the `release-features` step, on from C001-T-092), `coverage` (gate from C001-T-095),
   `metadata`, `semver`, `doc`. The GitHub Actions run summary is the dashboard of record; branch
   protection makes every job required.
 - **Push and pre-tag jobs** (`ci.yml`, C001-T-102): `nfr` (latency and kill-injection loops; push
-  to main, nightly, manual dispatch before each tag) and `bench` (push to main, manual dispatch
+  to main, nightly, manual dispatch before each tag; the Windows `nfr002_latency` step under
+  `shell: pwsh` from C001-T-090 on) and `bench` (push to main, manual dispatch
   before each tag). Checked before each milestone tag.
 - **Scheduled workflow** (`scheduled.yml`, C001-T-102): weekly `audit` and `slow-tests` (the `@slow`
   scenarios, also dispatched before each tag). A red scheduled run notifies the repository owner.

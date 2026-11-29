@@ -197,7 +197,8 @@ The decision text above is unchanged. The notes below take precedence where they
     value (Q-proxyscheme-03), the same rule that C001-REQ-0237 applies to the base URL.
   - Requirements: C001-REQ-0239 (session start), C001-REQ-0240 (turn after a reload),
     C001-REQ-0634 (WebFetch opt-in path, C001-ADR-009 amendments).
-- **Merged environment at a turn start** (C001-REQ-0834 as amended by Q-proxyreload-01):
+- **Merged environment at a turn start** (C001-REQ-0836, the requirement the spec revision added
+  for Q-proxyreload-01):
   - In point 4, "the session's merged environment" means the host process environment read at
     query start, merged with the applied `env` settings key.
   - At each turn start, the reload re-applies only the proxy variables of the `env` key from the
@@ -212,6 +213,11 @@ The decision text above is unchanged. The notes below take precedence where they
     `error_during_execution`, the terminal reason `turn_setup_failed` and the ERR-CFG-021 message
     (C001-REQ-0240). The session stays open, and the next turn evaluates again.
 - **Tasks:** C001-T-011, C001-T-013, C001-T-047.
+- **Correction, 2026-11-29 (plan critic CR-16):**
+  - This note first cited C001-REQ-0834 for the proxy reload.
+  - After the spec revision, C001-REQ-0834 covers only the permission rules and the additional
+    directories.
+  - The proxy reload is C001-REQ-0836. The wording of the note is otherwise unchanged.
 
 ## Verification outcome (C001-T-003)
 

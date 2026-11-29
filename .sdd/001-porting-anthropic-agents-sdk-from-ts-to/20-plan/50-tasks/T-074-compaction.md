@@ -26,6 +26,7 @@ scratch, versioned), replace the history, emit and record a compact-boundary mes
 status and continue with the next request.
 
 - **Interfaces:** C001-IF-014 §3; C001-IF-002 §4; C001-IF-009; `60-architecture/sequences/compaction.md`.
+- **Threshold scenarios (`60-test-plan.md` §8 and §11 item 39, critic CR-12 and CR-14):** the scenarios of the context account of C001-T-026 (C001-TS-1005 to C001-TS-1008, C001-TS-1048 to C001-TS-1055) observe a summary request, which this task sends; they form the extension of C001-TC-024 and run in C001-T-124, which depends on this task, so that this task stays within the L cap with its own 15 scenarios.
 - **DoD:** C001-DOD-010, C001-DOD-036 (feeds).
 
 ## Targets

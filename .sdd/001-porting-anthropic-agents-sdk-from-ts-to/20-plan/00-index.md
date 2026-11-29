@@ -19,8 +19,9 @@ status: draft
    converter on the `html5ever` tokenizer, from C001-T-005; supersedes C001-ADR-005). Crate facts:
    `docs/dependencies.md` (repository root).
 4. [40-work-breakdown.md](40-work-breakdown.md): dependency graph, task table and critical path.
-5. The task files in `50-tasks/`, C001-T-001 to C001-T-112, in the order of `handoff.md`
-   (C001-T-100 is the spec revision after Foundation; C001-T-101 is the archive task).
+5. The task files in `50-tasks/`, C001-T-001 to C001-T-124, in the order of `handoff.md`
+   (C001-T-100 is the spec revision after Foundation; C001-T-101 is the archive task; C001-T-113 to
+   C001-T-124 are the scenario tasks and splits added by the plan re-review, critic CR-12 and CR-14).
 6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–6).
 7. `60-test-plan.md`, [70-risks.md](70-risks.md), [75-rollout.md](75-rollout.md),
    [78-observability.md](78-observability.md) and [handoff.md](handoff.md).

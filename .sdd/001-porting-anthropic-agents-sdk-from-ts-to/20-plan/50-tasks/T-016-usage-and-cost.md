@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-009, C001-T-010]
 implements: [C001-REQ-0230, C001-REQ-0231, C001-REQ-0232, C001-REQ-0233, C001-REQ-0234]
 satisfies_ac: []
-verified_by: [C001-TS-02059, C001-TS-02060, C001-TS-02061, C001-TS-02062, C001-TS-02063, C001-TS-02064, C001-TS-02065, C001-TS-02066, C001-TS-02067]
+verified_by: [C001-TC-014]
 components: [C001-COMP-002]
 risk_refs: []
 estimate: M
@@ -25,6 +25,7 @@ from the prices of the model table; handle models without a price. The runtime r
 totals in result messages (C001-T-019) and the budget limit reads them (C001-T-029).
 
 - **Interfaces:** C001-IF-002 §3 (`Usage`, `ModelUsage`); C001-IF-015.
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** C001-TS-02059 to C001-TS-02067 observe usage and cost in the messages of a running turn, so they run in the C001-T-118 extension of C001-TC-014 (`usage_cost.rs`); this task owns the module-level part of C001-TC-014.
 - **DoD:** C001-DOD-002.
 
 ## Targets
@@ -51,5 +52,5 @@ totals in result messages (C001-T-019) and the budget limit reads them (C001-T-0
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-002)
+- [ ] The module-level part of C001-TC-014 passes on Linux, macOS and Windows: usage counted once per response ID, per-model accumulation, cost from the table prices with web-search requests, an unpriced model reported; its scenarios count through the C001-T-118 extension (C001-DOD-002)
 - [ ] Progress reported

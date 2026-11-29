@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-010, C001-T-019]
 implements: [C001-REQ-1002, C001-REQ-1016, C001-REQ-1017, C001-REQ-1018]
 satisfies_ac: []
-verified_by: [C001-TS-1005, C001-TS-1006, C001-TS-1007, C001-TS-1008, C001-TS-1048, C001-TS-1049, C001-TS-1050, C001-TS-1051, C001-TS-1052, C001-TS-1053, C001-TS-1054, C001-TS-1055]
+verified_by: [C001-TC-024]
 components: [C001-COMP-008]
 risk_refs: []
 estimate: M
@@ -26,6 +26,7 @@ configured value below 100 000 tokens. Supply the remaining context and the 4-by
 estimate of C001-IF-012 §3 to the Read tool (C001-T-056). The compaction itself is C001-T-074.
 
 - **Interfaces:** C001-IF-012 §3; C001-IF-015; C001-IF-007 (threshold settings key).
+- **Scenarios (`60-test-plan.md` §8, critic CR-12):** C001-TS-1005 to C001-TS-1008 and C001-TS-1048 to C001-TS-1055 each observe a summary request, which compaction sends, so they run in the C001-T-124 extension of C001-TC-024 (`compaction.rs`, C001-M-05); this task owns the module-level part of C001-TC-024.
 - **DoD:** C001-DOD-010, C001-DOD-014 (scenario d of the benchmark).
 
 ## Targets
@@ -33,7 +34,7 @@ estimate of C001-IF-012 §3 to the Read tool (C001-T-056). The compaction itself
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-core/src/context/account.rs` › `ContextAccount` | Size from usage, threshold, remaining context, token estimate |
-| add | `crates/oxigent-core/tests/context_account.rs` › tests | Defaults, configured value, cap, rejection |
+| add | `crates/oxigent-core/tests/context_account.rs` › tests | Module level: threshold from the window of the model table, the 200 000 default, the configured value capped, the minimum of 100 000, the settings value parsed, after a switch of model |
 
 ## Preconditions
 
@@ -53,5 +54,5 @@ estimate of C001-IF-012 §3 to the Read tool (C001-T-056). The compaction itself
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-010)
+- [ ] The module-level part of C001-TC-024 passes on Linux, macOS and Windows; its scenarios count through the C001-T-124 extension of C001-TC-024 (C001-DOD-010)
 - [ ] Progress reported

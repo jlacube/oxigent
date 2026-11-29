@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-055]
 implements: [C001-REQ-0414, C001-REQ-0415, C001-REQ-0416, C001-REQ-0417, C001-REQ-0418, C001-REQ-0419]
 satisfies_ac: []
-verified_by: [C001-TS-0430, C001-TS-0431, C001-TS-0432, C001-TS-0433, C001-TS-0434, C001-TS-0435, C001-TS-0436, C001-TS-0437, C001-TS-0438, C001-TS-0439, C001-TS-0440, C001-TS-0441, C001-TS-0442, C001-TS-0443, C001-TS-0444, C001-TS-0445, C001-TS-0446, C001-TS-0447, C001-TS-0448]
+verified_by: [C001-TS-0430, C001-TS-0431, C001-TS-0432, C001-TS-0433, C001-TS-0434, C001-TS-0435, C001-TS-0436, C001-TS-0437, C001-TS-0438, C001-TS-0439, C001-TS-0440, C001-TS-0441, C001-TS-0442, C001-TS-0443, C001-TS-0444, C001-TS-0445, C001-TS-0446, C001-TS-0447, C001-TS-0448, C001-TS-0786]
 components: [C001-COMP-011]
 risk_refs: []
 estimate: L
@@ -25,7 +25,8 @@ write U+FFFD into a non-UTF-8 file, and requiring a prior read before overwritin
 model table selects (strict or relaxed).
 
 - **Interfaces:** C001-IF-012 §5; C001-IF-013 (Write input); C001-IF-015 (prior-read rule per model).
-- **DoD:** C001-DOD-004.
+- **Scenario from C001-T-038 (`60-test-plan.md` §8 rule 3, critic CR-12):** C001-TS-0786 checks the written file under a case variant of the working directory, so it runs here with the real Write tool (C001-TC-057).
+- **DoD:** C001-DOD-004, C001-DOD-007.
 
 ## Targets
 
@@ -51,5 +52,5 @@ model table selects (strict or relaxed).
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-004)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows, C001-TS-0786 in its case-tagged blocks (C001-DOD-004, C001-DOD-007)
 - [ ] Progress reported

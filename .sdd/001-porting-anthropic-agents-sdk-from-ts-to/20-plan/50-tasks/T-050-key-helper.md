@@ -9,10 +9,10 @@ status: todo
 depends_on: [C001-T-015, C001-T-017, C001-T-034, C001-T-049]
 implements: [C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210]
 satisfies_ac: []
-verified_by: [C001-TS-02014, C001-TS-02015, C001-TS-02017, C001-TS-02018, C001-TS-02019, C001-TS-02020, C001-TS-02021, C001-TS-02022, C001-TS-02084]
+verified_by: [C001-TS-02014, C001-TS-02015, C001-TS-02017, C001-TS-02018, C001-TS-02019, C001-TS-02020, C001-TS-02021, C001-TS-02022, C001-TS-02084, C001-TS-01054, C001-TS-02004, C001-TS-02005, C001-TS-02006, C001-TS-02011, C001-TS-02068, C001-TS-02069, C001-TS-0830, C001-TS-0832, C001-TS-0848]
 components: [C001-COMP-010, C001-COMP-016]
 risk_refs: []
-estimate: M
+estimate: L
 report: { commit: null, completed_at: null, notes: null }
 ---
 
@@ -26,7 +26,9 @@ failure, warn about a slow helper, and end the turn after repeated helper failur
 
 - **Interfaces:** C001-IF-001 §5; C001-IF-012 §9; C001-IF-014 §7.
 - **Oracle:** C001-TS-02016 runs in C001-T-096.
-- **DoD:** C001-DOD-002, C001-DOD-016 (feeds).
+- **Credential scenarios (`60-test-plan.md` §8, critic CR-12):** the precedence and init scenarios whose rows include the key-helper option or the settings `apiKeyHelper` key (C001-TS-02004 to C001-TS-02006, C001-TS-02011, C001-TS-02068, C001-TS-02069) run here, as the extension of C001-TC-015; so does the key-helper row of C001-TS-01054 (C001-TC-049). With 19 scenarios (C001-TS-0830, C001-TS-0832 and C001-TS-0848 below included) the estimate is L (was M, critic CR-14).
+- **Re-run of C001-TS-0830 (`60-test-plan.md` §8 "Known weak spots", §11 items 44 and 61):** in C001-T-036 the "no key helper runs" step of C001-TS-0830 (C001-TC-034) passes trivially, because no key helper exists before this task. This task re-runs the scenario with a real script helper configured through `apiKeyHelper` in the untrusted project file; the helper writes a marker file when it runs. It does the same for the key-helper step of the last row of C001-TS-0848 (the cloned local file); it also runs the `apiKeyHelper` row of C001-TS-0832 with a real helper in the trusted project file, which cannot pass before this task. C001-T-036 keeps the three scenarios without those parts; each counts when both tasks are done (`60-test-plan.md` §8 rule 4).
+- **DoD:** C001-DOD-001, C001-DOD-002, C001-DOD-008, C001-DOD-016 (feeds).
 
 ## Targets
 
@@ -34,11 +36,12 @@ failure, warn about a slow helper, and end the turn after repeated helper failur
 |---|---|---|
 | add | `crates/oxigent-core/src/credential/helper.rs` › helper runner and cache | Process runner, timeout, `Secret` output |
 | modify | `crates/oxigent-core/src/credential.rs` › helper source in the precedence | Settings key from C001-T-034 |
-| add | `crates/oxigent-core/tests/key_helper.rs` › tests with script helpers | Every scenario |
+| add | `crates/oxigent-core/tests/key_helper.rs` › tests with script helpers | Every scenario; the extension of C001-TC-015; the key-helper row of C001-TS-01054 |
+| modify | `crates/oxigent-core/tests/sensitive_keys.rs` › C001-TS-0830 test (created by C001-T-036) | The untrusted `.claude/settings.json` configures a real script key helper that writes the scenario's marker file "/tmp/helper-ran" (mapped to a per-test temporary directory) when run; the test asserts the marker is absent; the last row of C001-TS-0848 with a real helper in the untrusted local file, and the `apiKeyHelper` row of C001-TS-0832 |
 
 ## Preconditions
 
-- C001-T-015, C001-T-017, C001-T-034 and C001-T-049 done.
+- C001-T-015, C001-T-017, C001-T-034 and C001-T-049 done; C001-T-036 done (C001-M-03 exit) with the C001-TS-0830 test in `sensitive_keys.rs`.
 
 ## Step outline (no production code)
 
@@ -50,9 +53,12 @@ failure, warn about a slow helper, and end the turn after repeated helper failur
 ## Verification
 
 - `cargo test -p oxigent-core --test key_helper`
+- `cargo test -p oxigent-core --test sensitive_keys`
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-002)
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows, C001-TS-01054 with its key-helper row (C001-DOD-001, C001-DOD-002)
+- [ ] C001-TS-0830 (C001-TC-034) still passes with a real key helper configured in the untrusted project file, and the helper did not run (its marker file is absent) (C001-DOD-008)
+- [ ] The `apiKeyHelper` row of C001-TS-0832 passes with a real helper in the trusted project file (the first model request carries its key), and the last row of C001-TS-0848 passes with a real helper in the untrusted local file that did not run (C001-DOD-008)
 - [ ] No helper output appears in diagnostics or errors
 - [ ] Progress reported

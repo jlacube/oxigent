@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-007]
 implements: [C001-REQ-0123]
 satisfies_ac: []
-verified_by: [C001-TS-01044]
+verified_by: [C001-TC-010]
 components: [C001-COMP-002, C001-COMP-015]
 risk_refs: [C001-RISK-007]
 estimate: M
@@ -26,6 +26,7 @@ cut streams and slow headers, with request recording. It runs in-process on the 
 retry and timeout tests can use a paused clock.
 
 - **Interfaces:** C001-IF-014 §2, §5, §7.
+- **Scenario (`60-test-plan.md` §8, critic CR-12):** C001-TS-01044 needs partial messages, so it runs in the C001-T-024 extension of C001-TC-010 (`partial_messages.rs`); this task owns the self-test part of C001-TC-010.
 - **DoD:** C001-DOD-002, C001-DOD-012, C001-DOD-020 (mock target of the network test).
 
 ## Targets

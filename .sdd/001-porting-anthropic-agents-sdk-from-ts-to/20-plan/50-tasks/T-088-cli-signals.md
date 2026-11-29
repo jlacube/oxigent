@@ -35,7 +35,7 @@ signal after cancelling the session and writing the restore sequence when armed.
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-cli/src/signals.rs` › signal handling | `tokio::signal` for Ctrl+C and SIGTERM; Windows console control events |
-| add | `crates/oxigent-it/tests/cli_signals.rs` › pty tests | Every scenario |
+| add | `crates/oxigent-it/tests/cli_signals.rs` › pty tests | Every scenario; on Windows in ConPTY mode, with the Ctrl+C preflight of C001-T-077 run before the first Ctrl+C (C001-ADR-011 rules 3 and 5); the Windows leg of the `test` job starts it from PowerShell (C001-T-077) |
 
 ## Preconditions
 

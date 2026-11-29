@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-003, C001-T-037]
 implements: [C001-REQ-0737, C001-REQ-0738]
 satisfies_ac: []
-verified_by: [C001-TS-0748, C001-TS-0749, C001-TS-0750, C001-TS-0751, C001-TS-0784, C001-TS-0785, C001-TS-0786, C001-TS-0799]
+verified_by: [C001-TC-036]
 components: [C001-COMP-005]
 risk_refs: [C001-RISK-018]
 estimate: L
@@ -29,6 +29,7 @@ comparisons with the stricter outcome.
 - **Interfaces:** C001-IF-011 §3, §6 (failure path: `Unknown`), §8.
 - **ADRs:** C001-ADR-006 item 6; C001-ADR-008 (contingency applied).
 - **macOS case rule (Q-macoscase-01, 10-spec questions-log Round 12, "Stay on Unknown"):** C001-T-003 found that `nix` 0.32.0 `PathconfVar` has no `_PC_CASE_SENSITIVE` variant on Apple targets (`docs/dependencies.md`, C001-ADR-008 section). P-01 accepted the residual risk: `case_rule_at` returns `Unknown` on macOS for every path, both comparisons run and the stricter outcome applies; C001-IF-011 §6 is not revised for a probe. Architecture §6.1 "User files outside the project" records the residual risk; the parity note goes to C001-T-099 (C001-RISK-018). No raw `pathconf` call through `libc` (C001-CON-16). Revisit only when a pinned `nix` adds the variant, through a new change.
+- **Scenarios run elsewhere (ordering gap found by the test designer; `60-test-plan.md` §8):** the path scenarios end in a permission outcome ("the callback is asked", "the call is denied", "the call runs silently"), which needs the permission engine of C001-T-043 and the callback of C001-T-045; both depend on this task. C001-TS-0748 to C001-TS-0751, C001-TS-0784, C001-TS-0785 and C001-TS-0799 therefore run as written in C001-T-119 (permission scenarios, batch 1), and C001-TS-0786 checks the written file and runs in C001-TC-057 (C001-T-057, C001-M-04). This task owns the module-level part of C001-TC-036: the translator, both path forms and the case rule, each checked as a match or no match per example row.
 - **DoD:** C001-DOD-007 (`@case-insensitive-fs` on Windows and macOS, `@case-sensitive-fs` on Linux).
 
 ## Targets
@@ -38,7 +39,7 @@ comparisons with the stricter outcome.
 | add | `crates/oxigent-core/src/permission/pattern.rs` › translator to `globset` | `//p`, `/p`, `~/p`, relative and trailing-slash forms |
 | add | `crates/oxigent-core/src/permission/path.rs` › lexical and resolved forms | Ancestor resolution, Windows and Git Bash forms |
 | add | `crates/oxigent-core/src/permission/case_rule.rs` › `case_rule_at` | Windows insensitive, Linux sensitive, macOS `Unknown` (Q-macoscase-01); cached per check |
-| add | `crates/oxigent-core/tests/path_patterns.rs` › tests and property tests | Directory pattern covers paths below it; translator never panics |
+| add | `crates/oxigent-core/tests/path_patterns.rs` › tests and property tests | Module level: match or no match per example row of the path scenarios, directory pattern covers paths below it, translator never panics; C001-T-119 adds the scenarios as written to the same file |
 | modify | `.github/workflows/ci.yml` › macOS job | Case-sensitive APFS disk image next to the default volume (C001-ADR-008 follow-up 1) |
 
 ## Preconditions
@@ -60,6 +61,6 @@ comparisons with the stricter outcome.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass, with the case-tagged examples on their platforms (C001-DOD-007)
-- [ ] On macOS, `case_rule_at` returns `Unknown` and the case-tagged examples pass with the stricter outcome on the default and the case-sensitive volume
+- [ ] The module-level part of C001-TC-036 passes on Linux, macOS and Windows, the case-tagged rows on their platforms; its scenarios count through C001-T-119 and C001-TC-057 (C001-DOD-007)
+- [ ] On macOS, `case_rule_at` returns `Unknown` and the case-tagged rows give the stricter outcome on the default and the case-sensitive volume
 - [ ] Progress reported

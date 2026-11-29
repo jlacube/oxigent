@@ -7,9 +7,9 @@ artifact: plan/task
 milestone: "C001-M-01"
 status: blocked
 depends_on: [C001-T-006]
-implements: [C001-REQ-0129, C001-REQ-0130]
+implements: [C001-REQ-0129, C001-REQ-0130, C001-REQ-0757]
 satisfies_ac: []
-verified_by: [C001-TS-01053, C001-TS-01054, C001-TS-01055, C001-TS-07501, C001-TS-07502]
+verified_by: [C001-TC-003, C001-TS-07501, C001-TS-07502]
 components: [C001-COMP-001]
 risk_refs: []
 estimate: M
@@ -27,6 +27,7 @@ and destinations) and the diagnostic values.
 
 - **Interfaces:** C001-IF-002 §4 to §7; C001-IF-003.
 - **JSON form of the permission values (Q-permjson-01, 10-spec questions-log Round 15, "snake_case everywhere"; defect D-001, found by this task):** the spec now defines it. Field names and enum values are snake_case (`tool_name`, `specifier`, `add_rules`, `set_mode`, `project_settings`, `local_settings`, `user_settings`), the update kind is tagged by `type`, and the schemas are the C001-IF-003 `$defs` `RuleBehavior`, `PermissionRule`, `UpdateDestination` and `PermissionUpdate`; the spelling table, the closed value sets and the reading checks are in C001-IF-002 §6, the JSON naming rule in C001-IF-002 conventions; the `mode` of a `set_mode` update keeps the `PermissionMode` spelling of C001-IF-002 §1. The provisional snake_case form already committed is aligned to that table; reference camelCase spellings and `cliArg` are rejected (C001-TS-07502). Parity: the reference spells these values in camelCase (C001-IF-002 §6), recorded for C001-T-099.
+- **Scenarios run elsewhere (`60-test-plan.md` §8, critic CR-12):** this task owns the value-level checks of C001-TC-003. C001-TS-01053 and the result rows of C001-TS-01054 run in the C001-T-029 extension of C001-TC-017, the two interrupt rows of C001-TS-01054 in C001-TC-028 (C001-T-030), its key-helper row in C001-TC-049 (C001-T-050), and C001-TS-01055 in the C001-T-095 extension of C001-TC-003, because each needs a running session.
 - **DoD:** C001-DOD-001, DOD-G-03.
 
 ## Targets
@@ -42,7 +43,7 @@ and destinations) and the diagnostic values.
 ## Preconditions
 
 - C001-T-006 done.
-- D-001 answered in the spec: C001-IF-002 §6 and the C001-IF-003 `$defs` define the snake_case JSON form (Q-permjson-01); the conductor closes the defect after the G2 re-approval, which unblocks this task.
+- D-001 answered in the spec and closed after the G2 re-approval of 2026-11-29: C001-IF-002 §6 and the C001-IF-003 `$defs` (`RuleBehavior`, `PermissionRule`, `UpdateDestination`, `PermissionUpdate`) define the snake_case JSON form (Q-permjson-01, C001-REQ-0757). The implementer moves this task out of `blocked` with `sdd task set`.
 
 ## Step outline (no production code)
 
@@ -61,7 +62,7 @@ and destinations) and the diagnostic values.
 
 ## Done when
 
-- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-001); the schema-validity half of C001-TS-07501 passes with C001-T-008
+- [ ] C001-TS-07501 and C001-TS-07502 pass on Linux, macOS and Windows, the schema-validity half of C001-TS-07501 with C001-T-008, and the value-level checks of C001-TC-003 pass: each subtype and terminal reason of C001-IF-002 §5 has its own variant and serialised name, and the pairings of its table hold (C001-DOD-001)
 - [ ] The permission values serialise to the snake_case form of C001-IF-002 §6 and reject every reference camelCase spelling
 - [ ] Every public item has a doctest (DOD-G-03)
 - [ ] Progress reported

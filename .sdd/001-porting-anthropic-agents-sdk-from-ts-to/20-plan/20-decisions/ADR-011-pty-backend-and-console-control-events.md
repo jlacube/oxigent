@@ -71,18 +71,29 @@ gives real terminal behaviour on Unix, because the pty is the child's controllin
 
 Rules fixed by this decision:
 
-1. **Placement.** `portable-pty` is a dependency of the unpublished test crate `oxigent-it` only
-   (`crates/oxigent-it/src/cli/pty.rs`, C001-T-077). No published crate and no build of the
-   `oxigent` binary depends on it. Unix signals go through the workspace `nix` 0.32 (feature
-   `signal`, `crates/oxigent-it/src/cli/signals.rs`), never through the `nix` 0.28 that
-   `portable-pty` pulls in.
+1. **Placement.** `portable-pty` is a dependency of the test crate `oxigent-it` only; no other
+   crate adds it.
+   - **Section.** The harness is library code of `oxigent-it` (`crates/oxigent-it/src/cli/`, with
+     `pty.rs`, C001-T-077), not a test target. `portable-pty` is therefore a normal dependency in
+     the `[dependencies]` section of `crates/oxigent-it/Cargo.toml`, taken from the workspace
+     (`portable-pty.workspace = true`). It is not a dev-dependency.
+   - **Pin.** The version is pinned in `[workspace.dependencies]` of the root `Cargo.toml`
+     (rule 7). C001-T-077 adds the pin together with the `deny.toml` skip for `nix` 0.28 (rule 6).
+   - **No shipped crate pulls it.** `oxigent-it` has `publish = false` in its manifest, and no
+     workspace crate depends on `oxigent-it`. No published crate and no build of the `oxigent`
+     binary therefore pulls `portable-pty`.
+   - **Signals.** Unix signals go through the workspace `nix` 0.32 (feature `signal`,
+     `crates/oxigent-it/src/cli/signals.rs`). It is a normal dependency of `oxigent-it` as well,
+     for Unix targets only. The harness never uses the `nix` 0.28 that `portable-pty` pulls in.
 2. **Safe API only.** The harness uses `native_pty_system().openpty`, `spawn_command`,
    `take_writer`, `try_clone_reader`, `resize` and `Child::{try_wait, wait, process_id, kill}`. It
    does not use `Child::as_raw_handle`, whose handle is usable only through `unsafe`. C001-CON-16
    holds for `oxigent-it`.
 3. **Windows events need ConPTY.** No candidate offers a safe API that sends a console control
    event to a child. A Windows run with piped standard streams therefore cannot receive an
-   interrupt or a termination, so scenarios that send either run in ConPTY mode.
+   interrupt or a termination, so every Windows test that sends either runs in ConPTY mode: the
+   CAP-12 scenarios, and the CLI Ctrl+C and CLI termination-signal variants of the C001-NFR-002
+   latency test (C001-T-090).
 4. **ConPTY start-up.** `portable-pty` creates the pseudo console with
    `PSEUDOCONSOLE_INHERIT_CURSOR`. The harness answers the cursor-position query `ESC[6n` (for
    example with `ESC[1;1R`), otherwise the child's output stalls. The system ConPTY is used: no
@@ -91,11 +102,37 @@ Rules fixed by this decision:
    inherits that flag. With the spike driver started from Git Bash, neither `0x03` nor the Ctrl+C
    key sequence raised CTRL_C_EVENT in the child, while Ctrl+Break still did. Neither crate
    creates a new process group, so the flag comes from the ancestors.
-   - Windows tests that deliver Ctrl+C run from a process that does not ignore it; the CI `test`
-     job starts `cargo test` from PowerShell.
-   - The harness self-test checks Ctrl+C delivery to its echo probe. When delivery fails, the
-     failure message names the inherited flag as the likely cause, so a misconfigured runner is
-     not mistaken for a defect of the binary.
+   - **Every Windows CI step that delivers Ctrl+C starts `cargo test` from PowerShell.** This holds
+     for any job, not only `test`. On the Windows leg, the step sets `shell: pwsh` itself, as the
+     spike workflow `spike-pty.yml` did with Windows-only steps (`if: runner.os == 'Windows'`). It
+     does not rely on a job default or on the runner's default shell, and it never runs under
+     `shell: bash`, which is Git Bash on `windows-latest`. Today two jobs have such a step:
+
+     | Job (Windows leg) | Step | Test targets that deliver Ctrl+C | Tasks |
+     |---|---|---|---|
+     | `test` | `cargo test --workspace --all-targets` | the `oxigent-it` CLI targets: the `cli_harness` self-test, `cli_signals` and any other CAP-12 target that sends Ctrl+C | C001-T-077 (pins the shell when it adds the harness), C001-T-088 |
+     | `nfr` | `nfr002_latency` (C001-TC-092) | `nfr002_latency`, CLI Ctrl+C variant | C001-T-090 |
+
+   - **Only the shell that starts `cargo test` on Windows changes.**
+     - The Linux and macOS legs of both jobs keep `bash`, the shell from which the spike passed
+       there.
+     - In the `nfr` job, `shell: bash` stays the job default. `nfr008_kill` keeps it, because it
+       delivers no Ctrl+C.
+     - Git Bash stays installed on the Windows runner, so the Bash tool of the latency test still
+       finds it.
+   - **Other launchers.** If the test command runs through another launcher, for example the
+     Python script `scripts/ci/run_filtered_tests.py` of `test-windows-no-gitbash`, the step is
+     compliant only when the preflight below passes behind that launcher. The spike started its
+     drivers directly from the step shell, so `cargo test` as an intermediate parent was not part
+     of it either. The preflight confirms the whole chain.
+   - **New jobs and steps.** A Windows job or step added later that delivers Ctrl+C follows the
+     same rule.
+   - **Self-test and preflight.** The harness self-test checks Ctrl+C delivery to its echo probe.
+     The harness also exposes that check as a preflight. Any Windows test target outside
+     `cli_harness` that delivers Ctrl+C runs the preflight before its first Ctrl+C; C001-T-090 runs
+     it before the CLI Ctrl+C variant. When delivery fails, the failure message names the inherited
+     flag as the likely cause. A misconfigured runner or step shell is then not mistaken for a
+     defect of the binary or for a C001-NFR-002 latency breach.
 6. **Duplicate `nix` major.** `portable-pty` 0.9.0 requires `nix ^0.28` on Unix; the workspace and
    `process-wrap` use 0.32 (C001-ADR-003). No `portable-pty` release uses 0.32, so the versions
    cannot be aligned.
@@ -142,8 +179,9 @@ Rules fixed by this decision:
   - Windows termination relies on ConPTY honouring the win32-input-mode encoding, which is
     console-host behaviour rather than a documented API. A Windows update could change it; the
     harness self-test would then fail and the §5 CTRL_BREAK_EVENT row applies again.
-  - Windows Ctrl+C tests depend on how the test process was started (rule 5), and Windows runs
-    with pipes get no control events (rule 3).
+  - Windows Ctrl+C tests depend on how the test process was started. Every Windows CI step that
+    delivers Ctrl+C therefore pins `shell: pwsh` and is guarded by the preflight (rule 5). Windows
+    runs with pipes get no control events (rule 3).
   - Users who start the binary on Windows from a parent that ignores Ctrl+C cannot interrupt a
     turn with Ctrl+C (rule 8; residual risk accepted by P-01, Q-ctrlcinherit-01).
 - **Components:** C001-COMP-015. Its CAP-12 scenarios and the CLI half of C001-NFR-002 run through
@@ -155,6 +193,22 @@ Rules fixed by this decision:
 - **Risks:** C001-RISK-027 (mitigated; its residual part is rule 5 and the dependence on
   win32-input-mode); C001-RISK-028 (the inherited "ignore Ctrl+C" flag of rules 5 and 8; for the
   binary, a residual risk accepted by P-01 under Q-ctrlcinherit-01).
-- **Tasks:** C001-T-077 (harness), C001-T-088 (signal scenarios and rule 8), C001-T-090 (latency
-  test). C001-T-103 Targets plan the deletion of the spike workspace `spikes/pty/` once this ADR
-  exists.
+- **Tasks:** C001-T-077 (harness, preflight, and the `shell: pwsh` pin on the Windows leg of the
+  `test` job, rule 5), C001-T-088 (signal scenarios and rule 8), C001-T-090 (latency test, and the
+  `shell: pwsh` step on the Windows leg of the `nfr` job, rules 3 and 5). C001-T-103 Targets plan
+  the deletion of the spike workspace `spikes/pty/` once this ADR exists.
+
+## Revision notes
+
+- **2026-11-29, plan critic CR-13, before the G3 re-approval.**
+  - Rule 5 now covers every Windows CI step that delivers Ctrl+C, the `nfr` job included, instead
+    of the `test` job alone. It adds the explicit `shell: pwsh` pin and the preflight.
+  - Rule 3 now names the CLI variants of C001-T-090.
+  - The choice of `portable-pty` and the delivery mechanisms are unchanged.
+- **2026-11-29, planner report, before the G3 re-approval.**
+  - Rule 1 now states the dependency kind. The harness lives in `crates/oxigent-it/src/cli/`, so
+    `portable-pty` is a normal dependency of `oxigent-it`, not a dev-dependency. The pin sits in
+    the workspace manifest (C001-T-077).
+  - Rule 1 also records why no shipped crate pulls `portable-pty`: `oxigent-it` has
+    `publish = false`, and no published crate depends on it.
+  - The choice of `portable-pty` and the delivery mechanisms are unchanged.

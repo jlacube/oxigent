@@ -15,12 +15,18 @@ follows the tasks' `verified_by` lists as of this writing; a planner change to a
 C001-T-099, C001-T-100, C001-T-101, C001-T-102, C001-T-103 and C001-T-105 list scenarios that test
 cases of other tasks run or that a CI job of §7 runs; they own no test case of their own. A test
 case that later tasks extend names them in its Task column after the owning task ("extended by").
+A scenario runs in a test case, or an extension, of the first task whose `depends_on` closure has
+every part its steps need (`query()`, `Client::connect`, the options builder, the turn loop, a
+tool, or a part of a later milestone); the earlier task that builds the rule keeps module-level
+tests of it, which run no scenario. A test case whose Task column says "module level only" runs no
+scenario itself: the scenarios of its row run in the extension that its Task column names, in the
+file its Location column names. §8 gives the reading rules and the full list.
 
 ## 1. Scope and levels
 | Level | Meaning | Count | Runner |
 |---|---|---|---|
-| unit | Crate-internal or crate-level test without the session runtime: value types, parsers, matchers, golden request bodies, property tests, compile-fail tests (`trybuild`), doctests with the documentation link check (C001-TC-101), the `@unit` scenario of the WebFetch proxy path (C001-TC-102), the JSON form of the permission values (C001-TC-105) | 17 | `cargo test` in the `test` and `doc` jobs |
-| integration | Drives the runtime through crate APIs: session task, tools, model client, settings, sessions; with the mocked model client or the mock Messages API server, temporary directories and real child processes. Also holds the criterion benchmark of C001-NFR-001 (C001-TC-091) and the suite-wide coverage, MSRV and semver checks (C001-TC-098) | 73 | `cargo test` in the `test` job; NFR loops in the `nfr` job; `cargo bench` in the `bench` job |
+| unit | Crate-internal or crate-level test without the session runtime: value types and their schema validation, property tests, compile-fail tests (`trybuild`), doctests with the documentation link check (C001-TC-101), the `@unit` scenario of the WebFetch proxy path (C001-TC-102), the JSON form of the permission values (C001-TC-105) | 7 | `cargo test` in the `test` and `doc` jobs |
+| integration | Drives the runtime through crate APIs: session task, tools, model client, settings, sessions; with the mocked model client or the mock Messages API server, temporary directories and real child processes. Also holds the module-level parts of test cases whose scenarios run in an extension (§8; C001-TC-003, C001-TC-005, C001-TC-006, C001-TC-008, C001-TC-012, C001-TC-014, C001-TC-029 to C001-TC-031 and C001-TC-035 to C001-TC-039 keep their value, parser, matcher, converter, golden-body, arithmetic, loader and validation checks there), the criterion benchmark of C001-NFR-001 (C001-TC-091) and the suite-wide coverage, MSRV and semver checks (C001-TC-098) | 85 | `cargo test` in the `test` job; NFR loops in the `nfr` job; `cargo bench` in the `bench` job |
 | e2e | CLI end-to-end: runs the built `oxigent` binary through the harness of C001-T-077 (pipes or pseudo-terminal) against the standalone mock Messages API server | 13 | `cargo test -p oxigent-it --test cli_*` in the `test` job |
 | manual | Opt-in oracle: differential run against Claude Code CLI 2.1.332 with a real API key (C001-DEC-003) | 1 | manual `oracle` workflow |
 | eval | Opt-in evaluation: task-success suite of C001-NFR-016 | 1 | manual `eval` workflow |
@@ -37,7 +43,7 @@ C001-RISK-007) is the manual job `api-smoke` of §7, not a test case.
 | `mock-model` | Mocked model client behind the non-default feature `mock` of `oxigent-model`: scripted raw events, delays on the tokio clock, failures; records every request | C001-T-009 | every `@mock-model` scenario; benchmark; NFR loops |
 | `mock-api` | Mock Messages API server on `127.0.0.1:0` serving `POST /v1/messages`, with a script DSL, a request log with headers and bodies, and a standalone binary for CLI tests | C001-T-012 | every `@mock-http` scenario; facade and CLI tests |
 | `sse` | Recorded SSE streams in `crates/oxigent-it/fixtures/sse/`: text, tool use, thinking, refusal, `max_tokens`, unknown event types, cut stream | C001-T-012 | model, turn-loop and partial-message tests |
-| `test-tools` | `DelayedTool`, `PanickingTool`, `FailingTool`, `CancellationProbe`, recording permission and trust handlers, recording `DiagnosticSink` in `crates/oxigent-it/src/` | C001-T-021 | dispatch, interrupt, permission, trust and canary tests |
+| `test-tools` | `DelayedTool`, `PanickingTool`, `FailingTool`, `CancellationProbe`, recording permission and trust handlers, recording `DiagnosticSink` in `crates/oxigent-it/src/` | C001-T-021 (the permission handler against a stub of the trait that C001-T-045 completes; §8 "Known weak spots") | dispatch, interrupt, permission, trust and canary tests |
 | `workspace` | Temporary home and working directory per test (`<home>`, W, `<T>`), with `HOME`/`USERPROFILE` overridden and a fresh `~/.oxigent/`; settings layers written as files | C001-T-031, C001-T-032 | every test that touches settings, trust, sessions or files |
 | `encodings` | Text files in UTF-8, UTF-8 with BOM, UTF-16 LE/BE with BOM, Latin-1, invalid UTF-8, NUL bytes; binary-extension samples | C001-T-055 | Read, Write and Edit tests |
 | `search-tree` | Directory tree with `.gitignore`, `.ignore`, nested repositories, files with set modification times (`filetime`), a 150-file directory | C001-T-059, C001-T-060 | Glob and Grep tests; oracle Grep golden run against `rg` |
@@ -59,7 +65,7 @@ C001-RISK-007) is the manual job `api-smoke` of §7, not a test case.
 | `unix` | Linux and macOS legs of `OS3` only (`#[cfg(unix)]`) |
 | `win-gb` | Windows leg of `OS3` only, Git Bash present |
 | `linux` | Linux runner only |
-| `linux-root` | Linux container step running as user ID 0 (C001-TS-0714) |
+| `linux-root` | Linux container step running as user ID 0 (C001-TS-0714 and the root row of C001-TS-0721) |
 | `fs-ci` / `fs-cs` | Example blocks for a case-insensitive file system (Windows, macOS default volume) or a case-sensitive one (Linux), selected by the temp-directory case label that C001-T-002 sets |
 | `paused-clock` | tokio clock paused (`start_paused`) and advanced by the test; the WebFetch cache clock injected |
 | `mock-model` / `mock-api` | Fixtures of §2 |
@@ -80,58 +86,59 @@ Column TS names the first scenario of the test case; column "Further TS" names t
 |---|---|---|---|---|---|---|---|
 | C001-TC-001 | C001-TS-01042 | C001-TS-01043 | unit | `crates/oxigent-it/tests/downstream_compat.rs` with `tests/ui/` (`trybuild`) | A downstream fixture crate with a wildcard match and one without; `#[doc(hidden)]` probe variants under `cfg(oxigent_semver_probe)` on the message enum (C001-T-006) and on the system-subtype and error enums (C001-T-018); cargo-semver-checks step comparing the normal and the probe rustdoc, expecting "minor" (C001-T-095) | `linux` (compiler output pinned to one platform); the semver step executes in the `semver` job and skips with a printed notice where cargo-semver-checks is not installed | C001-T-006; extended by C001-T-018, C001-T-095 |
 | C001-TC-002 | C001-TS-01032 | C001-TS-01033, C001-TS-01034, C001-TS-01035 | unit | `crates/oxigent-protocol/tests/round_trip.rs` | `proptest` generators of every variant, unknown fields and variants, non-ASCII text | `OS3` | C001-T-006 |
-| C001-TC-003 | C001-TS-01053 | C001-TS-01054, C001-TS-01055 | unit | `crates/oxigent-protocol` modules `result`, `system` | Subtype and terminal-reason table of C001-IF-002 §5 | `OS3` | C001-T-007 |
+| C001-TC-003 | C001-TS-01055 | — | integration | Module level: `crates/oxigent-protocol` modules `result`, `system`. Scenario as written: a step of the `coverage` job in `.github/workflows/ci.yml` | Module level, which runs no acceptance scenario: the subtype and terminal-reason values of C001-IF-002 §5, one variant and serialised name each, and the pairings of its table. Scenario as written: the terminal reason of every result message that the tests of the suite record, checked against the nine values. The other scenarios of this rule need limits, interrupts or the key helper and run where §8 says | Module level `OS3`; the scenario `linux` | C001-T-007 (module level only; runs no scenario); extended by C001-T-095 (C001-TS-01055, in C001-M-07; §8) |
 | C001-TC-004 | C001-TS-01034 | C001-TS-01035 | unit | `crates/oxigent-protocol/tests/schema_messages.rs` | `schemas` (`message.schema.json`); `jsonschema` configured per C001-ADR-004 | `OS3` | C001-T-008 |
-| C001-TC-005 | C001-TS-0736 | C001-TS-0737, C001-TS-0738, C001-TS-0739 | unit | `crates/oxigent-core/src/permission/bash/spike_tests.rs` | One case per C001-IF-011 §4.1 construct; kept as the adapter's regression suite | `OS3` | C001-T-004 |
-| C001-TC-006 | C001-TS-0618 | C001-TS-0619 | unit | `crates/oxigent-tools/tests/markdown_gate.rs` | `markdown`; conversion on a thread with the default stack size | `OS3` | C001-T-005 |
+| C001-TC-005 | C001-TS-0736 | C001-TS-0737, C001-TS-0738, C001-TS-0739 | integration | Module level: `crates/oxigent-core/src/permission/bash/spike_tests.rs` and `crates/oxigent-core/tests/bash_rules.rs`. Scenarios as written: `crates/oxigent-core/tests/bash_rules.rs` | Module level, which runs no acceptance scenario: one case per C001-IF-011 §4.1 construct through the parser, kept as the adapter's regression suite (C001-T-004); subcommands and match result per example row through the adapter (C001-T-039). Scenarios as written: the permission outcomes of these constructs with the recording permission callback and the stub Bash tool (rule 3 of §8) | `OS3`; the scenarios `mock-model` | C001-T-004 (module level only; runs no scenario); extended by C001-T-039 (module level only, per example row, in `bash_rules.rs`) and C001-T-120 (every scenario of the row, in `bash_rules.rs`); both in C001-M-03; §8 |
+| C001-TC-006 | C001-TS-0618 | C001-TS-0619 | integration | Module level: `crates/oxigent-tools/tests/markdown_gate.rs`. Scenarios as written: `crates/oxigent-tools/tests/web_fetch_tool.rs` | `markdown`; conversion on a thread with the default stack size. Module level, which runs no acceptance scenario: the converter on the HTML fixtures. Scenarios as written: WebFetch calls whose secondary request `mock-api` records | Module level `OS3`; scenarios `OS3`, `test-connector`, `mock-model`, `mock-api` | C001-T-005 (module level only; runs no scenario); extended by C001-T-064 (every scenario of the row, in `web_fetch_tool.rs`, in C001-M-04; §8) |
 | C001-TC-105 | C001-TS-07501 | C001-TS-07502 | unit | `crates/oxigent-protocol/tests/permission_json.rs` | One permission-update value per kind and destination of C001-TS-07501 with its expected JSON compared as parsed values; the rejected JSON texts of C001-TS-07502 (reference camelCase spellings, `cliArg`, an empty specifier, an unknown behaviour); validity against the `$defs` `PermissionUpdate` of `message.schema.json` through `schemas` (D-001, Q-permjson-01) | `OS3` | C001-T-007 (serde round trip and rejection); extended by C001-T-008 (the schema-validity assertions) |
 
 ### 4.2 C001-M-02 Model client and agent loop
 | TC | TS | Further TS | Level | Location | Data | Environment | Task |
 |---|---|---|---|---|---|---|---|
 | C001-TC-007 | C001-TS-01003 | C001-TS-01004 | integration | `crates/oxigent-it/tests/in_process.rs` | Child processes of the test process sampled every 10 ms during each `query()`: a scripted "echo" tool call through the mocked model client (C001-TS-01003); `query()` over HTTP with the request log of `mock-api` showing exactly one `POST /v1/messages` (C001-TS-01004) | `OS3`, `mock-model`, `mock-api` | C001-T-028 |
-| C001-TC-008 | C001-TS-02023 | C001-TS-02024, C001-TS-02025 | unit | `crates/oxigent-model/tests/table.rs` | `schemas` (`model-table.schema.json`); alias table | `OS3` | C001-T-010 |
-| C001-TC-009 | C001-TS-02008 | C001-TS-02009, C001-TS-02010, C001-TS-02075, C001-TS-02085, C001-TS-02086, C001-TS-02087, C001-TS-02089 | integration | `crates/oxigent-model` modules `net`, `proxy`, `tls` | `net` recording proxy; base-URL option and `ANTHROPIC_BASE_URL` per example; proxy values per example of C001-TS-02085, C001-TS-02086, C001-TS-02087 and C001-TS-02089, the canary proxy URL and a listener on 127.0.0.1:1080 that records connections; proxy variables set through the merged session environment; Display and Debug output of the error checked for the value | `OS3`, `mock-api`, `test-connector`; the upper-case and lower-case block of C001-TS-02087 `unix` | C001-T-011 |
-| C001-TC-103 | C001-TS-02092 | C001-TS-02093 | integration | `crates/oxigent-it/tests/api_redirect.rs` | `mock-api` scripted with HTTP 300, 301, 302, 303, 307, 308 and 399 answers whose `Location` names a second recording server R on another `127.0.0.1` port (C001-TS-02092), and a 307 to a path on the same server with a bearer token from `ANTHROPIC_AUTH_TOKEN` (C001-TS-02093); request logs of the mock server and of R with their headers; default retry policy, asserting no API retry message | `OS3`, `mock-api` | C001-T-028 (the first task with the HTTPS transport of C001-T-013 and the turn loop of C001-T-023 together); C001-T-011 keeps only the unit tests of the redirect rule in `crates/oxigent-model/src/net/redirect.rs`, which run no scenario |
-| C001-TC-010 | C001-TS-01044 | — | integration | `crates/oxigent-it` module `mock_api` | `sse` text stream | `OS3`, `paused-clock` | C001-T-012 |
-| C001-TC-011 | C001-TS-02001 | C001-TS-02002, C001-TS-02003, C001-TS-02076, C001-TS-02077, C001-TS-02078, C001-TS-02079, C001-TS-02080 | integration | `crates/oxigent-model` modules `http`, `sse`, `auth`, `base_url`; `crates/oxigent-model/tests/sse_props.rs` | Header capture of `mock-api`; 10 000 malformed streams | `OS3`, `mock-api` | C001-T-013 |
-| C001-TC-012 | C001-TS-02033 | C001-TS-02034, C001-TS-02035, C001-TS-02036, C001-TS-02037, C001-TS-02054, C001-TS-02055, C001-TS-02056, C001-TS-02057, C001-TS-02058, C001-TS-02081, C001-TS-02082 | unit | `crates/oxigent-model/tests/request.rs` | One golden JSON request body per scenario | `OS3` | C001-T-014 |
-| C001-TC-013 | C001-TS-02040 | C001-TS-02041, C001-TS-02042, C001-TS-02043, C001-TS-02044, C001-TS-02045, C001-TS-02046, C001-TS-02047, C001-TS-02048, C001-TS-02049, C001-TS-02052, C001-TS-02053, C001-TS-02071, C001-TS-02073, C001-TS-02074, C001-TS-02083 | integration | `crates/oxigent-model/tests/retry.rs` | Scripted 429, 500, 529, connection resets and `retry-after` values | `OS3`, `mock-api`, `paused-clock` | C001-T-015 |
-| C001-TC-014 | C001-TS-02059 | C001-TS-02060, C001-TS-02061, C001-TS-02062, C001-TS-02063, C001-TS-02064, C001-TS-02065, C001-TS-02066, C001-TS-02067 | unit | `crates/oxigent-model` modules `usage`, `cost` | Usage blocks keyed by response ID; model-table prices | `OS3` | C001-T-016 |
-| C001-TC-015 | C001-TS-02004 | C001-TS-02005, C001-TS-02006, C001-TS-02007, C001-TS-02011, C001-TS-02012, C001-TS-02013, C001-TS-02068, C001-TS-02069 | integration | `crates/oxigent-core/tests/credential.rs` | Precedence table; environment set per test through the merged session environment, never the process environment | `OS3`, `mock-api` | C001-T-017 |
-| C001-TC-016 | C001-TS-01086 | C001-TS-01087, C001-TS-01088, C001-TS-01089, C001-TS-01090, C001-TS-01097, C001-TS-01098, C001-TS-01099, C001-TS-01100, C001-TS-01103 | integration | `crates/oxigent` modules `error`, `diagnostics`; `crates/oxigent-core` module `diagnostics` | `test-tools` recording sink; signature-sheet check of C001-T-008; standard error of a child test binary for C001-TS-01100 | `OS3`, `mock-model` | C001-T-018 |
-| C001-TC-017 | C001-TS-01001 | C001-TS-01002, C001-TS-01005, C001-TS-01031, C001-TS-01036, C001-TS-01037, C001-TS-01038, C001-TS-01039, C001-TS-01049, C001-TS-01050, C001-TS-01051, C001-TS-01052, C001-TS-01053, C001-TS-01054, C001-TS-01056, C001-TS-01102 | integration | `crates/oxigent-core/tests/session_stream.rs` | Scripted sessions of one to three turns; two concurrent queries | `OS3`, `mock-model` | C001-T-019, C001-T-006 |
-| C001-TC-018 | C001-TS-03001 | C001-TS-03002, C001-TS-03003, C001-TS-03004, C001-TS-03005, C001-TS-03006, C001-TS-03007, C001-TS-03008, C001-TS-03009, C001-TS-03044, C001-TS-03045, C001-TS-03050, C001-TS-03051, C001-TS-03052, C001-TS-03053, C001-TS-03054 | integration | `crates/oxigent-core/tests/tool_schema.rs`; C001-TS-03050 and C001-TS-03051 in `crates/oxigent-it/tests/schema_refs.rs` (they need the recording connector) | 2020-12 and draft-07 schemas, an unknown `$schema`; the reference table of C001-TS-03050 and C001-TS-03051 (https, http and `file` URIs, a relative file reference, in-document `$defs`, `definitions`, anchor and embedded `$id`) with a page server behind the recording connector and files in a temporary directory; the look-around, backreference and accepted patterns of C001-TS-03052 and C001-TS-03053; `^(a+)+$` against 100 000 characters "a" followed by "!" on the real clock (C001-TS-03054) | `OS3`, `mock-model`; C001-TS-03050 and C001-TS-03051 `test-connector` | C001-T-020 |
-| C001-TC-019 | C001-TS-03024 | — | integration | `crates/oxigent-it` modules `tools`, `handlers`, `sink` | `test-tools` self-tests | `OS3`, `paused-clock` | C001-T-021 |
-| C001-TC-020 | C001-TS-03010 | C001-TS-03011, C001-TS-03012, C001-TS-03013, C001-TS-03014, C001-TS-03015, C001-TS-03016, C001-TS-03017, C001-TS-03018, C001-TS-03022, C001-TS-03023, C001-TS-03024, C001-TS-03032, C001-TS-03033, C001-TS-03036 | integration | `crates/oxigent-core/tests/dispatch.rs` | `test-tools` delayed, panicking and failing tools; cancellation probe | `OS3`, `mock-model`, `paused-clock` | C001-T-022 |
-| C001-TC-021 | C001-TS-01006 | C001-TS-01007, C001-TS-01008, C001-TS-01009, C001-TS-01010, C001-TS-01011, C001-TS-01012, C001-TS-01013, C001-TS-01014, C001-TS-01016, C001-TS-01017, C001-TS-01018, C001-TS-01019, C001-TS-01020, C001-TS-01040, C001-TS-01041, C001-TS-02038, C001-TS-02039, C001-TS-02050, C001-TS-02051, C001-TS-02072 | integration | `crates/oxigent-core/tests/turn_loop.rs` | `sse` per stop reason; thinking blocks with signatures | `OS3`, `mock-model` | C001-T-023 |
-| C001-TC-022 | C001-TS-01044 | C001-TS-01045, C001-TS-01046, C001-TS-01047, C001-TS-01048 | integration | `crates/oxigent-core/tests/partial_messages.rs` | `sse` delta kinds, unknown events, cut streams | `OS3`, `mock-model` | C001-T-024 |
-| C001-TC-023 | C001-TS-02026 | C001-TS-02027, C001-TS-02028, C001-TS-02029, C001-TS-02030, C001-TS-02031, C001-TS-02032 | integration | `crates/oxigent-core/tests/fallback.rs` | Refusal stop reason; persistent overload | `OS3`, `mock-model`, `paused-clock` | C001-T-025 |
-| C001-TC-024 | C001-TS-1005 | C001-TS-1006, C001-TS-1007, C001-TS-1008, C001-TS-1048, C001-TS-1049, C001-TS-1050, C001-TS-1051, C001-TS-1052, C001-TS-1053, C001-TS-1054, C001-TS-1055 | integration | `crates/oxigent-core/tests/context_account.rs` | Context windows of the model table; configured thresholds | `OS3`, `mock-model` | C001-T-026 |
-| C001-TC-025 | C001-TS-01091 | C001-TS-01092, C001-TS-01093, C001-TS-01094, C001-TS-01095, C001-TS-01096 | integration | `crates/oxigent/tests/facade.rs`; compile-fail case in `crates/oxigent/tests/ui/` | `workspace` relative and missing directories | `OS3`, `mock-api` | C001-T-027 |
+| C001-TC-008 | C001-TS-02023 | C001-TS-02024, C001-TS-02025 | integration | Module level: `crates/oxigent-model/tests/table.rs`. Scenarios as written: `crates/oxigent-it/tests/model_selection.rs` | `schemas` (`model-table.schema.json`); alias table. Module level, which runs no acceptance scenario: the table validates against its schema, every alias resolves to its model ID, a non-alias value passes unchanged, no model gives the table's default. Scenarios as written: one `query()` per alias, the model option per example and no model option, checked in the request log of `mock-api` and in the init message | Module level `OS3`; scenarios `OS3`, `mock-api` | C001-T-010 (module level only; runs no scenario); extended by C001-T-115 (every scenario of the row, in `model_selection.rs`; §8) |
+| C001-TC-009 | C001-TS-02008 | C001-TS-02009, C001-TS-02010, C001-TS-02075, C001-TS-02085, C001-TS-02086, C001-TS-02087, C001-TS-02089 | integration | Module level: `crates/oxigent-model` modules `net`, `proxy`, `tls`, `net::redirect` and a self-test of `crates/oxigent-it/src/recording_proxy.rs`. Scenarios as written: `crates/oxigent-it/tests/start_checks.rs` | Module level, which runs no acceptance scenario: the proxy rule function called directly on merged environments (case precedence, empty values, `NO_PROXY` suffixes and `*` with no exemption from the value check, the `env` settings key merged in, and the proxy values of the scenario examples), giving ERR-CFG-021 marked not retryable and naming the first rejected variable in the order of C001-IF-014 §2; Display and Debug output of the error checked for the value; a second evaluation with a changed merged environment giving the same error; base-URL selection (option over variable, empty counts as unset); the redirect rule for 300, 301, 302, 303, 307, 308 and 399; the recording proxy records and refuses one request. Scenarios as written: base-URL option and `ANTHROPIC_BASE_URL` per example; the `net` recording proxy refusing every request (C001-TS-02009, C001-TS-02075); proxy values per example of C001-TS-02085, C001-TS-02086, C001-TS-02087 and C001-TS-02089, the canary proxy URL and a listener on 127.0.0.1:1080 that records connections; proxy variables set through the merged session environment, never the process environment; the `query()` and `Client::connect` entries of C001-TS-02086; Display and Debug output of the error checked for the value; the request log of `mock-api` and the query stream checked for API retry messages | Module level `OS3`, the seam tests `test-connector`; scenarios `OS3`, `mock-api`, `test-connector`, the upper-case and lower-case block of C001-TS-02087 `unix` | C001-T-011 (module level only; runs no scenario); extended by C001-T-115 (every scenario of the row as written in `start_checks.rs`; it depends on C001-T-028, the first task with `query()`, `Client::connect`, the HTTPS transport of C001-T-013 and the turn loop of C001-T-023 together, as for C001-TC-103) |
+| C001-TC-103 | C001-TS-02092 | C001-TS-02093 | integration | `crates/oxigent-it/tests/api_redirect.rs` | `mock-api` scripted with HTTP 300, 301, 302, 303, 307, 308 and 399 answers whose `Location` names a second recording server R on another `127.0.0.1` port (C001-TS-02092), and a 307 to a path on the same server with a bearer token from `ANTHROPIC_AUTH_TOKEN` (C001-TS-02093); request logs of the mock server and of R with their headers; default retry policy, asserting no API retry message | `OS3`, `mock-api` | C001-T-028 (the first task with the HTTPS transport of C001-T-013 and the turn loop of C001-T-023 together); C001-T-011 keeps only the unit tests of the redirect rule in `crates/oxigent-model/src/net/redirect.rs` (part of C001-TC-009), which run no scenario |
+| C001-TC-010 | C001-TS-01044 | — | integration | Module level: `crates/oxigent-it` module `mock_api`. Scenario as written: `crates/oxigent-core/tests/partial_messages.rs` | `sse` text stream. Self-test of the server, which runs no acceptance scenario. Scenario as written: partial messages on and the seven raw events of response 1 | `OS3`, `paused-clock`; the scenario `mock-model` | C001-T-012 (module level only; runs no scenario); extended by C001-T-024 (C001-TS-01044, in `partial_messages.rs`; §8) |
+| C001-TC-011 | C001-TS-02001 | C001-TS-02003, C001-TS-02079 | integration | Module level: `crates/oxigent-model` modules `http`, `sse`, `auth`, `base_url`; `crates/oxigent-model/tests/sse_props.rs`. Scenarios as written: `crates/oxigent-it/tests/http_client.rs` | Module level, which runs no acceptance scenario: header assembly for a given API key and bearer token, header values marked sensitive and absent from `Debug`, the base-URL check on the forms of the scenario examples (ERR-CFG-016 naming the URL), the SSE parser on the `sse` fixtures; 10 000 malformed streams. Scenarios as written: header capture of `mock-api` over a tool round with the API-key and with the bearer-token option; the base-URL option together with an invalid `ANTHROPIC_BASE_URL`. The option and start-error scenarios of this rule run in C001-TC-025 and its `env`-key scenario in C001-TC-032 (§8) | Module level `OS3`; scenarios `OS3`, `mock-api` | C001-T-013 (module level only; runs no scenario); extended by C001-T-115 (every scenario of the row, in `http_client.rs`; §8) |
+| C001-TC-012 | C001-TS-02033 | C001-TS-02034, C001-TS-02035, C001-TS-02036, C001-TS-02037, C001-TS-02055, C001-TS-02056, C001-TS-02057, C001-TS-02058, C001-TS-02082 | integration | Module level: `crates/oxigent-model/tests/request.rs`. Scenarios as written: `crates/oxigent-it/tests/request_shape.rs` | Module level, which runs no acceptance scenario: one golden JSON request body per thinking, effort, unsupported-parameter and cache-marker case. Scenarios as written: two- and three-request queries and `Client` turns against `mock-api` with its request log; a 40-message conversation; 120 s of `paused-clock` time between turns (C001-TS-02055); recording diagnostics sink. Its builder scenario runs in C001-TC-025 and its project-context scenario in C001-TC-074 (§8) | Module level `OS3`; scenarios `OS3`, `mock-api`, `paused-clock` | C001-T-014 (module level only; runs no scenario); extended by C001-T-116 (every scenario of the row, in `request_shape.rs`; §8) |
+| C001-TC-013 | C001-TS-02040 | C001-TS-02041, C001-TS-02042, C001-TS-02043, C001-TS-02044, C001-TS-02045, C001-TS-02046, C001-TS-02047, C001-TS-02048, C001-TS-02049, C001-TS-02052, C001-TS-02053, C001-TS-02071, C001-TS-02083 | integration | Module level: `crates/oxigent-model/tests/retry.rs`. Scenarios as written: `crates/oxigent-it/tests/retry_http.rs` | Scripted 429, 500, 529, connection resets and `retry-after` values. Module level, which runs no acceptance scenario: the retry driver called directly against `mock-api`: classification per C001-IF-014 §7, attempt counts, backoff delays and their jitter bounds, `retry-after` floors, the header timeout, no retry after a forwarded content event, policy validation. Scenarios as written: `query()` against `mock-api` with the result and API retry messages of the stream; 50 runs for C001-TS-02083. Its builder scenarios run in C001-TC-025 (§8) | `OS3`, `mock-api`, `paused-clock` | C001-T-015 (module level only; runs no scenario); extended by C001-T-117 (every scenario of the row, in `retry_http.rs`; §8) |
+| C001-TC-014 | C001-TS-02059 | C001-TS-02060, C001-TS-02061, C001-TS-02062, C001-TS-02063, C001-TS-02064, C001-TS-02065, C001-TS-02066, C001-TS-02067 | integration | Module level: `crates/oxigent-model` modules `usage`, `cost`. Scenarios as written: `crates/oxigent-core/tests/usage_cost.rs` | Usage blocks keyed by response ID; model-table prices. Module level, which runs no acceptance scenario: usage counted once per response ID, per-model accumulation, cost from the table prices with web-search requests, an unpriced model reported. Scenarios as written: one- and two-turn sessions with scripted usage, a refusal fallback (C001-TS-02061, C001-TS-02064, C001-TS-02067), recording diagnostics sink | Module level `OS3`; scenarios `OS3`, `mock-model` | C001-T-016 (module level only; runs no scenario); extended by C001-T-118 (every scenario of the row, in `usage_cost.rs`; the fallback through the edge C001-T-029 → C001-T-025 in its closure, §8) |
+| C001-TC-015 | C001-TS-02004 | C001-TS-02005, C001-TS-02006, C001-TS-02007, C001-TS-02011, C001-TS-02012, C001-TS-02013, C001-TS-02068, C001-TS-02069 | integration | Module level: `crates/oxigent-core/tests/credential.rs`. Scenarios as written: `crates/oxigent/tests/facade.rs` and `crates/oxigent-core/tests/key_helper.rs` | Precedence table; environment set per test through the merged session environment, never the process environment. Module level, which runs no acceptance scenario: the precedence function on each row of the table, empty values skipped, `CLAUDE_CODE_OAUTH_TOKEN` ignored, no source giving the missing-credential result. Scenarios as written: no credential source and only `CLAUDE_CODE_OAUTH_TOKEN` set, for `query()` and `Client::connect` (`facade.rs`); the rows with the key-helper option or the settings `apiKeyHelper` key, a project settings file of an untrusted workspace and an unlisted user settings file (`key_helper.rs`) | `OS3`, `mock-api` | C001-T-017 (module level only; runs no scenario); extended by C001-T-114 (C001-TS-02007, C001-TS-02012, C001-TS-02013 in `facade.rs`, in C001-M-02) and C001-T-050 (C001-TS-02004, C001-TS-02005, C001-TS-02006, C001-TS-02011, C001-TS-02068, C001-TS-02069 in `key_helper.rs`, in C001-M-04); §8 |
+| C001-TC-016 | C001-TS-01086 | C001-TS-01087, C001-TS-01097, C001-TS-01098, C001-TS-01099, C001-TS-01100, C001-TS-01103 | integration | `crates/oxigent` modules `error`, `diagnostics`; `crates/oxigent-core` module `diagnostics`. Query scenarios: `crates/oxigent-it/tests/diagnostics.rs` | `test-tools` recording sink; signature-sheet check of C001-T-008; module-level checks of record fields, levels, routing and redaction on given records. Query scenarios: a model without a price (the warning of C001-T-016), a retried request with a canary API key (C001-TS-01098), standard output and standard error of a child test binary (C001-TS-01099, C001-TS-01100). Its persistence scenarios run in C001-TC-068 and its no-panic outline in C001-TC-097 (§8) | `OS3`; the query scenarios `mock-model`, `mock-api` | C001-T-018 (C001-TS-01086, C001-TS-01087 and the module-level checks); extended by C001-T-117 (C001-TS-01097, C001-TS-01098, C001-TS-01099, C001-TS-01100, C001-TS-01103 in `diagnostics.rs`; §8) |
+| C001-TC-017 | C001-TS-01001 | C001-TS-01002, C001-TS-01005, C001-TS-01037, C001-TS-01038, C001-TS-01039, C001-TS-01049, C001-TS-01051, C001-TS-01052, C001-TS-01053, C001-TS-01054, C001-TS-01056, C001-TS-01102 | integration | `crates/oxigent-core/tests/session_stream.rs` | Scripted sessions of one to three turns; two concurrent queries; for the extensions `echo` rounds, a `future_reason` stop and failed requests (C001-T-023), max-turns, budget and usage values (C001-T-029). The interrupt rows of C001-TS-01054 and C001-TS-01056 run in C001-TC-028 and the key-helper row of C001-TS-01054 in C001-TC-049; the exhaustive-match, default-tool-set and cancel scenarios of the former row run in C001-TC-022, C001-TC-067 and C001-TC-028 (§8) | `OS3`, `mock-model` | C001-T-019 (C001-TS-01001, C001-TS-01002, C001-TS-01037, C001-TS-01039); extended by C001-T-023 (C001-TS-01038, C001-TS-01049, C001-TS-01102) and C001-T-029 (C001-TS-01005, C001-TS-01051, C001-TS-01052, C001-TS-01053 and the other rows of C001-TS-01054 and C001-TS-01056), in the same file; §8 |
+| C001-TC-018 | C001-TS-03001 | C001-TS-03002, C001-TS-03003, C001-TS-03004, C001-TS-03005, C001-TS-03006, C001-TS-03007, C001-TS-03009, C001-TS-03044, C001-TS-03045 | integration | Module level: `crates/oxigent-core/tests/tool_schema.rs`. Scenarios as written: `crates/oxigent-core/tests/tool_calls.rs` (session level) and `crates/oxigent/tests/custom_tools.rs` (options builder) | 2020-12 and draft-07 schemas, an unknown `$schema`. Module level, which runs no acceptance scenario: the name rule, dialect selection, and the schema compile and validate functions of `crates/oxigent-core/src/tools/schema.rs`, including for C001-REQ-0325 and C001-REQ-0326 (those scenarios as written are in C001-TC-107): the reference forms of the C001-TC-107 table compiled with the recording connector installed (external ones refused with ERR-CFG-009 naming the tool, no lookup, no connection and no file read recorded; in-document ones resolved); look-around and backreferences refused in `pattern` and `patternProperties`, the accepted expressions compiled; `^(a+)+$` validated against 100 000 characters "a" followed by "!" in less than 1 s on the real clock. Scenarios as written: custom tools "lookup_order" and "tuple_tool" registered in the session configuration with scripted calls (`tool_calls.rs`); "lookup_order" and "add" registered through the options builder and the `tool()` constructor, names and schemas per example (`custom_tools.rs`). Its built-in-tool scenario runs in C001-TC-055 (§8) | `OS3`, `mock-model`; the reference checks `test-connector` | C001-T-020 (module level only; runs no scenario); extended by C001-T-113 (C001-TS-03002, C001-TS-03007, C001-TS-03009, C001-TS-03045 in `tool_calls.rs`) and C001-T-116 (C001-TS-03001, C001-TS-03003, C001-TS-03004, C001-TS-03005, C001-TS-03006, C001-TS-03044 in `custom_tools.rs`); §8 |
+| C001-TC-107 | C001-TS-03050 | C001-TS-03051, C001-TS-03052, C001-TS-03053, C001-TS-03054 | integration | `crates/oxigent-it/tests/schema_rules.rs` | Custom tools "ref_tool" and "pat_tool" registered through the options builder of C001-T-027; the reference table of C001-TS-03050 and C001-TS-03051 (https, http and `file` URIs, a relative file reference, in-document `$defs`, `definitions`, anchor and embedded `$id`) with a page server behind the recording connector and files in a temporary directory; the look-around, backreference and accepted patterns of C001-TS-03052 and C001-TS-03053; `^(a+)+$` with a scripted "pat_tool" call whose input is 100 000 characters "a" followed by "!", run through `query()` on the real clock (C001-TS-03054) | `OS3`; C001-TS-03050 and C001-TS-03051 `test-connector`; C001-TS-03054 `mock-model` | C001-T-116 (it depends on C001-T-028, the first task whose dependencies hold the options builder of C001-T-027 together with the tool trait, dispatch and turn loop of C001-T-020, C001-T-022 and C001-T-023); C001-T-020 keeps the module-level checks (C001-TC-018) |
+| C001-TC-019 | C001-TS-03024 | — | integration | Module level: `crates/oxigent-it` modules `tools`, `handlers`, `sink`. Scenario as written: `crates/oxigent/tests/interrupt.rs` | `test-tools` self-tests, which run no acceptance scenario. Scenario as written: the drop guard and `ToolContext::cancelled()` of a running handler under each event of the outline | `OS3`, `paused-clock`; the scenario `mock-api` | C001-T-021 (module level only; runs no scenario); extended by C001-T-030 (C001-TS-03024, in `interrupt.rs`; §8) |
+| C001-TC-020 | C001-TS-03010 | C001-TS-03014, C001-TS-03015, C001-TS-03016, C001-TS-03017, C001-TS-03018, C001-TS-03022, C001-TS-03023, C001-TS-03032, C001-TS-03033, C001-TS-03036 | integration | `crates/oxigent-core/tests/dispatch.rs` | `test-tools` delayed, panicking and failing tools; cancellation probe. Module level, which runs no acceptance scenario: the dispatcher called directly with test-tool calls: read-only calls concurrent, mutating calls one at a time in call order, one result per call in call order, a handler error or panic as an error result, a cancelled handler's future dropped. Scenarios as written: scripted responses whose calls the turn driver runs, with request 2 and the result message checked. Its permission scenarios run in C001-TC-041 and C001-TC-043 and its cancellation scenario in C001-TC-028 (§8) | `OS3`, `mock-model`, `paused-clock` | C001-T-022 (module level only; runs no scenario); extended by C001-T-113 (every scenario of the row, in the same file; §8) |
+| C001-TC-021 | C001-TS-01006 | C001-TS-01007, C001-TS-01009, C001-TS-01010, C001-TS-01011, C001-TS-01012, C001-TS-01013, C001-TS-01014, C001-TS-01016, C001-TS-01018, C001-TS-01020, C001-TS-01040, C001-TS-01041, C001-TS-02038, C001-TS-02039, C001-TS-02050, C001-TS-02051, C001-TS-02072 | integration | `crates/oxigent-core/tests/turn_loop.rs`; the HTTP scenarios in `crates/oxigent-it/tests/api_errors.rs` | `sse` per stop reason; thinking blocks with signatures; `mock-api` answering HTTP 400 and failures without a status, a `Client` turn after an API failure. Its permission, max-turns and fallback scenarios run in C001-TC-041, C001-TC-027 and C001-TC-023 (§8) | `OS3`, `mock-model`; C001-TS-02050, C001-TS-02051 and C001-TS-02072 `mock-api` | C001-T-023; extended by C001-T-115 (C001-TS-02050, C001-TS-02051, C001-TS-02072 in `api_errors.rs`; §8) |
+| C001-TC-022 | C001-TS-01031 | C001-TS-01045, C001-TS-01046, C001-TS-01047, C001-TS-01048 | integration | `crates/oxigent-core/tests/partial_messages.rs` | `sse` delta kinds, unknown events, cut streams; the exhaustive match of C001-TS-01031; the transport-failure row of C001-TS-01047, whose interrupt and cancel rows run in C001-TC-028 (§8). The same file holds the C001-T-024 extension of C001-TC-010 | `OS3`, `mock-model` | C001-T-024 |
+| C001-TC-023 | C001-TS-02026 | C001-TS-01019, C001-TS-02027, C001-TS-02028, C001-TS-02029, C001-TS-02030, C001-TS-02031, C001-TS-02032 | integration | `crates/oxigent-core/tests/fallback.rs`; the scenarios of the extension in `crates/oxigent-it/tests/fallback_http.rs` | Refusal stop reason; persistent overload; builder with fallback lists (C001-TS-02026, C001-TS-02027); per-model usage over two turns of a `Client` (C001-TS-02028, mocked model client); `mock-api` answering 529 or 503 for one model | `OS3`, `mock-model`, `paused-clock`; C001-TS-02030 to C001-TS-02032 `mock-api` | C001-T-025 (C001-TS-01019, C001-TS-02029 and the module-level checks of the fallback walk); extended by C001-T-118 (C001-TS-02026, C001-TS-02027, C001-TS-02028, C001-TS-02030, C001-TS-02031, C001-TS-02032 in `fallback_http.rs`, through C001-T-029 and its edge to C001-T-025; §8) |
+| C001-TC-024 | C001-TS-1005 | C001-TS-1006, C001-TS-1007, C001-TS-1008, C001-TS-1048, C001-TS-1049, C001-TS-1050, C001-TS-1051, C001-TS-1052, C001-TS-1053, C001-TS-1054, C001-TS-1055 | integration | Module level: `crates/oxigent-core/tests/context_account.rs`. Scenarios as written: `crates/oxigent-core/tests/compaction.rs` | Context windows of the model table; configured thresholds. Module level, which runs no acceptance scenario: the compaction threshold for listed and unlisted models, from the option and from a settings value, capped at the model default, the minimum of 100 000, and after a switch of model. Scenarios as written: models "test-model-1m", "test-model-200k" and an unlisted model, thresholds in the options and in the user settings file, a switch to the fallback model, each checked by whether the next request is a summary request | Module level `OS3`; scenarios `OS3`, `mock-model` | C001-T-026 (module level only; runs no scenario); extended by C001-T-124 (every scenario of the row, in `compaction.rs`, in C001-M-05; §8) |
+| C001-TC-025 | C001-TS-01091 | C001-TS-01092, C001-TS-01093, C001-TS-01094, C001-TS-01095, C001-TS-01096, C001-TS-02002, C001-TS-02073, C001-TS-02074, C001-TS-02076, C001-TS-02077, C001-TS-02078, C001-TS-02081 | integration | `crates/oxigent/tests/facade.rs`; compile-fail case in `crates/oxigent/tests/ui/` | `workspace` relative and missing directories; the option and start-error scenarios of CAP-02 (§8): `Debug` output of the options with a canary key, base-URL, retry-policy and thinking-budget values per example, an invalid `ANTHROPIC_BASE_URL` for `query()` and `Client::connect`. The same file holds the C001-T-114 extension of C001-TC-015 | `OS3`, `mock-api` | C001-T-027 (C001-TS-01091 to C001-TS-01096); extended by C001-T-114 (C001-TS-02002, C001-TS-02073, C001-TS-02074, C001-TS-02076, C001-TS-02077, C001-TS-02078, C001-TS-02081 in the same file; §8) |
 | C001-TC-026 | C001-TS-01021 | C001-TS-01022, C001-TS-01023, C001-TS-01024, C001-TS-01025, C001-TS-01026, C001-TS-01027, C001-TS-01028, C001-TS-01029, C001-TS-01030, C001-TS-01101, C001-TS-01104, C001-TS-01105, C001-TS-01106 | integration | `crates/oxigent/tests/client_turns.rs`; compile-fail case in `crates/oxigent/tests/ui/` | Base64 PNG, JPEG, GIF and WebP samples; empty and malformed image data | `OS3`, `mock-api` | C001-T-028 |
-| C001-TC-027 | C001-TS-01057 | C001-TS-01058, C001-TS-01059, C001-TS-01060, C001-TS-01062, C001-TS-01063, C001-TS-01064, C001-TS-01065, C001-TS-01066, C001-TS-01067, C001-TS-01068, C001-TS-01069 | integration | `crates/oxigent-core/tests/limits.rs` | Scripted usage per response; max-turns and budget values | `OS3`, `mock-model` | C001-T-029 |
-| C001-TC-028 | C001-TS-01070 | C001-TS-01071, C001-TS-01072, C001-TS-01073, C001-TS-01074, C001-TS-01075, C001-TS-01076, C001-TS-01077, C001-TS-01078, C001-TS-01079, C001-TS-01080, C001-TS-01081, C001-TS-01082, C001-TS-01083, C001-TS-01084, C001-TS-01085, C001-TS-01107, C001-TS-01108 | integration | `crates/oxigent/tests/interrupt.rs` | `test-tools` delayed tool; clones of one `Client` | `OS3`, `mock-api`, `paused-clock` | C001-T-030 |
+| C001-TC-027 | C001-TS-01057 | C001-TS-01017, C001-TS-01058, C001-TS-01059, C001-TS-01060, C001-TS-01062, C001-TS-01063, C001-TS-01064, C001-TS-01065, C001-TS-01066, C001-TS-01067, C001-TS-01068, C001-TS-01069 | integration | `crates/oxigent-core/tests/limits.rs` | Scripted usage per response; max-turns and budget values; `pause_turn` continuations bounded by the limit (C001-TS-01017); fallback lists with unpriced models (C001-TS-01068, through the new edge to C001-T-025, §8) | `OS3`, `mock-model` | C001-T-029 |
+| C001-TC-028 | C001-TS-01070 | C001-TS-01047, C001-TS-01050, C001-TS-01054, C001-TS-01056, C001-TS-01071, C001-TS-01072, C001-TS-01073, C001-TS-01074, C001-TS-01075, C001-TS-01076, C001-TS-01077, C001-TS-01078, C001-TS-01079, C001-TS-01080, C001-TS-01081, C001-TS-01082, C001-TS-01083, C001-TS-01084, C001-TS-01085, C001-TS-01107, C001-TS-01108 | integration | `crates/oxigent/tests/interrupt.rs` | `test-tools` delayed tool; clones of one `Client`; the interrupt and cancel rows of C001-TS-01047 with partial messages on (through the new edge to C001-T-024); a cancelled `slow_echo` query (C001-TS-01050); the rows "interrupt while response 1 streams" and "interrupt while a slow_echo call runs" of C001-TS-01054 and the row `error_during_execution` / `aborted_tools` of C001-TS-01056 (§8). The same file holds the C001-T-030 extension of C001-TC-019 | `OS3`, `mock-api`, `paused-clock` | C001-T-030 |
 
 ### 4.3 C001-M-03 Permissions, settings and workspace trust
 | TC | TS | Further TS | Level | Location | Data | Environment | Task |
 |---|---|---|---|---|---|---|---|
-| C001-TC-029 | C001-TS-0808 | C001-TS-0809, C001-TS-0837 | integration | `crates/oxigent-core/tests/store.rs` | `workspace`; project-key vectors; two concurrent writers; umask 0022 | `OS3` (mode bits `unix`) | C001-T-031 |
-| C001-TC-030 | C001-TS-0801 | C001-TS-0802, C001-TS-0803, C001-TS-0804, C001-TS-0805, C001-TS-0806, C001-TS-0807, C001-TS-0810, C001-TS-0823, C001-TS-0824 | integration | `crates/oxigent-core/tests/settings_sources.rs` | `workspace` settings layers; Claude Code files made read-only to prove no write | `OS3` | C001-T-032 |
-| C001-TC-031 | C001-TS-0821 | C001-TS-0822, C001-TS-0825, C001-TS-0826, C001-TS-0827, C001-TS-0854 | integration | `crates/oxigent-core/tests/settings_validate.rs` | `schemas` (`settings.schema.json`); one file per invalid-entry kind | `OS3` | C001-T-033 |
-| C001-TC-032 | C001-TS-0812 | C001-TS-0813, C001-TS-0814, C001-TS-0815, C001-TS-0816, C001-TS-0817, C001-TS-0818, C001-TS-0819, C001-TS-0820, C001-TS-0828, C001-TS-0847, C001-TS-02088 | integration | `crates/oxigent-core/tests/settings_merge.rs` | Precedence and list cases; snapshot of the host environment before and after; a user settings file whose `env` key sets `HTTPS_PROXY` to a value without a scheme (C001-TS-02088) | `OS3`; C001-TS-02088 `mock-api` | C001-T-034 |
-| C001-TC-033 | C001-TS-0833 | C001-TS-0834, C001-TS-0835, C001-TS-0836, C001-TS-0838, C001-TS-0839, C001-TS-0840, C001-TS-0841, C001-TS-0842, C001-TS-0850, C001-TS-0851, C001-TS-0852, C001-TS-0853, C001-TS-0855 | integration | `crates/oxigent-core/tests/trust.rs` | `test-tools` recording trust handler; `schemas` (`trust-record.schema.json`); a folder reached through a link | `OS3` | C001-T-035 |
-| C001-TC-034 | C001-TS-0829 | C001-TS-0830, C001-TS-0831, C001-TS-0832, C001-TS-0843, C001-TS-0848, C001-TS-0849 | integration | `crates/oxigent-core/tests/sensitive_keys.rs` | Each sensitive key in each project layer; trusted and untrusted runs | `OS3` | C001-T-036 |
-| C001-TC-035 | C001-TS-0722 | C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-0733, C001-TS-0734 | unit | `crates/oxigent-core/tests/rule_grammar.rs` | Grammar table; `proptest` arbitrary strings (no panic) | `OS3` | C001-T-037 |
-| C001-TC-036 | C001-TS-0748 | C001-TS-0749, C001-TS-0750, C001-TS-0751, C001-TS-0784, C001-TS-0785, C001-TS-0786, C001-TS-0799 | unit | `crates/oxigent-core/tests/path_patterns.rs` | Pattern table; linked directories; `proptest` for the translator | `OS3`; C001-TS-0784 example blocks `fs-ci` and `fs-cs`; C001-TS-0786 `fs-ci` | C001-T-038 |
-| C001-TC-037 | C001-TS-0735 | C001-TS-0736, C001-TS-0737, C001-TS-0738, C001-TS-0739, C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-0743 | unit | `crates/oxigent-core/tests/bash_rules.rs` | Command table; differential check against `bash -c 'printf "%s\n" …'`; `proptest` | `OS3` | C001-T-039 |
-| C001-TC-038 | C001-TS-0744 | C001-TS-0745, C001-TS-0746, C001-TS-0747 | unit | `crates/oxigent-core/tests/bash_readonly.rs` | Read-only command set; network commands; redirection targets | `OS3` | C001-T-040 |
-| C001-TC-039 | C001-TS-0752 | C001-TS-0753, C001-TS-0754, C001-TS-0755, C001-TS-0756, C001-TS-0757, C001-TS-0758, C001-TS-0759, C001-TS-0760, C001-TS-0761, C001-TS-0787 | integration | `crates/oxigent-core/tests/working_dirs.rs` | `workspace` with added directories and protected names | `OS3`; C001-TS-0787 example blocks `fs-ci` and `fs-cs` | C001-T-041 |
-| C001-TC-040 | C001-TS-0701 | C001-TS-0702, C001-TS-0703, C001-TS-0704, C001-TS-0705, C001-TS-0706, C001-TS-0707, C001-TS-0708, C001-TS-0709, C001-TS-0710, C001-TS-0711, C001-TS-0712, C001-TS-0713, C001-TS-0714, C001-TS-0715, C001-TS-0716, C001-TS-0717, C001-TS-0718, C001-TS-0719, C001-TS-0720, C001-TS-0721 | integration | `crates/oxigent-core/tests/modes.rs` | Each mode with and without the bypass opt-in | `OS3`; C001-TS-0714 `linux-root` | C001-T-042 |
-| C001-TC-041 | C001-TS-0723 | C001-TS-0724, C001-TS-0725, C001-TS-0726, C001-TS-0727, C001-TS-0730, C001-TS-0731, C001-TS-0782, C001-TS-0783, C001-TS-0792, C001-TS-03028 | integration | `crates/oxigent-core/tests/decision_order.rs`; C001-TS-03028 in `crates/oxigent-core/tests/dispatch.rs` | Rules in every layer; denial records | `OS3`, `mock-model` | C001-T-043 |
-| C001-TC-042 | C001-TS-0603 | C001-TS-0604, C001-TS-0605, C001-TS-0606, C001-TS-0607, C001-TS-0608, C001-TS-0609, C001-TS-0610, C001-TS-0611, C001-TS-0612, C001-TS-0613, C001-TS-0614 | integration | `crates/oxigent-core/tests/web_rules.rs` | Stub web tool; the recording connector asserts no connection attempt before approval | `OS3`, `mock-model`, `test-connector` | C001-T-044 |
-| C001-TC-043 | C001-TS-0763 | C001-TS-0764, C001-TS-0765, C001-TS-0766, C001-TS-0767, C001-TS-0768, C001-TS-0769, C001-TS-0770, C001-TS-0771, C001-TS-0788, C001-TS-0789, C001-TS-0793, C001-TS-0794 | integration | `crates/oxigent-core/tests/callback.rs` | `test-tools` recording permission handler with scripted answers and changed inputs | `OS3`, `mock-model` | C001-T-045 |
-| C001-TC-044 | C001-TS-0772 | C001-TS-0773, C001-TS-0774, C001-TS-0775, C001-TS-0776, C001-TS-0777, C001-TS-0778, C001-TS-0779, C001-TS-0780, C001-TS-0781, C001-TS-0790, C001-TS-0791, C001-TS-0795, C001-TS-0796, C001-TS-0797, C001-TS-0798 | integration | `crates/oxigent-core/tests/updates.rs` | Updates per destination; two concurrent saves | `OS3` | C001-T-046 |
+| C001-TC-029 | C001-TS-0809 | C001-TS-0837 | integration | `crates/oxigent-core/tests/store.rs` | `workspace`. Module level, which runs no acceptance scenario: project-key vectors, two concurrent writers, modes under umask 0022. Scenarios as written: two tenants with their own storage directories started at the same time, a trust record per storage directory, the callback and a stub Bash tool (C001-TS-0809); saved permissions and the trust record, modes 0600 and 0700 under umask 0022 (C001-TS-0837). Its storage-directory scenario with a transcript and CLAUDE.md files runs in C001-TC-074 (§8) | `OS3` (mode bits `unix`); C001-TS-0809 `mock-model` | C001-T-031 (module level only; runs no scenario); extended by C001-T-036 (C001-TS-0809) and C001-T-046 (C001-TS-0837), in the same file; §8 |
+| C001-TC-030 | C001-TS-0801 | C001-TS-0802, C001-TS-0803, C001-TS-0804, C001-TS-0805, C001-TS-0806, C001-TS-0807, C001-TS-0810 | integration | `crates/oxigent-core/tests/settings_sources.rs` | `workspace` settings layers; Claude Code files made read-only to prove no write. Module level, which runs no acceptance scenario: the file path of each source (user, project, local, saved-permission file) for the default and a configured storage directory and for a primary working directory and a subdirectory of it; the raw JSON of each loaded layer; a missing file as an empty layer; the Claude Code user-level and managed-policy files never opened. Scenarios as written: the layer rules and keys of each source observed through stub tools (rule 3 of §8), the recording permission handler and the first model request. Its CLI-run scenario runs in C001-TC-088 and its saved-local-update scenario C001-TS-0824 in C001-TC-044 (§8) | `OS3`; the scenarios `mock-model` | C001-T-032 (C001-TS-0810 and the module-level checks); extended by C001-T-035 (C001-TS-0802 to C001-TS-0807) and C001-T-036 (C001-TS-0801), in the same file; §8 |
+| C001-TC-031 | C001-TS-0821 | C001-TS-0822, C001-TS-0825, C001-TS-0826, C001-TS-0827, C001-TS-0854 | integration | `crates/oxigent-core/tests/settings_validate.rs` | `schemas` (`settings.schema.json`); one file per invalid-entry kind. Module level, which runs no acceptance scenario: each invalid-entry kind of C001-TS-0821 dropped from the typed layer with one warning of code "settings.invalid_entry" naming the file and the key, each text of C001-TS-0822 giving an empty layer and one warning naming the file, the programmatic layer of C001-TS-0825 parsed into a typed layer. Scenarios as written: deny and allow outcomes through the stub Bash tool and the recording permission handler | `OS3`; the scenarios `mock-model` | C001-T-033 (C001-TS-0827, C001-TS-0854 and the module-level checks); extended by C001-T-035 (C001-TS-0821, C001-TS-0822, C001-TS-0825) and C001-T-036 (C001-TS-0826), in the same file; §8 |
+| C001-TC-032 | C001-TS-0812 | C001-TS-0813, C001-TS-0814, C001-TS-0815, C001-TS-0816, C001-TS-0817, C001-TS-0819, C001-TS-0828, C001-TS-0847, C001-TS-02080, C001-TS-02088 | integration | `crates/oxigent-core/tests/settings_merge.rs` | Precedence and list cases; a user settings file whose `env` key sets `HTTPS_PROXY` to a value without a scheme (C001-TS-02088) or `ANTHROPIC_BASE_URL` to "gateway.local" (C001-TS-02080); the trust record of C001-TS-0812 and C001-TS-0817 written as a fixture file (their outcomes do not depend on trust: `model` and `hooks` are no sensitive keys). Its two scenarios that observe a Bash tool result run in C001-TC-053 (§8) | `OS3`; C001-TS-02080 and C001-TS-02088 `mock-api` | C001-T-034; extended by C001-T-036 (C001-TS-0814, C001-TS-0828, C001-TS-0847, in the same file; §8) |
+| C001-TC-033 | C001-TS-0833 | C001-TS-0834, C001-TS-0835, C001-TS-0836, C001-TS-0838, C001-TS-0839, C001-TS-0840, C001-TS-0841, C001-TS-0842, C001-TS-0850, C001-TS-0851, C001-TS-0852, C001-TS-0853, C001-TS-0855 | integration | `crates/oxigent-core/tests/trust.rs` | `test-tools` recording trust handler; `schemas` (`trust-record.schema.json`); a folder reached through a link. The trust decision as a value per row (module level, C001-T-035); the permission outcome of an untrusted folder needs the filter of C001-T-036, which withholds the cloned repository's allow rules (§8) | `OS3`; the permission outcomes `mock-model` | C001-T-035 (C001-TS-0835, C001-TS-0839, C001-TS-0840, C001-TS-0851, C001-TS-0853, C001-TS-0855 and the module-level checks of the trust decision); extended by C001-T-036 (C001-TS-0833, C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0841, C001-TS-0842, C001-TS-0850, C001-TS-0852, in the same file; §8) |
+| C001-TC-034 | C001-TS-0829 | C001-TS-0830, C001-TS-0831, C001-TS-0832, C001-TS-0843, C001-TS-0848, C001-TS-0849 | integration | `crates/oxigent-core/tests/sensitive_keys.rs` | Each sensitive key in each project layer; trusted and untrusted runs. The key-helper parts (the "no key helper runs" step of C001-TS-0830, the `apiKeyHelper` row of C001-TS-0832, the key-helper step of the last row of C001-TS-0848) need the key helper of C001-T-050 (§8 "Known weak spots", rule 4); C001-TS-0831 rewrites the file after turn 1 and needs the turn-start reload of C001-T-047 | `OS3` | C001-T-036 (every scenario except C001-TS-0831, without the key-helper parts); extended by C001-T-047 (C001-TS-0831, in C001-M-03) and C001-T-050 (the key-helper parts, with a real script helper, in C001-M-04); §8 |
+| C001-TC-035 | C001-TS-0722 | C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-0733, C001-TS-0734 | integration | `crates/oxigent-core/tests/rule_grammar.rs` | Module level, which runs no acceptance scenario: grammar table, the parsed rule per example row, `proptest` arbitrary strings (no panic). Scenarios as written: rule sources in the options, the programmatic layer and the settings files, stub tools under the built-in names, the test tool "deploy", the recording permission handler | `OS3`; the scenarios `mock-model` | C001-T-037 (module level only; runs no scenario); extended by C001-T-119 (every scenario of the row, in the same file; §8) |
+| C001-TC-036 | C001-TS-0748 | C001-TS-0749, C001-TS-0750, C001-TS-0751, C001-TS-0784, C001-TS-0785, C001-TS-0799 | integration | `crates/oxigent-core/tests/path_patterns.rs` | Module level, which runs no acceptance scenario: match or no match per example row of the pattern table, `proptest` for the translator. Scenarios as written: rules from settings files, linked directories created per row, the recording permission handler. Its scenario that checks the written file runs in C001-TC-057 (§8) | `OS3`; C001-TS-0784 example blocks `fs-ci` and `fs-cs`; the scenarios `mock-model` | C001-T-038 (module level only; runs no scenario); extended by C001-T-119 (every scenario of the row, in the same file; §8) |
+| C001-TC-037 | C001-TS-0735 | C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-0743 | integration | `crates/oxigent-core/tests/bash_rules.rs` | Module level, which runs no acceptance scenario: command table, subcommands and match result per example row, differential check against `bash -c 'printf "%s\n" …'`, `proptest`. Scenarios as written: the stub Bash tool (rule 3 of §8) and the recording permission handler. The same file holds the C001-T-039 and C001-T-120 extensions of C001-TC-005 | `OS3`; the scenarios `mock-model` | C001-T-039 (module level only; runs no scenario); extended by C001-T-120 (every scenario of the row, in the same file; §8) |
+| C001-TC-038 | C001-TS-0744 | C001-TS-0745, C001-TS-0746, C001-TS-0747 | integration | `crates/oxigent-core/tests/bash_readonly.rs` | Module level, which runs no acceptance scenario: the read-only, exclusion, network and redirection decision per example row. Scenarios as written: read-only command set, network commands and redirection targets through the stub Bash tool and the recording permission handler | `OS3`; the scenarios `mock-model` | C001-T-040 (module level only; runs no scenario); extended by C001-T-120 (every scenario of the row, in the same file; §8) |
+| C001-TC-039 | C001-TS-0752 | C001-TS-0753, C001-TS-0754, C001-TS-0755, C001-TS-0756, C001-TS-0757, C001-TS-0759, C001-TS-0760, C001-TS-0761, C001-TS-0787 | integration | `crates/oxigent-core/tests/working_dirs.rs` | `workspace` with added directories and protected names. Module level, which runs no acceptance scenario: the decision per example row. Scenarios as written: stub Read, Write, Edit, Glob, Grep and Bash tools. Its scenario about a CLAUDE.md file in an added directory runs in C001-TC-074 (§8) | `OS3`; C001-TS-0787 example blocks `fs-ci` and `fs-cs`; the scenarios `mock-model` | C001-T-041 (module level only; runs no scenario); extended by C001-T-120 (every scenario of the row, in the same file; §8) |
+| C001-TC-040 | C001-TS-0701 | C001-TS-0702, C001-TS-0703, C001-TS-0704, C001-TS-0706, C001-TS-0707, C001-TS-0708, C001-TS-0709, C001-TS-0710, C001-TS-0711, C001-TS-0712, C001-TS-0713, C001-TS-0714, C001-TS-0715, C001-TS-0716, C001-TS-0717, C001-TS-0718, C001-TS-0719, C001-TS-0720, C001-TS-0721 | integration | `crates/oxigent-core/tests/modes.rs` | Each mode with and without the bypass opt-in; module-level outcome per mode and call kind with a root-gated module test (`linux_root_` prefix). Scenarios of the extension: mode sources in the options, programmatic settings, settings files and saved permissions, the recording permission handler, an open `Client` where the scenario uses one. Its scenario that checks the written file content runs in C001-TC-058 (§8) | `OS3`, `mock-model`; C001-TS-0714 and the root row of C001-TS-0721 `linux-root` | C001-T-042 (C001-TS-0701, C001-TS-0719 and the module-level checks); extended by C001-T-121 (every other scenario of the row, in the same file; §8) |
+| C001-TC-041 | C001-TS-0723 | C001-TS-0724, C001-TS-0725, C001-TS-0726, C001-TS-0727, C001-TS-0730, C001-TS-0731, C001-TS-0782, C001-TS-0783, C001-TS-01008, C001-TS-03011, C001-TS-03028 | integration | `crates/oxigent-core/tests/decision_order.rs`; C001-TS-01008, C001-TS-03011 and C001-TS-03028 in `crates/oxigent-core/tests/dispatch.rs` | Rules in every layer; denial records; the stage order per example row of C001-TS-0723 and C001-TS-0730 with the ask outcome as a value (module level, C001-T-043); a deny rule on the test tool "echo" and on the custom tool "lookup_order" (C001-TS-01008, C001-TS-03011; §8). Its spill-file scenario C001-TS-0792 runs in C001-TC-054 (§8) | `OS3`, `mock-model` | C001-T-043; extended by C001-T-119 (C001-TS-0723, C001-TS-0730 in `decision_order.rs`; §8) |
+| C001-TC-042 | C001-TS-0603 | C001-TS-0604, C001-TS-0605, C001-TS-0606, C001-TS-0607, C001-TS-0608, C001-TS-0609, C001-TS-0610, C001-TS-0611, C001-TS-0612, C001-TS-0613, C001-TS-0614 | integration | `crates/oxigent-core/tests/web_rules.rs` | Stub web tool; the recording connector asserts no connection attempt before approval; for the extension, an untrusted W with the project source (C001-TS-0608) and a user settings file listed in the setting sources (the second row of C001-TS-0609) | `OS3`, `mock-model`, `test-connector` | C001-T-044; extended by C001-T-119 (C001-TS-0608, C001-TS-0609, in the same file, through the new edge C001-T-119 → C001-T-044; §8) |
+| C001-TC-043 | C001-TS-0763 | C001-TS-0764, C001-TS-0766, C001-TS-0767, C001-TS-0768, C001-TS-0769, C001-TS-0770, C001-TS-0771, C001-TS-0788, C001-TS-0789, C001-TS-0793, C001-TS-0794, C001-TS-03012, C001-TS-03013 | integration | `crates/oxigent-core/tests/callback.rs` | `test-tools` recording permission handler with scripted answers and changed inputs; a callback that counts its calls for an invalid "lookup_order" input and one that denies every call (C001-TS-03012, C001-TS-03013; §8). Its changed-input scenario C001-TS-0765 runs in C001-TC-050 (§8). For the extension: a callback that answers allow with the suggested update, destination changed to "session" (C001-TS-0764, C001-TS-0794), and the block-outside settings applied through the programmatic settings (the last two rows of C001-TS-0788) | `OS3`, `mock-model` | C001-T-045; extended by C001-T-046 (C001-TS-0764, C001-TS-0788, C001-TS-0794, in the same file; §8) |
+| C001-TC-044 | C001-TS-0772 | C001-TS-0773, C001-TS-0774, C001-TS-0775, C001-TS-0776, C001-TS-0777, C001-TS-0778, C001-TS-0779, C001-TS-0780, C001-TS-0781, C001-TS-0790, C001-TS-0791, C001-TS-0795, C001-TS-0796, C001-TS-0797, C001-TS-0798, C001-TS-0824 | integration | `crates/oxigent-core/tests/updates.rs` | Updates per destination; two concurrent saves; a "local" permission update saved by a session with the settings sources [user, project, local] and no `.claude` folder, both folders checked afterwards (C001-TS-0824; §8); stub tools under the built-in names (rule 3 of §8); for the extension, an open `Client` whose user settings file gains a deny rule between turn 1 and turn 2 (C001-TS-0798) | `OS3`, `mock-model` | C001-T-046; extended by C001-T-047 (C001-TS-0798, in the same file; §8) |
 | C001-TC-045 | C001-TS-0844 | C001-TS-0845, C001-TS-0846, C001-TS-0856, C001-TS-0857, C001-TS-0858, C001-TS-0859, C001-TS-0860, C001-TS-02090, C001-TS-02091 | integration | `crates/oxigent-core/tests/reload.rs`; Bash-output steps in `crates/oxigent-it/tests/reload_bash.rs` | Settings edited between turns; a broken file; session overlays; an additional directory added after turn 1 (C001-TS-0858); `env` entries rewritten after turn 1: base-URL and marker values that keep their query-start value (C001-TS-0856), `HTTP_PROXY` added with the forwarding mode of the `net` recording proxy (C001-TS-0857), `NO_PROXY` added (C001-TS-0859), `HTTP_PROXY` written into an untrusted project file (C001-TS-0860), the canary proxy URL and a value without a scheme (C001-TS-02090), an empty value restoring the session (C001-TS-02091). In `reload.rs` the turn 2 of C001-TS-0856 and C001-TS-0857 is scripted without the Bash call and asserts their request-routing steps (no request at "127.0.0.1:9666"; the forwarding proxy records each turn 2 request). `reload_bash.rs` runs both scenarios as written, with the Bash calls `echo "[$MARKER]"` (standard output "[v1]") and `echo "[$HTTP_PROXY]"` (standard output "[]") | `OS3`, `mock-model`; C001-TS-0856, C001-TS-0857, C001-TS-0859, C001-TS-0860, C001-TS-02090 and C001-TS-02091 `mock-api` | C001-T-047 (C001-M-03, every step except the Bash-output steps of C001-TS-0856 and C001-TS-0857); extended by C001-T-053 (C001-M-04, `reload_bash.rs`: C001-TS-0856 and C001-TS-0857 with their Bash-output steps) |
 
 ### 4.4 C001-M-04 Built-in tools
@@ -140,39 +147,40 @@ Column TS names the first scenario of the test case; column "Further TS" names t
 | C001-TC-046 | C001-TS-0513 | C001-TS-0536, C001-TS-0537, C001-TS-0539, C001-TS-0540, C001-TS-0542, C001-TS-0544, C001-TS-0546, C001-TS-0552, C001-TS-0564 | integration | `crates/oxigent-core/tests/shell_location.rs` | `SHELL` values; a portable Git copy; a fake WSL launcher first on `PATH`; the WSL app-execution alias under `%LOCALAPPDATA%\Microsoft\WindowsApps\`, or a stand-in file there when the image lacks it, configured in two letter cases (C001-TS-0564) | `OS3`; C001-TS-0513 and C001-TS-0544 `unix`; the others `win-gb` (C001-TS-0546 block "Git Bash found") | C001-T-048 |
 | C001-TC-047 | C001-TS-0538 | C001-TS-0541, C001-TS-0543, C001-TS-0545, C001-TS-0546 | integration | `crates/oxigent-core/tests/shell_location.rs` (`nogitbash_` group) | A configured path without `bash.exe`; the WSL launcher first on `PATH` | `win-nogb` (C001-TS-0546 block "Bash not offered") | C001-T-048 |
 | C001-TC-048 | C001-TS-0505 | C001-TS-0534, C001-TS-0535, C001-TS-0551 | integration | `crates/oxigent-core/tests/process_tree.rs` | Shell with two sleeping children, a stopped child, a SIGTERM-ignoring child; PID existence checks | `OS3`; C001-TS-0551 `unix` | C001-T-049 |
-| C001-TC-049 | C001-TS-02014 | C001-TS-02015, C001-TS-02017, C001-TS-02018, C001-TS-02019, C001-TS-02020, C001-TS-02021, C001-TS-02022, C001-TS-02084 | integration | `crates/oxigent-core/tests/key_helper.rs` | `helpers`; scripted 401 from `mock-api` | `OS3`, `mock-api`, `paused-clock` for the slow-helper warning | C001-T-050 |
-| C001-TC-050 | C001-TS-0501 | C001-TS-0502, C001-TS-0503, C001-TS-0504, C001-TS-0507, C001-TS-0510, C001-TS-0511, C001-TS-0512, C001-TS-03039, C001-TS-03040, C001-TS-03048 | integration | `crates/oxigent-tools/tests/bash_run.rs` | Commands with exit codes, standard error, large output; short timeouts | `OS3` | C001-T-051 |
+| C001-TC-049 | C001-TS-02014 | C001-TS-02015, C001-TS-02017, C001-TS-02018, C001-TS-02019, C001-TS-02020, C001-TS-02021, C001-TS-02022, C001-TS-02084, C001-TS-01054 | integration | `crates/oxigent-core/tests/key_helper.rs` | `helpers`; scripted 401 from `mock-api`; the row "the key helper fails 3 times before request 1" of C001-TS-01054 (§8). The same file holds the C001-T-050 extension of C001-TC-015 | `OS3`, `mock-api`, `paused-clock` for the slow-helper warning; the C001-TS-01054 row `mock-model` | C001-T-050 |
+| C001-TC-050 | C001-TS-0501 | C001-TS-0502, C001-TS-0503, C001-TS-0504, C001-TS-0507, C001-TS-0510, C001-TS-0511, C001-TS-0512, C001-TS-03039, C001-TS-03040, C001-TS-03048, C001-TS-0765 | integration | `crates/oxigent-tools/tests/bash_run.rs` | Commands with exit codes, standard error, large output; short timeouts; C001-TS-0765 through the session with a permission callback that answers allow with a changed input, the Bash result checked for the changed command's output (§8) | `OS3`; C001-TS-0765 `mock-model` | C001-T-051 |
 | C001-TC-051 | C001-TS-0506 | C001-TS-0508 | integration | `crates/oxigent-tools/tests/bash_run.rs` (`#[ignore = "slow"]`) | Real 120 000 ms default timeout and the 600 000 ms cap | `scheduled` on `OS3` | C001-T-051 |
-| C001-TC-052 | C001-TS-0514 | C001-TS-0515, C001-TS-0516, C001-TS-0517, C001-TS-0518, C001-TS-0519, C001-TS-0521, C001-TS-0522, C001-TS-0523, C001-TS-0524, C001-TS-0547, C001-TS-0548, C001-TS-0549, C001-TS-0550, C001-TS-0557, C001-TS-0558, C001-TS-0559, C001-TS-0560, C001-TS-0561, C001-TS-0562, C001-TS-0563, C001-TS-0565, C001-TS-0569 | integration | `crates/oxigent-tools/tests/bash_state.rs` | `workspace` with `sub`, added directory, sibling `proj-evil`, symbolic links; `~/.bashrc` and `~/.zshrc`; commands that end the shell, `exec`, kill it, unset or repoint the report variable (C001-TS-0519, C001-TS-0557); timeout and interrupt of a sleeping command (C001-TS-0558); report-file contents per example (C001-TS-0559, C001-TS-0560); a child test process whose temporary directory variables name a fresh empty directory D, with W removed between calls, a non-executable `SHELL` file named `bash` and a configured Git Bash path naming a text file `bash.exe` (C001-TS-0561); `OXIGENT_CWD_FILE` through the `env` option, the `env` settings key, the process environment, `env_unset` and an empty base environment, with a decoy file (C001-TS-0562); two `Client` sessions over W1 and W2 with overlapping commands (C001-TS-0563); a directory, symbolic links (to a file naming W/sub, to an empty file, dangling) and a FIFO put at the report path, with a 10 000 ms timeout asserting that the call ends (C001-TS-0565); W under `%TEMP%` with the `/tmp` mount precondition checked and a mount-form report written by the command (C001-TS-0569) | `OS3`; C001-TS-0515, C001-TS-0548, C001-TS-0550 and the link and FIFO block of C001-TS-0565 `unix`; C001-TS-0547, C001-TS-0569 and the non-UTF-8 block of C001-TS-0559 `win-gb`; the "fails to start" blocks of C001-TS-0561 `unix` and `win-gb`; C001-TS-0549 `fs-ci`; C001-TS-0558, C001-TS-0561 and C001-TS-0563 `mock-model` | C001-T-052 |
-| C001-TC-104 | C001-TS-0566 | C001-TS-0567, C001-TS-0568 | integration | `crates/oxigent-tools/tests/bash_start_dir.rs` | `workspace` with `sub`; the session's current directory removed or replaced by a regular file by the test between calls, and deleted by the command `rm -rf "$PWD"` (C001-TS-0566); W/sub removed, then `cd /` (C001-TS-0567); W removed with the session in W or W/sub and a marker path under `<T>` (C001-TS-0568) | `OS3`, `mock-model`; the block of C001-TS-0566 where the command deletes its own directory `unix` | C001-T-052 |
-| C001-TC-053 | C001-TS-0525 | C001-TS-0526, C001-TS-0527, C001-TS-0528, C001-TS-0529, C001-TS-0530, C001-TS-0531, C001-TS-0532, C001-TS-0533, C001-TS-0553, C001-TS-0554, C001-TS-0555, C001-TS-0556 | integration | `crates/oxigent-tools/tests/bash_env.rs` | `env` option and `env` settings key overlays; NUL and `=` in entries | `OS3` | C001-T-053 |
-| C001-TC-054 | C001-TS-03019 | C001-TS-03020, C001-TS-03021, C001-TS-03037, C001-TS-03038, C001-TS-03041, C001-TS-03042, C001-TS-03043, C001-TS-03047, C001-TS-03049 | integration | `crates/oxigent-core/tests/spill.rs` | Oversized tool results; images of supported and unsupported media types | `OS3`, `mock-model` | C001-T-054 |
-| C001-TC-055 | C001-TS-0401 | C001-TS-0402, C001-TS-0403, C001-TS-0404, C001-TS-0405, C001-TS-0406, C001-TS-0407, C001-TS-0408, C001-TS-0409, C001-TS-0419, C001-TS-0420, C001-TS-0421, C001-TS-0422, C001-TS-0423, C001-TS-0424, C001-TS-0425, C001-TS-0426, C001-TS-0427, C001-TS-0428, C001-TS-0429 | integration | `crates/oxigent-tools/tests/read.rs` | `encodings`; binary-extension list samples | `OS3` | C001-T-055 |
+| C001-TC-052 | C001-TS-0514 | C001-TS-0515, C001-TS-0516, C001-TS-0517, C001-TS-0518, C001-TS-0519, C001-TS-0521, C001-TS-0522, C001-TS-0523, C001-TS-0524, C001-TS-0547, C001-TS-0548, C001-TS-0549, C001-TS-0550, C001-TS-0557, C001-TS-0558, C001-TS-0559, C001-TS-0560, C001-TS-0561, C001-TS-0562, C001-TS-0563, C001-TS-0565, C001-TS-0569 | integration | `crates/oxigent-tools/tests/bash_state.rs`; the missing-working-directory row of C001-TS-0561 in `crates/oxigent-tools/tests/bash_start_dir.rs` | `workspace` with `sub`, added directory, sibling `proj-evil`, symbolic links; `~/.bashrc` and `~/.zshrc`; commands that end the shell, `exec`, kill it, unset or repoint the report variable (C001-TS-0519, C001-TS-0557); timeout and interrupt of a sleeping command (C001-TS-0558); report-file contents per example (C001-TS-0559, C001-TS-0560); a child test process whose temporary directory variables name a fresh empty directory D, with W removed between calls, a non-executable `SHELL` file named `bash` and a configured Git Bash path naming a text file `bash.exe` (C001-TS-0561); `OXIGENT_CWD_FILE` through the `env` option, the `env` settings key, the process environment, `env_unset` and an empty base environment, with a decoy file (C001-TS-0562); two `Client` sessions over W1 and W2 with overlapping commands (C001-TS-0563); a directory, symbolic links (to a file naming W/sub, to an empty file, dangling) and a FIFO put at the report path, with a 10 000 ms timeout asserting that the call ends (C001-TS-0565); W under `%TEMP%` with the `/tmp` mount precondition checked and a mount-form report written by the command (C001-TS-0569) | `OS3`; C001-TS-0515, C001-TS-0548, C001-TS-0550 and the link and FIFO block of C001-TS-0565 `unix`; C001-TS-0547, C001-TS-0569 and the non-UTF-8 block of C001-TS-0559 `win-gb`; the "fails to start" blocks of C001-TS-0561 `unix` and `win-gb`; C001-TS-0549 `fs-ci`; C001-TS-0558, C001-TS-0561 and C001-TS-0563 `mock-model` | C001-T-052 (every scenario of the row except the missing-working-directory row of C001-TS-0561); extended by C001-T-122 (that row, in `bash_start_dir.rs`; rule 4 of §8) |
+| C001-TC-104 | C001-TS-0566 | C001-TS-0567, C001-TS-0568 | integration | `crates/oxigent-tools/tests/bash_start_dir.rs` | `workspace` with `sub`; the session's current directory removed or replaced by a regular file by the test between calls, and deleted by the command `rm -rf "$PWD"` in a child test process whose `SHELL` names bash (C001-TS-0566); W/sub removed, then `cd /` (C001-TS-0567); W removed with the session in W or W/sub and a marker path under `<T>` (C001-TS-0568). The same file holds the C001-T-122 extension of C001-TC-052 (the missing-working-directory row of C001-TS-0561) | `OS3`, `mock-model`; the block of C001-TS-0566 where the command deletes its own directory `unix` | C001-T-122 |
+| C001-TC-053 | C001-TS-0525 | C001-TS-0526, C001-TS-0527, C001-TS-0528, C001-TS-0529, C001-TS-0531, C001-TS-0532, C001-TS-0533, C001-TS-0553, C001-TS-0554, C001-TS-0555, C001-TS-0556, C001-TS-0818, C001-TS-0820 | integration | `crates/oxigent-tools/tests/bash_env.rs` | `env` option and `env` settings key overlays; NUL and `=` in entries; `printenv FOO` with the `env` key of the user settings file over a host value (C001-TS-0818) and with two concurrent queries whose programmatic settings differ, the host environment checked before and after (C001-TS-0820; §8). Its transcript scenario runs in C001-TC-068 (§8) | `OS3`; C001-TS-0818 and C001-TS-0820 `mock-model` | C001-T-053 |
+| C001-TC-054 | C001-TS-03019 | C001-TS-03021, C001-TS-03037, C001-TS-03041, C001-TS-03042, C001-TS-03043, C001-TS-03047, C001-TS-03049, C001-TS-0792 | integration | `crates/oxigent-core/tests/spill.rs` | Oversized tool results; images of supported and unsupported media types; spill files of the current session and of another session read through a stub Read tool under the decision order of C001-T-043, with the recording permission handler (C001-TS-0792; §8). Its persistence-off scenarios run in C001-TC-072 (§8) | `OS3`, `mock-model` | C001-T-054 |
+| C001-TC-055 | C001-TS-0401 | C001-TS-0402, C001-TS-0403, C001-TS-0404, C001-TS-0405, C001-TS-0406, C001-TS-0407, C001-TS-0408, C001-TS-0409, C001-TS-0419, C001-TS-0420, C001-TS-0421, C001-TS-0422, C001-TS-0423, C001-TS-0424, C001-TS-0425, C001-TS-0426, C001-TS-0427, C001-TS-0428, C001-TS-0429, C001-TS-03008 | integration | `crates/oxigent-tools/tests/read.rs` | `encodings`; binary-extension list samples; a scripted Read call with input {} through the session (C001-TS-03008; §8) | `OS3`; C001-TS-03008 `mock-model` | C001-T-055 |
 | C001-TC-056 | C001-TS-0410 | C001-TS-0411, C001-TS-0412, C001-TS-0413, C001-TS-0414, C001-TS-0415, C001-TS-0416, C001-TS-0417, C001-TS-04501, C001-TS-04502, C001-TS-04503, C001-TS-04504, C001-TS-04505 | integration | `crates/oxigent-tools/tests/read_limits.rs` | Generated files of 1 MB, 400 KB, 5 000 lines; remaining-space values set through the context account | `OS3` | C001-T-056 |
-| C001-TC-057 | C001-TS-0430 | C001-TS-0431, C001-TS-0432, C001-TS-0433, C001-TS-0434, C001-TS-0435, C001-TS-0436, C001-TS-0437, C001-TS-0438, C001-TS-0439, C001-TS-0440, C001-TS-0441, C001-TS-0442, C001-TS-0443, C001-TS-0444, C001-TS-0445, C001-TS-0446, C001-TS-0447, C001-TS-0448 | integration | `crates/oxigent-tools/tests/write.rs` | `encodings`; read state per canonical path | `OS3` | C001-T-057 |
-| C001-TC-058 | C001-TS-0449 | C001-TS-0450, C001-TS-0451, C001-TS-0452, C001-TS-0453, C001-TS-0454, C001-TS-0455, C001-TS-0456, C001-TS-0457, C001-TS-0458, C001-TS-0460, C001-TS-0461, C001-TS-0462, C001-TS-0463, C001-TS-0464, C001-TS-0465, C001-TS-0466, C001-TS-0467, C001-TS-0468, C001-TS-0469 | integration | `crates/oxigent-tools/tests/edit.rs` | `encodings`; counted and uncounted shell reads | `OS3` | C001-T-058 |
+| C001-TC-057 | C001-TS-0430 | C001-TS-0431, C001-TS-0432, C001-TS-0433, C001-TS-0434, C001-TS-0435, C001-TS-0436, C001-TS-0437, C001-TS-0438, C001-TS-0439, C001-TS-0440, C001-TS-0441, C001-TS-0442, C001-TS-0443, C001-TS-0444, C001-TS-0445, C001-TS-0446, C001-TS-0447, C001-TS-0448, C001-TS-0786 | integration | `crates/oxigent-tools/tests/write.rs` | `encodings`; read state per canonical path; a Write call on a case variant of the working directory in `acceptEdits` mode with the recording permission callback, the written file checked (C001-TS-0786; §8) | `OS3`; C001-TS-0786 `fs-ci`, `mock-model` | C001-T-057 |
+| C001-TC-058 | C001-TS-0449 | C001-TS-0450, C001-TS-0451, C001-TS-0452, C001-TS-0453, C001-TS-0454, C001-TS-0455, C001-TS-0456, C001-TS-0457, C001-TS-0458, C001-TS-0460, C001-TS-0461, C001-TS-0462, C001-TS-0463, C001-TS-0464, C001-TS-0465, C001-TS-0466, C001-TS-0467, C001-TS-0468, C001-TS-0469, C001-TS-0705 | integration | `crates/oxigent-tools/tests/edit.rs` | `encodings`; counted and uncounted shell reads; Write and Edit calls inside the working directory in `acceptEdits` mode with the recording permission callback, the file content checked (C001-TS-0705; §8) | `OS3`; C001-TS-0705 `mock-model` | C001-T-058 |
 | C001-TC-059 | C001-TS-0470 | C001-TS-0471, C001-TS-0472, C001-TS-0473, C001-TS-0475, C001-TS-0476, C001-TS-0477, C001-TS-0478, C001-TS-0762 | integration | `crates/oxigent-tools/tests/glob.rs` | `search-tree` | `OS3` | C001-T-059 |
 | C001-TC-060 | C001-TS-0479 | C001-TS-0480, C001-TS-0481, C001-TS-0487, C001-TS-0488, C001-TS-0489, C001-TS-0490, C001-TS-0494, C001-TS-0495, C001-TS-0496, C001-TS-0497, C001-TS-04507, C001-TS-04508, C001-TS-04509, C001-TS-04510 | integration | `crates/oxigent-tools/tests/grep_core.rs` | `search-tree`; a backtracking-prone pattern; `PATH` without `rg`; a copy of the `.gitignore` case in a temporary directory that no git repository encloses, the precondition asserted before the call (C001-TS-04510) | `OS3` | C001-T-060 |
 | C001-TC-061 | C001-TS-0482 | C001-TS-0483, C001-TS-0484, C001-TS-0485, C001-TS-0486, C001-TS-0491, C001-TS-0492, C001-TS-0493 | integration | `crates/oxigent-tools/tests/grep_output.rs` | `search-tree`; golden outputs per mode | `OS3` | C001-T-061 |
-| C001-TC-062 | C001-TS-0623 | C001-TS-0624, C001-TS-0625, C001-TS-0626, C001-TS-0627, C001-TS-0652, C001-TS-0653, C001-TS-0654, C001-TS-0661, C001-TS-0662, C001-TS-0663, C001-TS-0668, C001-TS-0669, C001-TS-0670, C001-TS-0671 | integration | `crates/oxigent-tools/tests/web_fetch_net.rs` | `net` table; rebinding resolver for C001-TS-0654; proxy variables naming the recording proxy by an `http://127.0.0.1:<port>` URL, asserting no ERR-CFG-021 (C001-TS-0661) | `OS3`, `test-connector`, `mock-model` | C001-T-062 |
-| C001-TC-063 | C001-TS-0628 | C001-TS-0629, C001-TS-0630, C001-TS-0655, C001-TS-0656, C001-TS-0664, C001-TS-0665, C001-TS-0666, C001-TS-0667, C001-TS-0683 | integration | `crates/oxigent-tools/tests/web_fetch_redirect_proxy.rs` | `net` redirect chains, recording proxy and forwarding test proxy; proxy values in the accepted forms of C001-TS-0664 (upper-case scheme, user information, path), unset and empty scheme variables of C001-TS-0665, both asserting neither ERR-CFG-021 nor `network_failure`; the canary proxy URL with the opt-in (C001-TS-0683) | `OS3`, `test-connector`, `mock-model` | C001-T-063 |
+| C001-TC-062 | C001-TS-0623 | C001-TS-0624, C001-TS-0625, C001-TS-0626, C001-TS-0627, C001-TS-0652, C001-TS-0653, C001-TS-0654, C001-TS-0662, C001-TS-0663, C001-TS-0668, C001-TS-0669, C001-TS-0670, C001-TS-0671 | integration | `crates/oxigent-tools/tests/web_fetch_net.rs` | `net` table; rebinding resolver for C001-TS-0654. Fetch-layer check of the direct path without the opt-in, which runs no acceptance scenario (the scenario as written is in C001-TC-108): `HTTP_PROXY` and `HTTPS_PROXY` naming the recording proxy by an `http://127.0.0.1:<port>` URL, `http` and `https` pages; one pinned connection to 192.0.2.10, 0 proxy requests, no ERR-CFG-021 returned | `OS3`, `test-connector`, `mock-model` | C001-T-062 |
+| C001-TC-063 | C001-TS-0628 | C001-TS-0629, C001-TS-0630, C001-TS-0655, C001-TS-0656, C001-TS-0666, C001-TS-0667, C001-TS-0683 | integration | `crates/oxigent-tools/tests/web_fetch_redirect_proxy.rs` | `net` redirect chains, recording proxy and forwarding test proxy; the canary proxy URL with the opt-in (C001-TS-0683). Fetch-layer checks of the opt-in proxy selection, which run no acceptance scenario (the scenarios as written are in C001-TC-108): accepted value forms (`http://127.0.0.1:<port>`, upper-case scheme, user information, path) select the proxy of the URL's scheme; `NO_PROXY` hosts and unset or empty scheme variables take the direct path with the full check; none returns ERR-CFG-021 or `network_failure` | `OS3`, `test-connector`, `mock-model` | C001-T-063 |
 | C001-TC-064 | C001-TS-0631 | — | integration | `crates/oxigent-tools/tests/web_fetch_redirect_proxy.rs` (`#[ignore = "slow"]`) | A local server that never finishes the body; real 300 s deadline | `scheduled` on `linux`, `test-connector` | C001-T-063 |
-| C001-TC-065 | C001-TS-0616 | C001-TS-0617, C001-TS-0618, C001-TS-0619, C001-TS-0620, C001-TS-0621, C001-TS-0622, C001-TS-0632, C001-TS-0633, C001-TS-0634, C001-TS-0635, C001-TS-0636, C001-TS-0638, C001-TS-0639, C001-TS-0640, C001-TS-0657, C001-TS-0658, C001-TS-0659, C001-TS-0660, C001-TS-0672, C001-TS-0673, C001-TS-0674, C001-TS-0675, C001-TS-0676, C001-TS-0677, C001-TS-0678, C001-TS-0679, C001-TS-0680, C001-TS-0681, C001-TS-0684, C001-TS-0685, C001-TS-0686, C001-TS-02094 | integration | `crates/oxigent-tools/tests/web_fetch_tool.rs` | `markdown`; `net` pages per media type and status; bodies of 10 485 760 and 10 485 761 bytes with `Content-Length`, chunked and close-delimited framing, directly and through the forwarding test proxy (C001-TS-0672, C001-TS-0673); a page server that announces `Content-Length: 10485761` or `20971520` and holds the body back (C001-TS-0674), also with status 404, `image/png` or `Content-Encoding: gzip` (C001-TS-0675); a 1 GiB writer that counts the bytes it writes (C001-TS-0676); the charset labels and byte samples of C001-TS-0636 and C001-TS-0677 to C001-TS-0681, the `replacement` labels `iso-2022-kr` and `hz-gb-2312` included (C001-TS-0678); `Content-Encoding` values `gzip`, `br`, `deflate`, `GZIP`, `gzip, br` with a held-back body (C001-TS-0684) and `identity`, ` Identity `, empty and absent (C001-TS-0685); request-header capture at the page server and at the forwarding test proxy (C001-TS-0686); `mock-api` answering the secondary request with HTTP 302 to a second recording server (C001-TS-02094) | `OS3`, `test-connector`, `mock-model`; C001-TS-0638 and C001-TS-0639 `paused-clock`; C001-TS-02094 `mock-api` | C001-T-064 |
+| C001-TC-065 | C001-TS-0616 | C001-TS-0617, C001-TS-0620, C001-TS-0621, C001-TS-0622, C001-TS-0632, C001-TS-0633, C001-TS-0634, C001-TS-0635, C001-TS-0636, C001-TS-0638, C001-TS-0639, C001-TS-0640, C001-TS-0657, C001-TS-0658, C001-TS-0659, C001-TS-0660, C001-TS-0672, C001-TS-0673, C001-TS-0674, C001-TS-0675, C001-TS-0676, C001-TS-0677, C001-TS-0678, C001-TS-0679, C001-TS-0680, C001-TS-0681, C001-TS-0684, C001-TS-0685, C001-TS-0686, C001-TS-02094 | integration | `crates/oxigent-tools/tests/web_fetch_tool.rs` | `markdown`; `net` pages per media type and status; bodies of 10 485 760 and 10 485 761 bytes with `Content-Length`, chunked and close-delimited framing, directly and through the forwarding test proxy (C001-TS-0672, C001-TS-0673); a page server that announces `Content-Length: 10485761` or `20971520` and holds the body back (C001-TS-0674), also with status 404, `image/png` or `Content-Encoding: gzip` (C001-TS-0675); a 1 GiB writer that counts the bytes it writes (C001-TS-0676); the charset labels and byte samples of C001-TS-0636 and C001-TS-0677 to C001-TS-0681, the `replacement` labels `iso-2022-kr` and `hz-gb-2312` included (C001-TS-0678); `Content-Encoding` values `gzip`, `br`, `deflate`, `GZIP`, `gzip, br` with a held-back body (C001-TS-0684) and `identity`, ` Identity `, empty and absent (C001-TS-0685); request-header capture at the page server and at the forwarding test proxy (C001-TS-0686); `mock-api` answering the secondary request with HTTP 302 to a second recording server (C001-TS-02094). The same file holds the C001-T-064 extension of C001-TC-006 | `OS3`, `test-connector`, `mock-model`; C001-TS-0638 and C001-TS-0639 `paused-clock`; C001-TS-02094 `mock-api` | C001-T-064 (C001-TS-0616, C001-TS-0617, C001-TS-0620 to C001-TS-0622, C001-TS-0632 to C001-TS-0635, C001-TS-0638 to C001-TS-0640, C001-TS-0657 to C001-TS-0660, C001-TS-02094); extended by C001-T-123 (C001-TS-0636, C001-TS-0672 to C001-TS-0681, C001-TS-0684 to C001-TS-0686, in the same file; §8) |
 | C001-TC-066 | C001-TS-0601 | C001-TS-0602, C001-TS-0641, C001-TS-0642, C001-TS-0643, C001-TS-0644, C001-TS-0645, C001-TS-0646, C001-TS-0647, C001-TS-0648, C001-TS-0649, C001-TS-0651 | integration | `crates/oxigent-tools/tests/web_search.rs` | Scripted server-side search results; 201 calls in one response | `OS3`, `mock-model` | C001-T-065 |
-| C001-TC-067 | C001-TS-03025 | C001-TS-03026, C001-TS-03027, C001-TS-03029, C001-TS-03030, C001-TS-03031, C001-TS-03034, C001-TS-0498 | integration | `crates/oxigent/tests/tool_set.rs` | Built-in schemas of C001-IF-013 compiled once; versioned descriptions | `OS3` (C001-TS-0498 per platform, also in `win-nogb`) | C001-T-066 |
+| C001-TC-067 | C001-TS-03025 | C001-TS-01036, C001-TS-03026, C001-TS-03027, C001-TS-03029, C001-TS-03030, C001-TS-03031, C001-TS-03034, C001-TS-0498 | integration | `crates/oxigent/tests/tool_set.rs` | Built-in schemas of C001-IF-013 compiled once; versioned descriptions; the init message of a one-shot query with the default tool set and the custom tool "echo" (C001-TS-01036; §8) | `OS3` (C001-TS-0498 per platform, also in `win-nogb`); C001-TS-01036 `mock-model` | C001-T-066 |
 | C001-TC-102 | C001-TS-0682 | — | unit | `crates/oxigent-tools/src/web_fetch/proxy.rs` (`#[cfg(test)]` module) | Merged environments per example (the canary proxy URL, a value without a scheme, an `ftp` URL); recording connector; Display and Debug output of the error checked for the hidden strings | `OS3`, `test-connector` | C001-T-063 |
+| C001-TC-108 | C001-TS-0661 | C001-TS-0664, C001-TS-0665 | integration | `crates/oxigent-it/tests/web_fetch_proxy_paths.rs` | `net` table; the page server over HTTP and over TLS with the test root certificate; the recording proxy and the forwarding test proxies P1 and P2; proxy variables per example by an `http://127.0.0.1:<port>` URL, by an upper-case `HTTP` scheme with user information and the path "/", unset and empty; `NO_PROXY` per example; `mock-api` playing the agent loop with one WebFetch call and recording the secondary request; every run asserts no ERR-CFG-021 in the query stream or a tool result and no `network_failure` tool result | `OS3`, `test-connector`, `mock-api` | C001-T-064 (the first task with the WebFetch tool and its secondary request, built on the networking of C001-T-062 and C001-T-063, which keep the fetch-layer checks in C001-TC-062 and C001-TC-063) |
 
 ### 4.5 C001-M-05 Sessions, compaction and prompts
 | TC | TS | Further TS | Level | Location | Data | Environment | Task |
 |---|---|---|---|---|---|---|---|
-| C001-TC-068 | C001-TS-0901 | C001-TS-0902, C001-TS-0903, C001-TS-0904, C001-TS-0905, C001-TS-0906, C001-TS-0907, C001-TS-0908, C001-TS-0909, C001-TS-0910, C001-TS-0911 | integration | `crates/oxigent-core/tests/transcript.rs` | `schemas` (`transcript-record.schema.json`) | `OS3`, `mock-model` | C001-T-067 |
+| C001-TC-068 | C001-TS-0901 | C001-TS-0902, C001-TS-0903, C001-TS-0904, C001-TS-0905, C001-TS-0906, C001-TS-0907, C001-TS-0908, C001-TS-0909, C001-TS-0910, C001-TS-0911, C001-TS-01088, C001-TS-01089, C001-TS-0530 | integration | `crates/oxigent-core/tests/transcript.rs` | `schemas` (`transcript-record.schema.json`); the session directory path occupied by a regular file and the transcript replaced by a directory after request 1 (C001-TS-01088, C001-TS-01089); a canary in the `env` option with diagnostics at the most detailed level and a Bash call "true", the transcript searched (C001-TS-0530; §8) | `OS3`, `mock-model` | C001-T-067 |
 | C001-TC-069 | C001-TS-0912 | C001-TS-0913, C001-TS-0914, C001-TS-0915, C001-TS-0923, C001-TS-0924, C001-TS-0925, C001-TS-0926, C001-TS-0927, C001-TS-0936, C001-TS-0937, C001-TS-0938 | integration | `crates/oxigent-core/tests/session_lookup.rs` | Two processes on one session; Claude Code session files present | `OS3`, `mock-model` | C001-T-068 |
 | C001-TC-070 | C001-TS-0916 | C001-TS-0917, C001-TS-0918, C001-TS-0919, C001-TS-0920, C001-TS-0921, C001-TS-0922, C001-TS-0940, C001-TS-0941, C001-TS-0942, C001-TS-0943, C001-TS-0944, C001-TS-0945 | integration | `crates/oxigent-core/tests/resume.rs` | Sessions recorded in one directory and resumed from another; recorded directory removed or changed | `OS3`, `mock-model` | C001-T-069 |
 | C001-TC-071 | C001-TS-0928 | C001-TS-0929, C001-TS-0930, C001-TS-0931 | integration | `crates/oxigent-core/tests/fork.rs` | A recorded session to fork | `OS3`, `mock-model` | C001-T-070 |
-| C001-TC-072 | C001-TS-0932 | C001-TS-0933, C001-TS-0934, C001-TS-0935 | integration | `crates/oxigent-core/tests/persistence_off.rs` | Persistence off; spill directory per query | `OS3`, `mock-model` | C001-T-071 |
+| C001-TC-072 | C001-TS-0932 | C001-TS-0933, C001-TS-0934, C001-TS-0935, C001-TS-03020, C001-TS-03038 | integration | `crates/oxigent-core/tests/persistence_off.rs` | Persistence off; spill directory per query; an image and a 60 000-character text returned by "lookup_order" (C001-TS-03020, C001-TS-03038; §8) | `OS3`, `mock-model` | C001-T-071 |
 | C001-TC-073 | C001-TS-1101 | C001-TS-1102, C001-TS-1103, C001-TS-1104, C001-TS-1105, C001-TS-1106, C001-TS-1107, C001-TS-1108, C001-TS-1109, C001-TS-1110, C001-TS-1111, C001-TS-1132 | integration | `crates/oxigent-core/tests/system_prompt.rs` | Golden system prompts per option set; environment block with fixed date and platform | `OS3`, `mock-model` | C001-T-072 |
-| C001-TC-074 | C001-TS-1112 | C001-TS-1113, C001-TS-1114, C001-TS-1115, C001-TS-1116, C001-TS-1117, C001-TS-1118, C001-TS-1119, C001-TS-1120, C001-TS-1121, C001-TS-1122, C001-TS-1123, C001-TS-1124, C001-TS-1125, C001-TS-1126, C001-TS-1127, C001-TS-1128, C001-TS-1129, C001-TS-1130, C001-TS-1131, C001-TS-1133, C001-TS-1134, C001-TS-1135 | integration | `crates/oxigent-core/tests/project_context.rs` | CLAUDE.md files at every level, comments, subdirectory files, malformed files | `OS3`, `mock-model` | C001-T-073 |
-| C001-TC-075 | C001-TS-1001 | C001-TS-1002, C001-TS-1003, C001-TS-1004, C001-TS-1009, C001-TS-1010, C001-TS-1011, C001-TS-1012, C001-TS-1013, C001-TS-1014, C001-TS-1015, C001-TS-1016, C001-TS-1033, C001-TS-1034, C001-TS-1035 | integration | `crates/oxigent-core/tests/compaction.rs` | Scripted usage crossing the threshold; summary responses | `OS3`, `mock-model` | C001-T-074 |
+| C001-TC-074 | C001-TS-1112 | C001-TS-1113, C001-TS-1114, C001-TS-1115, C001-TS-1116, C001-TS-1117, C001-TS-1118, C001-TS-1119, C001-TS-1120, C001-TS-1121, C001-TS-1122, C001-TS-1123, C001-TS-1124, C001-TS-1125, C001-TS-1126, C001-TS-1127, C001-TS-1128, C001-TS-1129, C001-TS-1130, C001-TS-1131, C001-TS-1133, C001-TS-1134, C001-TS-1135, C001-TS-02054, C001-TS-0758, C001-TS-0808 | integration | `crates/oxigent-core/tests/project_context.rs`; C001-TS-02054 in `crates/oxigent-it/tests/context_prefix.rs` | CLAUDE.md files at every level, comments, subdirectory files, malformed files; a three-request session with a CLAUDE.md file against `mock-api` (C001-TS-02054); a CLAUDE.md file in an added directory (C001-TS-0758); the storage-directory option with CLAUDE.md files, a trust handler, a callback answering with updates and one Bash call (C001-TS-0808; §8) | `OS3`, `mock-model`; C001-TS-02054 `mock-api` | C001-T-073; extended by C001-T-124 (C001-TS-02054 in `context_prefix.rs`, C001-TS-0758 and C001-TS-0808 in `project_context.rs`; §8) |
+| C001-TC-075 | C001-TS-1001 | C001-TS-1002, C001-TS-1003, C001-TS-1004, C001-TS-1009, C001-TS-1010, C001-TS-1011, C001-TS-1012, C001-TS-1013, C001-TS-1014, C001-TS-1015, C001-TS-1016, C001-TS-1033, C001-TS-1034, C001-TS-1035 | integration | `crates/oxigent-core/tests/compaction.rs` | Scripted usage crossing the threshold; summary responses. The same file holds the C001-T-124 extension of C001-TC-024 (§8) | `OS3`, `mock-model` | C001-T-074 |
 | C001-TC-076 | C001-TS-1017 | C001-TS-1018, C001-TS-1019, C001-TS-1020, C001-TS-1021, C001-TS-1022, C001-TS-1023, C001-TS-1024, C001-TS-1025, C001-TS-1026, C001-TS-1027, C001-TS-1028, C001-TS-1029, C001-TS-1030, C001-TS-1031, C001-TS-1032 | integration | `crates/oxigent-core/tests/compaction_rebuild.rs` | Recent files read and written before compaction | `OS3`, `mock-model` | C001-T-075 |
 | C001-TC-077 | C001-TS-1036 | C001-TS-1037, C001-TS-1038, C001-TS-1039, C001-TS-1040, C001-TS-1041, C001-TS-1042, C001-TS-1043, C001-TS-1044, C001-TS-1045, C001-TS-1046, C001-TS-1047 | integration | `crates/oxigent-core/tests/compaction_failures.rs` | Prompt-too-long responses; failing summary requests | `OS3`, `mock-model` | C001-T-076 |
 
@@ -189,7 +197,7 @@ Column TS names the first scenario of the test case; column "Further TS" names t
 | C001-TC-085 | C001-TS-1311 | C001-TS-1312, C001-TS-1313, C001-TS-1326, C001-TS-1327, C001-TS-1328, C001-TS-1329, C001-TS-1330, C001-TS-1331, C001-TS-1332, C001-TS-1333 | e2e | `crates/oxigent-it/tests/cli_terminal.rs`; `crates/oxigent-cli` module `terminal` | Control sequences per example; bytes written before process start; unit test of the Windows clause with injected console-mode results (see §5) | `OS3`, `mock-api`, `pty` | C001-T-083 (terminal module unit test, C001-TS-1331, C001-TS-1332); extended by C001-T-084 (C001-TS-1329), C001-T-106 (C001-TS-1311, C001-TS-1312, C001-TS-1326, C001-TS-1327, C001-TS-1333), C001-T-086 (C001-TS-1313, C001-TS-1328), C001-T-088 (C001-TS-1330) |
 | C001-TC-086 | C001-TS-1226 | C001-TS-1227, C001-TS-1228, C001-TS-1229, C001-TS-1230, C001-TS-1231, C001-TS-1232, C001-TS-1233, C001-TS-1294, C001-TS-1295, C001-TS-1310, C001-TS-1314, C001-TS-1324 | e2e | `crates/oxigent-it/tests/cli_conversation.rs` | Lines typed before, during and after turns | `OS3`, `mock-api`, `pty` | C001-T-084 |
 | C001-TC-087 | C001-TS-1234 | C001-TS-1235, C001-TS-1236, C001-TS-1237, C001-TS-1238, C001-TS-1239, C001-TS-1240, C001-TS-1276, C001-TS-1277, C001-TS-1278, C001-TS-1279, C001-TS-1296, C001-TS-1316, C001-TS-1317, C001-TS-1318 | e2e | `crates/oxigent-it/tests/cli_permission.rs` | Calls that need approval; half-attached terminals; piped "y" | `OS3`, `mock-api`, `pty`; C001-TS-1318 `unix` | C001-T-085 |
-| C001-TC-088 | C001-TS-1241 | C001-TS-1242, C001-TS-1243, C001-TS-1244, C001-TS-1246, C001-TS-1247, C001-TS-1248, C001-TS-1249, C001-TS-1297, C001-TS-1298, C001-TS-1299, C001-TS-1300, C001-TS-1319 | e2e | `crates/oxigent-it/tests/cli_trust.rs` | Each sensitive key; trust record present and absent; folder reached through a link | `OS3`, `mock-api`, `pty` | C001-T-086 |
+| C001-TC-088 | C001-TS-1241 | C001-TS-1242, C001-TS-1243, C001-TS-1244, C001-TS-1246, C001-TS-1247, C001-TS-1248, C001-TS-1249, C001-TS-1297, C001-TS-1298, C001-TS-1299, C001-TS-1300, C001-TS-1319, C001-TS-0823 | e2e | `crates/oxigent-it/tests/cli_trust.rs` | Each sensitive key; trust record present and absent; folder reached through a link; a three-turn run with every source, "trust and remember" and saved project, local and user updates, the `.claude` folders snapshotted (C001-TS-0823, through the new edge to C001-T-085; §8) | `OS3`, `mock-api`, `pty` | C001-T-086 |
 | C001-TC-089 | C001-TS-1265 | C001-TS-1266, C001-TS-1267, C001-TS-1268, C001-TS-1269, C001-TS-1270, C001-TS-1271, C001-TS-1272, C001-TS-1273, C001-TS-1274, C001-TS-1275, C001-TS-1308, C001-TS-1325, C001-TS-1334 | e2e | `crates/oxigent-it/tests/cli_sessions.rs` | Recorded sessions; session IDs with path characters; a removed recorded folder; the canary proxy URL in `HTTPS_PROXY` and a value without a scheme in `http_proxy`, standard input not a terminal (C001-TS-1334) | `OS3`, `mock-api` | C001-T-087 |
 | C001-TC-090 | C001-TS-1280 | C001-TS-1281, C001-TS-1289, C001-TS-1290, C001-TS-1291 | e2e | `crates/oxigent-it/tests/cli_signals.rs` | Signals and console control events from `pty`; Bash command with children | `OS3`, `mock-api`, `pty` | C001-T-088 |
 
@@ -203,7 +211,7 @@ Column TS names the first scenario of the test case; column "Further TS" names t
 | C001-TC-095 | C001-TS-0837 | C001-TS-0911 | integration | `crates/oxigent-it/tests/nfr007_modes.rs` | Scripted session creating transcripts, spill files, saved permissions and the trust record; umask 0022 | `unix`, `mock-model` | C001-T-093 | CI `test` job |
 | C001-TC-096 | C001-TS-0922 | C001-TS-0911 | integration | `crates/oxigent-it/tests/nfr008_kill.rs` (release build) | `kill-child`; seeded random kill points; 200 runs per platform | `nfr` job on `OS3`, `mock-model` | C001-T-093 | CI `nfr` job |
 | C001-TC-097 | C001-TS-01090 | C001-TS-1130 | unit | `crates/oxigent-it/tests/nfr009_props.rs` | `proptest` generators for settings files, project-context files, transcripts, SSE streams and tool inputs; 10 000 cases each | `linux` | C001-T-094 | CI `test` job |
-| C001-TC-098 | C001-TS-01042 | C001-TS-01043 | integration | `.github/workflows/ci.yml` jobs `coverage`, `msrv`, `semver` (CI check over the whole suite) | cargo-llvm-cov per library crate; MSRV toolchain; cargo-semver-checks; the `semver` job also runs C001-TC-001 with its semver step executed | `linux` | C001-T-095 | CI `coverage`, `msrv`, `semver` jobs |
+| C001-TC-098 | C001-TS-01042 | C001-TS-01043 | integration | `.github/workflows/ci.yml` jobs `coverage`, `msrv`, `semver` (CI check over the whole suite) | cargo-llvm-cov per library crate; MSRV toolchain; cargo-semver-checks; the `semver` job also runs C001-TC-001 with its semver step executed; the `coverage` job also holds the C001-T-095 extension of C001-TC-003 (§8) | `linux` | C001-T-095 | CI `coverage`, `msrv`, `semver` jobs |
 | C001-TC-099 | C001-TS-01015 | C001-TS-01061, C001-TS-02016, C001-TS-02070, C001-TS-03035, C001-TS-03046, C001-TS-04506, C001-TS-0459, C001-TS-0474, C001-TS-0509, C001-TS-0520, C001-TS-0615, C001-TS-0637, C001-TS-0650, C001-TS-0939, C001-TS-1136, C001-TS-1137 | manual | `oracle/` drivers (opt-in oracle); `.github/workflows/oracle.yml` | `oracle-repo`; same pinned model on both sides; Grep golden run against `rg` on `search-tree` | `manual` | C001-T-096; extended by C001-T-107, C001-T-108 | Operator named by P-01 (holds the API key and Claude Code CLI 2.1.332) |
 | C001-TC-100 | C001-TS-1009 | C001-TS-1103 | eval | `eval/`; `.github/workflows/eval.yml` | `eval-repos` of §9 | `manual` | C001-T-097; extended by C001-T-109, C001-T-110, C001-T-111, C001-T-112 | Operator named by P-01 (holds the API key and Claude Code CLI 2.1.332) |
 | C001-TC-101 | C001-TS-01097 | C001-TS-0908, C001-TS-0423, C001-TS-0742 | unit | `.github/workflows/ci.yml` job `doc` (doctests and link check) | `cargo test --workspace --doc`; link check of the crate documentation against every item of C001-DOD-034 | `linux` | C001-T-098 | CI `doc` job |
@@ -236,7 +244,7 @@ note under C001-TS-1332 (Q-mintty-01, recorded by the C001-T-100 revision, §10)
 | NFR | Test case or job | Method in this plan | Environment | Evidence |
 |---|---|---|---|---|
 | C001-NFR-001 | C001-TC-091 | criterion with `iter_custom` recording each agent step's duration; release build; persistence on; rules from three settings layers; scenarios (a) to (d) of the NFR; at least 1 000 steps per scenario; a reporter computes p95 per scenario from the raw samples and fails above 5 ms. Scenarios (a) and (b) run from C001-M-02 on for information (C001-T-104); (c), (d), the reporter and the gate come with C001-T-089 | `bench` job, `linux` gate; macOS and Windows for information | C001-DOD-014 |
-| C001-NFR-002 | C001-TC-092 | Variants: SDK interrupt, SDK cancel, CLI Ctrl+C, CLI termination signal; 50 runs each; time from the call to the later of the last stream message and the exit of the last PID of the tree (polled every 10 ms); fails when any run exceeds 1 000 ms; real clock | `nfr` job on `OS3` | C001-DOD-015 |
+| C001-NFR-002 | C001-TC-092 | Variants: SDK interrupt, SDK cancel, CLI Ctrl+C, CLI termination signal; 50 runs each; time from the call to the later of the last stream message and the exit of the last PID of the tree (polled every 10 ms); fails when any run exceeds 1 000 ms; real clock; on Windows the CLI variants run in ConPTY mode from the PowerShell step of §7, the harness preflight passing before the CLI Ctrl+C variant (C001-ADR-011 rules 3 and 5) | `nfr` job on `OS3` | C001-DOD-015 |
 | C001-NFR-003 | C001-TC-093 | Runs and captured outputs as listed in the NFR; diagnostics at the most detailed level; the scanner looks for every canary and every 8-character substring of it | `OS3` | C001-DOD-016; C001-DOD-017 review |
 | C001-NFR-004 | `deny` job | Three checks, each with its own count in the log: (a) `cargo deny check bans` with `openssl`, `openssl-sys` and `native-tls` on the deny list, and `cargo tree -i openssl-sys`, `-i native-tls` print nothing; (b) the same run with `aws-lc-sys` on the deny list while ring is the provider, and `cargo tree -i aws-lc-sys` prints nothing; (c) a source search of every workspace crate, the cli crate included, finds 0 calls of `install_default` on a rustls `CryptoProvider` | `linux` | C001-DOD-018 |
 | C001-NFR-005 | `deny` job, `audit` job | `cargo deny check advisories` on each pull request; weekly `cargo audit` | `linux` | C001-DOD-019 |
@@ -256,14 +264,14 @@ note under C001-TS-1332 (Q-mintty-01, recorded by the C001-T-100 revision, §10)
 | Job | Trigger | Platforms | Runs | Required |
 |---|---|---|---|---|
 | `fmt`, `clippy` | pull request | `linux` | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets -- -D warnings` | yes |
-| `test` | pull request | `OS3` | `cargo test --workspace --all-targets` and doctests; `oxigent-tools` web tests and `oxigent-it` with `test-connector`; every non-`@oracle`, non-`@slow` test case | yes |
-| `test-linux-root` | pull request | `linux` container as user ID 0 | C001-TS-0714 of C001-TC-040 (`linux_root_` test-name prefix); skips with a printed notice until `crates/oxigent-core/tests/modes.rs` exists, then fails when 0 such tests ran | yes |
+| `test` | pull request | `OS3` | `cargo test --workspace --all-targets`: from C001-T-077 on two steps, a Windows-only step (`if: runner.os == 'Windows'`) with `shell: pwsh` and the `bash` step for Linux and macOS, because the CLI targets deliver Ctrl+C (C001-ADR-011 rule 5); doctests; the release-build gate step `cargo test --release -p oxigent-tools --test markdown_gate`, which holds the 10 s bound of the converter gate (C001-TC-006, C001-ADR-012 rule 7) on the three platforms; `oxigent-tools` web tests and `oxigent-it` with `test-connector`; every non-`@oracle`, non-`@slow` test case | yes |
+| `test-linux-root` | pull request | `linux` container as user ID 0 | The `linux_root_` tests of C001-TC-040: C001-TS-0714 and the root row of C001-TS-0721 (C001-T-121) and the root-gated module test of C001-T-042; skips with a printed notice until `crates/oxigent-core/tests/modes.rs` exists, then fails when 0 such tests ran | yes |
 | `test-windows-no-gitbash` | pull request | `win-nogb` | `nogitbash_` groups; Bash tool and CLI groups asserting shell-not-found | yes |
 | `msrv` | pull request | `linux` | build and test on the declared `rust-version` | yes |
 | `deny` | pull request | `linux` | `cargo deny check licenses bans advisories sources`; `cargo tree` checks for `aws-lc-sys`, OpenSSL, `native-tls` and `jsonschema` features; the source search for `install_default` of check (c) of C001-NFR-004; step `release-features`: `cargo tree -e features` on the release binary shows no `test-connector` (prints "not yet enabled" until C001-T-092) | yes |
 | `coverage` | pull request | `linux` | cargo-llvm-cov report; gate from C001-T-095 on | yes (gate from M-07) |
 | `metadata`, `semver`, `doc` | pull request | `linux` | C001-NFR-013 check; cargo-semver-checks and C001-TC-001 with its semver step (from C001-T-095 on); doctests and documentation link check | yes |
-| `nfr` | push to the main branch, nightly, manual dispatch before each milestone tag | `OS3` | C001-TC-092 and C001-TC-096 in release builds; each step skips with a printed notice until its test file exists | before a milestone tag |
+| `nfr` | push to the main branch, nightly, manual dispatch before each milestone tag | `OS3` | C001-TC-092 and C001-TC-096 in release builds; each step skips with a printed notice until its test file exists; from C001-T-090 on the `nfr002_latency` step is two steps, a Windows-only step (`if: runner.os == 'Windows'`) with `shell: pwsh` and the `bash` step for Linux and macOS (C001-ADR-011 rule 5); `nfr008_kill` keeps the job default `bash`, because it delivers no Ctrl+C | before a milestone tag |
 | `bench` | push to the main branch, manual dispatch before each milestone tag | `linux` gate; macOS and Windows for information | C001-TC-091; skips with a printed notice until the benchmark exists; scenarios (a) and (b) for information from C001-T-104 on; p95 reporter and 5 ms gate from C001-T-089 on | before a milestone tag |
 | `audit` | weekly | `linux` | `cargo audit` | alert |
 | `slow-tests` | weekly, before each milestone tag | `OS3` (C001-TC-064 on `linux`) | `cargo test -- --ignored` for `@slow` | before a milestone tag |
@@ -278,30 +286,173 @@ C001-T-002 creates the pull-request jobs: `fmt`, `clippy`, `test`, `test-linux-r
 change jobs created earlier: C001-T-104 replaces the skip notice of `bench` with scenarios (a) and
 (b), C001-T-089 adds the p95 reporter and the gate of `bench`, C001-T-092 switches on the
 `release-features` step of `deny`, C001-T-065 adds the ignored test `real_api_web_search` to
-`api-smoke`, C001-T-095 makes `coverage` a gate and adds C001-TC-001 to `semver`.
+`api-smoke`, C001-T-095 makes `coverage` a gate and adds C001-TC-001 to `semver`. Under C001-ADR-011
+rule 5, C001-T-077 splits the `cargo test --workspace --all-targets` step of `test` and C001-T-090
+splits the `nfr002_latency` step of `nfr`: each Windows leg gets its own step with `shell: pwsh`,
+never a job default and never `shell: bash` (Git Bash on `windows-latest`); the Linux and macOS
+legs keep `bash`. Any later Windows step that delivers Ctrl+C follows the same rule; behind another
+launcher, such as the one of `test-windows-no-gitbash`, it counts as compliant only when the harness
+preflight passes behind that launcher. The release-build gate step of `test` is already in
+`.github/workflows/ci.yml`; C001-T-005 owns it (record correction); C001-T-064 keeps it green.
 
 ## 8. Entry and exit criteria per milestone
 The milestone goals and exit criteria are in `10-strategy.md` §3; the rows below add the test view.
-Exits are stated by test-case ranges. A scenario that one milestone's capability defines but a test
-case of a later milestone runs counts in that later milestone: C001-TS-0762 (CAP-07) in C001-TC-059
-of C001-M-04, C001-TS-0811 (CAP-08) in C001-TC-080 of C001-M-06. A test case that later tasks
+Exits are stated by test-case ranges plus the test cases numbered outside them (C001-TC-102 to
+C001-TC-105, C001-TC-107 and C001-TC-108), which the Test cases column names in the milestone that
+runs them; `10-strategy.md` §3 and the hand-off gates name the same set (§11 item 42). A scenario
+that one milestone's capability defines but a test case of a later milestone runs counts in that
+later milestone: C001-TS-0762 (CAP-07) in C001-TC-059 of C001-M-04, C001-TS-0811 (CAP-08) in
+C001-TC-080 of C001-M-06, and every scenario that the table below sends to a test case of a later
+milestone (column "Run by"). A test case that later tasks
 extend (§4 Task column) meets its exit only when the extending tasks of the same milestone are done;
 C001-TC-091 starts in C001-M-02 (C001-T-104, information only) and counts in the C001-M-07 exit.
 C001-TC-045 is extended across milestones: C001-T-047 meets the C001-M-03 exit with every step
 except the Bash-output steps of C001-TS-0856 and C001-TS-0857, which need the Bash tool
 (C001-T-051, C001-T-053); those two scenarios count in the C001-M-04 exit through C001-T-053. No
 task of an earlier milestone depends on a task of a later one: the C001-M-04 entry already
-requires the C001-M-03 exit, so C001-T-047 is done before C001-T-053 starts.
+requires the C001-M-03 exit, so C001-T-047 is done before C001-T-053 starts. Six more test cases
+are extended across milestones in the same way (table below): C001-TC-003 by C001-T-095
+(C001-M-07), C001-TC-005 by C001-T-039 and C001-T-120 (C001-M-03), C001-TC-006 by C001-T-064
+(C001-M-04), C001-TC-015 by C001-T-050 (C001-M-04), C001-TC-024 by C001-T-124 (C001-M-05) and
+C001-TC-034 by C001-T-050 (C001-M-04, the key-helper parts). Each meets the
+exit of its own milestone with its module-level checks and its extensions of that milestone; the
+scenarios of the later extension count in the later milestone.
+
+A scenario runs in a test case, or an extension, of the first task whose `depends_on` closure has
+every part its steps need, never in the earlier task that builds the rule (critic CR-12 of the plan
+re-review, applied in two passes, and critic CR-19 of the fix verification for C001-M-03). In
+C001-M-03 the parts are the settings sources (C001-T-032), the programmatic layer (C001-T-033), the
+merge that brings layer rules and keys to the engine and the request (C001-T-034), the trust
+decision (C001-T-035), the trust filter that withholds or applies the sensitive keys of the project
+and local files (C001-T-036), the engine (C001-T-043), the web-tool rules (C001-T-044), the
+callback (C001-T-045), the session and saved updates (C001-T-046) and the turn-start reload
+(C001-T-047). A scenario whose untrusted outcome relies on a withheld key, or whose trusted outcome
+relies on a sensitive key applied, needs C001-T-036; a scenario that rewrites a file between turns
+needs C001-T-047. The earlier task keeps module-level tests of its rule, named in
+its done criteria, which run no scenario of that rule. Four reading rules decide what a step needs:
+
+1. **Session level stands for the facade.** The facade maps its options onto the session
+   configuration (C001-T-027 steps 1 and 3). A `@mock-model` scenario whose step names `query()`,
+   a `Client` or an option can therefore run in an `oxigent-core` test that starts the session task
+   of C001-T-019 with the same configuration and the mocked model client. A scenario that observes
+   what only the facade does needs C001-T-027: building the options and its errors, the `Debug`
+   output of the options, `Client::connect`, a custom tool registered on the options through the
+   public `Tool` trait. A scenario that runs through the real HTTP client (`@mock-http`) needs
+   C001-T-027 too, and C001-T-023 as soon as a request is answered; C001-T-028 and C001-T-029 are
+   the first tasks with both. The scenarios run in the scenario tasks that depend on them
+   (C001-T-115 and C001-T-116 on C001-T-028, C001-T-117 and C001-T-118 on C001-T-029), and the
+   table splits the work between them by subject.
+2. **Parts and their tasks.** The tool-use cycle, stop reasons and a turn ended by a failed request
+   need the turn driver of C001-T-023 (with the dispatch of C001-T-022); usage and cost C001-T-016;
+   partial messages C001-T-024; fallback models C001-T-025; limits C001-T-029; interrupt, cancel
+   and close C001-T-030. A task of a later milestone has every task of earlier milestones done (the
+   milestone entry), as C001-T-053 has C001-T-047 for C001-TC-045. A scenario task (C001-T-113 to
+   C001-T-124) depends on the task or tasks it was split from, so its closure holds every part they
+   have; the permission scenario tasks C001-T-119 to C001-T-121 depend on C001-T-036 and C001-T-046
+   and so have the settings layers, trust, the trust filter, the engine, the callback and the
+   updates; C001-T-119 also depends on C001-T-044 (new edge, CR-19) for the web-tool rules. The
+   web-tool rules are not in the closure of C001-T-036 or C001-T-046.
+3. **Stand-ins for built-in tools.** In C001-M-03 the permission scenarios of CAP-07 and CAP-08
+   observe the permission outcome only (the call runs, is denied, or the callback is asked). A stub
+   tool registered under the built-in name with its C001-IF-013 input schema stands in for the
+   built-in tool, as the stub web tool of C001-TC-042 does. A scenario that observes the tool's own
+   effect (the content of a written file, a Bash tool result) runs where the real tool exists.
+4. **Rows.** An outline whose example rows need parts that no single task has runs each row in a
+   test case of a task that has that row's parts; the scenario counts when the last of them is
+   done, as C001-TS-0856 counts through C001-T-053.
+
+| Rule built by | Its own checks | Scenarios as written | Run by | Why that task |
+|---|---|---|---|---|
+| C001-T-004 (Bash parser spike, M-01) | C001-TC-005 (module level; C001-T-039 adds per-row checks through the adapter) | C001-TS-0736 to C001-TS-0739 in the C001-T-120 extension of C001-TC-005 (`bash_rules.rs`, M-03) | C001-T-120 | They need the permission engine, the callback and a Bash call (rule 3); C001-T-039 comes before C001-T-043 and C001-T-045 |
+| C001-T-005 (converter gate, M-01) | C001-TC-006 (module level) | C001-TS-0618, C001-TS-0619 in the C001-T-064 extension of C001-TC-006 (`web_fetch_tool.rs`, M-04) | C001-T-064 | They observe the WebFetch secondary request |
+| C001-T-006 (message types, M-01) | C001-TC-001, C001-TC-002 | C001-TS-01031 in C001-TC-022; C001-TS-01038 in the C001-T-023 extension of C001-TC-017; C001-TS-01039 in C001-TC-017 | C001-T-024, C001-T-023, C001-T-019 | They run sessions; C001-TS-01031 needs partial messages, C001-TS-01038 tool rounds |
+| C001-T-007 (result and system values, M-01) | C001-TC-003 (module level) | C001-TS-01053 and the rows `completed`, `max_turns`, `budget_exhausted`, `api_error` of C001-TS-01054 in the C001-T-029 extension of C001-TC-017; the two interrupt rows of C001-TS-01054 in C001-TC-028; its key-helper row in C001-TC-049 (M-04); C001-TS-01055 in the C001-T-095 extension of C001-TC-003 (a step of the `coverage` job, M-07) | C001-T-029, C001-T-030, C001-T-050, C001-T-095 | Rule 4: limits and cost (C001-T-029), interrupts (C001-T-030) and the key helper (C001-T-050) meet in no single task; C001-TS-01055 collects the result messages of the whole suite |
+| C001-T-010 (model table) | C001-TC-008 (module level) | C001-TS-02023, C001-TS-02024, C001-TS-02025 in the C001-T-115 extension of C001-TC-008 (`model_selection.rs`) | C001-T-115 | `@mock-http` queries answered: facade, HTTPS transport and turn loop, all in the closure of C001-T-028, on which C001-T-115 depends |
+| C001-T-011 (proxy rule, base-URL selection, redirect rule) | C001-TC-009 (module level) | C001-TS-02008, C001-TS-02009, C001-TS-02010, C001-TS-02075, C001-TS-02085, C001-TS-02086, C001-TS-02087, C001-TS-02089 in the C001-T-115 extension of C001-TC-009 (`start_checks.rs`); C001-TS-02092, C001-TS-02093 in C001-TC-103 | C001-T-115, C001-T-028 | C001-T-028 depends on C001-T-027 (`query()`, `Client`, and through C001-T-015 and C001-T-013 the HTTPS transport, which needs C001-T-012's mock server) and on C001-T-023 (turn loop); C001-T-115 depends on C001-T-028. C001-T-013 depends on C001-T-011, so C001-T-011 cannot depend on any of them |
+| C001-T-012 (mock Messages API server) | C001-TC-010 (self-test) | C001-TS-01044 in the C001-T-024 extension of C001-TC-010 (`partial_messages.rs`) | C001-T-024 | Partial messages |
+| C001-T-013 (HTTPS transport, headers, base URL, SSE) | C001-TC-011 (module level) | C001-TS-02001, C001-TS-02003, C001-TS-02079 in the C001-T-115 extension of C001-TC-011 (`http_client.rs`); C001-TS-02002, C001-TS-02076, C001-TS-02077, C001-TS-02078 in the C001-T-114 extension of C001-TC-025; C001-TS-02080 in C001-TC-032 (M-03) | C001-T-115, C001-T-114, C001-T-034 | Tool rounds over HTTP; facade-only steps (rule 1); the `env` settings key, as for C001-TS-02088 |
+| C001-T-014 (request assembly) | C001-TC-012 (golden bodies) | C001-TS-02033 to C001-TS-02037, C001-TS-02055 to C001-TS-02058 and C001-TS-02082 in the C001-T-116 extension of C001-TC-012 (`request_shape.rs`); C001-TS-02081 in the C001-T-114 extension of C001-TC-025; C001-TS-02054 in the C001-T-124 extension of C001-TC-074 (`context_prefix.rs`, M-05) | C001-T-116, C001-T-114, C001-T-124 | Multi-request queries and `Client` turns over HTTP; the builder; a CLAUDE.md file as project context |
+| C001-T-015 (retry loop) | C001-TC-013 (driver level) | C001-TS-02040 to C001-TS-02049, C001-TS-02052, C001-TS-02053, C001-TS-02071 and C001-TS-02083 in the C001-T-117 extension of C001-TC-013 (`retry_http.rs`); C001-TS-02073, C001-TS-02074 in the C001-T-114 extension of C001-TC-025 | C001-T-117, C001-T-114 | Result and API retry messages of a query over HTTP (rule 1), in C001-T-117 after C001-T-029 (C001-T-028 also qualifies; the split shares the load); the builder |
+| C001-T-016 (usage and cost) | C001-TC-014 (module level) | C001-TS-02059 to C001-TS-02067 in the C001-T-118 extension of C001-TC-014 (`usage_cost.rs`) | C001-T-118 | C001-T-029 is the first task of C001-M-02 with C001-T-016 and the turn loop, and its edge to C001-T-025 brings the fallback of the three fallback scenarios; C001-T-118 depends on it |
+| C001-T-017 (credential precedence) | C001-TC-015 (module level) | C001-TS-02007, C001-TS-02012, C001-TS-02013 in the C001-T-114 extension of C001-TC-015 (`facade.rs`); C001-TS-02004, C001-TS-02005, C001-TS-02006, C001-TS-02011, C001-TS-02068, C001-TS-02069 in its C001-T-050 extension (`key_helper.rs`, M-04) | C001-T-114, C001-T-050 | Start errors of `query()` and `Client::connect`; rows with the key-helper option or the settings `apiKeyHelper` key need C001-T-050 and the settings of C001-M-03 |
+| C001-T-018 (errors and diagnostics) | C001-TC-016 (C001-TS-01086, C001-TS-01087, module level) | C001-TS-01097, C001-TS-01098, C001-TS-01099, C001-TS-01100, C001-TS-01103 in the C001-T-117 extension of C001-TC-016 (`diagnostics.rs`); C001-TS-01088, C001-TS-01089 in C001-TC-068 (M-05); C001-TS-01090 in C001-TC-097 only (M-07) | C001-T-117, C001-T-067, C001-T-094 | The unpriced-model warning comes from C001-T-016 and C001-TS-01098 retries a request; session persistence; rows with Read, Bash and a panicking custom tool |
+| C001-T-019 (session task) | C001-TC-017 (C001-TS-01001, C001-TS-01002, C001-TS-01037, C001-TS-01039) | C001-TS-01038, C001-TS-01049, C001-TS-01102 in its C001-T-023 extension; C001-TS-01005, C001-TS-01051, C001-TS-01052, C001-TS-01053 and the other rows of C001-TS-01054 and C001-TS-01056 in its C001-T-029 extension; C001-TS-01050 in C001-TC-028; C001-TS-01031 in C001-TC-022; C001-TS-01036 in C001-TC-067 (M-04) | C001-T-023, C001-T-029, C001-T-030, C001-T-024, C001-T-066 | Tool rounds, stop reasons and failed requests; limits, budget and cost; cancel; partial messages; the default tool set |
+| C001-T-020 (tool trait, names, schemas) | C001-TC-018 (module level) | C001-TS-03050 to C001-TS-03054 in C001-TC-107; C001-TS-03002, C001-TS-03007, C001-TS-03009, C001-TS-03045 in the C001-T-113 extension of C001-TC-018 (`tool_calls.rs`); C001-TS-03001, C001-TS-03003 to C001-TS-03006, C001-TS-03044 in the C001-T-116 extension (`custom_tools.rs`); C001-TS-03008 in C001-TC-055 (M-04) | C001-T-116, C001-T-113, C001-T-055 | The options builder is C001-T-027's and does not depend on C001-T-020; scripted calls need the turn loop (C001-T-113 depends on C001-T-023); C001-TS-03008 calls the built-in Read tool. C001-T-028 is the first task that depends on both lines, and C001-T-116 depends on it |
+| C001-T-021 (test tools) | C001-TC-019 (self-tests) | C001-TS-03024 in the C001-T-030 extension of C001-TC-019 (`interrupt.rs`) | C001-T-030 | Interrupt, cancel and drop |
+| C001-T-022 (dispatch) | C001-TC-020 (module level) | C001-TS-03010, C001-TS-03014 to C001-TS-03018, C001-TS-03022, C001-TS-03023, C001-TS-03032, C001-TS-03033, C001-TS-03036 in the C001-T-113 extension of C001-TC-020; C001-TS-03011 in C001-TC-041 (M-03); C001-TS-03012, C001-TS-03013 in C001-TC-043 (M-03); C001-TS-03024, also listed by C001-TC-019, in its C001-T-030 extension | C001-T-113, C001-T-043, C001-T-045, C001-T-030 | Request 2 and the result message come from the turn driver (C001-T-113 depends on C001-T-023); deny rules; the permission callback; interrupt |
+| C001-T-023 (turn loop) | C001-TC-021 | C001-TS-02050, C001-TS-02051, C001-TS-02072 in the C001-T-115 extension of C001-TC-021 (`api_errors.rs`); C001-TS-01008 in C001-TC-041 (M-03); C001-TS-01017 in C001-TC-027; C001-TS-01019 in C001-TC-023 | C001-T-115, C001-T-043, C001-T-029, C001-T-025 | Failures over HTTP and a `Client` turn after them; a deny rule; the max-turns limit; a fallback list |
+| C001-T-024 (partial messages) | C001-TC-022 | The interrupt and cancel rows of C001-TS-01047 in C001-TC-028 | C001-T-030 | Rule 4; through the new edge to C001-T-024 |
+| C001-T-025 (fallback models) | C001-TC-023 (C001-TS-01019, C001-TS-02029, module level) | C001-TS-02026, C001-TS-02027, C001-TS-02028, C001-TS-02030, C001-TS-02031, C001-TS-02032 in the C001-T-118 extension of C001-TC-023 (`fallback_http.rs`) | C001-T-118 | The builder, per-model usage (C001-T-016) and HTTP retries; C001-T-118 depends on C001-T-029, which has the edge to C001-T-025 |
+| C001-T-026 (context account) | C001-TC-024 (module level) | C001-TS-1005 to C001-TS-1008 and C001-TS-1048 to C001-TS-1055 in the C001-T-124 extension of C001-TC-024 (`compaction.rs`, M-05) | C001-T-124 | Each observes a summary request, which compaction (C001-T-074) sends; C001-T-124 depends on C001-T-074 |
+| C001-T-031 (storage directory, M-03) | C001-TC-029 (module level) | C001-TS-0809 in C001-TC-029 through C001-T-036; C001-TS-0837 in C001-TC-029 through C001-T-046; C001-TS-0808 in the C001-T-124 extension of C001-TC-074 (`project_context.rs`, M-05) | C001-T-036, C001-T-046, C001-T-124 | A trust record per storage directory, and the cloned repository's allow rule withheld for the untrusted tenant B by the filter of C001-T-036; a saved permission file and the trust record whose modes are checked; a transcript and CLAUDE.md files |
+| C001-T-032 (settings sources, M-03) | C001-TC-030 (C001-TS-0810, module level: file path per source, raw layer, missing file empty, Claude Code files never opened) | C001-TS-0802 to C001-TS-0807 in the C001-T-035 extension of C001-TC-030; C001-TS-0801 in its C001-T-036 extension (`settings_sources.rs`); C001-TS-0824 in C001-TC-044; C001-TS-0823 in C001-TC-088 (M-06) | C001-T-035, C001-T-036, C001-T-046, C001-T-086 | Layer rules and keys reach the engine and the model request only through the merge of C001-T-034, which comes after this task; C001-T-035 is the first task after C001-T-034 off the critical settings branch C001-T-034 → C001-T-053. C001-TS-0801 needs the project and local allow rules of a trusted folder applied (C001-REQ-0824, the filter of C001-T-036). A saved "local" permission update; the CLI app with trust and permission prompts, through the edge to C001-T-085 |
+| C001-T-033 (settings validation, programmatic layer, M-03) | C001-TC-031 (C001-TS-0827, C001-TS-0854, module level: invalid entries dropped with a warning, unparseable file empty with a warning, programmatic layer parsed) | C001-TS-0821, C001-TS-0822, C001-TS-0825 in the C001-T-035 extension of C001-TC-031; C001-TS-0826 in its C001-T-036 extension (`settings_validate.rs`) | C001-T-035, C001-T-036 | The deny outcome of a valid entry and of the programmatic layer needs the merge of C001-T-034; C001-TS-0826 asserts that the trust filter of C001-T-036 does not withhold the programmatic layer of an untrusted folder |
+| C001-T-034 (settings merge, M-03) | C001-TC-032 (C001-TS-0812, C001-TS-0813, C001-TS-0815 to C001-TS-0817, C001-TS-0819, C001-TS-02080, C001-TS-02088; module level: deny and ask rules of the project and local layers carry their source layer) | C001-TS-0814, C001-TS-0828, C001-TS-0847 in the C001-T-036 extension of C001-TC-032 (`settings_merge.rs`); C001-TS-0818, C001-TS-0820 in C001-TC-053 (M-04) | C001-T-036, C001-T-053 | C001-TS-0814 needs the allow rules of a trusted project and local file applied (C001-REQ-0824); the trusted and untrusted rows of C001-TS-0828 and C001-TS-0847 check that the filter of C001-T-036 leaves deny and ask rules in place (C001-REQ-0822); a Bash tool result, which a stand-in would not observe (rule 3) |
+| C001-T-035 (workspace trust, M-03) | C001-TC-033 (C001-TS-0835, C001-TS-0839, C001-TS-0840, C001-TS-0851, C001-TS-0853, C001-TS-0855; module level: the trust decision per row of C001-TS-0833, C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0842, C001-TS-0850, C001-TS-0852) | C001-TS-0833, C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0841, C001-TS-0842, C001-TS-0850, C001-TS-0852 in the C001-T-036 extension of C001-TC-033 (`trust.rs`) | C001-T-036 | Each expects "the callback is asked" for an untrusted folder, which holds only once the filter of C001-T-036 withholds the cloned repository's allow rule; C001-TS-0841 also expects the informational message of C001-T-036. C001-T-036 depends on C001-T-035 |
+| C001-T-036 (sensitive keys, M-03) | C001-TC-034 (every scenario except C001-TS-0831, without the key-helper parts) | C001-TS-0831 in the C001-T-047 extension of C001-TC-034; the "no key helper runs" step of C001-TS-0830, the `apiKeyHelper` row of C001-TS-0832 and the key-helper step of the last row of C001-TS-0848 in its C001-T-050 extension (`sensitive_keys.rs`, M-04) | C001-T-047, C001-T-050 | C001-TS-0831 rewrites the shared file after turn 1; without the turn-start reload of C001-T-047 the new allow rule is never read and the scenario passes for the wrong reason. The key-helper parts need the key helper of C001-T-050 (rule 4; "Known weak spots") |
+| C001-T-044 (web-tool rules, M-03) | C001-TC-042 (C001-TS-0603 to C001-TS-0607, C001-TS-0610 to C001-TS-0614) | C001-TS-0608, C001-TS-0609 in the C001-T-119 extension of C001-TC-042 (`web_rules.rs`) | C001-T-119 | C001-TS-0608 needs the project source, the trust decision and the filter (C001-T-032 to C001-T-036) together with the domain rule and stub web tool of this task; the second row of C001-TS-0609 reads the user settings file. No C001-M-03 task has both lines in its closure; the new edge C001-T-119 → C001-T-044 gives it to C001-T-119. An edge C001-T-044 → C001-T-036 would lengthen the critical path by about 5.5 days |
+| C001-T-037 (rule grammar, M-03) | C001-TC-035 (module level) | C001-TS-0722, C001-TS-0728, C001-TS-0729, C001-TS-0732 to C001-TS-0734 in the C001-T-119 extension of C001-TC-035 (`rule_grammar.rs`) | C001-T-119 | Each reads rules from settings files or the programmatic layer and ends in a permission outcome: settings layers (C001-T-032 to C001-T-034), trust (C001-T-035), the engine (C001-T-043) and the callback (C001-T-045), all after C001-T-037 |
+| C001-T-038 (path patterns, M-03) | C001-TC-036 (module level) | C001-TS-0748 to C001-TS-0751, C001-TS-0784, C001-TS-0785, C001-TS-0799 in the C001-T-119 extension of C001-TC-036 (`path_patterns.rs`); C001-TS-0786 in C001-TC-057 (M-04) | C001-T-119, C001-T-057 | As for C001-T-037; the written file is checked |
+| C001-T-039 (Bash analysis adapter, M-03) | C001-TC-037 and the per-row checks of C001-TC-005 (module level) | C001-TS-0735, C001-TS-0740 to C001-TS-0743 in the C001-T-120 extension of C001-TC-037 (`bash_rules.rs`) | C001-T-120 | A Bash call through the stub tool that ends in a permission outcome needs the engine and the callback (rule 3) |
+| C001-T-040 (read-only commands, M-03) | C001-TC-038 (module level) | C001-TS-0744 to C001-TS-0747 in the C001-T-120 extension of C001-TC-038 (`bash_readonly.rs`) | C001-T-120 | As for C001-T-039; C001-T-043 and C001-T-045 depend on C001-T-040 |
+| C001-T-041 (working directories, M-03) | C001-TC-039 (module level) | C001-TS-0752 to C001-TS-0757, C001-TS-0759 to C001-TS-0761, C001-TS-0787 in the C001-T-120 extension of C001-TC-039 (`working_dirs.rs`); C001-TS-0758 in the C001-T-124 extension of C001-TC-074 (`project_context.rs`, M-05) | C001-T-120, C001-T-124 | Permission outcomes of stub file and Bash tools need the engine and the callback; project context from CLAUDE.md files |
+| C001-T-042 (permission modes, M-03) | C001-TC-040 (C001-TS-0701, C001-TS-0719, module level) | C001-TS-0702 to C001-TS-0704, C001-TS-0706 to C001-TS-0718, C001-TS-0720, C001-TS-0721 in the C001-T-121 extension of C001-TC-040 (`modes.rs`); C001-TS-0705 in C001-TC-058 (M-04) | C001-T-121, C001-T-058 | Modes read from settings files and saved permissions, outcomes through the engine and the callback, set-mode updates (C001-T-046); the content written by Write and Edit is checked |
+| C001-T-043 (decision order, M-03) | C001-TC-041 | C001-TS-0723, C001-TS-0730 in the C001-T-119 extension of C001-TC-041 (`decision_order.rs`); C001-TS-0792 in C001-TC-054 (M-04) | C001-T-119, C001-T-054 | Both expect a registered callback to be asked, and C001-T-045 depends on C001-T-043; the spill files of C001-TS-0792 exist only with C001-T-054 |
+| C001-T-045 (permission callback, M-03) | C001-TC-043 (C001-TS-0763, C001-TS-0766 to C001-TS-0771, C001-TS-0789, C001-TS-0793, C001-TS-03012, C001-TS-03013; module level: a changed input re-checked against deny rules and against the block-outside settings given as values, the suggested update returned as a value) | C001-TS-0764, C001-TS-0788, C001-TS-0794 in the C001-T-046 extension of C001-TC-043 (`callback.rs`); C001-TS-0765 in C001-TC-050 (M-04) | C001-T-046, C001-T-051 | C001-TS-0764 and C001-TS-0794 apply the suggested update to the running session (C001-REQ-0758, C001-T-046); the last two rows of C001-TS-0788 apply a block-outside setting, which reaches the engine only through the programmatic layer and the merge (C001-T-033, C001-T-034), both in the closure of C001-T-046. The Bash tool runs the command that the callback changed and returns its output; a stand-in cannot give that result (rule 3) |
+| C001-T-046 (permission updates, M-03) | C001-TC-044 | C001-TS-0798 in the C001-T-047 extension of C001-TC-044 (`updates.rs`) | C001-T-047 | Its row "a session rule and a new file deny rule" expects a deny rule written between turns to apply in turn 2, which needs the turn-start reload of C001-T-047; C001-T-047 depends on C001-T-046 |
+| C001-T-052 (Bash shell state, M-04) | C001-TC-052 (every row but one) | The missing-working-directory row of C001-TS-0561 in the C001-T-122 extension of C001-TC-052 (`bash_start_dir.rs`) | C001-T-122 | Rule 4: that row needs the start-directory check and the `not_found` result of C001-T-122, which depends on C001-T-052 |
+| C001-T-053 (Bash environment, M-04) | C001-TC-053 | C001-TS-0530 in C001-TC-068 (M-05) | C001-T-067 | The session transcript is searched |
+| C001-T-054 (spill files, M-04) | C001-TC-054 | C001-TS-03020, C001-TS-03038 in C001-TC-072 (M-05) | C001-T-071 | Persistence off, which C001-T-054 leaves to C001-T-071 |
+| C001-T-062 and C001-T-063 (WebFetch direct path and proxy selection) | C001-TC-062, C001-TC-063 | C001-TS-0661, C001-TS-0664, C001-TS-0665 in C001-TC-108 | C001-T-064 | The secondary request and the tool result come with the WebFetch tool of C001-T-064, which depends on C001-T-063 and through it on C001-T-062 |
+
+This pass adds three dependency edges, each inside one milestone, so none crosses a milestone
+backwards: C001-T-029 → C001-T-025 (C001-M-02; the fallback scenarios with the builder, usage or
+HTTP, and C001-TS-01068 of C001-TC-027, which already sets a fallback list); C001-T-030 →
+C001-T-024 (C001-M-02; the interrupt and cancel rows of C001-TS-01047); C001-T-086 → C001-T-085
+(C001-M-06; C001-TS-0823). The CR-19 fix adds a fourth, also inside one milestone: C001-T-119 →
+C001-T-044 (C001-M-03; C001-TS-0608, C001-TS-0609). C001-T-044 comes before C001-T-119 in the
+hand-off, and C001-T-119 is a leaf before C001-T-101, so the edge leaves the critical path as it
+is. Every other runner already has the parts through its `depends_on` closure or its milestone
+entry.
+
+The planner's task split of the plan re-review (critic CR-12, CR-14) moved whole extensions, one
+row of the table above each, into scenario tasks; only the Task column of §4 and the "Run by"
+column above changed. C001-T-113 depends on C001-T-023, C001-T-114 on C001-T-027, C001-T-115 and
+C001-T-116 on C001-T-028, C001-T-117 and C001-T-118 on C001-T-029 (C001-M-02); C001-T-119 to
+C001-T-121 on C001-T-036 and C001-T-046, and C001-T-119 also on C001-T-044 (C001-M-03); C001-T-122 on C001-T-052 and C001-T-123 on
+C001-T-064 (C001-M-04); C001-T-124 on C001-T-073 and C001-T-074 (C001-M-05). Each edge stays inside
+its milestone. C001-T-122 and C001-T-123 also build the rules their scenarios check
+(C001-REQ-0531; C001-REQ-0630 to C001-REQ-0633, C001-REQ-0635), so they own C001-TC-104 and their
+extensions of C001-TC-052 and C001-TC-065 rather than running another task's rule. The task files
+under `50-tasks/` are authoritative for ownership; the `verified_by` of every task matches §4 once
+the planner has applied the CR-19 changes of §11 items 50 to 63.
+
+Known weak spots. Two tests pass before the part they guard exists; each needs a later check
+(§11 items 44 and 45):
+
+- **C001-TS-0830 (C001-TC-034, C001-T-036, C001-M-03).** It asserts that a cloned repository
+  cannot run a key helper. Until C001-T-050 (C001-M-04) adds the key helper, no helper can run in
+  any case, so the "no key helper runs" step passes trivially. The step proves the guarantee only
+  once a key helper exists and the test still passes with a real helper configured in the
+  untrusted project file. The key-helper step of the last row of C001-TS-0848 (the cloned local
+  file) is the same case; C001-T-050 re-runs both with a real helper. The `apiKeyHelper` row of
+  C001-TS-0832 cannot pass before C001-T-050 at all, so it runs only there (rule 4).
+- **The recording permission handler of C001-T-021 (C001-M-02).** It is built on the permission
+  handler trait, which C001-T-045 (C001-M-03) completes; until then the trait is a stub in
+  `oxigent` (C001-T-021 Preconditions). The C001-TC-019 self-test of the handler therefore checks it
+  against the stub, and no C001-M-02 scenario observes a permission callback. The handler and its
+  self-test must be adapted to the public trait when C001-T-045 lands, before the C001-M-03
+  scenarios use it.
 
 | Milestone | Entry | Exit (test view) | Test cases |
 |---|---|---|---|
-| C001-M-01 | Workspace builds | Every pull-request job of §7 (C001-T-002) green on the skeleton and the jobs of C001-T-102 (`nfr`, `bench`, `audit`, `slow-tests`) green with their skip notices; C001-TC-002 to C001-TC-006 pass on `OS3`; C001-TC-001 passes on `linux` for the message enum (C001-T-018 completes it in C001-M-02, C001-T-095 adds the semver step in C001-M-07); C001-TC-005 and C001-TC-006 record their gate outcome in `docs/dependencies.md`; C001-TC-105 passes on `OS3` (D-001); C001-T-100 done, with every new or adjusted scenario of §10 mapped to its test case | C001-TC-001 to C001-TC-006, C001-TC-105 |
-| C001-M-02 | C001-M-01 exit met, C001-T-100 included; `mock-model`, `mock-api` and `test-tools` built first inside the milestone (C001-T-009, C001-T-012, C001-T-021) | C001-TC-007 to C001-TC-028 and C001-TC-103 pass on `OS3`, C001-TC-009 with the proxy-value scenarios, C001-TC-103 with the redirect scenarios and C001-TC-018 with the schema-reference and pattern scenarios of §10; the `bench` job reports the p95 of scenarios (a) and (b) of C001-TC-091 (information only, C001-T-104); one `api-smoke` run passed against the real API (C001-T-105); key-helper scenarios (C001-TC-049) are not due | C001-TC-007 to C001-TC-028, C001-TC-103 |
-| C001-M-03 | C001-M-02 exit met; C001-T-100 done (M-01 exit) | C001-TC-029 to C001-TC-045 pass on `OS3`, C001-TC-032 and C001-TC-045 with their proxy-value and turn-start reload scenarios of §10 (C001-TS-0856 and C001-TS-0857 without their Bash-output steps); `fs-ci` blocks on Windows and macOS, `fs-cs` blocks on Linux, C001-TS-0714 in `test-linux-root` | C001-TC-029 to C001-TC-045 |
-| C001-M-04 | C001-M-03 exit met; C001-T-100 done (M-01 exit) | C001-TC-046 to C001-TC-067, C001-TC-102 and C001-TC-104 pass on `OS3` (C001-TS-0762 in C001-TC-059 included), C001-TC-046, C001-TC-052, C001-TC-060, C001-TC-062, C001-TC-063, C001-TC-065, C001-TC-102 and C001-TC-104 with their scenarios of §10; the C001-T-053 extension of C001-TC-045 (C001-TS-0856 and C001-TS-0857 with their Bash-output steps) passes on `OS3`; C001-TC-047 and the shell-not-found runs pass in `win-nogb`; C001-TC-051 and C001-TC-064 pass in the latest `slow-tests` run; the `api-smoke` WebSearch run of C001-T-065 is recorded or its defect raised | C001-TC-046 to C001-TC-067, C001-TC-102, C001-TC-104 |
-| C001-M-05 | C001-M-04 exit met | C001-TC-068 to C001-TC-077 pass on `OS3`; `eval` run if a prompt changed (C001-TC-100) | C001-TC-068 to C001-TC-077 |
-| C001-M-06 | C001-M-05 exit met; `pty` harness self-test green | C001-TC-078 to C001-TC-090 pass on `OS3` (C001-TS-0811 in C001-TC-080 included; C001-TC-084 and C001-TC-085 with every extending task done), C001-TC-089 with the CLI proxy-value scenario of §10, C001-TC-081 in `win-nogb`; C001-TC-083 validates 100 % of records | C001-TC-078 to C001-TC-090 |
-| C001-M-07 | C001-M-06 exit met; operator with API key and Claude Code CLI 2.1.332 named for C001-TC-099 and C001-TC-100 | C001-TC-091 to C001-TC-101 have recorded evidence for C001-DOD-013 to C001-DOD-031; `sdd trace 001` shows TR-08 at 948 of 948 | C001-TC-091 to C001-TC-101 |
+| C001-M-01 | Workspace builds | Every pull-request job of §7 (C001-T-002) green on the skeleton and the jobs of C001-T-102 (`nfr`, `bench`, `audit`, `slow-tests`) green with their skip notices; C001-TC-002 to C001-TC-006 pass on `OS3` (C001-TC-003, C001-TC-005 and C001-TC-006 with their module-level checks only, the table above); C001-TC-001 passes on `linux` for the message enum (C001-T-018 completes it in C001-M-02, C001-T-095 adds the semver step in C001-M-07); C001-TC-005 and C001-TC-006 record their gate outcome in `docs/dependencies.md`; C001-TC-105 passes on `OS3` (D-001); C001-T-100 done, with every new or adjusted scenario of §10 mapped to its test case | C001-TC-001 to C001-TC-006, C001-TC-105 |
+| C001-M-02 | C001-M-01 exit met, C001-T-100 included; `mock-model`, `mock-api` and `test-tools` built first inside the milestone (C001-T-009, C001-T-012, C001-T-021) | C001-TC-007 to C001-TC-028, C001-TC-103 and C001-TC-107 pass on `OS3`, each with every extension of the table above (C001-T-023, C001-T-029 and C001-T-113 to C001-T-118; C001-TC-009 with the start-check scenarios of its C001-T-115 extension, C001-TC-018 with its module-level checks of the schema rules, C001-TC-103 with the redirect scenarios and C001-TC-107 with the schema-reference and pattern scenarios of §10); C001-TC-010 with its C001-T-024 extension, C001-TC-019 with its C001-T-030 extension, C001-TC-015 and C001-TC-025 with their C001-T-114 extensions, C001-TC-024 with its module-level checks only; C001-TC-022 and C001-TC-028 with the rows of C001-TS-01047, and C001-TC-028 with the rows of C001-TS-01056, that rule 4 gives them; the scenarios that the table sends to a later milestone are not due (key-helper scenarios of C001-TC-049 and the C001-T-050 extension of C001-TC-015 included); the `bench` job reports the p95 of scenarios (a) and (b) of C001-TC-091 (information only, C001-T-104); one `api-smoke` run passed against the real API (C001-T-105) | C001-TC-007 to C001-TC-028 with their extensions of this milestone (C001-TC-008 to C001-TC-021, C001-TC-023, C001-TC-025), C001-TC-103, C001-TC-107 |
+| C001-M-03 | C001-M-02 exit met; C001-T-100 done (M-01 exit) | C001-TC-029 to C001-TC-045 pass on `OS3`, C001-TC-032 and C001-TC-045 with their proxy-value and turn-start reload scenarios of §10 (C001-TS-0856 and C001-TS-0857 without their Bash-output steps), C001-TC-032 with C001-TS-02080, C001-TC-041 with C001-TS-01008 and C001-TS-03011, C001-TC-043 with C001-TS-03012 and C001-TS-03013; each with its extensions of this milestone: C001-TC-029 with C001-TS-0809 (C001-T-036) and C001-TS-0837 (C001-T-046), C001-TC-030 and C001-TC-031 with their C001-T-035 and C001-T-036 extensions, C001-TC-032 and C001-TC-033 with their C001-T-036 extensions, C001-TC-034 with its C001-T-047 extension (C001-TS-0831) and without the key-helper parts, which count in C001-M-04, C001-TC-035 and C001-TC-036 with their C001-T-119 extensions, C001-TC-037 to C001-TC-039 with their C001-T-120 extensions, C001-TC-040 with its C001-T-121 extension, C001-TC-041 with its C001-T-119 extension (C001-TS-0723, C001-TS-0730), C001-TC-042 with its C001-T-119 extension (C001-TS-0608, C001-TS-0609), C001-TC-043 with its C001-T-046 extension (C001-TS-0764, C001-TS-0788, C001-TS-0794), C001-TC-044 with C001-TS-0824 and its C001-T-047 extension (C001-TS-0798); the C001-T-120 extension of C001-TC-005 passes on `OS3`; built-in tools of the permission scenarios as stand-ins (rule 3); `fs-ci` blocks on Windows and macOS, `fs-cs` blocks on Linux, C001-TS-0714 and the root row of C001-TS-0721 in `test-linux-root` | C001-TC-029 to C001-TC-045 with their extensions of this milestone (C001-T-036 and C001-T-046 for C001-TC-029, C001-T-035 and C001-T-036 for C001-TC-030 and C001-TC-031, C001-T-036 for C001-TC-032 and C001-TC-033, C001-T-047 for C001-TC-034 and C001-TC-044, C001-T-119 to C001-T-121 for C001-TC-035 to C001-TC-042, C001-T-046 for C001-TC-043); the C001-T-120 extension of C001-TC-005 |
+| C001-M-04 | C001-M-03 exit met; C001-T-100 done (M-01 exit) | C001-TC-046 to C001-TC-067, C001-TC-102, C001-TC-104 and C001-TC-108 pass on `OS3` (C001-TS-0762 in C001-TC-059 included), C001-TC-046, C001-TC-052, C001-TC-060, C001-TC-063, C001-TC-065, C001-TC-102, C001-TC-104 and C001-TC-108 with their scenarios of §10, C001-TC-062 and C001-TC-063 with their fetch-layer proxy checks; C001-TC-052 with its C001-T-122 extension (the missing-working-directory row of C001-TS-0561), C001-TC-065 with its C001-T-123 extension; C001-TC-049 with the key-helper row of C001-TS-01054, C001-TC-050 with C001-TS-0765, C001-TC-053 with C001-TS-0818 and C001-TS-0820, C001-TC-054 with C001-TS-0792, C001-TC-055 with C001-TS-03008, C001-TC-057 with C001-TS-0786, C001-TC-058 with C001-TS-0705 and C001-TC-067 with C001-TS-01036; the C001-T-053 extension of C001-TC-045 (C001-TS-0856 and C001-TS-0857 with their Bash-output steps), the C001-T-064 extension of C001-TC-006, the C001-T-050 extension of C001-TC-015 and the C001-T-050 extension of C001-TC-034 (the key-helper parts of C001-TS-0830, C001-TS-0832 and C001-TS-0848, with a real script helper) pass on `OS3`; C001-TC-047 and the shell-not-found runs pass in `win-nogb`; C001-TC-051 and C001-TC-064 pass in the latest `slow-tests` run; the `api-smoke` WebSearch run of C001-T-065 is recorded or its defect raised | C001-TC-046 to C001-TC-067 with their extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065), C001-TC-102, C001-TC-104, C001-TC-108; the C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006, the C001-T-050 extensions of C001-TC-015 and C001-TC-034 |
+| C001-M-05 | C001-M-04 exit met | C001-TC-068 to C001-TC-077 pass on `OS3`: C001-TC-068 with C001-TS-01088, C001-TS-01089 and C001-TS-0530, C001-TC-072 with C001-TS-03020 and C001-TS-03038, C001-TC-074 with C001-TS-02054, C001-TS-0758 and C001-TS-0808 (its C001-T-124 extension); the C001-T-124 extension of C001-TC-024 passes on `OS3`; `eval` run if a prompt changed (C001-TC-100) | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074); the C001-T-124 extension of C001-TC-024 |
+| C001-M-06 | C001-M-05 exit met; `pty` harness self-test green | C001-TC-078 to C001-TC-090 pass on `OS3` (C001-TS-0811 in C001-TC-080 and C001-TS-0823 in C001-TC-088 included; C001-TC-084 and C001-TC-085 with every extending task done), C001-TC-089 with the CLI proxy-value scenario of §10, C001-TC-081 in `win-nogb`; the Windows leg of `test` starts `cargo test` from its `shell: pwsh` step (§7, C001-ADR-011 rule 5); C001-TC-083 validates 100 % of records | C001-TC-078 to C001-TC-090 |
+| C001-M-07 | C001-M-06 exit met; operator with API key and Claude Code CLI 2.1.332 named for C001-TC-099 and C001-TC-100 | C001-TC-091 to C001-TC-101 have recorded evidence for C001-DOD-013 to C001-DOD-031, C001-TC-092 with its Windows CLI variants run from the `shell: pwsh` step of `nfr` in ConPTY mode (C001-T-090); the C001-T-095 extension of C001-TC-003 (C001-TS-01055) passes; `sdd trace 001` shows TR-08 at 948 of 948 | C001-TC-091 to C001-TC-101; the C001-T-095 extension of C001-TC-003 |
 
 A milestone tag also needs the latest `nfr`, `bench` and `slow-tests` runs green for the test
 cases already implemented.
@@ -352,10 +503,10 @@ case.
 |---|---|---|---|---|
 | Q-webfetchbody-01: 10 MiB body cap, `too_large` error | C001-REQ-0630, C001-REQ-0631; C001-IF-012 §10 | None; C001-TS-0620 keeps the 100 000-character cap on the converted text | C001-TS-0672 (exactly 10 485 760 bytes converted, 10 485 761 bytes `too_large` with no secondary request, three framings); C001-TS-0673 (the cap on the proxy path); C001-TS-0674 (a `Content-Length` above the cap refused before the body is read, nothing cached); C001-TS-0675 (status and media-type checks decide before the cap); C001-TS-0676 (a 1 GiB chunked or close-delimited body stops being read at the cap) | C001-TC-065 |
 | Q-webfetchcharset-01: decode with `encoding_rs`; Q-webfetchcharset-02 (O-2): UTF-8 without or with an unknown label, the byte-order mark wins, no `<meta>` read | C001-REQ-0618, C001-REQ-0632, C001-REQ-0633; C001-IF-012 §10 | C001-TS-0636: rows with declared non-UTF-8 charsets and an unknown label | C001-TS-0677 (`windows-1252`, `ISO-8859-1`, `Latin1`, `Shift_JIS`, `EUC-KR`, `utf-8` bodies decoded); C001-TS-0678 (no label, an unknown label and a `replacement` label decode as UTF-8); C001-TS-0679 (the byte-order mark wins over the label); C001-TS-0680 (an HTML `<meta>` declaration is not read); C001-TS-0681 (invalid byte sequences become U+FFFD) | C001-TC-065 |
-| Q-proxyscheme-01 (Round 5), Q-proxyscheme-02 (Round 6) and Q-proxyscheme-03 (O-3, 10-spec Round 11): a proxy value that is not an `http` or `https` URL, a value without a scheme included, is one configuration error (ERR-CFG-021) naming the variable, never its value, never retried, at every evaluation of the shared proxy rule function; no `network_failure` for it | C001-REQ-0239, C001-REQ-0240, C001-REQ-0629, C001-REQ-0634, C001-REQ-1231; C001-IF-014 §2; `errors.md` configuration errors | C001-TS-0661, C001-TS-0664 and C001-TS-0665: accepted, unset and empty proxy values give neither ERR-CFG-021 nor `network_failure` (C001-ADR-009 point 4 superseded on this point) | At start: C001-TS-02085 (socks5 URL in each of the four variables), C001-TS-02086 (values without a scheme and other schemes, `query()` and `Client::connect`), C001-TS-02087 (which variable the error names), C001-TS-02088 (value from the `env` settings key), C001-TS-02089 (accepted and empty values); after a reload: C001-TS-02090 (the turn fails before its first request), C001-TS-02091 (the next turn checks again); WebFetch path: C001-TS-0682 (`@unit`), C001-TS-0683 (the query fails before any WebFetch call); CLI: C001-TS-1334 (start-error status 3, value hidden on standard error) | At start: C001-TC-009 (C001-TS-02088 in C001-TC-032, which merges the `env` settings key); after a reload: C001-TC-045; WebFetch path: C001-TC-102 (C001-TS-0682), C001-TC-063 (C001-TS-0683, C001-TS-0664, C001-TS-0665), C001-TC-062 (C001-TS-0661); CLI: C001-TC-089 |
+| Q-proxyscheme-01 (Round 5), Q-proxyscheme-02 (Round 6) and Q-proxyscheme-03 (O-3, 10-spec Round 11): a proxy value that is not an `http` or `https` URL, a value without a scheme included, is one configuration error (ERR-CFG-021) naming the variable, never its value, never retried, at every evaluation of the shared proxy rule function; no `network_failure` for it | C001-REQ-0239, C001-REQ-0240, C001-REQ-0629, C001-REQ-0634, C001-REQ-1231; C001-IF-014 §2; `errors.md` configuration errors | C001-TS-0661, C001-TS-0664 and C001-TS-0665: accepted, unset and empty proxy values give neither ERR-CFG-021 nor `network_failure` (C001-ADR-009 point 4 superseded on this point) | At start: C001-TS-02085 (socks5 URL in each of the four variables), C001-TS-02086 (values without a scheme and other schemes, `query()` and `Client::connect`), C001-TS-02087 (which variable the error names), C001-TS-02088 (value from the `env` settings key), C001-TS-02089 (accepted and empty values); after a reload: C001-TS-02090 (the turn fails before its first request), C001-TS-02091 (the next turn checks again); WebFetch path: C001-TS-0682 (`@unit`), C001-TS-0683 (the query fails before any WebFetch call); CLI: C001-TS-1334 (start-error status 3, value hidden on standard error) | At start: C001-TC-009 (the scenarios in the C001-T-115 extension, the module-level rule matrix by C001-T-011; C001-TS-02088 in C001-TC-032, which merges the `env` settings key); after a reload: C001-TC-045; WebFetch path: C001-TC-102 (C001-TS-0682), C001-TC-063 (C001-TS-0683), C001-TC-108 (C001-TS-0661, C001-TS-0664, C001-TS-0665, C001-T-064; their fetch-layer checks in C001-TC-062 and C001-TC-063); CLI: C001-TC-089 |
 | Q-proxyreload-01 (10-spec Round 13): a turn start re-applies the proxy variables of the `env` settings key to the proxy rules only; its other entries keep their query-start value; split into its own requirement by critic CR-31 | C001-REQ-0834, C001-REQ-0836 | C001-TS-0856: now checks only that the other `env` entries keep their query-start value (C001-REQ-0834) | C001-TS-0857 (a proxy variable added between turns reaches the proxy rules, while `echo "[$HTTP_PROXY]"` in Bash prints "[]"); C001-TS-0858 (an additional directory added between turns applies, C001-REQ-0834); C001-TS-0859 (`NO_PROXY` added between turns); C001-TS-0860 (a proxy variable in an untrusted project file is not re-applied) | C001-TC-045 (the Bash-output steps of C001-TS-0856 and C001-TS-0857 by the extending C001-T-053, §8) |
 | Q-apiredirect-01 (10-spec Round 14): the model client follows no redirect; a 3xx answer is a non-retried API error naming the status | C001-REQ-0241; C001-IF-014 §2 and §7; ERR-API-009 | None | C001-TS-02092 (HTTP 300 to 399 with a `Location` on another server: not followed, not retried, status named, the credential not sent there); C001-TS-02093 (a redirect to the same server is not followed either, bearer token); C001-TS-02094 (a redirect answer to the WebFetch secondary request) | C001-TC-103 (C001-TS-02092, C001-TS-02093); C001-TC-065 (C001-TS-02094) |
-| Q-bashcwdgone-01 (10-spec Round 15): a start directory that no longer exists resets to the working directory with the notice; Q-bashwdgone-01 (Round 16): a missing working directory is an error result `not_found` (ERR-TOOL-009) naming it, the command not run | C001-REQ-0531, C001-REQ-0513, C001-REQ-0528; C001-IF-012 §9 start-directory check | C001-TS-0561: the "fails to start" row gets a new trigger (a failed spawn of the selected shell, `unix` and `win-gb` blocks) and a row for the missing working directory, because a missing start directory now starts in W | C001-TS-0566 (deleted, replaced or self-deleted start directory: W with the notice); C001-TS-0567 (start-directory reset and report reset in one command: one notice); C001-TS-0568 (W gone: `not_found` naming W, command not run, the query goes on) | C001-TC-104 (C001-TS-0566 to C001-TS-0568); C001-TC-052 (C001-TS-0561) |
+| Q-bashcwdgone-01 (10-spec Round 15): a start directory that no longer exists resets to the working directory with the notice; Q-bashwdgone-01 (Round 16): a missing working directory is an error result `not_found` (ERR-TOOL-009) naming it, the command not run | C001-REQ-0531, C001-REQ-0513, C001-REQ-0528; C001-IF-012 §9 start-directory check | C001-TS-0561: the "fails to start" row gets a new trigger (a failed spawn of the selected shell, `unix` and `win-gb` blocks) and a row for the missing working directory, because a missing start directory now starts in W | C001-TS-0566 (deleted, replaced or self-deleted start directory: W with the notice); C001-TS-0567 (start-directory reset and report reset in one command: one notice); C001-TS-0568 (W gone: `not_found` naming W, command not run, the query goes on) | C001-TC-104 (C001-TS-0566 to C001-TS-0568, C001-T-122); C001-TC-052 (C001-TS-0561; its missing-working-directory row in the C001-T-122 extension) |
 | Critic CR-27: a report path that holds no regular file is a bad report, inspected without following links and read without blocking | C001-REQ-0512, C001-REQ-0527; C001-IF-012 §9 step 3 | None | C001-TS-0565 (a directory; on Unix symbolic links to a file naming W/sub, to an empty file and dangling, and a FIFO; each resets with the notice and the call ends within its timeout) | C001-TC-052 |
 | Critic CR-25: on Windows the epilogue writes the Windows form (`pwd -W`), so a directory under a Git Bash mount such as `/tmp` is judged as the directory it denotes | C001-REQ-0525; C001-IF-012 §9 epilogue | CAP-05 test conventions: W lies under `%TEMP%` on Windows, and the epilogue is referred to C001-IF-012 §9 | C001-TS-0569 (W under `%TEMP%`: carry-over without a reset; a mount-form report written by the command is a bad report) | C001-TC-052 |
 | Critic CR-30: page requests accept no content coding; the cap counts the bytes received; order of the header checks | C001-REQ-0630, C001-REQ-0631, C001-REQ-0635; C001-IF-012 §10 | C001-TS-0674: outline with `Content-Length` 10 485 761 and 20 971 520; C001-TS-0675: rows where a 404 decides before the coding and where the coding decides before the cap | C001-TS-0684 (`gzip`, `br`, `deflate`, `GZIP`, `gzip, br` refused as `unsupported_media_type` naming the coding, before the body); C001-TS-0685 (`identity`, padded `Identity`, empty and absent are no coding); C001-TS-0686 (no `Accept-Encoding` on the direct and the proxy path) | C001-TC-065 |
@@ -367,14 +518,15 @@ case.
 | Q-mintty-01: a failed console-mode query on a terminal handle counts as interpreting control sequences; flush best-effort | C001-IF-004 "Terminal state", C001-REQ-1244, C001-REQ-1248 | Note under C001-TS-1332: names the three unit-level outcomes that §5 checks | None | C001-TC-085 (unit level; no mintty on CI) |
 | Q-bashcwd-01: final directory through a per-command report file named in `OXIGENT_CWD_FILE`; Q-bashcwdnone-01 (O-1): no report keeps the start directory without a notice; Q-bashcwdbad-01 (10-spec Round 13): a report that names no existing directory by an absolute path resets with the notice | C001-REQ-0511, C001-REQ-0512, C001-REQ-0527 to C001-REQ-0530; C001-IF-012 §9; C001-IF-001 §11 | C001-TS-0519: rows that end the shell, "cd sub && exit 0" included, keep the start directory without a notice; C001-TS-0516 to C001-TS-0524 and C001-TS-0547 to C001-TS-0550 otherwise stay valid because they observe `pwd` output | C001-TS-0557 (missing or empty report), C001-TS-0558 (timeout and interrupt before the epilogue), C001-TS-0559 (invalid report resets with the notice), C001-TS-0560 (a report the command writes itself), C001-TS-0561 (no report file remains, whatever ended the call), C001-TS-0562 (`env` inputs cannot redirect the file), C001-TS-0563 (two sessions at the same time) | C001-TC-052 |
 | Q-wslalias-01 (10-spec Round 12): the WSL app-execution alias is never used | C001-REQ-0522; C001-IF-012 §9 | None | C001-TS-0564 | C001-TC-046 |
-| ADR-derived constraints of Q-specrev-01: external `$ref` refused without fetching or reading (C001-ADR-004 item 5); linear-time pattern engine without look-around or backreferences (C001-ADR-004 item 6) | C001-REQ-0325, C001-REQ-0326 | None | C001-TS-03050 (external references refused), C001-TS-03051 (in-document references resolve), C001-TS-03052 (look-around and backreferences refused), C001-TS-03053 (other patterns accepted), C001-TS-03054 (a nested-quantifier pattern checks a hostile input in linear time) | C001-TC-018 |
+| ADR-derived constraints of Q-specrev-01: external `$ref` refused without fetching or reading (C001-ADR-004 item 5); linear-time pattern engine without look-around or backreferences (C001-ADR-004 item 6) | C001-REQ-0325, C001-REQ-0326 | None | C001-TS-03050 (external references refused), C001-TS-03051 (in-document references resolve), C001-TS-03052 (look-around and backreferences refused), C001-TS-03053 (other patterns accepted), C001-TS-03054 (a nested-quantifier pattern checks a hostile input in linear time) | C001-TC-107 (C001-T-116; the module-level checks in C001-TC-018 of C001-T-020) |
 
 ## 11. Items for the planner
 The C001-T-100 revision adds test data and locations that the Targets or preconditions of two
 tasks do not yet name:
 
-1. C001-T-020: add the target `crates/oxigent-it/tests/schema_refs.rs` (C001-TS-03050,
-   C001-TS-03051 need the recording connector of `test-connector`) and C001-T-011 to `depends_on`.
+1. C001-T-020: keep C001-T-011 in `depends_on`; the module-level reference checks of C001-TC-018
+   install the recording connector of `test-connector`. The target
+   `crates/oxigent-it/tests/schema_refs.rs` moves to C001-T-028 as `schema_rules.rs` (item 23).
 2. C001-T-047: add the forwarding mode of `crates/oxigent-it/src/recording_proxy.rs` to Targets
    (C001-TS-0856, C001-TS-0857, C001-TS-0859, C001-TS-0860; §2 `net`).
 
@@ -417,6 +569,684 @@ The critic fix pass of the revision (CR-24 to CR-36, Rounds 14 to 16) needs thes
    their query-start values" state that C001-T-047 verifies C001-TS-0856 and C001-TS-0857
    without their Bash-output steps, and that C001-T-053 verifies those steps. C001-T-053 gains
    the matching "Done when" item.
+
+The plan critic re-review (CR-12, CR-15; `20-plan/90-critic-report.md`) needs these task changes,
+consolidated over both CR-12 passes. They follow the reading rules and the table of §8: a scenario
+leaves the `verified_by` of a task whose `depends_on` closure lacks a part its steps need and joins
+the `verified_by` of the task that runs it. A task left with no scenario lists its test case (lint
+TR-07 accepts a TC). "Done when" items that read "All scenarios in `verified_by` pass" stay
+wherever the task still lists scenarios; for a receiving task that item now covers the added
+scenarios, and its DoD line gains the capability DoD item named below. Items 9 to 11 correct the
+record of tasks already done; they need no reopening, because their module-level tests exist.
+
+8. Dependency edges (§8), each inside one milestone; the planner adds them to the task frontmatter
+   and to the graph and table of `40-work-breakdown.md`:
+   - C001-T-029 `depends_on` gains C001-T-025;
+   - C001-T-030 `depends_on` gains C001-T-024;
+   - C001-T-086 `depends_on` gains C001-T-085.
+9. C001-T-004 (done): `verified_by` becomes `[C001-TC-005]`; C001-TS-0736 to C001-TS-0739 stay in
+   the `verified_by` of C001-T-039, which runs them in its extension of C001-TC-005
+   (`bash_rules.rs`); C001-T-039 Targets: the `bash_rules.rs` row adds "the C001-TC-005
+   extension, with the stub Bash tool".
+10. C001-T-005 (done): `verified_by` becomes `[C001-TC-006]`; C001-TS-0618 and C001-TS-0619 stay
+    in the `verified_by` of C001-T-064, which runs them in its extension of C001-TC-006
+    (`web_fetch_tool.rs`).
+11. C001-T-006 (done): `verified_by` removes C001-TS-01031, C001-TS-01038 and C001-TS-01039 and
+    becomes `[C001-TS-01032, C001-TS-01033, C001-TS-01034, C001-TS-01035, C001-TS-01042,
+    C001-TS-01043]`; the three scenarios join C001-T-024, C001-T-023 and stay with C001-T-019.
+12. C001-T-007 (blocked):
+    - `verified_by`: `[C001-TC-003, C001-TS-07501, C001-TS-07502]`.
+    - Done when: the first item reads "C001-TS-07501 and C001-TS-07502 pass on Linux, macOS and
+      Windows, the schema-validity half of C001-TS-07501 with C001-T-008, and the value-level
+      checks of C001-TC-003 pass: each subtype and terminal reason of C001-IF-002 §5 has its own
+      variant and serialised name, and the pairings of its table hold (C001-DOD-001)".
+13. C001-T-010:
+    - `verified_by`: `[C001-TC-008]`.
+    - Targets: the `table.rs` row reads "Module level: schema validation, alias resolution,
+      non-alias pass-through, default model".
+    - Verification: unchanged.
+    - Done when: replace the first item with "The module-level part of C001-TC-008 passes on
+      Linux, macOS and Windows: every alias resolves to its model ID, a non-alias value passes
+      unchanged, no model gives the table's default; its scenarios count through the C001-T-028
+      extension (C001-DOD-002)".
+14. C001-T-011:
+   - `verified_by`: remove C001-TS-02008, C001-TS-02009, C001-TS-02010, C001-TS-02075,
+     C001-TS-02085, C001-TS-02086, C001-TS-02087 and C001-TS-02089; the list becomes
+     `[C001-TC-009]` (lint TR-07 accepts a TC; this task owns its module-level part).
+   - Intent: the start-check scenarios run in the C001-T-028 extension of C001-TC-009
+     (`crates/oxigent-it/tests/start_checks.rs`), for the reason already given for C001-TC-103 in
+     the "Redirects" line; the "Recording proxy" line reads "which the module-level part of
+     C001-TC-009 self-tests first; the C001-T-028 extension of C001-TC-009, C001-TC-062,
+     C001-TC-063, C001-TC-108 and C001-TC-094 use it".
+   - Targets: the `recording_proxy.rs` row reads "used by C001-TC-009 (self-test and the
+     C001-T-028 extension), C001-TC-062, C001-TC-063, C001-TC-108 and C001-TC-094".
+   - Verification: unchanged (`cargo test -p oxigent-model net proxy tls redirect`;
+     `cargo test -p oxigent-model --features test-connector`; `cargo tree -i aws-lc-sys`).
+   - Done when: replace "All scenarios in `verified_by` pass on Linux, macOS and Windows
+     (C001-DOD-002)" with "The module-level part of C001-TC-009 passes on Linux, macOS and
+     Windows; its scenarios count through the C001-T-028 extension (C001-DOD-002)".
+     Replace the item "A `socks5://` or scheme-less proxy value fails the session start ...
+     (C001-TS-02085 to C001-TS-02087)" with two items: "The proxy rule function returns
+     ERR-CFG-021, marked not retryable, naming the first rejected variable in the order of
+     C001-IF-014 §2 for a `socks5://`, other-scheme or scheme-less value, accepts `http` and
+     `https` values, skips empty ones, and `NO_PROXY` exempts no value (matrix test)" and "Neither
+     the Display text nor the Debug output of that error contains the rejected value". Keep the
+     second-evaluation item. The recording-proxy item reads "The recording proxy exists in
+     `oxigent-it` and C001-TC-009 self-tests it".
+15. C001-T-012: `verified_by` becomes `[C001-TC-010]`; C001-TS-01044 stays with C001-T-024, which
+    runs it in its extension of C001-TC-010 (`partial_messages.rs`). Done when: unchanged.
+16. C001-T-013:
+    - `verified_by`: `[C001-TC-011]`.
+    - Intent "Proxy-value error": replace "the start scenarios are verified in C001-T-011" with
+      "the start-check scenarios run in the C001-T-028 extension of C001-TC-009, and C001-T-011
+      owns the module-level rule matrix of C001-TC-009". Add a line "Scenarios: the header and
+      base-URL scenarios run in the C001-T-028 extension of C001-TC-011, the option and
+      start-error scenarios in C001-TC-025 (C001-T-027) and C001-TS-02080 in C001-TC-032
+      (C001-T-034), because each needs `query()`, the options builder or the turn loop (§8)".
+    - Targets and Verification: unchanged.
+    - Done when: replace the first item with "The module-level part of C001-TC-011 passes on
+      Linux, macOS and Windows: `x-api-key` or `Authorization: Bearer` from a given credential,
+      header values marked sensitive and absent from `Debug`, the base-URL check accepting and
+      rejecting the forms of C001-TS-02076 and C001-TS-02077 with ERR-CFG-016 naming the URL, and
+      the SSE parser on the `sse` fixtures; its scenarios count through C001-TC-025, the C001-T-028
+      extension and C001-TC-032 (C001-DOD-002)".
+17. C001-T-014:
+    - `verified_by`: `[C001-TC-012]`.
+    - Targets: the `request.rs` row reads "Golden request bodies per thinking, effort,
+      unsupported-parameter and cache-marker case (module level)".
+    - Verification: unchanged.
+    - Done when: replace the first item with "The golden bodies of C001-TC-012 pass on Linux, macOS
+      and Windows (thinking modes and budget, effort, unsupported parameters dropped, at most 4
+      cache markers, none with the 1-hour lifetime); its scenarios count through C001-TC-025, the
+      C001-T-028 extension and C001-TC-074 (C001-DOD-002)". Keep the prefix item.
+18. C001-T-015:
+    - `verified_by`: `[C001-TC-013]`.
+    - Targets: the `retry.rs` row reads "Driver-level paused-clock tests against the mock
+      Messages API server (module level)".
+    - Verification: unchanged.
+    - Done when: replace the first item with "The module-level part of C001-TC-013 passes on
+      Linux, macOS and Windows: each status and failure of C001-IF-014 §7 classified, attempt
+      counts and backoff delays with jitter kept within `max_backoff`, `retry-after` floors, the
+      header timeout, no retry after a forwarded content event, policy validation; its scenarios
+      count through the C001-T-029 extension and C001-TC-025 (C001-DOD-002)". Keep the
+      dropped-request item.
+19. C001-T-016:
+    - `verified_by`: `[C001-TC-014]`.
+    - Targets and Verification: unchanged.
+    - Done when: replace the first item with "The module-level part of C001-TC-014 passes on
+      Linux, macOS and Windows: usage counted once per response ID, per-model accumulation, cost
+      from the table prices with web-search requests, an unpriced model reported; its scenarios
+      count through the C001-T-029 extension (C001-DOD-002)".
+20. C001-T-017:
+    - `verified_by`: `[C001-TC-015]`.
+    - Targets and Verification: unchanged.
+    - Done when: replace the first item with "The precedence function of C001-TC-015 passes on
+      Linux, macOS and Windows for each row of the precedence table, empty values skipped,
+      `CLAUDE_CODE_OAUTH_TOKEN` ignored and no source giving the missing-credential result; its
+      scenarios count through the C001-T-027 and C001-T-050 extensions of C001-TC-015
+      (C001-DOD-002)".
+21. C001-T-018:
+    - `verified_by`: `[C001-TS-01086, C001-TS-01087]`.
+    - Targets and Verification: unchanged.
+    - Done when: replace the first item with "C001-TS-01086, C001-TS-01087 and the module-level
+      diagnostics checks of C001-TC-016 (record fields, levels, routing, redaction of a given
+      record) pass on Linux, macOS and Windows; C001-TS-01097 to C001-TS-01100 and C001-TS-01103
+      count through the C001-T-029 extension, C001-TS-01088 and C001-TS-01089 through C001-TC-068,
+      C001-TS-01090 through C001-TC-097 (C001-DOD-001)".
+22. C001-T-019:
+    - `verified_by`: `[C001-TS-01001, C001-TS-01002, C001-TS-01037, C001-TS-01039]`.
+    - Targets, Verification and Done when: unchanged; C001-T-023 and C001-T-029 extend
+      `session_stream.rs`.
+23. C001-T-020:
+    - `verified_by`: `[C001-TC-018]` (remove C001-TS-03001 to C001-TS-03009, C001-TS-03044,
+      C001-TS-03045 and C001-TS-03050 to C001-TS-03054).
+    - Intent "Schema rules": the scenarios as written run in C001-TC-107 (C001-T-028), because
+      they register the tool through the options builder of C001-T-027 and C001-TS-03054 also
+      needs dispatch and the turn loop; this task checks the same rules at the compile and
+      validate functions (C001-TC-018). Add a line "Scenarios: the scenarios of C001-TC-018 run in
+      its C001-T-023 extension (scripted calls) and C001-T-028 extension (options builder), and
+      C001-TS-03008 in C001-TC-055 (C001-T-055), §8".
+    - Targets: remove the `crates/oxigent-it/tests/schema_refs.rs` row; the `tool_schema.rs` row
+      reads "Names, dialects; module-level checks of external and in-document references with
+      the recording connector installed, look-around and backreference patterns, linear-time
+      pattern check, invalid input".
+    - Step outline 5: name the module-level checks of C001-TC-018 instead of C001-TS-03050 to
+      C001-TS-03054.
+    - Verification: replace `cargo test -p oxigent-it --test schema_refs --features
+      oxigent-model/test-connector` with `cargo test -p oxigent-core --test tool_schema --features
+      oxigent-model/test-connector` (the reference checks install the recording connector).
+    - Done when: replace the first item with "The module-level part of C001-TC-018 passes on
+      Linux, macOS and Windows: the name rule, dialect selection, and the schema compile and
+      validate functions; its scenarios count through C001-TC-107, the C001-T-023 and C001-T-028
+      extensions of C001-TC-018 and C001-TC-055 (C001-DOD-003)". Add "The schema compile function
+      refuses each external reference form with ERR-CFG-009 naming the tool while the recording
+      connector records no lookup and no connection and no file is read, resolves in-document
+      references, refuses look-around and backreferences in `pattern` and `patternProperties`, and
+      validates `^(a+)+$` against 100 000 characters "a" followed by "!" in less than 1 s".
+24. C001-T-021: `verified_by` becomes `[C001-TC-019]`; C001-TS-03024 joins C001-T-030, which runs
+    it in its extension of C001-TC-019 (`interrupt.rs`). Done when: unchanged.
+25. C001-T-022:
+    - `verified_by`: `[C001-TC-020]`.
+    - Intent: add a line "Scenarios: the dispatch scenarios run in the C001-T-023 extension of
+      C001-TC-020, because request 2 and the result message come from the turn driver; the
+      permission scenarios run in C001-TC-041 and C001-TC-043, the cancellation scenario in the
+      C001-T-030 extension of C001-TC-019 (§8)".
+    - Targets: the `dispatch.rs` row reads "Dispatcher-level tests (module level); C001-T-023 adds
+      the scenarios as written to the same file".
+    - Verification: unchanged.
+    - Done when: replace the first item with "The module-level part of C001-TC-020 passes on
+      Linux, macOS and Windows: called directly with test-tool calls, the dispatcher runs
+      read-only calls concurrently and mutating calls one at a time in call order, returns one
+      result per call in call order, turns a handler error or panic into an error result, and
+      drops a cancelled handler's future; its scenarios count through the C001-T-023 extension,
+      C001-TC-041, C001-TC-043 and the C001-T-030 extension of C001-TC-019 (C001-DOD-003)".
+26. C001-T-023:
+    - `verified_by`: remove C001-TS-01008, C001-TS-01017, C001-TS-01019, C001-TS-02050,
+      C001-TS-02051 and C001-TS-02072; add C001-TS-01038, C001-TS-01049, C001-TS-01102 (C001-TC-017
+      extension), C001-TS-03002, C001-TS-03007, C001-TS-03009, C001-TS-03045 (C001-TC-018
+      extension), C001-TS-03010, C001-TS-03014, C001-TS-03015, C001-TS-03016, C001-TS-03017,
+      C001-TS-03018, C001-TS-03022, C001-TS-03023, C001-TS-03032, C001-TS-03033, C001-TS-03036
+      (C001-TC-020 extension). 33 scenarios.
+    - Intent: a line per extension, worded as the "Redirect scenarios" line of C001-T-028; the
+      DoD line adds C001-DOD-003.
+    - Targets: add `crates/oxigent-core/tests/tool_calls.rs` › custom-tool call tests (extension
+      of C001-TC-018); modify `crates/oxigent-core/tests/session_stream.rs` (extension of
+      C001-TC-017) and `crates/oxigent-core/tests/dispatch.rs` (extension of C001-TC-020).
+    - Preconditions: unchanged (C001-T-019, C001-T-020 and C001-T-021 are in its closure).
+    - Verification: add `cargo test -p oxigent-core --test session_stream`,
+      `cargo test -p oxigent-core --test dispatch` and `cargo test -p oxigent-core --test tool_calls`.
+    - Estimate: L; grows from 21 to 33 scenarios (18 added, 6 removed). Size flag.
+27. C001-T-024: `verified_by` adds C001-TS-01031 (C001-TC-022); it keeps C001-TS-01044 (its
+    extension of C001-TC-010) and C001-TS-01047, whose interrupt and cancel rows C001-T-030 also
+    lists (rule 4 of §8). Targets: the `partial_messages.rs` row adds "C001-TS-01031; the
+    transport-failure row of C001-TS-01047; C001-TS-01044 as the extension of C001-TC-010".
+28. C001-T-025:
+    - `verified_by`: `[C001-TS-01019, C001-TS-02029]`.
+    - Intent: add a line "Scenarios: C001-TS-02026 to C001-TS-02028 and C001-TS-02030 to
+      C001-TS-02032 need the options builder, per-model usage or HTTP retries and run in the
+      C001-T-029 extension of C001-TC-023 (§8)".
+    - Done when: replace the first item with "C001-TS-01019, C001-TS-02029 and the module-level
+      checks of the fallback walk in C001-TC-023 pass on Linux, macOS and Windows (C001-DOD-001,
+      C001-DOD-002)".
+29. C001-T-026:
+    - `verified_by`: `[C001-TC-024]`.
+    - Targets: the `context_account.rs` row reads "Module level: threshold from the window of the
+      model table, the 200 000 default, the configured value capped, the minimum of 100 000, the
+      settings value parsed, after a switch of model".
+    - Verification: unchanged.
+    - Done when: replace the first item with "The module-level part of C001-TC-024 passes on
+      Linux, macOS and Windows; its scenarios count through the C001-T-074 extension of
+      C001-TC-024 (C001-DOD-010)".
+30. C001-T-027:
+    - `verified_by`: add C001-TS-02002, C001-TS-02073, C001-TS-02074, C001-TS-02076,
+      C001-TS-02077, C001-TS-02078, C001-TS-02081 (C001-TC-025) and C001-TS-02007,
+      C001-TS-02012, C001-TS-02013 (its extension of C001-TC-015). 16 scenarios.
+    - Intent: the DoD line adds C001-DOD-002.
+    - Targets: the `facade.rs` row adds "the CAP-02 option and start-error scenarios of
+      C001-TC-025 and the C001-TC-015 extension".
+    - Verification: unchanged.
+    - Estimate: L; grows from 6 to 16 scenarios. Size flag.
+31. C001-T-028:
+    - `verified_by`: add C001-TS-02008, C001-TS-02009, C001-TS-02010, C001-TS-02075,
+      C001-TS-02085, C001-TS-02086, C001-TS-02087, C001-TS-02089 (its extension of C001-TC-009)
+      and C001-TS-03050, C001-TS-03051, C001-TS-03052, C001-TS-03053, C001-TS-03054
+      (C001-TC-107) from the first pass; add C001-TS-02023, C001-TS-02024, C001-TS-02025
+      (C001-TC-008 extension), C001-TS-02001, C001-TS-02003, C001-TS-02079 (C001-TC-011
+      extension), C001-TS-02033, C001-TS-02034, C001-TS-02035, C001-TS-02036, C001-TS-02037,
+      C001-TS-02055, C001-TS-02056, C001-TS-02057, C001-TS-02058, C001-TS-02082 (C001-TC-012
+      extension), C001-TS-02050, C001-TS-02051, C001-TS-02072 (C001-TC-021 extension) and
+      C001-TS-03001, C001-TS-03003, C001-TS-03004, C001-TS-03005, C001-TS-03006, C001-TS-03044
+      (C001-TC-018 extension). 56 scenarios.
+    - Intent: one line per extension and one for C001-TC-107, worded as the "Redirect
+      scenarios" line; the DoD line adds C001-DOD-003 (CAP-03 scenarios).
+    - Targets: add `crates/oxigent-it/tests/start_checks.rs` (extension of C001-TC-009),
+      `crates/oxigent-it/tests/schema_rules.rs` (C001-TC-107, with the recording connector and
+      the mocked model client), `crates/oxigent-it/tests/model_selection.rs` (C001-TC-008),
+      `crates/oxigent-it/tests/http_client.rs` (C001-TC-011),
+      `crates/oxigent-it/tests/request_shape.rs` (C001-TC-012),
+      `crates/oxigent-it/tests/api_errors.rs` (C001-TC-021) and
+      `crates/oxigent/tests/custom_tools.rs` (C001-TC-018), each › tests through `query()` or a
+      `Client` against `mock-api` or the mocked model client.
+    - Preconditions: add that C001-T-010, C001-T-011, C001-T-013 and C001-T-014 (through
+      C001-T-027) and C001-T-020 (through C001-T-022 and C001-T-023) are done, which the existing
+      `depends_on` already implies.
+    - Verification: add `cargo test -p oxigent-it --test start_checks`, `--test schema_rules`,
+      `--test model_selection`, `--test http_client`, `--test request_shape`, `--test api_errors`
+      (each with `-p oxigent-it`) and `cargo test -p oxigent --test custom_tools`.
+    - Estimate: L; grows from 18 to 56 scenarios. Size flag: the largest growth of the plan; see
+      item 43.
+32. C001-T-029:
+    - `depends_on`: add C001-T-025 (item 8).
+    - `verified_by`: add C001-TS-01005, C001-TS-01051, C001-TS-01052, C001-TS-01053,
+      C001-TS-01054, C001-TS-01056 (C001-TC-017 extension; rows per §8), C001-TS-01017
+      (C001-TC-027), C001-TS-01097, C001-TS-01098, C001-TS-01099, C001-TS-01100, C001-TS-01103
+      (C001-TC-016 extension), C001-TS-02026, C001-TS-02027, C001-TS-02028, C001-TS-02030,
+      C001-TS-02031, C001-TS-02032 (C001-TC-023 extension), C001-TS-02040, C001-TS-02041,
+      C001-TS-02042, C001-TS-02043, C001-TS-02044, C001-TS-02045, C001-TS-02046, C001-TS-02047,
+      C001-TS-02048, C001-TS-02049, C001-TS-02052, C001-TS-02053, C001-TS-02071, C001-TS-02083
+      (C001-TC-013 extension) and C001-TS-02059 to C001-TS-02067 (C001-TC-014 extension). 53
+      scenarios.
+    - Intent: one line per extension; the DoD line adds C001-DOD-002.
+    - Targets: add `crates/oxigent-it/tests/retry_http.rs` (C001-TC-013),
+      `crates/oxigent-core/tests/usage_cost.rs` (C001-TC-014),
+      `crates/oxigent-it/tests/diagnostics.rs` (C001-TC-016) and
+      `crates/oxigent-it/tests/fallback_http.rs` (C001-TC-023); modify
+      `crates/oxigent-core/tests/session_stream.rs` (C001-TC-017) and `limits.rs` (C001-TS-01017).
+    - Preconditions: add C001-T-025 done.
+    - Verification: add `cargo test -p oxigent-it --test retry_http`, `--test diagnostics`,
+      `--test fallback_http` (each with `-p oxigent-it`), `cargo test -p oxigent-core --test
+      usage_cost` and `cargo test -p oxigent-core --test session_stream`.
+    - Estimate: M; grows from 12 to 53 scenarios. Size flag; see item 43.
+33. C001-T-030:
+    - `depends_on`: add C001-T-024 (item 8).
+    - `verified_by`: add C001-TS-01047 (interrupt and cancel rows), C001-TS-01050, C001-TS-01054
+      (the two interrupt rows), C001-TS-01056 (the `aborted_tools` row) (C001-TC-028) and
+      C001-TS-03024 (its extension of C001-TC-019). 23 scenarios.
+    - Intent: the DoD line adds C001-DOD-003. Targets: the `interrupt.rs` row adds these
+      scenarios and the C001-TC-019 extension. Preconditions: add C001-T-024 done.
+      Verification: unchanged.
+    - Estimate: L; grows from 18 to 23 scenarios. Size flag (moderate).
+34. C001-M-03 tasks:
+    - C001-T-031: `verified_by` removes C001-TS-0808 (C001-TC-074).
+    - C001-T-032: `verified_by` removes C001-TS-0823 (C001-TC-088).
+    - C001-T-034: `verified_by` removes C001-TS-0818 and C001-TS-0820 (C001-TC-053) and adds
+      C001-TS-02080; Targets: the `settings_merge.rs` row adds "C001-TS-02080 (the `env` key
+      with an invalid `ANTHROPIC_BASE_URL`)"; the DoD line keeps C001-DOD-002.
+    - C001-T-038: `verified_by` removes C001-TS-0786 (C001-TC-057).
+    - C001-T-041: `verified_by` removes C001-TS-0758 (C001-TC-074).
+    - C001-T-042: `verified_by` removes C001-TS-0705 (C001-TC-058).
+    - C001-T-043: `verified_by` adds C001-TS-01008 and C001-TS-03011 (C001-TC-041,
+      `dispatch.rs`); the DoD line adds C001-DOD-001 and C001-DOD-003.
+    - C001-T-045: `verified_by` adds C001-TS-03012 and C001-TS-03013 (C001-TC-043); the DoD line
+      adds C001-DOD-003.
+    - Every C001-M-03 task whose permission tests name a built-in tool (Read, Write, Edit, Glob,
+      Grep, Bash, WebFetch, WebSearch): the Targets row of its test file names the stub tool of
+      rule 3 of §8.
+35. C001-M-04 tasks other than C001-T-062 to C001-T-064:
+    - C001-T-050: `verified_by` adds C001-TS-01054 (its key-helper row, C001-TC-049) and
+      C001-TS-02004, C001-TS-02005, C001-TS-02006, C001-TS-02011, C001-TS-02068 and
+      C001-TS-02069 (its extension of C001-TC-015); Intent adds a line "Credential scenarios: the
+      precedence and init scenarios whose rows include the key-helper option or the settings
+      `apiKeyHelper` key run here, as the extension of C001-TC-015 (§8)"; Targets: the
+      `key_helper.rs` row adds that extension; the DoD line adds C001-DOD-001. Grows from 9 to 16
+      scenarios. Size flag.
+    - C001-T-053: `verified_by` adds C001-TS-0818 and C001-TS-0820 and removes C001-TS-0530; the
+      DoD line adds C001-DOD-008.
+    - C001-T-054: `verified_by` removes C001-TS-03020 and C001-TS-03038 (C001-TC-072).
+    - C001-T-055: `verified_by` adds C001-TS-03008; Targets: the `read.rs` row adds "C001-TS-03008
+      through the session with the mocked model client"; the DoD line adds C001-DOD-003.
+    - C001-T-057: `verified_by` adds C001-TS-0786; the DoD line adds C001-DOD-007.
+    - C001-T-058: `verified_by` adds C001-TS-0705; the DoD line adds C001-DOD-007.
+    - C001-T-066: `verified_by` adds C001-TS-01036 (C001-TC-067); the DoD line adds
+      C001-DOD-001.
+36. C001-T-062:
+    - `verified_by`: remove C001-TS-0661.
+    - Intent "Revised scenario": C001-TS-0661 runs as written in C001-TC-108 (C001-T-064),
+      because its secondary-request, query-stream and tool-result steps need the WebFetch tool;
+      this task checks the direct path at the fetch layer (C001-TC-062).
+    - Targets: the `web_fetch_net.rs` row reads "Every scenario in `verified_by`; fetch-layer
+      check of the direct path with valid proxy variables and no opt-in".
+    - Verification: unchanged.
+    - Done when: add "With valid proxy variables set and no opt-in, the fetch layer connects
+      directly to the checked address, the recording proxy records 0 requests and no ERR-CFG-021
+      is returned".
+37. C001-T-063:
+    - `verified_by`: remove C001-TS-0664 and C001-TS-0665.
+    - Intent "Unsupported proxy value": replace the sentence "C001-TS-0664 and C001-TS-0665
+      (revised) also assert ..." with "C001-TS-0664 and C001-TS-0665 run as written in
+      C001-TC-108 (C001-T-064); this task checks at the fetch layer that accepted, unset and
+      empty values and `NO_PROXY` hosts select the proxy or the direct path and give neither
+      ERR-CFG-021 nor `network_failure` (C001-TC-063)".
+    - Targets: the `web_fetch_redirect_proxy.rs` row reads "Every scenario in `verified_by`;
+      fetch-layer proxy-selection checks; `@slow` deadline case in the scheduled job".
+    - Verification: unchanged.
+    - Done when: add "With the opt-in, the fetch layer sends the page request through the proxy
+      of the URL's scheme for each accepted value form, connects directly with the full check for
+      `NO_PROXY` hosts and unset or empty variables, and returns neither ERR-CFG-021 nor
+      `network_failure` for them".
+38. C001-T-064:
+    - `verified_by`: add C001-TS-0661, C001-TS-0664 and C001-TS-0665 (C001-TC-108).
+    - Targets: add `crates/oxigent-it/tests/web_fetch_proxy_paths.rs` › tests through `query()`
+      with the recording connector, the recording and forwarding proxies and `mock-api`
+      (C001-TC-108).
+    - Step outline 7: add C001-TS-0661, C001-TS-0664 and C001-TS-0665 as written.
+    - Verification: add `cargo test -p oxigent-it --test web_fetch_proxy_paths`.
+    - Estimate: 3 more scenarios; review the size with CR-14.
+39. C001-M-05 tasks:
+    - C001-T-067: `verified_by` adds C001-TS-01088, C001-TS-01089 and C001-TS-0530 (C001-TC-068);
+      the DoD line adds C001-DOD-001 and C001-DOD-005.
+    - C001-T-071: `verified_by` adds C001-TS-03020 and C001-TS-03038 (C001-TC-072); the DoD line
+      adds C001-DOD-003.
+    - C001-T-073: `verified_by` adds C001-TS-02054, C001-TS-0758 and C001-TS-0808 (C001-TC-074);
+      Targets add `crates/oxigent-it/tests/context_prefix.rs` › C001-TS-02054 against `mock-api`;
+      Verification adds `cargo test -p oxigent-it --test context_prefix`; the DoD line adds
+      C001-DOD-002, C001-DOD-007 and C001-DOD-008.
+    - C001-T-074: `verified_by` adds C001-TS-1005, C001-TS-1006, C001-TS-1007, C001-TS-1008 and
+      C001-TS-1048 to C001-TS-1055 (its extension of C001-TC-024, in `compaction.rs`); Intent adds
+      a line "Threshold scenarios: the scenarios of the context account of C001-T-026 observe a
+      summary request and run here (§8)"; Targets: the `compaction.rs` row adds that extension.
+      Grows from 15 to 27 scenarios. Size flag.
+40. C001-T-086: `depends_on` adds C001-T-085 (item 8); `verified_by` adds C001-TS-0823
+    (C001-TC-088); Preconditions add C001-T-085 done; the DoD line adds C001-DOD-008.
+41. C001-T-095: `verified_by` adds C001-TS-01055 (its extension of C001-TC-003); Targets add a recording hook for
+    the terminal reason of each result message in the shared test helpers of
+    `crates/oxigent-it/src/` and of the `oxigent-core` tests, and a step of the
+    `coverage` job in `.github/workflows/ci.yml` that fails on a value outside the nine reasons
+    of C001-TS-01055; Verification adds that step; the DoD line adds C001-DOD-001.
+42. CR-15, milestone exits: `10-strategy.md` §3 and the gates of `handoff.md` name the test cases
+    of the §8 Test cases column, or refer to that column:
+    - C001-M-01: C001-TC-001 to C001-TC-006 and C001-TC-105;
+    - C001-M-02: C001-TC-007 to C001-TC-028 with their extensions of this milestone, C001-TC-103
+      and C001-TC-107;
+    - C001-M-03: C001-TC-029 to C001-TC-045 and the C001-T-039 extension of C001-TC-005;
+    - C001-M-04: C001-TC-046 to C001-TC-067, C001-TC-102, C001-TC-104, C001-TC-108, the
+      C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006 and the
+      C001-T-050 extension of C001-TC-015;
+    - C001-M-05: C001-TC-068 to C001-TC-077 and the C001-T-074 extension of C001-TC-024;
+    - C001-M-07: C001-TC-091 to C001-TC-101 and the C001-T-095 extension of C001-TC-003.
+43. Size flags (CR-14). These tasks grow noticeably in this pass; the planner reviews their
+    estimates and may split them:
+    - C001-T-028: 18 to 56 scenarios (estimate L);
+    - C001-T-029: 12 to 53 scenarios (estimate M);
+    - C001-T-023: 21 to 33 scenarios (estimate L);
+    - C001-T-074: 15 to 27 scenarios (estimate L);
+    - C001-T-027: 6 to 16 scenarios (estimate L);
+    - C001-T-050: 9 to 16 scenarios (estimate M);
+    - C001-T-030: 18 to 23 scenarios (estimate L).
+    A split of C001-T-028 or C001-T-029 can move whole extensions (one row of the §8 table each)
+    to a new task whose `depends_on` holds C001-T-028 and C001-T-029 (and C001-T-025); the test
+    designer then changes only the Task column of §4 and the "Run by" column of §8.
+    Done: the planner split these tasks into C001-T-113 to C001-T-118 and added C001-T-119 to
+    C001-T-124 (§8, paragraph after the table). Where items 23 to 42 above name a receiving or
+    extending task that the split replaced (C001-T-023, C001-T-027, C001-T-028 and C001-T-029 in C001-M-02;
+    C001-T-037 to C001-T-043 and C001-T-045 in C001-M-03; C001-T-052, C001-T-064, C001-T-073 and
+    C001-T-074), the task files and §4 and §8 of this plan supersede them.
+
+The task split and the cross-check of every `verified_by` against §4 leave these follow-ups. The
+`verified_by` lists themselves match §4; no ownership mismatch is open.
+
+44. C001-TS-0830 (§8 "Known weak spots"): C001-T-050 gains a "Done when" item "C001-TS-0830
+    (C001-TC-034) still passes with a real key helper configured in the untrusted project file, and
+    the helper did not run (its marker file is absent)", and C001-TS-0830 joins its `verified_by`
+    (C001-T-036 keeps it; the scenario counts when both are done, rule 4 of §8). Alternative: move
+    C001-TS-0830 to C001-T-050 and keep a module-level check in C001-T-036.
+45. Recording permission handler (§8 "Known weak spots"): C001-T-045 Targets gain
+    "modify `crates/oxigent-it/src/handlers.rs` › recording permission handler: implement the public
+    handler trait of this task", and its "Done when" gains "the C001-TC-019 self-test of the
+    recording permission handler passes against the public trait". C001-T-021 Targets name the stub
+    trait the handler implements until then.
+46. C001-T-099 lists C001-TS-01099 (run in C001-T-117) and C001-TS-02023 and C001-TS-02025 (run in
+    C001-T-115), but neither task is in its `depends_on` closure; both are leaves before
+    C001-T-101. The planner adds C001-T-115 and C001-T-117 to the `depends_on` of C001-T-099, or
+    removes the three scenarios from its `verified_by`.
+47. Milestone exits (`10-strategy.md` §3 and the gates of `handoff.md`), to match the §8 table:
+    - C001-M-02: the parenthesis of extending tasks reads "C001-T-023, C001-T-024, C001-T-029,
+      C001-T-030 and C001-T-113 to C001-T-118"; C001-T-028 now extends no test case.
+    - C001-M-03: name C001-T-035 and C001-T-046 for the C001-TC-029 extension (C001-TS-0809,
+      C001-TS-0837), and "C001-TS-0714 and the root row of C001-TS-0721 in `test-linux-root`".
+    - C001-T-002 (done) and the `test-linux-root` job text: the job also runs the root row of
+      C001-TS-0721 and the root-gated module test of C001-T-042 (same `linux_root_` prefix; no job
+      change).
+48. Test-case levels: C001-TC-005 and C001-TC-035 to C001-TC-038 are now integration test cases
+    (§1), because their scenarios run through the session with the mocked model client in
+    C001-T-119 and C001-T-120. Task files that call their test files "unit" or "property tests"
+    only stay valid for the module-level part; no task change is needed.
+49. Release-build gate step: the step "Converter gate in a release build" of the `test` job
+    (`cargo test --release -p oxigent-tools --test markdown_gate`, C001-ADR-012 rule 7) is in
+    `.github/workflows/ci.yml` but in no task's Targets. The planner records it in the record
+    correction of C001-T-005 (done), which owns C001-TC-006, or in the Targets of C001-T-064, whose
+    Verification already runs that command. Done: C001-T-005 records the step in its Targets
+    (record correction), and the note under §7 says so (critic CR-21).
+
+The fix verification (critic CR-19; `20-plan/90-critic-report.md`, "Fix verification — CR-12 to
+CR-18") needs these task changes. They apply the reading rules of §8 to C001-M-03 after the
+settings-line reorder; the re-scan of every C001-M-03 task found, besides the cases CR-19 names,
+the untrusted-outcome scenarios of C001-T-035 (they need the filter of C001-T-036), C001-TS-0814,
+C001-TS-0826, C001-TS-0828 and C001-TS-0847 (trust and the filter), the block-outside rows of
+C001-TS-0788 (the programmatic layer and the merge), C001-TS-0798 and C001-TS-0831 (the turn-start
+reload of C001-T-047) and the `apiKeyHelper` row of C001-TS-0832 (the key helper of C001-T-050).
+Where they differ, these items supersede items 34 and 47. The DoD line of each task stays unless
+an item names an addition; each moved scenario stays in its capability DoD item (CAP-06
+C001-DOD-006, CAP-07 C001-DOD-007, CAP-08 C001-DOD-008).
+
+50. Dependency edge (§8), inside C001-M-03: C001-T-119 `depends_on` gains C001-T-044. The planner
+    adds it to the task frontmatter and to the graph and table of `40-work-breakdown.md`. It leaves
+    the critical path as it is (C001-T-119 is a leaf before C001-T-101).
+51. C001-T-032:
+    - `verified_by`: `[C001-TS-0810, C001-TC-030]` (remove C001-TS-0801 to C001-TS-0807).
+    - Intent: the "Order inside C001-M-03" line keeps the edge to C001-T-045 and reads that the
+      edge gives the settings tasks after it (C001-T-033 to C001-T-036) the engine and the
+      callback for their permission-outcome scenarios. The "Scenarios run elsewhere" line adds
+      "C001-TS-0802 to C001-TS-0807 need the merge of C001-T-034 and run in the C001-T-035
+      extension of C001-TC-030; C001-TS-0801 also needs the trusted-folder keys applied
+      (C001-REQ-0824) and runs in the C001-T-036 extension (`60-test-plan.md` §8)".
+    - Targets: the `settings_sources.rs` row reads "Module level: the file path of each source for
+      the default and a configured storage directory, the raw JSON per layer, a missing file as an
+      empty layer, Claude Code files never opened and never written; C001-TS-0810. C001-T-035 and
+      C001-T-036 add the other scenarios of C001-TC-030 to the same file".
+    - Verification: unchanged.
+    - Done when: replace the first item with "C001-TS-0810 and the module-level part of
+      C001-TC-030 pass on Linux, macOS and Windows: each selection of sources yields exactly the
+      files of C001-REQ-0801 to C001-REQ-0806, the saved-permission file with the local source
+      only, each loaded layer holds the raw JSON of its file, a missing file gives an empty layer
+      without a warning, and a file-open probe records no open of the Claude Code files of
+      C001-TS-0807; C001-TS-0801 to C001-TS-0807 count through the C001-T-035 and C001-T-036
+      extensions of C001-TC-030 (C001-DOD-008)".
+    - Estimate: M to S (1 scenario and module-level checks; the scenario work moves to C001-T-035
+      and C001-T-036). Size flag; see item 63.
+52. C001-T-033:
+    - `verified_by`: `[C001-TS-0827, C001-TS-0854, C001-TC-031]` (remove C001-TS-0821, C001-TS-0822,
+      C001-TS-0825, C001-TS-0826).
+    - Intent: add a line "Scenarios run elsewhere: C001-TS-0821, C001-TS-0822 and C001-TS-0825 end
+      in a deny outcome, which needs the merge of C001-T-034, and run in the C001-T-035 extension
+      of C001-TC-031; C001-TS-0826 checks that the trust filter does not withhold the programmatic
+      layer and runs in the C001-T-036 extension (`60-test-plan.md` §8)".
+    - Targets: the `settings_validate.rs` row reads "Module level: every invalid-entry kind,
+      every unparseable text, the programmatic layer parsed; C001-TS-0827, C001-TS-0854. C001-T-035
+      and C001-T-036 add the other scenarios of C001-TC-031 to the same file".
+    - Verification: unchanged.
+    - Done when: replace the first item with "C001-TS-0827, C001-TS-0854 and the module-level part
+      of C001-TC-031 pass on Linux, macOS and Windows: each invalid entry of C001-TS-0821 is
+      dropped from the typed layer with one warning of code "settings.invalid_entry" naming the
+      file and the key while the other entries stay, each text of C001-TS-0822 gives an empty layer
+      and one warning naming the file, and the programmatic layer of C001-TS-0825 parses into a
+      typed layer; C001-TS-0821, C001-TS-0822, C001-TS-0825 and C001-TS-0826 count through the
+      C001-T-035 and C001-T-036 extensions of C001-TC-031 (C001-DOD-008)". Keep the warnings item.
+    - Estimate: M to S (2 scenarios and module-level checks). Size flag; see item 63.
+53. C001-T-034:
+    - `verified_by`: remove C001-TS-0814, C001-TS-0828 and C001-TS-0847; the list becomes
+      `[C001-TS-02088, C001-TS-02080, C001-TS-0812, C001-TS-0813, C001-TS-0815, C001-TS-0816,
+      C001-TS-0817, C001-TS-0819]`.
+    - Intent: the "Scenarios run elsewhere" line adds "C001-TS-0814, C001-TS-0828 and C001-TS-0847
+      need the trust decision and the filter (C001-T-035, C001-T-036) and run in the C001-T-036
+      extension of C001-TC-032. C001-TS-0812 and C001-TS-0817 stay: their trust record is a fixture
+      file and their outcomes do not depend on trust (`model` and `hooks` are no sensitive keys)".
+    - Targets: the `settings_merge.rs` row adds "module-level check that deny and ask rules of the
+      project and local layers carry their source layer; C001-T-036 adds C001-TS-0814,
+      C001-TS-0828 and C001-TS-0847".
+    - Verification: unchanged.
+    - Done when: add "Deny and ask rules of the project and local layers reach the merged rule set
+      with their source layer recorded (module level); C001-TS-0814, C001-TS-0828 and C001-TS-0847
+      count through the C001-T-036 extension of C001-TC-032".
+    - Estimate: M (8 scenarios).
+54. C001-T-035:
+    - `verified_by`: remove C001-TS-0809, C001-TS-0833, C001-TS-0834, C001-TS-0836, C001-TS-0838,
+      C001-TS-0841, C001-TS-0842, C001-TS-0850, C001-TS-0852; add C001-TS-0802, C001-TS-0803,
+      C001-TS-0804, C001-TS-0805, C001-TS-0806, C001-TS-0807 (its extension of C001-TC-030) and
+      C001-TS-0821, C001-TS-0822, C001-TS-0825 (its extension of C001-TC-031). The list becomes
+      `[C001-TS-0835, C001-TS-0839, C001-TS-0840, C001-TS-0851, C001-TS-0853, C001-TS-0855,
+      C001-TS-0802, C001-TS-0803, C001-TS-0804, C001-TS-0805, C001-TS-0806, C001-TS-0807,
+      C001-TS-0821, C001-TS-0822, C001-TS-0825]`. 15 scenarios.
+    - Intent: replace the "Two tenants" line with "Settings scenarios (`60-test-plan.md` §8, critic
+      CR-19): the source, validation and programmatic-layer scenarios of C001-T-032 and C001-T-033
+      that end in a permission outcome or a model request need the merge of C001-T-034; this task
+      is the first after C001-T-034 off the critical branch C001-T-034 → C001-T-053 and runs them
+      as extensions of C001-TC-030 and C001-TC-031". Add "Scenarios run elsewhere: the scenarios
+      that expect the callback to be asked for an untrusted folder (C001-TS-0809, C001-TS-0833,
+      C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0841, C001-TS-0842, C001-TS-0850,
+      C001-TS-0852) need the filter of C001-T-036, which withholds the cloned repository's allow
+      rule, and run there".
+    - Targets: remove the `store.rs` row (C001-TS-0809 moves to C001-T-036); the `trust.rs` row
+      reads "Every decision path at module level (the trust decision as a value per row of
+      C001-TS-0833, C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0842, C001-TS-0850 and
+      C001-TS-0852); C001-TS-0835, C001-TS-0839, C001-TS-0840, C001-TS-0851, C001-TS-0853,
+      C001-TS-0855 with the recording trust handler"; add "modify
+      `crates/oxigent-core/tests/settings_sources.rs` › C001-TS-0802 to C001-TS-0807 (extension of
+      C001-TC-030)" and "modify `crates/oxigent-core/tests/settings_validate.rs` › C001-TS-0821,
+      C001-TS-0822, C001-TS-0825 (extension of C001-TC-031)", both through stub tools (rule 3 of
+      §8) and the recording permission handler.
+    - Verification: remove `cargo test -p oxigent-core --test store`; add `cargo test -p
+      oxigent-core --test settings_sources` and `cargo test -p oxigent-core --test
+      settings_validate`.
+    - Done when: add "The trust decision passes its module-level checks: option before record
+      before handler; the canonical-path lookup gives trusted for "/work/proj", "/work/proj/./sub/.."
+      and the link of C001-TS-0833 and not trusted for "/work/proj/sub", "/work/proj-evil" and
+      "/work"; no file of C001-TS-0836 declares trust; a handler error or panic gives not trusted
+      with one warning; the trust option wins over a handler; the permission outcomes of these
+      scenarios count through the C001-T-036 extension of C001-TC-033".
+    - Estimate: L (15 scenarios).
+55. C001-T-036:
+    - `verified_by`: remove C001-TS-0831; add C001-TS-0809 (its extension of C001-TC-029),
+      C001-TS-0833, C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0841, C001-TS-0842,
+      C001-TS-0850, C001-TS-0852 (its extension of C001-TC-033), C001-TS-0801 (C001-TC-030),
+      C001-TS-0826 (C001-TC-031), C001-TS-0814, C001-TS-0828, C001-TS-0847 (C001-TC-032). The list
+      becomes `[C001-TS-0829, C001-TS-0830, C001-TS-0832, C001-TS-0843, C001-TS-0848, C001-TS-0849,
+      C001-TS-0809, C001-TS-0833, C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0841,
+      C001-TS-0842, C001-TS-0850, C001-TS-0852, C001-TS-0801, C001-TS-0826, C001-TS-0814,
+      C001-TS-0828, C001-TS-0847]`. 20 scenarios.
+    - Intent: add "Trust-filter scenarios (`60-test-plan.md` §8, critic CR-19): the scenarios whose
+      untrusted outcome relies on a withheld key, or whose trusted outcome relies on a sensitive key
+      applied, run here, the first task with the filter: the untrusted-outcome scenarios of
+      C001-T-035 and the two tenants of C001-TS-0809 (extensions of C001-TC-033 and C001-TC-029),
+      C001-TS-0801 and C001-TS-0814 (trusted allow rules of the project and local files),
+      C001-TS-0826 (programmatic layer not withheld), C001-TS-0828 and C001-TS-0847 (deny and ask
+      rules left in place)". The weak-spot line adds "The key-helper step of the last row of
+      C001-TS-0848 is the same case; the `apiKeyHelper` row of C001-TS-0832 cannot pass before
+      C001-T-050 and runs only there (rule 4)". Add "Scenarios run elsewhere: C001-TS-0831 rewrites
+      the shared file after turn 1 and needs the turn-start reload of C001-T-047, so it runs there".
+    - Targets: the `sensitive_keys.rs` row adds "without C001-TS-0831; without the `apiKeyHelper`
+      row of C001-TS-0832"; add "modify `crates/oxigent-core/tests/trust.rs` (created by
+      C001-T-035) › the permission outcomes of C001-TS-0833, C001-TS-0834, C001-TS-0836,
+      C001-TS-0838, C001-TS-0841, C001-TS-0842, C001-TS-0850, C001-TS-0852", "modify
+      `crates/oxigent-core/tests/store.rs` › C001-TS-0809: two tenants with their own storage
+      directories started at the same time", "modify `crates/oxigent-core/tests/settings_sources.rs`
+      › C001-TS-0801", "modify `crates/oxigent-core/tests/settings_validate.rs` › C001-TS-0826" and
+      "modify `crates/oxigent-core/tests/settings_merge.rs` › C001-TS-0814, C001-TS-0828,
+      C001-TS-0847", each through stub tools (rule 3 of §8) and the recording permission handler.
+    - Verification: add `cargo test -p oxigent-core --test trust`, `--test store`, `--test
+      settings_sources`, `--test settings_validate` and `--test settings_merge` (each with `-p
+      oxigent-core`).
+    - Done when: the first item reads "All scenarios in `verified_by` pass on Linux, macOS and
+      Windows; C001-TS-0830 and the last row of C001-TS-0848 without their key-helper steps and
+      C001-TS-0832 without its `apiKeyHelper` row, which count through C001-T-050 (C001-DOD-008)".
+    - Estimate: S to L (20 scenarios). Size flag and critical-path note: item 63.
+56. C001-T-044:
+    - `verified_by`: remove C001-TS-0608 and C001-TS-0609; 10 scenarios.
+    - Intent: add "Scenarios run elsewhere: C001-TS-0608 reads the project source of an untrusted
+      folder and the second row of C001-TS-0609 the user settings file; both need the settings,
+      trust and filter tasks C001-T-032 to C001-T-036, which come after this task, and run in the
+      C001-T-119 extension of C001-TC-042 (`60-test-plan.md` §8). This task checks the domain rules
+      with rules in the options (C001-TS-0611 to C001-TS-0614)".
+    - Targets: the `web_rules.rs` row adds "C001-T-119 adds C001-TS-0608 and C001-TS-0609".
+    - Verification and Done when: unchanged.
+    - Estimate: M (10 scenarios).
+57. C001-T-045:
+    - `verified_by`: remove C001-TS-0764, C001-TS-0788 and C001-TS-0794; the list becomes
+      `[C001-TS-0763, C001-TS-0766, C001-TS-0767, C001-TS-0768, C001-TS-0769, C001-TS-0770,
+      C001-TS-0771, C001-TS-0789, C001-TS-0793, C001-TS-03012, C001-TS-03013]`. 11 scenarios.
+    - Intent: the "Scenarios" line adds "C001-TS-0764 and C001-TS-0794 apply the suggested update to
+      the running session (C001-REQ-0758, C001-T-046); the last two rows of C001-TS-0788 apply a
+      block-outside setting, which reaches the engine only through the programmatic layer and the
+      merge (C001-T-033, C001-T-034); all three run in the C001-T-046 extension of C001-TC-043".
+    - Targets: the `callback.rs` row adds "C001-T-046 adds C001-TS-0764, C001-TS-0788 and
+      C001-TS-0794".
+    - Verification: unchanged.
+    - Done when: add "A changed input is re-checked against deny rules and against the block-outside
+      settings given to the engine as values, and an allow answer returns its suggested update as a
+      value (module level); C001-TS-0764, C001-TS-0788 and C001-TS-0794 count through the
+      C001-T-046 extension of C001-TC-043".
+    - Estimate: L (11 scenarios; the callback, suggestion and changed-input implementation is large).
+58. C001-T-046:
+    - `verified_by`: remove C001-TS-0798; add C001-TS-0764, C001-TS-0788, C001-TS-0794 (its
+      extension of C001-TC-043). 20 scenarios.
+    - Intent: the "Scenarios moved here" line adds "C001-TS-0764, C001-TS-0788 and C001-TS-0794 from
+      C001-T-045 (session updates; the block-outside settings through the programmatic layer)". Add
+      "Scenarios run elsewhere: C001-TS-0798 expects a deny rule written between turns to apply in
+      turn 2, which needs the turn-start reload of C001-T-047; it runs there".
+    - Targets: add "modify `crates/oxigent-core/tests/callback.rs` (created by C001-T-045) ›
+      C001-TS-0764, C001-TS-0788, C001-TS-0794 (extension of C001-TC-043)"; the `updates.rs` row
+      adds "C001-T-047 adds C001-TS-0798".
+    - Verification: add `cargo test -p oxigent-core --test callback`.
+    - Done when: add "A session overlay and a failed-save overlay are re-applied to a rebuilt rule
+      set (module level); C001-TS-0798 counts through the C001-T-047 extension of C001-TC-044".
+    - Estimate: L (20 scenarios).
+59. C001-T-047:
+    - `verified_by`: add C001-TS-0798 (its extension of C001-TC-044) and C001-TS-0831 (its extension
+      of C001-TC-034). 12 scenarios.
+    - Intent: the "Size" line reads "twelve scenarios"; add "C001-TS-0798 (from C001-T-046) and
+      C001-TS-0831 (from C001-T-036) rewrite a settings file between turns, so they need this task
+      (`60-test-plan.md` §8)". The DoD line adds C001-DOD-007.
+    - Targets: add "modify `crates/oxigent-core/tests/updates.rs` (created by C001-T-046) ›
+      C001-TS-0798" and "modify `crates/oxigent-core/tests/sensitive_keys.rs` (created by
+      C001-T-036) › C001-TS-0831", both through stub tools (rule 3 of §8).
+    - Verification: add `cargo test -p oxigent-core --test updates` and `cargo test -p oxigent-core
+      --test sensitive_keys`.
+    - Done when: the first item adds C001-DOD-007.
+    - Estimate: M (12 scenarios, the M limit). Size flag; see item 63.
+60. C001-T-119:
+    - `depends_on`: add C001-T-044 (item 50).
+    - `verified_by`: add C001-TS-0608 and C001-TS-0609 (its extension of C001-TC-042). 17 scenarios.
+    - Intent: add a bullet "**C001-TC-042 (`web_rules.rs`):** C001-TS-0608 and C001-TS-0609, with
+      the stub web tool and the recording connector of C001-T-044"; the DoD line adds C001-DOD-006.
+    - Targets: add "modify `crates/oxigent-core/tests/web_rules.rs` (created by C001-T-044) ›
+      C001-TS-0608 and C001-TS-0609 as written".
+    - Preconditions: "C001-T-036, C001-T-044 and C001-T-046 done; through them C001-T-031 to
+      C001-T-035 and C001-T-037 to C001-T-045" (C001-T-044 is in its closure only through the new
+      edge).
+    - Verification: add `cargo test -p oxigent-core --test web_rules`.
+    - Done when: the first item reads "(C001-DOD-006, C001-DOD-007)".
+    - Estimate: L (17 scenarios).
+61. C001-T-050:
+    - `verified_by`: add C001-TS-0832 and C001-TS-0848 (their key-helper parts, its extension of
+      C001-TC-034; rule 4 of §8). 19 scenarios.
+    - Intent: the "Re-run of C001-TS-0830" line adds "and the key-helper step of the last row of
+      C001-TS-0848 (the cloned local file); it also runs the `apiKeyHelper` row of C001-TS-0832
+      with a real helper in the trusted project file, which cannot pass before this task";
+      the scenario count reads 19.
+    - Targets: the `sensitive_keys.rs` row adds "the last row of C001-TS-0848 with a real helper
+      in the untrusted local file, and the `apiKeyHelper` row of C001-TS-0832".
+    - Done when: add "The `apiKeyHelper` row of C001-TS-0832 passes with a real helper in the
+      trusted project file (the first model request carries its key), and the last row of
+      C001-TS-0848 passes with a real helper in the untrusted local file that did not run
+      (C001-DOD-008)".
+    - Estimate: L (19 scenarios).
+62. Records outside `50-tasks/`:
+    - `10-strategy.md` §3 and the gates of `handoff.md`: the C001-M-03 exit names C001-T-036
+      instead of C001-T-035 for C001-TS-0809 and the new extensions of the §8 C001-M-03 row; the
+      C001-M-04 exit adds the C001-T-050 extension of C001-TC-034.
+    - `40-work-breakdown.md`: the edge of item 50; the estimates of item 63 in the table, the totals
+      and the critical-path text; `10-strategy.md` §6 likewise.
+    - C001-T-119 Intent: the sentence "which needs the settings layers (C001-T-032 to C001-T-034),
+      workspace trust (C001-T-035), ..." adds "the trust filter (C001-T-036)" and, for the
+      C001-TC-042 scenarios, "the web-tool rules (C001-T-044)".
+63. Size flags and the critical path (CR-19):
+    - C001-T-036: S to L, 7 to 20 scenarios. Its branch C001-T-045 (day 19) → C001-T-032 →
+      C001-T-033 → C001-T-034 → C001-T-035 → C001-T-036 → C001-T-079 must end by day 25, when
+      C001-T-066 ends. Today it takes 5.5 days (day 24.5). With C001-T-036 at L and C001-T-032 and
+      C001-T-033 at S (items 51, 52; their scenario work moves to C001-T-035 and C001-T-036) it
+      takes 6 days (day 25): the critical path stays 39.5 days, with this branch tied. The other
+      settings branch, C001-T-034 → C001-T-053 → C001-T-066, gains 1 day of slack.
+    - Fallback if the planner keeps C001-T-032 or C001-T-033 at M: the nine scenarios of the
+      C001-T-036 extensions of C001-TC-029 and C001-TC-033 (C001-TS-0809, C001-TS-0833,
+      C001-TS-0834, C001-TS-0836, C001-TS-0838, C001-TS-0841, C001-TS-0842, C001-TS-0850,
+      C001-TS-0852) run in C001-T-047 instead. C001-T-047 then has 21 scenarios at L and leads only
+      to C001-T-089, off the critical path, and C001-T-036 keeps 11 at M (branch 6 days, day 25).
+      The test designer then changes only the Task column of §4 and the "Run by" column of §8.
+    - Totals with the primary choice: 11 S, 54 M, 59 L, 177.5 person-days (before the CR-20
+      change).
+    - Unchanged estimates: C001-T-034 M (8), C001-T-035 L (15), C001-T-044 M (10), C001-T-045 L
+      (11), C001-T-046 L (20), C001-T-047 M (12, the M limit), C001-T-119 L (17), C001-T-050 L (19).
+      No task lists more than 23 scenarios.
 
 Every other test location and CI job this plan names is in the Targets of the task in the Task
 column of §4 or in the note under §7.

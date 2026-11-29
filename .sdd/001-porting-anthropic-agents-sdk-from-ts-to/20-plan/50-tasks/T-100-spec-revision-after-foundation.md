@@ -7,7 +7,7 @@ artifact: plan/task
 milestone: "C001-M-01"
 status: todo
 depends_on: [C001-T-003, C001-T-004, C001-T-005, C001-T-103]
-implements: [C001-REQ-0204, C001-REQ-0236, C001-REQ-0237, C001-REQ-0239, C001-REQ-0240, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0449, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0520, C001-REQ-0522, C001-REQ-0523, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0608, C001-REQ-0609, C001-REQ-0617, C001-REQ-0618, C001-REQ-0629, C001-REQ-0630, C001-REQ-0631, C001-REQ-0632, C001-REQ-0633, C001-REQ-0634, C001-REQ-0729, C001-REQ-0834, C001-REQ-1243, C001-REQ-1244, C001-REQ-1248, C001-NFR-004]
+implements: [C001-REQ-0204, C001-REQ-0236, C001-REQ-0237, C001-REQ-0239, C001-REQ-0240, C001-REQ-0241, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0449, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0520, C001-REQ-0522, C001-REQ-0523, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0531, C001-REQ-0608, C001-REQ-0609, C001-REQ-0617, C001-REQ-0618, C001-REQ-0629, C001-REQ-0630, C001-REQ-0631, C001-REQ-0632, C001-REQ-0633, C001-REQ-0634, C001-REQ-0635, C001-REQ-0729, C001-REQ-0757, C001-REQ-0834, C001-REQ-0836, C001-REQ-1239, C001-REQ-1243, C001-REQ-1244, C001-REQ-1248, C001-NFR-004]
 satisfies_ac: []
 verified_by: [C001-TS-02008, C001-TS-03005, C001-TS-0479, C001-TS-0517, C001-TS-0519, C001-TS-0618, C001-TS-0632, C001-TS-0636, C001-TS-0661, C001-TS-0664, C001-TS-1311, C001-TS-1332]
 components: [C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-011, C001-COMP-012, C001-COMP-013, C001-COMP-015, C001-COMP-016]
@@ -30,7 +30,7 @@ behaviour depends on a revised item start only after this task.
 
 - **Owner:** P-01 with the spec writer (`/architect:revise spec 001`); the test designer maps the new scenarios in `60-test-plan.md`; the planner updates the task files; the implementer supplies the C001-T-003, C001-T-004, C001-T-005 and C001-T-103 outcomes.
 - **Decision sources (decided by P-01):** Q-specrev-01, Q-bashcwd-01, Q-webfetchbody-01, Q-webfetchcharset-01 (Round 4); Q-proxyscheme-01, Q-mintty-01 (Round 5); Q-proxyscheme-02 (Round 6); the ADR-derived constraints of C001-ADR-001 to C001-ADR-010 recorded under Q-specrev-01 (`10-strategy.md` §4.1).
-- **Open sub-cases (`10-strategy.md` §4.2), decided by P-01 in 10-spec questions-log Round 11 with the planner's proposals:** O-1 the Bash directory report when none is written (Q-bashcwdnone-01); O-2 the WebFetch charset when the header names no or an unknown label, and `<meta charset>` (Q-webfetchcharset-02); O-3 a proxy value without a scheme (Q-proxyscheme-03). Further decisions of the revision: Q-macoscase-01, Q-wslalias-01, Q-assumptions-01 (Round 12), Q-proxyreload-01, Q-bashcwdbad-01 (Round 13). The table after Targets names where each is recorded.
+- **Open sub-cases (`10-strategy.md` §4.2), decided by P-01 in 10-spec questions-log Round 11 with the planner's proposals:** O-1 the Bash directory report when none is written (Q-bashcwdnone-01); O-2 the WebFetch charset when the header names no or an unknown label, and `<meta charset>` (Q-webfetchcharset-02); O-3 a proxy value without a scheme (Q-proxyscheme-03). Further decisions of the revision: Q-macoscase-01, Q-wslalias-01, Q-assumptions-01 (Round 12), Q-proxyreload-01, Q-bashcwdbad-01 (Round 13), and in the critic fix pass Q-ctrlcinherit-01, Q-apiredirect-01 (Round 14), Q-bashcwdgone-01, Q-permjson-01 (Round 15) and Q-bashwdgone-01 (Round 16), plus the critic additions CR-30 and CR-31. `10-strategy.md` §4.1 and §4.2 name where each is recorded and which task builds it.
 - **Milestone rule:** this task stays in C001-M-01. It is ordered right after C001-T-103 so that the critic review and the G2 and G3 re-approvals run while C001-T-006 to C001-T-008 are built. If it is not done when C001-T-008 is done, C001-M-01 stays open and no C001-M-02 task starts (C001-RISK-014); it never slips into a later milestone.
 - **Calendar allowance:** effort L (spec writer and planner); up to 5 working days of calendar for the spec critic review and the G2 and G3 re-approvals, of which the 4 days of C001-T-006 to C001-T-008 overlap.
 - **Gate effect:** the revision puts 10-spec in revision; G2 is approved again, and 20-plan turns stale and is approved again (G3) after the plan files that cite the old wording are checked. C001-ADR-011 (written by the architect from the C001-T-103 outcome) enters 20-plan before that G3 re-approval.
@@ -62,24 +62,7 @@ Each row is one revision item; the spec writer records it citing its question or
 | modify | `10-spec/` › the 26 `[ASSUMPTION: …]` markers listed in `10-spec/85-open-items.md` | P-01 confirms each assumption or replaces it with a decided text; a replaced assumption becomes a revision item of this table, and the tasks that build it are re-checked by the planner (C001-RISK-017) |
 | modify | `20-plan/` › task files, `10-strategy.md` §4, `60-test-plan.md` §10 | The planner replaces the "as C001-T-100 records it" citations with the revised section and ID references and adds the new TS to the `verified_by` lists; the test designer maps every new TS to its test case |
 
-**Where the revision recorded the decisions (10-spec questions-log Rounds 11–13; the planner's task updates follow these IDs):**
-
-| Decision | Outcome | Recorded in | Built by |
-|---|---|---|---|
-| O-1, Q-bashcwdnone-01 (Round 11) | No directory report: start directory kept, no notice | C001-REQ-0527, C001-IF-012 §9 step 4, row "cd sub && exit 0" of C001-TS-0519, C001-TS-0557, C001-TS-0558 | C001-T-052 |
-| Q-bashcwdbad-01 (Round 13) | A report that names no existing directory by an absolute path resets with the notice | C001-REQ-0512, C001-REQ-0513, C001-IF-012 §9 step 3, C001-TS-0559, C001-TS-0560 | C001-T-052 |
-| Q-bashcwd-01 follow-ups | Report file removed in every outcome; `OXIGENT_CWD_FILE` beyond the reach of `env` inputs; simultaneous sessions kept apart | C001-REQ-0528 to C001-REQ-0530, C001-IF-001 §11, C001-TS-0561 to C001-TS-0563 | C001-T-052 |
-| O-2, Q-webfetchcharset-02 (Round 11) | UTF-8 for no or an unknown label, byte-order mark wins, `<meta charset>` not read | C001-REQ-0632, C001-REQ-0633, C001-REQ-0618, C001-IF-012 §10, C001-TS-0677 to C001-TS-0681 | C001-T-064 |
-| Q-webfetchbody-01 | 10 MiB cap, `too_large`, reading stops at the cap | C001-REQ-0630, C001-REQ-0631, C001-IF-012 §10, `errors.md` §2, C001-TS-0672 to C001-TS-0676 | C001-T-064 |
-| O-3, Q-proxyscheme-03 (Round 11) | A scheme-less proxy value is the same configuration error | C001-REQ-0239, C001-REQ-0240, C001-REQ-0634, C001-IF-014 §2, ERR-CFG-021 | C001-T-011, C001-T-034, C001-T-047, C001-T-063 |
-| Q-proxyreload-01 (Round 13) | A turn start re-applies only the proxy variables of the `env` key | C001-REQ-0834, C001-TS-0856, C001-TS-02090, C001-TS-02091 | C001-T-047 |
-| Q-wslalias-01 (Round 12) | The WSL app-execution alias is never used, also as a configured path | C001-REQ-0522, C001-REQ-0520, C001-REQ-0523, C001-IF-012 §9, C001-TS-0564 | C001-T-048 |
-| Q-macoscase-01 (Round 12) | macOS `case_rule_at` stays `Unknown`; accepted residual risk | C001-IF-011 §6, architecture §6.1 | C001-T-038 |
-| Q-assumptions-01 (Round 12) | All 26 assumption markers confirmed as written | The requirements citing Q-assumptions-01 | unchanged tasks |
-| C001-ADR-004 items 5, 6 | External `$ref` and look-around or backreference patterns rejected | C001-REQ-0325, C001-REQ-0326, C001-IF-012 §2, C001-TS-03050 to C001-TS-03054 | C001-T-020 |
-| C001-ADR-001 points 2, 8 | One explicit provider, none installed process-wide, `aws-lc-sys` banned | C001-CON-19, C001-NFR-004 | C001-T-002, C001-T-011 |
-| Q-proxyscheme-01 (CLI) | Status 3 (ERR-CLI-003), variable named, value hidden | C001-TS-1334 | C001-T-087 |
-| C001-T-005 outcome | Own converter on the `html5ever` tokenizer replaces htmd | C001-REQ-0608 | C001-T-005, C001-T-064 |
+**Where the revision recorded the decisions:** `10-strategy.md` §4.1 (items decided by P-01 or bound by an approved ADR) and §4.2 (sub-cases and questions decided during this task, 10-spec questions-log Rounds 11 to 16, with the critic additions CR-30 and CR-31) name, for every decision, the spec references that record it and the task that builds it. That table is the one record; the plan re-review replaced the earlier copy here, which had drifted (plan critic CR-16). The scenario mapping of every new or adjusted TS is in `60-test-plan.md` §10.
 
 **Items for the architect (not spec text; this task lists them, the architect writes them before the G3 re-approval):**
 
@@ -111,7 +94,7 @@ Each row is one revision item; the spec writer records it citing its question or
 ## Done when
 
 - [ ] Every row of Targets is recorded in the spec, citing its question or ADR
-- [ ] Every new behaviour (body cap, charset decoding, proxy-value error at start and after reload, proxy-value error on the WebFetch path, directory report file, schema pattern rejection, external `$ref`, CLI proxy error) has a REQ, an AC and a TS
+- [ ] Every new behaviour (body cap, charset decoding, content coding, proxy-value error at start and after reload, proxy variables re-applied at a turn start, proxy-value error on the WebFetch path, no redirect for model requests, directory report file, start-directory check, schema pattern rejection, external `$ref`, snake_case JSON of the permission values, CLI proxy error) has a REQ, an AC and a TS
 - [ ] The open sub-cases O-1 to O-3 are decided by P-01 and recorded; no task decided them earlier
 - [ ] P-01 has confirmed or replaced each of the 26 assumptions
 - [ ] `60-test-plan.md` maps every new TS, and the dependent tasks' `verified_by` list them
