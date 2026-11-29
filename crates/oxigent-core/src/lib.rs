@@ -6,11 +6,12 @@
 //! (C001-CON-02).
 
 pub mod context;
-pub mod credentials;
+pub mod credential;
 pub mod permission;
 pub mod process;
 pub mod prompt;
 pub mod runtime;
+pub mod secret;
 pub mod session_store;
 pub mod settings;
 pub mod tool;
