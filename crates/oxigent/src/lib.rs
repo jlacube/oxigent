@@ -6,9 +6,13 @@
 
 mod diagnostics;
 mod error;
+mod tool;
 
 pub use diagnostics::DiagnosticSink;
 #[cfg(feature = "tracing")]
 pub use diagnostics::TracingSink;
 pub use error::{BypassRefusal, ConfigError, ConfigErrorKind, Error, InvalidInputKind};
 pub use oxigent_protocol::{Diagnostic, DiagnosticLevel, MessageId, SessionId};
+pub use tool::{
+    BoxFuture, BuiltinTool, FnTool, Tool, ToolContent, ToolContext, ToolError, ToolOutput, tool,
+};

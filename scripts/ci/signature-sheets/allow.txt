@@ -1,23 +1,5 @@
 # Signature-sheet items not implemented yet (C001-T-008). One <crate>::<item> per line.
 # Later tasks remove their lines; the checker fails on a line whose item exists.
-oxigent::BoxFuture
-oxigent::BuiltinTool
-oxigent::BuiltinTool: Clone
-oxigent::BuiltinTool: Copy
-oxigent::BuiltinTool: Debug
-oxigent::BuiltinTool: Eq
-oxigent::BuiltinTool: Hash
-oxigent::BuiltinTool: PartialEq
-oxigent::BuiltinTool::ALL
-oxigent::BuiltinTool::Bash
-oxigent::BuiltinTool::Edit
-oxigent::BuiltinTool::Glob
-oxigent::BuiltinTool::Grep
-oxigent::BuiltinTool::Read
-oxigent::BuiltinTool::WebFetch
-oxigent::BuiltinTool::WebSearch
-oxigent::BuiltinTool::Write
-oxigent::BuiltinTool::name
 oxigent::CancelHandle
 oxigent::CancelHandle: Clone
 oxigent::CancelHandle: Debug
@@ -56,9 +38,6 @@ oxigent::Effort::XHigh
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler
-oxigent::FnTool
-oxigent::FnTool: Tool
-oxigent::FnTool::read_only
 oxigent::HandlerError
 oxigent::HandlerError: Debug
 oxigent::HandlerError: Display
@@ -198,38 +177,6 @@ oxigent::Thinking: PartialEq
 oxigent::Thinking::Adaptive
 oxigent::Thinking::Disabled
 oxigent::Thinking::Enabled
-oxigent::Tool
-oxigent::Tool::call
-oxigent::Tool::description
-oxigent::Tool::input_schema
-oxigent::Tool::name
-oxigent::Tool::read_only
-oxigent::ToolContent
-oxigent::ToolContent: Clone
-oxigent::ToolContent: Debug
-oxigent::ToolContent: PartialEq
-oxigent::ToolContent::Image
-oxigent::ToolContent::Text
-oxigent::ToolContext
-oxigent::ToolContext: Clone
-oxigent::ToolContext::cancelled
-oxigent::ToolContext::cwd
-oxigent::ToolContext::is_cancelled
-oxigent::ToolContext::session_id
-oxigent::ToolContext::tool_use_id
-oxigent::ToolError
-oxigent::ToolError: Debug
-oxigent::ToolError: Display
-oxigent::ToolError: From
-oxigent::ToolError::new
-oxigent::ToolOutput
-oxigent::ToolOutput: Clone
-oxigent::ToolOutput: Debug
-oxigent::ToolOutput: PartialEq
-oxigent::ToolOutput::error
-oxigent::ToolOutput::text
-oxigent::ToolOutput::with_image
-oxigent::ToolOutput::with_text
 oxigent::TracingSink
 oxigent::TracingSink: DiagnosticSink
 oxigent::TrustAnswer
@@ -257,5 +204,4 @@ oxigent::UserInput::text
 oxigent::UserInput::with_image
 oxigent::UserInput::with_text
 oxigent::query
-oxigent::tool
 oxigent_protocol::PermissionRule: FromStr

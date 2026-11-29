@@ -1143,7 +1143,10 @@ dependencies = [
  "oxigent-model",
  "oxigent-protocol",
  "oxigent-tools",
+ "serde_json",
  "thiserror",
+ "tokio",
+ "tokio-util",
  "tracing",
 ]
 
@@ -1160,8 +1163,10 @@ name = "oxigent-core"
 version = "0.1.0-alpha.1"
 dependencies = [
  "brush-parser",
+ "jsonschema",
  "oxigent-model",
  "oxigent-protocol",
+ "serde_json",
 ]
 
 [[package]]

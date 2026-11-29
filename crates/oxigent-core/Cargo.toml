@@ -15,6 +15,13 @@ oxigent-protocol.workspace = true
 oxigent-model.workspace = true
 # C001-ADR-002: Bash parser behind the permission engine's adapter (C001-T-004 spike, C001-T-039).
 brush-parser.workspace = true
+# C001-ADR-004 (C001-T-020): tool input schemas; no default features (no resolver, no reqwest).
+jsonschema.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# The recording connector of the reference checks in tests/tool_schema.rs (C001-T-020).
+oxigent-model = { workspace = true, features = ["test-connector"] }
 
 [lints]
 workspace = true

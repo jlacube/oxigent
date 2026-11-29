@@ -15,4 +15,4 @@ pub mod runtime;
 pub mod secret;
 pub mod session_store;
 pub mod settings;
-pub mod tool;
+pub mod tools;
