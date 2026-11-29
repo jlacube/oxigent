@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-001]
 implements: [C001-REQ-0608]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0618, C001-TS-0619]
 components: [C001-COMP-013]
 risk_refs: [C001-RISK-013]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 8b3ddec, completed_at: 2026-11-29, notes: "htmd failed the gate (deep inputs >10 s); §5 fallback applied: own html5ever-tokenizer converter passes all fixtures and the gate (release 0.07/0.16/0.62 s); architect to supersede ADR-005." }
 ---
 
 # C001-T-005 — Gate: htmd robustness on 100 000 nested elements and a 10 MiB page
