@@ -516,7 +516,8 @@ The html5ever, markup5ever and tendril crates are optimised in debug builds
 
 Spike: `spikes/pty/` (own workspace, `unsafe_code = "forbid"`), run by
 `.github/workflows/spike-pty.yml` on `ubuntu-latest`, `macos-latest` and `windows-latest`
-(run 46261133939) and locally on Windows 11. A probe child echoes each input line and reports
+(run 46261133939) and locally on Windows 11; both were deleted after C001-ADR-011 was accepted and
+remain in the history (commits bdc257a and later). A probe child echoes each input line and reports
 every interrupt and termination it receives (tokio signal handlers: SIGINT/SIGTERM on Unix,
 CTRL_C/CTRL_BREAK on Windows) without exiting on them. No `unsafe` code in any driver.
 
