@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-11-29T21:08:25Z",
+  "generated_at": "2026-11-29T21:46:24Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -34,7 +34,7 @@
         "status": "in-progress",
         "tasks": {
           "total": 124,
-          "done": 11,
+          "done": 12,
           "blocked": 0,
           "in_progress": 0
         },
