@@ -208,7 +208,7 @@ requirements carry no Delta.
 ### C001-REQ-0823 — Withhold sensitive keys until the folder is trusted
 - **Pattern:** state-driven
 - **Statement:** WHILE the primary working directory is not trusted, THE runtime SHALL withhold the sensitive keys `permissions.allow`, `permissions.defaultMode`, `permissions.additionalDirectories`, `env` and `apiKeyHelper` of `.claude/settings.json` and of `.claude/settings.local.json`.
-- **Rationale:** C001-DEC-009 refinement (allow rules, default mode, `env` and `apiKeyHelper` only after trust); RC-29 (`additionalDirectories` also waits for trust). Q-trustlocal-01 (questions-log Round 7): a cloned repository can commit `.claude/settings.local.json`, and the CLI app always loads the local source (C001-REQ-0810), so its sensitive keys wait for trust too. An allow rule from an untrusted file is not user configuration (C001-CON-05, C001-DEC-006). The saved-permission file and the user settings file live in the storage directory, outside any repository, and are not withheld. Applies to reloaded content too (C001-REQ-0834).
+- **Rationale:** C001-DEC-009 refinement (allow rules, default mode, `env` and `apiKeyHelper` only after trust); RC-29 (`additionalDirectories` also waits for trust). Q-trustlocal-01 (questions-log Round 7): a cloned repository can commit `.claude/settings.local.json`, and the CLI app always loads the local source (C001-REQ-0810), so its sensitive keys wait for trust too. An allow rule from an untrusted file is not user configuration (C001-CON-05, C001-DEC-006). The saved-permission file and the user settings file live in the storage directory, outside any repository, and are not withheld. Applies to reloaded content too (C001-REQ-0834, C001-REQ-0836).
 - **Stories:** C001-US-0805
 - **Priority:** Must
 - **Acceptance:** C001-AC-0823.1
@@ -299,11 +299,19 @@ requirements carry no Delta.
 
 ### C001-REQ-0834 — Reload permission settings at each turn
 - **Pattern:** event-driven
-- **Statement:** WHEN a turn starts, THE runtime SHALL apply the permission rules and additional directories of the loaded settings files as they are on disk at that moment.
-- **Rationale:** RC-29 (files are watched and reloaded during a session). Reading at turn start gives a defined point at which changes apply; the default mode, `env`, `apiKeyHelper`, `model` and `autoCompactWindow` stay as loaded at query start. Trust rules apply to reloaded content (C001-REQ-0822, C001-REQ-0823). Rules and directories that permission updates set in the session layer, and updates whose save failed, stay in effect (C001-REQ-0771).
+- **Statement:** WHEN a turn starts, THE runtime SHALL apply the permission rules and additional directories of the loaded settings files as these files are on disk at that moment.
+- **Rationale:** RC-29 (files are watched and reloaded during a session). Reading at turn start gives a defined point at which changes apply. The default mode, `apiKeyHelper`, `model`, `autoCompactWindow` and the `env` key stay as loaded at query start, except the proxy variables of `env`, which C001-REQ-0836 re-applies; the two reloads were split by critic CR-31 so that each can be verified on its own. Trust rules apply to reloaded content (C001-REQ-0822, C001-REQ-0823). Rules and directories that permission updates set in the session layer, and updates whose save failed, stay in effect (C001-REQ-0771).
 - **Stories:** C001-US-0807
 - **Priority:** Could
 - **Acceptance:** C001-AC-0834.1
+
+### C001-REQ-0836 — Re-apply the proxy variables of the env key at each turn
+- **Pattern:** event-driven
+- **Statement:** WHEN a turn starts, THE runtime SHALL apply the proxy variables `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, `http_proxy`, `https_proxy` and `no_proxy` of the `env` key of the loaded settings files, as these files are on disk at that moment, to the proxy rules of C001-IF-014 §2 only, the environment of tool subprocesses and of the key helper keeping the values applied at query start.
+- **Rationale:** Q-proxyreload-01 (10-spec questions-log Round 13, "Re-apply proxy vars"): a proxy value changed in a settings file takes effect from the next turn, passes the proxy value check of C001-REQ-0240, and the model client follows it (C001-ADR-001 point 4). Split from C001-REQ-0834 by critic CR-31, so C001-REQ-0240 depends on this reload only. The reload feeds the proxy rules only: the rejected option of Q-proxyreload-01 (re-applying the whole `env` key) would change the Bash environment, the credential and the base URL mid-session and bypass the start checks of C001-REQ-0206 and C001-REQ-0237. A Bash command of a later turn therefore still sees the proxy variables applied at query start (C001-REQ-0515). The host process environment is not read again; the re-applied variables overlay the host values read at query start (C001-REQ-0815, C001-REQ-0816). Trust rules apply to reloaded content (C001-REQ-0822, C001-REQ-0823), so a proxy variable of a project or local file stays withheld while the folder is not trusted. A file that is not valid JSON at the reload keeps its earlier content (C001-REQ-0835).
+- **Stories:** C001-US-0807
+- **Priority:** Could
+- **Acceptance:** C001-AC-0836.1
 
 ### C001-REQ-0835 — Keep the last valid content on a broken reload
 - **Pattern:** unwanted-behaviour
@@ -331,5 +339,5 @@ Reference: `@anthropic-ai/claude-agent-sdk` 0.3.332 and Claude Code 2.1.332 (C00
 | C001-REQ-0826 | Trust decisions stored in `~/.claude.json` (RC-29) | Trust record under `~/.oxigent`, holding trusted folders only; a decision not to trust is not recorded | Difference by C001-DEC-009 and Q-trustno-01 |
 | C001-REQ-0829 to C001-REQ-0832 | Workspace-trust handling for SDK sessions not documented in C001-R-001 | Trust option or handler; untrusted by default | Rust-specific |
 | C001-REQ-0833 | Informational message with tag `settings_not_in_effect` (F-06) | Informational message naming the withheld keys | Holds |
-| C001-REQ-0834 | Files watched and reloaded during a session (RC-29) | Permission rules and directories re-read at each turn start | Difference: changes apply from the next turn |
+| C001-REQ-0834, C001-REQ-0836 | Files watched and reloaded during a session (RC-29) | Permission rules, directories and the proxy variables of `env` re-read at each turn start; the rest of `env` fixed at query start | Difference: changes apply from the next turn (Q-proxyreload-01) |
 | — | `resolveSettings`, `matchDeniedModels`, `filterEscalatingDefaultMode`, `projectConfigRoot` (F-24) | Not in CHG-001 | Later |

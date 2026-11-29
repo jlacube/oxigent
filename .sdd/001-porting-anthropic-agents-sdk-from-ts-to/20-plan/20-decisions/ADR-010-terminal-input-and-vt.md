@@ -100,3 +100,35 @@ and `winapi-util`.
   - whether `winapi-util` is already in the tree;
   - `cargo deny check`;
   - the Windows console's handling of a partial line when no read is pending.
+
+## Verification outcome (C001-T-003)
+
+Source: C001-T-003 (commits 6f4bc33 and fd159ed), `docs/dependencies.md`, section
+"C001-ADR-010". Pinned: `nix` 0.32.0 (feature `term`), `crossterm_winapi` 0.9.1 and `winapi-util`
+0.1.11. Their licences pass and none has a RustSec advisory. `winapi` 0.3.9 enters the graph
+through `crossterm_winapi`, also without an advisory. `crossterm_winapi` and `winapi-util` declare
+no `rust-version`; they pass because they build on the MSRV toolchain (P-01 decision 2 of
+`docs/dependencies.md`). The decision stands.
+
+- **Passed:** `nix::sys::termios::tcflush(stdin, FlushArg::TCIFLUSH)`; `winapi_util::console::mode`
+  on the standard-error handle, which is safe and returns an error (the "query failed" path) when
+  standard error is redirected; `Console::number_of_console_input_events` and
+  `Console::read_console_input` on `CONIN$`.
+- **No flush method** in `crossterm_winapi` 0.9.1. The drain of this decision is the mechanism
+  (`10-strategy.md` §5, row "crossterm_winapi::Console has no flush method"; no decision change):
+  - before a prompt, the console input records on `CONIN$` are read until none is pending;
+  - the Enter key-downs among them give the ERR-CLI-009 line count.
+- **Partial line.** A probe under ConPTY showed that the event-level drain also removes a partial
+  line typed while no read was pending, so the §5 partial-line row needs no stop. A classic
+  conhost window with physical keyboard input was not tested; ConPTY feeds the same console input
+  buffer.
+- **Unusable fallback.** The §5 fallback for a missing `winapi_util::console::mode` (a query
+  through `crossterm_winapi::ConsoleMode` on standard error) cannot be carried out safely:
+  `crossterm_winapi` has no standard-error handle type, and `Handle::from_raw` is `unsafe`. If that
+  row is ever needed, it goes straight to its P-01 stop.
+- **Mintty open point closed.** Q-mintty-01, Round 5 of the
+  [20-plan questions log](../questions-log.md): under Git Bash's mintty without a pseudo console, a
+  failed console-mode query on a terminal handle counts as interpreting control sequences, and the
+  input flush is best-effort. The spec revision of C001-T-100 records this in C001-IF-004. Whether
+  `std::io::IsTerminal` reports MSYS ptys as terminals is not verified yet (it needs an interactive
+  mintty session); its §5 row stays with C001-T-083.

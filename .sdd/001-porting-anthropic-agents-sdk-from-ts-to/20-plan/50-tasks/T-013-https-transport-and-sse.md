@@ -25,8 +25,9 @@ per session with the preconfigured rustls configuration, own proxy rule and seam
 credential headers; base-URL validation; and the own SSE parser yielding raw events, unknown ones
 included, covered by property tests.
 
-- **Interfaces:** C001-IF-014 §2, §5; C001-IF-001 §5.
-- **ADRs:** C001-ADR-001 points 1, 4, 5, 7.
+- **Interfaces:** C001-IF-014 §2, §5; C001-IF-001 §3 (start errors from `Client::connect` or as the first item of a `Query`), §5.
+- **ADRs:** C001-ADR-001 points 1, 4, 5, 7 and its amendment of 2026-11-29 (client rebuilt when a turn-start reload changes the merged proxy variables).
+- **Proxy-value error (C001-REQ-0239, C001-REQ-0240; recorded by C001-T-100):** this task carries ERR-CFG-021 from the rule function of C001-T-011 to the start or the turn; the start scenarios are verified in C001-T-011, the reload scenarios in C001-T-047.
 - **DoD:** C001-DOD-002, C001-DOD-024 (SSE property tests).
 
 ## Targets
@@ -45,7 +46,7 @@ included, covered by property tests.
 
 ## Step outline (no production code)
 
-1. Build the reqwest client per session from the C001-T-011 parts; rebuild it when the merged proxy variables change. A configuration error from the proxy rule function at build or rebuild ends the start or the turn with that error; it is never classified as a retryable connection failure (Q-proxyscheme-02).
+1. Build the reqwest client per session from the C001-T-011 parts; rebuild it when a turn-start reload changes the merged proxy variables (C001-REQ-0834). ERR-CFG-021 from the proxy rule function at build ends the start (C001-REQ-0239); at a rebuild it ends that turn (C001-REQ-0240); it is never classified as a retryable connection failure (Q-proxyscheme-02). Build the client with the redirect rule of C001-T-011 (redirect policy none, C001-REQ-0241, Q-apiredirect-01), so a 300–399 answer reaches the caller and no request goes to its `Location`.
 2. Assemble headers from the selected credential; mark header values sensitive.
 3. Validate the base-URL option at options validation and `ANTHROPIC_BASE_URL` at session start (C001-REQ-0236, C001-REQ-0237); empty counts as unset.
 4. Write the SSE parser over the response byte stream: field parsing, multi-line data, comments, unknown events passed through.

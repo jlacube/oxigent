@@ -172,8 +172,7 @@ deepest existing ancestor (§8), once per path and check:
 | Platform | Decision | Comparison |
 |---|---|---|
 | Windows | assumed case-insensitive (the Win32 default; a per-directory case-sensitivity flag is not consulted) | without regard to case |
-| macOS | checked: `pathconf(<deepest existing ancestor>, _PC_CASE_SENSITIVE)`, through a safe wrapper (C001-CON-16); 0 = case-insensitive, 1 = case-sensitive | per the result |
-| macOS, check fails | unknown | evaluated both ways; the stricter outcome applies (§8) |
+| macOS | unknown for every path: the check `pathconf(<deepest existing ancestor>, _PC_CASE_SENSITIVE)` needs a safe wrapper (C001-CON-16), and the pinned `nix` offers none for Apple targets (C001-T-003 outcome, `docs/dependencies.md`), so `case_rule_at` returns Unknown, the stricter outcome, until the dependency offers the query (Q-macoscase-01, answered by P-01 in Round 12; C001-ADR-008). With the query available: 0 = case-insensitive, 1 = case-sensitive, a failed check = unknown | evaluated both ways; the stricter outcome applies (§8) |
 | Linux and other Unix | assumed case-sensitive | exact |
 
 "Without regard to case" means both sides are compared after Unicode lowercasing
@@ -245,8 +244,8 @@ C001-IF-004, "Permission handler").
 
 ## §10 Permission updates on the layered rule set
 Applies to the updates of an allow decision (C001-REQ-0757 to C001-REQ-0763, C001-REQ-0769,
-C001-REQ-0770) and to the reload at turn start (C001-REQ-0834, C001-REQ-0771)
-[ASSUMPTION: Q-permupdate-01].
+C001-REQ-0770) and to the reload at turn start (C001-REQ-0834, C001-REQ-0771; Q-permupdate-01,
+confirmed by P-01 in Round 12, Q-assumptions-01).
 
 **Layers.** Rules and directories are held per layer:
 
@@ -304,3 +303,7 @@ the session (C001-REQ-0763).
    original order, on top of the re-read file layers, so they stay in effect for the session.
    Updates that were saved are already in the re-read files.
 3. `SetMode` is not applied again: the mode is not reloaded (C001-REQ-0834).
+4. Of the other keys, only the proxy variables of `env` are re-applied, to the proxy rules of
+   C001-IF-014 §2; the rule is in the `env` description of C001-IF-007 (C001-REQ-0836,
+   Q-proxyreload-01, answered by P-01 in Round 13). The rest of `env`, `apiKeyHelper`, `model`
+   and `autoCompactWindow` stay as loaded at query start.

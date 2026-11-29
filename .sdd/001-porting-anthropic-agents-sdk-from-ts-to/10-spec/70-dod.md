@@ -13,12 +13,11 @@ include every requirement between the two numbers. Acceptance scenarios tagged `
 in the opt-in oracle job (C001-DEC-003) and are covered by C001-DOD-013, not by the per-capability
 items. Thresholds of C001-NFR-002 (1 s) and C001-NFR-016 (80 % of the oracle) are the answers of
 questions-log Round 3; the retry defaults checked through C001-CAP-02's scenarios are the answer of
-Round 5. Scenarios tagged `@assumption` check behaviour that a requirement marks with an assumption
-marker (the recommended options of the fatigue-guard table of the questions log); they belong to the
-per-capability items like any other scenario and change with their requirement if P-01 decides
-otherwise at G2. Likewise the evaluation sample of C001-DOD-031 (20 scenarios, 3 runs, majority)
-follows the assumption Q-evalsample-01 that C001-NFR-016 marks, and the Covers cell of
-C001-DOD-013 lists every requirement that has at least one `@oracle` scenario.
+Round 5. The fatigue-guard choices, the evaluation sample of C001-DOD-031 (20 scenarios, 3 runs,
+majority) included, were confirmed by P-01 in Q-assumptions-01 (questions-log Round 12), so no
+scenario and no item rests on an assumption. Scenarios tagged `@unit` (C001-CAP-06) count under
+their capability's item as unit tests. The Covers cell of C001-DOD-013 lists every requirement that
+has at least one `@oracle` scenario.
 
 ## 1. Global DoD
 
@@ -48,13 +47,13 @@ for the items below, `ci-log` evidence is recorded as `command-output` and `revi
 | ID | Item | Evidence | Covers |
 |---|---|---|---|
 | C001-DOD-001 | Every acceptance scenario of C001-CAP-01 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0101...0154 |
-| C001-DOD-002 | Every acceptance scenario of C001-CAP-02 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0201...0238 |
-| C001-DOD-003 | Every acceptance scenario of C001-CAP-03 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0301...0324 |
+| C001-DOD-002 | Every acceptance scenario of C001-CAP-02 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@unix` examples on Linux and macOS | test-report | C001-REQ-0201...0241 |
+| C001-DOD-003 | Every acceptance scenario of C001-CAP-03 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0301...0326 |
 | C001-DOD-004 | Every acceptance scenario of C001-CAP-04 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0401...0454 |
-| C001-DOD-005 | Every acceptance scenario of C001-CAP-05 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows with Git Bash, and the scenarios tagged `@windows-no-gitbash` pass in the Windows job without Git Bash | test-report | C001-REQ-0501...0526 |
-| C001-DOD-006 | Every acceptance scenario of C001-CAP-06 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0601...0629 |
+| C001-DOD-005 | Every acceptance scenario of C001-CAP-05 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows with Git Bash, and the scenarios tagged `@windows-no-gitbash` pass in the Windows job without Git Bash | test-report | C001-REQ-0501...0531 |
+| C001-DOD-006 | Every acceptance scenario of C001-CAP-06 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the scenarios tagged `@unit` as unit tests of the function they name | test-report | C001-REQ-0601...0635 |
 | C001-DOD-007 | Every acceptance scenario of C001-CAP-07 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@case-insensitive-fs` examples on Windows and macOS and the `@case-sensitive-fs` examples on Linux | test-report | C001-REQ-0701...0771 |
-| C001-DOD-008 | Every acceptance scenario of C001-CAP-08 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0801...0835 |
+| C001-DOD-008 | Every acceptance scenario of C001-CAP-08 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0801...0836 |
 | C001-DOD-009 | Every acceptance scenario of C001-CAP-09 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0901...0930 |
 | C001-DOD-010 | Every acceptance scenario of C001-CAP-10 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-1001...1018 |
 | C001-DOD-011 | Every acceptance scenario of C001-CAP-11 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-1101...1112 |
@@ -64,7 +63,7 @@ for the items below, `ci-log` evidence is recorded as `command-output` and `revi
 | C001-DOD-015 | The interrupt and cancel latency test of C001-NFR-002 reports a maximum of at most 1 s over 50 runs per variant on Linux, macOS and Windows, for the SDK calls and for the CLI app's Ctrl+C and termination-signal paths | test-report | C001-NFR-002 |
 | C001-DOD-016 | The canary test of C001-NFR-003 finds 0 occurrences of any canary secret, or of any 8-character substring of it, in every captured output of every listed run on Linux, macOS and Windows | test-report | C001-NFR-003, C001-REQ-0201, C001-REQ-0202, C001-REQ-0207 |
 | C001-DOD-017 | A review record lists every logging and diagnostic site of the library crates and the cli crate and confirms for each that it emits no secret value | review-record | C001-NFR-003 |
-| C001-DOD-018 | The CI dependency check reports 0 crates named `openssl`, `openssl-sys` or `native-tls` in the resolved graph of every workspace crate for all targets and features | command-output | C001-NFR-004 |
+| C001-DOD-018 | The three CI checks of C001-NFR-004 each report 0 in the CI log of the release pull request: (a) `cargo deny check bans` finds 0 crates named `openssl`, `openssl-sys` or `native-tls` in the resolved graph of every workspace crate for all targets and features; (b) the same run finds 0 crates named `aws-lc-sys` while ring is the rustls crypto provider; (c) the source search finds 0 calls of `install_default` on a rustls `CryptoProvider` in the Rust sources of every workspace crate, the cli crate included | command-output | C001-NFR-004 |
 | C001-DOD-019 | `cargo audit` (or cargo-deny `advisories`) reports 0 vulnerability and 0 unmaintained advisories against `Cargo.lock` that are not ignored by a recorded decision | command-output | C001-NFR-005 |
 | C001-DOD-020 | The network test of C001-NFR-006 records, through its connection-level seam and its recording proxy, 0 outbound connections and 0 requests to hosts other than the mock Messages API and the approved WebFetch target, through the SDK and through the CLI app, in each scripted session of its method: web tools denied, one approved WebFetch call without and with the WebFetch proxy opt-in, and a key-helper credential | test-report | C001-NFR-006, C001-REQ-0628, C001-REQ-0629 |
 | C001-DOD-021 | A review record confirms that no workspace dependency performs telemetry or update checks and that diagnostics leave the process only through a route the developer sets | review-record | C001-NFR-006, C001-REQ-0152 |
@@ -83,3 +82,4 @@ for the items below, `ci-log` evidence is recorded as `command-output` and `revi
 | C001-DOD-034 | The published crate documentation links to the diagnostics mechanism, the transcript record format, the `json` and JSON-lines output schemas, the Read tool's binary-extension list and the permission engine's safe-variable list | link | C001-REQ-0151, C001-REQ-0905, C001-REQ-0411, C001-REQ-0732, C001-NFR-011 |
 | C001-DOD-035 | A review record confirms that the release's model table lists, for every model ID it names, its aliases (the alias `haiku` included), the default model, thinking and effort support and prices, checked against Anthropic's published model and pricing pages on the release date | review-record | C001-REQ-0211, C001-REQ-0212, C001-REQ-0217, C001-REQ-0219, C001-REQ-0232, C001-REQ-0607 |
 | C001-DOD-036 | A review record confirms that the preset system prompt, the tool descriptions and the compaction prompt are written from scratch with no text copied from Claude Code (C001-CON-07), and that each carries a version identifier | review-record | C001-REQ-1102, C001-REQ-1003, C001-NFR-016 |
+| C001-DOD-037 | The unit-level tests of the CLI app's Windows terminal rules, named in the note under C001-TS-1332, pass in CI: a console-mode query that fails on a terminal standard-error handle leads to the restore sequence before the next prompt, a query that succeeds with virtual terminal processing off leads to no restore sequence, and a failed input flush neither fails nor skips the prompt | test-report | C001-REQ-1248, C001-REQ-1244 |

@@ -102,3 +102,32 @@ there is no near tie.
     is called directly);
   - the `nix` and `windows` versions it pulls, with `cargo tree` and `cargo deny check`, and the
     RustSec status of each.
+
+## Verification outcome (C001-T-003)
+
+Source: C001-T-003 (commit 6f4bc33), `docs/dependencies.md`, section "C001-ADR-003". Pinned:
+`process-wrap` 11.0.0 (Apache-2.0 OR MIT, `rust-version` 1.88), `nix` 0.32.0 and `windows` 0.62.2,
+one version of each in the graph, with no RustSec advisory. Every check passed and no fallback was
+applied, so the decision stands.
+
+- **Job Object assignment.** On Windows, `process-wrap` creates the child with
+  `CREATE_SUSPENDED`, assigns it to the job, then resumes its threads, so no code of the child
+  runs before the assignment. The start handshake of the `10-strategy.md` §5 row is not needed,
+  and C001-REQ-0502 (empty standard input) is unaffected. A probe on Windows terminated a `cmd`
+  process tree and found the job empty within 4 ms, with no `unsafe` code in the caller.
+- **Pinned names** (§5, row "API or feature names differ"; no decision change): the tokio wrapper
+  feature is `tokio1`. The features used are `tokio1`, `job-object`, `kill-on-drop` and
+  `process-group`, with default features off.
+- **Conditions for the runner** (C001-COMP-016, C001-T-049):
+  - kill-on-close is set only when `KillOnDrop` is registered together with `JobObject`, so the
+    runner always registers both;
+  - the runner never calls `JobObjectChild::into_inner()`, which deliberately leaks the job
+    handle.
+- **Unix.** Group signals go through `ChildWrapper::signal`, which calls `killpg`. The signal-0
+  emptiness probe calls `nix::sys::signal::killpg(pgid, None)` directly, as the decision planned,
+  because `Signal::try_from(0)` fails. `process-wrap` reaps only the runner's own children, so the
+  probe loop stays necessary for reparented grandchildren.
+- **Residual risks** of "Consequences": recorded in architecture.md §6.1 by the spec revision of
+  C001-T-100 (Q-specrev-01). The "Open point outside this decision" (file descriptor 3) is closed
+  by Q-bashcwd-01: the directory report goes through a per-command temporary file (C001-IF-012
+  §9).

@@ -112,6 +112,9 @@ Scenario Outline: C001-TS-03005 — Schema <schema> is rejected
     | {"type":"object","properties":{"a":{"type":"string","pattern":"("}}}                     |
     | {"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":"a"}     |
 ```
+The `"("` row does not compile under any engine. The two further ERR-CFG-009 rejections of
+C001-ADR-004 have their own requirements: an external `$ref` (C001-REQ-0325, TS-03050) and a
+pattern that needs look-around or a backreference (C001-REQ-0326, TS-03052).
 ```gherkin
 Scenario Outline: C001-TS-03006 — Schema <schema> is accepted
   Given an options builder with valid settings otherwise
@@ -142,6 +145,91 @@ Scenario: C001-TS-03046 — A 64-character tool name and a draft-07 schema are a
   Then the request is answered with HTTP 200
   And the outcome is recorded as a match or as a parity note
 ```
+
+## C001-REQ-0325 — Reject an external schema reference without fetching it
+
+#### C001-AC-0325.1 — A schema with an external $ref is a typed configuration error naming the tool, and the reference is neither fetched nor read
+```gherkin
+Scenario Outline: C001-TS-03050 — External reference "<ref>" is rejected without being fetched or read
+  Given an options builder with valid settings otherwise and the recording connector of C001-IF-012 §10 installed
+  And <target>
+  When the developer registers the custom tool "ref_tool" with the input schema {"type":"object","properties":{"a":{"$ref":"<ref>"}}} and builds the options
+  Then building returns the typed configuration error with code ERR-CFG-009 naming "ref_tool", whose reason names "<ref>"
+  And the recording connector records no name lookup and no connection attempt
+
+  Examples:
+    | ref                                  | target                                                                                                   |
+    | https://schemas.example.test/a.json  | the connector's name table maps "schemas.example.test" to a page server that serves {"type":"string"} for "/a.json" |
+    | http://schemas.example.test/a.json   | the connector's name table maps "schemas.example.test" to a page server that serves {"type":"string"} for "/a.json" |
+    | file:///<T>/a.json                   | the file "<T>/a.json" exists and holds {"type":"string"}                                                 |
+    | file:///<T>/missing.json             | no file "<T>/missing.json" exists                                                                        |
+    | other.json#/$defs/a                  | the process's current directory holds the file "other.json" with {"$defs":{"a":{"type":"string"}}}       |
+```
+`<T>` is a fresh temporary directory, written as an absolute path in the URI. The page server of
+rows 1 and 2 records no request; rows 3 and 4 give the same error whether or not the file exists,
+which shows that the file is not read (C001-IF-012 §2 "References").
+```gherkin
+Scenario Outline: C001-TS-03051 — A reference <kind> resolves in memory
+  Given an options builder with valid settings otherwise and the recording connector of C001-IF-012 §10 installed
+  When the developer registers the custom tool "ref_tool" with the input schema <schema> and builds the options
+  Then building succeeds
+  And the recording connector records no name lookup and no connection attempt
+
+  Examples:
+    | kind                             | schema                                                                                                                                   |
+    | to $defs                         | {"type":"object","$defs":{"id":{"type":"string"}},"properties":{"a":{"$ref":"#/$defs/id"}}}                                             |
+    | to definitions in draft-07       | {"$schema":"http://json-schema.org/draft-07/schema#","type":"object","definitions":{"id":{"type":"string"}},"properties":{"a":{"$ref":"#/definitions/id"}}} |
+    | to an anchor                     | {"type":"object","$defs":{"id":{"$anchor":"idref","type":"string"}},"properties":{"a":{"$ref":"#idref"}}}                               |
+    | to an embedded resource by its https $id | {"type":"object","$defs":{"id":{"$id":"https://schemas.example.test/id","type":"string"}},"properties":{"a":{"$ref":"https://schemas.example.test/id"}}} |
+```
+The last row names an `https` URI that the document itself defines, so it is no external `$ref`
+and opens no connection.
+
+## C001-REQ-0326 — Reject a schema pattern that needs look-around or backreferences
+
+#### C001-AC-0326.1 — A pattern or patternProperties key with look-around or a backreference is a typed configuration error naming the tool and the regular expression
+```gherkin
+Scenario Outline: C001-TS-03052 — A <construct> in <place> is rejected
+  Given an options builder with valid settings otherwise
+  When the developer registers the custom tool "pat_tool" with the input schema <schema> and builds the options
+  Then building returns the typed configuration error with code ERR-CFG-009 naming "pat_tool", whose reason names the regular expression <regex>
+
+  Examples:
+    | construct             | place                  | regex          | schema                                                                         |
+    | look-ahead            | a pattern              | (?=a)b         | {"type":"object","properties":{"s":{"type":"string","pattern":"(?=a)b"}}}      |
+    | negative look-ahead   | a pattern              | (?!a)b         | {"type":"object","properties":{"s":{"type":"string","pattern":"(?!a)b"}}}      |
+    | look-behind           | a pattern              | (?<=a)b        | {"type":"object","properties":{"s":{"type":"string","pattern":"(?<=a)b"}}}     |
+    | negative look-behind  | a pattern              | (?<!a)b        | {"type":"object","properties":{"s":{"type":"string","pattern":"(?<!a)b"}}}     |
+    | numbered backreference | a pattern             | (a)\1          | {"type":"object","properties":{"s":{"type":"string","pattern":"(a)\\1"}}}      |
+    | named backreference   | a pattern              | (?<n>a)\k<n>   | {"type":"object","properties":{"s":{"type":"string","pattern":"(?<n>a)\\k<n>"}}} |
+    | look-ahead            | a patternProperties key | ^(?=x)        | {"type":"object","patternProperties":{"^(?=x)":{"type":"string"}}}             |
+```
+The regex column gives each regular expression as it reads after JSON unescaping.
+```gherkin
+Scenario Outline: C001-TS-03053 — The regular expression <regex> without look-around or backreference is accepted
+  Given an options builder with valid settings otherwise
+  When the developer registers the custom tool "pat_tool" with a string property "s" whose pattern is the regular expression <regex> and builds the options
+  Then building succeeds
+
+  Examples:
+    | regex            |
+    | ^[a-z]+$         |
+    | ^\d{3}-\d{4}$    |
+    | ^(?:ab)+$        |
+    | ^\(\?=x\)$       |
+```
+The last row writes the characters of a look-ahead as escaped literals, which the engine accepts.
+```gherkin
+@mock-model
+Scenario: C001-TS-03054 — A nested-quantifier pattern checks a hostile input in linear time
+  Given the custom tool "pat_tool" with a string property "s" whose pattern is the regular expression ^(a+)+$
+  And response 1 holds a "pat_tool" call whose input "s" is 100 000 characters "a" followed by "!"
+  When the developer runs query() with the prompt "Use the tool"
+  Then request 2 holds an error tool result for that call that describes the validation failure, and the "pat_tool" handler did not run
+  And request 2 was sent less than 1 s after response 1 was complete
+```
+A backtracking engine needs exponential time for this input; the linear-time engine of
+C001-REQ-0326 bounds it (C001-ADR-004 item 6).
 
 ## C001-REQ-0304 — Reject tool input that fails its schema
 
@@ -638,6 +726,8 @@ before ask rules.
 | C001-REQ-0301 | TS-03001 | TS-03002, TS-03044 | n/a: no limit value | n/a: invalid tools are C001-REQ-0302 and C001-REQ-0303 | n/a | n/a: fixed per session | n/a: tool definitions are the developer's |
 | C001-REQ-0302 | TS-03003 | TS-03004 | TS-03003, TS-03004, TS-03046 | TS-03003 | n/a | TS-03003 | TS-03003 |
 | C001-REQ-0303 | TS-03005 | TS-03006, TS-03045 | TS-03006, TS-03046 | TS-03005 | n/a | n/a: options are built once | TS-03005 |
+| C001-REQ-0325 | TS-03050 | TS-03051 | TS-03050, TS-03051 | TS-03050 | n/a | n/a: options are built once | TS-03050, TS-03051 |
+| C001-REQ-0326 | TS-03052 | TS-03053 | TS-03053 | TS-03052 | n/a | n/a: options are built once | TS-03054 |
 | C001-REQ-0304 | TS-03007 | TS-03008 | TS-03009 | TS-03007 | n/a: approval order is C001-REQ-0305 | n/a: per call | TS-03009 |
 | C001-REQ-0305 | TS-03010 | TS-03013 | TS-03012 | TS-03012 | TS-03011, TS-03013 | n/a: per call | TS-03012 |
 | C001-REQ-0306 | TS-03014 | TS-03015 | TS-03014 | TS-03015 | n/a | n/a: per call | n/a: other media types are C001-REQ-0309 |

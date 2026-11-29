@@ -290,3 +290,184 @@ marked `[ASSUMPTION: <question-id>]` for review at G2. Answer for each:
 | Q-resumecwd-01 | Working directory of a session resumed from another directory (critic CR-8) | Recorded directory; query's cwd not applied, with a warning | Resuming directory | C001-REQ-0920, 0929, 0930, 1105 |
 | Q-evalsample-01 | Minimum sample for the C001-NFR-016 evaluation (critic CR-17) | 20 scenarios, 3 runs, majority | Leave it to 20-plan | C001-NFR-016 |
 | Q-webfetch-01 | Besides loopback and unspecified, should WebFetch refuse link-local or private-network targets? (critic CR-12; 4 candidates; rejected: configurable refusal list — additive later) | Also refuse link-local addresses (169.254.0.0/16, fe80::/10, incl. cloud metadata) in every spelling and after resolution; intranet hosts reachable after approval | Loopback and unspecified only; refuse all private and link-local ranges | C001-REQ-0612, Q-loopback-01, C001-COMP-013 |
+
+## Round 11 — 2026-11-29
+
+Revision of 10-spec under C001-T-100 (`/architect:revise spec 001`). Open sub-cases from
+`20-plan/10-strategy.md` §4.2.
+
+### Q-revreason-01 — Which reason should be recorded for reopening 10-spec of CHG-001?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** `sdd change revise` requires a reason; it is recorded in the Gate log.
+- **Options:**
+  1. T-100 full reason (Recommended) — "C001-T-100: record the plan answers (Rounds 4-6), the ADR-derived constraints and the C001-T-003/004/005/103 outcomes; decide O-1 to O-3, the WSL alias and the 26 assumptions"
+  2. T-100 short reason — "C001-T-100 spec revision after Foundation"
+- **Sources:** `20-plan/50-tasks/T-100-spec-revision-after-foundation.md`
+- **Answer:** T-100 full reason (Recommended)
+- **Extracted instructions:** none
+
+### Q-bashcwdnone-01 (O-1) — A Bash command writes no directory report (ended before the epilogue, ended with `exit`, deleted or emptied the report file): what happens to the session's working directory?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** fixes the C001-IF-012 §9 outcome and the "cd sub && exit 0" row of C001-TS-0519; C001-T-052 implements it.
+- **Options:**
+  1. Unchanged, no notice (Recommended) — keeps the last known directory, as the reference does for `cd sub && exit 0`.
+  2. Unchanged, with notice — adds a line in the tool result; new output text to specify and test.
+  3. Reset to start dir — predictable, but loses an earlier successful cd.
+- **Rejected:** Error result — a command that succeeded would be reported as failed.
+- **Sources:** `20-plan/10-strategy.md` §4.2 O-1, Q-bashcwd-01 (20-plan Round 4), C001-IF-012 §9, C001-TS-0519
+- **Answer:** Unchanged, no notice (Recommended)
+- **Extracted instructions:** none
+
+### Q-webfetchcharset-02 (O-2) — WebFetch charset: no label or an unknown label, a byte-order mark against the label, and is an HTML `<meta charset>` read?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** fixes C001-REQ-0618 and C001-IF-012 §10 decoding; C001-T-064 implements it.
+- **Options:**
+  1. UTF-8, BOM wins, no meta (Recommended) — matches the encoding_rs API checked by C001-T-003 (`Encoding::for_label`, UTF-8 fallback, `Encoding::decode` lets the BOM win).
+  2. Also read `<meta charset>` — HTML pre-scan of the first 1024 bytes when no header label; more pages decoded, more tests.
+  3. Unknown label is an error — strict; fails pages browsers display.
+- **Rejected:** Full WHATWG encoding sniffing (meta, then frequency detection) — new crate and non-deterministic outcomes.
+- **Sources:** `20-plan/10-strategy.md` §4.2 O-2, Q-webfetchcharset-01 (20-plan Round 4), C001-T-003 outcome (`docs/dependencies.md`)
+- **Answer:** UTF-8, BOM wins, no meta (Recommended)
+- **Extracted instructions:** none
+
+### Q-proxyscheme-03 (O-3) — A proxy value without a scheme, such as `HTTPS_PROXY=proxy.local:3128`?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** fixes the C001-IF-014 §2 proxy rule; C001-T-011, C001-T-047 and C001-T-063 implement it.
+- **Options:**
+  1. Configuration error (Recommended) — the same error as other unsupported values (names the variable, never the value), consistent with C001-REQ-0237.
+  2. Assume http:// — as curl and reqwest do; a second rule, inconsistent with the base-URL rule.
+- **Rejected:** Ignore the variable with a warning — silently bypasses a proxy the user set; Assume https:// — no common tool does it.
+- **Sources:** `20-plan/10-strategy.md` §4.2 O-3, Q-proxyscheme-01, Q-proxyscheme-02 (20-plan Rounds 5–6), C001-REQ-0237
+- **Answer:** Configuration error (Recommended)
+- **Extracted instructions:** none
+
+## Round 12 — 2026-11-29
+
+Implementer findings of C001-T-003 and C001-T-002 (`docs/dependencies.md`, PR #3) and the
+assumption confirmation of C001-T-100.
+
+### Q-macoscase-01 — macOS `case_rule_at`: stay on Unknown, or revise C001-IF-011 §6 for a probe?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-T-003 found that nix 0.32 `PathconfVar` has no `_PC_CASE_SENSITIVE` on Apple targets (`10-strategy.md` §5, C001-ADR-008 row, kind residual risk); C001-T-038 implements the outcome.
+- **Options:**
+  1. Stay on Unknown (Recommended) — accepted residual risk with a parity note and an architecture §6.1 entry; stricter checks on macOS; revisit when nix adds the variant.
+  2. Probe in IF-011 §6 — case-flipped metadata comparison; exact, but new spec text and edge cases.
+- **Rejected:** Raw `pathconf` call through `libc` — needs `unsafe` (C001-CON-16); Assume case-insensitive on macOS — wrong on case-sensitive APFS volumes.
+- **Sources:** C001-ADR-008, C001-IF-011 §6, `10-strategy.md` §5, C001-T-003 outcome
+- **Answer:** Stay on Unknown (Recommended)
+- **Extracted instructions:** none
+
+### Q-wslalias-01 — Extend the never-use rule of C001-REQ-0522 to the WSL app-execution alias `%LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe`?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** windows-latest ships the alias (found by C001-T-002, commit dafcdee); a configured Git Bash path (C001-REQ-0520) naming it would start WSL, which Q-winshell-01 rejected; C001-T-048 implements the lookup.
+- **Options:**
+  1. Ban the alias too (Recommended) — C001-REQ-0522 and C001-IF-012 §9 name it; a configured path naming it gives shell-not-found (C001-REQ-0523); one new scenario.
+  2. No spec change — discovery cannot reach the alias; a configured path is the user's choice.
+- **Rejected:** Ban every `bash.exe` that is not inside a Git for Windows installation — needs a Git-installation test that the spec does not define; Detect WSL by running `bash --version` — starts WSL to find out.
+- **Sources:** C001-REQ-0520 to C001-REQ-0523, C001-IF-012 §9, Q-winshell-01
+- **Answer:** Ban the alias too (Recommended)
+- **Extracted instructions:** none
+
+### Q-assumptions-01 — Confirm the 19 assumptions (26 `[ASSUMPTION]` markers of `85-open-items.md`) as written, or review them one by one?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-100 Targets row "the 26 `[ASSUMPTION: …]` markers"; critic CR-9; C001-RISK-017. Assumptions: A-1 to A-4 (`10-context/scope.md`), Q-imageinput-01, Q-closetwice-01, Q-credempty-01, Q-baseurl-01, Q-baseurl-02, Q-retryafter-01, Q-allowlarge-01, Q-envname-01, Q-gitbashpath-01, Q-loopback-01, Q-webfetch-01, Q-webmedia-01, Q-updatedinput-01, Q-permupdate-01, Q-resumecwd-01, Q-evalsample-01 (section "Resolved by recommendation").
+- **Options:**
+  1. Confirm all (Recommended) — every assumption becomes decided text citing this round; markers removed; no behaviour change.
+  2. Review one by one — further rounds; replaced assumptions become revision items.
+- **Sources:** `10-spec/85-open-items.md`, `20-plan/10-strategy.md` §4.1 item 14
+- **Answer:** Confirm all (Recommended)
+- **Extracted instructions:** none
+
+## Round 13 — 2026-11-29
+
+Questions raised by the spec writer during the C001-T-100 requirement revision.
+
+### Q-proxyreload-01 — C001-REQ-0834 keeps the `env` settings key as loaded at query start; should the turn-start reload re-apply the proxy variables of the `env` key so the reload case of C001-REQ-0240 (Q-proxyscheme-02) can occur?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-REQ-0240, C001-ADR-001 point 4 (client rebuilt on reload), C001-T-047 step 1 and the reload scenario of `20-plan/60-test-plan.md` §10 assume a reload can change proxy variables; the approved C001-REQ-0834 says it never does.
+- **Options:**
+  1. Re-apply proxy vars (Recommended) — amend C001-REQ-0834: a turn start re-applies only the proxy variables of the `env` key; the rest stays as loaded; one CAP-08 amendment and its scenario.
+  2. Keep env fixed — C001-REQ-0240 withdrawn, reload scenario and C001-T-047 proxy step dropped, ADR-001 rebuild on reload moot.
+- **Rejected:** Re-apply the whole `env` key at turn start — changes Bash environment, credentials and base URL mid-session and bypasses the start checks of C001-REQ-0206 and C001-REQ-0237; Re-read the host process environment each turn — no decision covers it, and environment writes are not thread-safe (C001-REQ-0816).
+- **Sources:** C001-REQ-0834, C001-REQ-0240, C001-ADR-001, C001-T-047, Q-proxyscheme-02
+- **Answer:** Re-apply proxy vars (Recommended)
+- **Extracted instructions:** none
+
+### Q-bashcwdbad-01 — A Bash report file does not name an existing directory by an absolute path: reset with the notice, or keep the start directory without a notice?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-REQ-0510 to C001-REQ-0512 cover a report naming a directory and C001-REQ-0527 a missing or empty report; this case had no outcome. Fixes C001-IF-012 §9 for C001-T-052.
+- **Options:**
+  1. Reset with notice (Recommended) — treated like a directory outside the working directories (C001-REQ-0512, C001-REQ-0513).
+  2. Keep, no notice — treated like a missing report (C001-REQ-0527).
+- **Rejected:** Error result for the call — a successful command reported as failed (as for O-1); Start the next command in the named path — the shell cannot start in a missing directory.
+- **Sources:** C001-REQ-0512, C001-REQ-0527, Q-bashcwdnone-01, Q-bashcwd-01
+- **Answer:** Reset with notice (Recommended)
+- **Extracted instructions:** none
+
+## Round 14 — 2026-11-29
+
+Questions raised by the architect while writing C001-ADR-011 and the ADR verification notes.
+
+### Q-ctrlcinherit-01 — Windows: oxigent started from a parent that ignores Ctrl+C inherits the flag, so Ctrl+C does not interrupt a turn (C001-REQ-1239); how should C001-ADR-011 rule 8 handle it?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5
+- **Why it matters:** decides rule 8 of C001-ADR-011 and what C001-T-088 builds; restoring Ctrl+C needs `SetConsoleCtrlHandler(NULL, FALSE)`, which has no safe wrapper in the pinned set (C001-CON-16); `10-strategy.md` §5 has P-01 confirm residual risks during C001-T-100.
+- **Options:**
+  1. Accept residual risk (Recommended) — no `unsafe`, no new crate; parity note and architecture §6.1 entry; Ctrl+Break still ends the run.
+  2. CON-16 exception, one call — one reviewed `unsafe` call at start-up in the CLI crate; constraint revision.
+  3. Look for a safe crate — none known or pinned; must pass the C001-T-003 checks.
+- **Rejected:** Treat Ctrl+Break as an interrupt on Windows — contradicts C001-REQ-1234; Re-launch the binary as its own child — the child inherits the same flag.
+- **Sources:** C001-ADR-011, C001-T-103 (`docs/dependencies.md`), C001-REQ-1239, C001-REQ-1234, C001-CON-16, `20-plan/10-strategy.md` §5
+- **Answer:** Accept residual risk (Recommended)
+- **Extracted instructions:** none
+
+### Q-apiredirect-01 — What should the model client do when a Messages API request gets a 3xx redirect (C001-IF-014 is silent; reqwest follows up to 10 by default)?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** a followed redirect can send the API key header to another host; fixes C001-IF-014 and a CAP-02 requirement built by C001-T-011.
+- **Options:**
+  1. Never follow (Recommended) — redirect policy off; a 3xx answer is a non-retried API error naming the status; the credential never leaves the configured host.
+  2. Follow same host only — follow redirects on the same scheme, host and port; more rules and scenarios.
+- **Rejected:** reqwest default (follow up to 10, strip auth header on cross-host) — the `x-api-key` header is not a standard auth header and may not be stripped; Follow and retry as transient — hides a misconfigured base URL.
+- **Sources:** C001-ADR-001 (verification outcome), C001-IF-014
+- **Answer:** Never follow (Recommended)
+- **Extracted instructions:** none
+
+## Round 15 — 2026-11-29
+
+Critic finding CR-26 (revision section of `90-critic-report.md`) and open defect D-001.
+
+### Q-bashcwdgone-01 — The session's current directory no longer exists when the next Bash command starts: what happens?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** no requirement covers it; under C001-REQ-0527 a command deleting its start directory leaves the session on a deleted directory and every later Bash call fails to start; C001-TS-0561 assumes such a start fails. Fixes a CAP-05 requirement and C001-IF-012 §9 (C001-T-052).
+- **Options:**
+  1. Reset with notice (Recommended) — start in the query's working directory and append the `Shell cwd was reset to <dir>` notice, as for a bad report (Q-bashcwdbad-01).
+  2. Error, then reset — error result naming the missing directory, command not run; working directory used from the next call on.
+- **Rejected:** Keep the directory and return an error — every later call fails; Start in the nearest existing parent — may lie outside the working directories and adds a rule the reference does not have.
+- **Sources:** critic CR-26, C001-REQ-0527, C001-REQ-0512, C001-TS-0561, Q-bashcwdnone-01, Q-bashcwdbad-01
+- **Answer:** Reset with notice (Recommended)
+- **Extracted instructions:** none
+
+### Q-permjson-01 (D-001) — Which JSON form should the spec define for PermissionRule, RuleBehavior, PermissionUpdate and UpdateDestination (C001-IF-002 §8)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** defect D-001 (found by C001-T-007): C001-IF-002 §8 requires a JSON form that no interface defines; blocks C001-T-007 and the C001-M-01 exit.
+- **Options:**
+  1. snake_case everywhere (Recommended) — fields and enum values in snake_case (`tool_name`, `local_settings`), consistent with the C001-IF-002 naming rule; parity note against the reference's camelCase.
+  2. Reference camelCase — same spelling as the TS SDK; an exception to the snake_case rule.
+- **Rejected:** Mixed (snake_case fields, reference enum values) — two rules for one document; No JSON form (Rust-only types) — C001-IF-002 §8 and transcripts need it.
+- **Sources:** D-001 (`change.md`), C001-IF-002 §8, C001-IF-003, `oxigent-protocol-api.md` JSON naming rule
+- **Answer:** snake_case everywhere (Recommended)
+- **Extracted instructions:** none
+
+## Round 16 — 2026-11-29
+
+Question raised by the spec writer and the architect (marker in C001-IF-012 §9) while applying Q-bashcwdgone-01.
+
+### Q-bashwdgone-01 — The query's working directory itself no longer exists when a Bash command starts: what should the Bash call do?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-REQ-0531 resets to the query's working directory; when that is gone too, no requirement covers the case; C001-T-052 builds the start-directory check.
+- **Options:**
+  1. Error, command not run (Recommended) — error result of kind `not_found` (ERR-TOOL-009) naming the missing working directory; the session stays usable for other tools.
+  2. End the query — working directory as a precondition of the whole query (as C001-REQ-0147 at start); ends a session that could still use other tools.
+- **Rejected:** Start in the runtime process's current directory — can lie outside the working directories (C001-US-0502); Recreate the working directory — writes without a request and hides the deletion.
+- **Sources:** C001-REQ-0531, C001-REQ-0147, C001-IF-012 §9, Q-bashcwdgone-01 (merged: spec writer's question and the architect's marker)
+- **Answer:** Error, command not run (Recommended)
+- **Extracted instructions:** none

@@ -22,11 +22,11 @@ the `When` step, and no settings sources are selected. Phrases with a fixed mean
 Path examples use POSIX form; on Windows the same scenarios run with drive-letter paths.
 Answers applied: Q-acceptedits-01 (C001-TS-0704, C001-TS-0707), Q-ownfiles-01 (C001-TS-0756,
 C001-TS-0775), Q-pathnorm-01 (C001-TS-0785), Q-pathnorm-02 (C001-TS-0784, C001-TS-0786,
-C001-TS-0787). Assumption applied: Q-permupdate-01 (C001-TS-0795 to C001-TS-0798; layers and
-effects per C001-IF-011 §10). Tags: `@case-insensitive-fs` = the fixture directories lie on a case-insensitive
+C001-TS-0787), Q-permupdate-01 (C001-TS-0795 to C001-TS-0798; layers and effects per
+C001-IF-011 §10; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption).
+Tags: `@case-insensitive-fs` = the fixture directories lie on a case-insensitive
 file system (Windows, macOS default volume) and `@case-sensitive-fs` = on a case-sensitive one
-(Linux), per the case rule of C001-IF-011 §6; `@assumption` = the scenario checks behaviour that a
-requirement marks `[ASSUMPTION: Q-…]`, to revisit when the question is answered.
+(Linux), per the case rule of C001-IF-011 §6.
 
 TS IDs of this capability use the block `C001-TS-0701` to `C001-TS-0799`, which is full with
 C001-TS-0799. Further CAP-07 scenarios use the overflow block `C001-TS-07501` to `C001-TS-07599`,
@@ -1251,7 +1251,6 @@ Scenario: C001-TS-0766 — Invalid changed input
 
 #### C001-AC-0767.1 — A changed input that step 1 denies is denied, without asking the callback again
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0788 — Changed input caught by <guard>
   Given <setup>
   And a permission callback that answers allow with the changed input <changed>
@@ -1268,7 +1267,6 @@ Scenario Outline: C001-TS-0788 — Changed input caught by <guard>
     | blockReadsOutsideWorkingDirectories     | the applied setting "permissions.blockReadsOutsideWorkingDirectories" is true  | a Read call on "/work/proj/a.txt"     | {"file_path":"/home/u/.ssh/id_ed25519"}              |
 ```
 ```gherkin
-@assumption
 Scenario: C001-TS-0789 — Ask rules, protected paths and allow rules are not evaluated again
   Given the ask rule "Bash(make deploy*)" is set
   And a permission callback that answers allow with the changed input {"command":"make deploy"}
@@ -1368,6 +1366,45 @@ Scenario: C001-TS-0773 — An update without a destination cannot be built
   When a compile-fail test builds an update with no destination
   Then the test program fails to compile
 ```
+```gherkin
+Scenario Outline: C001-TS-07501 — A <kind> update with destination <destination> round-trips through its snake_case JSON form
+  Given the public permission-update value <value> of the crate "oxigent-protocol"
+  When the test serialises it with serde_json and deserialises the result again
+  Then the JSON text is <json>
+  And it is valid against the "PermissionUpdate" definition of the message schema (C001-IF-003)
+  And the deserialised value equals the original
+
+  Examples:
+    | kind          | destination    | value                                                                            | json                                                                                                   |
+    | add-rules     | local          | add rules, behaviour allow, the rule Read with specifier "//home/u/lib"          | {"type":"add_rules","behavior":"allow","rules":[{"tool_name":"Read","specifier":"//home/u/lib"}],"destination":"local_settings"} |
+    | replace-rules | project        | replace rules, behaviour deny, the bare rule WebSearch                           | {"type":"replace_rules","behavior":"deny","rules":[{"tool_name":"WebSearch"}],"destination":"project_settings"} |
+    | remove-rules  | user           | remove rules, behaviour ask, the rule Bash with specifier "npm run test:*"      | {"type":"remove_rules","behavior":"ask","rules":[{"tool_name":"Bash","specifier":"npm run test:*"}],"destination":"user_settings"} |
+    | set-mode      | session        | set mode acceptEdits                                                             | {"type":"set_mode","mode":"acceptEdits","destination":"session"}                                      |
+    | add-dirs      | user           | add the directory "/home/u/lib"                                                  | {"type":"add_directories","directories":["/home/u/lib"],"destination":"user_settings"}                |
+    | remove-dirs   | session        | remove the directory "/home/u/lib"                                               | {"type":"remove_directories","directories":["/home/u/lib"],"destination":"session"}                   |
+```
+Field order in the JSON text is the order shown; a test compares parsed JSON values. Q-permjson-01
+(questions-log Round 15, "snake_case everywhere"; defect D-001): fields and values in snake_case,
+except the `mode` of a `set_mode` update, which keeps the spelling of the permission mode
+(C001-IF-002 §6).
+
+```gherkin
+Scenario Outline: C001-TS-07502 — The JSON <case> fails deserialisation of a permission update
+  Given the JSON text <json>
+  When the test deserialises it into the public permission-update type of the crate "oxigent-protocol"
+  Then deserialisation returns an error and no value
+  And the JSON text is not valid against the "PermissionUpdate" definition of the message schema (C001-IF-003)
+
+  Examples:
+    | case                                        | json                                                                                                 |
+    | with the reference's camelCase type         | {"type":"addRules","behavior":"allow","rules":[{"tool_name":"Read"}],"destination":"session"}        |
+    | with the reference's camelCase destination  | {"type":"add_rules","behavior":"allow","rules":[{"tool_name":"Read"}],"destination":"localSettings"} |
+    | with the reference's camelCase rule field   | {"type":"add_rules","behavior":"allow","rules":[{"toolName":"Read"}],"destination":"session"}        |
+    | with the destination cliArg                 | {"type":"add_rules","behavior":"allow","rules":[{"tool_name":"Read"}],"destination":"cliArg"}        |
+    | with an empty specifier                     | {"type":"add_rules","behavior":"allow","rules":[{"tool_name":"Read","specifier":""}],"destination":"session"} |
+    | with an unknown behaviour                   | {"type":"add_rules","behavior":"maybe","rules":[{"tool_name":"Read"}],"destination":"session"}       |
+```
+The closed sets and the rule check follow C001-IF-002 §6 ("JSON form of the permission values").
 
 ## C001-REQ-0758
 
@@ -1490,7 +1527,6 @@ Scenario: C001-TS-0781 — A process killed during a save leaves a valid file
 
 #### C001-AC-0769.1 — Rule and directory updates change only the layer their destination names
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0795 — <kind> with destination "<dest>" acts on its own layer
   Given <layer content>
   And a permission callback that answers allow for a Bash call "make a" with the <kind> update <update>, destination "<dest>", and answers deny for every later call
@@ -1514,7 +1550,6 @@ layer in the session and is still saved (C001-IF-011 §10).
 
 #### C001-AC-0770.1 — No update removes or replaces rules or directories of the options, the programmatic settings or the `.claude` files, or the primary working directory
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0796 — A deny rule from <source> survives a <kind> update with destination "<dest>"
   Given the primary working directory is trusted and the "project" and "local" settings sources are selected
   And <source> holds the deny rule "Bash(rm *)"
@@ -1532,7 +1567,6 @@ Scenario Outline: C001-TS-0796 — A deny rule from <source> survives a <kind> u
     | the programmatic settings                   | replace-rules | []             | user    |
 ```
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0797 — A remove-directories update cannot drop <directory>
   Given <setup>
   And a permission callback that answers allow for a Bash call "make a" with the remove-directories update ["<directory>"], destination "session", and answers deny for every later call
@@ -1550,7 +1584,6 @@ Scenario Outline: C001-TS-0797 — A remove-directories update cannot drop <dire
 
 #### C001-AC-0771.1 — The turn-start reload keeps the session layer and the updates whose save failed
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0798 — Reload at the start of turn 2 after <case>
   Given an open Client with the "user" and "local" settings sources selected
   And <turn 1>
@@ -1650,7 +1683,7 @@ Scenario: C001-TS-0783 — Denials listed per turn
 | C001-REQ-0754 | TS-0769 | n/a | TS-0769 | n/a | n/a | n/a | n/a |
 | C001-REQ-0755 | TS-0770 | TS-0770 | n/a | n/a | n/a | TS-0770 | n/a |
 | C001-REQ-0756 | TS-0771 | TS-0771 | n/a | TS-0771 | TS-0771 | n/a | n/a |
-| C001-REQ-0757 | TS-0772 | TS-0772 | n/a | TS-0773 | n/a | n/a | n/a |
+| C001-REQ-0757 | TS-0772 | TS-0772, TS-07501 | TS-07502 | TS-0773, TS-07502 | n/a | n/a | n/a |
 | C001-REQ-0758 | TS-0774 | TS-0772 | n/a | n/a | n/a | TS-0774 | n/a |
 | C001-REQ-0759 | TS-0775 | TS-0775 | n/a | TS-0779 | n/a | n/a | TS-0775 |
 | C001-REQ-0760 | TS-0776 | n/a | n/a | TS-0779 | n/a | n/a | TS-0776 |

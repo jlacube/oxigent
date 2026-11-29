@@ -21,6 +21,8 @@ kind: conventions
   hide the UUID implementation.
 - **JSON naming.** Field names are `snake_case`; enum values are the strings listed in C001-IF-003;
   permission modes keep the reference spelling (`acceptEdits`) because settings files share it.
+  The other permission values of §6 are `snake_case` in their field names and in their enum
+  values, where the reference uses camelCase (Q-permjson-01, defect D-001; table in §6).
   `None` fields are omitted on write; absent fields read as `None`.
 - **Forward compatibility (C001-REQ-0117).** An unknown message `type` or system `subtype`
   deserialises to an `Unknown` variant holding the raw JSON; an unknown content block to
@@ -473,11 +475,13 @@ pub enum CredentialSource {
 #[non_exhaustive]
 pub enum PermissionMode { Default, AcceptEdits, DontAsk, BypassPermissions, Other(String) }
 
+/// JSON: "allow", "ask", "deny".
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum RuleBehavior { Allow, Ask, Deny }
 
 /// `Tool` or `Tool(specifier)`; grammar in C001-IF-011 §2.
+/// JSON: {"tool_name": "Bash", "specifier": "npm test"}; "specifier" left out for a bare rule.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PermissionRule { tool_name: String, specifier: Option<String> }
 
@@ -497,7 +501,7 @@ impl std::fmt::Display for PermissionRule {
 #[non_exhaustive]
 pub struct RuleParseError { pub rule: String, pub reason: String }
 
-/// C001-REQ-0757.
+/// C001-REQ-0757. JSON: one object holding the fields of `kind`, tagged by "type", and "destination".
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct PermissionUpdate { pub kind: PermissionUpdateKind, pub destination: UpdateDestination }
@@ -508,6 +512,8 @@ impl PermissionUpdate {
     pub fn entry_count(&self) -> usize { unimplemented!() }
 }
 
+/// JSON "type": "add_rules", "replace_rules", "remove_rules", "set_mode", "add_directories",
+/// "remove_directories".
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum PermissionUpdateKind {
@@ -519,10 +525,37 @@ pub enum PermissionUpdateKind {
     RemoveDirectories { directories: Vec<std::path::PathBuf> },
 }
 
+/// JSON: "session", "project_settings", "local_settings", "user_settings".
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum UpdateDestination { Session, Project, Local, User }
 ```
+
+**JSON form of the permission values** (Q-permjson-01, answered by P-01 in Round 15 of the
+10-spec questions log, "snake_case everywhere"; defect D-001, found by C001-T-007). The schemas
+are the C001-IF-003 `$defs` `RuleBehavior`, `PermissionRule`, `UpdateDestination` and
+`PermissionUpdate`; no message of schema version 1 carries these values. Spelling:
+
+| Rust | JSON (C001-IF-003) | Reference SDK spelling (parity) |
+|---|---|---|
+| `PermissionRule` fields `tool_name`, `specifier` | `"tool_name"`, `"specifier"` | `toolName`, `ruleContent` |
+| `RuleBehavior::{Allow, Ask, Deny}` | `"allow"`, `"ask"`, `"deny"` | same |
+| `PermissionUpdate` tag of `kind` | `"type"` | `type` |
+| `PermissionUpdateKind::{AddRules, ReplaceRules, RemoveRules}` | `"add_rules"`, `"replace_rules"`, `"remove_rules"` | `addRules`, `replaceRules`, `removeRules` |
+| `PermissionUpdateKind::SetMode` | `"set_mode"` | `setMode` |
+| `PermissionUpdateKind::{AddDirectories, RemoveDirectories}` | `"add_directories"`, `"remove_directories"` | `addDirectories`, `removeDirectories` |
+| fields `behavior`, `rules`, `mode`, `directories`, `destination` | same names | same names |
+| `UpdateDestination::{Session, Project, Local, User}` | `"session"`, `"project_settings"`, `"local_settings"`, `"user_settings"` | `session`, `projectSettings`, `localSettings`, `userSettings`; the reference's `cliArg` has no counterpart |
+
+- The `mode` of a `set_mode` update is a `PermissionMode` and keeps its reference spelling (§1).
+- `RuleBehavior`, `UpdateDestination` and `PermissionUpdateKind` are closed: an unknown value or
+  `type` fails deserialisation. They remain `#[non_exhaustive]`, so a minor release can add a
+  value, which older readers then reject.
+- Reading a `PermissionRule` checks `tool_name` against the tool-name production of
+  C001-IF-011 §2 and requires a present `specifier` to be non-empty, so the JSON form accepts the
+  same rules as `FromStr`. Settings files and CLI options keep the text form of C001-IF-011 §2.
+- A directory of an `add_directories` or `remove_directories` update is written as text; a path
+  that is not valid Unicode fails serialisation.
 
 ## §7 Diagnostics values
 ```rust
@@ -544,5 +577,5 @@ pub enum DiagnosticLevel { Error, Warning, Info, Debug, Trace }
 
 ## §8 Trait implementations
 Every type of §2 to §6 implements `serde::Serialize` and `serde::Deserialize` in the JSON form of
-C001-IF-003, `Clone`, `Debug` and `PartialEq`; every type is `Send + Sync + 'static`. `Debug` of
+C001-IF-003 (for the permission values, the `$defs` named in §6), `Clone`, `Debug` and `PartialEq`; every type is `Send + Sync + 'static`. `Debug` of
 messages prints content as is: messages carry no secret by C001-INV-13.

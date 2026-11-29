@@ -28,6 +28,7 @@ only, run TLS with the shared rustls configuration, and send one origin-form `GE
 
 - **Interfaces:** C001-IF-012 §10.
 - **ADRs:** C001-ADR-009 points 1, 2, 3, 5.
+- **Revised scenario (C001-T-100):** C001-TS-0661 also asserts that the direct path, with valid proxy variables set and no opt-in, yields no proxy-value configuration error ERR-CFG-021 (C001-REQ-0628, C001-IF-014 §2).
 - **DoD:** C001-DOD-006, C001-DOD-020 (feeds).
 
 ## Targets

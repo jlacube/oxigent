@@ -25,7 +25,8 @@ a settled converter. `htmd` is adopted only if both hostile inputs convert witho
 the time bound; otherwise the own converter on `html5ever` (candidate B) is used under the same
 fixtures and the architect supersedes the ADR.
 
-- **ADRs:** C001-ADR-005 (fallback: own iterative converter on `html5ever`).
+- **ADRs:** C001-ADR-005 (fallback: own iterative converter on `html5ever`); superseded by C001-ADR-012 (own converter on the `html5ever` tokenizer), written by the architect under C001-T-100.
+- **Outcome (recorded in `docs/dependencies.md` "C001-ADR-005 robustness gate"):** htmd failed the gate (deep inputs not finished within 10 s); the `10-strategy.md` §5 fallback was applied. The converter is the runtime's own, built on the `html5ever` tokenizer (not its tree builder): no document tree, no recursion, nesting indentation capped at 32 levels, output capped at 32 MiB. It passes the fixtures and the gate (release 0.07 s, 0.16 s, 0.62 s). C001-REQ-0608 as revised by C001-T-100 names no converter and records this outcome; C001-T-064 integrates it.
 - **DoD:** C001-DOD-006 (feeds), C001-DOD-024 (no abort on hostile input).
 
 ## Targets
@@ -45,7 +46,7 @@ fixtures and the architect supersedes the ADR.
 1. Implement the internal function with every converter option set explicitly.
 2. Generate the two hostile inputs in the test; run each conversion inside `spawn_blocking` with a time bound of 10 s on the CI runners (the test plan may tighten it).
 3. Assert completion without abort and that output is valid UTF-8 without raw tags for the fixture pages.
-4. Decide: pass keeps `htmd`; failure switches the function body to an iterative `html5ever` walk with depth and output caps, and the architect is informed to supersede C001-ADR-005.
+4. Decide: pass keeps `htmd`; failure switches the function body to an `html5ever`-based converter without recursion, with depth and output caps, and the architect is informed to supersede C001-ADR-005 (applied: tokenizer-based converter, see Outcome).
 5. Record the outcome in `docs/dependencies.md`.
 
 ## Verification

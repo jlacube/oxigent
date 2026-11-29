@@ -26,8 +26,8 @@ the session environment overlay, and terminate the whole tree on stop: SIGTERM p
 grace, SIGKILL, emptiness by probing the group; on Windows terminate the job and wait until empty.
 
 - **Interfaces:** C001-IF-012 §9.
-- **ADRs:** C001-ADR-003 (residual risks to the parity notes: `setsid` escape, uninterruptible sleep, host crash on Unix).
-- **Job Object assignment (depends on C001-T-003):** if C001-T-003 confirmed that `process-wrap` starts the child suspended, assigns the job and resumes it, use that. If it assigns after spawn, apply the `10-strategy.md` §5 row: the start handshake (the runner assigns the job, then writes one line to the child's standard input and closes it; the shell prologue reads that line before the command runs, so no grandchild starts outside the job), subject to the architect's superseding note on C001-ADR-003; if the architect or the spec rules the handshake out, stop and raise it to P-01.
+- **ADRs:** C001-ADR-003. Residual risks recorded in architecture §6.1 "Host machine resources" by C001-T-100 (Q-specrev-01): `setsid` or `setpgid` escape, uninterruptible sleep, no Unix group clean-up when the host dies; they go to the parity notes.
+- **Job Object assignment (C001-T-003 outcome, `docs/dependencies.md` C001-ADR-003 section; architecture §6.1):** `process-wrap` 11.0.0 starts the child suspended, assigns it to the job and then resumes it, so no child escapes the job; the start handshake row of `10-strategy.md` §5 is not applied and C001-REQ-0502 (empty standard input) is unaffected. `killpg` is `nix::sys::signal::killpg` with feature `signal` (nix 0.32.0).
 - **DoD:** C001-DOD-005, C001-DOD-015 (feeds), C001-DOD-030.
 
 ## Targets
@@ -58,5 +58,5 @@ grace, SIGKILL, emptiness by probing the group; on Windows terminate the job and
 
 - [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows with Git Bash (C001-DOD-005)
 - [ ] Residual risks are recorded in `docs/parity-notes.md`
-- [ ] On Windows, a test shows that a grandchild started by the command's first statement is inside the job (suspended start or handshake, per the C001-T-003 outcome)
+- [ ] On Windows, a test shows that a grandchild started by the command's first statement is inside the job (suspended start, per the C001-T-003 outcome)
 - [ ] Progress reported

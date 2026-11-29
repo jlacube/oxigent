@@ -43,7 +43,7 @@ final failure into the assistant error message of C001-REQ-0224.
 
 ## Step outline (no production code)
 
-1. Classify statuses, connection errors, header timeouts and stream errors per C001-IF-014 §7 into retryable and final categories.
+1. Classify statuses, connection errors, header timeouts and stream errors per C001-IF-014 §7 into retryable and final categories; a 300–399 status is final, ERR-API-009 through the redirect rule of C001-T-011 (C001-REQ-0241, Q-apiredirect-01).
 2. Implement the loop with jittered exponential backoff inside `max_backoff` and the attempt limit of the policy; emit a retry notice per attempt for the runtime to report (C001-REQ-0222).
 3. Stop retrying once any content event was forwarded (C001-REQ-0226).
 4. Map the final failure to the error category of errors.md §3 for the assistant error message (C001-REQ-0224).

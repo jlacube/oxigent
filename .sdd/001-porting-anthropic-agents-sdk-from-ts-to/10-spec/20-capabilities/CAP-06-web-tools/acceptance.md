@@ -27,15 +27,22 @@ otherwise. No scenario reaches the internet.
 - A **forwarding test proxy** is a local HTTP proxy that records each request (the target URL, or
   the target of a `CONNECT`) and forwards it to the page server; scenarios that need one name it
   in `HTTP_PROXY` or `HTTPS_PROXY`.
+- Every proxy variable that names the recording proxy or a forwarding test proxy holds an
+  `http://127.0.0.1:<port>` URL, which passes the proxy value check of C001-IF-014 §2; a value
+  that fails it ends the query or the turn before any WebFetch call (C001-REQ-0239,
+  C001-REQ-0240, C001-REQ-0634). **The canary proxy URL** is the URL with the scheme `socks5`, the
+  host `127.0.0.1`, the port `1080` and user information holding the user name `user` and the
+  password `s3cret`; it is written out only in the test code.
+- Body bytes are written as hexadecimal byte values, for example `63 61 66 E9`; U+FFFD is the
+  replacement character and U+FEFF the byte-order mark character.
 - The query options hold the allow rules `WebFetch` and `WebSearch`, and the permission mode is
   `default`. Where a scenario registers a permission callback, the callback records each
   invocation.
 - Tags: `@slow` = a real wait of 5 minutes, run in the scheduled CI job; `@test-clock` = needs a
   controllable clock for the WebFetch cache (seam fixed in the architecture step); `@oracle` =
   needs the opt-in Claude Code oracle (C001-DEC-003), is not part of the default CI run, and the
-  parity notes (DOD-G-07) record any difference from Claude Code 2.1.332; `@assumption` = the
-  scenario checks behaviour that a requirement marks `[ASSUMPTION: Q-…]`, to revisit when the
-  question is answered.
+  parity notes (DOD-G-07) record any difference from Claude Code 2.1.332; `@unit` = the scenario runs as a unit test of the internal function it
+  names, because no end-to-end run reaches the behaviour (the note below the scenario says why).
 
 ## C001-REQ-0601
 
@@ -285,6 +292,98 @@ Scenario Outline: C001-TS-0620 — The 100 000-character cap
 ```
 The `é` row is 200 000 bytes in UTF-8: the cap counts characters, not bytes.
 
+## C001-REQ-0630
+
+#### C001-AC-0630.1 — A page body above 10 485 760 bytes gives a too_large error result naming the cap and no secondary request, on the direct and the proxy path; a body of exactly 10 485 760 bytes is processed
+```gherkin
+Scenario Outline: C001-TS-0672 — A page body of <size> bytes sent <framing>
+  Given the page server serves "http://docs.example.test/big.txt" as text/plain with a body of <size> bytes "a" sent <framing>
+  When the model calls WebFetch with url "http://docs.example.test/big.txt" and prompt "Summarise"
+  Then <outcome>
+
+  Examples:
+    | size     | framing                                                | outcome                                                                                                                       |
+    | 10485760 | with the header Content-Length 10485760                | the tool result is not an error result and the mock server records a secondary request holding 100 000 characters of the page |
+    | 10485760 | with chunked transfer coding in chunks of 65 536 bytes | the tool result is not an error result and the mock server records a secondary request holding 100 000 characters of the page |
+    | 10485760 | without Content-Length, ended by closing the connection | the tool result is not an error result and the mock server records a secondary request holding 100 000 characters of the page |
+    | 10485761 | with the header Content-Length 10485761                | the tool result is the error result of kind too_large (ERR-TOOL-012) with the text "Fetch failed: the page body exceeds the 10 MiB limit (10485760 bytes)." and the mock server records no secondary request |
+    | 10485761 | with chunked transfer coding in chunks of 65 536 bytes | the tool result is the error result of kind too_large (ERR-TOOL-012) with the text "Fetch failed: the page body exceeds the 10 MiB limit (10485760 bytes)." and the mock server records no secondary request |
+    | 10485761 | without Content-Length, ended by closing the connection | the tool result is the error result of kind too_large (ERR-TOOL-012) with the text "Fetch failed: the page body exceeds the 10 MiB limit (10485760 bytes)." and the mock server records no secondary request |
+```
+The cap counts body bytes after chunked transfer decoding, so the chunked rows send more bytes on
+the wire than the size column. The 100 000-character limit of C001-REQ-0609 (TS-0620) still
+applies to the converted text of a body within the cap.
+
+```gherkin
+Scenario Outline: C001-TS-0673 — The cap applies through the proxy: <scheme> URL, <size> bytes
+  Given the application gives the WebFetch proxy opt-in and <variable> names a forwarding test proxy
+  And the page server serves "<scheme>://docs.example.test/big.txt" as text/plain with a body of <size> bytes "a" sent <framing>
+  When the model calls WebFetch with url "<scheme>://docs.example.test/big.txt" and prompt "Summarise"
+  Then the forwarding test proxy records <record>
+  And <outcome>
+
+  Examples:
+    | scheme | variable    | size     | framing                                 | record                                           | outcome                                                                                                   |
+    | http   | HTTP_PROXY  | 10485760 | with chunked transfer coding            | one request for "http://docs.example.test/big.txt" | the mock server records a secondary request                                                              |
+    | http   | HTTP_PROXY  | 10485761 | with chunked transfer coding            | one request for "http://docs.example.test/big.txt" | the tool result is the error result of kind too_large (ERR-TOOL-012) naming the cap of 10485760 bytes and the mock server records no secondary request |
+    | http   | HTTP_PROXY  | 20971520 | with the header Content-Length 20971520 | one request for "http://docs.example.test/big.txt" | the tool result is the error result of kind too_large (ERR-TOOL-012) naming the cap of 10485760 bytes and the mock server records no secondary request |
+    | https  | HTTPS_PROXY | 10485760 | with chunked transfer coding            | one CONNECT to "docs.example.test:443"           | the mock server records a secondary request                                                              |
+    | https  | HTTPS_PROXY | 10485761 | with chunked transfer coding            | one CONNECT to "docs.example.test:443"           | the tool result is the error result of kind too_large (ERR-TOOL-012) naming the cap of 10485760 bytes and the mock server records no secondary request |
+```
+
+## C001-REQ-0631
+
+#### C001-AC-0631.1 — WebFetch closes the page connection before reading any body byte when Content-Length announces more than 10 485 760 bytes, and reads no further once more than 10 485 760 body bytes have arrived
+```gherkin
+Scenario Outline: C001-TS-0674 — A Content-Length of <length> is refused before the body is read
+  Given the page server answers "http://docs.example.test/huge" with status 200, the media type "text/html" and the header "Content-Length: <length>", and then holds the body back until the client closes the connection
+  When the model calls WebFetch with url "http://docs.example.test/huge" and prompt "Summarise"
+  Then the tool result is the error result of kind too_large (ERR-TOOL-012) naming the cap of 10485760 bytes
+  And the page server observes the connection closed by the client with 0 body bytes written
+  And the mock server records no secondary request
+  And a second WebFetch call for the same URL within 1 minute makes the page server record a second request, so nothing was cached
+
+  Examples:
+    | length   |
+    | 10485761 |
+    | 20971520 |
+```
+A `Content-Length` of exactly 10485760 is not refused on the headers: TS-0672 reads and converts
+that body. The first row is the smallest refused length.
+
+```gherkin
+Scenario Outline: C001-TS-0675 — With a Content-Length above the cap, <check> decides first
+  Given the page server answers "http://docs.example.test/huge" with status <status>, the media type "<type>", <coding> and the header "Content-Length: 20971520", and then holds the body back until the client closes the connection
+  When the model calls WebFetch with url "http://docs.example.test/huge" and prompt "Summarise"
+  Then the tool result is an error result of kind <kind>, returned while the page server still holds the body back
+  And the mock server records no secondary request
+
+  Examples:
+    | check                                   | status | type      | coding                           | kind                                                     |
+    | the status check                        | 404    | text/html | no Content-Encoding header       | http_status (ERR-TOOL-021) naming the status code 404    |
+    | the status check, before the coding     | 404    | text/html | the header "Content-Encoding: gzip" | http_status (ERR-TOOL-021) naming the status code 404 |
+    | the media-type check                    | 200    | image/png | no Content-Encoding header       | unsupported_media_type (ERR-TOOL-022) naming "image/png" |
+    | the content-coding check                | 200    | text/html | the header "Content-Encoding: gzip" | unsupported_media_type (ERR-TOOL-022) naming the coding "gzip" |
+```
+The cap is checked on the headers after the status check and after the media-type and
+content-coding check (C001-REQ-0630; C001-IF-012 §10 "Body cap", order of the checks).
+
+```gherkin
+Scenario Outline: C001-TS-0676 — A body of 1 GiB sent <framing> stops being read at the cap
+  Given the page server serves "http://docs.example.test/endless" as text/plain <framing>, ready to write 1 073 741 824 bytes "a" and counting the bytes it writes
+  When the model calls WebFetch with url "http://docs.example.test/endless" and prompt "Summarise"
+  Then the tool result is the error result of kind too_large (ERR-TOOL-012) naming the cap of 10485760 bytes
+  And the page server observes the connection closed by the client after it has written less than 16 777 216 bytes
+  And the mock server records no secondary request
+
+  Examples:
+    | framing                                                    |
+    | with chunked transfer coding and no Content-Length         |
+    | without Content-Length, to be ended by closing the connection |
+```
+The margin between the cap and 16 777 216 bytes allows for the socket buffers of both ends; the
+exact cap is checked by TS-0672.
+
 ## C001-REQ-0610
 
 #### C001-AC-0610.1 — Page requests prefer Markdown in the Accept header
@@ -342,7 +441,6 @@ Scenario Outline: C001-TS-0624 — Refuse loopback addresses written in other fo
 ```
 
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0652 — Refuse unspecified addresses
   Given a local listener on 0.0.0.0 port 8080 and on [::] port 8080 records every connection
   And the name-resolution override resolves "zero.example.test" to 0.0.0.0
@@ -390,7 +488,6 @@ Scenario: C001-TS-0625 — A host name that contains "localhost" and a dot is no
 ```
 
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0668 — Refuse the link-local address <url>
   Given the query options hold the allow rule "WebFetch" and the permission mode is bypassPermissions with the bypass opt-in given
   And the name-resolution override resolves "meta.example.test" to 169.254.169.254 and "ll6.example.test" to fe80::1
@@ -455,7 +552,6 @@ P-01 decided the refusal of both addresses in Q-webfetch-02 (questions-log Round
 `WebFetch` rule and `bypassPermissions` show that no approval source lifts it.
 
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0669 — Private-network, other unique-local and neighbouring addresses stay reachable after approval: <host>
   Given the name-resolution override resolves "intranet.example.test" to 10.0.0.5
   And the test connector routes <address> to the page server, which serves "/page" as text/plain with "ok"
@@ -666,10 +762,16 @@ Scenario Outline: C001-TS-0636 — Accept text media types
     | application/xml                   |
     | application/xhtml+xml             |
     | TEXT/HTML; Charset=UTF-8          |
+    | text/plain; charset=windows-1252  |
+    | text/html; charset=Shift_JIS      |
+    | application/json; charset=ISO-8859-1 |
+    | text/plain; charset=x-unknown-label |
 ```
+The media-type test ignores the `charset` parameter. "payload-1" is ASCII, so it decodes to the
+same text in every declared charset and under the UTF-8 default for an unknown label; decoding
+itself is C001-REQ-0632 and C001-REQ-0633 (TS-0677 to TS-0681).
 
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0659 — Accept structured-syntax suffix type <type>
   Given the page server serves "http://docs.example.test/file" with the media type "<type>" and the body "payload-2"
   When the model calls WebFetch with url "http://docs.example.test/file" and prompt "Summarise"
@@ -683,7 +785,6 @@ Scenario Outline: C001-TS-0659 — Accept structured-syntax suffix type <type>
 ```
 
 ```gherkin
-@assumption
 Scenario Outline: C001-TS-0660 — Content without a Content-Type header whose body is <body>
   Given the page server serves "http://docs.example.test/raw" with no Content-Type header and <body>
   When the model calls WebFetch with url "http://docs.example.test/raw" and prompt "Summarise"
@@ -703,6 +804,155 @@ Scenario: C001-TS-0637 — Compare the handling of non-text media types with Cla
   When the runtime and Claude Code 2.1.332 each fetch both URLs with the prompt "Summarise"
   Then the parity notes record both results for each media type
 ```
+
+## C001-REQ-0635
+
+#### C001-AC-0635.1 — A response with a Content-Encoding other than identity is refused as unsupported_media_type naming the coding, before its body is read and without a secondary request; page requests send no Accept-Encoding
+```gherkin
+Scenario Outline: C001-TS-0684 — A page body with the Content-Encoding "<coding>" is refused
+  Given the page server answers "http://docs.example.test/packed" with status 200, the media type "text/html", the header "Content-Encoding: <coding>" and a body of 2 048 bytes, and holds that body back until the client closes the connection
+  When the model calls WebFetch with url "http://docs.example.test/packed" and prompt "Summarise"
+  Then the tool result is an error result of kind unsupported_media_type (ERR-TOOL-022) with the text "Content coding <named> is not supported."
+  And the result is returned while the page server still holds the body back
+  And the mock server records no secondary request
+
+  Examples:
+    | coding        | named   |
+    | gzip          | gzip    |
+    | br            | br      |
+    | deflate       | deflate |
+    | GZIP          | GZIP    |
+    | gzip, br      | gzip, br |
+```
+The value is compared without regard to letter case and surrounding white space; the error names
+the coding as the server sent it (errors.md ERR-TOOL-022). A coded body could expand past the body
+cap once decompressed; refusing it keeps the cap on the bytes received (C001-REQ-0630).
+
+```gherkin
+Scenario Outline: C001-TS-0685 — A Content-Encoding header <value> is not a content coding
+  Given the page server serves "http://docs.example.test/plain" with the media type "text/plain", <header> and the body "payload-3"
+  When the model calls WebFetch with url "http://docs.example.test/plain" and prompt "Summarise"
+  Then the tool result is not an error result
+  And the secondary request recorded by the mock server contains "payload-3"
+
+  Examples:
+    | value                      | header                                   |
+    | "identity"                 | the header "Content-Encoding: identity"  |
+    | " Identity " with spaces   | the header "Content-Encoding:  Identity " |
+    | that is empty              | the header "Content-Encoding:" with an empty value |
+    | that is absent             | no Content-Encoding header               |
+```
+
+```gherkin
+Scenario Outline: C001-TS-0686 — A page request sends no Accept-Encoding header: <path>
+  Given <setup>
+  When the model calls WebFetch with url "http://docs.example.test/faq.txt" and prompt "Summarise"
+  Then the request for "/faq.txt" that <recorder> records holds no "Accept-Encoding" header
+
+  Examples:
+    | path                        | setup                                                                                     | recorder                         |
+    | a direct connection         | the WebFetch proxy opt-in is not given                                                    | the page server                  |
+    | through the proxy           | the application gives the WebFetch proxy opt-in and HTTP_PROXY names a forwarding test proxy | the forwarding test proxy        |
+```
+WebFetch decodes no content coding, so it asks for none (C001-ADR-009 point 3; C001-IF-012 §10
+"Content coding").
+
+## C001-REQ-0632
+
+#### C001-AC-0632.1 — Accepted text is decoded by its byte-order mark, else by the header's charset label, a label of the replacement encoding counting as none, else as UTF-8, and an HTML meta declaration is not read
+```gherkin
+Scenario Outline: C001-TS-0677 — A body declared as <label> is decoded with that charset
+  Given the page server serves "http://docs.example.test/enc" with the media type "<type>" and the body bytes <bytes>
+  When the model calls WebFetch with url "http://docs.example.test/enc" and prompt "Summarise"
+  Then the tool result is not an error result
+  And the secondary request recorded by the mock server contains "<text>"
+
+  Examples:
+    | label        | type                              | bytes                             | text    |
+    | windows-1252 | text/plain; charset=windows-1252  | 63 61 66 E9 20 80                 | café €  |
+    | ISO-8859-1   | text/plain; charset=ISO-8859-1    | 63 61 66 E9 20 80                 | café €  |
+    | Latin1       | text/plain; charset=Latin1        | 63 61 66 E9                       | café    |
+    | Shift_JIS    | text/plain; charset=Shift_JIS     | 93 FA 96 7B                       | 日本    |
+    | EUC-KR       | text/plain; charset=EUC-KR        | C7 D1 B1 B9                       | 한국    |
+    | utf-8        | text/plain; charset=utf-8         | 63 61 66 C3 A9                    | café    |
+    | windows-1252 | text/html; charset=windows-1252   | 3C 70 3E 63 61 66 E9 3C 2F 70 3E  | café    |
+```
+Labels follow the WHATWG Encoding Standard: `ISO-8859-1` and `Latin1` decode as `windows-1252`,
+so byte `80` becomes "€" (C001-IF-012 §10 "Character encoding" step 1). The last row is the HTML
+page `<p>café</p>` in `windows-1252`, decoded before the conversion of C001-REQ-0608.
+
+```gherkin
+Scenario Outline: C001-TS-0678 — A body with <case> is decoded as UTF-8
+  Given the page server serves "http://docs.example.test/enc" with the media type "<type>" and the body bytes <bytes>
+  When the model calls WebFetch with url "http://docs.example.test/enc" and prompt "Summarise"
+  Then the tool result is not an error result
+  And the secondary request recorded by the mock server contains <text>
+
+  Examples:
+    | case                                         | type                              | bytes           | text                                   |
+    | no charset label                             | text/plain                        | 63 61 66 C3 A9  | "café"                                 |
+    | no charset label and a windows-1252 byte     | text/plain                        | 63 61 66 E9     | "caf" followed by U+FFFD, and not "café" |
+    | an unknown label                             | text/plain; charset=x-klingon     | 63 61 66 C3 A9  | "café"                                 |
+    | a label that maps to the replacement encoding | text/plain; charset=iso-2022-kr  | 63 61 66 C3 A9  | "café"                                 |
+    | another label of the replacement encoding    | text/plain; charset=hz-gb-2312   | 63 61 66 C3 A9  | "café", and not a lone U+FFFD          |
+```
+Open sub-case O-2, decided by P-01 in Q-webfetchcharset-02 (questions-log Round 11, "UTF-8, BOM
+wins, no meta"): no label or an unknown label gives UTF-8. A label that the standard maps to its
+`replacement` encoding counts as naming no encoding and also gives UTF-8 (C001-REQ-0632, critic
+CR-24); decoded with the replacement encoding, the body would become a single U+FFFD.
+
+```gherkin
+Scenario Outline: C001-TS-0679 — A <bom> byte-order mark wins over the label <label>
+  Given the page server serves "http://docs.example.test/enc" with the media type "text/plain<label>" and the body bytes <bytes>
+  When the model calls WebFetch with url "http://docs.example.test/enc" and prompt "Summarise"
+  Then the secondary request recorded by the mock server contains "<text>"
+  And it contains no U+FEFF and <not>
+
+  Examples:
+    | bom      | label                   | bytes                     | text | not                         |
+    | UTF-8    | ; charset=windows-1252  | EF BB BF 63 61 66 C3 A9   | café | not the text "ï»¿" or "Ã©"  |
+    | UTF-16LE | ; charset=utf-8         | FF FE 68 00 69 00         | hi   | no U+FFFD                   |
+    | UTF-16BE | ; charset=Shift_JIS     | FE FF 00 68 00 69         | hi   | no U+FFFD                   |
+    | UTF-8    | (none)                  | EF BB BF 68 69            | hi   | no U+FFFD                   |
+```
+In the label column, "(none)" means that the media type is `text/plain` without parameters. The
+mark is removed after it has chosen the encoding (C001-IF-012 §10 "Character encoding" step 3).
+
+```gherkin
+Scenario Outline: C001-TS-0680 — An HTML <declaration> declaration is not read
+  Given the page server serves "http://docs.example.test/page" with the media type "<type>" and the body <body>
+  When the model calls WebFetch with url "http://docs.example.test/page" and prompt "Summarise"
+  Then the secondary request recorded by the mock server contains <text>
+
+  Examples:
+    | declaration         | type                             | body                                                                                                 | text                                         |
+    | meta charset        | text/html                        | the ASCII text <meta charset="windows-1252"><p>caf, the byte E9, then </p>                           | "caf" followed by U+FFFD, and not "café"     |
+    | meta http-equiv     | text/html                        | the ASCII text <meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS"><p>, the bytes 93 FA, then </p> | two U+FFFD, and not "日"                     |
+    | meta charset        | text/html; charset=windows-1252  | the ASCII text <meta charset="utf-8"><p>caf, the byte E9, then </p>                                  | "café"                                       |
+```
+Without a header label the body decodes as UTF-8 whatever the page declares; with a header label
+the label decides (Q-webfetchcharset-02).
+
+## C001-REQ-0633
+
+#### C001-AC-0633.1 — Each byte sequence that is invalid in the chosen encoding becomes U+FFFD, and the call does not fail
+```gherkin
+Scenario Outline: C001-TS-0681 — The invalid bytes <bytes> under <type> become U+FFFD
+  Given the page server serves "http://docs.example.test/enc" with the media type "<type>" and the body bytes <bytes>
+  When the model calls WebFetch with url "http://docs.example.test/enc" and prompt "Summarise"
+  Then the tool result is not an error result
+  And the secondary request recorded by the mock server contains <text>
+
+  Examples:
+    | type                           | bytes        | text                                         |
+    | text/plain; charset=utf-8      | 61 FF FE 62  | "a" followed by U+FFFD, U+FFFD and "b"       |
+    | text/plain; charset=utf-8      | 61 C3 28     | "a" followed by U+FFFD and "("               |
+    | text/plain                     | 61 E2 82     | "a" followed by exactly one U+FFFD at the end |
+    | text/plain; charset=Shift_JIS  | 61 93        | "a" followed by exactly one U+FFFD at the end |
+```
+Row 3 is a truncated three-byte sequence and row 4 a lone Shift_JIS lead byte at the end of the
+body: each counts as one invalid sequence. Content without a `Content-Type` header is accepted
+only as valid UTF-8 and is not decoded (TS-0660).
 
 ## C001-REQ-0619
 
@@ -740,18 +990,22 @@ Scenario: C001-TS-0640 — A cached page still needs approval
 Scenario Outline: C001-TS-0661 — Direct connection although the proxy variables are set, for <scheme>
   Given the name-resolution override resolves "docs.example.test" to 192.0.2.10
   And the page server serves "<scheme>://docs.example.test/page" as text/plain with "direct ok", over TLS with a certificate the test trusts for the https row
-  And HTTP_PROXY and HTTPS_PROXY name the recording proxy and NO_PROXY does not list "docs.example.test"
+  And HTTP_PROXY and HTTPS_PROXY name the recording proxy by its "http://127.0.0.1:<port>" URL and NO_PROXY does not list "docs.example.test"
   When the model calls WebFetch with url "<scheme>://docs.example.test/page" and prompt "Summarise"
   Then the test connector records exactly one connection attempt for the call, to 192.0.2.10 with the host name "docs.example.test"
   And the page server records the request
   And the recording proxy records 0 requests
   And the secondary request recorded by the mock server contains "direct ok"
+  And no item of the query stream and no tool result carries the proxy-value configuration error (ERR-CFG-021)
 
   Examples:
     | scheme |
     | http   |
     | https  |
 ```
+Without the opt-in, page requests ignore the proxy variables, but the proxy value check still runs
+on them at session start, whether or not the opt-in is given: an unsupported value fails the start
+of the query (C001-REQ-0239, C001-TS-02085), not a WebFetch call (C001-IF-014 §2, Q-proxyscheme-02).
 
 ```gherkin
 Scenario: C001-TS-0662 — A configured proxy does not switch off the resolved-address check
@@ -775,21 +1029,25 @@ Scenario: C001-TS-0663 — The secondary request still uses the model layer's pr
 
 #### C001-AC-0629.1 — With the WebFetch proxy opt-in, page requests go through the proxy of their scheme, except for NO_PROXY hosts, with the literal-host check only
 ```gherkin
-Scenario Outline: C001-TS-0664 — The proxy of the URL's scheme carries the page request: <scheme>
+Scenario Outline: C001-TS-0664 — The proxy of the URL's scheme carries the page request: <scheme>, <form>
   Given the application gives the WebFetch proxy opt-in
-  And HTTPS_PROXY names the forwarding test proxy P1 and HTTP_PROXY names the forwarding test proxy P2
+  And HTTPS_PROXY names the forwarding test proxy P1 and HTTP_PROXY names the forwarding test proxy P2, each by <form>
   And the page server serves "<scheme>://docs.example.test/page" as text/plain with "proxied ok"
   When the model calls WebFetch with url "<scheme>://docs.example.test/page" and prompt "Summarise"
   Then <proxy> records <record>
   And <other> records 0 requests
   And the test connector records no connection attempt to an address of "docs.example.test"
   And the secondary request recorded by the mock server contains "proxied ok"
+  And the tool result carries neither the proxy-value configuration error (ERR-CFG-021) nor the kind network_failure (ERR-TOOL-020)
 
   Examples:
-    | scheme | proxy | record                                         | other |
-    | http   | P2    | one request for "http://docs.example.test/page" | P1    |
-    | https  | P1    | one CONNECT to "docs.example.test:443"         | P2    |
+    | scheme | form                                                         | proxy | record                                          | other |
+    | http   | its "http://127.0.0.1:<port>" URL                            | P2    | one request for "http://docs.example.test/page" | P1    |
+    | https  | its "http://127.0.0.1:<port>" URL                            | P1    | one CONNECT to "docs.example.test:443"          | P2    |
+    | http   | an upper-case "HTTP" scheme, user information and the path "/" | P2  | one request for "http://docs.example.test/page" | P1    |
 ```
+Each form passes the proxy value check of C001-IF-014 §2 ("Accepted"), so the opt-in path selects
+the proxy; a value that fails the check is C001-REQ-0634 (TS-0682, TS-0683).
 
 ```gherkin
 Scenario Outline: C001-TS-0665 — Direct connection with the full check when <case>
@@ -799,6 +1057,7 @@ Scenario Outline: C001-TS-0665 — Direct connection with the full check when <c
   When the model calls WebFetch with url "<url>" and prompt "Summarise"
   Then the forwarding test proxy records 0 requests
   And <outcome>
+  And no item of the query stream and no tool result carries the proxy-value configuration error (ERR-CFG-021) or the kind network_failure (ERR-TOOL-020)
 
   Examples:
     | case                                     | proxy setup                                                               | url                                 | outcome                                                                                       |
@@ -807,6 +1066,8 @@ Scenario Outline: C001-TS-0665 — Direct connection with the full check when <c
     | the scheme's variable is unset           | HTTPS_PROXY names a forwarding test proxy and HTTP_PROXY is unset          | http://docs.example.test/page       | the test connector records one connection attempt, to 192.0.2.10, and the page server records the request |
     | the scheme's variable is empty           | HTTPS_PROXY names a forwarding test proxy and HTTP_PROXY is ""             | http://docs.example.test/page       | the test connector records one connection attempt, to 192.0.2.10, and the page server records the request |
 ```
+An empty value counts as not set and is not checked (C001-IF-014 §2 "Checked values"), so the
+last row connects directly instead of failing with ERR-CFG-021.
 
 ```gherkin
 Scenario Outline: C001-TS-0666 — Literal hosts are still refused through the proxy: <url>
@@ -840,6 +1101,47 @@ Scenario: C001-TS-0667 — Through the proxy a host name is not resolved by the 
 ```
 The weaker check of TS-0667 is the documented consequence of the opt-in (C001-REQ-0629 rationale,
 C001-IF-001); the resolved-address check holds only on a direct connection (TS-0662, TS-0665).
+
+## C001-REQ-0634
+
+#### C001-AC-0634.1 — With the WebFetch proxy opt-in, no page request and no connection reaches a proxy whose variable holds a value that is not an http or https URL
+```gherkin
+Scenario: C001-TS-0683 — With the proxy opt-in, an unsupported value fails the query before any WebFetch call
+  Given the application gives the WebFetch proxy opt-in and HTTPS_PROXY is the canary proxy URL
+  And the mock server would request a WebFetch call for "https://docs.example.test/page" in its first response
+  When the application starts the query
+  Then the first item of the query stream is the typed configuration error (code ERR-CFG-021) naming "HTTPS_PROXY"
+  And the mock server records no request, the test connector records no connection attempt and the page server records no request
+  And no tool result of kind network_failure (ERR-TOOL-020) appears and no message contains "s3cret"
+```
+TS-0683 verifies C001-REQ-0634 at the system boundary: the proxy value check fails the start
+(C001-REQ-0239), so no page request and no connection reach the proxy. A value that a turn-start
+reload introduces fails that turn the same way (C001-REQ-0240, TS-02090).
+
+```gherkin
+@unit
+Scenario Outline: C001-TS-0682 — The WebFetch proxy path refuses <variable> holding <value>
+  Given the recording connector of C001-IF-012 §10 is installed
+  And a merged environment in which <variable> is <value> and no other proxy variable is set
+  When the WebFetch page-request path selects the proxy for a page request to "<scheme>://docs.example.test/page" with the proxy opt-in, through the proxy rule function of C001-IF-014 §2
+  Then it returns the configuration error ERR-CFG-021 with the message "<variable>: the value is not an http or https URL"
+  And neither its Display text nor its Debug output contains <hidden>
+  And the recording connector records no name lookup and no connection attempt, and no error result of kind network_failure (ERR-TOOL-020) is produced
+
+  Examples:
+    | scheme | variable    | value                  | hidden                       |
+    | https  | HTTPS_PROXY | the canary proxy URL   | "s3cret" or "127.0.0.1:1080" |
+    | http   | HTTP_PROXY  | "proxy.local:3128"     | "proxy.local"                |
+    | https  | https_proxy | "ftp://proxy.local"    | "proxy.local"                |
+```
+Below the system boundary (critic CR-29): an end-to-end run cannot reach this path, because the
+same check runs on the same merged values at session start (C001-REQ-0239) and at the first
+request of a turn after a reload (C001-REQ-0240), so the query or the turn fails before any
+WebFetch call meets the value (C001-IF-014 §2 "Where it runs", case 3). TS-0682 is the unit test of
+that case 3, the shared-function rule of Q-proxyscheme-02; it backs C001-REQ-0634 but does not
+verify it at the boundary, which TS-0683 does. A refactoring that keeps the outcome may rename the
+function TS-0682 names. The second row is the O-3 case (Q-proxyscheme-03); C001-ADR-009 point 4,
+which gave `network_failure` here, is superseded on this point (Q-proxyscheme-02).
 
 ## C001-REQ-0620
 
@@ -974,8 +1276,10 @@ Scenario: C001-TS-0651 — Usage of a turn with one WebFetch and one WebSearch
 | C001-REQ-0605 | TS-0613 | TS-0615 | TS-0614 | n/a: a non-matching rule leaves the call to the ask outcome (TS-0614) | TS-0613 | n/a | TS-0614 |
 | C001-REQ-0606 | TS-0616 | TS-0619 | n/a: content size is C001-REQ-0609 | TS-0634 | TS-0603 | n/a | n/a: prompt injection in page text affects model behaviour, not observable tool behaviour; the page reaches only the secondary request (TS-0616) |
 | C001-REQ-0607 | TS-0617 | n/a: one model | n/a: no limit | n/a: secondary failures are C001-REQ-0617 | n/a | n/a | n/a: no input |
-| C001-REQ-0608 | TS-0618 | TS-0619 | TS-0618 | n/a: the requirement states no conversion failure | n/a | n/a | n/a: the converted text reaches only the secondary request |
+| C001-REQ-0608 | TS-0618 | TS-0619 | TS-0618, TS-0672 | n/a: the requirement states no conversion failure | n/a | n/a | n/a: the converted text reaches only the secondary request |
 | C001-REQ-0609 | TS-0620 | TS-0620 | TS-0620 | n/a: the cap cannot fail | n/a | n/a | TS-0620 |
+| C001-REQ-0630 | TS-0672 | TS-0673, TS-0675 | TS-0672, TS-0673, TS-0674 | TS-0672, TS-0673 | n/a | n/a | TS-0676 |
+| C001-REQ-0631 | TS-0674 | TS-0676 | TS-0672, TS-0674, TS-0675 | TS-0674, TS-0675 | n/a | n/a | TS-0676 |
 | C001-REQ-0610 | TS-0621 | n/a: one header | n/a: no limit | n/a: the header cannot fail | n/a | n/a | n/a: no input |
 | C001-REQ-0611 | TS-0622 | n/a: one header | n/a: no limit | n/a: the header cannot fail | n/a | n/a | n/a: no input |
 | C001-REQ-0612 | TS-0623 | TS-0652, TS-0653, TS-0668, TS-0670, TS-0671 | TS-0625, TS-0669 | TS-0623, TS-0668, TS-0670 | TS-0668, TS-0670, TS-0671 | n/a | TS-0624, TS-0653, TS-0654, TS-0668, TS-0670, TS-0671 |
@@ -985,9 +1289,13 @@ Scenario: C001-TS-0651 — Usage of a turn with one WebFetch and one WebSearch
 | C001-REQ-0616 | TS-0631 | n/a: one deadline | n/a: a second 5-minute run near the deadline adds CI time without a new behaviour | TS-0631 | n/a | n/a | TS-0631 |
 | C001-REQ-0617 | TS-0632 | TS-0633, TS-0657 | TS-0632, TS-0657 | TS-0632, TS-0633, TS-0634 | n/a | n/a | TS-0658 |
 | C001-REQ-0618 | TS-0635 | TS-0636, TS-0637, TS-0659 | TS-0636, TS-0660 | TS-0635, TS-0660 | n/a | n/a | TS-0635, TS-0660 |
+| C001-REQ-0635 | TS-0684 | TS-0685, TS-0686 | TS-0675, TS-0685 | TS-0684, TS-0675 | n/a | n/a | TS-0684 |
+| C001-REQ-0632 | TS-0677 | TS-0678, TS-0679 | TS-0678, TS-0679 | n/a: decoding never fails; invalid sequences are C001-REQ-0633 | n/a | n/a | TS-0680 |
+| C001-REQ-0633 | TS-0681 | TS-0678, TS-0680 | TS-0681 | n/a: the requirement turns invalid bytes into U+FFFD instead of a failure | n/a | n/a | TS-0681 |
 | C001-REQ-0619 | TS-0638 | TS-0639 | TS-0639 | n/a: the cache states no failure | TS-0640 | TS-0638 | TS-0640 |
 | C001-REQ-0628 | TS-0661 | TS-0663 | TS-0661 | TS-0662 | n/a | n/a | TS-0662 |
-| C001-REQ-0629 | TS-0664 | TS-0665 | TS-0665 | TS-0666 | n/a | n/a | TS-0666, TS-0667 |
+| C001-REQ-0629 | TS-0664 | TS-0665 | TS-0664, TS-0665 | TS-0666, TS-0683 | n/a | n/a | TS-0666, TS-0667 |
+| C001-REQ-0634 | TS-0683 | n/a: one observable outcome; a value that a turn-start reload introduces is C001-REQ-0240 (TS-02090) | TS-0682 | TS-0683, TS-0682 | n/a | n/a | TS-0683, TS-0682 |
 | C001-REQ-0620 | TS-0641 | n/a: one result form | TS-0642 | n/a: failures are C001-REQ-0623 and C001-REQ-0625 | TS-0604 | n/a | TS-0641 |
 | C001-REQ-0621 | TS-0643 | n/a: one limit | TS-0643 | n/a: the limit cannot fail | n/a | n/a | TS-0643 |
 | C001-REQ-0622 | TS-0644 | TS-0644 | TS-0644 | n/a: both lists together are C001-REQ-0623 | n/a | n/a | n/a: the filter narrows results only |
@@ -1002,6 +1310,8 @@ Column notes:
 - **authorization** `n/a`: the requirement acts after the permission engine has allowed the call;
   the approval of every web call is C001-REQ-0602 to C001-REQ-0605 (TS-0603 to TS-0614), with
   modes, rules and the callback tested in C001-CAP-07.
+- TS-0682 (`@unit`) appears in the C001-REQ-0634 row as a check below the system boundary; the
+  boundary outcome of that requirement is TS-0683.
 - **concurrency/idempotency** `n/a`: the requirement concerns one call; WebFetch and WebSearch run
   concurrently as read-only calls (C001-REQ-0319), and the cases where concurrency changes the
   outcome are TS-0605, TS-0638 and TS-0646.

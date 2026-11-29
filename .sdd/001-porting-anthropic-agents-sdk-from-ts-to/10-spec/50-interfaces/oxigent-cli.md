@@ -99,6 +99,26 @@ When at least one queued line was discarded, the app writes
 `warning: discarded <n> line(s) typed during the turn` (ERR-CLI-009) before the prompt. Lines typed
 after the answer, while the same turn still runs, are queued again.
 
+Mechanism of the discard (C001-ADR-010; Q-mintty-01, answered by P-01 in Round 5 of the 20-plan
+questions log):
+
+- **Linux and macOS:** the reader's queued lines and buffered bytes are dropped, then the
+  terminal's input queue is flushed (`tcflush` with `TCIFLUSH` on standard input), which also
+  removes a partial line held by the line discipline.
+- **Windows console:** while a turn runs, the stdin reader keeps no cooked console read pending,
+  so a line typed during the turn stays in the console input buffer; when the turn ends without a
+  prompt, those lines are read one by one and handled as queued entries (C001-REQ-1243). Before a
+  prompt, the buffer is drained at event level: console input records are read from `CONIN$`
+  until none is pending, and each Enter key-down among them counts as one discarded line for
+  ERR-CLI-009. The drain also removes a partial line typed while no read was pending (C001-T-003
+  probe under a pseudo console, `docs/dependencies.md`).
+- **Best effort:** the terminal flush or drain can fail, for example under Git Bash's mintty
+  without a pseudo console, where standard input is an MSYS pseudo terminal and every console call
+  fails. The app then still drops its own queued lines and buffered bytes, writes the ERR-CLI-009
+  notice for them, and shows the prompt: a failed flush neither fails nor skips the prompt. A
+  partial line held by the pseudo-terminal layer can survive into the prompt's answer (residual
+  risk, architecture.md §6.1).
+
 **Permission handler** (C001-REQ-1214 to C001-REQ-1217, C001-REQ-1233, C001-REQ-1246). With a
 terminal attached, it discards typed-ahead input (above) and writes to standard error, in this
 layout:
@@ -222,7 +242,16 @@ the spaces in the table only separate the bytes and are not written):
   sequences only while virtual terminal processing is on for its screen buffer, which standard
   output and standard error share; the app writes the sequence only while that mode is on, read
   through a safe API (C001-CON-16), because with the mode off the result text cannot set terminal
-  state either.
+  state either. The mode is read from the standard-error handle (C001-ADR-010):
+  - query succeeds, `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (0x0004) set: the terminal interprets
+    control sequences;
+  - query succeeds, the flag clear: it does not, and no restore sequence is written;
+  - query fails while standard error is a terminal (`is_terminal()` true), for example under Git
+    Bash's mintty without a pseudo console, where the handle is an MSYS pseudo terminal: the
+    terminal counts as interpreting control sequences, and the restore sequence is written
+    (Q-mintty-01, answered by P-01 in Round 5 of the 20-plan questions log).
+
+  The app never changes the console mode.
 - Standard output is unchanged: the result text stays the data scripts receive.
 - Not reset (residual risk, architecture.md §6.1): a window title, a clipboard write (OSC 52), a
   cleared or scrolled screen, and terminal-specific sequences outside the list. Replies that a terminal sends to queries in the result text land in the

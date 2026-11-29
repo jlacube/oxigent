@@ -447,16 +447,16 @@ difference from `@anthropic-ai/claude-agent-sdk` 0.3.332 (C001-DEC-007, C001-DEC
 
 ### C001-REQ-0153 — Reject an image with invalid data
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF a user message given to `query()` or sent to a `Client` contains an image whose data is empty or is not valid base64 in the standard alphabet of RFC 4648 §4, THEN THE SDK SHALL reject that message with a typed invalid-input error before any model request for it, without adding the message to the session [ASSUMPTION: Q-imageinput-01].
-- **Rationale:** Constitution Principle 5 (typed errors; invalid input rejected before the first model request, story C001-US-0110). The Messages API refuses such an image with HTTP 400, and a refused message kept in the conversation would make every later request of the session fail (C001-REQ-0224). Unsupported media types cannot be given (C001-REQ-0115).
+- **Statement:** IF a user message given to `query()` or sent to a `Client` contains an image whose data is empty or is not valid base64 in the standard alphabet of RFC 4648 §4, THEN THE SDK SHALL reject that message with a typed invalid-input error before any model request for it, without adding the message to the session.
+- **Rationale:** Constitution Principle 5 (typed errors; invalid input rejected before the first model request, story C001-US-0110). The Messages API refuses such an image with HTTP 400, and a refused message kept in the conversation would make every later request of the session fail (C001-REQ-0224). Unsupported media types cannot be given (C001-REQ-0115). Q-imageinput-01, confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0103, C001-US-0109
 - **Priority:** Should
 - **Acceptance:** C001-AC-0153.1
 
 ### C001-REQ-0154 — Complete a repeated close
 - **Pattern:** complex
-- **Statement:** WHILE a `Client` session is closing, closed or cancelled, WHEN the developer closes it, THE SDK SHALL complete that close request without an error and without a further message once the message stream has ended [ASSUMPTION: Q-closetwice-01].
-- **Rationale:** `Client` is `Clone` and every clone shares the session (C001-IF-001 §2), so several owners can close it without coordinating; the first close governs the session's end (C001-REQ-0142). Sending to or interrupting a closed session stays an error (C001-REQ-0143).
+- **Statement:** WHILE a `Client` session is closing, closed or cancelled, WHEN the developer closes it, THE SDK SHALL complete that close request without an error and without a further message once the message stream has ended.
+- **Rationale:** `Client` is `Clone` and every clone shares the session (C001-IF-001 §2), so several owners can close it without coordinating; the first close governs the session's end (C001-REQ-0142). Sending to or interrupting a closed session stays an error (C001-REQ-0143). Q-closetwice-01, confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0108
 - **Priority:** Should
 - **Acceptance:** C001-AC-0154.1

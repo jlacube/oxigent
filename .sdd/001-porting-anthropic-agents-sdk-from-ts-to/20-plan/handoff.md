@@ -13,13 +13,17 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
 
 1. `.sdd/_constitution/constitution.md`: principles (safe Rust, explicit errors, minimal
    dependencies), quality bar, global DoD, forbidden technologies.
-2. `10-spec/00-index.md`, then `10-spec/10-context/` (scope, constraints C001-CON-01 to C001-CON-18).
+2. `10-spec/00-index.md`, then `10-spec/10-context/` (scope, constraints C001-CON-01 to C001-CON-11)
+   and `10-spec/60-architecture/constraints.md` (C001-CON-12 to C001-CON-19).
 3. The capability folders `10-spec/20-capabilities/CAP-01-…` to `CAP-12-…`: `requirements.md` and
    `acceptance.md` of the capability your task implements.
 4. `10-spec/30-nfr/nfr.md`, `10-spec/50-interfaces/` (the C001-IF documents your task names),
    `10-spec/60-architecture/architecture.md` and `10-spec/70-dod.md`.
-5. `20-plan/20-decisions/ADR-001-…` to `ADR-010-…` (and `C001-ADR-011` once the architect has written
-   it after C001-T-103): the binding library and mechanism choices and their "to verify" items.
+5. `20-plan/20-decisions/ADR-001-…` to `ADR-010-…`, C001-ADR-011 (pseudo-terminal backend and
+   Windows console control events, from C001-T-103) and C001-ADR-012 (own HTML converter;
+   supersedes C001-ADR-005), both written by the architect under C001-T-100: the binding library
+   and mechanism choices. Then `docs/dependencies.md` (repository root): the verified crate facts and
+   the outcome of every "to verify" item.
 6. `20-plan/10-strategy.md` (approach, milestones, §4 spec-revision items, §5 outcome rules for the
    "to verify" items), then `20-plan/40-work-breakdown.md` (graph, critical path).
 7. The task file you are about to start, in the order of the list below.
@@ -41,26 +45,25 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
 - **No `unsafe` code** (C001-CON-16) and no library choice outside the ADRs. When a crate does not
   behave as its ADR says, apply the outcome rule of its `10-strategy.md` §5 row and tell the
   architect.
-- **Assumption markers.** The approved spec carries 26 `[ASSUMPTION: …]` markers, listed in
-  `10-spec/85-open-items.md`. P-01 confirms or replaces each during C001-T-100. Implement each
-  exactly as the spec then states. If a test, an `@oracle` run or the code shows that an assumption
-  cannot hold, raise a defect against the requirement; never decide it differently in code
-  (C001-RISK-017).
-- **The deferred spec revision (C001-T-100).** `10-strategy.md` §4.1 lists the items P-01 decided in
-  questions-log Rounds 4 to 6 and the ADR-derived constraints; §4.2 lists three open sub-cases
-  (O-1 Bash directory report when none is written, O-2 WebFetch charset without a usable label,
-  O-3 proxy value without a scheme) for which only planner proposals exist. P-01 decides those
-  during C001-T-100. C001-T-100 records everything in the spec at the end of C001-M-01; until then
-  the ADRs and the task files bind the implementation. A task that depends on C001-T-100
-  (C001-T-011, C001-T-020, C001-T-039, C001-T-052, C001-T-060, C001-T-064, C001-T-083) does not start
-  before C001-T-100 is done; never implement such an item from the old wording, and never decide an
-  open sub-case yourself.
-- **"To verify" items.** The ADRs were decided without web access. C001-T-003 checks every "to
-  verify" item and the pseudo-terminal candidates and records the outcome in `docs/dependencies.md`
-  before any crate is added; C001-T-004 (brush-parser spike), C001-T-005 (htmd gate) and C001-T-103
-  (pseudo-terminal spike) decide the parser, the converter and the input to `C001-ADR-011`. Later
-  checks named in tasks (for example the mintty terminal check of C001-T-083) are recorded in the
-  same file. A failed check applies the outcome rule of its `10-strategy.md` §5 row: the named
+- **Confirmed assumptions.** P-01 confirmed all 26 former `[ASSUMPTION: …]` markers as written
+  (Q-assumptions-01, 10-spec questions-log Round 12). Implement each exactly as the spec states. If a
+  test, an `@oracle` run or the code shows that one cannot hold, raise a defect against the
+  requirement; never decide it differently in code (C001-RISK-017).
+- **The spec revision (C001-T-100).** P-01 revised the spec in 10-spec questions-log Rounds 11 to 13:
+  `10-strategy.md` §4.1 lists every recorded item and §4.2 every decided sub-case (O-1 to O-3 and the
+  questions the revision raised), each with its spec references; the task files cite them. A task
+  that depends on C001-T-100, directly or through another task (C001-T-011, C001-T-020, C001-T-034,
+  C001-T-039, C001-T-047, C001-T-048, C001-T-052, C001-T-060,
+  C001-T-063, C001-T-064, C001-T-083, C001-T-084, C001-T-087), does not start before C001-T-100 is
+  done (G2 and G3 approved again, C001-ADR-011 accepted); build it from the revised spec text,
+  never from older wording in an ADR.
+- **"To verify" items.** The ADRs were decided without web access. C001-T-003 checked every "to
+  verify" item and the pseudo-terminal candidates and recorded the outcomes in `docs/dependencies.md`;
+  C001-T-004 adopted brush-parser, C001-T-005 replaced htmd by the own converter on the `html5ever`
+  tokenizer, and C001-T-103 recommended `portable-pty` for C001-ADR-011 (`10-strategy.md` §5
+  "Outcomes"; P-01 allowed `MIT-0` and accepts crates without `rust-version` that build on the
+  MSRV). Later checks named in tasks (for example the mintty terminal check of C001-T-083) are
+  recorded in the same file. A failed check applies the outcome rule of its `10-strategy.md` §5 row: the named
   fallback, "stop and raise to P-01" (mark the task `blocked`), or an accepted residual risk with a
   parity note. A failed check without a row: mark the task `blocked` and tell the architect.
 - **No publishing.** Every manifest keeps `publish = false`; tag pre-releases only as
@@ -74,7 +77,7 @@ tagged (`75-rollout.md`). Inside a milestone, follow the order of the list below
 
 | Milestone | Gate before the next milestone |
 |---|---|
-| C001-M-01 Foundation | CI green on every platform job; `docs/dependencies.md` complete with every §5 outcome rule applied; spikes and gate decided; C001-T-100 done (G2 and G3 approved again, `C001-ADR-011` accepted) |
+| C001-M-01 Foundation | CI green on every platform job; `docs/dependencies.md` complete with every §5 outcome rule applied; spikes and gate decided; C001-T-100 done (G2 and G3 approved again, C001-ADR-011 accepted) |
 | C001-M-02 Model client and agent loop | C001-TC-007 to C001-TC-028 pass on the three platforms; early benchmark report and one real-API smoke run recorded |
 | C001-M-03 Permissions, settings and trust | C001-TC-029 to C001-TC-045 pass; the interim permission gate is removed |
 | C001-M-04 Built-in tools | C001-TC-046 to C001-TC-067 pass, `@windows-no-gitbash` included; real-API WebSearch check recorded |
@@ -142,8 +145,8 @@ Every task once, in dependency order (no task before a task it depends on).
 54. C001-T-049 — Process groups, Job Objects and process-tree termination — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-049-process-tree-termination.md`
 55. C001-T-050 — Key helper — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-050-key-helper.md`
 56. C001-T-051 — Bash tool: run, timeouts, exit-code classification and bounded output — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-051-bash-run-timeouts-output.md`
-57. C001-T-052 — Bash tool: start-up files, working-directory carry-over and path forms — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-052-bash-shell-state.md`
-58. C001-T-053 — Bash tool: environment overlay and env-entry validation — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-053-bash-environment.md`
+57. C001-T-053 — Bash tool: environment overlay and env-entry validation — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-053-bash-environment.md`
+58. C001-T-052 — Bash tool: start-up files, working-directory carry-over and path forms — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-052-bash-shell-state.md`
 59. C001-T-054 — Spill files and saved images — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-054-spill-files-and-images.md`
 60. C001-T-055 — Read tool: paths, line numbers, paging, decoding and refusals — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-055-read-tool.md`
 61. C001-T-056 — Read tool: token limits and context-window sizing — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-056-read-size-limits.md`

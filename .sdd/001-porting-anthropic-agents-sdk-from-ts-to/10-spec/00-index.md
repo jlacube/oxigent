@@ -41,7 +41,7 @@ status: draft
 | [40-domain/state-machines.md](40-domain/state-machines.md) | Lifecycles with diagrams and transition tables |
 | [50-interfaces/README.md](50-interfaces/README.md) | Register of interfaces C001-IF-001 to C001-IF-015 and their files |
 | [60-architecture/architecture.md](60-architecture/architecture.md) | Components C001-COMP-001 to C001-COMP-016, threat model, quality scenarios |
-| [60-architecture/constraints.md](60-architecture/constraints.md) | Architecture constraints C001-CON-12 to C001-CON-18 |
+| [60-architecture/constraints.md](60-architecture/constraints.md) | Architecture constraints C001-CON-12 to C001-CON-19 |
 | `60-architecture/sequences/` | Sequence diagrams of the main flows |
 | [70-dod.md](70-dod.md) | Definition of Done items of the change |
 | [questions-log.md](questions-log.md) | Questions and P-01 answers of the spec phase |
@@ -56,17 +56,17 @@ are listed per capability in the next section.
 | Capability | Folder | US | REQ | AC | TS |
 |---|---|---|---|---|---|
 | C001-CAP-01 Query API and agent loop | [CAP-01-query-api-and-agent-loop](20-capabilities/CAP-01-query-api-and-agent-loop/stories.md) | C001-US-0101 to C001-US-0111 | C001-REQ-0101 to C001-REQ-0154 (54) | 54 | 108 |
-| C001-CAP-02 Model client and authentication | [CAP-02-model-client-and-auth](20-capabilities/CAP-02-model-client-and-auth/stories.md) | C001-US-0201 to C001-US-0207 | C001-REQ-0201 to C001-REQ-0238 (38) | 38 | 84 |
-| C001-CAP-03 Tool framework and custom tools | [CAP-03-tool-framework-and-custom-tools](20-capabilities/CAP-03-tool-framework-and-custom-tools/stories.md) | C001-US-0301 to C001-US-0305 | C001-REQ-0301 to C001-REQ-0324 (24) | 24 | 49 |
-| C001-CAP-04 File and search tools | [CAP-04-file-and-search-tools](20-capabilities/CAP-04-file-and-search-tools/stories.md) | C001-US-0401 to C001-US-0405 | C001-REQ-0401 to C001-REQ-0454 (54) | 54 | 106 |
-| C001-CAP-05 Bash tool | [CAP-05-bash-tool](20-capabilities/CAP-05-bash-tool/stories.md) | C001-US-0501 to C001-US-0505 | C001-REQ-0501 to C001-REQ-0526 (26) | 26 | 56 |
-| C001-CAP-06 Web tools | [CAP-06-web-tools](20-capabilities/CAP-06-web-tools/stories.md) | C001-US-0601 to C001-US-0603 | C001-REQ-0601 to C001-REQ-0629 (29) | 29 | 71 |
-| C001-CAP-07 Permissions | [CAP-07-permissions](20-capabilities/CAP-07-permissions/stories.md) | C001-US-0701 to C001-US-0708 | C001-REQ-0701 to C001-REQ-0771 (71) | 71 | 99 |
-| C001-CAP-08 Settings and workspace trust | [CAP-08-settings-and-workspace-trust](20-capabilities/CAP-08-settings-and-workspace-trust/stories.md) | C001-US-0801 to C001-US-0807 | C001-REQ-0801 to C001-REQ-0835 (35) | 35 | 55 |
+| C001-CAP-02 Model client and authentication | [CAP-02-model-client-and-auth](20-capabilities/CAP-02-model-client-and-auth/stories.md) | C001-US-0201 to C001-US-0207 | C001-REQ-0201 to C001-REQ-0241 (41) | 41 | 94 |
+| C001-CAP-03 Tool framework and custom tools | [CAP-03-tool-framework-and-custom-tools](20-capabilities/CAP-03-tool-framework-and-custom-tools/stories.md) | C001-US-0301 to C001-US-0305 | C001-REQ-0301 to C001-REQ-0326 (26) | 26 | 54 |
+| C001-CAP-04 File and search tools | [CAP-04-file-and-search-tools](20-capabilities/CAP-04-file-and-search-tools/stories.md) | C001-US-0401 to C001-US-0405 | C001-REQ-0401 to C001-REQ-0454 (54) | 54 | 107 |
+| C001-CAP-05 Bash tool | [CAP-05-bash-tool](20-capabilities/CAP-05-bash-tool/stories.md) | C001-US-0501 to C001-US-0506 | C001-REQ-0501 to C001-REQ-0531 (31) | 31 | 69 |
+| C001-CAP-06 Web tools | [CAP-06-web-tools](20-capabilities/CAP-06-web-tools/stories.md) | C001-US-0601 to C001-US-0603 | C001-REQ-0601 to C001-REQ-0635 (35) | 35 | 86 |
+| C001-CAP-07 Permissions | [CAP-07-permissions](20-capabilities/CAP-07-permissions/stories.md) | C001-US-0701 to C001-US-0708 | C001-REQ-0701 to C001-REQ-0771 (71) | 71 | 101 |
+| C001-CAP-08 Settings and workspace trust | [CAP-08-settings-and-workspace-trust](20-capabilities/CAP-08-settings-and-workspace-trust/stories.md) | C001-US-0801 to C001-US-0807 | C001-REQ-0801 to C001-REQ-0836 (36) | 36 | 60 |
 | C001-CAP-09 Sessions | [CAP-09-sessions](20-capabilities/CAP-09-sessions/stories.md) | C001-US-0901 to C001-US-0905 | C001-REQ-0901 to C001-REQ-0930 (30) | 30 | 45 |
 | C001-CAP-10 Context compaction | [CAP-10-context-compaction](20-capabilities/CAP-10-context-compaction/stories.md) | C001-US-1001 to C001-US-1004 | C001-REQ-1001 to C001-REQ-1018 (18) | 18 | 55 |
 | C001-CAP-11 System prompt and project context | [CAP-11-system-prompt-and-project-context](20-capabilities/CAP-11-system-prompt-and-project-context/stories.md) | C001-US-1101 to C001-US-1103 | C001-REQ-1101 to C001-REQ-1112 (12) | 12 | 37 |
-| C001-CAP-12 CLI app | [CAP-12-cli-app](20-capabilities/CAP-12-cli-app/stories.md) | C001-US-1201 to C001-US-1210 | C001-REQ-1201 to C001-REQ-1248 (48) | 48 | 121 |
+| C001-CAP-12 CLI app | [CAP-12-cli-app](20-capabilities/CAP-12-cli-app/stories.md) | C001-US-1201 to C001-US-1210 | C001-REQ-1201 to C001-REQ-1248 (48) | 48 | 132 |
 
 The TS column counts scenarios and scenario outlines.
 
@@ -90,7 +90,7 @@ inside its own block, after its highest ID.
 | C001-CAP-12 | `C001-TS-1201` to `C001-TS-1299`, overflow `C001-TS-1300` to `C001-TS-1399` | CHG-001 has twelve capabilities, so no other capability claims the overflow block |
 
 ## ID counts
-At the critic fixes of spec step 7; live counts come from `sdd trace 001`.
+All counts date from the critic fixes of spec step 7 of the C001-T-100 revision (2026-11-29). US, REQ, NFR and TS come from `sdd trace 001`; the other types are counted from their defining tables, headings or bullets. AC counts one criterion per requirement: the test designer writes the criteria and scenarios of the four requirements added in this step, so the AC and TS columns of the capability table and the TS count below rise with that step. Live counts come from `sdd trace 001`.
 
 | Type | Count |
 |---|---|
@@ -98,14 +98,14 @@ At the critic fixes of spec step 7; live counts come from `sdd trace 001`.
 | SC | 7 |
 | NG | 7 |
 | AS | 4 |
-| CON | 18 |
+| CON | 19 |
 | CAP | 12 |
-| US | 73 |
-| REQ | 439 |
+| US | 74 |
+| REQ | 456 |
 | NFR | 16 |
-| AC | 439 |
-| TS | 886 |
+| AC | 456 |
+| TS | 948 |
 | INV | 15 |
 | IF | 15 |
 | COMP | 16 |
-| DOD | 36 |
+| DOD | 37 |

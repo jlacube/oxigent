@@ -77,6 +77,6 @@ File locations follow C001-DEC-009 and C001-CON-04.
 - **So that** I can adjust rules without restarting a long conversation
 - **Value / outcome:** parity with Claude Code's settings reload
 - **Priority:** Could · **Size hint:** S · **Capability:** C001-CAP-08
-- **Context & notes:** RC-29 (files are watched and reloaded during a session). Trust rules of C001-US-0805 apply to reloaded content.
-- **Requirements:** C001-REQ-0834, C001-REQ-0835
+- **Context & notes:** RC-29 (files are watched and reloaded during a session). Trust rules of C001-US-0805 apply to reloaded content. A reload applies permission rules and directories, and the proxy variables of `env` to the proxy rules only (Q-proxyreload-01, 10-spec questions-log Round 13).
+- **Requirements:** C001-REQ-0834, C001-REQ-0835, C001-REQ-0836
 - **Traces to:** C001-GOAL-03; F-24; RC-29

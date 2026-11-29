@@ -455,8 +455,8 @@ greenfield, so requirements carry no Delta.
 
 ### C001-REQ-0767 — Deny rules still apply to changed input
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF step 1 of C001-REQ-0715 (a matching deny rule, or a block-outside setting of C001-REQ-0744 or C001-REQ-0745) denies the changed input of an allow result, THEN THE permission engine SHALL deny the call. [ASSUMPTION: Q-updatedinput-01]
-- **Rationale:** A deny rule wins in every mode, `bypassPermissions` included (F-12, RC-24), so a changed input must not carry a call past it. Only step 1 is evaluated again: the callback is the resolution of the ask outcome, so ask rules, the mode, allow rules and protected paths are not checked again and the callback is not called a second time. The denial reaches the model through C001-REQ-0716 and the application through C001-REQ-0765. Recommended option applied under the fatigue rule (Q-fatigue-01).
+- **Statement:** IF step 1 of C001-REQ-0715 (a matching deny rule, or a block-outside setting of C001-REQ-0744 or C001-REQ-0745) denies the changed input of an allow result, THEN THE permission engine SHALL deny the call.
+- **Rationale:** A deny rule wins in every mode, `bypassPermissions` included (F-12, RC-24), so a changed input must not carry a call past it. Only step 1 is evaluated again: the callback is the resolution of the ask outcome, so ask rules, the mode, allow rules and protected paths are not checked again and the callback is not called a second time. The denial reaches the model through C001-REQ-0716 and the application through C001-REQ-0765. Recommended option of Q-updatedinput-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0706
 - **Priority:** Must
 - **Acceptance:** C001-AC-0767.1
@@ -569,24 +569,24 @@ greenfield, so requirements carry no Delta.
 
 ### C001-REQ-0769 — Rule and directory updates change only their destination's layer
 - **Pattern:** event-driven
-- **Statement:** WHEN the permission engine applies an add-rules, replace-rules, remove-rules, add-directories or remove-directories update, THE permission engine SHALL change only the rules or directories of the layer that the update's destination names — the session layer for `session`, the saved-permission file's layer for `project` and `local`, the user settings file's layer for `user` — where a replace-rules update replaces the rules of its behaviour in that layer and a remove-rules update removes the listed rules that the layer holds. [ASSUMPTION: Q-permupdate-01]
-- **Rationale:** Critic CR-7: F-12 names the update kinds but not the rule set they act on. Acting on the destination's own layer keeps each change in the place the runtime writes (C001-REQ-0759 to C001-REQ-0761) and keeps rules of files the runtime never writes out of reach (C001-REQ-0770, C001-REQ-0819). A destination whose settings source is not selected still has its layer in the session, holding only what updates put there, so the update takes effect for the session (C001-REQ-0758) and is saved to its file. Recommended option applied under the fatigue rule (Q-fatigue-01).
+- **Statement:** WHEN the permission engine applies an add-rules, replace-rules, remove-rules, add-directories or remove-directories update, THE permission engine SHALL change only the rules or directories of the layer that the update's destination names — the session layer for `session`, the saved-permission file's layer for `project` and `local`, the user settings file's layer for `user` — where a replace-rules update replaces the rules of its behaviour in that layer and a remove-rules update removes the listed rules that the layer holds.
+- **Rationale:** Critic CR-7: F-12 names the update kinds but not the rule set they act on. Acting on the destination's own layer keeps each change in the place the runtime writes (C001-REQ-0759 to C001-REQ-0761) and keeps rules of files the runtime never writes out of reach (C001-REQ-0770, C001-REQ-0819). A destination whose settings source is not selected still has its layer in the session, holding only what updates put there, so the update takes effect for the session (C001-REQ-0758) and is saved to its file. Recommended option of Q-permupdate-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0707
 - **Priority:** Must
 - **Acceptance:** C001-AC-0769.1
 
 ### C001-REQ-0770 — Updates never lift rules of options or Claude Code files
 - **Pattern:** ubiquitous
-- **Statement:** THE permission engine SHALL NOT remove or replace, through a permission update, the primary working directory or a rule or directory that comes from the query options, the programmatic settings, `.claude/settings.json` or `.claude/settings.local.json`. [ASSUMPTION: Q-permupdate-01]
-- **Rationale:** C001-DEC-009 refinement (Q-trust-01): deny and ask rules of a project's `.claude` files apply at once, whatever the trust state (C001-REQ-0822), and the runtime never writes those files (C001-REQ-0819); constitution v3 (a call counts as user-initiated only through user approval). A permission callback therefore cannot lift a project deny rule or narrow the working directories the query was given; to change those rules the user edits the file. Recommended option applied under the fatigue rule (Q-fatigue-01).
+- **Statement:** THE permission engine SHALL NOT remove or replace, through a permission update, the primary working directory or a rule or directory that comes from the query options, the programmatic settings, `.claude/settings.json` or `.claude/settings.local.json`.
+- **Rationale:** C001-DEC-009 refinement (Q-trust-01): deny and ask rules of a project's `.claude` files apply at once, whatever the trust state (C001-REQ-0822), and the runtime never writes those files (C001-REQ-0819); constitution v3 (a call counts as user-initiated only through user approval). A permission callback therefore cannot lift a project deny rule or narrow the working directories the query was given; to change those rules the user edits the file. Recommended option of Q-permupdate-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0707
 - **Priority:** Must
 - **Acceptance:** C001-AC-0770.1
 
 ### C001-REQ-0771 — Session updates survive the settings reload
 - **Pattern:** event-driven
-- **Statement:** WHEN the runtime reloads the permission rules and additional directories at the start of a turn (C001-REQ-0834), THE permission engine SHALL keep in effect the rules and directories of the session layer and every update whose save failed (C001-REQ-0763). [ASSUMPTION: Q-permupdate-01]
-- **Rationale:** Critic CR-7: the reload re-reads files only; the session layer is not a file, and a failed save keeps its update applied to the session (C001-REQ-0763), so neither may fall back to the file content. Priority follows C001-REQ-0834. Recommended option applied under the fatigue rule (Q-fatigue-01).
+- **Statement:** WHEN the runtime reloads the permission rules and additional directories at the start of a turn (C001-REQ-0834), THE permission engine SHALL keep in effect the rules and directories of the session layer and every update whose save failed (C001-REQ-0763).
+- **Rationale:** Critic CR-7: the reload re-reads files only; the session layer is not a file, and a failed save keeps its update applied to the session (C001-REQ-0763), so neither may fall back to the file content. Priority follows C001-REQ-0834. Recommended option of Q-permupdate-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0707
 - **Priority:** Could
 - **Acceptance:** C001-AC-0771.1

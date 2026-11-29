@@ -193,16 +193,16 @@ greenfield, so requirements carry no Delta.
 
 ### C001-REQ-0929 — Resume in the recorded working directory
 - **Pattern:** event-driven
-- **Statement:** WHEN the runtime resumes or forks a session, THE runtime SHALL use the primary working directory recorded in that session's transcript as the primary working directory of the resumed or forked session, in place of the resuming query's working directory. [ASSUMPTION: Q-resumecwd-01]
-- **Rationale:** Critic CR-8. The history's relative paths, the reused system prompt with its environment block (C001-REQ-1105, C001-REQ-1106) and the project context in the history all refer to the recorded directory; continuing them in another directory would point the model's paths at another project. The primary working directory then also decides the working-directory boundary (C001-REQ-0739), the settings files and trust (C001-REQ-0804, C001-REQ-0805, C001-REQ-0825), the Bash start directory and the project key of the appended records (C001-REQ-0911). Tool selection, additional directories and rules still come from the resuming query (C001-REQ-0916), its settings read in the recorded directory. Matters only with C001-REQ-0920, so it has the same priority. Recommended option applied under the fatigue rule (Q-fatigue-01).
+- **Statement:** WHEN the runtime resumes or forks a session, THE runtime SHALL use the primary working directory recorded in that session's transcript as the primary working directory of the resumed or forked session, in place of the resuming query's working directory.
+- **Rationale:** Critic CR-8. The history's relative paths, the reused system prompt with its environment block (C001-REQ-1105, C001-REQ-1106) and the project context in the history all refer to the recorded directory; continuing them in another directory would point the model's paths at another project. The primary working directory then also decides the working-directory boundary (C001-REQ-0739), the settings files and trust (C001-REQ-0804, C001-REQ-0805, C001-REQ-0825), the Bash start directory and the project key of the appended records (C001-REQ-0911). Tool selection, additional directories and rules still come from the resuming query (C001-REQ-0916), its settings read in the recorded directory. Matters only with C001-REQ-0920, so it has the same priority. Recommended option of Q-resumecwd-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0903
 - **Priority:** Should
 - **Acceptance:** C001-AC-0929.1
 
 ### C001-REQ-0930 — Warn when a resume names another working directory
 - **Pattern:** event-driven
-- **Statement:** WHEN the working directory of a query that resumes or forks a session differs from the primary working directory recorded in that session's transcript, THE runtime SHALL emit a diagnostics warning that names both directories. [ASSUMPTION: Q-resumecwd-01]
-- **Rationale:** The query's `cwd` option, or the CLI app's working-directory flag (C001-REQ-1226), is not applied in this case (C001-REQ-0929); the warning keeps that from being silent (constitution Principle 5). Diagnostics channel per C001-US-0111; warning code ERR-DIAG-015 ([errors.md](../../50-interfaces/errors.md) §5).
+- **Statement:** WHEN the working directory of a query that resumes or forks a session differs from the primary working directory recorded in that session's transcript, THE runtime SHALL emit a diagnostics warning that names both directories.
+- **Rationale:** The query's `cwd` option, or the CLI app's working-directory flag (C001-REQ-1226), is not applied in this case (C001-REQ-0929); the warning keeps that from being silent (constitution Principle 5). Diagnostics channel per C001-US-0111; warning code ERR-DIAG-015 ([errors.md](../../50-interfaces/errors.md) §5). Q-resumecwd-01, confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **Stories:** C001-US-0903
 - **Priority:** Should
 - **Acceptance:** C001-AC-0930.1

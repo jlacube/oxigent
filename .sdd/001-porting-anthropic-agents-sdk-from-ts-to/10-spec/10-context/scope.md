@@ -40,10 +40,10 @@ one capability; the feature and capability details stay in C001-R-001 (F-nn) and
 ## 3. Assumptions
 | ID | Assumption | If wrong |
 |---|---|---|
-| C001-AS-01 | [ASSUMPTION: A-1] Public documentation of the TypeScript SDK and Claude Code is enough to reproduce the slice's observable behaviour (ideation §10) | Gaps become spec clarifications or differential tests against the opt-in oracle |
-| C001-AS-02 | [ASSUMPTION: A-2] Users have an Anthropic API key (ideation §10, C001-NG-03) | Cloud providers (RC-35) move forward |
-| C001-AS-03 | [ASSUMPTION: A-3] On stable Rust, async-closure callbacks can be made `Send` where needed (ideation §10, C001-OA-002) | Callbacks are expressed as traits |
-| C001-AS-04 | [ASSUMPTION: A-4] Server-side WebSearch through the Messages API is available to the user's account (ideation §10, C001-R-003) | WebSearch falls back to a client-side provider or moves to a later change |
+| C001-AS-01 | Public documentation of the TypeScript SDK and Claude Code is enough to reproduce the slice's observable behaviour (ideation §10; A-1, confirmed by P-01, Q-assumptions-01, 10-spec Round 12) | Gaps become spec clarifications or differential tests against the opt-in oracle |
+| C001-AS-02 | Users have an Anthropic API key (ideation §10, C001-NG-03; A-2, confirmed by P-01, Q-assumptions-01, 10-spec Round 12) | Cloud providers (RC-35) move forward |
+| C001-AS-03 | On stable Rust, async-closure callbacks can be made `Send` where needed (ideation §10, C001-OA-002; A-3, confirmed by P-01, Q-assumptions-01, 10-spec Round 12) | Callbacks are expressed as traits |
+| C001-AS-04 | Server-side WebSearch through the Messages API is available to the user's account (ideation §10, C001-R-003; A-4, confirmed by P-01, Q-assumptions-01, 10-spec Round 12) | WebSearch falls back to a client-side provider or moves to a later change |
 
 ## 4. Constraints
 | ID | Constraint | Source |

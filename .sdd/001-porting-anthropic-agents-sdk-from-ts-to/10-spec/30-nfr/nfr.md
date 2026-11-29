@@ -54,14 +54,17 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 - **Rationale:** NFR-D-03; C001-CON-06; C001-US-0111.
 - **DoD:** C001-DOD-016 — evidence type: test-report; C001-DOD-017 — evidence type: review-record.
 
-### C001-NFR-004 — TLS through rustls only
+### C001-NFR-004 — TLS through rustls only, with one crypto provider that no crate installs process-wide
 - **Category:** Security / integrity
-- **Statement:** THE workspace SHALL resolve no TLS implementation other than rustls in the dependency graph of any of its crates, within the threshold.
-- **Metric:** number of crates named `openssl`, `openssl-sys` or `native-tls` in the resolved dependency graph of every workspace crate, for all targets and all features.
-- **Threshold:** 0 crates.
-- **Method:** `cargo tree` (or a cargo-deny `bans` rule) check in CI on every pull request.
+- **Statement:** THE workspace SHALL hold no TLS implementation other than rustls, no second rustls crypto provider and no process-wide installation of a rustls crypto provider, within the threshold.
+- **Metric:** (a) number of crates named `openssl`, `openssl-sys` or `native-tls` in the resolved dependency graph of every workspace crate, for all targets and all features; (b) while ring is the rustls crypto provider, number of crates named `aws-lc-sys` in the same graph; (c) number of calls in the sources of the workspace crates, the cli crate included, that install a process-wide rustls `CryptoProvider`.
+- **Threshold:** 0 crates for (a), 0 crates for (b) and 0 calls for (c).
+- **Method:** each part is a separate CI check on every pull request, and each reports its own count in the CI log.
+  - (a) `cargo deny check bans` over every workspace crate, for all targets and all features, with a `bans` deny list naming `openssl`, `openssl-sys` and `native-tls`; it passes when it reports 0 banned crates.
+  - (b) the same `cargo deny check bans` run, whose deny list also names `aws-lc-sys` while ring is the provider; it passes when it reports 0 banned crates, so no second provider enters the graph.
+  - (c) a text search of the Rust sources of every workspace crate, the cli crate included, for calls of the `install_default` method of a rustls `CryptoProvider`; it passes with 0 matches, since every rustls configuration names its provider explicitly (C001-CON-19).
 - **Environment:** CI Linux runner.
-- **Rationale:** NFR-D-04; constitution, Forbidden technologies; RK-11 (the crypto provider choice is an ADR in 20-plan).
+- **Rationale:** NFR-D-04; constitution, Forbidden technologies; RK-11 (crypto provider: ring, C001-ADR-001). The provider rules are the constraints that C001-ADR-001 proposed, recorded under Q-specrev-01 (20-plan questions-log Round 4) and stated as C001-CON-19: a library crate that installs a process-wide provider decides it for the embedding application, and a second provider would bring back the build cost of RK-11. The statement names both rules, so that the metric measures nothing the statement does not require (critic CR-28). If the ring fallback of `20-plan/10-strategy.md` §5 applies (aws-lc-rs provider), part (b) is dropped and the `aws-lc-sys` ban is lifted.
 - **DoD:** C001-DOD-018 — evidence type: command-output.
 
 ### C001-NFR-005 — No known vulnerable or unmaintained dependency
@@ -189,7 +192,7 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 - **Statement:** WHEN the evaluation scenarios run with the preset prompt, the runtime's tool descriptions and its compaction prompt, THE runtime SHALL complete the share of scenarios of the threshold.
 - **Metric:** scenarios that the runtime completes, run through the CLI app, divided by the scenarios that the opt-in oracle (Claude Code CLI 2.1.332) completes, with the same model and the same scenario repositories. The scenarios exercise the slice's tools, a run with at least one compaction, and an instruction from a project CLAUDE.md file. Results are recorded with the prompt versions.
 - **Threshold:** ≥ 80 % of the scenarios that the oracle completes, per evaluation run.
-- **Method:** opt-in evaluation suite (not in the default CI run; it needs an API key and the oracle) run before each milestone that changes a prompt and before gate approval of the implementation. Sample: at least 20 scenarios, each run 3 times on each side; a scenario counts as completed on a side when at least 2 of its 3 runs complete [ASSUMPTION: Q-evalsample-01]. The scenario set is defined in the test plan (20-plan).
+- **Method:** opt-in evaluation suite (not in the default CI run; it needs an API key and the oracle) run before each milestone that changes a prompt and before gate approval of the implementation. Sample: at least 20 scenarios, each run 3 times on each side; a scenario counts as completed on a side when at least 2 of its 3 runs complete. The scenario set is defined in the test plan (20-plan).
 - **Environment:** developer machine or opt-in CI job with secrets; model pinned per run.
-- **Rationale:** RK-9 mitigation (evaluation scenarios against the opt-in oracle; prompts versioned and reviewed); C001-CON-07; C001-DEC-003 (oracle opt-in only); C001-REQ-1102, C001-REQ-1003; threshold per Q-nfr-02 (questions-log Round 3: catches clear regressions while tolerating drift, RK-3). Under the majority rule a single flaky run changes no scenario's outcome, and the minimum of 20 scenarios limits the weight of one scenario in the ratio (critic CR-17); recommended option applied under the fatigue rule (Q-fatigue-01).
+- **Rationale:** RK-9 mitigation (evaluation scenarios against the opt-in oracle; prompts versioned and reviewed); C001-CON-07; C001-DEC-003 (oracle opt-in only); C001-REQ-1102, C001-REQ-1003; threshold per Q-nfr-02 (questions-log Round 3: catches clear regressions while tolerating drift, RK-3). Under the majority rule a single flaky run changes no scenario's outcome, and the minimum of 20 scenarios limits the weight of one scenario in the ratio (critic CR-17); recommended option of Q-evalsample-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
 - **DoD:** C001-DOD-031 — evidence type: test-report (evaluation report).

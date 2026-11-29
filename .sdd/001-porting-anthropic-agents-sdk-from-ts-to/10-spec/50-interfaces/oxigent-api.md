@@ -34,8 +34,8 @@ use std::task::{Context, Poll};
 pub fn query(prompt: impl Into<UserInput>, options: Options) -> Query { unimplemented!() }
 
 /// Message stream of a one-shot query. Start failures (invalid prompt, missing credential,
-/// unknown or in-use session, bypass refused, invalid ANTHROPIC_BASE_URL) are its first and
-/// only item.
+/// unknown or in-use session, bypass refused, invalid ANTHROPIC_BASE_URL, unsupported proxy
+/// value of C001-IF-014 §2) are its first and only item.
 #[must_use = "a Query does nothing unless polled"]
 pub struct Query { inner: Private }
 
@@ -588,8 +588,8 @@ decision set with `trust_decision` decides before the trust record and is never 
 | `resume(id)` | Same session ID, appended; searched in every project; runs in the recorded working directory (below) | C001-REQ-0911, C001-REQ-0920 |
 | `fork_session(true)` with `resume` or `continue_session` | New session ID, history copied, original untouched; runs in the recorded working directory (below) | C001-REQ-0921, C001-REQ-0922 |
 
-**Working directory of a resumed session** (C001-REQ-0929, C001-REQ-0930)
-[ASSUMPTION: Q-resumecwd-01]. A resumed or continued session, forked or not, runs in the primary
+**Working directory of a resumed session** (C001-REQ-0929, C001-REQ-0930; Q-resumecwd-01,
+confirmed by P-01 in Round 12, Q-assumptions-01). A resumed or continued session, forked or not, runs in the primary
 working directory recorded in its transcript: the `cwd` of the last `turn_end` record, else of the
 `session_start` record (C001-IF-009; C001-REQ-0904).
 For that session the recorded directory, not the `cwd` option, decides:
@@ -616,16 +616,31 @@ Effective `env` entries: `env` settings key overlaid by `env(name, value)` entri
 (C001-REQ-0515 to C001-REQ-0517). Names and values that no process can receive are rejected by
 `build()` (ERR-CFG-020, C001-REQ-0526). `git_bash_path` selects Git Bash on Windows and is ignored
 on other platforms; when it is set, only that `bash.exe` is used, with no discovery fallback: a
-path that names no existing file, or the `bash.exe` of `%SystemRoot%\System32`, gives the
-shell-not-found error result naming that path (C001-REQ-0520, C001-REQ-0522, C001-REQ-0523;
-C001-IF-012 §9). The overlay applies to the Bash tool and the key helper; the host process
+path that names no existing file, or a never-used location of C001-IF-012 §9 (the `bash.exe` of
+`%SystemRoot%\System32` or the WSL app-execution alias
+`%LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe`, Q-wslalias-01), gives the shell-not-found error
+result naming that path (C001-REQ-0520, C001-REQ-0522, C001-REQ-0523; C001-IF-012 §9). The overlay applies to the Bash tool and the key helper; the host process
 environment is never modified (C001-REQ-0816). The two `env` inputs therefore reach different
 consumers:
 
 | Input | Tool subprocesses (Bash tool) | Key helper (its output is the credential, C001-REQ-0207) | Variables the runtime reads for its own configuration (§5: credential and base-URL variables, proxy variables of C001-IF-014 §2) |
 |---|---|---|---|
 | `env(name, value)` option | yes | yes | no |
-| `env` settings key | yes | yes | yes (C001-REQ-0815) |
+| `env` settings key | yes, as applied at query start | yes, as applied at query start | yes (C001-REQ-0815); its proxy variables are re-applied at each turn start (C001-REQ-0836, Q-proxyreload-01; rule in the `env` description of C001-IF-007) |
+
+**Directory report variable** (C001-REQ-0510 to C001-REQ-0513, C001-REQ-0529; Q-bashcwd-01,
+answered by P-01 in Round 4 of the 20-plan questions log). Each Bash tool command receives one more variable,
+`OXIGENT_CWD_FILE`, holding the path of its directory report file (C001-IF-012 §9). The key helper
+does not receive it. The runtime sets it after the overlay above, so it cannot be redirected:
+
+- an `env(name, value)` option, an `env` settings entry or an inherited host variable named
+  `OXIGENT_CWD_FILE` is replaced for the command by the runtime's value; `env_unset` and
+  `empty_base_env(true)` do not remove it;
+- `build()` accepts such an entry (it is not ERR-CFG-020), and the entry still reaches the key
+  helper;
+- the runtime reads only the file it created, at the path it created, never a path taken from any
+  environment, so a value set by the command itself does not redirect the file either (it leaves
+  no report, C001-IF-012 §9 step 4).
 
 ## §12 Diagnostics
 ```rust
@@ -711,6 +726,9 @@ pub enum ConfigErrorKind {
     InvalidRetryPolicy { reason: String },
     InvalidThinkingBudget { value: u32 },
     InvalidEnvName { name: String },
+    /// ERR-CFG-021, C001-IF-014 §2: `ConfigError::option` holds the proxy variable's name as set
+    /// (for example `https_proxy`); the value is never stored, because it can hold credentials.
+    UnsupportedProxyValue,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

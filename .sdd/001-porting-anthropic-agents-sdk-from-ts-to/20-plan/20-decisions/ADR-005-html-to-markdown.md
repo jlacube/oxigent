@@ -3,9 +3,14 @@ id: "C001-ADR-005"
 artifact: plan/adr
 change: "CHG-001"
 phase: 20-plan
-status: accepted
+status: superseded
 ---
 # C001-ADR-005 — HTML-to-Markdown converter
+
+> **Superseded by [C001-ADR-012](ADR-012-html-to-markdown-tokenizer-converter.md) on
+> 2026-11-29.** `htmd` failed the robustness gate below in C001-T-005, and the fallback this ADR
+> names (candidate B, an own converter on `html5ever`) applies. The text below is kept unchanged
+> as the record of the original decision.
 
 ## Context and problem
 WebFetch (C001-COMP-013) converts `text/html` content to Markdown before the secondary request
@@ -31,7 +36,8 @@ Options analysis: [OA-011](OA-011-html-to-markdown.md) (C001-OA-011), five candi
   heaviest tree) and `html2md` (3.10; GPL-3.0-or-later is forbidden).
 
 ## Decision outcome
-- **Status:** accepted
+- **Status:** superseded by [C001-ADR-012](ADR-012-html-to-markdown-tokenizer-converter.md)
+  (2026-11-29); accepted 2026-11-28
 - **Date:** 2026-11-28
 - **Decider:** P-01
 - **Question:** Q-htmlmd-01, Round 2 of the [20-plan questions log](../questions-log.md)

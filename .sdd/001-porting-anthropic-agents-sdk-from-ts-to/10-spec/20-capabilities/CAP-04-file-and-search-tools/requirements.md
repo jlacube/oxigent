@@ -86,8 +86,8 @@ shell read of C001-REQ-0431 also counts.
 
 ### C001-REQ-0453 — Refuse a large read above the remaining context window
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF a Read call sets `allow_large` to true and the token estimate (C001-REQ-0404) of the result text it would return exceeds the context-window space remaining in the session, THEN THE Read tool SHALL return an error result that states that token estimate and the remaining space and advises a smaller `offset` and `limit` range, without returning a partial view [ASSUMPTION: Q-allowlarge-01].
-- **Rationale:** RC-11 does not state this outcome. An error matches the refusals of C001-REQ-0404 and C001-REQ-0405 and keeps one read from filling the context up to the compaction threshold (C001-CAP-10). It covers a whole file above 256 KB and a range alike. Remaining space: C001-IF-012 §3; kind `too_large` (ERR-TOOL-012).
+- **Statement:** IF a Read call sets `allow_large` to true and the token estimate (C001-REQ-0404) of the result text it would return exceeds the context-window space remaining in the session, THEN THE Read tool SHALL return an error result that states that token estimate and the remaining space and advises a smaller `offset` and `limit` range, without returning a partial view.
+- **Rationale:** RC-11 does not state this outcome. An error matches the refusals of C001-REQ-0404 and C001-REQ-0405 and keeps one read from filling the context up to the compaction threshold (C001-CAP-10). Q-allowlarge-01, confirmed by P-01, Q-assumptions-01 (10-spec Round 12). It covers a whole file above 256 KB and a range alike. Remaining space: C001-IF-012 §3; kind `too_large` (ERR-TOOL-012).
 - **Parity:** the opt-in differential oracle (C001-DEC-003) checks Claude Code's outcome and the parity notes record any difference.
 - **Stories:** C001-US-0401
 - **Priority:** Should
@@ -444,7 +444,8 @@ shell read of C001-REQ-0431 also counts.
 ### C001-REQ-0449 — Skip gitignored files
 - **Pattern:** ubiquitous
 - **Statement:** THE Grep tool SHALL skip the files that `.gitignore` rules exclude.
-- **Rationale:** RC-15 (skips gitignored files).
+- **Rationale:** RC-15 (skips gitignored files). The rules apply inside and outside a git repository (C001-ADR-006 item 3, recorded under Q-specrev-01, 20-plan questions-log Round 4; confirmed by the C001-T-003 probe, `docs/dependencies.md`).
+- **Parity:** ripgrep applies `.gitignore` rules only inside a git repository by default; the Grep tool applies them outside a git repository too (C001-ADR-006).
 - **Stories:** C001-US-0405
 - **Priority:** Must
 - **Acceptance:** C001-AC-0449.1

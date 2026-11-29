@@ -95,3 +95,23 @@ C001-IF-011 §6 for the probe (option 2). The margin to option 2 is 0.45, so the
   - `cargo deny check`.
 - **Spec impact:** none while the chosen option holds. Option 2 or 3 would need a revision of
   C001-IF-011 §6 (reported to the conductor, not edited here).
+
+## Verification outcome (C001-T-003)
+
+Source: C001-T-003 (commit 6f4bc33), `docs/dependencies.md`, section "C001-ADR-008". Pinned:
+`nix` 0.32.0, the version that `process-wrap` uses (C001-ADR-003), with no open RustSec advisory.
+
+- **Effective user ID:** passes. `unistd::geteuid` needs the `nix` feature `user`.
+- **macOS case sensitivity:** fails. `PathconfVar` in `nix` 0.32.0 has no case-sensitive variant on
+  Apple targets. `libc` defines `_PC_CASE_SENSITIVE`, but the safe `pathconf` accepts only the
+  enum. The contingency of this decision applies: on macOS, `case_rule_at` returns `Unknown`, the
+  failure path of C001-IF-011 §6, with the stricter outcome.
+- **P-01 decision:** Q-macoscase-01, Round 12 of the
+  [10-spec questions log](../../10-spec/questions-log.md), answer (verbatim) "Stay on Unknown
+  (Recommended)". This is an accepted residual risk, with a parity note and an entry in
+  architecture.md §6.1. C001-IF-011 §6 is not revised. The option is revisited when a `nix`
+  release adds the variant and `process-wrap` accepts that release (one `nix` major,
+  C001-ADR-003).
+- **Pinned feature names** (`10-strategy.md` §5, row "API or feature names differ"): `pathconf`
+  needs `fs` and `feature`, and `geteuid` needs `user`. `[workspace.dependencies]` lists `fs`,
+  `feature` and `user` explicitly, so `pathconf` stays available if `user` is ever dropped.

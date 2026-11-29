@@ -11,7 +11,7 @@ implements: [C001-REQ-0102, C001-REQ-0116, C001-REQ-0122, C001-REQ-0144, C001-RE
 satisfies_ac: []
 verified_by: [C001-TS-01003, C001-TS-01031, C001-TS-01042, C001-TS-01086, C001-TS-01099, C001-TS-02023, C001-TS-02025, C001-TS-1103]
 components: [C001-COMP-001, C001-COMP-002, C001-COMP-009, C001-COMP-014, C001-COMP-015]
-risk_refs: [C001-RISK-001, C001-RISK-003, C001-RISK-004, C001-RISK-009, C001-RISK-025]
+risk_refs: [C001-RISK-001, C001-RISK-003, C001-RISK-004, C001-RISK-009, C001-RISK-018, C001-RISK-025, C001-RISK-028]
 estimate: M
 report: { commit: null, completed_at: null, notes: null }
 ---
@@ -36,11 +36,11 @@ than the implementer.
 |---|---|---|
 | add | `docs/reviews/` › one review record per DoD item | Reviewer, date, scope, findings, outcome |
 | modify | `CHANGELOG.md` › first entry | SDK and CLI app |
-| modify | `docs/parity-notes.md` › final form | Reference versions, every Parity note of the requirements, every `@oracle` outcome (C001-T-096, C001-T-107, C001-T-108), the final evaluation result (C001-T-111, C001-T-112), ADR parity items (Grep `.gitignore` as recorded in C001-REQ-0449 by C001-T-100, process-tree residual risks and the Job Object assignment outcome, JSON Schema look-around and backreference rejection, mintty behaviour of C001-T-083, every accepted-residual-risk row of `10-strategy.md` §5 that C001-T-003 applied) |
+| modify | `docs/parity-notes.md` › final form | Reference versions, every Parity note of the requirements, every `@oracle` outcome (C001-T-096, C001-T-107, C001-T-108), the final evaluation result (C001-T-111, C001-T-112), ADR parity items (Grep `.gitignore` per the parity note of C001-REQ-0449; the process-tree residual risks of architecture §6.1 "Host machine resources" (Job Object assignment by suspended start, no residual risk on that point, C001-T-003 outcome); JSON Schema look-around and backreference rejection per the parity note of C001-REQ-0326; WebFetch `<meta charset>` not read per the parity note of C001-REQ-0632; mintty behaviour of C001-T-083; the macOS `Unknown` case rule accepted by P-01 in Q-macoscase-01 (architecture §6.1 "User files outside the project", C001-RISK-018); the Windows inherited "ignore Ctrl+C" caveat of C001-ADR-011 rule 8 and C001-RISK-028; the own HTML converter of C001-ADR-012 that replaced htmd (C001-T-005)) |
 
 ## Preconditions
 
-- The listed tasks done (C001-T-052 through the revised C001-IF-012 §9 of C001-T-100).
+- The listed tasks done (C001-T-052 for the directory report file of C001-IF-012 §9 and its residual case in architecture §6.1).
 
 ## Step outline (no production code)
 

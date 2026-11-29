@@ -428,7 +428,7 @@ These terms go into `40-domain/glossary-delta.md`.
 ### C001-REQ-1239 — Interrupt the running turn on Ctrl+C
 - **Pattern:** complex
 - **Statement:** WHILE a turn runs, WHEN the user sends an interrupt signal (Ctrl+C), THE CLI app SHALL interrupt the turn through the SDK so that the turn ends with its result recorded in the session.
-- **Rationale:** RC-09 (an interrupt signal ends a turn properly); SDK interrupt C001-US-0108; process trees of running commands stop (C001-US-0504); latency per C001-NFR-002. A single-turn run then exits with a non-zero status (C001-REQ-1231).
+- **Rationale:** RC-09 (an interrupt signal ends a turn properly); SDK interrupt C001-US-0108; process trees of running commands stop (C001-US-0504); latency per C001-NFR-002. A single-turn run then exits with a non-zero status (C001-REQ-1231). On Windows the requirement is not met when the parent process started the CLI app with Ctrl+C ignored; P-01 accepted that residual risk (Q-ctrlcinherit-01, 10-spec questions-log Round 14; C001-ADR-011 rule 8), recorded in the parity notes below.
 - **Stories:** C001-US-1210
 - **Priority:** Should
 - **Acceptance:** C001-AC-1239.1
@@ -455,4 +455,5 @@ Reference: Claude Code 2.1.332 headless and interactive modes (C001-DEC-007; RC-
 | C001-REQ-1216 | "Don't ask again" writes `.claude/settings.local.json` (RC-29) | Saved to the app's per-project file under `~/.oxigent/` | Difference by decision (C001-DEC-009, C001-NG-07) |
 | C001-REQ-1230, C001-REQ-1231, C001-REQ-1234 | 0 on success, non-zero on failure, 143 on SIGTERM (RC-41) | Same | Holds |
 | C001-REQ-1238 | Piped input capped at 10 MB (RC-41) | Error above 10 485 760 bytes | Difference: error instead of a cap |
+| C001-REQ-1239 | An interrupt signal (Ctrl+C) ends the running turn properly (RC-09) | Same, except on Windows when the parent process started the CLI app with Ctrl+C ignored: the CLI app inherits that setting, Ctrl+C does not interrupt the turn, and Ctrl+Break still cancels the query and ends the run with status 143 (C001-REQ-1234). Restoring Ctrl+C would need an `unsafe` console call (C001-CON-16) | Difference: accepted residual risk (Q-ctrlcinherit-01, 10-spec questions-log Round 14; C001-ADR-011 rule 8) |
 | — | `--bare`, `--json-schema`, `--input-format`, the rest of RC-44 | Not in CHG-001 | Later (C001-DEC-010) |

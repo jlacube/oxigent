@@ -27,7 +27,7 @@ stripped, leading assignments ignored for deny and ask and only safe ones allowe
 
 - **Interfaces:** C001-IF-011 §4.1 to §4.5.
 - **ADRs:** C001-ADR-002.
-- **Spec revision (C001-T-100, Q-specrev-01):** "third-party parser types stay inside the adapter" is recorded in C001-COMP-005 there, naming the parser adopted by C001-T-004; the ADR binds the implementation already.
+- **Adapter rule (C001-COMP-005, architecture §6.2 item (2); recorded by C001-T-100 under Q-specrev-01):** third-party parser types stay inside the Bash-analysis adapter. C001-T-004 adopted `brush-parser` 0.5.0 in bash mode (`ParserOptions { posix_mode: false, sh_mode: false, .. }`); every C001-IF-011 §4.1 construct passed, so the `tree-sitter-bash` fallback is not needed (`docs/dependencies.md` "C001-ADR-002 spike"). The 16 spike tests in `crates/oxigent-core/src/permission/bash/spike_tests.rs` stay as the adapter's regression suite; words inside substitutions are parsed with `brush_parser::word::parse` and substitution bodies again with the program parser, as the spike walker does.
 - **DoD:** C001-DOD-007, C001-DOD-024 (no panic on any command text).
 
 ## Targets

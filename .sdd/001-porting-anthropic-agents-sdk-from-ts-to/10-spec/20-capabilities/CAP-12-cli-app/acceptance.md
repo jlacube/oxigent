@@ -33,13 +33,12 @@ Test setup shared by every scenario of this file:
   the test connector records every connection attempt with its target address and host name. A
   **forwarding test proxy** is a local HTTP proxy that records each request and forwards it to the
   page server.
-- Tags: `@assumption` = the scenario checks behaviour that a requirement marks
-  `[ASSUMPTION: Q-…]`, to revisit when the question is answered; `@windows-gitbash` and
+- Tags: `@windows-gitbash` and
   `@windows-no-gitbash` = the Windows CI jobs with and without Git for Windows (C001-NFR-015);
   `@unix` = Linux and macOS jobs only. Answers applied: Q-trustno-01 (C001-TS-1299),
   Q-typeahead-02 (C001-TS-1294, C001-TS-1295, C001-TS-1310 to C001-TS-1314, C001-TS-1324),
-  Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323). Assumption applied:
-  Q-resumecwd-01 (C001-TS-1325).
+  Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323), Q-resumecwd-01
+  (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
   approved without a prompt (C001-REQ-0733).
@@ -905,9 +904,16 @@ Scenario: C001-TS-1332 — Standard error that is not a terminal receives no res
   And the file that captured standard error holds no U+001B byte and no U+000F byte
   And the process exits with status 0
 ```
-The Windows clause of the WHILE condition (virtual terminal processing off) has no binary-level
-scenario: the pseudo-console of the Windows CI job turns that mode on. 20-plan places its check in
-the test plan.
+The Windows clauses of "Terminal state" and "Terminal input" in C001-IF-004 have no binary-level
+scenario: the pseudo-console of the Windows CI job turns virtual terminal processing on, and the CI
+runners have no mintty. They are checked at unit level, outside the binary, on the decision that
+reads the console mode of the standard-error handle and on the input flush (Q-mintty-01, 20-plan
+questions-log Round 5): (1) a console-mode query that fails while standard error is a terminal
+counts as interpreting control sequences, so the restore sequence precedes the next prompt;
+(2) a query that succeeds with virtual terminal processing off writes no restore sequence;
+(3) an input flush or drain that fails, as under mintty, neither fails nor skips the prompt, and
+the app still drops its own queued lines with the ERR-CLI-009 notice. C001-DOD-037 records that
+check.
 
 ```gherkin
 Scenario: C001-TS-1333 — Two approval prompts of one response each get the restore sequence
@@ -1244,7 +1250,6 @@ Scenario: C001-TS-1268 — A session ID with path characters does not reach file
 ```
 
 ```gherkin
-@assumption
 Scenario: C001-TS-1325 — Resuming a session whose recorded folder was removed fails before any request
   Given the app's session storage holds session S1 with "S1-TEXT", created in "<home>/gone"
   And "<home>/gone" was removed after S1 was created
@@ -1323,6 +1328,25 @@ Scenario: C001-TS-1273 — A usage error and a failed run have different statuse
   Then the process exits with status <U>
   And <U> differs from <F> and neither is 0
 ```
+
+```gherkin
+Scenario Outline: C001-TS-1334 — A proxy variable holding <value> ends the run with the start-error status before any request
+  Given <variable> is <value> in the environment of the run and the other three proxy variables are unset
+  When the user runs oxigent "Say hello" without a terminal
+  Then standard error holds the line "error: <variable>: the value is not an http or https URL (ERR-CFG-021)"
+  And standard error contains neither <hidden>
+  And the process exits with status 3, the exit code of C001-IF-004 for an SDK error before a run (ERR-CLI-003), not with <F>
+  And the mock receives no request and standard output is empty
+
+  Examples:
+    | variable    | value                                                                                         | hidden                            |
+    | HTTPS_PROXY | the URL with the scheme socks5, the host 127.0.0.1, the port 1080 and the password "s3cret" in its user information | "s3cret" nor "127.0.0.1:1080"     |
+    | http_proxy  | "proxy.local:3128"                                                                            | "proxy.local" nor "3128"          |
+```
+The proxy value check fails the start of the run (C001-REQ-0239, ERR-CFG-021), which the app
+reports as ERR-CLI-003. The first row also shows that the check runs although the mock's `http`
+base URL would not use `HTTPS_PROXY`; the second row is the O-3 case (Q-proxyscheme-03). The URL
+of the first row is written out only in the test code.
 
 ## C001-REQ-1232
 
@@ -1535,6 +1559,9 @@ Scenario: C001-TS-1290 — Interrupt while the model response streams
   Then within 1 second the last message has been delivered
   And the session transcript ends with a result record whose terminal reason is "aborted_streaming"
 ```
+On Windows the harness starts oxigent with Ctrl+C handling enabled. A parent process that starts
+oxigent with Ctrl+C ignored is the residual risk that P-01 accepted (Q-ctrlcinherit-01,
+questions-log Round 14; C001-ADR-011 rule 8); no scenario covers it.
 
 ## C001-REQ-1240
 
@@ -1591,7 +1618,7 @@ Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
 | C001-REQ-1228 | TS-1267 | n/a: one form | n/a: no limit in the requirement | TS-1269, TS-1325 | n/a | n/a | TS-1268 |
 | C001-REQ-1229 | TS-1269 | TS-1270 | n/a: no limit in the requirement | TS-1269 | n/a | n/a | TS-1268 |
 | C001-REQ-1230 | TS-1271 | TS-1201 | TS-1271 | TS-1272 | n/a | n/a | n/a |
-| C001-REQ-1231 | TS-1272 | TS-1212 | TS-1272 | TS-1273 | n/a | n/a | n/a |
+| C001-REQ-1231 | TS-1272 | TS-1212, TS-1334 | TS-1272 | TS-1273, TS-1334 | n/a | n/a | TS-1334 |
 | C001-REQ-1232 | TS-1274 | TS-1275, TS-1308 | TS-1308 | TS-1274, TS-1308 | n/a | n/a | n/a: secret values in output are C001-NFR-003 |
 | C001-REQ-1233 | TS-1276 | TS-1279 | TS-1277 | n/a: no failure path | TS-1276 | TS-1279 | TS-1278 |
 | C001-REQ-1234 | TS-1280 | TS-1281 | TS-1280 | n/a: no failure path beyond the threshold of C001-NFR-002 | n/a | n/a: a second signal during the shutdown is not specified | n/a |
@@ -1599,7 +1626,7 @@ Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
 | C001-REQ-1236 | TS-1283 | TS-1286 | TS-1284 | TS-1309 | n/a | n/a | TS-1288 |
 | C001-REQ-1237 | TS-1285 | TS-1286 | TS-1286 | TS-1287 | n/a | n/a | TS-1288 |
 | C001-REQ-1238 | TS-1287 | TS-1288 | TS-1284, TS-1287 | TS-1287 | n/a | n/a | TS-1288 |
-| C001-REQ-1239 | TS-1289 | TS-1290 | TS-1289 | n/a: no failure path beyond the threshold of C001-NFR-002 | n/a | n/a: a second interrupt during the shutdown is not specified | n/a |
+| C001-REQ-1239 | TS-1289 | TS-1290 | TS-1289 | n/a: no failure path beyond the threshold of C001-NFR-002; a Windows parent that ignores Ctrl+C is an accepted residual risk (Q-ctrlcinherit-01) | n/a | n/a: a second interrupt during the shutdown is not specified | n/a |
 | C001-REQ-1240 | TS-1291 | n/a: one path | n/a: no limit in the requirement | n/a: no failure path | n/a | n/a | n/a |
 
 Notes on the n/a cells:

@@ -26,7 +26,9 @@ Git for Windows' Bash and a second Windows job without Git Bash (Q-winshell-01).
 outside pull requests (`nfr`, `bench`, `audit`, `slow-tests`) are C001-T-102.
 
 - **ADRs:** C001-ADR-001 point 8 (bans), C001-ADR-004 (feature drift check), C001-ADR-009 point 6 (release-build feature check: added here as the placeholder step `release-features` of the `deny` job, switched on by C001-T-092).
-- **Spec revision (C001-T-100, Q-specrev-01):** the `aws-lc-sys` ban and the rule that no workspace crate installs a process-wide rustls `CryptoProvider` (C001-ADR-001) are recorded in the spec by C001-T-100 after this task; the ADR binds this task now. If C001-T-003 applies the aws-lc-rs fallback, C001-T-003 lifts the ban here.
+- **Provider rule (C001-CON-19; C001-NFR-004 metric (a) and method (a), recorded by C001-T-100 under Q-specrev-01):** this task bans `aws-lc-sys` while ring is the provider; ring passed C001-T-003, so the ban stays. Method (b), the CI source search for a process-wide `CryptoProvider` install, is added by C001-T-011 next to the `deny` job.
+- **Licence and MSRV policy (P-01 decisions during C001-T-003, `docs/dependencies.md` "Decisions by P-01"):** `MIT-0` is in the `deny.toml` allow list; a crate without `rust-version` passes when it builds on the MSRV toolchain, which job `msrv` checks.
+- **WSL alias on `windows-latest`:** this task found that the image ships `%LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe` (commit dafcdee); P-01 banned it in Q-wslalias-01 (C001-REQ-0522), built by C001-T-048.
 - **DoD:** DOD-G-01, DOD-G-02, DOD-G-04, C001-DOD-018, C001-DOD-019, C001-DOD-025, C001-DOD-027 (report only; the gate is enforced in C001-T-095), C001-DOD-028, C001-DOD-029, C001-DOD-030.
 
 ## Targets
@@ -34,7 +36,7 @@ outside pull requests (`nfr`, `bench`, `audit`, `slow-tests`) are C001-T-102.
 | Kind | Target | Change |
 |---|---|---|
 | add | `.github/workflows/ci.yml` › jobs `fmt`, `clippy`, `test` (matrix), `test-linux-root`, `test-windows-no-gitbash`, `msrv`, `deny`, `coverage`, `metadata`, `semver`, `doc` | Pull-request pipeline (`60-test-plan.md` §7); `deny` carries the placeholder step `release-features` |
-| add | `deny.toml` › `[licenses]`, `[bans]`, `[advisories]` | Allow list (MIT, Apache-2.0, BSD-3-Clause for `encoding_rs`, ISC, Unicode-3.0, Zlib as verified); deny `openssl`, `openssl-sys`, `native-tls`, `aws-lc-sys`; deny copyleft |
+| add | `deny.toml` › `[licenses]`, `[bans]`, `[advisories]` | Allow list (MIT, MIT-0, Apache-2.0, BSD-3-Clause for `encoding_rs`, ISC, Unicode-3.0, Zlib as verified); deny `openssl`, `openssl-sys`, `native-tls`, `aws-lc-sys`; deny copyleft |
 | add | `xtask/` or `scripts/ci/` › metadata check | Fails when the cli crate depends on workspace crates other than `oxigent` and `oxigent-protocol` |
 | add | `scripts/ci/signature-sheets` › check | Parses every `rust` block of C001-IF-001 and C001-IF-002 with `syn` (wired fully in C001-T-008) |
 

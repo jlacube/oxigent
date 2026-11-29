@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.oxigent.invalid/v1/message.schema.json",
   "title": "C001-IF-003 oxigent message, schema version 1",
-  "description": "JSON form of oxigent_protocol::Message (C001-IF-002). Version 1 lists the values the SDK produces in CHG-001; Rust consumers also tolerate unknown types, subtypes, fields and values (C001-REQ-0117). Used by the CLI JSON-lines format (C001-IF-006), the CLI json format (C001-IF-005) and transcripts (C001-IF-009).",
+  "description": "JSON form of oxigent_protocol::Message (C001-IF-002). Version 1 lists the values the SDK produces in CHG-001; Rust consumers also tolerate unknown types, subtypes, fields and values (C001-REQ-0117). Used by the CLI JSON-lines format (C001-IF-006), the CLI json format (C001-IF-005) and transcripts (C001-IF-009). The $defs RuleBehavior, PermissionRule, UpdateDestination and PermissionUpdate are the JSON form of the permission values of C001-IF-002 section 6, which no message of version 1 carries (Q-permjson-01, defect D-001).",
   "oneOf": [
     { "$ref": "#/$defs/AssistantMessage" },
     { "$ref": "#/$defs/UserMessage" },
@@ -19,6 +19,75 @@
     "HttpStatus": { "type": "integer", "minimum": 100, "maximum": 599 },
     "PermissionMode": {
       "enum": ["default", "acceptEdits", "dontAsk", "bypassPermissions"]
+    },
+    "RuleBehavior": {
+      "description": "oxigent_protocol::RuleBehavior (C001-IF-002 section 6). Closed set: any other value fails deserialisation. Q-permjson-01 (D-001).",
+      "enum": ["allow", "ask", "deny"]
+    },
+    "PermissionRule": {
+      "description": "oxigent_protocol::PermissionRule as a JSON object (Q-permjson-01, D-001). specifier is left out for a bare tool rule and is never empty. Settings files and CLI options use the text form Tool(specifier) of C001-IF-011 section 2 instead. Parity: the reference SDK spells the fields toolName and ruleContent.",
+      "type": "object",
+      "required": ["tool_name"],
+      "properties": {
+        "tool_name": { "type": "string", "pattern": "^(\\*|[A-Za-z0-9_-]{1,64})$" },
+        "specifier": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false,
+      "examples": [
+        { "tool_name": "Bash", "specifier": "npm run test:*" },
+        { "tool_name": "WebSearch" }
+      ]
+    },
+    "UpdateDestination": {
+      "description": "oxigent_protocol::UpdateDestination: Session, Project, Local, User in this order. Closed set. Parity: the reference SDK spells session, projectSettings, localSettings, userSettings and also has cliArg, which oxigent does not offer. Q-permjson-01 (D-001).",
+      "enum": ["session", "project_settings", "local_settings", "user_settings"]
+    },
+    "PermissionUpdate": {
+      "description": "oxigent_protocol::PermissionUpdate: the fields of its kind, tagged by type, plus destination (Q-permjson-01, D-001). Closed set of type values. Effect per kind: C001-IF-011 section 10. Parity: the reference SDK spells the type values addRules, replaceRules, removeRules, setMode, addDirectories, removeDirectories.",
+      "oneOf": [
+        { "$ref": "#/$defs/PermissionUpdateRules" },
+        { "$ref": "#/$defs/PermissionUpdateMode" },
+        { "$ref": "#/$defs/PermissionUpdateDirectories" }
+      ],
+      "examples": [
+        { "type": "add_rules", "behavior": "allow", "rules": [{ "tool_name": "Read", "specifier": "//home/u/lib" }], "destination": "local_settings" },
+        { "type": "set_mode", "mode": "acceptEdits", "destination": "session" },
+        { "type": "add_directories", "directories": ["/home/u/lib"], "destination": "user_settings" }
+      ]
+    },
+    "PermissionUpdateRules": {
+      "description": "PermissionUpdateKind::AddRules, ReplaceRules and RemoveRules.",
+      "type": "object",
+      "required": ["type", "behavior", "rules", "destination"],
+      "properties": {
+        "type": { "enum": ["add_rules", "replace_rules", "remove_rules"] },
+        "behavior": { "$ref": "#/$defs/RuleBehavior" },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/PermissionRule" } },
+        "destination": { "$ref": "#/$defs/UpdateDestination" }
+      },
+      "additionalProperties": false
+    },
+    "PermissionUpdateMode": {
+      "description": "PermissionUpdateKind::SetMode. mode keeps the reference spelling of PermissionMode (C001-IF-002 section 1).",
+      "type": "object",
+      "required": ["type", "mode", "destination"],
+      "properties": {
+        "type": { "const": "set_mode" },
+        "mode": { "$ref": "#/$defs/PermissionMode" },
+        "destination": { "$ref": "#/$defs/UpdateDestination" }
+      },
+      "additionalProperties": false
+    },
+    "PermissionUpdateDirectories": {
+      "description": "PermissionUpdateKind::AddDirectories and RemoveDirectories. Each directory is a path as text; a path that is not valid Unicode cannot be written.",
+      "type": "object",
+      "required": ["type", "directories", "destination"],
+      "properties": {
+        "type": { "enum": ["add_directories", "remove_directories"] },
+        "directories": { "type": "array", "items": { "type": "string" } },
+        "destination": { "$ref": "#/$defs/UpdateDestination" }
+      },
+      "additionalProperties": false
     },
     "CredentialSource": {
       "enum": [

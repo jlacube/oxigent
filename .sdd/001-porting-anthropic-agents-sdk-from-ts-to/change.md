@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:7e2fe50dff3adddf7bb4dcbe2b196d901e0d48b18cadb35ab8ed3b6232a2f282", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:8bda74dc4850d03c51f4fb18558466bfab0e316a92e2950795f9c3091815b3ac", approved_at: 2026-11-29, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:136f3c98e0180b7b44debe7553966b04ed0dd23b9639590e9107be71ffa3a8ab", approved_at: 2026-11-29, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:8bda74dc4850d03c51f4fb18558466bfab0e316a92e2950795f9c3091815b3ac", approved_at: 2026-11-29, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -29,3 +29,5 @@ waivers: []
 | 2026-11-28 | G1 (ideation) | **Approved** | "Approve" | none | unavailable |
 | 2026-11-28 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
 | 2026-11-29 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-11-29 | G2 (spec) | **Revise** | "C001-T-100: record the plan answers (Rounds 4-6), the ADR-derived constraints and the C001-T-003/004/005/103 outcomes; decide O-1 to O-3, the WSL alias and the 26 assumptions" | none | unavailable |
+| 2026-11-29 | G2 (spec) | **Approved** | "Approve" | none | unavailable |

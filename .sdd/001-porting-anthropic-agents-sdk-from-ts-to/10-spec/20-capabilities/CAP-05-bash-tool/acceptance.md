@@ -16,17 +16,23 @@ otherwise:
 - `W` is a fresh temporary directory and the working directory of the query; `W/sub` and
   `W/other` are directories inside it.
 - An allow rule `Bash` in the query options lets the permission engine allow the call.
+- The **report file** is the directory report file of C001-IF-012 §9; a command finds its path in
+  the variable `OXIGENT_CWD_FILE` (C001-IF-001 §11), and the shell's epilogue of C001-IF-012 §9
+  writes the shell's final directory into it when the command ends without ending the shell (on
+  Windows in its Windows form). "Ends the shell with `exit 0`" means that the command runs
+  `exit 0` itself, so the epilogue does not run. `<T>` is a fresh temporary directory outside W.
 - Untagged scenarios run on every job of the CI matrix (C001-NFR-015): Linux, macOS, and Windows
-  with Git for Windows' Bash. On Windows, directories printed by `pwd` are compared per
-  C001-REQ-0525.
+  with Git for Windows' Bash. On Windows, W lies under the user's temporary directory (`%TEMP%`),
+  which Git Bash shows under its `/tmp` mount, and directories printed by `pwd` are compared per
+  C001-REQ-0525: the Windows form, the drive form (`/c/...`) and the mount form (`/tmp/...`) of
+  one directory are the same directory.
 - Tags: `@unix` = Linux and macOS jobs only; `@windows-gitbash` = Windows job with Git for Windows
   installed; `@windows-no-gitbash` = the second Windows job without Git for Windows
   (C001-NFR-015); `@slow` = real waits of 2 minutes or more, run in the scheduled CI job, not on
   every pull request; `@oracle` = needs the opt-in Claude Code oracle (C001-DEC-003), not part of
   the default CI run, and the parity notes (DOD-G-07) record any difference from Claude Code
   2.1.332; `@case-insensitive-fs` = jobs whose temporary directory lies on a case-insensitive
-  file system (macOS default volume, Windows); `@assumption` = the scenario checks behaviour that
-  a requirement marks `[ASSUMPTION: Q-…]`, to revisit when the question is answered.
+  file system (macOS default volume, Windows).
 
 ## C001-REQ-0501
 
@@ -277,16 +283,21 @@ Scenario: C001-TS-0549 — A final directory that differs from the workspace onl
 
 #### C001-AC-0511.1 — After a non-zero exit, the next command starts where the failed one started
 ```gherkin
-Scenario Outline: C001-TS-0519 — A failed command does not move the directory
+Scenario Outline: C001-TS-0519 — A failed command, or one that ends the shell, does not move the directory
   Given the session's previous Bash command was "<command>", started in <start>, with exit code <code>
   When the model calls Bash with command "pwd"
   Then the standard output in the tool result is <start>
+  And the previous tool result does not contain "Shell cwd was reset"
 
   Examples:
     | command                 | start | code |
     | cd sub && exit 4        | W     | 4    |
     | cd ../other && false    | W/sub | 1    |
+    | cd sub && exit 0        | W     | 0    |
 ```
+Rows 1 and 3 end the shell before the epilogue, so they leave no directory report and the
+directory stays where the command started, whatever the exit code (C001-REQ-0527; open sub-case
+O-1, decided by P-01 in Q-bashcwdnone-01, questions-log Round 11, "Unchanged, no notice").
 
 ```gherkin
 @oracle
@@ -297,7 +308,7 @@ Scenario: C001-TS-0520 — Compare the directory after a failed command with Cla
 
 ## C001-REQ-0512
 
-#### C001-AC-0512.1 — A command that ends outside every workspace directory resets the next start to the working directory
+#### C001-AC-0512.1 — A command whose report names a directory outside every workspace directory, names no existing directory by an absolute path, or is not a readable regular file, resets the next start to the working directory
 ```gherkin
 Scenario Outline: C001-TS-0521 — Leave the workspace
   Given the query adds no directory
@@ -330,6 +341,80 @@ Scenario: C001-TS-0550 — A symbolic link inside the workspace that points outs
   And the previous tool result ends with "Shell cwd was reset to " followed by W
 ```
 
+```gherkin
+Scenario Outline: C001-TS-0559 — A report that names no existing directory by an absolute path resets with the notice
+  Given the query adds no directory and W holds the directory "sub" and the regular file "file.txt"
+  And the session's current directory is W/sub
+  And the session's previous Bash command, started in W/sub, wrote <content> into the report file and then ended the shell with "exit 0"
+  When the model calls Bash with command "pwd"
+  Then the standard output in the tool result is W
+  And the previous tool result ends with "Shell cwd was reset to " followed by W
+
+  Examples:
+    | content                                                                  |
+    | the relative path "sub"                                                  |
+    | the absolute path of the missing directory W/gone                        |
+    | the absolute path of the regular file W/file.txt                         |
+    | the absolute path of W/sub followed by two line feeds                    |
+    | "/" followed by 131 072 characters "a", 131 073 bytes in all             |
+
+  @windows-gitbash
+  Examples: bytes that are not UTF-8
+    | content                                                                  |
+    | the bytes 0x2F 0x63 0x2F 0xFF                                            |
+```
+A report counts only when the file holds an absolute path of at most 131 072 bytes, optionally
+followed by one line feed, that names an existing directory (C001-IF-012 §9 step 3). Any other
+non-empty content resets like a directory outside the workspace, with the notice of
+C001-REQ-0513 (Q-bashcwdbad-01, questions-log Round 13, "Reset with notice"); a missing or empty
+report keeps the directory without a notice instead (C001-REQ-0527, TS-0557).
+
+```gherkin
+Scenario Outline: C001-TS-0560 — A report that the command writes itself is decided like any report
+  Given the query adds no directory and the session's current directory is W
+  And the session's previous Bash command, started in W, wrote <content> into the report file and then ended the shell with "exit 0"
+  When the model calls Bash with command "pwd"
+  Then the standard output in the tool result is <next>
+  And the previous tool result <notice>
+
+  Examples:
+    | content                                          | next  | notice                                                  |
+    | the absolute path of W/sub followed by one line feed | W/sub | does not contain "Shell cwd was reset"              |
+    | the absolute path of the root directory "/"      | W     | ends with "Shell cwd was reset to " followed by W       |
+```
+The report is data the command controls; it only selects the next start directory, and the
+workspace rule of C001-REQ-0512 still decides it (C001-IF-012 §9).
+
+```gherkin
+Scenario Outline: C001-TS-0565 — A report path that holds <object> is a bad report, and the session does not hang
+  Given the query adds no directory and W holds the directory "sub"
+  And the session's current directory is W/sub
+  And the model called Bash with timeout 10000 and command "<command>", which replaces the report file with <object> and then ends the shell with "exit 0"
+  When the model calls Bash with command "pwd" in the next turn
+  Then the first call ended within 10 000 ms with exit code 0 and its tool result is not a timeout error
+  And the standard output in the tool result of "pwd" is W
+  And the first call's tool result ends with "Shell cwd was reset to " followed by W
+
+  Examples:
+    | object        | command                                                    |
+    | a directory   | rm -f "$OXIGENT_CWD_FILE" && mkdir "$OXIGENT_CWD_FILE" && exit 0 |
+
+  @unix
+  Examples: links and FIFOs
+    | object                                                       | command                                                                                              |
+    | a symbolic link to a regular file that holds the path of W/sub | printf '%s' "$PWD" > ../target.txt && rm -f "$OXIGENT_CWD_FILE" && ln -s "$PWD/../target.txt" "$OXIGENT_CWD_FILE" && exit 0 |
+    | a symbolic link to an empty regular file                     | : > ../empty.txt && rm -f "$OXIGENT_CWD_FILE" && ln -s "$PWD/../empty.txt" "$OXIGENT_CWD_FILE" && exit 0 |
+    | a dangling symbolic link                                     | rm -f "$OXIGENT_CWD_FILE" && ln -s "$PWD/../nothing-here" "$OXIGENT_CWD_FILE" && exit 0             |
+    | a FIFO that no process writes to                             | rm -f "$OXIGENT_CWD_FILE" && mkfifo "$OXIGENT_CWD_FILE" && exit 0                                    |
+```
+The runtime inspects the report path without following a symbolic link and reads only a regular
+file, opened without blocking (C001-IF-012 §9 step 3; C001-REQ-0512, C001-REQ-0527; critic CR-27).
+A link is never an empty report, even when it points at an empty file or at nothing, so each row
+resets with the notice instead of keeping W/sub. The FIFO row shows that the read does not block:
+the first call ends, and the second call runs. The link and FIFO rows run on Linux and macOS only,
+because Git Bash creates a copy instead of a symbolic link by default and has no FIFO that a
+Windows process can open.
+
 ## C001-REQ-0513
 
 #### C001-AC-0513.1 — A reset adds the notice to the result of the command that left
@@ -343,6 +428,181 @@ Scenario: C001-TS-0523 — Notice after leaving the workspace
 Scenario: C001-TS-0524 — No notice when the command stays inside
   When the model calls Bash with command "cd sub" in W
   Then the tool result does not contain "Shell cwd was reset"
+```
+
+```gherkin
+Scenario: C001-TS-0567 — A start-directory reset and a report reset in one command give one notice
+  Given the query adds no directory and the session's current directory is W/sub
+  And the test removed the directory W/sub after the previous Bash call ended
+  When the model calls Bash with command "cd /"
+  Then the tool result contains "Shell cwd was reset to " exactly once, followed by W
+  And a following Bash call "pwd" prints W
+```
+The command starts in W because its start directory is gone (C001-REQ-0531), and its report names
+"/", outside the workspace (C001-REQ-0512); C001-REQ-0513 appends the notice once per tool result
+(C001-IF-012 §9, start-directory check).
+
+## C001-REQ-0527
+
+#### C001-AC-0527.1 — A command that leaves its report file missing or empty keeps its start directory for the next command, without a notice
+```gherkin
+Scenario Outline: C001-TS-0557 — A command that <how> leaves no report
+  Given the session's current directory is W
+  And the session's previous Bash command was "<command>", started in W, with exit code <code>
+  When the model calls Bash with command "pwd"
+  Then the standard output in the tool result is W
+  And the previous tool result does not contain "Shell cwd was reset"
+
+  Examples:
+    | how                                         | command                                              | code |
+    | ends the shell with exit 0                  | cd sub && exit 0                                     | 0    |
+    | ends the shell with exit 3                  | cd sub && exit 3                                     | 3    |
+    | replaces the shell with exec                | cd sub && exec true                                  | 0    |
+    | deletes the report file and kills its shell | cd sub && rm -f "$OXIGENT_CWD_FILE" && kill -KILL $$ | 137  |
+    | unsets the report variable                  | cd sub && unset OXIGENT_CWD_FILE                     | 0    |
+    | points the report variable elsewhere        | cd sub && OXIGENT_CWD_FILE="$PWD/decoy"              | 0    |
+```
+In the last two rows the epilogue cannot write the runtime's file, which stays empty; the runtime
+reads only the file it created, at the path it created (C001-IF-012 §9 steps 3 and 4), so
+`W/sub/decoy` does not count. On Windows the exit code of the fourth row is the one Git Bash
+reports for a killed shell; the scenario checks the directory, not the code.
+
+```gherkin
+Scenario Outline: C001-TS-0558 — A command stopped by <stop> before the epilogue keeps the start directory
+  Given the session's current directory is W
+  And the model called Bash with command "cd sub && sleep 60" and timeout <timeout>
+  And <stop> ended that call with an error result
+  When the model calls Bash with command "pwd" in the next turn
+  Then the standard output in the tool result is W
+  And the tool result of the stopped call does not contain "Shell cwd was reset"
+
+  Examples:
+    | stop                                                     | timeout |
+    | the timeout                                              | 2000    |
+    | the developer's interrupt of the turn (C001-REQ-0137)    | 120000  |
+```
+
+## C001-REQ-0531
+
+#### C001-AC-0531.1 — A command whose start directory no longer exists starts in the working directory with the notice; when the working directory is gone too, the call is an error result of kind not_found naming it and the command does not run
+```gherkin
+Scenario Outline: C001-TS-0566 — The start directory W/sub <how>, so the next command starts in W
+  Given the query adds no directory, W holds the directory "sub" and the session's current directory is W/sub
+  And <step>
+  When the model calls Bash with command "pwd"
+  Then the standard output in the tool result is W and the exit code is 0
+  And the tool result ends with "Shell cwd was reset to " followed by W
+  And a following Bash call "pwd" prints W and its tool result does not contain "Shell cwd was reset"
+
+  Examples:
+    | how                                  | step                                                                                  |
+    | was removed by another process       | the test removed the directory W/sub after the previous Bash call ended               |
+    | was replaced by a regular file       | the test replaced the directory W/sub by a regular file named "sub" after the previous Bash call ended |
+
+  @unix
+  Examples: the command deleted its own directory
+    | how                                  | step                                                                                  |
+    | was deleted by the previous command  | the previous Bash command, started in W/sub, was "rm -rf \"$PWD\"" and exited with code 0, so it left no directory report (C001-REQ-0527) |
+```
+Q-bashcwdgone-01 (questions-log Round 15, "Reset with notice"): the start-directory check runs when
+the command starts (C001-IF-012 §9). The last row runs on Linux and macOS only, because Windows
+refuses to delete the current directory of a running process.
+
+```gherkin
+Scenario Outline: C001-TS-0568 — The working directory itself is gone: <case>
+  Given the file "<T>/ran.txt" does not exist
+  And the session's current directory is <current>
+  And the test removed the directory W, with everything in it, after the previous Bash call ended
+  When the model calls Bash with command "touch \"<T>/ran.txt\""
+  Then the tool result is an error result of kind not_found (ERR-TOOL-009) whose text names W
+  And the tool result does not contain "Shell cwd was reset"
+  And "<T>/ran.txt" does not exist
+  And the query goes on: the next model request carries that tool result, and the query ends with a result message of subtype "success"
+
+  Examples:
+    | case                                       | current |
+    | the session's current directory is W       | W       |
+    | the session's current directory was W/sub  | W/sub   |
+```
+Q-bashwdgone-01 (questions-log Round 16, "Error, command not run"): the command runs in no other
+directory, and the session stays usable for its other tools.
+
+## C001-REQ-0528
+
+#### C001-AC-0528.1 — No report file of a call remains once the call is reported as ended, whatever ended it
+```gherkin
+Scenario Outline: C001-TS-0561 — No report file remains after a call that <ends>
+  Given the runtime runs in a process whose temporary directory (TMPDIR on Linux and macOS, TEMP and TMP on Windows) is the fresh empty directory D
+  And <setup>
+  When the model calls Bash with command "<command>" and timeout <timeout>, and <trigger>
+  Then D holds no file whose name starts with "oxigent-cwd-" when the call is reported as ended
+  And when the command printed a path as its first output line, no file exists at that path
+
+  Examples:
+    | ends                          | setup                                            | command                                   | timeout | trigger                                  |
+    | exits with code 0             | no other step                                    | echo "$OXIGENT_CWD_FILE"; cd sub           | 120000  | the command exits                        |
+    | exits with code 1             | no other step                                    | echo "$OXIGENT_CWD_FILE"; false            | 120000  | the command exits                        |
+    | ends the shell with exit      | no other step                                    | echo "$OXIGENT_CWD_FILE"; exit 0           | 120000  | the command exits                        |
+    | times out                     | no other step                                    | echo "$OXIGENT_CWD_FILE"; sleep 60         | 2000    | the timeout elapses                      |
+    | is interrupted                | no other step                                    | echo "$OXIGENT_CWD_FILE"; sleep 60         | 120000  | the developer interrupts the turn        |
+    | is cancelled with the query   | no other step                                    | echo "$OXIGENT_CWD_FILE"; sleep 60         | 120000  | the developer cancels the query          |
+    | does not run its command      | the test removed the working directory W after the previous call | true                  | 120000  | the runtime checks the start directory   |
+
+  @unix
+  Examples: the shell process fails to start
+    | ends                          | setup                                            | command                                   | timeout | trigger                                  |
+    | fails to start                | SHELL names a file "<T>/bin/bash" of mode 0644 that is not executable | true                 | 120000  | the runtime tries to start the shell     |
+
+  @windows-gitbash
+  Examples: the shell process fails to start
+    | ends                          | setup                                            | command                                   | timeout | trigger                                  |
+    | fails to start                | the Git Bash path option names the text file "<T>\bin\bash.exe", which is not a Windows executable | true | 120000 | the runtime tries to start the shell |
+```
+The rows "does not run its command" and "fails to start" print no path; their check is the empty
+D. A start directory that no longer exists no longer makes a start fail: the command then starts
+in W (C001-REQ-0531, TS-0566), and a missing W is the `not_found` result of TS-0568, which runs no
+command. The two "fails to start" rows reach a failed spawn of the selected shell (C001-IF-012 §9:
+the configured path or `SHELL` is used as given). A host process killed abruptly runs no clean-up
+(C001-RISK-023); no scenario covers that residual case.
+
+## C001-REQ-0529
+
+#### C001-AC-0529.1 — Each command receives OXIGENT_CWD_FILE naming its own report file, whatever the env inputs say
+```gherkin
+Scenario Outline: C001-TS-0562 — <input> cannot redirect the report file
+  Given the file "<T>/decoy" holds the absolute path of W/other
+  And <input>
+  When the model calls Bash with command "echo \"$OXIGENT_CWD_FILE\"; cd sub", followed by a Bash call "pwd"
+  Then the first call prints a path that differs from "<T>/decoy" and whose file name starts with "oxigent-cwd-"
+  And the second call prints W/sub
+  And "<T>/decoy" still holds the absolute path of W/other
+
+  Examples:
+    | input                                                                                     |
+    | the env option entry OXIGENT_CWD_FILE = "<T>/decoy"                                       |
+    | the env key of the user settings file, listed in the setting sources, holding OXIGENT_CWD_FILE = "<T>/decoy" |
+    | the runtime process's environment holding OXIGENT_CWD_FILE = "<T>/decoy"                  |
+    | the env_unset entry "OXIGENT_CWD_FILE"                                                    |
+    | an empty base environment for tool subprocesses with no env entry                         |
+```
+Building the options accepts an entry named `OXIGENT_CWD_FILE` (it is not ERR-CFG-020,
+C001-IF-001 §11), so the query of every row runs.
+
+## C001-REQ-0530
+
+#### C001-AC-0530.1 — Simultaneous commands of two sessions decide each session's next start directory from that session's own report
+```gherkin
+Scenario Outline: C001-TS-0563 — Two sessions whose commands run at the same time keep their own directories
+  Given two Client sessions S1 and S2 of one runtime process, with the working directories W1 and W2, each holding the directories "a" and "b"
+  And the mocked model client made S1 call Bash "<command 1>" and S2 call Bash "<command 2>", and the run times of the two commands overlapped by at least 1 s
+  When each session calls Bash "pwd" after both calls have ended
+  Then S1's call prints W1/a and S2's call prints <next 2>
+  And S1's first tool result does not contain "Shell cwd was reset" and S2's first tool result <notice 2>
+
+  Examples:
+    | command 1        | command 2        | next 2 | notice 2                                                |
+    | cd a && sleep 2  | cd b && sleep 2  | W2/b   | does not contain "Shell cwd was reset"                  |
+    | cd a && sleep 2  | cd / && sleep 2  | W2     | ends with "Shell cwd was reset to " followed by W2      |
 ```
 
 ## C001-REQ-0514
@@ -484,7 +744,6 @@ Scenario Outline: C001-TS-0553 — env entry <entry> is rejected
     | the env_unset entry ""                                     | the empty variable name  |
 ```
 ```gherkin
-@assumption
 Scenario: C001-TS-0554 — A value holding NUL is rejected without showing the value
   Given an options builder with valid settings otherwise
   When the developer builds the options with the env option entry "DEPLOY_TOKEN" = "canary-7f3a9c2e\0tail"
@@ -573,7 +832,7 @@ Scenario: C001-TS-0538 — A configured path with no bash.exe gives the shell-no
 ```
 
 ```gherkin
-@windows-gitbash @assumption
+@windows-gitbash
 Scenario Outline: C001-TS-0552 — A configured path that names <case> gets no fallback
   Given the standard Git for Windows is installed and its git.exe is first on PATH
   And the Git Bash path option is "<path>"
@@ -616,7 +875,7 @@ Scenario: C001-TS-0540 — Fall back to Program Files when git.exe is not on PAT
 
 ## C001-REQ-0522
 
-#### C001-AC-0522.1 — The bash.exe of the Windows system directory is never used
+#### C001-AC-0522.1 — The bash.exe of the Windows system directory and the WSL app-execution alias are never used
 ```gherkin
 @windows-no-gitbash
 Scenario: C001-TS-0541 — The WSL launcher first on PATH is not used
@@ -635,6 +894,26 @@ Scenario: C001-TS-0542 — Git Bash is used when the WSL launcher comes first on
   When the model calls Bash with command "uname -s"
   Then the standard output in the tool result starts with "MINGW" or "MSYS"
 ```
+
+```gherkin
+@windows-gitbash
+Scenario Outline: C001-TS-0564 — A configured path naming the WSL app-execution alias as "<path>" gives the shell-not-found error
+  Given the standard Git for Windows is installed and its git.exe is first on PATH
+  And a file exists at "%LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe": the alias that the Windows CI image ships, or a stand-in file that the test creates there
+  And the Git Bash path option is "<path>" with %LOCALAPPDATA% expanded to the runner's value
+  When the model calls Bash with command "echo hi"
+  Then the tool result is an error result of the shell-not-found error kind (ERR-TOOL-001)
+  And the error result names the expanded "<path>" as the only location searched
+  And no process of that bash.exe, of "wsl.exe" or of "C:\Program Files\Git\bin\bash.exe" was started during the call
+
+  Examples:
+    | path                                            |
+    | %LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe   |
+    | %LOCALAPPDATA%\microsoft\windowsapps\BASH.EXE   |
+```
+The second row differs only in letter case, which the case rule of C001-IF-011 §6 ignores on
+Windows (C001-IF-012 §9 "Never-used locations"; Q-wslalias-01, questions-log Round 12, "Ban the
+alias too").
 
 ## C001-REQ-0523
 
@@ -707,6 +986,28 @@ Scenario Outline: C001-TS-0547 — Directory rules with both path forms
     | cd /c/work               | /c/work/proj      | ends with "Shell cwd was reset to " followed by the working directory |
 ```
 
+```gherkin
+@windows-gitbash
+Scenario Outline: C001-TS-0569 — A working directory under %TEMP%, which Git Bash shows under /tmp: <case>
+  Given W is a fresh directory under the user's temporary directory (%TEMP%), holding the directory "sub"
+  And Git Bash's "pwd" started in W prints a path that starts with "/tmp/"
+  And the session's current directory is W
+  When the model calls Bash with command "<command>", followed by a Bash call "pwd -W"
+  Then the second call prints the Windows form, with "/" separators, of <next>
+  And the first tool result <notice>
+
+  Examples:
+    | case                                         | command                                                              | next  | notice                                                  |
+    | cd into a subdirectory carries over          | cd sub                                                               | W/sub | does not contain "Shell cwd was reset"                  |
+    | pwd alone keeps W                            | pwd                                                                  | W     | does not contain "Shell cwd was reset"                  |
+    | a mount-form report written by the command   | printf '/tmp/%s/sub' "${PWD##*/}" > "$OXIGENT_CWD_FILE"; exit 0      | W     | ends with "Shell cwd was reset to " followed by W       |
+```
+The epilogue writes the final directory in its Windows form (C001-IF-012 §9, `pwd -W`), so a
+directory under the `/tmp` mount carries over like any directory inside W and never resets
+(C001-REQ-0525; critic CR-25). Report content that the command writes itself is mapped only from
+the drive form: the mount form of the last row names no Windows directory and is a bad report
+(C001-REQ-0512, C001-REQ-0513). The second Given checks the mount precondition on the runner.
+
 ## Coverage table
 
 | REQ | happy | alternate | boundary | error | authorization | concurrency/idempotency | abuse |
@@ -720,10 +1021,15 @@ Scenario Outline: C001-TS-0547 — Directory rules with both path forms
 | C001-REQ-0507 | TS-0513 | TS-0513 | n/a: no limit | TS-0544 | n/a | n/a | n/a: SHELL is the user's own environment |
 | C001-REQ-0508 | TS-0514 | TS-0515 | n/a: no limit | n/a: the requirement states no behaviour for a failing start-up file | n/a | n/a | n/a: start-up files are the user's own configuration |
 | C001-REQ-0509 | TS-0516 | TS-0516 | n/a: no limit | n/a: a missing working directory fails the query start (C001-REQ-0147) | n/a | n/a | n/a: no input |
-| C001-REQ-0510 | TS-0517 | TS-0518, TS-0548 | TS-0547, TS-0549 | n/a: failure cases are C001-REQ-0511 and C001-REQ-0512 | n/a | n/a | TS-0522, TS-0550 |
+| C001-REQ-0510 | TS-0517 | TS-0518, TS-0548, TS-0560 | TS-0547, TS-0549 | n/a: failure cases are C001-REQ-0511 and C001-REQ-0512 | n/a | n/a | TS-0522, TS-0550 |
 | C001-REQ-0511 | TS-0519 | TS-0520 | TS-0519 | TS-0519 | n/a | n/a | n/a: the start directory was already inside the workspace |
-| C001-REQ-0512 | TS-0521 | TS-0521 | TS-0547 | TS-0521 | n/a | n/a | TS-0522, TS-0550 |
-| C001-REQ-0513 | TS-0523 | TS-0547 | TS-0524 | n/a: the notice cannot fail | n/a | n/a | TS-0522 |
+| C001-REQ-0512 | TS-0521 | TS-0521, TS-0560 | TS-0547, TS-0559, TS-0569 | TS-0521, TS-0559, TS-0565 | n/a | n/a | TS-0522, TS-0550, TS-0559, TS-0560, TS-0565 |
+| C001-REQ-0513 | TS-0523 | TS-0547, TS-0559, TS-0566 | TS-0524, TS-0557, TS-0567 | n/a: the notice cannot fail | n/a | n/a | TS-0522 |
+| C001-REQ-0527 | TS-0557 | TS-0558 | TS-0519, TS-0557, TS-0565 | TS-0558 | n/a | n/a | TS-0557, TS-0565 |
+| C001-REQ-0531 | TS-0566 | TS-0566 | TS-0566, TS-0567 | TS-0568 | n/a | n/a | TS-0566 |
+| C001-REQ-0528 | TS-0561 | TS-0561 | TS-0561 | TS-0561 | n/a | n/a | n/a: the runtime never takes the file path from the command or the environment (TS-0562) |
+| C001-REQ-0529 | TS-0562 | TS-0562 | TS-0562 | n/a: an env entry naming the variable is accepted, not rejected (C001-IF-001 §11) | n/a | n/a | TS-0562 |
+| C001-REQ-0530 | TS-0563 | TS-0563 | n/a: no limit in the rule | n/a: the requirement states no failure | n/a | TS-0563 | TS-0563 |
 | C001-REQ-0514 | TS-0525 | TS-0525 | n/a: no limit | n/a: the rule cannot fail | n/a | n/a | n/a: changes are discarded |
 | C001-REQ-0515 | TS-0526 | TS-0527, TS-0556 | TS-0527 | n/a: the overlay cannot fail | TS-0528 | n/a | TS-0529, TS-0530, TS-0556 |
 | C001-REQ-0516 | TS-0531 | TS-0531 | n/a: no limit | n/a: removing an absent variable has no effect | n/a | n/a | n/a: removal only narrows the environment |
@@ -731,20 +1037,21 @@ Scenario Outline: C001-TS-0547 — Directory rules with both path forms
 | C001-REQ-0526 | TS-0553 | TS-0553 | TS-0555 | TS-0553, TS-0554 | n/a | n/a | TS-0554 |
 | C001-REQ-0518 | TS-0534 | TS-0534 | TS-0551 | n/a: the requirement states no failure | n/a | n/a | TS-0535, TS-0551 |
 | C001-REQ-0519 | TS-0536 | n/a: one shell | n/a: no limit | TS-0543 | n/a | n/a | TS-0542 |
-| C001-REQ-0520 | TS-0537 | n/a: one option | TS-0552 | TS-0538, TS-0552 | n/a | n/a | TS-0552 |
+| C001-REQ-0520 | TS-0537 | n/a: one option | TS-0552 | TS-0538, TS-0552, TS-0564 | n/a | n/a | TS-0552 |
 | C001-REQ-0521 | TS-0539 | TS-0540 | TS-0540 | TS-0543 | n/a | n/a | n/a: PATH is the user's own environment |
-| C001-REQ-0522 | TS-0541 | TS-0542 | TS-0552 | TS-0541, TS-0552 | n/a | n/a | TS-0541, TS-0552 |
-| C001-REQ-0523 | TS-0543 | TS-0544 | TS-0552 | TS-0543, TS-0538, TS-0552 | n/a | n/a | n/a: no shell runs |
+| C001-REQ-0522 | TS-0541 | TS-0542, TS-0564 | TS-0552, TS-0564 | TS-0541, TS-0552, TS-0564 | n/a | n/a | TS-0541, TS-0552, TS-0564 |
+| C001-REQ-0523 | TS-0543 | TS-0544 | TS-0552 | TS-0543, TS-0538, TS-0552, TS-0564 | n/a | n/a | n/a: no shell runs |
 | C001-REQ-0524 | TS-0545 | TS-0546 | n/a: no limit | n/a: the warning is the failure report | n/a | n/a | n/a: no input |
-| C001-REQ-0525 | TS-0547 | TS-0547 | TS-0547 | n/a: the rule cannot fail | n/a | n/a | TS-0522 |
+| C001-REQ-0525 | TS-0547 | TS-0547, TS-0569 | TS-0547, TS-0569 | n/a: the rule cannot fail | n/a | n/a | TS-0522, TS-0569 |
 
 Column notes:
 
 - **authorization** `n/a`: the requirement acts after the permission engine and its Bash command
   analysis have allowed the call (C001-US-0703, C001-US-0704, tested in C001-CAP-07); TS-0504
   shows the gate and TS-0528 the trust gate of shared settings.
-- **concurrency/idempotency** `n/a`: Bash calls are mutating and run one at a time
-  (C001-REQ-0319); each command runs in a new process (TS-0503).
+- **concurrency/idempotency** `n/a`: the Bash calls of one session are mutating and run one at a
+  time (C001-REQ-0319); each command runs in a new process (TS-0503) with its own report file;
+  simultaneous commands of different sessions are C001-REQ-0530 (TS-0563).
 - **abuse** `n/a` in the C001-REQ-0501 row: Bash rules are not a security boundary (RK-6); misuse
   through compound commands, wrappers, assignments and redirections is C001-REQ-0727 to
   C001-REQ-0736.

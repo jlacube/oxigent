@@ -76,8 +76,8 @@ flowchart TB
     C001_T_049["T-049 Process-tree termination (L)"]
     C001_T_050["T-050 Key helper (M)"]
     C001_T_051["T-051 Bash run, timeouts, output (L)"]
-    C001_T_052["T-052 Bash shell state (L)"]
     C001_T_053["T-053 Bash environment (L)"]
+    C001_T_052["T-052 Bash shell state (L)"]
     C001_T_054["T-054 Spill files and images (M)"]
     C001_T_055["T-055 Read tool (L)"]
     C001_T_056["T-056 Read size limits (M)"]
@@ -172,6 +172,7 @@ flowchart TB
   C001_T_018 --> C001_T_019
   C001_T_003 --> C001_T_020
   C001_T_007 --> C001_T_020
+  C001_T_011 --> C001_T_020
   C001_T_100 --> C001_T_020
   C001_T_020 --> C001_T_021
   C001_T_019 --> C001_T_022
@@ -204,6 +205,7 @@ flowchart TB
   C001_T_031 --> C001_T_032
   C001_T_008 --> C001_T_033
   C001_T_032 --> C001_T_033
+  C001_T_011 --> C001_T_034
   C001_T_033 --> C001_T_034
   C001_T_034 --> C001_T_035
   C001_T_035 --> C001_T_036
@@ -229,9 +231,11 @@ flowchart TB
   C001_T_031 --> C001_T_046
   C001_T_034 --> C001_T_046
   C001_T_045 --> C001_T_046
+  C001_T_011 --> C001_T_047
   C001_T_046 --> C001_T_047
   C001_T_001 --> C001_T_048
   C001_T_018 --> C001_T_048
+  C001_T_100 --> C001_T_048
   C001_T_003 --> C001_T_049
   C001_T_048 --> C001_T_049
   C001_T_015 --> C001_T_050
@@ -244,6 +248,7 @@ flowchart TB
   C001_T_049 --> C001_T_051
   C001_T_041 --> C001_T_052
   C001_T_051 --> C001_T_052
+  C001_T_053 --> C001_T_052
   C001_T_100 --> C001_T_052
   C001_T_034 --> C001_T_053
   C001_T_051 --> C001_T_053
@@ -444,7 +449,7 @@ flowchart TB
 | C001-M-02 | C001-T-017 | Credential precedence, credential source and the Secret type | M | C001-T-007 |
 | C001-M-02 | C001-T-018 | Error enum, no-panic policy and the diagnostics sink | M | C001-T-007 |
 | C001-M-02 | C001-T-019 | Session task, ordered message stream, init and result messages | L | C001-T-009, C001-T-018 |
-| C001-M-02 | C001-T-020 | Tool trait, registry, tool names and input-schema validation | M | C001-T-003, C001-T-007, C001-T-100 |
+| C001-M-02 | C001-T-020 | Tool trait, registry, tool names and input-schema validation | M | C001-T-003, C001-T-007, C001-T-011, C001-T-100 |
 | C001-M-02 | C001-T-021 | Test tools and hooks | S | C001-T-020 |
 | C001-M-02 | C001-T-022 | Tool dispatch | L | C001-T-019, C001-T-020, C001-T-021 |
 | C001-M-02 | C001-T-023 | Turn loop: tool-use cycle, stop reasons and thinking blocks | L | C001-T-014, C001-T-019, C001-T-022 |
@@ -460,7 +465,7 @@ flowchart TB
 | C001-M-03 | C001-T-031 | Storage directory, project key, locks and atomic replace | M | C001-T-001 |
 | C001-M-03 | C001-T-032 | Settings sources and file loading | M | C001-T-018, C001-T-031 |
 | C001-M-03 | C001-T-033 | Settings validation and the programmatic settings layer | M | C001-T-008, C001-T-032 |
-| C001-M-03 | C001-T-034 | Settings merge, honoured keys and the session environment | M | C001-T-033 |
+| C001-M-03 | C001-T-034 | Settings merge, honoured keys and the session environment | M | C001-T-011, C001-T-033 |
 | C001-M-03 | C001-T-035 | Workspace trust decision, trust handler and trust record | L | C001-T-034 |
 | C001-M-03 | C001-T-036 | Withhold and report sensitive keys until the folder is trusted | S | C001-T-035 |
 | C001-M-03 | C001-T-037 | Permission rule grammar, rule sources and rule validation | M | C001-T-007 |
@@ -473,13 +478,13 @@ flowchart TB
 | C001-M-03 | C001-T-044 | Web-tool permission rules and approval before any network request | M | C001-T-043 |
 | C001-M-03 | C001-T-045 | Permission callback, narrowest suggestions and changed input | L | C001-T-043 |
 | C001-M-03 | C001-T-046 | Permission updates on the layered rule set and atomic saving | L | C001-T-031, C001-T-034, C001-T-045 |
-| C001-M-03 | C001-T-047 | Reload permission settings at each turn start | S | C001-T-046 |
-| C001-M-04 | C001-T-048 | Shell location | L | C001-T-001, C001-T-018 |
+| C001-M-03 | C001-T-047 | Reload permission settings at each turn start | S | C001-T-011, C001-T-046 |
+| C001-M-04 | C001-T-048 | Shell location | L | C001-T-001, C001-T-018, C001-T-100 |
 | C001-M-04 | C001-T-049 | Process groups, Job Objects and process-tree termination | L | C001-T-003, C001-T-048 |
 | C001-M-04 | C001-T-050 | Key helper | M | C001-T-015, C001-T-017, C001-T-034, C001-T-049 |
 | C001-M-04 | C001-T-051 | Bash tool: run, timeouts, exit-code classification and bounded output | L | C001-T-022, C001-T-039, C001-T-043, C001-T-049 |
-| C001-M-04 | C001-T-052 | Bash tool: start-up files, working-directory carry-over and path forms | L | C001-T-041, C001-T-051, C001-T-100 |
 | C001-M-04 | C001-T-053 | Bash tool: environment overlay and env-entry validation | L | C001-T-034, C001-T-051 |
+| C001-M-04 | C001-T-052 | Bash tool: start-up files, working-directory carry-over and path forms | L | C001-T-041, C001-T-051, C001-T-053, C001-T-100 |
 | C001-M-04 | C001-T-054 | Spill files and saved images | M | C001-T-022, C001-T-031, C001-T-041 |
 | C001-M-04 | C001-T-055 | Read tool: paths, line numbers, paging, decoding and refusals | L | C001-T-022, C001-T-041 |
 | C001-M-04 | C001-T-056 | Read tool: token limits and context-window sizing | M | C001-T-026, C001-T-055 |
@@ -566,6 +571,9 @@ dependency view only: with one implementer the calendar is the sum of all estima
 22. C001-T-112 — Prompt rework time box (L)
 23. C001-T-099 — Release reviews (M)
 24. C001-T-101 — Archive change (S)
+
+The edges added after the spec revision of C001-T-100 (C001-T-011 before C001-T-020, C001-T-034 and
+C001-T-047, C001-T-100 before C001-T-048, C001-T-053 before C001-T-052) do not change this chain.
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to
