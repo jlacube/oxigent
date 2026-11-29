@@ -1,0 +1,23 @@
+# C001-T-103 spike: pseudo-terminal backends and console control events for the CLI test harness.
+# Not a member of the root workspace; deleted once C001-ADR-011 is written.
+[package]
+name = "pty-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[workspace]
+
+[dependencies]
+tokio = { version = "1.54", features = ["rt", "macros", "signal", "io-std", "io-util", "time", "sync"] }
+portable-pty = "0.9"
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.32", features = ["term", "signal", "process"] }
+
+[target.'cfg(windows)'.dependencies]
+conpty = "0.7"
+
+[lints.rust]
+unsafe_code = "forbid"

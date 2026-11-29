@@ -1,0 +1,58 @@
+# C001-T-103 spike: pseudo-terminal backends and console control events (spikes/pty).
+# Runs on a push that touches the spike (workflow_dispatch needs the file on main first).
+# Deleted together with spikes/pty once C001-ADR-011 is written.
+name: spike-pty
+
+on:
+  push:
+    paths:
+      - "spikes/pty/**"
+      - ".github/workflows/spike-pty.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: spike-pty (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: cargo build --release --manifest-path spikes/pty/Cargo.toml
+      - name: Candidate A (portable-pty)
+        shell: bash
+        if: runner.os != 'Windows'
+        run: spikes/pty/target/release/driver_a | tee a.txt
+      - name: Candidate B (nix openpty)
+        shell: bash
+        if: runner.os != 'Windows'
+        run: spikes/pty/target/release/driver_b | tee b.txt
+      - name: Candidate A (portable-pty), started from PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: spikes\pty\target\release\driver_a.exe | Tee-Object a.txt
+      - name: Candidate B (conpty), started from PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: spikes\pty\target\release\driver_b.exe | Tee-Object b.txt
+      - name: Candidate A (portable-pty), started from Git Bash
+        if: runner.os == 'Windows'
+        shell: bash
+        run: spikes/pty/target/release/driver_a.exe | tee a-gitbash.txt
+      - name: Results
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### spike-pty on ${{ matrix.os }}"
+            echo '```'
+            grep -h RESULT a.txt b.txt a-gitbash.txt 2>/dev/null | sed 's/^/ /'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
