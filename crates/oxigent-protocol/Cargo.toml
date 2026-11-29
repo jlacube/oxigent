@@ -1,0 +1,16 @@
+[package]
+name = "oxigent-protocol"
+description = "Message, event and permission types of the oxigent agent SDK, with their JSON form."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# Publish guard until the RK-1 review (C001-CON-11, 75-rollout.md).
+publish = false
+readme = "README.md"
+
+[dependencies]
+
+[lints]
+workspace = true

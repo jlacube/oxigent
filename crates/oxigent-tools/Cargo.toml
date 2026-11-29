@@ -1,0 +1,19 @@
+[package]
+name = "oxigent-tools"
+description = "Built-in tools of the oxigent agent SDK (implementation crate)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# Publish guard until the RK-1 review (C001-CON-11, 75-rollout.md).
+publish = false
+readme = "README.md"
+
+[dependencies]
+oxigent-protocol.workspace = true
+oxigent-model.workspace = true
+oxigent-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,3 @@
+# Clippy configuration. CI runs `cargo clippy --workspace --all-targets -- -D warnings`;
+# clippy::pedantic is advisory (constitution, Quality bar).
+msrv = "1.98"

@@ -1,0 +1,9 @@
+//! Model client of the oxigent agent SDK (C001-COMP-002).
+//!
+//! Sends Messages API requests in-process, resolves models through the compiled model table and
+//! accounts usage and cost. Implementation crate: no stability promise (C001-CON-02).
+
+pub mod client;
+pub mod cost;
+pub mod table;
+pub mod transport;
