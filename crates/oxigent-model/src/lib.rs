@@ -10,8 +10,10 @@ pub mod http;
 #[cfg(feature = "mock")]
 pub mod mock;
 pub mod net;
+pub mod policy;
 pub mod proxy;
 pub mod request;
+pub mod retry;
 #[doc(hidden)]
 pub mod seam;
 pub mod sse;
