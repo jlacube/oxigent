@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: []
 implements: [C001-REQ-0102, C001-NFR-010, C001-NFR-013]
 satisfies_ac: [C001-AC-0102.1]
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01003]
 components: [C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-COMP-011, C001-COMP-014, C001-COMP-015]
 risk_refs: [C001-RISK-001, C001-RISK-002]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 3b3d622, completed_at: 2026-11-29, notes: "Workspace of 7 crates wired per C001-CON-13, MSRV 1.98, publish=false, unsafe forbidden; CHANGELOG, parity notes, licences; build/MSRV/fmt/clippy clean; protocol has no serde until T-003; owns no TC." }
 ---
 
 # C001-T-001 — Create the Cargo workspace, crate layout and repository conventions
