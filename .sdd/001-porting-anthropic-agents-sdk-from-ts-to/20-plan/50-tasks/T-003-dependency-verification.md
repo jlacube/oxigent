@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: blocked
+status: done
 depends_on: [C001-T-001]
 implements: [C001-REQ-0204, C001-REQ-0303, C001-REQ-0438, C001-REQ-0518, C001-REQ-0708, C001-REQ-0737, C001-REQ-1235, C001-REQ-1244, C001-NFR-004, C001-NFR-005]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02008, C001-TS-03005, C001-TS-0479, C001-TS-0534, C001-TS-
 components: [C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-011, C001-COMP-013, C001-COMP-015, C001-COMP-016]
 risk_refs: [C001-RISK-010, C001-RISK-011, C001-RISK-018, C001-RISK-019, C001-RISK-020, C001-RISK-027]
 estimate: L
-report: { commit: null, completed_at: null, notes: "blocked: P-01 decisions needed: MIT-0 licence of borrow-or-share (via jsonschema) vs allow list; 4 crates without rust-version (no §5 row). See docs/dependencies.md." }
+report: { commit: fd159ed, completed_at: 2026-11-29, notes: "All ADR to-verify items recorded in docs/dependencies.md; pins in workspace.dependencies; ADR-008 residual risk, ADR-010 event drain; MIT-0 allowed and MSRV-build rule per P-01; deny ok on pinned set." }
 ---
 
 # C001-T-003 — Verify and pin the ADR dependencies
