@@ -26,6 +26,14 @@ oxigent-core = { path = "crates/oxigent-core", version = "0.1.0" }
 oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0" }
 oxigent = { path = "crates/oxigent", version = "0.1.0" }
 
+# C001-T-006: the only dependencies of oxigent-protocol (C001-COMP-001, C001-CON-12).
+# float_roundtrip: f64 values (costs) survive a JSON text round trip exactly (C001-REQ-0118).
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+# C001-T-006: dev-dependencies (property tests, downstream-compatibility suite C001-TC-001).
+proptest = "1.9.0"
+trybuild = "1.0.110"
+
 # Third-party crates pinned by C001-T-003 (docs/dependencies.md). Minimum versions here,
 # exact versions in Cargo.lock. A crate is added to a member only by the task that uses it.
 # C001-ADR-001 (oxigent-model only)
@@ -63,6 +71,8 @@ winapi-util = "0.1.11"
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"
+# The semver probe of C001-TC-001 (C001-T-006): only the downstream-compatibility suite sets it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(oxigent_semver_probe)'] }
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

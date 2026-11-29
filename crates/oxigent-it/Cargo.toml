@@ -13,5 +13,9 @@ publish = false
 oxigent.workspace = true
 oxigent-protocol.workspace = true
 
+[dev-dependencies]
+# Downstream-compatibility suite C001-TC-001 (C001-T-006).
+trybuild.workspace = true
+
 [lints]
 workspace = true

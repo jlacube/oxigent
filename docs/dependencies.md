@@ -563,3 +563,32 @@ re-enabling needs `SetConsoleCtrlHandler(NULL, FALSE)`, which has no safe wrappe
 **§5 outcome rules applied.** Pseudo-terminal backend: candidate A works on every platform (no
 fallback). CTRL_C_EVENT: byte `0x03` works (no fallback). CTRL_BREAK_EVENT: win32-input-mode
 encoding works (the row's first mechanism; no stop).
+
+## Dependencies added by implementation tasks
+
+Each crate added outside the ADRs, with the reason (constitution principle 7). Licences and
+advisories are checked by `cargo deny check` on every pull request.
+
+| Crate | Added by | Where | Reason |
+|---|---|---|---|
+| `serde` 1 (`derive`) | C001-T-006 | `oxigent-protocol` | JSON traits of the protocol types; named by C001-COMP-001 and C001-IF-002 §1 ("only `serde` and `serde_json`") |
+| `serde_json` 1 (`float_roundtrip`) | C001-T-006 | `oxigent-protocol` | `serde_json::Value` in the public API (C001-CON-12) and the JSON form of C001-IF-003. `float_roundtrip` makes f64 costs survive a JSON text round trip exactly (C001-REQ-0118); `jsonschema` enables the same feature workspace-wide (C001-ADR-004 section) |
+| `proptest` 1 | C001-T-006 | dev-dependency of `oxigent-protocol` | Property tests of the round trip and of unknown-field tolerance (C001-TS-01033, C001-TS-01034); named by C001-T-006 step 5 |
+| `trybuild` 1 | C001-T-006 | dev-dependency of `oxigent-it` | Downstream compile and compile-fail fixtures of C001-TC-001 (C001-TS-01042, C001-TS-01043); named by C001-T-006 Targets |
+
+## Spec questions raised during implementation (for C001-T-100)
+
+- **C001-IF-002 §1 vs C001-REQ-0118 (unknown fields).** §1 says unknown fields "are ignored";
+  C001-REQ-0118 and C001-T-006 step 3 require a lossless round trip. C001-T-006 keeps unknown fields
+  of message-level structs and `ApiAssistantMessage`/`ApiUserMessage` in a private field, so they
+  round-trip; inside content blocks, `Usage`, `ModelUsage`, `ImageSource`, `ToolResultBlock`,
+  `CompactMetadata` and `PermissionDenial` they are dropped (the sheet's public shapes leave no room).
+- **C001-IF-002 §1 vs C001-IF-003 (None fields).** §1: "`None` fields are omitted on write";
+  `message.schema.json` makes `parent_tool_use_id` (assistant, user, stream_event) and `status`
+  (status message) required and nullable. C001-T-006 follows the schema and writes `null` for these.
+- **C001-TS-01033 (new system subtype).** An unknown system `subtype` maps to
+  `Message::System(SystemMessage::Unknown(_))` (C001-IF-002 §1, §4), which the scenario calls "the
+  unknown-message variant".
+- **`ToolResultContent` has no unknown variant.** A tool result with an unknown content item reads as
+  `UserContentBlock::Unknown(raw)`.
+- **C001-T-007 text** lists a "mode change" system message that C001-IF-002 §4 does not define.
