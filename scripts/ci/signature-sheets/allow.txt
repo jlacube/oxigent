@@ -18,14 +18,6 @@ oxigent::BuiltinTool::WebFetch
 oxigent::BuiltinTool::WebSearch
 oxigent::BuiltinTool::Write
 oxigent::BuiltinTool::name
-oxigent::BypassRefusal
-oxigent::BypassRefusal: Clone
-oxigent::BypassRefusal: Copy
-oxigent::BypassRefusal: Debug
-oxigent::BypassRefusal: Eq
-oxigent::BypassRefusal: PartialEq
-oxigent::BypassRefusal::NoOptIn
-oxigent::BypassRefusal::RunningAsRoot
 oxigent::CancelHandle
 oxigent::CancelHandle: Clone
 oxigent::CancelHandle: Debug
@@ -40,35 +32,6 @@ oxigent::Client::interrupt
 oxigent::Client::send
 oxigent::Client::session_id
 oxigent::Client::set_permission_mode
-oxigent::ConfigError
-oxigent::ConfigError: Clone
-oxigent::ConfigError: Debug
-oxigent::ConfigError: PartialEq
-oxigent::ConfigErrorKind
-oxigent::ConfigErrorKind: Clone
-oxigent::ConfigErrorKind: Debug
-oxigent::ConfigErrorKind: PartialEq
-oxigent::ConfigErrorKind::CompactionThresholdTooLow
-oxigent::ConfigErrorKind::ConflictingSessionOptions
-oxigent::ConfigErrorKind::DirectoryNotFound
-oxigent::ConfigErrorKind::DuplicateFallback
-oxigent::ConfigErrorKind::DuplicateToolName
-oxigent::ConfigErrorKind::ForkWithoutSession
-oxigent::ConfigErrorKind::InvalidBaseUrl
-oxigent::ConfigErrorKind::InvalidBudget
-oxigent::ConfigErrorKind::InvalidEnvName
-oxigent::ConfigErrorKind::InvalidInputSchema
-oxigent::ConfigErrorKind::InvalidMaxTurns
-oxigent::ConfigErrorKind::InvalidRetryPolicy
-oxigent::ConfigErrorKind::InvalidRule
-oxigent::ConfigErrorKind::InvalidSettings
-oxigent::ConfigErrorKind::InvalidThinkingBudget
-oxigent::ConfigErrorKind::InvalidToolName
-oxigent::ConfigErrorKind::MissingPrice
-oxigent::ConfigErrorKind::ReservedToolName
-oxigent::ConfigErrorKind::UnknownTool
-oxigent::ConfigErrorKind::UnsupportedPermissionMode
-oxigent::ConfigErrorKind::UnsupportedProxyValue
 oxigent::DecisionReason
 oxigent::DecisionReason: Clone
 oxigent::DecisionReason: Debug
@@ -79,8 +42,6 @@ oxigent::DecisionReason::NoMatchingRule
 oxigent::DecisionReason::OutsideWorkingDirectories
 oxigent::DecisionReason::ProtectedPath
 oxigent::DecisionReason::UnparseableCommand
-oxigent::DiagnosticSink
-oxigent::DiagnosticSink::record
 oxigent::Effort
 oxigent::Effort: Clone
 oxigent::Effort: Copy
@@ -92,22 +53,6 @@ oxigent::Effort::Low
 oxigent::Effort::Max
 oxigent::Effort::Medium
 oxigent::Effort::XHigh
-oxigent::Error
-oxigent::Error: Debug
-oxigent::Error: Display
-oxigent::Error: Error
-oxigent::Error::BypassNotAllowed
-oxigent::Error::Cancelled
-oxigent::Error::Config
-oxigent::Error::InvalidInput
-oxigent::Error::MissingCredential
-oxigent::Error::RuntimeUnavailable
-oxigent::Error::SessionClosed
-oxigent::Error::SessionInUse
-oxigent::Error::SessionNotFound
-oxigent::Error::Storage
-oxigent::Error::TranscriptUnreadable
-oxigent::Error::code
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler
@@ -129,14 +74,6 @@ oxigent::ImageMediaType::Gif
 oxigent::ImageMediaType::Jpeg
 oxigent::ImageMediaType::Png
 oxigent::ImageMediaType::Webp
-oxigent::InvalidInputKind
-oxigent::InvalidInputKind: Clone
-oxigent::InvalidInputKind: Copy
-oxigent::InvalidInputKind: Debug
-oxigent::InvalidInputKind: Eq
-oxigent::InvalidInputKind: PartialEq
-oxigent::InvalidInputKind::EmptyImageData
-oxigent::InvalidInputKind::InvalidImageBase64
 oxigent::MessageStream
 oxigent::MessageStream: Stream
 oxigent::Options

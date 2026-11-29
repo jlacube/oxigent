@@ -2,6 +2,7 @@
 //! (C001-T-013). Module-level checks of the transport: headers, body, events, failures, redirect
 //! policy none, the header timeout on a paused clock, and proxy selection. The C001-TC-011
 //! scenarios run in the C001-T-115 extension (`http_client.rs`).
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::sync::Arc;
 use std::time::Duration;

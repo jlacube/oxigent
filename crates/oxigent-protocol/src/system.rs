@@ -50,6 +50,10 @@ pub enum SystemMessage {
     Informational(InformationalMessage),
     /// Unknown "subtype": raw JSON (C001-REQ-0117).
     Unknown(UnknownMessage),
+    /// Semver probe of the downstream-compatibility suite C001-TC-001; never in a normal build.
+    #[cfg(oxigent_semver_probe)]
+    #[doc(hidden)]
+    SemverProbe,
 }
 
 /// First message of every session (C001-REQ-0119).
@@ -659,6 +663,8 @@ impl SystemMessage {
             Self::PermissionDenied(m) => Some(m.session_id),
             Self::Informational(m) => Some(m.session_id),
             Self::Unknown(m) => m.raw_session_id(),
+            #[cfg(oxigent_semver_probe)]
+            Self::SemverProbe => None,
         }
     }
 
@@ -672,6 +678,8 @@ impl SystemMessage {
             Self::PermissionDenied(m) => Some(m.uuid),
             Self::Informational(m) => Some(m.uuid),
             Self::Unknown(m) => m.raw_uuid(),
+            #[cfg(oxigent_semver_probe)]
+            Self::SemverProbe => None,
         }
     }
 }
@@ -686,6 +694,10 @@ impl ToJson for SystemMessage {
             Self::PermissionDenied(m) => m.to_json_value(),
             Self::Informational(m) => m.to_json_value(),
             Self::Unknown(m) => m.raw.clone(),
+            #[cfg(oxigent_semver_probe)]
+            Self::SemverProbe => {
+                serde_json::json!({"type": "system", "subtype": "oxigent_semver_probe"})
+            }
         }
     }
 }

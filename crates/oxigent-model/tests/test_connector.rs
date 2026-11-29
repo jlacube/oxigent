@@ -2,6 +2,7 @@
 //! the module-level part of C001-TC-009 for the `net` module.
 
 #![cfg(feature = "test-connector")]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;

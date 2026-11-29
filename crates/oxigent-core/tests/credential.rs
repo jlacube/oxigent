@@ -1,6 +1,7 @@
 //! The precedence function of C001-TC-015 (C001-T-017): every row of the precedence table of
 //! C001-REQ-0203, empty values skipped, `CLAUDE_CODE_OAUTH_TOKEN` ignored, the missing-credential
 //! result, and redaction of every secret-carrying type.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use oxigent_core::credential::{Credential, CredentialInputs, MissingCredential, resolve};
 use oxigent_core::secret::Secret;

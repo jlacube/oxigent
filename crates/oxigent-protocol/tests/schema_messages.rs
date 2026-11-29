@@ -5,6 +5,7 @@
 //! C001-TS-01034: generated messages of every known variant and subtype serialise to documents
 //! that the schema accepts. C001-TS-01035: the unknown-message value and the assistant message
 //! with non-ASCII text and an empty text block, through the schema as well.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 #[path = "../../oxigent-it/src/schema.rs"]
 mod schema;

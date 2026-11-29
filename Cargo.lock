@@ -1143,6 +1143,8 @@ dependencies = [
  "oxigent-model",
  "oxigent-protocol",
  "oxigent-tools",
+ "thiserror",
+ "tracing",
 ]
 
 [[package]]

@@ -7,6 +7,7 @@
 
 pub mod context;
 pub mod credential;
+pub mod diagnostics;
 pub mod permission;
 pub mod process;
 pub mod prompt;

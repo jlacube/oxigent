@@ -3,6 +3,7 @@
 //! bodies are read back from the mocked model client's request log.
 
 #![cfg(feature = "mock")]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use oxigent_model::mock::{MockModelClient, Turn};
 use oxigent_model::request::{

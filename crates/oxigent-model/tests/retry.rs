@@ -5,6 +5,7 @@
 //! server.
 
 #![cfg(feature = "mock")]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::sync::Arc;
 use std::time::Duration;

@@ -2,6 +2,9 @@
 //!
 //! Never published. Test modules live under `tests/`; shared helpers will live in this crate.
 
+// Test infrastructure: assertions may panic (C001-T-018 lints apply to library crates).
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 pub mod mock_api;
 pub mod recording_proxy;
 pub mod schema;

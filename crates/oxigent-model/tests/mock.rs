@@ -5,6 +5,7 @@
 //! (C001-TC-007, C001-T-028); these tests cover the seam they rest on.
 
 #![cfg(feature = "mock")]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::time::Duration;
 

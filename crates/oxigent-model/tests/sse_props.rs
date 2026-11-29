@@ -1,5 +1,6 @@
 //! SSE parser property tests (C001-NFR-009, C001-DOD-024; C001-T-013): 10 000 malformed streams
 //! never make the parser panic, and chunk boundaries never change the events.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use oxigent_model::sse::{SseEvent, SseParser};
 use proptest::prelude::*;

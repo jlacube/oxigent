@@ -2,6 +2,7 @@
 //! C001-IF-015, every alias resolves to its model ID, a non-alias value passes unchanged, and no
 //! model gives the table's default. The scenarios C001-TS-02023 to C001-TS-02025 run in the
 //! C001-T-115 extension (`crates/oxigent-it/tests/model_selection.rs`).
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 #[path = "../../oxigent-it/src/schema.rs"]
 mod schema;

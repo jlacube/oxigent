@@ -1,6 +1,7 @@
 //! The mock Messages API server as a process (C001-T-012, `src/mock_api/standalone.rs`): it starts
 //! from a script, prints its base URL, serves the scripted responses, logs each request as one
 //! JSON line and exits when its standard input closes.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;

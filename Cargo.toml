@@ -30,6 +30,9 @@ oxigent = { path = "crates/oxigent", version = "0.1.0-alpha.1" }
 # float_roundtrip: f64 values (costs) survive a JSON text round trip exactly (C001-REQ-0118).
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
+# C001-T-018: the public error enum (C001-IF-001 §13) and the optional tracing sink (§12).
+thiserror = "2"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
 # C001-T-006: dev-dependencies (property tests, downstream-compatibility suite C001-TC-001).
 proptest = "1.9.0"
 trybuild = "1.0.110"
@@ -84,8 +87,13 @@ missing_docs = "deny"
 # The semver probe of C001-TC-001 (C001-T-006): only the downstream-compatibility suite sets it.
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(oxigent_semver_probe)'] }
 
+# No unwrap, expect or panic! on recoverable paths of library code (C001-T-018, C001-CON-18);
+# tests may use them (clippy.toml).
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
 
 # The HTML tokenizer stack runs on pages of up to 10 MiB in tests (C001-T-005 gate); optimise it
 # in debug builds so test timings stay far from the gate's 10 s bound on CI runners.
