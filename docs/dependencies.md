@@ -581,6 +581,7 @@ advisories are checked by `cargo deny check` on every pull request.
 | `syn` 2.0.119 (`full`) and `serde_json` 1 | C001-T-008 | `scripts/ci/signature-sheets` (own workspace, CI tool, not shipped) | `syn` parse of the signature-sheet blocks and reading the rustdoc JSON, named by C001-T-008 Targets. Rustdoc JSON comes from the pinned `nightly-2026-11-28` in the `doc` job, because the format is unstable |
 | `tokio` 1.54.1 (`sync`, `time`, `macros`), `tokio-util` 0.7.20, `futures-core` 0.3.34 | C001-T-009 | `oxigent-model` | Model-client seam of C001-IF-014 §1: async `send` with a `CancellationToken`, an event `Stream`, scripted delays on the tokio clock. tokio is the runtime every ADR assumes (reqwest, hyper-util, process-wrap `tokio1`), first added here because the seam is the first async code |
 | `futures-util` 0.3.34 | C001-T-009 | `oxigent-model` behind feature `mock`; dev-dependency | `stream::unfold` for the mocked client's event stream; `StreamExt` in tests |
+| `tokio`, `hyper` (`server`, `client`, `http1`), `hyper-util` (`tokio`), `futures-util`; new: `http-body-util` 0.1.5, `bytes` 1.12.2 | C001-T-012 | `oxigent-it` | The in-process mock Messages API server (`mock_api`) and its standalone `mock-api` binary. `hyper` and `hyper-util` are the C001-ADR-009 pins; `http-body-util` and `bytes` are hyper's body helpers, already in the graph through reqwest |
 
 ## Spec questions raised during implementation (for C001-T-100)
 

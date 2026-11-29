@@ -40,6 +40,9 @@ tokio = { version = "1.54.1", default-features = false }
 tokio-util = { version = "0.7.20", default-features = false }
 futures-core = { version = "0.3.34", default-features = false, features = ["std"] }
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+# HTTP body helpers of the mock Messages API server (C001-T-012, oxigent-it only).
+http-body-util = "0.1.5"
+bytes = "1.12.2"
 
 # Third-party crates pinned by C001-T-003 (docs/dependencies.md). Minimum versions here,
 # exact versions in Cargo.lock. A crate is added to a member only by the task that uses it.
