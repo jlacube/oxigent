@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-010, C001-T-019]
 implements: [C001-REQ-1002, C001-REQ-1016, C001-REQ-1017, C001-REQ-1018]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-024]
 components: [C001-COMP-008]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 25ab0e2, completed_at: 2026-11-30, notes: "ContextAccount: size from usage, threshold window-33000 capped config, min 100000, remaining, 4-byte estimate" }
 ---
 
 # C001-T-026 — Context account and the effective compaction threshold
