@@ -26,6 +26,40 @@ oxigent-core = { path = "crates/oxigent-core", version = "0.1.0" }
 oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0" }
 oxigent = { path = "crates/oxigent", version = "0.1.0" }
 
+# Third-party crates pinned by C001-T-003 (docs/dependencies.md). Minimum versions here,
+# exact versions in Cargo.lock. A crate is added to a member only by the task that uses it.
+# C001-ADR-001 (oxigent-model only)
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "stream"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-platform-verifier = "0.7.1"
+# C001-ADR-009
+hyper = { version = "1.13.0", features = ["client", "http1"] }
+hyper-util = { version = "0.1.21", features = ["tokio"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
+url = "2.5.9"
+encoding_rs = "0.8.44"
+# C001-ADR-002 (oxigent-core only)
+brush-parser = "0.5.0"
+# C001-ADR-003 (oxigent-core only)
+process-wrap = { version = "11.0.0", default-features = false, features = ["tokio1", "job-object", "kill-on-drop", "process-group"] }
+# C001-ADR-003, C001-ADR-008, C001-ADR-010 (Unix targets only)
+nix = { version = "0.32.0", features = ["signal", "process", "fs", "feature", "user", "term"] }
+# C001-ADR-004 (oxigent-core only; dev-dependency elsewhere)
+jsonschema = { version = "0.63.2", default-features = false }
+# C001-ADR-005 (oxigent-tools only)
+htmd = "0.7.0"
+# C001-ADR-006
+ignore = "0.4.35"
+globset = "0.4.22"
+grep-regex = "0.1.15"
+grep-searcher = "0.1.18"
+grep-matcher = "0.1.10"
+# C001-ADR-007 (oxigent-cli only)
+lexopt = "0.3.2"
+# C001-ADR-010 (oxigent-cli, Windows targets only)
+crossterm_winapi = "0.9.1"
+winapi-util = "0.1.11"
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"
