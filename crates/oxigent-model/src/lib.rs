@@ -11,6 +11,7 @@ pub mod http;
 pub mod mock;
 pub mod net;
 pub mod proxy;
+pub mod request;
 #[doc(hidden)]
 pub mod seam;
 pub mod sse;
