@@ -578,7 +578,7 @@ advisories are checked by `cargo deny check` on every pull request.
 | `trybuild` 1 | C001-T-006 | dev-dependency of `oxigent-it` | Downstream compile and compile-fail fixtures of C001-TC-001 (C001-TS-01042, C001-TS-01043); named by C001-T-006 Targets |
 | `jsonschema` 0.63.2 (no default features) | C001-T-008 | `oxigent-it`; dev-dependency of `oxigent-protocol` | Schema registry helper `oxigent_it::schema` (C001-ADR-004 item 8). `oxigent-protocol` tests include the helper by path instead of depending on `oxigent-it`, which would form a dev-dependency cycle and build the whole workspace for protocol tests |
 | `serde_json` 1 | C001-T-008 | `oxigent-it` | `Value` documents validated by the schema helper |
-| `syn` 2.0.119 (`full`) and `serde_json` 1 | C001-T-008 | `scripts/ci/signature-sheets` (own workspace, CI tool, not shipped) | `syn` parse of the signature-sheet blocks and reading the rustdoc JSON, named by C001-T-008 Targets. Rustdoc JSON comes from the pinned `nightly-2026-11-27` in the `doc` job, because the format is unstable |
+| `syn` 2.0.119 (`full`) and `serde_json` 1 | C001-T-008 | `scripts/ci/signature-sheets` (own workspace, CI tool, not shipped) | `syn` parse of the signature-sheet blocks and reading the rustdoc JSON, named by C001-T-008 Targets. Rustdoc JSON comes from the pinned `nightly-2026-11-28` in the `doc` job, because the format is unstable |
 
 ## Spec questions raised during implementation (for C001-T-100)
 

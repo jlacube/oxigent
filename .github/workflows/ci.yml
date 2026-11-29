@@ -255,11 +255,11 @@ jobs:
       # are listed in scripts/ci/signature-sheets/allow.txt.
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: nightly-2026-11-27
+          toolchain: nightly-2026-11-28
       - name: Rustdoc JSON of oxigent and oxigent-protocol
         run: |
           for crate in oxigent-protocol oxigent; do
-            cargo +nightly-2026-11-27 rustdoc -p "$crate" -- -Z unstable-options --output-format json
+            cargo +nightly-2026-11-28 rustdoc -p "$crate" -- -Z unstable-options --output-format json
           done
       - name: Signature sheets
         run: cargo +stable run --locked --manifest-path scripts/ci/signature-sheets/Cargo.toml
