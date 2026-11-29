@@ -592,13 +592,9 @@ advisories are checked by `cargo deny check` on every pull request.
 - **`ToolResultContent` has no unknown variant.** A tool result with an unknown content item reads as
   `UserContentBlock::Unknown(raw)`.
 - **C001-T-007 text** lists a "mode change" system message that C001-IF-002 §4 does not define.
-- **C001-IF-002 §8 / C001-IF-003: no JSON form for the permission values** (defect raised by
-  C001-T-007). §8 gives `PermissionRule`, `RuleBehavior`, `PermissionUpdate`, `UpdateDestination` a
-  serde form "in the JSON form of C001-IF-003", but `message.schema.json` and no other interface
-  define it. C001-T-007 carries a provisional snake_case form (`{"tool_name", "specifier"}`,
-  `{"type": "add_rules" …, "destination": "session" | "project" | "local" | "user"}`); the
-  reference SDK uses camelCase (`addRules`, `toolName`/`ruleContent`, `userSettings`). The spec must
-  name the form.
+- **C001-IF-002 §8 / C001-IF-003: no JSON form for the permission values** (defect D-001, raised by
+  C001-T-007). Resolved in the C001-T-100 revision: snake_case everywhere (C001-IF-002 §6, the
+  C001-IF-003 `$defs`, Q-permjson-01); C001-T-007 follows it.
 - **C001-T-007 `DiagnosticCode`** is named by the task but not by C001-IF-002 §7
   (`Diagnostic.code: Option<String>`); added as an extra closed enum of the ERR-DIAG codes, the
   sheet field kept. §7 values have no serde form (§8 covers §2-§6 only).

@@ -244,7 +244,9 @@ impl std::error::Error for RuleParseError {}
 /// destination names (C001-IF-011 §10).
 ///
 /// JSON: the fields of the kind with its `type` tag (see [`PermissionUpdateKind`]), plus
-/// `destination`. Unknown fields are ignored.
+/// `destination`, all in snake_case (C001-IF-002 §6); the `mode` of a `set_mode` update keeps
+/// the [`PermissionMode`] spelling. Unknown fields are ignored. Serialisation fails when a
+/// directory is not valid Unicode.
 ///
 /// # Examples
 ///
@@ -337,7 +339,8 @@ impl PermissionUpdate {
 ///
 /// JSON `type` tags: `"add_rules"`, `"replace_rules"`, `"remove_rules"` (with `behavior` and
 /// `rules`), `"set_mode"` (with `mode`), `"add_directories"`, `"remove_directories"` (with
-/// `directories`, an array of path strings). An unknown tag is an error.
+/// `directories`, an array of path strings). An unknown tag is an error, among them the
+/// reference camelCase tags such as `addRules`.
 ///
 /// # Examples
 ///
@@ -349,7 +352,7 @@ impl PermissionUpdate {
 /// let update: PermissionUpdate = serde_json::from_value(json!({
 ///     "type": "remove_directories",
 ///     "directories": ["/srv/data"],
-///     "destination": "user"
+///     "destination": "user_settings"
 /// }))?;
 /// assert_eq!(
 ///     update.kind,
@@ -401,15 +404,21 @@ pub enum PermissionUpdateKind {
 
 /// The layer a permission update acts on (C001-REQ-0769, C001-IF-011 §10).
 ///
-/// JSON: `"session"`, `"project"`, `"local"`, `"user"`; any other value is an error.
+/// JSON: `"session"`, `"project_settings"`, `"local_settings"`, `"user_settings"`; any other
+/// value is an error, among them the reference spellings `projectSettings`, `localSettings`,
+/// `userSettings` and `cliArg` (C001-IF-002 §6).
 ///
 /// # Examples
 ///
 /// ```
 /// use oxigent_protocol::UpdateDestination;
 ///
-/// assert_eq!(serde_json::to_value(UpdateDestination::Project)?, "project");
-/// assert_eq!(serde_json::from_value::<UpdateDestination>("local".into())?, UpdateDestination::Local);
+/// assert_eq!(serde_json::to_value(UpdateDestination::Project)?, "project_settings");
+/// assert_eq!(
+///     serde_json::from_value::<UpdateDestination>("local_settings".into())?,
+///     UpdateDestination::Local
+/// );
+/// assert!(serde_json::from_value::<UpdateDestination>("cliArg".into()).is_err());
 /// # Ok::<(), serde_json::Error>(())
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -417,19 +426,19 @@ pub enum PermissionUpdateKind {
 pub enum UpdateDestination {
     /// The in-memory session layer; nothing is saved (`session`).
     Session,
-    /// The saved-permission file of the primary working directory (`project`).
+    /// The project settings layer of the primary working directory (`project_settings`).
     Project,
-    /// The saved-permission file of the primary working directory (`local`).
+    /// The local settings layer of the primary working directory (`local_settings`).
     Local,
-    /// The user settings file (`user`).
+    /// The user settings file (`user_settings`).
     User,
 }
 
 closed_string_enum!(UpdateDestination, "update destination" {
     Session => "session",
-    Project => "project",
-    Local => "local",
-    User => "user",
+    Project => "project_settings",
+    Local => "local_settings",
+    User => "user_settings",
 });
 
 impl ToJson for PermissionRule {
@@ -521,7 +530,29 @@ impl FromJson for PermissionUpdate {
     }
 }
 
-serde_via_json!(PermissionRule, PermissionUpdate);
+serde_via_json!(PermissionRule);
+
+impl serde::Serialize for PermissionUpdate {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if let PermissionUpdateKind::AddDirectories { directories }
+        | PermissionUpdateKind::RemoveDirectories { directories } = &self.kind
+            && let Some(bad) = directories.iter().find(|d| d.to_str().is_none())
+        {
+            return Err(<S::Error as serde::ser::Error>::custom(format!(
+                "permission update: the directory {} is not valid Unicode",
+                bad.display()
+            )));
+        }
+        serde::Serialize::serialize(&self.to_json_value(), serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for PermissionUpdate {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <Value as serde::Deserialize>::deserialize(deserializer)?;
+        Self::from_json_value(value).map_err(|e| <D::Error as serde::de::Error>::custom(e.reason))
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -600,7 +631,7 @@ mod tests {
         );
         assert_eq!(
             serde_json::to_value(&update).expect("writes"),
-            json!({"type": "set_mode", "mode": "bypassPermissions", "destination": "user"})
+            json!({"type": "set_mode", "mode": "bypassPermissions", "destination": "user_settings"})
         );
         let replace = PermissionUpdate::new(
             PermissionUpdateKind::ReplaceRules {
@@ -612,7 +643,7 @@ mod tests {
         assert_eq!(
             serde_json::to_value(&replace).expect("writes"),
             json!({"type": "replace_rules", "behavior": "deny",
-                   "rules": [{"tool_name": "Read", "specifier": "//etc"}], "destination": "project"})
+                   "rules": [{"tool_name": "Read", "specifier": "//etc"}], "destination": "project_settings"})
         );
     }
 
