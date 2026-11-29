@@ -1,0 +1,48 @@
+# Scheduled jobs of CHG-001 (C001-T-102; 60-test-plan.md §7).
+# - audit: weekly `cargo audit` (C001-NFR-005, C001-DOD-019).
+# - slow-tests: the @slow scenarios (`#[ignore]` tests) weekly, and by manual dispatch before
+#   each milestone tag (75-rollout.md; 60-test-plan.md §8).
+# A failed scheduled run is notified by GitHub to the user who last changed the cron schedule
+# in this file, the repository owner. Never runs on pull requests.
+name: scheduled
+
+on:
+  schedule:
+    - cron: "43 3 * * 1" # Mondays, 03:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+
+jobs:
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - run: cargo audit
+
+  slow-tests:
+    name: slow-tests (${{ matrix.os }})
+    # `cargo test -- --ignored` runs every @slow test (C001-TS-0506, C001-TS-0508 from C001-T-051;
+    # C001-TS-0631 from C001-T-063). C001-TC-064 is Linux-only (60-test-plan.md §7); its owning
+    # task restricts it to Linux.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest] # Git Bash present on Windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace -- --ignored
