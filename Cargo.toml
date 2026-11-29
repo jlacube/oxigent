@@ -46,8 +46,8 @@ process-wrap = { version = "11.0.0", default-features = false, features = ["toki
 nix = { version = "0.32.0", features = ["signal", "process", "fs", "feature", "user", "term"] }
 # C001-ADR-004 (oxigent-core only; dev-dependency elsewhere)
 jsonschema = { version = "0.63.2", default-features = false }
-# C001-ADR-005 (oxigent-tools only)
-htmd = "0.7.0"
+# C001-ADR-005 candidate B (oxigent-tools only): htmd failed the C001-T-005 gate
+html5ever = "0.40.1"
 # C001-ADR-006
 ignore = "0.4.35"
 globset = "0.4.22"
@@ -66,3 +66,14 @@ missing_docs = "deny"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# The HTML tokenizer stack runs on pages of up to 10 MiB in tests (C001-T-005 gate); optimise it
+# in debug builds so test timings stay far from the gate's 10 s bound on CI runners.
+[profile.dev.package.html5ever]
+opt-level = 3
+
+[profile.dev.package.markup5ever]
+opt-level = 3
+
+[profile.dev.package.tendril]
+opt-level = 3

@@ -21,7 +21,7 @@ all three platforms as soon as a task adds a crate to a workspace member.
 | C001-ADR-002 | brush-parser 0.5.0 | pass; bash mode is `ParserOptions { posix_mode: false, sh_mode: false, .. }` | names differ, behaviour the same | `unsafe` count by grep, not `cargo geiger` (architect, C001-T-099) |
 | C001-ADR-003 | process-wrap 11.0.0, nix 0.32.0 | pass; the Windows child starts suspended and is assigned to the job before it runs | — | — |
 | C001-ADR-004 | jsonschema 0.63.2 | pass; no reqwest or resolver feature reachable; 65-case smoke sample green | — | `MIT-0` allowed (P-01, decision 1) |
-| C001-ADR-005 | htmd 0.7.0 | pass on licence and API; declares no `rust-version`; stack overflow at about 2 000 nested elements on a 2 MiB stack (early signal for C001-T-005) | — | no `rust-version`: MSRV build counts (P-01, decision 2) |
+| C001-ADR-005 | ~~htmd 0.7.0~~ → html5ever 0.40.1 (candidate B, C001-T-005) | htmd passed licence and API checks but **failed the C001-T-005 robustness gate** | fallback: own converter on `html5ever` under the same fixtures | superseding ADR by the architect |
 | C001-ADR-006 | ignore 0.4.35, globset 0.4.22, grep-regex 0.1.15, grep-searcher 0.1.18, grep-matcher 0.1.10 | pass | — | — |
 | C001-ADR-007 | lexopt 0.3.2 | pass; declares no `rust-version` | — | no `rust-version`: MSRV build counts (P-01, decision 2) |
 | C001-ADR-008 | nix 0.32.0 | fail: `PathconfVar` has no case-sensitive variant on Apple targets | residual risk: macOS `case_rule_at` returns `Unknown` | stay on `Unknown` or revise C001-IF-011 §6 (P-01 at C001-T-100) |
@@ -466,3 +466,48 @@ double-quoted text.
 
 **Decision: adopt.** `brush-parser` meets every §4.1 construct; C001-T-039 proceeds with the
 adapter. The `tree-sitter-bash` fallback of C001-ADR-002 is not needed.
+
+## C001-ADR-005 robustness gate (C001-T-005)
+
+Gate: `crates/oxigent-tools/tests/markdown_gate.rs` (C001-TC-006). Each input converts on a new
+thread with the default stack size (2 MiB, the size of a `spawn_blocking` thread).
+
+| Input | htmd 0.7.0, debug | htmd 0.7.0, release | Own converter (html5ever 0.40.1 tokenizer), debug | Own converter, release |
+|---|---|---|---|---|
+| 100 000 nested `div` | not finished within 10 s | not finished within 10 s | 0.9 s | 0.07 s |
+| 100 000 nested `ul`/`li` | not finished within 10 s | not finished within 10 s | 1.5 s | 0.16 s |
+| 10 MiB page (75 000 paragraphs with links, bold, code, entities) | not finished within 10 s | finished, 7.1 MB output | 5.0 s | 0.62 s |
+
+Measured on Windows 11 x86_64 (this machine); CI repeats the gate on Linux, macOS and Windows.
+C001-T-003 had already found that htmd's walker recurses once per nesting level and overflows a
+2 MiB stack at about 2 000 levels in release builds; at 100 000 levels the html5ever tree builder
+under htmd also does not finish within the bound.
+
+**Decision: htmd fails the gate; candidate B is used** (`10-strategy.md` §5 row "C001-ADR-005: htmd
+fails the robustness gate": own converter on `html5ever` under the same fixtures). The architect
+writes the superseding ADR for C001-ADR-005.
+
+**Converter** (`crates/oxigent-tools/src/web_fetch/markdown.rs`, `html_to_markdown`, `page_text`):
+- Built on the `html5ever` tokenizer, not its tree builder: tokens stream through small state
+  stacks, with no recursion and no tree, so cost is linear in the input and independent of the
+  nesting depth.
+- List and quote nesting add indentation up to 32 levels; deeper levels are written at level 32.
+  Empty list items write nothing. Output is capped at 32 MiB.
+- Rules of C001-ADR-005 rule 2: ATX headings, fenced code blocks (language from
+  `class="language-…"`), inline links and images, GFM tables, `**`/`*` emphasis, `---` rules,
+  `>` quotes. The content of `script`, `style`, `noscript`, `template`, `iframe`, `head` and
+  `title` is dropped.
+- `page_text` converts only `text/html` (media-type essence, any parameters); other content
+  passes unchanged (C001-TS-0619).
+
+**Fixtures** (`crates/oxigent-tools/tests/fixtures/markdown/`): C001-TS-0618, lists, a table,
+links and images, nested code with a language and inline code containing a backtick, entities,
+dropped elements, headings, emphasis, quote, rule and line break, each with its golden Markdown
+file.
+
+**Time bound.** The 10 s bound applies to the shipped (release) build: the CI `test` job runs
+`cargo test --release -p oxigent-tools --test markdown_gate` on all three platforms. Debug and
+coverage builds run the same hostile inputs on a default-size stack (so an abort is caught there
+too) with a 60 s watchdog against hangs, because unoptimised code is about ten times slower.
+The html5ever, markup5ever and tendril crates are optimised in debug builds
+(`[profile.dev.package.*]`).

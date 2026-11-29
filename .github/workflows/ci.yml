@@ -82,6 +82,8 @@ jobs:
       # (C001-T-011) to this job.
       - run: cargo test --workspace --all-targets
       - run: cargo test --workspace --doc
+      - name: Converter gate in a release build (C001-T-005, 10 s bound)
+        run: cargo test --release -p oxigent-tools --test markdown_gate
 
   test-windows-no-gitbash:
     name: test-windows-no-gitbash
