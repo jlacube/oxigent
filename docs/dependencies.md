@@ -430,3 +430,39 @@ Notes for the architect
 - Candidate B on Unix (nix `openpty`) cannot set the controlling terminal without caller `unsafe` (`pre_exec`). Under C001-CON-16, B on Unix therefore only works if the tests do not need SIGINT from `0x03` or a controlling tty. The C001-T-103 spike should check this.
 - None of the four candidates offers a safe API that sends CTRL_C_EVENT or CTRL_BREAK_EVENT to a child. Delivery depends on ConPTY turning byte `0x03` (or a win32-input-mode sequence; conhost requested mode `?9001h` in the probe) into the event. Ctrl+Break has no byte form. This keeps the §5 CTRL_BREAK_EVENT row open (stop: P-01 if no win32-input-mode encoding works).
 - Release dates and maintenance activity of portable-pty, conpty and expectrl were not checked (no crates.io date in `cargo info`).
+
+## C001-ADR-002 spike (C001-T-004)
+
+`brush-parser` 0.5.0 in bash mode (`ParserOptions { posix_mode: false, sh_mode: false, .. }`),
+tested by `crates/oxigent-core/src/permission/bash/spike_tests.rs` (16 tests, all passing; kept
+as the regression suite of the C001-T-039 adapter). Run: `cargo test -p oxigent-core
+permission::bash::spike`.
+
+| C001-IF-011 §4.1 construct | Case | Outcome |
+|---|---|---|
+| Lists `&&`, `\|\|`, `;`, `&`, newline; pipelines `\|`, `\|&` | `spike_lists_and_pipelines_ts_0736` (C001-TS-0736), `spike_allowed_and_read_only_ts_0737` (C001-TS-0737) | pass: two subcommands for every separator |
+| `\|&` | `spike_pipe_and_adds_stderr_duplication` | pass: parsed as `\|` plus a `2>&1` duplication on the left command |
+| Subshells `( … )`, groups `{ …; }` | `spike_group_and_subshell`, C001-TS-0738 row 2 | pass |
+| Command substitution `$( … )`, also inside double quotes and nested | `spike_substitution_inside_double_quotes`, C001-TS-0738 row 3 | pass: the word parser (`brush_parser::word::parse`) yields `CommandSubstitution` pieces, parsed again recursively |
+| Backquotes, also inside double quotes | `spike_backquotes_inside_double_quotes`, C001-TS-0738 row 4 | pass: `BackquotedCommandSubstitution` pieces |
+| Process substitution `<( … )`, `>( … )` | `spike_process_substitution` | pass: `ProcessSubstitution` items and redirect targets carry the inner command list |
+| `if`, `while`, `until`, `for`, function definitions | `spike_if_while_until_function`, C001-TS-0738 row 5 | pass: conditions and bodies are walked; `for` values are walked for substitutions |
+| `case` patterns | `spike_case_patterns` | pass |
+| `[[ ]]`, `(( ))` | `spike_extended_test_and_arithmetic` | pass: no simple command of their own; substitutions in their operands are walked (`ExtendedTestExpr` words, the arithmetic text) |
+| Here-documents, unquoted and quoted delimiters, `<<-` | `spike_here_documents` | pass: `requires_expansion` is true only for an unquoted delimiter, so only then is the body walked for substitutions |
+| Redirections of §4.6 (`<`, `>`, `>>`, `>\|`, `&>`, `&>>`, `N>`, `N>>`, `<>`, `2>&1`) | `spike_redirections_of_ifc_011_4_6` | pass: operator, file descriptor and target as written; a duplication is `Duplicate`, not a file operand |
+| Leading assignments | `spike_leading_assignments` | pass: `AssignmentWord` items in the prefix, value as written; substitutions in values are walked |
+| Unparseable: trailing `&&`, unterminated quote, unterminated here-document, unclosed `(` and `$(` | `spike_unparseable_ts_0739` (C001-TS-0739, C001-REQ-0729) | pass: every case is a parse error |
+
+**Source positions (§4.4).** Every simple command carries a `SourceSpan` with byte offsets
+(`SimpleCommand::location()`); the matching text is cut from the input by that span, quotes and
+escapes as written (`spike_source_spans_give_matching_text`, multi-byte text included). The §4.4
+white-space reduction and the §4.3 stripping are adapter work in C001-T-039.
+
+**Notes for C001-T-039.** Words inside substitutions are not parsed into the tree: the adapter
+parses each word with `brush_parser::word::parse` and each substitution body again with the
+program parser, as the spike walker does. The body of an unquoted here-document is walked as
+double-quoted text.
+
+**Decision: adopt.** `brush-parser` meets every §4.1 construct; C001-T-039 proceeds with the
+adapter. The `tree-sitter-bash` fallback of C001-ADR-002 is not needed.
