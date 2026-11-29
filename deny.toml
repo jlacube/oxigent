@@ -1,0 +1,45 @@
+# cargo-deny configuration (C001-T-002; C001-NFR-004, C001-NFR-005; constitution, Forbidden
+# technologies; C001-ADR-001 point 8).
+
+[graph]
+all-features = true
+
+[advisories]
+# 0 known vulnerabilities (NFR-D-05); unmaintained crates are forbidden by the constitution.
+yanked = "deny"
+unmaintained = "all"
+ignore = []
+
+[licenses]
+# Permissive licences only; copyleft (GPL, AGPL, LGPL) is denied by not being listed.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause", # encoding_rs
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.93
+
+[licenses.private]
+ignore = false
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    # TLS through rustls only (NFR-D-04, C001-NFR-004).
+    { name = "openssl" },
+    { name = "openssl-sys" },
+    { name = "native-tls" },
+    # ring is the rustls provider (C001-ADR-001); no second provider. C001-T-003 lifts this
+    # ban only if it applies the aws-lc-rs fallback of 10-strategy.md §5.
+    { name = "aws-lc-sys" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

@@ -1,0 +1,227 @@
+# Pull-request pipeline of CHG-001 (C001-T-002; 60-test-plan.md §7).
+# The jobs that run outside pull requests (nfr, bench, audit, slow-tests) live in their own
+# workflows (C001-T-102).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+
+jobs:
+  fmt:
+    name: fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  clippy:
+    name: clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows-latest ships Git for Windows, so its Bash is present (Q-winshell-01).
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Label the temp-dir case rule
+        # Tests tagged @case-sensitive-fs / @case-insensitive-fs read OXIGENT_TEST_FS_CASE to
+        # select themselves.
+        shell: python
+        run: |
+          import os, pathlib, tempfile
+          d = pathlib.Path(tempfile.mkdtemp())
+          (d / "casecheck").write_text("x")
+          case = "insensitive" if (d / "CASECHECK").exists() else "sensitive"
+          print(f"temp-dir file system is case-{case}")
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"OXIGENT_TEST_FS_CASE={case}\n")
+      # Later tasks add the `test-connector` feature for oxigent-tools web tests and oxigent-it
+      # (C001-T-011) to this job.
+      - run: cargo test --workspace --all-targets
+      - run: cargo test --workspace --doc
+
+  test-windows-no-gitbash:
+    name: test-windows-no-gitbash
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Remove Git Bash from PATH
+        run: |
+          $kept = $env:PATH -split ';' | Where-Object { $_ -and ($_ -notmatch '\\Git\\(usr\\)?bin\\?$') }
+          "PATH=$($kept -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "OXIGENT_GIT_BASH_PATH=" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Check that bash is not found
+        run: |
+          if (Get-Command bash -ErrorAction SilentlyContinue) {
+            Write-Error "bash is still on PATH: $((Get-Command bash).Source)"; exit 1
+          }
+          Write-Output "bash not on PATH"
+      - name: Run the nogitbash_ groups
+        run: python scripts/ci/run_filtered_tests.py nogitbash_ --workspace
+
+  test-linux-root:
+    name: test-linux-root
+    runs-on: ubuntu-latest
+    container:
+      image: rust:latest
+      options: --user 0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the user ID
+        run: test "$(id -u)" = 0 && echo "running as user ID 0"
+      - name: Run the linux_root_ tests of C001-TS-0714
+        shell: bash
+        run: |
+          if [ ! -f crates/oxigent-core/tests/modes.rs ]; then
+            echo "notice: crates/oxigent-core/tests/modes.rs does not exist yet (C001-T-042); skipped"
+            exit 0
+          fi
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 >/dev/null
+          python3 scripts/ci/run_filtered_tests.py linux_root_ -p oxigent-core --test modes
+
+  msrv:
+    name: msrv
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the declared rust-version
+        id: msrv
+        run: |
+          v=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "MSRV $v"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.msrv.outputs.version }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --workspace --all-targets
+      - run: cargo test --workspace --all-targets
+
+  deny:
+    name: deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny check licenses bans advisories sources
+      - name: Dependency-graph checks (aws-lc-sys, OpenSSL, native-tls, jsonschema features)
+        run: python3 scripts/ci/dep_checks.py
+      - name: release-features
+        # C001-ADR-009 point 6: `cargo tree -e features` on the release binary shows no
+        # `test-connector`. Switched on by C001-T-092.
+        run: echo "release-features check not yet enabled (C001-T-092)"
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: cargo llvm-cov --workspace --all-targets --lcov --output-path lcov.info
+      - name: Per-crate line coverage (report only; gate from C001-T-095)
+        run: |
+          python3 scripts/ci/coverage_by_crate.py lcov.info | tee coverage-by-crate.md
+          cat coverage-by-crate.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            lcov.info
+            coverage-by-crate.md
+
+  metadata:
+    name: metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: C001-NFR-013 and publish guard
+        run: python3 scripts/ci/check_metadata.py
+
+  semver:
+    name: semver
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo-semver-checks for oxigent and oxigent-protocol
+        # C001-NFR-014 applies from the first published release on. Every crate keeps
+        # publish = false in CHG-001 (75-rollout.md); only the publish decision after the RK-1
+        # review lifts it. C001-T-095 adds C001-TC-001 (downstream_compat) to this job.
+        run: |
+          publishable=$(cargo metadata --format-version 1 --no-deps | python3 -c '
+          import json, sys
+          pkgs = json.load(sys.stdin)["packages"]
+          print(" ".join(p["name"] for p in pkgs
+                         if p["name"] in ("oxigent", "oxigent-protocol") and p.get("publish") != []))')
+          if [ -z "$publishable" ]; then
+            echo "not published: oxigent and oxigent-protocol carry publish = false; check skipped"
+            exit 0
+          fi
+          cargo install cargo-semver-checks --locked
+          cargo semver-checks -p oxigent -p oxigent-protocol
+
+  doc:
+    name: doc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --doc
+      - name: Documentation and link check
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps
+      - name: Signature sheets parse (blocking from C001-T-008)
+        continue-on-error: true
+        run: python3 scripts/ci/signature-sheets/check.py
