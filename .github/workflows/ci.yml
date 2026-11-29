@@ -102,12 +102,14 @@ jobs:
           "PATH=$($kept -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "OXIGENT_GIT_BASH_PATH=" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Check that no Git Bash is on PATH
-        # The WSL launcher %SystemRoot%\System32\bash.exe may stay: the SDK never uses it
-        # (C001-REQ-0522, C001-TS-0541).
+        # The WSL launchers may stay: %SystemRoot%\System32\bash.exe, which the SDK never uses
+        # (C001-REQ-0522, C001-TS-0541), and the WSL app-execution alias in
+        # %LOCALAPPDATA%\Microsoft\WindowsApps (raised for C001-T-100).
         run: |
-          $wsl = Join-Path $env:SystemRoot 'System32'
+          $wsl = @((Join-Path $env:SystemRoot 'System32'),
+                   (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps'))
           $found = @(Get-Command bash -All -ErrorAction SilentlyContinue |
-            Where-Object { (Split-Path $_.Source -Parent) -ne $wsl } |
+            Where-Object { $wsl -notcontains (Split-Path $_.Source -Parent) } |
             ForEach-Object Source)
           if ($found.Count -gt 0) { Write-Error "Git Bash still on PATH: $($found -join ', ')"; exit 1 }
           Write-Output "no Git Bash on PATH"
