@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-001]
 implements: [C001-REQ-0122, C001-NFR-004, C001-NFR-005, C001-NFR-010, C001-NFR-012, C001-NFR-013, C001-NFR-014, C001-NFR-015]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01042, C001-TS-01043]
 components: [C001-COMP-001, C001-COMP-014, C001-COMP-015]
 risk_refs: [C001-RISK-010, C001-RISK-021]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 915b8ee, completed_at: 2026-11-29, notes: "CI workflow with 11 PR jobs (13 checks), deny.toml bans, scripts/ci checks; PR #1 all green; required checks on main, no reviewer rule (P-01); native-tls negative test fails deny locally." }
 ---
 
 # C001-T-002 — Set up the pull-request CI pipeline and quality gates on Linux, macOS and Windows
