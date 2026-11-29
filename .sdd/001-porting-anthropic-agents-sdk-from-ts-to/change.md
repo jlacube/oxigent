@@ -12,7 +12,8 @@ phases:
 implementation: { status: not-started }
 stopped: null
 owners: []
-defects: []
+defects:
+  - { id: D-001, ref: C001-IF-002, summary: "IF-002 §8 requires a JSON form for PermissionRule, RuleBehavior, PermissionUpdate, UpdateDestination, but IF-003 and no other interface define it; reference SDK uses camelCase. Found by C001-T-007.", reporter: "Jerome LACUBE", date: 2026-11-29, status: open, resolution: null, closed_at: null }
 waivers: []
 ---
 # CHG-001 — Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be designed and implemented differently

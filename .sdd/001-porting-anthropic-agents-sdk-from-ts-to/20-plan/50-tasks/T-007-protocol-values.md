@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: blocked
 depends_on: [C001-T-006]
 implements: [C001-REQ-0129, C001-REQ-0130]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01053, C001-TS-01054, C001-TS-01055]
 components: [C001-COMP-001]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "blocked: Spec defect: no JSON form for the §6 permission values (IF-002 §8 vs IF-003); work committed with a provisional snake_case form; resolve in C001-T-100." }
 ---
 
 # C001-T-007 — Protocol types: result, system, permission and diagnostic values
