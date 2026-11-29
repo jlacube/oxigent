@@ -1,0 +1,60 @@
+---
+id: "C001-T-042"
+title: "Permission modes and bypass conditions"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-03"
+status: todo
+depends_on: [C001-T-002, C001-T-003, C001-T-027, C001-T-037]
+implements: [C001-REQ-0701, C001-REQ-0702, C001-REQ-0703, C001-REQ-0704, C001-REQ-0705, C001-REQ-0706, C001-REQ-0707, C001-REQ-0708, C001-REQ-0709, C001-REQ-0710, C001-REQ-0711, C001-REQ-0712, C001-REQ-0713]
+satisfies_ac: []
+verified_by: [C001-TS-0701, C001-TS-0702, C001-TS-0703, C001-TS-0704, C001-TS-0705, C001-TS-0706, C001-TS-0707, C001-TS-0708, C001-TS-0709, C001-TS-0710, C001-TS-0711, C001-TS-0712, C001-TS-0713, C001-TS-0714, C001-TS-0715, C001-TS-0716, C001-TS-0717, C001-TS-0718, C001-TS-0719, C001-TS-0720, C001-TS-0721]
+components: [C001-COMP-005, C001-COMP-014]
+risk_refs: []
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-042 — Permission modes and bypass conditions
+
+## Intent
+
+Implement the slice's permission modes (`default`, `acceptEdits`, `dontAsk`, `bypassPermissions`
+and the others of C001-REQ-0701), start in `default`, deny when nobody can be asked, enforce the
+bypass conditions (explicit opt-in, not as root, never from a project-level file), switch modes at
+run time with a mode message in the stream, and report the mode in effect.
+
+- **Interfaces:** C001-IF-001 §8; C001-IF-002 §4, §6; errors.md ERR-PERM-002.
+- **ADRs:** C001-ADR-008 (`running_as_root` through `nix`).
+- **DoD:** C001-DOD-007.
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-core/src/permission/mode.rs` › mode evaluation | Per-mode outcome before rules and callback per the decision order |
+| add | `crates/oxigent-core/src/permission/root.rs` › `running_as_root` | Unix only; `false` on Windows |
+| add | `crates/oxigent/src/client.rs` › `set_permission_mode()` | Run-time switch, opt-in checked |
+| add | `crates/oxigent-core/tests/modes.rs` › tests | Every scenario; the C001-TS-0714 test carries the `linux_root_` prefix that the `test-linux-root` job of C001-T-002 selects |
+
+## Preconditions
+
+- C001-T-002 (job `test-linux-root`), C001-T-003, C001-T-027 and C001-T-037 done.
+
+## Step outline (no production code)
+
+1. Encode each mode's effect on the decision (C001-REQ-0701 to C001-REQ-0706).
+2. Check the bypass conditions at options validation and at switch time: opt-in (C001-REQ-0707, C001-REQ-0713), root (C001-REQ-0708), project-level source (C001-REQ-0709).
+3. Apply a new mode to later checks only (C001-REQ-0710), report it (C001-REQ-0711) and emit the mode message (C001-REQ-0712).
+4. Name the C001-TS-0714 test with the `linux_root_` prefix and gate it to user ID 0 on Linux, so that the `test-linux-root` job of C001-T-002 runs it and the other jobs skip it with a printed reason.
+
+## Verification
+
+- `cargo test -p oxigent-core --test modes`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-007)
+- [ ] The root scenario runs in the `test-linux-root` job as user ID 0 (the job log shows 1 or more `linux_root_` tests executed)
+- [ ] Progress reported

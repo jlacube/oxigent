@@ -1,0 +1,42 @@
+---
+id: "C001-PLAN-INDEX"
+artifact: plan/index
+change: "CHG-001"
+phase: 20-plan
+status: draft
+---
+# CHG-001 — Plan index
+
+## Reading order
+1. This index.
+2. [10-strategy.md](10-strategy.md): approach (one implementer, serial milestones), sequencing,
+   milestones C001-M-01 to C001-M-07, the spec-revision items recorded by C001-T-100 (decided items,
+   open sub-cases, architect follow-ups), the outcome rules for every "to verify" item, effort and
+   calendar.
+3. The decisions in `20-decisions/`: C001-ADR-001 to C001-ADR-010 with their options analyses
+   C001-OA-004 to C001-OA-013 (the follow-up ADR `C001-ADR-011`, allocated and written by the architect from C001-T-103, is referenced in backticks until it exists).
+4. [40-work-breakdown.md](40-work-breakdown.md): dependency graph, task table and critical path.
+5. The task files in `50-tasks/`, C001-T-001 to C001-T-112, in the order of `handoff.md`
+   (C001-T-100 is the spec revision after Foundation; C001-T-101 is the archive task).
+6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–6).
+7. `60-test-plan.md`, [70-risks.md](70-risks.md), [75-rollout.md](75-rollout.md),
+   [78-observability.md](78-observability.md) and [handoff.md](handoff.md).
+8. `90-critic-report.md`: plan review findings.
+9. Generated: [80-traceability.md](80-traceability.md) and [85-open-items.md](85-open-items.md).
+
+## Files
+| File | Purpose |
+|---|---|
+| [10-strategy.md](10-strategy.md) | Approach, sequencing rationale, milestones, spec-revision items, outcome rules for "to verify" items, effort and calendar |
+| `20-decisions/ADR-*.md`, `20-decisions/OA-*.md` | Architecture decisions and their options analyses (library and mechanism choices) |
+| [40-work-breakdown.md](40-work-breakdown.md) | Mermaid dependency graph per milestone, task table, critical path |
+| `50-tasks/T-*.md` | One file per task: intent, targets, preconditions, step outline, verification, done criteria |
+| [questions-log.md](questions-log.md) | Plan-phase questions and answers |
+| `60-test-plan.md` | Test plan mapping scenarios to test cases (test designer) |
+| [70-risks.md](70-risks.md) | Risks C001-RISK-001 to C001-RISK-027 with likelihood, impact, mitigation, trigger and owner |
+| [75-rollout.md](75-rollout.md) | Per-milestone pre-releases, no crates.io publish before the RK-1 review, rollback steps |
+| [78-observability.md](78-observability.md) | Evidence signal and implementing task per NFR, diagnostics sink, CI dashboards |
+| `90-critic-report.md` | Plan review findings |
+| [handoff.md](handoff.md) | Implementer hand-off: reading order, rules, ordered task list, reporting protocol |
+| [80-traceability.md](80-traceability.md) | Generated trace matrix (do not edit) |
+| [85-open-items.md](85-open-items.md) | Generated list of markers (do not edit) |

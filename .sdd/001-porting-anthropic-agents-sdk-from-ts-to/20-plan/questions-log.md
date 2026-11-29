@@ -1,0 +1,236 @@
+---
+id: "C001-PLAN-QLOG"
+artifact: plan/questions-log
+change: "CHG-001"
+phase: 20-plan
+status: draft
+---
+# CHG-001 — Questions log (20-plan)
+
+## Round 1 — 2026-11-28
+
+ADR decisions (step 2); options analyses by sdd-architect. All crate facts are from memory and
+marked "to verify" in the ADRs (cargo deny, registry).
+
+### Q-bashparser-01 — Which Bash parser should the permission engine use for Bash command analysis (C001-IF-011 §4.1)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (C001-OA-006)
+- **Why it matters:** Parser-differential risk for deny rules (RK-6); dependency; first permission-engine task.
+- **Options:**
+  1. brush-parser + adapter (Recommended) — 3.85: bash-compatible shell's parser, pure Rust, MIT, pre-1.0; internal adapter keeps it swappable.
+  2. tree-sitter-bash — 3.30: byte ranges, but a C runtime and error-recovering trees.
+  3. Own parser — 3.05: no dependency, largest effort, highest divergence risk.
+- **Rejected:** Word and operator splitters only — breaks C001-REQ-0728; yash-syntax — GPL, POSIX-only grammar.
+- **Sources:** C001-OA-006, C001-ADR-002, C001-R-003, C001-IF-011
+- **Answer:** brush-parser + adapter (Recommended)
+- **Extracted instructions:** none
+
+### Q-proctree-01 — Which mechanism should the process runner use to terminate Bash process trees (C001-IF-012 §9, C001-NFR-002)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (C001-OA-007)
+- **Why it matters:** Dependency; whether children can escape the Windows Job Object; the Windows-native alternative needs unsafe code (C001-CON-16).
+- **Options:**
+  1. process-wrap (Recommended) — 4.45: process groups and Job Objects through safe APIs, race-free assignment, tokio support.
+  2. std + nix + win32job — 3.50: lighter, but a spawn-then-assign race.
+- **Rejected:** nix + windows-sys — unsafe fn breaks C001-CON-16; sysinfo process walk — misses orphans; taskkill — no Job Object, no emptiness signal.
+- **Sources:** C001-OA-007, C001-ADR-003, C001-R-003, C001-CON-16
+- **Answer:** process-wrap (Recommended)
+- **Extracted instructions:** none
+
+### Q-osquery-01 — How should the SDK read the effective user ID on Unix and the macOS case sensitivity of C001-IF-011 §6?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (C001-OA-008)
+- **Why it matters:** Whether C001-IF-011 §6 is implemented as specified or needs a spec revision.
+- **Options:**
+  1. nix; macOS unknown fallback (Recommended) — 4.30: pathconf through nix; if nix lacks _PC_CASE_SENSITIVE, macOS uses the spec's unknown path until upstream adds it.
+  2. nix + std case probe — 3.85: needs a revision of C001-IF-011 §6.
+  3. macOS always unknown — 3.50: departs from Q-pathnorm-02; needs a spec revision.
+- **Rejected:** libc with a scoped unsafe module — breaks C001-CON-16; objc2-foundation — large macOS-only dependency, likely unsafe.
+- **Sources:** C001-OA-008, C001-ADR-008, C001-IF-011, Q-pathnorm-02
+- **Answer:** nix; macOS unknown fallback (Recommended)
+- **Extracted instructions:** none
+
+### Q-terminal-01 — Which safe API should the CLI app use to flush terminal input and read the Windows virtual-terminal mode (C001-REQ-1244, C001-REQ-1248)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (C001-OA-009)
+- **Why it matters:** CLI terminal dependencies and input model; direct FFI needs unsafe code (C001-CON-16).
+- **Options:**
+  1. nix + crossterm_winapi + winapi-util (Recommended) — 3.95: safe APIs, keeps the line-based reader; crossterm_winapi's old winapi dependency must pass RustSec.
+  2. crossterm input layer — 3.20: raw mode replaces the line discipline; fails under mintty without a pseudo console.
+- **Rejected:** Scoped unsafe FFI — breaks C001-CON-16; App-level discard only — breaks C001-REQ-1244.
+- **Sources:** C001-OA-009, C001-ADR-010, C001-IF-004, C001-R-003
+- **Answer:** nix + crossterm_winapi + winapi-util (Recommended)
+- **Extracted instructions:** none
+
+## Round 2 — 2026-11-28
+
+### Q-mclient-01 — Which Messages API client and rustls crypto provider should oxigent-model use (C001-ADR-001)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (C001-OA-004)
+- **Why it matters:** Settles C001-CON-14 (ideation OQ-2): HTTP dependency of C001-COMP-002, the TLS provider checked by C001-NFR-004/005, Windows build cost (RK-7, RK-11).
+- **Options:**
+  1. In-house on reqwest, ring (Recommended) — 4.70 (provider 4.00): own IF-014 behaviour, reqwest supplies pool, CONNECT and TLS wiring; ring advisory state to verify.
+  2. In-house on hyper, ring — 4.55: smallest graph; own proxy-tunnelling and pool code.
+  3. claudius, ring — 3.00: raw-event access and retry semantics unverified.
+- **Rejected:** genai — 2.65, cannot show the raw event stream (C001-REQ-0123); agent-loop crates (rig-core, yoagent) — 1.65, conflict with C001-DEC-003.
+- **Sources:** C001-OA-004, C001-R-002, C001-R-003, C001-IF-014, C001-CON-14
+- **Answer:** In-house on reqwest, ring (Recommended)
+- **Extracted instructions:** none
+
+### Q-webfetchnet-01 — How should WebFetch implement host parsing, pinned name resolution, the proxy opt-in and the test connection seam (C001-ADR-009)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (C001-OA-005)
+- **Why it matters:** Whether C001-REQ-0612's pinning and the C001-NFR-006 seam hold by construction.
+- **Options:**
+  1. Own connector on hyper (Recommended) — 4.50: pinning and the seam hold by construction; a few hundred lines.
+  2. reqwest with hooks — 3.80: IP-literal hosts and proxies bypass the seam; hook unverified.
+  3. ureq 3 — 3.25: a second, blocking HTTP stack.
+- **Rejected:** Model client unchanged, literal-host checks only — 3.05, violates C001-REQ-0612 and C001-REQ-0628.
+- **Sources:** C001-OA-005, C001-IF-012, C001-NFR-006, C001-REQ-0612, C001-REQ-0629
+- **Answer:** Own connector on hyper (Recommended)
+- **Extracted instructions:** none
+
+### Q-jsonschema-01 — Which JSON Schema validator should check custom-tool schemas, tool inputs and the C001-NFR-011 output tests?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5 (C001-OA-010)
+- **Why it matters:** A dependency in the input path of every tool call (C001-REQ-0303, 0304, 0751).
+- **Options:**
+  1. jsonschema, no net (Recommended) — 4.05: full 2020-12/draft-07; built without default features and with an in-memory-only retriever.
+  2. boon — 3.80: small tree, one maintainer.
+- **Rejected:** Own subset validator — violates C001-REQ-0303/0304; valico — no 2020-12; Messages API strict mode — violates C001-REQ-0751.
+- **Sources:** C001-OA-010, C001-ADR-004, C001-IF-012, C001-NFR-006
+- **Answer:** jsonschema, no net (Recommended)
+- **Extracted instructions:** none
+
+### Q-htmlmd-01 — Which HTML-to-Markdown converter should WebFetch use?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5 (C001-OA-011)
+- **Why it matters:** The converter parses hostile web content; recursion can abort the host process (Principle 5); the most familiar crate has a forbidden licence.
+- **Options:**
+  1. htmd with a robustness gate (Recommended) — 3.90: adopted only if it handles 100 000 nested elements and a 10 MiB page; else the own converter.
+  2. Own on html5ever — 3.80: ~400–700 lines.
+  3. html2text — 3.60: terminal text, not Markdown.
+- **Rejected:** fast_html2md — unclear licence history, MPL-2.0 deps; html2md — GPL (forbidden).
+- **Sources:** C001-OA-011, C001-ADR-005, C001-REQ-0608, C001-AC-0608.1
+- **Answer:** htmd with a robustness gate (Recommended)
+- **Extracted instructions:** none
+
+## Round 3 — 2026-11-28
+
+### Q-search-01 — Which libraries should back the Glob and Grep tools and the gitignore-style Read and Edit permission patterns?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5 (C001-OA-012)
+- **Why it matters:** Grep's parity with ripgrep (C001-IF-012 §8) and how the permission engine matches path rules (C001-IF-011 §3).
+- **Options:**
+  1. ripgrep crates + globset rules (Recommended) — 4.45: ripgrep semantics in-process; rules keep exactly C001-IF-011's grammar.
+  2. ripgrep crates + gitignore rules — 4.30: brings undefined negation and directory-only rules.
+  3. Lean own search loop — 3.25: own code differing from ripgrep.
+- **Rejected:** wax for Glob and rules — two glob dialects, no gitignore semantics; Run the rg executable — violates C001-REQ-0451 and C001-CON-01.
+- **Sources:** C001-OA-012, C001-ADR-006, C001-R-003, C001-IF-011
+- **Answer:** ripgrep crates + globset rules (Recommended)
+- **Extracted instructions:** none
+
+### Q-cliparser-01 — Which argument parser should the oxigent binary use?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5 (C001-OA-013)
+- **Why it matters:** Whether usage errors, exit codes and per-value escaping (C001-REQ-1235, 1242) are own code or come from a framework.
+- **Options:**
+  1. lexopt (Recommended) — 4.20: exact fit to C001-IF-004, no dependencies.
+  2. clap 4 derive — 3.95: most extensible, heaviest; error text must be rebuilt to escape values.
+- **Rejected:** bpaf — no fit gain, smaller community; argh — drops --flag=value; Own parser on std::env::args_os — every lexing edge case becomes own code.
+- **Sources:** C001-OA-013, C001-ADR-007, C001-IF-004, C001-DEC-010
+- **Answer:** lexopt (Recommended)
+- **Extracted instructions:** none
+
+## Round 4 — 2026-11-28
+
+Spec-revision items found by the ADRs and the planner (10-strategy.md §4).
+
+### Q-specrev-01 — When should the approved spec be revised for the plan answers that change it and for the ADR-derived constraints?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 3
+- **Why it matters:** The ADRs and plan bind the implementation; the spec stays the single source of constraints only if these items are recorded in it. Broadened by the conductor from the planner's question to cover IF-012 §9/§10, IF-014 §2 and IF-004 as well as the ADR-derived items.
+- **Options:**
+  1. After Foundation milestone (Recommended) — decide now, bound by ADRs/plan; one /architect:revise spec after M-01 once C001-T-003 has verified the facts; affected tasks depend on that revision.
+  2. Revise the spec now — reopen 10-spec before G3; G2 and G3 re-approved.
+  3. Keep them in ADRs only — the spec stops being the single source.
+- **Sources:** C001-ADR-001, 002, 004, 005, 006, 009, 010; 10-strategy.md §4 (planner hand-back)
+- **Answer:** After Foundation milestone (Recommended)
+- **Extracted instructions:** none
+
+### Q-bashcwd-01 — Which mechanism should report the final working directory of a Bash command (C001-IF-012 §9's fd 3 needs unsafe pre_exec on Unix and is unreliable with Git Bash)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-T-052 (C001-REQ-0510..0513) cannot be built as specified without breaking C001-CON-16.
+- **Options:**
+  1. Temp file via env var (Recommended) — per-command file named in an environment variable; safe on Unix and Git Bash; no new dependency.
+  2. Wrapper crate on Unix, file on Windows — extra dependency, two mechanisms.
+  3. ADR for scoped unsafe — departs from C001-CON-16 and Principle 2.
+- **Rejected:** Marker line on standard output — forgeable, mixes with bounded output (C001-REQ-0322).
+- **Sources:** C001-ADR-003, C001-IF-012, C001-CON-16, C001-T-052
+- **Answer:** Temp file via env var (Recommended)
+- **Extracted instructions:** none
+
+### Q-webfetchbody-01 — Should WebFetch cap the size of a downloaded page body?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** Conversion memory grows with the body; changes C001-IF-012 §10 and C001-T-064.
+- **Options:**
+  1. 10 MiB cap, too_large error (Recommended) — matches C001-ADR-005's robustness gate.
+  2. No cap (as spec).
+  3. Truncate at 10 MiB — misleading converted text.
+- **Rejected:** Streamed conversion with an output cap — new own code.
+- **Sources:** C001-ADR-005, C001-ADR-009, C001-IF-012, C001-T-064
+- **Answer:** 10 MiB cap, too_large error (Recommended)
+- **Extracted instructions:** none
+
+### Q-webfetchcharset-01 — How should WebFetch decode an HTML body whose declared charset is not UTF-8?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** Decides the decoding step of C001-T-064.
+- **Options:**
+  1. Decode with encoding_rs (Recommended) — already in the graph via the ripgrep crates.
+  2. UTF-8 only, U+FFFD — legacy pages show replacement characters.
+  3. Refuse non-UTF-8 — loses pages.
+- **Rejected:** Charset sniffing with chardetng — extra dependency, heuristic.
+- **Sources:** C001-ADR-005, C001-ADR-009, C001-REQ-0412, C001-T-064
+- **Answer:** Decode with encoding_rs (Recommended)
+- **Extracted instructions:** none
+
+## Round 5 — 2026-11-29
+
+### Q-proxyscheme-01 — What should happen when HTTP_PROXY or HTTPS_PROXY holds a value that is not an http or https URL?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** Under C001-IF-014 §7 the failed connection would be retried 10 times; changes C001-IF-014 §2 and C001-T-011.
+- **Options:**
+  1. Config error at start (Recommended) — fail fast naming the variable, as C001-REQ-0237 does for an invalid base URL.
+  2. Literal spec: retried — the user waits through the retry policy.
+  3. Ignore with warning — traffic bypasses an intended proxy.
+- **Rejected:** Support socks5 proxies — outside C001-ADR-001's feature set.
+- **Sources:** C001-ADR-001, C001-IF-014, C001-REQ-0237, C001-T-011
+- **Answer:** Config error at start (Recommended)
+- **Extracted instructions:** none
+
+### Q-mintty-01 — Under Git Bash's mintty without a pseudo console, should the terminal count as interpreting control sequences, so the CLI writes the restore sequence and flushes input best-effort?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** Under the literal rule no restore sequence is written in mintty; clarifies C001-IF-004 for C001-T-083.
+- **Options:**
+  1. Failed query = VT; best-effort (Recommended) — a failed console-mode query on a terminal handle counts as interpreting control sequences.
+  2. Literal rule, residual risk.
+  3. Detect MSYS pty names — undocumented convention.
+- **Rejected:** Deny every prompt when console calls fail — CLI unusable in Git Bash.
+- **Sources:** C001-ADR-010, C001-IF-004, C001-REQ-1244, C001-REQ-1248, C001-T-083
+- **Answer:** Failed query = VT; best-effort (Recommended)
+- **Extracted instructions:** none
+
+## Round 6 — 2026-11-29
+
+Questions from the plan review (90-critic-report.md CR-2, CR-4).
+
+### Q-proxyscheme-02 — When an HTTP(S)_PROXY value that is not an http(s) URL appears only after session start (turn-start reload of the env settings key), or is met on WebFetch's opt-in proxy path, what should happen?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (critic CR-2)
+- **Why it matters:** C001-T-011 builds a configuration error at session start (Q-proxyscheme-01) while C001-T-063 and C001-ADR-009 point 4 return network_failure; neither covers the reload case.
+- **Options:**
+  1. Same config error everywhere (Recommended) — one check in the shared proxy-rule function; a reload that introduces the value fails the next turn with the same error naming the variable.
+  2. Start error, then network_failure — two outcomes for one input.
+- **Rejected:** Ignore with a warning — rejected under Q-proxyscheme-01; Re-validate only at session start — keeps stale proxy settings, contradicts C001-ADR-001's rebuild on reload.
+- **Sources:** C001-T-011, C001-T-063, C001-ADR-009, C001-ADR-001, C001-IF-014
+- **Answer:** Same config error everywhere (Recommended)
+- **Extracted instructions:** none
+
+### Q-staffing-01 — How many implementers will build CHG-001 in parallel?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** Sets the milestone-overlap rule and the calendar estimate (critic CR-4). The critic offered no recommendation; the conductor recommended "One implementer" for a non-commercial solo experiment.
+- **Options:**
+  1. One implementer (Recommended) — ~121 working days; strictly serial milestones.
+  2. Two implementers — ≥ ~61 working days; overlapping milestones.
+  3. Three or more — critical path binds.
+- **Sources:** C001-RISK-002, C001-M-01, C001-T-100
+- **Answer:** One implementer (Recommended)
+- **Extracted instructions:** none

@@ -1,0 +1,59 @@
+---
+id: "C001-T-073"
+title: "Project context: CLAUDE.md loading, ordering, comment stripping and subdirectories"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-05"
+status: todo
+depends_on: [C001-T-034, C001-T-055, C001-T-072]
+implements: [C001-REQ-1107, C001-REQ-1108, C001-REQ-1109, C001-REQ-1110, C001-REQ-1111, C001-REQ-1112]
+satisfies_ac: []
+verified_by: [C001-TS-1112, C001-TS-1113, C001-TS-1114, C001-TS-1115, C001-TS-1116, C001-TS-1117, C001-TS-1118, C001-TS-1119, C001-TS-1120, C001-TS-1121, C001-TS-1122, C001-TS-1123, C001-TS-1124, C001-TS-1125, C001-TS-1126, C001-TS-1127, C001-TS-1128, C001-TS-1129, C001-TS-1130, C001-TS-1131, C001-TS-1133, C001-TS-1134, C001-TS-1135]
+components: [C001-COMP-009]
+risk_refs: []
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-073 — Project context
+
+## Intent
+
+Load the project context at session start from the user memory file and the CLAUDE.md files of the
+enabled sources, in the documented order, deliver it in the conversation, strip block-level HTML
+comments, load subdirectory context on demand when a tool first touches that directory, never read
+Claude Code's user-level or managed-policy CLAUDE.md, and skip an unreadable file with a warning.
+
+- **Interfaces:** C001-IF-010 §8; C001-IF-001 §6.
+- **Oracle:** C001-TS-1136 and C001-TS-1137 run in C001-T-096.
+- **DoD:** C001-DOD-011, C001-DOD-024 (feeds).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-core/src/prompt/context.rs` › `ProjectContext` loader | Order, comment stripping, on-demand subdirectories |
+| modify | `crates/oxigent-tools/src/read/mod.rs` › directory-touch hook | Signals the first access to a subdirectory |
+| add | `crates/oxigent-core/tests/project_context.rs` › tests | Every scenario |
+
+## Preconditions
+
+- C001-T-034, C001-T-055 and C001-T-072 done.
+
+## Step outline (no production code)
+
+1. Collect files per C001-IF-010 §8 for the enabled sources, in order (C001-REQ-1107); never open Claude Code's user-level or policy files (C001-REQ-1111).
+2. Deliver the context as the first user content of the conversation (C001-REQ-1108).
+3. Strip block-level HTML comments, leaving inline and code-block comments (C001-REQ-1109).
+4. Load subdirectory context once on first touch (C001-REQ-1110).
+5. Skip unreadable or malformed files with a warning (C001-REQ-1112).
+
+## Verification
+
+- `cargo test -p oxigent-core --test project_context`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-011)
+- [ ] Progress reported

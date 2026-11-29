@@ -1,0 +1,60 @@
+---
+id: "C001-T-030"
+title: "Interrupt, cancel, close and drop"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-02"
+status: todo
+depends_on: [C001-T-028]
+implements: [C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0143, C001-REQ-0154, C001-NFR-002]
+satisfies_ac: []
+verified_by: [C001-TS-01070, C001-TS-01071, C001-TS-01072, C001-TS-01073, C001-TS-01074, C001-TS-01075, C001-TS-01076, C001-TS-01077, C001-TS-01078, C001-TS-01079, C001-TS-01080, C001-TS-01081, C001-TS-01082, C001-TS-01083, C001-TS-01084, C001-TS-01085, C001-TS-01107, C001-TS-01108]
+components: [C001-COMP-003, C001-COMP-014]
+risk_refs: []
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-030 — Interrupt, cancel, close and drop
+
+## Intent
+
+Implement the cancellation token tree of C001-IF-001 §14 (session, turn, call): interrupt ends the
+running turn with `aborted_tools` and closes calls left without a result; an interrupt while idle
+is accepted; cancel ends a query or session; dropping the stream or the last `Client` handle stops
+work; close ends a session, a repeated close completes, and a closed session rejects use. Handlers
+on their own tasks are abandoned without waiting (C001-CON-18).
+
+- **Interfaces:** C001-IF-001 §14; `60-architecture/sequences/interrupt.md`.
+- **DoD:** C001-DOD-001, C001-DOD-015 (SDK half; measured in C001-T-090).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-core/src/session/cancel.rs` › token tree | Child tokens per turn and call |
+| modify | `crates/oxigent/src/client.rs` › `interrupt()`, `cancel()`, `close()`, `Drop` | Public operations |
+| add | `crates/oxigent/tests/interrupt.rs` › tests with the delayed tool | Every scenario |
+
+## Preconditions
+
+- C001-T-028 done.
+
+## Step outline (no production code)
+
+1. Build the token tree; interrupt cancels the turn token; cancel and drop cancel the session token.
+2. On interrupt, close every open tool call with an interrupted result and end with `aborted_tools` (C001-REQ-0137, C001-REQ-0138); idle interrupt is a no-op success (C001-REQ-0139).
+3. Cancel ends the stream promptly (C001-REQ-0140); drop of the last handle cancels (C001-REQ-0141).
+4. Close ends the session after flushing; repeated close completes; later calls give the closed-session error (C001-REQ-0142, C001-REQ-0143, C001-REQ-0154).
+5. Tests use the delayed tool and assert stream end within the C001-NFR-002 bound on the paused clock.
+
+## Verification
+
+- `cargo test -p oxigent --test interrupt`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-001)
+- [ ] No spawned task outlives a cancelled session (checked by a task-count probe)
+- [ ] Progress reported

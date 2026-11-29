@@ -1,0 +1,61 @@
+---
+id: "C001-T-066"
+title: "Built-in tool set: default and explicit selection, classification and versioned descriptions"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-04"
+status: todo
+depends_on: [C001-T-043, C001-T-051, C001-T-053, C001-T-054, C001-T-056, C001-T-058, C001-T-061, C001-T-064, C001-T-065]
+implements: [C001-REQ-0312, C001-REQ-0313, C001-REQ-0314, C001-REQ-0316, C001-REQ-0317, C001-REQ-0319, C001-REQ-0452]
+satisfies_ac: []
+verified_by: [C001-TS-03025, C001-TS-03026, C001-TS-03027, C001-TS-03029, C001-TS-03030, C001-TS-03031, C001-TS-03034, C001-TS-0498]
+components: [C001-COMP-004, C001-COMP-011, C001-COMP-012, C001-COMP-013, C001-COMP-014]
+risk_refs: []
+estimate: M
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-066 — Built-in tool set
+
+## Intent
+
+Offer the slice's eight built-in tools by default under the reference names, apply an explicit tool
+selection and reject unknown names in it, answer calls to unavailable tools, classify each built-in
+as read-only or mutating, offer Glob and Grep on every platform, and give every tool description a
+version identifier (texts written from scratch, C001-CON-07).
+
+- **Interfaces:** C001-IF-012 §1; C001-IF-013; C001-IF-001 §7.
+- **Oracle:** C001-TS-03035 runs in C001-T-096.
+- **DoD:** C001-DOD-003, C001-DOD-004, C001-DOD-036 (feeds).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent/src/tools.rs` › built-in registration and selection | Wires `oxigent-tools` into the facade |
+| add | `crates/oxigent-tools/src/descriptions/` › versioned description texts | One file per tool with a version header |
+| add | `crates/oxigent/tests/tool_set.rs` › tests | Every scenario; IF-013 schemas compiled once |
+
+## Preconditions
+
+- The listed built-in tool tasks and C001-T-043 done. C001-T-052 may still be blocked by Q-bashcwd-01; the set does not depend on it.
+
+## Step outline (no production code)
+
+1. Register the eight built-ins by default (C001-REQ-0312) with reference names (C001-REQ-0317).
+2. Apply an explicit selection (C001-REQ-0313); reject unknown names at options validation (C001-REQ-0314).
+3. Answer calls to tools not offered with the error result of C001-REQ-0316.
+4. Encode the read-only classification of C001-REQ-0319 used by the scheduler.
+5. Offer Glob and Grep on Linux, macOS and Windows (C001-REQ-0452).
+6. Version each description text and expose the versions for the evaluation report.
+
+## Verification
+
+- `cargo test -p oxigent --test tool_set`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-003, C001-DOD-004)
+- [ ] Every description carries a version identifier
+- [ ] Progress reported

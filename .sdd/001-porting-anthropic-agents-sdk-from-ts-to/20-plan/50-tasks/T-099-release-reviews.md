@@ -1,0 +1,63 @@
+---
+id: "C001-T-099"
+title: "Release review records, CHANGELOG and parity notes"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-07"
+status: todo
+depends_on: [C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112]
+implements: [C001-REQ-0102, C001-REQ-0116, C001-REQ-0122, C001-REQ-0144, C001-REQ-0152, C001-REQ-0211, C001-REQ-0212, C001-REQ-0217, C001-REQ-0219, C001-REQ-0232, C001-REQ-0607, C001-REQ-1003, C001-REQ-1102]
+satisfies_ac: []
+verified_by: [C001-TS-01003, C001-TS-01031, C001-TS-01042, C001-TS-01086, C001-TS-01099, C001-TS-02023, C001-TS-02025, C001-TS-1103]
+components: [C001-COMP-001, C001-COMP-002, C001-COMP-009, C001-COMP-014, C001-COMP-015]
+risk_refs: [C001-RISK-001, C001-RISK-003, C001-RISK-004, C001-RISK-009, C001-RISK-025]
+estimate: M
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-099 — Release review records, CHANGELOG and parity notes
+
+## Intent
+
+Produce the review-record evidence of the change and finish the user-facing records: logging and
+diagnostic sites emit no secret (C001-DOD-017); no telemetry or update check (C001-DOD-021);
+subprocesses only for the Bash tool and the key helper (C001-DOD-032); extensible enums and the
+error enum's traits (C001-DOD-033); the model table against Anthropic's pages on the release date
+(C001-DOD-035); prompts and descriptions written from scratch with versions (C001-DOD-036); the
+CHANGELOG entry (DOD-G-05) and the parity notes (DOD-G-07). Each review is done by a reviewer other
+than the implementer.
+
+- **DoD:** C001-DOD-017, C001-DOD-021, C001-DOD-032, C001-DOD-033, C001-DOD-035, C001-DOD-036, DOD-G-05, DOD-G-06, DOD-G-07.
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `docs/reviews/` › one review record per DoD item | Reviewer, date, scope, findings, outcome |
+| modify | `CHANGELOG.md` › first entry | SDK and CLI app |
+| modify | `docs/parity-notes.md` › final form | Reference versions, every Parity note of the requirements, every `@oracle` outcome (C001-T-096, C001-T-107, C001-T-108), the final evaluation result (C001-T-111, C001-T-112), ADR parity items (Grep `.gitignore` as recorded in C001-REQ-0449 by C001-T-100, process-tree residual risks and the Job Object assignment outcome, JSON Schema look-around and backreference rejection, mintty behaviour of C001-T-083, every accepted-residual-risk row of `10-strategy.md` §5 that C001-T-003 applied) |
+
+## Preconditions
+
+- The listed tasks done (C001-T-052 through the revised C001-IF-012 §9 of C001-T-100).
+
+## Step outline (no production code)
+
+1. List every logging and diagnostic site with a grep of the sink calls; review each for secret values.
+2. Review the dependency graph for telemetry or update checks and the code for subprocess starts.
+3. Review the public API of `oxigent` and `oxigent-protocol` (rustdoc JSON) for `#[non_exhaustive]` and error traits.
+4. Check the model table against Anthropic's published pages on the release date.
+5. Review prompt and description texts for copied text; confirm version identifiers.
+6. Write the CHANGELOG entry and finish the parity notes; run `sdd trace 001` for DOD-G-06.
+
+## Verification
+
+- `node <sdd> trace 001` shows every requirement traced to a passing test
+- Each review record in `docs/reviews/` names its reviewer and outcome
+
+## Done when
+
+- [ ] Review records exist for C001-DOD-017, 021, 032, 033, 035 and 036
+- [ ] CHANGELOG and parity notes are complete (DOD-G-05, DOD-G-07)
+- [ ] Progress reported

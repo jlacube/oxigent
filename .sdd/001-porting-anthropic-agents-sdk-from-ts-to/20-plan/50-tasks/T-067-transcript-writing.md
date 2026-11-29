@@ -1,0 +1,59 @@
+---
+id: "C001-T-067"
+title: "Session transcripts: creation, append and session metadata"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-05"
+status: todo
+depends_on: [C001-T-008, C001-T-019, C001-T-031]
+implements: [C001-REQ-0901, C001-REQ-0902, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-NFR-008]
+satisfies_ac: []
+verified_by: [C001-TS-0901, C001-TS-0902, C001-TS-0903, C001-TS-0904, C001-TS-0905, C001-TS-0906, C001-TS-0907, C001-TS-0908, C001-TS-0909, C001-TS-0910, C001-TS-0911]
+components: [C001-COMP-007]
+risk_refs: []
+estimate: M
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-067 — Session transcripts: creation, append and session metadata
+
+## Intent
+
+Create one JSON-lines transcript per new session under `projects/<key>/sessions/<id>.jsonl`
+(owner-only), report the session ID, append each completed message as one record written whole,
+record the metadata resume needs (working directory, model, mode, system prompt, totals), and keep
+the own record format of C001-IF-009. A record is complete or absent after a kill (C001-NFR-008).
+
+- **Interfaces:** C001-IF-009 (`transcript-record.schema.json`); C001-IF-010 §2 to §4.
+- **DoD:** C001-DOD-009, C001-DOD-023 (feeds), C001-DOD-034 (format doc feeds).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-core/src/store/transcript.rs` › transcript writer | Append with one `write_all` per record plus newline, flush per record |
+| add | `crates/oxigent-core/src/store/record.rs` › record types | C001-IF-009 shapes |
+| add | `crates/oxigent-core/tests/transcript.rs` › tests and schema validation | Every scenario |
+
+## Preconditions
+
+- C001-T-008, C001-T-019 and C001-T-031 done.
+
+## Step outline (no production code)
+
+1. Create the transcript and its directories owner-only at session start (C001-REQ-0901, C001-REQ-0907); key by working directory (C001-REQ-0906).
+2. Report the session ID in the init message and the handles (C001-REQ-0902).
+3. Append each completed message as one record off the session task (C001-REQ-0903); a partially written last line is ignored on read.
+4. Write metadata records (C001-REQ-0904) in the own format (C001-REQ-0905).
+5. Validate records against C001-IF-009 in tests.
+
+## Verification
+
+- `cargo test -p oxigent-core --test transcript`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-009)
+- [ ] Records validate against `transcript-record.schema.json`
+- [ ] Progress reported

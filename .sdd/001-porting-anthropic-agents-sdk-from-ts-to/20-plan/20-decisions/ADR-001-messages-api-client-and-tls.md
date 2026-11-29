@@ -1,0 +1,182 @@
+---
+id: "C001-ADR-001"
+artifact: plan/adr
+change: "CHG-001"
+phase: 20-plan
+status: accepted
+---
+# C001-ADR-001 — Messages API client and TLS crypto provider
+
+## Context and problem
+
+The spec leaves the Messages API client and the rustls crypto provider to this ADR (C001-CON-14;
+ideation OQ-2, Q-mclient-01). Until they are chosen, the model client C001-COMP-002 cannot be
+built, the C001-NFR-004 and C001-NFR-005 checks cannot be configured, and the seam of the
+C001-NFR-006 test has no API. Two risks stay open: RK-7 (no official Rust client) and RK-11 (the
+build cost of reqwest's default provider, aws-lc-rs).
+
+Forces:
+
+- the wire behaviour of C001-IF-014: the raw event stream (C001-REQ-0123, C001-REQ-0125), the
+  retry classification of §7 with the policy of C001-IF-001 §4 (Q-retry-01, Q-retryafter-01), no
+  retry after an emitted message (C001-REQ-0226), and the base URL and proxy rules of §2
+  (C001-REQ-0204, C001-REQ-0815, C001-REQ-0816);
+- cancellation within C001-NFR-002;
+- rustls only (C001-NFR-004), no RustSec advisory (C001-NFR-005), the MSRV (C001-NFR-010) and the
+  Windows build (C001-NFR-015);
+- no dependency type in a public signature (C001-CON-12), the caller's runtime (C001-CON-15), and
+  no `unsafe` code in workspace crates (C001-CON-16);
+- minimal dependencies (Principle 7) and reversibility (Principle 6).
+
+C001-NFR-001 does not discriminate: its benchmark uses the mocked model client, so the HTTP layer
+is outside the measured step.
+
+Decision owner: P-01 (Q-mclient-01); decided 2026-11-28, see "Decision outcome".
+
+## Considered options
+
+Analysis: [C001-OA-004](OA-004-messages-api-client-and-tls.md).
+
+- **A. In-house thin client on reqwest + rustls**: 4.70 (recommended).
+- **E. In-house client directly on hyper**: 4.55, more own code on the request path.
+- **C. `claudius`**: 3.00; raw-event access and retry semantics unverified, last release
+  2026-06-10.
+- B. `genai` (2.65) and D. an agent-loop crate such as `rig-core` or `yoagent` (1.65): rejected.
+
+Crypto provider: **ring** 4.00 (recommended), rustls-rustcrypto 3.10 (experimental), aws-lc-rs
+2.90 (C build, RK-11); rustls-graviola 2.50 rejected.
+
+## Decision outcome
+
+- **Status:** accepted
+- **Date:** 2026-11-28
+- **Decider:** P-01
+- **Question:** Q-mclient-01, Round 2 of the [20-plan questions log](../questions-log.md)
+- **P-01's answer (verbatim):** "In-house on reqwest, ring (Recommended)"
+
+Chosen: **candidate A with the ring provider.** The workspace owns
+every behaviour C001-IF-014 specifies: event parsing, retry classification and proxy selection.
+reqwest supplies the transport parts in wide use, such as the connection pool, CONNECT tunnelling
+and TLS wiring. ring builds on the three CI platforms with the toolchain's C compiler, which closes
+RK-11. E is 0.15 behind; the tie-breaker is the lower risk on the request path that every session
+uses, with equal reversibility (C001-OA-004, Recommendation).
+
+The binding points of the decision for the implementation of C001-COMP-002:
+
+1. **reqwest only inside `oxigent-model`.** Default features off. Enabled: the rustls feature
+   without a bundled provider, and `stream` (feature names to confirm for 0.13). Not enabled:
+   `http2`, `gzip`, `charset`, `json` (the crate uses `serde_json` directly), `socks` and any
+   native-tls feature. Requests use HTTP/1.1 in CHG-001.
+2. **Explicit rustls configuration.** `oxigent-model` builds the `rustls::ClientConfig` with
+   `ClientConfig::builder_with_provider` and the ring provider, and hands it to reqwest with
+   `use_preconfigured_tls`. No workspace crate installs a process-wide default provider: the host
+   application owns that global state (C001-CON-15). The same provider and certificate verifier
+   serve WebFetch (C001-ADR-009).
+3. **Certificate verification** through the operating system's trust store
+   (`rustls-platform-verifier`, built with the explicit provider). Users behind a TLS-inspecting
+   proxy, who are the reason C001-IF-014 §2 honours the proxy variables, then need no extra
+   option. This is a reversible internal default; the fallback is `webpki-roots`. With the
+   `test-connector` feature of C001-ADR-009, tests add a test root certificate, which C001-TS-0661
+   and C001-TS-0663 need.
+4. **Proxy rules are own code.** One `reqwest::Client` per session.
+   - `ClientBuilder::no_proxy()` switches off reqwest's own environment reading. That reading
+     would also honour `ALL_PROXY` and might rank the upper-case names differently from §2.
+   - One `Proxy::custom` applies the C001-IF-014 §2 rules to the session's merged environment
+     (host environment and the `env` settings key).
+   - The client is rebuilt when a turn-start reload changes the merged proxy variables.
+   - The rule function is shared with WebFetch's opt-in path (C001-ADR-009). The SDK never writes
+     the process environment (C001-REQ-0816).
+5. **Own SSE parser.** It replaces `eventsource-stream`, whose last release was in 2022
+   (C001-R-003 §G). It yields raw events, unknown event types included (C001-REQ-0120,
+   C001-REQ-0123), and is covered by the property tests of C001-NFR-009.
+6. **Own retry loop.**
+   - Classification per C001-IF-014 §7.
+   - Header timeout: `tokio::time::timeout` around `send()`, which completes at the response
+     headers.
+   - `retry-after`: delta-seconds or an HTTP date, honoured up to 60 s.
+   - Backoff and jitter per C001-IF-001 §4.
+   - Cancellation drops the request future, which closes the connection (C001-NFR-002).
+7. **Name lookups through the connection seam.** The model client resolves names through the
+   resolve operation of the connection seam (C001-ADR-009), plugged in with
+   `ClientBuilder::dns_resolver`. The C001-NFR-006 test therefore sees every model-layer lookup. In
+   production, this is the system resolver, the same mechanism as reqwest's default.
+8. **Dependency checks in CI.** cargo-deny bans `openssl`, `openssl-sys` and `native-tls`
+   (C001-NFR-004). With ring chosen, it also bans `aws-lc-sys`, so that no second provider enters
+   the graph. `cargo deny check advisories` runs weekly and on every pull request
+   (C001-NFR-005).
+
+## Consequences
+
+Good:
+
+- Every C001-IF-014 behaviour is testable in the workspace against recorded SSE fixtures.
+- No external type reaches a public signature (C001-CON-12), and the HTTP crate can be replaced
+  inside one module.
+- RK-7 is mitigated (no dependency on a community client) and RK-11 is closed if ring passes the
+  follow-up checks below.
+
+Bad:
+
+- The workspace owns a few hundred lines of SSE, retry and proxy-rule code with their tests.
+- ring has had a maintenance hand-over (recalled, unverified). An unmaintained or vulnerability
+  advisory would force the switch to aws-lc-rs, which costs one argument in the configuration
+  builder plus the RK-11 build cost.
+- One reqwest client per session costs a little memory per concurrent session.
+
+Affected components:
+
+- C001-COMP-002 owns the client, the rustls configuration, the proxy rules and the connection seam.
+- C001-COMP-013 reuses the rustls configuration, the proxy rule function and the seam
+  (C001-ADR-009).
+- C001-COMP-014 and C001-COMP-015 are affected only through the test feature forwarding of
+  C001-ADR-009.
+
+Affected constraints:
+
+- C001-CON-14 is settled by this ADR.
+- C001-CON-12, C001-CON-13, C001-CON-15 and C001-CON-16 are respected: no `unsafe` code in the
+  workspace, and the provider and verifier are safe APIs.
+
+Proposed constraints, for a spec revision (reported, not written, because 10-spec is approved):
+
+- No workspace crate installs a process-wide rustls `CryptoProvider`. Every rustls configuration
+  names its provider explicitly.
+- The cargo-deny ban list includes `aws-lc-sys` while ring is the provider.
+
+Follow-up tasks for the plan:
+
+1. Verify the facts listed in [C001-OA-004](OA-004-messages-api-client-and-tls.md), section
+   "Facts to verify", before the first commit that adds reqwest: reqwest 0.13 feature and API
+   names, `cargo deny check` (licences, bans, advisories), `cargo tree -i aws-lc-sys` empty, the
+   ring build on the Windows MSVC runner, and the MSRV of reqwest, rustls and ring.
+2. Re-check the **verify** items of C001-IF-014 (effort field placement, web search tool version)
+   against the live documentation when the client is built.
+3. Write a test matrix for the §2 proxy rules: case precedence, empty values, `NO_PROXY` suffixes
+   and `*`, and the merged `env` settings key.
+
+Open point, outside this ADR's authority: C001-IF-014 §2 does not say what happens when a proxy
+variable holds a value that is not an `http` or `https` URL, for example `socks5://…`. Under §7,
+the failed connection would count as a connection failure and be retried 10 times. The plan
+should either accept this or raise a spec revision that turns it into a configuration error at
+session start.
+
+## Amendments
+
+The decision text above is unchanged. The notes below take precedence where they differ from it.
+
+### 2026-11-29 — Unsupported proxy schemes (Q-proxyscheme-01, Q-proxyscheme-02)
+
+- **Concerns:** the open point at the end of "Consequences" (a retried connection failure) and
+  point 4 (the shared rule function and the rebuild on reload). This ADR never named
+  `network_failure` for this case; the matching amendment of C001-ADR-009 point 4 is recorded in
+  that ADR.
+- **Decider:** P-01, in the [20-plan questions log](../questions-log.md): Q-proxyscheme-01,
+  Round 5, answer (verbatim) "Config error at start (Recommended)"; Q-proxyscheme-02, Round 6,
+  answer (verbatim) "Same config error everywhere (Recommended)".
+- **Resolution:** the open point is closed. A proxy value that is not an `http` or `https` URL is
+  a configuration error naming the variable, never its value, and is never retried under
+  C001-IF-014 §7. One check in the point 4 rule function produces it at session start, at a
+  turn-start reload that changes the merged proxy variables (the next turn fails with that error
+  instead of rebuilding the client), and on WebFetch's opt-in proxy path.
+- **Tasks:** C001-T-011, C001-T-013, C001-T-047, C001-T-063, and C001-T-100 (spec revision of
+  C001-IF-014 §2 and `errors.md`).

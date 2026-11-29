@@ -1,0 +1,58 @@
+---
+id: "C001-T-074"
+title: "Client-side compaction: summary request, status, boundary and transcript record"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-05"
+status: todo
+depends_on: [C001-T-015, C001-T-026, C001-T-067, C001-T-072]
+implements: [C001-REQ-1001, C001-REQ-1003, C001-REQ-1004, C001-REQ-1005, C001-REQ-1010]
+satisfies_ac: []
+verified_by: [C001-TS-1001, C001-TS-1002, C001-TS-1003, C001-TS-1004, C001-TS-1009, C001-TS-1010, C001-TS-1011, C001-TS-1012, C001-TS-1013, C001-TS-1014, C001-TS-1015, C001-TS-1016, C001-TS-1033, C001-TS-1034, C001-TS-1035]
+components: [C001-COMP-008]
+risk_refs: [C001-RISK-008]
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-074 — Client-side compaction
+
+## Intent
+
+When the context size reaches the effective threshold, report the `compacting` status, summarise
+the history through a Messages API summary request with the compaction prompt (written from
+scratch, versioned), replace the history, emit and record a compact-boundary message, clear the
+status and continue with the next request.
+
+- **Interfaces:** C001-IF-014 §3; C001-IF-002 §4; C001-IF-009; `60-architecture/sequences/compaction.md`.
+- **DoD:** C001-DOD-010, C001-DOD-036 (feeds).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-core/src/context/compact.rs` › compaction flow | Trigger, summary request, history replacement |
+| add | `crates/oxigent-core/prompts/compaction.md` › versioned compaction prompt | Version header |
+| add | `crates/oxigent-core/tests/compaction.rs` › tests with the mocked model client | Every scenario |
+
+## Preconditions
+
+- C001-T-015, C001-T-026, C001-T-067 and C001-T-072 done.
+
+## Step outline (no production code)
+
+1. Check the threshold after each response (C001-REQ-1001).
+2. Emit the status message `compacting` and clear it after (C001-REQ-1004).
+3. Send the summary request with retry and replace the history with the summary (C001-REQ-1003).
+4. Emit the compact-boundary message (C001-REQ-1005) and write its record (C001-REQ-1010).
+5. Golden test on the compaction prompt's version identifier.
+
+## Verification
+
+- `cargo test -p oxigent-core --test compaction`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-010)
+- [ ] Progress reported

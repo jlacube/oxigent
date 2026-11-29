@@ -1,0 +1,63 @@
+---
+id: "C001-T-039"
+title: "Bash analysis adapter and subcommand matching"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-03"
+status: todo
+depends_on: [C001-T-004, C001-T-037, C001-T-100]
+implements: [C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0731, C001-REQ-0732]
+satisfies_ac: []
+verified_by: [C001-TS-0735, C001-TS-0736, C001-TS-0737, C001-TS-0738, C001-TS-0739, C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-0743]
+components: [C001-COMP-005]
+risk_refs: [C001-RISK-006, C001-RISK-012]
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-039 — Bash analysis adapter and subcommand matching
+
+## Intent
+
+Turn the parser chosen by the C001-T-004 spike into the engine's own command model inside one
+adapter module (C001-ADR-002), then match Bash rules on it: specifier wildcards, every subcommand
+approved, deny and ask matching any subcommand, unparseable commands asking, fixed wrappers
+stripped, leading assignments ignored for deny and ask and only safe ones allowed for allow.
+
+- **Interfaces:** C001-IF-011 §4.1 to §4.5.
+- **ADRs:** C001-ADR-002.
+- **Spec revision (C001-T-100, Q-specrev-01):** "third-party parser types stay inside the adapter" is recorded in C001-COMP-005 there, naming the parser adopted by C001-T-004; the ADR binds the implementation already.
+- **DoD:** C001-DOD-007, C001-DOD-024 (no panic on any command text).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-core/src/permission/bash/adapter.rs` › parser adapter | Only module that names parser types |
+| add | `crates/oxigent-core/src/permission/bash/model.rs` › command model | Simple commands, assignments, words as written, redirections, nesting |
+| add | `crates/oxigent-core/src/permission/bash/matcher.rs` › rule matching | §4.2 to §4.5 |
+| add | `crates/oxigent-core/tests/bash_rules.rs` › tests, differential and property tests | Differential check against `bash -c 'printf "%s\n" …'` on CI runners |
+
+## Preconditions
+
+- C001-T-004 (adopt decision), C001-T-037 and C001-T-100 done.
+
+## Step outline (no production code)
+
+1. Map the parse tree to the command model; any parse error yields "unparseable" (C001-REQ-0729).
+2. List every simple command at any depth (C001-REQ-0727, C001-REQ-0728).
+3. Strip the fixed wrappers of §4.3 and leading assignments; allow matching accepts only the safe-variable list of §4.5 (C001-REQ-0730 to C001-REQ-0732).
+4. Match specifiers with the wildcard rules of §4.4 (C001-REQ-0726).
+5. Differential test on generated commands and a proptest that no input panics.
+
+## Verification
+
+- `cargo test -p oxigent-core permission::bash`
+- `cargo test -p oxigent-core --test bash_rules`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-007)
+- [ ] No parser type appears outside the adapter module
+- [ ] Progress reported

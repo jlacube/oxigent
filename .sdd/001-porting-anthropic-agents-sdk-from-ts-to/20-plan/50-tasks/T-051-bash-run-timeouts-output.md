@@ -1,0 +1,60 @@
+---
+id: "C001-T-051"
+title: "Bash tool: run, timeouts, exit-code classification and bounded output"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-04"
+status: todo
+depends_on: [C001-T-022, C001-T-039, C001-T-043, C001-T-049]
+implements: [C001-REQ-0501, C001-REQ-0503, C001-REQ-0504, C001-REQ-0505, C001-REQ-0506, C001-REQ-0322, C001-REQ-0323]
+satisfies_ac: []
+verified_by: [C001-TS-0501, C001-TS-0502, C001-TS-0503, C001-TS-0504, C001-TS-0506, C001-TS-0507, C001-TS-0508, C001-TS-0510, C001-TS-0511, C001-TS-0512, C001-TS-03039, C001-TS-03040, C001-TS-03048]
+components: [C001-COMP-012]
+risk_refs: []
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-051 — Bash tool: run, timeouts, exit-code classification and bounded output
+
+## Intent
+
+Implement the Bash tool's core: run a command through the process runner and return its output and
+exit code; apply the default timeout and a requested one up to the maximum; end a timed-out command
+with an error result after its tree is gone; classify failing commands by the exit-code rule (using
+the command model of C001-T-039); bound the output kept in the result and spill the rest into a
+file capped at 64 MiB.
+
+- **Interfaces:** C001-IF-012 §9; C001-IF-013 (Bash input); C001-IF-010 §7.
+- **Oracle:** C001-TS-0509 runs in C001-T-096. `@slow` cases (C001-TS-0506, C001-TS-0508) run in the scheduled job.
+- **DoD:** C001-DOD-005, C001-DOD-003.
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-tools/src/bash/mod.rs` › Bash tool | Definition, input, run, result |
+| add | `crates/oxigent-tools/src/bash/output.rs` › bounded output and spill | Head and tail kept, spill file with cap |
+| add | `crates/oxigent-tools/tests/bash_run.rs` › tests | Every scenario |
+
+## Preconditions
+
+- C001-T-022, C001-T-039, C001-T-043 and C001-T-049 done.
+
+## Step outline (no production code)
+
+1. Define the tool with the C001-IF-013 schema and its description text (written from scratch, versioned).
+2. Run the command; merge output per C001-IF-012 §9; return exit code and output (C001-REQ-0501).
+3. Apply timeouts with the tokio clock (C001-REQ-0503, C001-REQ-0504); on expiry stop the tree, then return the timeout error result (C001-REQ-0505).
+4. Classify exit codes with the rule of C001-REQ-0506 on the command model.
+5. Keep output within the bound and spill the rest (C001-REQ-0322) up to 64 MiB (C001-REQ-0323) into the spill directory of C001-T-054 (temporary directory until it lands).
+
+## Verification
+
+- `cargo test -p oxigent-tools --test bash_run`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows with Git Bash (C001-DOD-005)
+- [ ] Progress reported

@@ -1,0 +1,63 @@
+---
+id: "C001-T-013"
+title: "HTTPS transport, authentication headers, base URL validation and the SSE parser"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-02"
+status: todo
+depends_on: [C001-T-011, C001-T-012]
+implements: [C001-REQ-0201, C001-REQ-0202, C001-REQ-0236, C001-REQ-0237, C001-NFR-009]
+satisfies_ac: []
+verified_by: [C001-TS-02001, C001-TS-02002, C001-TS-02003, C001-TS-02076, C001-TS-02077, C001-TS-02078, C001-TS-02079, C001-TS-02080]
+components: [C001-COMP-002]
+risk_refs: []
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-013 — HTTPS transport, authentication headers and the SSE parser
+
+## Intent
+
+Implement the HTTP implementation of the model-client seam on reqwest (C001-ADR-001): one client
+per session with the preconfigured rustls configuration, own proxy rule and seam resolver; the
+credential headers; base-URL validation; and the own SSE parser yielding raw events, unknown ones
+included, covered by property tests.
+
+- **Interfaces:** C001-IF-014 §2, §5; C001-IF-001 §5.
+- **ADRs:** C001-ADR-001 points 1, 4, 5, 7.
+- **DoD:** C001-DOD-002, C001-DOD-024 (SSE property tests).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-model/src/http.rs` › HTTP model client | reqwest with default features off, `no_proxy()` plus `Proxy::custom`, `dns_resolver` from the seam, HTTP/1.1 |
+| add | `crates/oxigent-model/src/sse.rs` › SSE parser | Byte-stream to raw events; unknown event types preserved |
+| add | `crates/oxigent-model/src/auth.rs` › header assembly | `x-api-key` or `Authorization: Bearer`; secrets never in `Debug` |
+| add | `crates/oxigent-model/src/base_url.rs` › validation | Absolute `http` or `https` URL; typed configuration error naming the URL |
+| add | `crates/oxigent-model/tests/sse_props.rs` › property tests | 10 000 cases of malformed streams, no panic |
+
+## Preconditions
+
+- C001-T-011 and C001-T-012 done.
+
+## Step outline (no production code)
+
+1. Build the reqwest client per session from the C001-T-011 parts; rebuild it when the merged proxy variables change. A configuration error from the proxy rule function at build or rebuild ends the start or the turn with that error; it is never classified as a retryable connection failure (Q-proxyscheme-02).
+2. Assemble headers from the selected credential; mark header values sensitive.
+3. Validate the base-URL option at options validation and `ANTHROPIC_BASE_URL` at session start (C001-REQ-0236, C001-REQ-0237); empty counts as unset.
+4. Write the SSE parser over the response byte stream: field parsing, multi-line data, comments, unknown events passed through.
+5. Test against the mock server fixtures and with proptest on random byte streams.
+
+## Verification
+
+- `cargo test -p oxigent-model http sse auth base_url`
+- `cargo test -p oxigent-model --test sse_props`
+
+## Done when
+
+- [ ] All scenarios in `verified_by` pass on Linux, macOS and Windows (C001-DOD-002)
+- [ ] The SSE property test runs 10 000 cases without a panic
+- [ ] Progress reported

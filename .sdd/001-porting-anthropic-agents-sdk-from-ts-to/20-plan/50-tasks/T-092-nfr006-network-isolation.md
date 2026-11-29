@@ -1,0 +1,60 @@
+---
+id: "C001-T-092"
+title: "NFR-006 network isolation test and the release-build feature check"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-07"
+status: todo
+depends_on: [C001-T-050, C001-T-063, C001-T-064, C001-T-079]
+implements: [C001-NFR-006, C001-REQ-0602, C001-REQ-0628, C001-REQ-0629]
+satisfies_ac: []
+verified_by: [C001-TS-0603, C001-TS-0661, C001-TS-0664]
+components: [C001-COMP-002, C001-COMP-013, C001-COMP-015]
+risk_refs: []
+estimate: M
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-092 — NFR-006 network isolation test
+
+## Intent
+
+Run the method of C001-NFR-006 in the unpublished test crate: test resolver and recording connector
+through the `test-connector` seam, the mock Messages API listed in `NO_PROXY`, `HTTP_PROXY` and
+`HTTPS_PROXY` pointing to a refusing, recording proxy; scripted sessions through the SDK and the
+CLI with web tools denied, one approved WebFetch without and with the proxy opt-in, and a key-helper
+credential. Switch on the CI check that the release binary resolves without `test-connector`.
+
+- **NFR:** C001-NFR-006 (0 connections and 0 requests to other hosts).
+- **ADRs:** C001-ADR-009 point 6.
+- **DoD:** C001-DOD-020.
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `crates/oxigent-it/tests/nfr006_network.rs` › scripted sessions | SDK and CLI variants |
+| modify | `crates/oxigent-it/src/recording_proxy.rs` › refusing recording proxy (built by C001-T-011) | Adds the per-session report of target hosts for the `network-report` artifact |
+| modify | `.github/workflows/ci.yml` › job `deny`, step `release-features` (placeholder from C001-T-002) | Switched on: `cargo tree -e features` on the release binary shows no `test-connector`, failing the `deny` job otherwise |
+
+## Preconditions
+
+- C001-T-050, C001-T-063, C001-T-064 and C001-T-079 done.
+
+## Step outline (no production code)
+
+1. Install the recording connector (SDK) or set `OXIGENT_TEST_CONNECTOR` (CLI) with documentation addresses routed to local servers.
+2. Run the four scripted sessions; collect connection attempts and proxy records.
+3. Assert only the mock API and the approved WebFetch target appear.
+4. Switch on the `release-features` step of the required `deny` job.
+
+## Verification
+
+- `cargo test -p oxigent-it --test nfr006_network`
+
+## Done when
+
+- [ ] 0 unexpected connections and requests in every session (C001-DOD-020)
+- [ ] The `release-features` step of the `deny` job is on and fails on a release build with `test-connector`
+- [ ] Progress reported
