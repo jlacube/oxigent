@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-11-29T21:46:24Z",
+  "generated_at": "2026-11-29T21:52:00Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -34,7 +34,7 @@
         "status": "in-progress",
         "tasks": {
           "total": 124,
-          "done": 12,
+          "done": 13,
           "blocked": 0,
           "in_progress": 0
         },
@@ -50,6 +50,16 @@
           "status": "closed",
           "resolution": "Spec revision C001-T-100 (Q-permjson-01, 10-spec Round 15): C001-IF-003 message.schema.json $defs and C001-IF-002 §1/§6 define the snake_case JSON form of PermissionRule, RuleBehavior, PermissionUpdate and UpdateDestination, with a parity note; G2 re-approved 2026-11-29",
           "closed_at": "2026-11-29"
+        },
+        {
+          "id": "D-002",
+          "ref": "C001-IF-015",
+          "summary": "model-table.schema.json cannot express (1) Haiku 5.5 prompt-length price tier (0.10/0.50 up to 100K prompt tokens, 0.50/2.50 above), (2) models that reject thinking disabled (Opus 5.5, Sonnet 5.5, Fable 5.x; Opus 5 and Haiku 5.5 only at effort high or below), needed by C001-REQ-0219, (3) the review date T-010 step 1 asks to record in the file (no extra fields allowed). T-010 uses the base Haiku tier and records the date in data/README.md; affects C001-T-014 and C001-T-016.",
+          "reporter": "C001-T-010",
+          "date": "2026-11-29",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
         }
       ],
       "waivers": []
