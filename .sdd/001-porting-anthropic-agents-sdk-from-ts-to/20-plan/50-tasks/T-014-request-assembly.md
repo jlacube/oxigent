@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-009, C001-T-010]
 implements: [C001-REQ-0216, C001-REQ-0217, C001-REQ-0218, C001-REQ-0219, C001-REQ-0227, C001-REQ-0228, C001-REQ-0229, C001-REQ-0238]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-012]
 components: [C001-COMP-002]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: bbb7c9c, completed_at: 2026-11-29, notes: "request builder with prefix order, two ephemeral markers, thinking/effort defaults and leave-out; golden bodies via mock log" }
 ---
 
 # C001-T-014 — Request assembly: thinking, effort and prompt caching
