@@ -1,0 +1,204 @@
+//! Refusing, recording proxy of the `net` fixture (C001-T-011, `60-test-plan.md` §2).
+//!
+//! Listens on `127.0.0.1` on a free port, records the request line of every request it receives
+//! (`CONNECT host:port` or an absolute-form `GET http://…`) and answers each one with
+//! `403 Forbidden`, so nothing passes through it. Used by C001-TC-009 (self-test and the
+//! C001-T-115 extension), C001-TC-062, C001-TC-063, C001-TC-108 and C001-TC-094. C001-T-047 adds
+//! a forwarding mode.
+
+use std::io::{BufRead, BufReader, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::thread::JoinHandle;
+use std::time::Duration;
+
+/// One request the proxy received.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProxyRequest {
+    /// The request method, such as `CONNECT` or `GET`.
+    pub method: String,
+    /// The request target: `host:port` for `CONNECT`, the absolute URL otherwise.
+    pub target: String,
+}
+
+/// A proxy that records and refuses every request.
+///
+/// # Examples
+///
+/// ```
+/// use std::io::{Read, Write};
+/// use oxigent_it::recording_proxy::RecordingProxy;
+///
+/// let proxy = RecordingProxy::start()?;
+/// let mut socket = std::net::TcpStream::connect(proxy.address())?;
+/// socket.write_all(b"CONNECT api.anthropic.com:443 HTTP/1.1\r\nHost: api.anthropic.com:443\r\n\r\n")?;
+/// let mut answer = String::new();
+/// socket.read_to_string(&mut answer)?;
+/// assert!(answer.starts_with("HTTP/1.1 403"));
+/// assert_eq!(proxy.requests()[0].target, "api.anthropic.com:443");
+/// # Ok::<(), std::io::Error>(())
+/// ```
+#[derive(Debug)]
+pub struct RecordingProxy {
+    address: SocketAddr,
+    requests: Arc<Mutex<Vec<ProxyRequest>>>,
+    stop: Arc<AtomicBool>,
+    worker: Option<JoinHandle<()>>,
+}
+
+impl RecordingProxy {
+    /// Starts the proxy on a free port of `127.0.0.1`.
+    ///
+    /// # Errors
+    ///
+    /// The listener cannot be bound.
+    pub fn start() -> std::io::Result<Self> {
+        let listener = TcpListener::bind("127.0.0.1:0")?;
+        let address = listener.local_addr()?;
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let stop = Arc::new(AtomicBool::new(false));
+        let worker = {
+            let requests = Arc::clone(&requests);
+            let stop = Arc::clone(&stop);
+            std::thread::spawn(move || {
+                for socket in listener.incoming() {
+                    if stop.load(Ordering::SeqCst) {
+                        break;
+                    }
+                    if let Ok(socket) = socket {
+                        serve(socket, &requests);
+                    }
+                }
+            })
+        };
+        Ok(Self {
+            address,
+            requests,
+            stop,
+            worker: Some(worker),
+        })
+    }
+
+    /// The listening address.
+    #[must_use]
+    pub fn address(&self) -> SocketAddr {
+        self.address
+    }
+
+    /// The proxy URL, `http://127.0.0.1:<port>`, for `HTTPS_PROXY` or `HTTP_PROXY`.
+    #[must_use]
+    pub fn url(&self) -> String {
+        format!("http://{}", self.address)
+    }
+
+    /// Every request received so far, in order.
+    #[must_use]
+    pub fn requests(&self) -> Vec<ProxyRequest> {
+        self.requests
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl Drop for RecordingProxy {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::SeqCst);
+        // Wake the accept loop so it sees the stop flag.
+        let _ = TcpStream::connect_timeout(&self.address, Duration::from_secs(1));
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
+        }
+    }
+}
+
+fn serve(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>) {
+    let _ = socket.set_read_timeout(Some(Duration::from_secs(5)));
+    let Ok(read_half) = socket.try_clone() else {
+        return;
+    };
+    let mut reader = BufReader::new(read_half);
+    let mut line = String::new();
+    if reader.read_line(&mut line).unwrap_or(0) == 0 {
+        return;
+    }
+    // Read the rest of the head, up to the blank line.
+    let mut header = String::new();
+    while reader.read_line(&mut header).unwrap_or(0) > 0 {
+        if header == "\r\n" || header == "\n" {
+            break;
+        }
+        header.clear();
+    }
+    let mut parts = line.split_whitespace();
+    let method = parts.next().unwrap_or_default().to_owned();
+    let target = parts.next().unwrap_or_default().to_owned();
+    requests
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .push(ProxyRequest { method, target });
+    let mut socket = socket;
+    let _ = socket
+        .write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+    let _ = socket.flush();
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Read;
+
+    use super::*;
+
+    fn send(proxy: &RecordingProxy, head: &str) -> String {
+        let mut socket = TcpStream::connect(proxy.address()).expect("connect");
+        socket.write_all(head.as_bytes()).expect("write");
+        let mut answer = String::new();
+        socket.read_to_string(&mut answer).expect("read");
+        answer
+    }
+
+    #[test]
+    fn recording_proxy_records_and_refuses_connect_and_absolute_form_requests() {
+        let proxy = RecordingProxy::start().expect("starts");
+        assert!(proxy.url().starts_with("http://127.0.0.1:"));
+        let connect = send(
+            &proxy,
+            "CONNECT api.anthropic.com:443 HTTP/1.1\r\nHost: api.anthropic.com:443\r\n\r\n",
+        );
+        let get = send(
+            &proxy,
+            "GET http://docs.example.test/page HTTP/1.1\r\nHost: docs.example.test\r\n\r\n",
+        );
+        for answer in [connect, get] {
+            assert!(answer.starts_with("HTTP/1.1 403 Forbidden"), "{answer}");
+        }
+        assert_eq!(
+            proxy.requests(),
+            [
+                ProxyRequest {
+                    method: "CONNECT".to_owned(),
+                    target: "api.anthropic.com:443".to_owned(),
+                },
+                ProxyRequest {
+                    method: "GET".to_owned(),
+                    target: "http://docs.example.test/page".to_owned(),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn recording_proxy_stops_when_dropped() {
+        let proxy = RecordingProxy::start().expect("starts");
+        let address = proxy.address();
+        drop(proxy);
+        // After the drop nothing answers: the connection is refused or closed without an answer.
+        if let Ok(mut socket) = TcpStream::connect(address) {
+            let _ = socket.write_all(b"GET http://x/ HTTP/1.1\r\n\r\n");
+            let mut answer = String::new();
+            let _ = socket.read_to_string(&mut answer);
+            assert!(answer.is_empty(), "{answer}");
+        }
+    }
+}

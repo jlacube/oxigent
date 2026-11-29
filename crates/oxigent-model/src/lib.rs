@@ -6,7 +6,10 @@
 pub mod cost;
 #[cfg(feature = "mock")]
 pub mod mock;
+pub mod net;
+pub mod proxy;
 #[doc(hidden)]
 pub mod seam;
 pub mod table;
+pub mod tls;
 pub mod transport;

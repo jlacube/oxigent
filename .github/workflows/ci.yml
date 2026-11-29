@@ -54,9 +54,9 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      # The mocked model client (feature oxigent-model/mock, C001-T-009) is test-only; enabling
-      # it here builds and runs its tests and the tests that use it.
-      - run: cargo clippy --workspace --all-targets --features oxigent-model/mock -- -D warnings
+      # Test-only features of oxigent-model: the mocked model client (mock, C001-T-009) and the
+      # test connector (test-connector, C001-T-011). Enabling them builds and runs their tests.
+      - run: cargo clippy --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector -- -D warnings
 
   test:
     name: test (${{ matrix.os }})
@@ -89,7 +89,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          cargo test --workspace --all-targets --features oxigent-model/mock 2>&1 | tee test-report.txt
+          cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | tee test-report.txt
       - run: cargo test --workspace --doc
       - name: Converter gate in a release build (C001-T-005, 10 s bound)
         run: cargo test --release -p oxigent-tools --test markdown_gate
@@ -169,8 +169,8 @@ jobs:
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --workspace --all-targets --features oxigent-model/mock
-      - run: cargo test --workspace --all-targets --features oxigent-model/mock
+      - run: cargo build --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector
+      - run: cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector
 
   deny:
     name: deny
@@ -194,6 +194,10 @@ jobs:
           path: deny-report.txt
       - name: Dependency-graph checks (aws-lc-sys, OpenSSL, native-tls, jsonschema features)
         run: python3 scripts/ci/dep_checks.py
+      - name: no-process-wide-provider
+        # C001-NFR-004 method (b), C001-CON-19: no workspace source installs a process-wide
+        # rustls CryptoProvider (C001-T-011).
+        run: python3 scripts/ci/no_process_wide_provider.py
       - name: release-features
         # C001-ADR-009 point 6: `cargo tree -e features` on the release binary shows no
         # `test-connector`. Switched on by C001-T-092.
@@ -212,7 +216,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-llvm-cov
-      - run: cargo llvm-cov --workspace --all-targets --features oxigent-model/mock --lcov --output-path lcov.info
+      - run: cargo llvm-cov --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector --lcov --output-path lcov.info
       - name: Per-crate line coverage (report only; gate from C001-T-095)
         run: |
           python3 scripts/ci/coverage_by_crate.py lcov.info | tee coverage-by-crate.md

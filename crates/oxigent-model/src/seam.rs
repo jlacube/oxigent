@@ -2,7 +2,7 @@
 //!
 //! One operation: send one Messages API request and return a stream of raw stream events, or a
 //! classified failure, honouring a cancellation signal. The HTTPS client (C001-T-013) and the
-//! mocked model client ([`crate::mock`], feature `mock`) both implement [`ModelClient`], so the
+//! mocked model client (`crate::mock`, feature `mock`) both implement [`ModelClient`], so the
 //! runtime and its tests never need a subprocess or a network (C001-REQ-0102).
 //!
 //! Internal: no semver promise, and no type of this module reaches the public API of the

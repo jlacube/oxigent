@@ -2,4 +2,5 @@
 //!
 //! Never published. Test modules live under `tests/`; shared helpers will live in this crate.
 
+pub mod recording_proxy;
 pub mod schema;

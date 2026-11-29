@@ -10,6 +10,11 @@ repository.workspace = true
 publish = false
 readme = "README.md"
 
+[features]
+# Forwarding only (C001-ADR-009 point 6, C001-T-011): the test connector of oxigent-model for
+# integration tests and test builds of the binary; never in a release build.
+test-connector = ["oxigent-model/test-connector"]
+
 [dependencies]
 oxigent-protocol.workspace = true
 oxigent-model.workspace = true

@@ -14,12 +14,21 @@ readme = "README.md"
 # The mocked model client (C001-T-009); used only as a dev-dependency feature by oxigent-core,
 # oxigent-tools, oxigent and oxigent-it.
 mock = ["dep:futures-util"]
+# The test connector of C001-ADR-009 point 6 (C001-T-011): recording connector and override slot.
+# Forwarded by oxigent and oxigent-cli; never in a release build.
+test-connector = []
 
 [dependencies]
 oxigent-protocol.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["sync", "time", "macros"] }
+tokio = { workspace = true, features = ["sync", "time", "macros", "net"] }
+# C001-ADR-001 (C001-T-011): rustls with ring, the platform verifier, url for the proxy rule;
+# reqwest for the redirect policy (its client is built by C001-T-013).
+reqwest.workspace = true
+rustls.workspace = true
+rustls-platform-verifier.workspace = true
+url.workspace = true
 tokio-util.workspace = true
 futures-core.workspace = true
 futures-util = { workspace = true, optional = true }
@@ -27,7 +36,7 @@ futures-util = { workspace = true, optional = true }
 [dev-dependencies]
 # Schema checks through the registry helper of oxigent-it, included by path (C001-T-010).
 jsonschema.workspace = true
-tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test-util"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test-util", "io-util"] }
 futures-util.workspace = true
 
 [lints]
