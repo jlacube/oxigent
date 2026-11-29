@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/cli-jsonl-record.schema.json",
+  "title": "C001-IF-006 oxigent CLI JSON-lines record, schema version 1",
+  "description": "One line per message on standard output with --output-format jsonl (C001-REQ-1207): every message the SDK produces for the run, in production order, serialised as C001-IF-003. The app's own documented format; not compatible with Claude Code stream-json and no streamed JSON input (C001-CON-09, C001-DEC-010). A consumer reads the stream until end of file; a result record ends each turn, not the stream.",
+  "$ref": "message.schema.json"
+}

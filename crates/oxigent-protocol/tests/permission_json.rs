@@ -3,16 +3,29 @@
 //!
 //! C001-TS-07501: one update per kind and destination round-trips through its snake_case JSON,
 //! compared as parsed JSON values. C001-TS-07502: the reference camelCase spellings, `cliArg`, an
-//! empty specifier and an unknown behaviour fail deserialisation. C001-T-008 adds the
-//! schema-validity assertions of both scenarios.
+//! empty specifier and an unknown behaviour fail deserialisation. The schema-validity assertions
+//! of both scenarios (C001-T-008) go through the schema registry helper of `oxigent-it`.
+
+#[path = "../../oxigent-it/src/schema.rs"]
+mod schema;
 
 use std::path::PathBuf;
+use std::sync::LazyLock;
 
 use oxigent_protocol::{
     PermissionMode, PermissionRule, PermissionUpdate, PermissionUpdateKind, RuleBehavior,
     UpdateDestination,
 };
+use schema::Schemas;
 use serde_json::{Value, json};
+
+static SCHEMAS: LazyLock<Schemas> =
+    LazyLock::new(|| Schemas::published().expect("schemas/v1 loads"));
+
+/// A `$defs` entry of `message.schema.json`.
+fn def(name: &str) -> String {
+    format!("message.schema.json#/$defs/{name}")
+}
 
 fn rule(tool: &str, specifier: Option<&str>) -> PermissionRule {
     PermissionRule::new(tool, specifier.map(str::to_owned)).expect("valid rule")
@@ -122,6 +135,17 @@ fn ts_07501_each_kind_and_destination_round_trips_through_snake_case_json() {
         let written: Value = serde_json::from_str(&text).expect("valid JSON");
         let expected: Value = serde_json::from_str(expected).expect("expected JSON");
         assert_eq!(written, expected, "{row}");
+        SCHEMAS.assert_valid(&def("PermissionUpdate"), &written);
+        for rule in written
+            .get("rules")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            SCHEMAS.assert_valid(&def("PermissionRule"), rule);
+            SCHEMAS.assert_valid(&def("RuleBehavior"), &written["behavior"]);
+        }
+        SCHEMAS.assert_valid(&def("UpdateDestination"), &written["destination"]);
         let read: PermissionUpdate = serde_json::from_str(&text).expect("deserialises");
         assert_eq!(read, update, "{row}");
     }
@@ -132,6 +156,8 @@ fn ts_07502_reference_spellings_and_invalid_values_fail_deserialisation() {
     for (case, text) in TS_07502_ROWS {
         let result = serde_json::from_str::<PermissionUpdate>(text);
         assert!(result.is_err(), "{case}: {result:?}");
+        let value: Value = serde_json::from_str(text).expect("valid JSON");
+        SCHEMAS.assert_invalid(&def("PermissionUpdate"), &value);
     }
 }
 
@@ -148,6 +174,7 @@ fn every_destination_and_behaviour_has_its_snake_case_spelling() {
             serde_json::to_value(destination).expect("serialises"),
             json!(text)
         );
+        SCHEMAS.assert_valid(&def("UpdateDestination"), &json!(text));
         assert_eq!(
             serde_json::from_value::<UpdateDestination>(json!(text)).expect("reads"),
             destination
@@ -165,6 +192,7 @@ fn every_destination_and_behaviour_has_its_snake_case_spelling() {
             serde_json::from_value::<UpdateDestination>(json!(old)).is_err(),
             "{old}"
         );
+        SCHEMAS.assert_invalid(&def("UpdateDestination"), &json!(old));
     }
     for (behavior, text) in [
         (RuleBehavior::Allow, "allow"),
@@ -175,7 +203,9 @@ fn every_destination_and_behaviour_has_its_snake_case_spelling() {
             serde_json::to_value(behavior).expect("serialises"),
             json!(text)
         );
+        SCHEMAS.assert_valid(&def("RuleBehavior"), &json!(text));
     }
+    SCHEMAS.assert_invalid(&def("RuleBehavior"), &json!("block"));
 }
 
 #[cfg(unix)]

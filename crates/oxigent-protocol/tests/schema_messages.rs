@@ -1,0 +1,111 @@
+//! C001-TC-004: serialised protocol messages are valid against `message.schema.json`
+//! (C001-IF-003), validated through the schema registry helper of `oxigent-it` (C001-T-008,
+//! C001-ADR-004).
+//!
+//! C001-TS-01034: generated messages of every known variant and subtype serialise to documents
+//! that the schema accepts. C001-TS-01035: the unknown-message value and the assistant message
+//! with non-ASCII text and an empty text block, through the schema as well.
+
+#[path = "../../oxigent-it/src/schema.rs"]
+mod schema;
+
+mod common;
+
+use std::sync::LazyLock;
+
+use common::{known_message, set_written_only};
+use oxigent_protocol::{
+    ApiAssistantMessage, AssistantMessage, ContentBlock, Message, MessageId, SessionId,
+    UnknownMessage, Usage,
+};
+use proptest::prelude::*;
+use schema::Schemas;
+use serde_json::{Value, json};
+
+static SCHEMAS: LazyLock<Schemas> =
+    LazyLock::new(|| Schemas::published().expect("schemas/v1 loads"));
+
+const MESSAGE: &str = "message.schema.json";
+
+/// The `$defs` entry of a serialised message, from its `type` and `subtype`.
+fn definition_of(value: &Value) -> String {
+    let field = |k: &str| {
+        value
+            .get(k)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let name = match (field("type").as_str(), field("subtype").as_str()) {
+        ("assistant", _) => "AssistantMessage",
+        ("user", _) => "UserMessage",
+        ("stream_event", _) => "StreamEventMessage",
+        ("result", _) => "ResultMessage",
+        ("system", "init") => "InitMessage",
+        ("system", "status") => "StatusMessage",
+        ("system", "compact_boundary") => "CompactBoundaryMessage",
+        ("system", "api_retry") => "ApiRetryMessage",
+        ("system", "permission_denied") => "PermissionDeniedMessage",
+        ("system", _) => "InformationalMessage",
+        _ => "SystemMessage",
+    };
+    format!("{MESSAGE}#/$defs/{name}")
+}
+
+/// Generated messages of every known variant, restricted to the values oxigent writes.
+fn written_message() -> BoxedStrategy<Message> {
+    set_written_only();
+    known_message()
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(10_000))]
+
+    /// C001-TS-01034: every generated message of a known variant is valid against the schema.
+    #[test]
+    fn ts_01034_generated_messages_are_valid_against_the_message_schema(message in written_message()) {
+        let value = serde_json::to_value(&message).expect("serialises");
+        if let Err(mut violations) = SCHEMAS.validate(MESSAGE, &value) {
+            // The top-level `oneOf` reports only at the root; add the variant's own definition.
+            if let Err(detail) = SCHEMAS.validate(&definition_of(&value), &value) {
+                violations.extend(detail);
+            }
+            let list: Vec<String> = violations.iter().map(ToString::to_string).collect();
+            prop_assert!(false, "{value}\n  {}", list.join("\n  "));
+        }
+    }
+}
+
+#[test]
+fn ts_01035_non_ascii_text_and_an_empty_text_block_are_valid() {
+    // One block per assistant message (C001-IF-003 `maxItems` 1), so one message per text.
+    for text in ["Grüße 👋", ""] {
+        let mut api = ApiAssistantMessage::new(
+            "msg_01",
+            "claude-opus-5-5",
+            vec![ContentBlock::Text {
+                text: text.to_owned(),
+            }],
+        );
+        api.usage = Some(Usage::default());
+        let assistant = Message::Assistant(AssistantMessage::new(
+            MessageId::new_random(),
+            SessionId::new_random(),
+            api,
+        ));
+        SCHEMAS.assert_valid(
+            MESSAGE,
+            &serde_json::to_value(&assistant).expect("serialises"),
+        );
+    }
+}
+
+#[test]
+fn ts_01035_the_unknown_message_is_written_unchanged() {
+    // The schema describes the known messages; an unknown type is outside it by design
+    // (C001-IF-003, C001-REQ-0117), and the value is written back exactly as read.
+    let raw = json!({"type": "future_type", "n": 1});
+    let unknown = Message::Unknown(UnknownMessage::new(raw.clone()));
+    let written: Value = serde_json::to_value(&unknown).expect("serialises");
+    assert_eq!(written, raw);
+}

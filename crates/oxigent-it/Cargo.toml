@@ -12,6 +12,9 @@ publish = false
 [dependencies]
 oxigent.workspace = true
 oxigent-protocol.workspace = true
+# Schema registry helper (C001-T-008, C001-ADR-004 item 8: same features as the runtime use).
+jsonschema.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
 # Downstream-compatibility suite C001-TC-001 (C001-T-006).
