@@ -23,6 +23,7 @@ ignore = []
 # Permissive licences only; copyleft (GPL, AGPL, LGPL) is denied by not being listed.
 allow = [
     "MIT",
+    "MIT-0", # borrow-or-share via jsonschema; P-01 2026-11-29 (docs/dependencies.md)
     "Apache-2.0",
     "BSD-3-Clause", # encoding_rs
     "ISC",

@@ -20,13 +20,13 @@ all three platforms as soon as a task adds a crate to a workspace member.
 | C001-ADR-001 | reqwest 0.13.5, rustls 0.23.46, ring 0.17.14, rustls-platform-verifier 0.7.1 | pass; `use_preconfigured_tls` is deprecated in favour of `tls_backend_preconfigured` | names differ, behaviour the same | — |
 | C001-ADR-002 | brush-parser 0.5.0 | pass; bash mode is `ParserOptions { posix_mode: false, sh_mode: false, .. }` | names differ, behaviour the same | `unsafe` count by grep, not `cargo geiger` (architect, C001-T-099) |
 | C001-ADR-003 | process-wrap 11.0.0, nix 0.32.0 | pass; the Windows child starts suspended and is assigned to the job before it runs | — | — |
-| C001-ADR-004 | jsonschema 0.63.2 | pass; no reqwest or resolver feature reachable; 65-case smoke sample green | — | `MIT-0` licence of `borrow-or-share` (P-01) |
-| C001-ADR-005 | htmd 0.7.0 | pass on licence and API; declares no `rust-version`; stack overflow at about 2 000 nested elements on a 2 MiB stack (early signal for C001-T-005) | — | no `rust-version` (P-01) |
+| C001-ADR-004 | jsonschema 0.63.2 | pass; no reqwest or resolver feature reachable; 65-case smoke sample green | — | `MIT-0` allowed (P-01, decision 1) |
+| C001-ADR-005 | htmd 0.7.0 | pass on licence and API; declares no `rust-version`; stack overflow at about 2 000 nested elements on a 2 MiB stack (early signal for C001-T-005) | — | no `rust-version`: MSRV build counts (P-01, decision 2) |
 | C001-ADR-006 | ignore 0.4.35, globset 0.4.22, grep-regex 0.1.15, grep-searcher 0.1.18, grep-matcher 0.1.10 | pass | — | — |
-| C001-ADR-007 | lexopt 0.3.2 | pass; declares no `rust-version` | — | no `rust-version` (P-01) |
+| C001-ADR-007 | lexopt 0.3.2 | pass; declares no `rust-version` | — | no `rust-version`: MSRV build counts (P-01, decision 2) |
 | C001-ADR-008 | nix 0.32.0 | fail: `PathconfVar` has no case-sensitive variant on Apple targets | residual risk: macOS `case_rule_at` returns `Unknown` | stay on `Unknown` or revise C001-IF-011 §6 (P-01 at C001-T-100) |
 | C001-ADR-009 | hyper 1.13.0, hyper-util 0.1.21, tokio-rustls 0.26.6, url 2.5.9, idna 1.1.0, encoding_rs 0.8.44 | pass; reqwest 0.13 has no full custom-connector hook, so candidate A stands | — | — |
-| C001-ADR-010 | nix 0.32.0, crossterm_winapi 0.9.1, winapi-util 0.1.11 | fail: `crossterm_winapi` has no flush method | event-level drain (a safe read exists; a probe showed it also removes a partial line) | `crossterm_winapi`, `winapi-util` declare no `rust-version` (P-01) |
+| C001-ADR-010 | nix 0.32.0, crossterm_winapi 0.9.1, winapi-util 0.1.11 | fail: `crossterm_winapi` has no flush method | event-level drain (a safe read exists; a probe showed it also removes a partial line) | `crossterm_winapi`, `winapi-util` declare no `rust-version`: MSRV build counts (P-01, decision 2) |
 | Pseudo-terminal | portable-pty 0.9.0, conpty 0.7.0, `nix` `pty` (not pinned: input to C001-T-103) | expectrl 0.9.0 fails `cargo deny` (RUSTSEC-2026-0441) | candidate C drops out | no candidate sends Ctrl+C or Ctrl+Break to a child through a safe API (C001-T-103) |
 
 **Graph checks.** `cargo tree -d`: one version each of hyper, rustls, tokio-rustls, `nix`
@@ -36,23 +36,24 @@ all three platforms as soon as a task adds a crate to a workspace member.
 the workspace (not the forbidden `arbitrary_precision`).
 
 **`cargo deny check licenses bans advisories sources`** on the pinned set with the workspace
-`deny.toml`: advisories, bans and sources ok. Licences: one rejection, `MIT-0` on
-`borrow-or-share` 0.2.4 (via `jsonschema` → `referencing` → `fluent-uri`), pending P-01's decision
-below. `CDLA-Permissive-2.0` (`webpki-root-certs`) appeared only for targets outside the supported
+`deny.toml`: advisories, bans and sources ok. Licences: ok after P-01 allowed `MIT-0`
+(`borrow-or-share` 0.2.4, via `jsonschema` → `referencing` → `fluent-uri`; decision 1 below). `CDLA-Permissive-2.0` (`webpki-root-certs`) appeared only for targets outside the supported
 platforms; `deny.toml` now limits its graph to the supported targets.
 
 **MSRV.** Every crate that declares a `rust-version` declares 1.96 or lower (the `grep-*` crates
 declare 1.96, so the workspace MSRV can no longer go below 1.96); the pinned set builds on 1.98.
 
-## Open decisions (raised to P-01)
+## Decisions by P-01 (2026-11-29)
 
-1. **`MIT-0` licence** (`borrow-or-share`, required by `jsonschema`): the §5 row "licence outside
+1. **`MIT-0` licence** (`borrow-or-share`, required by `jsonschema`). The §5 row "licence outside
    the allow list" would have the architect supersede C001-ADR-004 with `boon`; MIT-0 is a
-   permissive, OSI-approved licence, and the constitution forbids only copyleft.
-2. **Crates without `rust-version`** (htmd, lexopt, crossterm_winapi, winapi-util): they build on
-   the 1.98 toolchain and the `msrv` CI job builds them on every pull request, but the done-when
-   item "every pinned version declares a `rust-version` at or below the workspace MSRV" cannot hold
-   for them, and §5 has no row for this case.
+   permissive, OSI-approved licence, and the constitution forbids only copyleft. P-01's answer
+   (verbatim): "Allow MIT-0 (Recommended)". `MIT-0` is in the `deny.toml` allow list; C001-ADR-004
+   stands.
+2. **Crates without `rust-version`** (htmd, lexopt, crossterm_winapi, winapi-util). §5 has no row
+   for this case. P-01's answer (verbatim): "MSRV build counts (Recommended)": a crate without
+   `rust-version` passes when it builds on the MSRV toolchain, which the `msrv` CI job checks on
+   every pull request. All four build with `cargo +1.98 check`.
 
 ## Notes for C001-T-100
 
