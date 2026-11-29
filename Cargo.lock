@@ -778,7 +778,9 @@ version = "0.1.0-alpha.1"
 dependencies = [
  "futures-core",
  "futures-util",
+ "jsonschema",
  "oxigent-protocol",
+ "serde",
  "serde_json",
  "tokio",
  "tokio-util",
