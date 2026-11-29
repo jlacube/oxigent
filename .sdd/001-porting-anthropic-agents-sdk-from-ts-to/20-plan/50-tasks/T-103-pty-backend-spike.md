@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-001, C001-T-003]
 implements: [C001-REQ-1201, C001-REQ-1234, C001-REQ-1239]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1201, C001-TS-1280, C001-TS-1289]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-027]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 273b26c, completed_at: 2026-11-29, notes: "portable-pty works on Linux/macOS/Windows without unsafe: 0x03->SIGINT/CTRL_C, kill SIGTERM, win32-input-mode Ctrl+Break->CTRL_BREAK; nix openpty lacks ctty; expectrl dropped; recommendation A for ADR-011." }
 ---
 
 # C001-T-103 — Spike: pseudo-terminal backend and Windows console control events
