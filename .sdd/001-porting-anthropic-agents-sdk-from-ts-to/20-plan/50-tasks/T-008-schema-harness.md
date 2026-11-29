@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-002, C001-T-007]
 implements: [C001-REQ-0118, C001-NFR-011]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01034, C001-TS-01035, C001-TS-07501, C001-TS-07502]
 components: [C001-COMP-001, C001-COMP-015]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 04156f4, completed_at: 2026-11-29, notes: "schemas/v1 + byte check, in-memory schema helper, TC-004 and TC-105 schema checks, blocking syn+rustdoc-JSON sheet checker" }
 ---
 
 # C001-T-008 — Schema validation and signature-sheet test harness

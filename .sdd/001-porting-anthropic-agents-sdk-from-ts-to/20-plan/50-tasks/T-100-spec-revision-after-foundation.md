@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-01"
-status: todo
+status: done
 depends_on: [C001-T-003, C001-T-004, C001-T-005, C001-T-103]
 implements: [C001-REQ-0204, C001-REQ-0236, C001-REQ-0237, C001-REQ-0239, C001-REQ-0240, C001-REQ-0241, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0449, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0520, C001-REQ-0522, C001-REQ-0523, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0531, C001-REQ-0608, C001-REQ-0609, C001-REQ-0617, C001-REQ-0618, C001-REQ-0629, C001-REQ-0630, C001-REQ-0631, C001-REQ-0632, C001-REQ-0633, C001-REQ-0634, C001-REQ-0635, C001-REQ-0729, C001-REQ-0757, C001-REQ-0834, C001-REQ-0836, C001-REQ-1239, C001-REQ-1243, C001-REQ-1244, C001-REQ-1248, C001-NFR-004]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02008, C001-TS-03005, C001-TS-0479, C001-TS-0517, C001-TS-
 components: [C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-011, C001-COMP-012, C001-COMP-013, C001-COMP-015, C001-COMP-016]
 risk_refs: [C001-RISK-014, C001-RISK-017]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: cd6d6a7, completed_at: 2026-11-29, notes: "spec revision done; D-001 closed; G2 and G3 re-approved by P-01 on 2026-11-29 (793972a, cd6d6a7)" }
 ---
 
 # C001-T-100 — Spec revision after Foundation: record the plan answers and ADR-derived constraints
