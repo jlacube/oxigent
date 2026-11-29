@@ -18,10 +18,16 @@ brush-parser.workspace = true
 # C001-ADR-004 (C001-T-020): tool input schemas; no default features (no resolver, no reqwest).
 jsonschema.workspace = true
 serde_json.workspace = true
+# The session task (C001-T-019).
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
+tokio-util.workspace = true
+futures-core.workspace = true
+futures-util.workspace = true
 
 [dev-dependencies]
 # The recording connector of the reference checks in tests/tool_schema.rs (C001-T-020).
-oxigent-model = { workspace = true, features = ["test-connector"] }
+oxigent-model = { workspace = true, features = ["test-connector", "mock"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test-util"] }
 
 [lints]
 workspace = true

@@ -13,6 +13,7 @@ pub mod process;
 pub mod prompt;
 pub mod runtime;
 pub mod secret;
+pub mod session;
 pub mod session_store;
 pub mod settings;
 pub mod tools;

@@ -1163,10 +1163,14 @@ name = "oxigent-core"
 version = "0.1.0-alpha.1"
 dependencies = [
  "brush-parser",
+ "futures-core",
+ "futures-util",
  "jsonschema",
  "oxigent-model",
  "oxigent-protocol",
  "serde_json",
+ "tokio",
+ "tokio-util",
 ]
 
 [[package]]
