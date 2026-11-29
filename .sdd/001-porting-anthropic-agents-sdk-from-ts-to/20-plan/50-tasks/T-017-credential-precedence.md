@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-007]
 implements: [C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-NFR-003]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-015]
 components: [C001-COMP-010]
 risk_refs: [C001-RISK-025]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 20c4c30, completed_at: 2026-11-29, notes: "Secret (redacted, zeroed on drop), precedence resolver with CredentialSource, ERR-AUTH-001; key helper run in T-050" }
 ---
 
 # C001-T-017 — Credential precedence, credential source and the Secret type
