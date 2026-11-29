@@ -87,12 +87,16 @@ jobs:
           $kept = $env:PATH -split ';' | Where-Object { $_ -and ($_ -notmatch '\\Git\\(usr\\)?bin\\?$') }
           "PATH=$($kept -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "OXIGENT_GIT_BASH_PATH=" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Check that bash is not found
+      - name: Check that no Git Bash is on PATH
+        # The WSL launcher %SystemRoot%\System32\bash.exe may stay: the SDK never uses it
+        # (C001-REQ-0522, C001-TS-0541).
         run: |
-          if (Get-Command bash -ErrorAction SilentlyContinue) {
-            Write-Error "bash is still on PATH: $((Get-Command bash).Source)"; exit 1
-          }
-          Write-Output "bash not on PATH"
+          $wsl = Join-Path $env:SystemRoot 'System32'
+          $found = @(Get-Command bash -All -ErrorAction SilentlyContinue |
+            Where-Object { (Split-Path $_.Source -Parent) -ne $wsl } |
+            ForEach-Object Source)
+          if ($found.Count -gt 0) { Write-Error "Git Bash still on PATH: $($found -join ', ')"; exit 1 }
+          Write-Output "no Git Bash on PATH"
       - name: Run the nogitbash_ groups
         run: python scripts/ci/run_filtered_tests.py nogitbash_ --workspace
 
