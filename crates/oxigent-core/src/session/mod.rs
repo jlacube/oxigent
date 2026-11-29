@@ -9,6 +9,7 @@
 //! interrupt and cancel.
 
 pub mod assemble;
+pub mod fallback;
 pub mod init;
 pub mod result;
 pub mod turn;
@@ -28,7 +29,7 @@ use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
     ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
-    DiagnosticCode, DiagnosticLevel, Message, MessageId, SessionId, StreamEventMessage,
+    DiagnosticCode, DiagnosticLevel, Message, MessageId, SessionId, StopReason, StreamEventMessage,
     SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock, UserMessage,
 };
 use serde_json::{Value, json};
@@ -40,6 +41,7 @@ use crate::diagnostics::Diagnostics;
 use crate::permission::gate::PermissionGate;
 use crate::tools::dispatch::{DispatchTool, Dispatcher};
 use assemble::Assembler;
+use fallback::Fallbacks;
 use init::{InitFacts, init_message};
 use result::{TurnOutcome, TurnStats, build_result};
 use turn::Next;
@@ -78,6 +80,8 @@ pub struct SessionSpec {
     /// Whether raw stream events are forwarded as stream-event messages (C001-REQ-0123; off by
     /// default, C001-REQ-0126).
     pub partial_messages: bool,
+    /// The fallback models, resolved and validated (`fallback::validate`, C001-REQ-0213).
+    pub fallback_models: Vec<String>,
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -206,6 +210,9 @@ pub fn start_query(
 }
 
 struct Session {
+    /// The model requests go to: the start model, then each fallback switched to.
+    model: String,
+    fallbacks: Fallbacks,
     spec: SessionSpec,
     client: Arc<dyn ModelClient>,
     output: mpsc::Sender<Message>,
@@ -226,6 +233,8 @@ async fn run(
     output: mpsc::Sender<Message>,
 ) {
     let mut session = Session {
+        model: spec.init.model.clone(),
+        fallbacks: Fallbacks::new(spec.fallback_models.clone()),
         client,
         output,
         conversation: Vec::new(),
@@ -323,9 +332,21 @@ impl Session {
         loop {
             let (assembler, failure) = self.one_request(stats, &turn_cancel).await?;
             if let Some(failure) = failure {
+                // HTTP 529 after the last retry moves to the next fallback (C001-REQ-0215).
+                if failure.is_overload_exhausted() && self.switch_model("persistent overload") {
+                    let _ = self.step(TurnEvent::Resend);
+                    continue;
+                }
+                self.append_response(&assembler);
                 return self.api_failure(failure).await;
             }
             let stop_reason = assembler.stop_reason().cloned();
+            // A refusal is resent to the next untried fallback, without its content (C001-REQ-0214).
+            if stop_reason == Some(StopReason::Refusal) && self.switch_model("a refusal") {
+                let _ = self.step(TurnEvent::Resend);
+                continue;
+            }
+            self.append_response(&assembler);
             let calls = turn::tool_calls(assembler.raw_blocks());
             match turn::next_step(stop_reason.as_ref()) {
                 Next::RunTools => {
@@ -381,7 +402,7 @@ impl Session {
         let assembled = assemble_request(
             spec.table,
             &RequestParts {
-                model: &spec.init.model,
+                model: &self.model,
                 system: &spec.system_prompt,
                 tools: &spec.tool_definitions,
                 messages: &self.conversation,
@@ -454,13 +475,33 @@ impl Session {
         }
         stats.duration_api += api_started.elapsed();
         self.record_usage(&assembler);
+        Ok((assembler, failure))
+    }
+
+    /// Appends a response's content to the conversation, unchanged: thinking signatures included
+    /// (C001-REQ-0220, C001-REQ-0108).
+    fn append_response(&mut self, assembler: &Assembler) {
         if !assembler.raw_blocks().is_empty() {
-            // The blocks go back unchanged, thinking signatures included (C001-REQ-0220,
-            // C001-REQ-0108).
             self.conversation
                 .push(json!({"role": "assistant", "content": assembler.raw_blocks()}));
         }
-        Ok((assembler, failure))
+    }
+
+    /// Moves the session to its next untried fallback model; false when none is left.
+    fn switch_model(&mut self, why: &str) -> bool {
+        let Some(next) = self.fallbacks.next_untried() else {
+            return false;
+        };
+        self.spec.diagnostics.emit(
+            DiagnosticLevel::Info,
+            None,
+            format!(
+                "switching from model {} to fallback model {next} after {why}",
+                self.model
+            ),
+        );
+        self.model = next;
+        true
     }
 
     /// A stream-event message carrying a raw event (C001-REQ-0123).
@@ -502,7 +543,7 @@ impl Session {
         let text = failure.to_string();
         let api = ApiAssistantMessage::new(
             "",
-            self.spec.init.model.clone(),
+            self.model.clone(),
             vec![ContentBlock::Text { text: text.clone() }],
         );
         let mut message = AssistantMessage::new(MessageId::new_random(), self.spec.session_id, api);

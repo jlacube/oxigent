@@ -44,6 +44,7 @@ fn spec() -> SessionSpec {
         tools: Vec::new(),
         gate: Arc::new(AllowAll),
         partial_messages: false,
+        fallback_models: Vec::new(),
     }
 }
 

@@ -57,6 +57,42 @@ pub struct FinalFailure {
     pub category: AssistantErrorCategory,
     /// Retries made before it.
     pub retries: u32,
+    /// Whether it was retryable and the retries ran out (rather than a final class, a failure
+    /// after an emitted assistant message, or a cancellation).
+    pub exhausted: bool,
+}
+
+impl FinalFailure {
+    /// Whether overload persisted through the last retry: HTTP 529, or an SSE `overloaded_error`
+    /// (treated as 529, C001-IF-014 §7), with the retries used up. The runtime then switches to
+    /// the next fallback model (C001-REQ-0215).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use oxigent_model::retry::FinalFailure;
+    /// use oxigent_model::seam::ModelFailure;
+    /// use oxigent_protocol::AssistantErrorCategory;
+    ///
+    /// let overloaded = FinalFailure {
+    ///     failure: ModelFailure::Status {
+    ///         status: 529, retry_after: None, error_type: None, message: String::new(),
+    ///     },
+    ///     category: AssistantErrorCategory::Overloaded,
+    ///     retries: 10,
+    ///     exhausted: true,
+    /// };
+    /// assert!(overloaded.is_overload_exhausted());
+    /// ```
+    #[must_use]
+    pub fn is_overload_exhausted(&self) -> bool {
+        self.exhausted
+            && match &self.failure {
+                ModelFailure::Status { status, .. } => *status == 529,
+                ModelFailure::StreamError { error_type, .. } => error_type == "overloaded_error",
+                _ => false,
+            }
+    }
 }
 
 impl fmt::Display for FinalFailure {
@@ -233,10 +269,15 @@ struct Driver {
 
 impl Driver {
     fn finish(&mut self, failure: ModelFailure) {
+        self.finish_with(failure, false);
+    }
+
+    fn finish_with(&mut self, failure: ModelFailure, exhausted: bool) {
         self.ready.push_back(Err(FinalFailure {
             category: category(&failure),
             failure,
             retries: self.retries,
+            exhausted,
         }));
         self.done = true;
     }
@@ -244,8 +285,12 @@ impl Driver {
     fn fail(&mut self, failure: ModelFailure) {
         self.current = None;
         let retryable = failure.class() == FailureClass::Retryable && !self.emitted;
-        if !retryable || self.retries >= self.policy.max_retries {
+        if !retryable {
             self.finish(failure);
+            return;
+        }
+        if self.retries >= self.policy.max_retries {
+            self.finish_with(failure, true);
             return;
         }
         self.retries += 1;
@@ -470,6 +515,7 @@ mod tests {
             },
             category: AssistantErrorCategory::Unknown,
             retries: 0,
+            exhausted: false,
         };
         assert_eq!(
             failure.to_string(),

@@ -110,6 +110,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         tools: dispatch,
         gate: Arc::new(AllowAll),
         partial_messages: false,
+        fallback_models: Vec::new(),
     }
 }
 
