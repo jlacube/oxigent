@@ -443,3 +443,275 @@ async fn dispatch_a_panicking_handler_never_aborts_the_caller() {
         Some(ToolErrorKind::HandlerPanicked)
     );
 }
+
+// -------------------------------------------------------------------------------------------
+// C001-T-113 extension of C001-TC-020: the scenarios as written, asserting request 2 and the
+// result message through the session task and the mocked model client.
+// -------------------------------------------------------------------------------------------
+
+mod common;
+
+use common::{Behavior, Fixture};
+use oxigent_core::session::start_query;
+use oxigent_model::mock::{MockModelClient, Turn};
+use oxigent_protocol::{Message, ResultSubtype, TerminalReason};
+
+async fn run_session(
+    fixtures: &[Fixture],
+    responses: Vec<Turn>,
+    text: &str,
+) -> (MockModelClient, Vec<Message>) {
+    let mock = MockModelClient::new();
+    for r in responses {
+        mock.push(r);
+    }
+    let spec = common::spec_fixtures(fixtures);
+    let messages = common::collect(start_query(
+        spec,
+        Arc::new(mock.clone()),
+        common::prompt(text),
+    ))
+    .await;
+    (mock, messages)
+}
+
+fn lookup(order: &str) -> Value {
+    common::call("toolu_01", "lookup_order", json!({"order_id": order}))
+}
+
+fn two_responses(first: &[Value], last_text: &str) -> Vec<Turn> {
+    vec![
+        common::response("m1", first, "tool_use"),
+        common::response("m2", &[common::text(last_text)], "end_turn"),
+    ]
+}
+
+#[tokio::test]
+async fn ts_03010_valid_and_allowed() {
+    let f = Fixture::lookup_order(Behavior::Lookup);
+    let (mock, _) = run_session(
+        std::slice::from_ref(&f),
+        two_responses(&[lookup("7")], "ok"),
+        "Find order 7",
+    )
+    .await;
+    assert_eq!(f.run_count(), 1);
+    assert_eq!(
+        common::result_text(&common::results_of_request(&mock, 1)[0]),
+        "Order 7"
+    );
+}
+
+#[tokio::test]
+async fn ts_03014_text_image_text() {
+    let f = Fixture::lookup_order(Behavior::Content(
+        vec![
+            ToolResultContent::Text {
+                text: "Order 7".into(),
+            },
+            ToolResultContent::Image {
+                source: oxigent_protocol::ImageSource::new("image/png", "iVBORw0KGgoAAAAN"),
+            },
+            ToolResultContent::Text { text: "end".into() },
+        ],
+        false,
+    ));
+    let (mock, _) = run_session(
+        std::slice::from_ref(&f),
+        two_responses(&[lookup("7")], "ok"),
+        "Find order 7",
+    )
+    .await;
+    let result = &common::results_of_request(&mock, 1)[0];
+    assert_eq!(result["is_error"], false);
+    assert_eq!(
+        result["content"],
+        json!([
+            {"type": "text", "text": "Order 7"},
+            {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "iVBORw0KGgoAAAAN"}},
+            {"type": "text", "text": "end"}
+        ])
+    );
+}
+
+#[tokio::test]
+async fn ts_03015_a_result_marked_as_an_error() {
+    let f = Fixture::lookup_order(Behavior::Content(
+        vec![ToolResultContent::Text {
+            text: "Order not found".into(),
+        }],
+        true,
+    ));
+    let (mock, _) = run_session(
+        std::slice::from_ref(&f),
+        two_responses(&[lookup("999")], "ok"),
+        "Find order 999",
+    )
+    .await;
+    let result = &common::results_of_request(&mock, 1)[0];
+    assert_eq!(common::result_text(result), "Order not found");
+    assert_eq!(result["is_error"], true);
+}
+
+#[tokio::test]
+async fn ts_03016_handler_returns_an_error() {
+    let f = Fixture::lookup_order(Behavior::Error("database unavailable"));
+    let (mock, messages) = run_session(
+        std::slice::from_ref(&f),
+        two_responses(&[lookup("7")], "ok"),
+        "Find order 7",
+    )
+    .await;
+    let result = &common::results_of_request(&mock, 1)[0];
+    assert_eq!(result["is_error"], true);
+    assert_eq!(common::result_text(result), "database unavailable");
+    assert_eq!(common::result_of(&messages).subtype, ResultSubtype::Success);
+}
+
+#[tokio::test]
+async fn ts_03017_handler_panics() {
+    let f = Fixture::lookup_order(Behavior::Panic("boom"));
+    let (mock, messages) = run_session(
+        std::slice::from_ref(&f),
+        two_responses(&[lookup("7")], "ok"),
+        "Find order 7",
+    )
+    .await;
+    let result = &common::results_of_request(&mock, 1)[0];
+    assert_eq!(result["is_error"], true);
+    assert_eq!(
+        common::result_text(result),
+        "Tool lookup_order failed unexpectedly."
+    );
+    assert_eq!(common::result_of(&messages).subtype, ResultSubtype::Success);
+}
+
+#[tokio::test(start_paused = true)]
+async fn ts_03018_a_panic_does_not_disturb_a_concurrent_call() {
+    let boom = Fixture::with(
+        "ro_boom",
+        true,
+        json!({"type": "object"}),
+        Behavior::Panic("boom"),
+    );
+    let sleep = Fixture::sleeper("ro_sleep", true);
+    let calls = [
+        common::call("b", "ro_boom", json!({})),
+        common::call("s", "ro_sleep", json!({"ms": 100})),
+    ];
+    let (mock, _) = run_session(&[boom, sleep], two_responses(&calls, "ok"), "Run both").await;
+    let results = common::results_of_request(&mock, 1);
+    assert_eq!(results[0]["is_error"], true);
+    assert_eq!(results[1]["is_error"], false);
+    assert_eq!(common::result_text(&results[1]), "slept s");
+}
+
+#[tokio::test]
+async fn ts_03022_the_model_sees_the_error_and_finishes() {
+    let f = Fixture::lookup_order(Behavior::Error("nope"));
+    let (mock, messages) = run_session(
+        std::slice::from_ref(&f),
+        two_responses(&[lookup("7")], "Sorry"),
+        "Find order 7",
+    )
+    .await;
+    assert_eq!(mock.requests().len(), 2);
+    let result = common::result_of(&messages);
+    assert_eq!(result.subtype, ResultSubtype::Success);
+    assert_eq!(result.terminal_reason, Some(TerminalReason::Completed));
+    assert_eq!(result.result.as_deref(), Some("Sorry"));
+}
+
+#[tokio::test]
+async fn ts_03023_three_failing_calls_in_one_response() {
+    let f = Fixture::lookup_order(Behavior::Error("down"));
+    let calls: Vec<Value> = ["a", "b", "c"]
+        .iter()
+        .map(|id| common::call(id, "lookup_order", json!({"order_id": "1"})))
+        .collect();
+    let (mock, messages) = run_session(
+        std::slice::from_ref(&f),
+        two_responses(&calls, "ok"),
+        "Find three orders",
+    )
+    .await;
+    let results = common::results_of_request(&mock, 1);
+    assert_eq!(results.len(), 3);
+    assert!(results.iter().all(|r| r["is_error"] == true));
+    assert_eq!(common::result_of(&messages).subtype, ResultSubtype::Success);
+}
+
+type Interval = (tokio::time::Instant, tokio::time::Instant);
+
+fn overlap(a: Interval, b: Interval) -> bool {
+    a.0 < b.1 && b.0 < a.1
+}
+
+#[tokio::test(start_paused = true)]
+async fn ts_03032_mixed_response_of_five_calls() {
+    let ro = Fixture::sleeper("ro_sleep", true);
+    let rw = Fixture::sleeper("rw_sleep", false);
+    let input = json!({"ms": 200});
+    let calls = [
+        common::call("A", "ro_sleep", input.clone()),
+        common::call("B", "ro_sleep", input.clone()),
+        common::call("C", "rw_sleep", input.clone()),
+        common::call("D", "ro_sleep", input.clone()),
+        common::call("E", "ro_sleep", input),
+    ];
+    let _ = run_session(
+        &[ro.clone(), rw.clone()],
+        two_responses(&calls, "ok"),
+        "Run five",
+    )
+    .await;
+    let (a, b, c) = (ro.interval("A"), ro.interval("B"), rw.interval("C"));
+    let (d, e) = (ro.interval("D"), ro.interval("E"));
+    assert!(overlap(a, b));
+    assert!(
+        c.0 >= a.1 && c.0 >= b.1,
+        "C starts after A and B have ended"
+    );
+    assert!(d.0 >= c.1 && e.0 >= c.1, "D and E start after C has ended");
+    assert!(overlap(d, e));
+}
+
+#[tokio::test(start_paused = true)]
+async fn ts_03033_two_consecutive_mutating_calls_never_overlap() {
+    let rw = Fixture::sleeper("rw_sleep", false);
+    let input = json!({"ms": 200});
+    let calls = [
+        common::call("1", "rw_sleep", input.clone()),
+        common::call("2", "rw_sleep", input),
+    ];
+    let _ = run_session(
+        std::slice::from_ref(&rw),
+        two_responses(&calls, "ok"),
+        "Run two",
+    )
+    .await;
+    assert!(rw.interval("2").0 >= rw.interval("1").1);
+}
+
+#[tokio::test(start_paused = true)]
+async fn ts_03036_two_calls_of_a_custom_tool_by_declaration() {
+    for (name, read_only, overlapping) in [("ro_sleep", true, true), ("rw_sleep", false, false)] {
+        let tool = Fixture::sleeper(name, read_only);
+        let input = json!({"ms": 200});
+        let calls = [
+            common::call("1", name, input.clone()),
+            common::call("2", name, input),
+        ];
+        let _ = run_session(
+            std::slice::from_ref(&tool),
+            two_responses(&calls, "ok"),
+            "Run two",
+        )
+        .await;
+        assert_eq!(
+            overlap(tool.interval("1"), tool.interval("2")),
+            overlapping,
+            "{name}"
+        );
+    }
+}

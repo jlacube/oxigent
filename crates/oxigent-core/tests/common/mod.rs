@@ -169,7 +169,11 @@ pub fn response(id: &str, blocks: &[Value], stop: &str) -> Turn {
                     ));
             }
             Some("tool_use") => {
-                let json_text = block["input"].to_string();
+                // `__raw_input` carries input JSON text that is not built as a value (deep nesting).
+                let json_text = block
+                    .get("__raw_input")
+                    .and_then(Value::as_str)
+                    .map_or_else(|| block["input"].to_string(), str::to_owned);
                 let (a, b) = json_text.split_at(json_text.len() / 2);
                 turn = turn
                     .event(RawEvent::new(
@@ -204,4 +208,190 @@ pub fn result_of(messages: &[Message]) -> &ResultMessage {
         Some(Message::Result(r)) => r,
         other => panic!("the last message is the result: {other:?}"),
     }
+}
+
+/// What a fixture tool does (CAP-03 fixtures).
+#[derive(Clone, Debug)]
+pub enum Behavior {
+    /// Returns "Order <order_id>".
+    Lookup,
+    /// Returns these blocks.
+    Content(Vec<ToolResultContent>, bool),
+    /// Returns a handler error with this text.
+    Error(&'static str),
+    /// Panics with this message.
+    Panic(&'static str),
+    /// Waits the input's `ms` milliseconds.
+    Sleep,
+}
+
+/// A fixture tool: counts its runs and records each run's start and end.
+#[derive(Clone)]
+pub struct Fixture {
+    pub name: &'static str,
+    pub read_only: bool,
+    pub schema: Value,
+    pub behavior: Behavior,
+    pub runs: Arc<Mutex<Vec<(String, tokio::time::Instant, tokio::time::Instant)>>>,
+}
+
+impl Fixture {
+    pub fn lookup_order(behavior: Behavior) -> Self {
+        Self {
+            name: "lookup_order",
+            read_only: false,
+            schema: json!({"type":"object","properties":{"order_id":{"type":"string"}},"required":["order_id"]}),
+            behavior,
+            runs: Arc::default(),
+        }
+    }
+
+    pub fn sleeper(name: &'static str, read_only: bool) -> Self {
+        Self {
+            name,
+            read_only,
+            schema: json!({"type": "object", "properties": {"ms": {"type": "integer"}}}),
+            behavior: Behavior::Sleep,
+            runs: Arc::default(),
+        }
+    }
+
+    pub fn with(name: &'static str, read_only: bool, schema: Value, behavior: Behavior) -> Self {
+        Self {
+            name,
+            read_only,
+            schema,
+            behavior,
+            runs: Arc::default(),
+        }
+    }
+
+    pub fn run_count(&self) -> usize {
+        self.runs.lock().unwrap().len()
+    }
+
+    /// (start, end) of the run for `tool_use_id`.
+    pub fn interval(&self, id: &str) -> (tokio::time::Instant, tokio::time::Instant) {
+        let runs = self.runs.lock().unwrap();
+        let (_, start, end) = runs.iter().find(|(i, _, _)| i == id).expect("run recorded");
+        (*start, *end)
+    }
+}
+
+impl ToolHandler for Fixture {
+    fn name(&self) -> &str {
+        self.name
+    }
+
+    fn read_only(&self) -> bool {
+        self.read_only
+    }
+
+    fn call(
+        &self,
+        input: Value,
+        ctx: CallContext,
+    ) -> BoxFuture<'static, Result<CallOutput, String>> {
+        let behavior = self.behavior.clone();
+        let runs = Arc::clone(&self.runs);
+        Box::pin(async move {
+            let start = tokio::time::Instant::now();
+            let outcome = match behavior {
+                Behavior::Lookup => Ok(CallOutput {
+                    content: vec![ToolResultContent::Text {
+                        text: format!("Order {}", input["order_id"].as_str().unwrap_or_default()),
+                    }],
+                    is_error: false,
+                }),
+                Behavior::Content(content, is_error) => Ok(CallOutput { content, is_error }),
+                Behavior::Error(text) => Err(text.to_owned()),
+                Behavior::Panic(message) => {
+                    runs.lock()
+                        .unwrap()
+                        .push((ctx.tool_use_id.clone(), start, start));
+                    panic!("{message}");
+                }
+                Behavior::Sleep => {
+                    tokio::time::sleep(Duration::from_millis(input["ms"].as_u64().unwrap_or(0)))
+                        .await;
+                    Ok(CallOutput {
+                        content: vec![ToolResultContent::Text {
+                            text: format!("slept {}", ctx.tool_use_id),
+                        }],
+                        is_error: false,
+                    })
+                }
+            };
+            runs.lock().unwrap().push((
+                ctx.tool_use_id.clone(),
+                start,
+                tokio::time::Instant::now(),
+            ));
+            outcome
+        })
+    }
+}
+
+/// A spec with these fixture tools; `lookup_order` is described as "Looks up an order".
+pub fn spec_fixtures(fixtures: &[Fixture]) -> SessionSpec {
+    let mut spec = spec_with(&[]);
+    spec.tools = fixtures
+        .iter()
+        .map(|f| DispatchTool {
+            handler: Arc::new(f.clone()),
+            schema: Arc::new(compile(&f.schema).expect("schema")),
+        })
+        .collect();
+    spec.tool_definitions = fixtures
+        .iter()
+        .map(|f| {
+            let description = if f.name == "lookup_order" {
+                "Looks up an order"
+            } else {
+                "Fixture tool"
+            };
+            json!({"name": f.name, "description": description, "input_schema": f.schema})
+        })
+        .collect();
+    spec.init.tools = fixtures.iter().map(|f| f.name.to_owned()).collect();
+    spec
+}
+
+/// A call of `name`.
+pub fn call(id: &str, name: &str, input: Value) -> Value {
+    json!({"type": "tool_use", "id": id, "name": name, "input": input})
+}
+
+/// A call whose input is this JSON text, sent as is.
+pub fn call_raw(id: &str, name: &str, raw: String) -> Value {
+    json!({"type": "tool_use", "id": id, "name": name, "__raw_input": raw})
+}
+
+fn strip_markers(value: &mut Value) {
+    match value {
+        Value::Object(map) => {
+            map.remove("cache_control");
+            map.values_mut().for_each(strip_markers);
+        }
+        Value::Array(items) => items.iter_mut().for_each(strip_markers),
+        _ => {}
+    }
+}
+
+/// The blocks of the last message of request `n` (0-based), without cache markers.
+pub fn results_of_request(mock: &oxigent_model::mock::MockModelClient, n: usize) -> Vec<Value> {
+    let body = &mock.requests()[n].body;
+    let mut last = body["messages"].as_array().unwrap().last().unwrap()["content"].clone();
+    strip_markers(&mut last);
+    last.as_array().unwrap().clone()
+}
+
+/// The text of a tool result block in request form.
+pub fn result_text(block: &Value) -> String {
+    block["content"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|c| c["text"].as_str())
+        .collect()
 }
