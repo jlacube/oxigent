@@ -10,8 +10,22 @@ repository.workspace = true
 publish = false
 readme = "README.md"
 
+[features]
+# The mocked model client (C001-T-009); used only as a dev-dependency feature by oxigent-core,
+# oxigent-tools, oxigent and oxigent-it.
+mock = ["dep:futures-util"]
+
 [dependencies]
 oxigent-protocol.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["sync", "time", "macros"] }
+tokio-util.workspace = true
+futures-core.workspace = true
+futures-util = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test-util"] }
+futures-util.workspace = true
 
 [lints]
 workspace = true

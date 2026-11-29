@@ -34,6 +34,13 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 proptest = "1.9.0"
 trybuild = "1.0.110"
 
+# Async runtime crates, added by C001-T-009 (model-client seam); tokio is the runtime every ADR
+# assumes (reqwest, hyper-util, process-wrap `tokio1`).
+tokio = { version = "1.54.1", default-features = false }
+tokio-util = { version = "0.7.20", default-features = false }
+futures-core = { version = "0.3.34", default-features = false, features = ["std"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+
 # Third-party crates pinned by C001-T-003 (docs/dependencies.md). Minimum versions here,
 # exact versions in Cargo.lock. A crate is added to a member only by the task that uses it.
 # C001-ADR-001 (oxigent-model only)
