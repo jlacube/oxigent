@@ -6,6 +6,7 @@
 //! the remaining (unknown) fields can be kept for a lossless round trip (C001-REQ-0118).
 
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 
 use serde_json::{Map, Value};
 
@@ -91,6 +92,44 @@ macro_rules! open_string_enum {
     };
 }
 pub(crate) use open_string_enum;
+
+/// Implements the JSON form of a closed string enum: each variant maps to one string, any other
+/// string is an error naming the expected values.
+macro_rules! closed_string_enum {
+    ($ty:ident, $what:literal { $($variant:ident => $text:literal),+ $(,)? }) => {
+        impl $ty {
+            /// The JSON string of this value.
+            pub(crate) fn as_json_str(&self) -> &'static str {
+                match self {
+                    $(Self::$variant => $text,)+
+                }
+            }
+        }
+
+        impl $crate::json::ToJson for $ty {
+            fn to_json_value(&self) -> ::serde_json::Value {
+                ::serde_json::Value::String(self.as_json_str().to_owned())
+            }
+        }
+
+        impl $crate::json::FromJson for $ty {
+            fn from_json_value(value: ::serde_json::Value) -> Result<Self, $crate::ProtocolError> {
+                match value {
+                    $(::serde_json::Value::String(text) if text == $text => Ok(Self::$variant),)+
+                    other => Err($crate::ProtocolError::new(format!(
+                        "{}: expected one of {}, found {}",
+                        $what,
+                        [$(concat!("\"", $text, "\"")),+].join(", "),
+                        other
+                    ))),
+                }
+            }
+        }
+
+        $crate::json::serde_via_json!($ty);
+    };
+}
+pub(crate) use closed_string_enum;
 
 /// A short name of the JSON kind of `value`, for error messages.
 pub(crate) fn kind(value: &Value) -> &'static str {
@@ -325,6 +364,20 @@ impl FromJson for f64 {
         value
             .as_f64()
             .ok_or_else(|| ProtocolError::new(format!("expected a number, found {}", kind(&value))))
+    }
+}
+
+impl ToJson for PathBuf {
+    /// A path is written as a JSON string; a path that is not valid Unicode is written with its
+    /// invalid sequences replaced by U+FFFD.
+    fn to_json_value(&self) -> Value {
+        Value::String(self.to_string_lossy().into_owned())
+    }
+}
+
+impl FromJson for PathBuf {
+    fn from_json_value(value: Value) -> Result<Self, ProtocolError> {
+        String::from_json_value(value).map(PathBuf::from)
     }
 }
 

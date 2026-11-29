@@ -36,12 +36,16 @@ pub mod usage;
 pub use content::{
     ContentBlock, ImageSource, ToolErrorKind, ToolResultBlock, ToolResultContent, UserContentBlock,
 };
+pub use diagnostic::{Diagnostic, DiagnosticCode, DiagnosticLevel};
 pub use ids::{IdParseError, MessageId, SessionId};
 pub use message::{
     ApiAssistantMessage, ApiUserMessage, AssistantMessage, Message, ProtocolError,
     StreamEventMessage, UnknownMessage, UserMessage,
 };
-pub use permission::PermissionMode;
+pub use permission::{
+    PermissionMode, PermissionRule, PermissionUpdate, PermissionUpdateKind, RuleBehavior,
+    RuleParseError, UpdateDestination,
+};
 pub use result::{
     AssistantErrorCategory, PermissionDenial, ResultMessage, ResultSubtype, StopReason,
     TerminalReason,

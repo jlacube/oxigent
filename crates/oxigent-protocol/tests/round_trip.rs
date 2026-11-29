@@ -5,7 +5,8 @@
 //! subtype round-trip through JSON text) and C001-TS-01035 (unknown variants and non-ASCII text
 //! round-trip), plus the protocol side of C001-TS-01031, C001-TS-01038 and C001-TS-01039 (one arm
 //! per variant; every message identified; identifiers unique across threads). The session-level
-//! parts of those three scenarios run in C001-TC-017 (C001-T-019).
+//! parts of those three scenarios run in C001-TC-017 (C001-T-019). C001-T-007 adds results built
+//! by `ResultMessage::new` to the generators and a round trip of generated permission updates.
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -13,9 +14,10 @@ use oxigent_protocol::{
     ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantErrorCategory, AssistantMessage,
     CompactBoundaryMessage, CompactMetadata, CompactTrigger, ContentBlock, CredentialSource,
     ImageSource, InfoLevel, InformationalMessage, InitMessage, Message, MessageId,
-    PermissionDeniedMessage, PermissionMode, SessionId, Status, StatusMessage, StopReason,
-    StreamEventMessage, SystemMessage, ToolErrorKind, ToolResultBlock, ToolResultContent,
-    UnknownMessage, Usage, UserContentBlock, UserMessage,
+    PermissionDeniedMessage, PermissionMode, PermissionRule, PermissionUpdate,
+    PermissionUpdateKind, ResultMessage, RuleBehavior, SessionId, Status, StatusMessage,
+    StopReason, StreamEventMessage, SystemMessage, TerminalReason, ToolErrorKind, ToolResultBlock,
+    ToolResultContent, UnknownMessage, UpdateDestination, Usage, UserContentBlock, UserMessage,
 };
 use proptest::prelude::*;
 use serde::de::DeserializeOwned;
@@ -417,9 +419,42 @@ fn system() -> BoxedStrategy<Message> {
         .boxed()
 }
 
-/// Result messages have no public constructor yet (C001-T-007 adds the one that pairs the subtype
-/// with the terminal reason), so they are generated as JSON and read once.
+/// Result messages: built through `ResultMessage::new` (valid subtype pairs only, C001-T-007) or
+/// generated as JSON and read once (any subtype and terminal reason, as a reader may meet them).
 fn result() -> BoxedStrategy<Message> {
+    prop_oneof![constructed_result(), result_from_json()].boxed()
+}
+
+/// Results built by the constructor that pairs the subtype with the terminal reason.
+fn constructed_result() -> BoxedStrategy<Message> {
+    (
+        (message_id(), session_id(), text()),
+        proptest::option::of(open_enum::<TerminalReason>(TERMINAL_REASONS)),
+        proptest::option::of(open_enum::<StopReason>(STOP_REASONS)),
+        (usage(), any::<u64>(), any::<u32>(), 0.0_f64..1.0e6),
+        prop::collection::vec(text(), 0..3),
+        prop::collection::vec(message_id(), 0..3),
+    )
+        .prop_filter_map(
+            "unknown terminal reason",
+            |((uuid, session, text), terminal, stop, (usage, ms, turns, cost), errors, users)| {
+                let mut result = ResultMessage::new(uuid, session, terminal, text).ok()?;
+                result.stop_reason = stop;
+                result.usage = usage;
+                result.duration_ms = ms;
+                result.num_turns = turns;
+                result.total_cost_usd = cost;
+                if result.subtype.is_error_subtype() {
+                    result.errors.extend(errors);
+                }
+                result.user_message_uuids = users;
+                Some(Message::Result(result))
+            },
+        )
+        .boxed()
+}
+
+fn result_from_json() -> BoxedStrategy<Message> {
     let denial = (text(), text(), json_object(), text()).prop_map(|(name, id, input, reason)| {
         json!({"tool_name": name, "tool_use_id": id, "tool_input": input, "reason": reason})
     });
@@ -903,4 +938,61 @@ fn ts_01039_identifiers_from_concurrent_threads_are_distinct() {
     }
     assert_eq!(sessions.len(), 40_000);
     assert_eq!(messages.len(), 40_000);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Permission updates (C001-T-007): not part of the message enum, round-tripped on their own
+// ---------------------------------------------------------------------------------------------
+
+fn permission_rule() -> BoxedStrategy<PermissionRule> {
+    (
+        prop_oneof![Just("*".to_owned()), "[A-Za-z0-9_-]{1,64}"],
+        proptest::option::of(any::<String>().prop_filter("empty specifier", |s| !s.is_empty())),
+    )
+        .prop_map(|(tool, specifier)| PermissionRule::new(tool, specifier).expect("valid parts"))
+        .boxed()
+}
+
+fn permission_update() -> BoxedStrategy<PermissionUpdate> {
+    let behavior = prop::sample::select(vec![
+        RuleBehavior::Allow,
+        RuleBehavior::Ask,
+        RuleBehavior::Deny,
+    ]);
+    let rules = prop::collection::vec(permission_rule(), 0..4);
+    let dirs = prop::collection::vec(text().prop_map(std::path::PathBuf::from), 0..3).boxed();
+    let kind = prop_oneof![
+        (behavior.clone(), rules.clone())
+            .prop_map(|(behavior, rules)| PermissionUpdateKind::AddRules { behavior, rules }),
+        (behavior.clone(), rules.clone())
+            .prop_map(|(behavior, rules)| PermissionUpdateKind::ReplaceRules { behavior, rules }),
+        (behavior, rules)
+            .prop_map(|(behavior, rules)| PermissionUpdateKind::RemoveRules { behavior, rules }),
+        open_enum::<PermissionMode>(PERMISSION_MODES)
+            .prop_map(|mode| PermissionUpdateKind::SetMode { mode }),
+        dirs.clone()
+            .prop_map(|directories| PermissionUpdateKind::AddDirectories { directories }),
+        dirs.prop_map(|directories| PermissionUpdateKind::RemoveDirectories { directories }),
+    ];
+    let destination = prop::sample::select(vec![
+        UpdateDestination::Session,
+        UpdateDestination::Project,
+        UpdateDestination::Local,
+        UpdateDestination::User,
+    ]);
+    (kind, destination)
+        .prop_map(|(kind, destination)| PermissionUpdate::new(kind, destination))
+        .boxed()
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(2_000))]
+
+    /// Every permission update kind, behavior and destination round-trips through JSON text.
+    #[test]
+    fn generated_permission_updates_round_trip(original in permission_update()) {
+        let text = serde_json::to_string(&original).expect("serialises");
+        let read: PermissionUpdate = serde_json::from_str(&text).expect("deserialises");
+        prop_assert_eq!(read, original);
+    }
 }

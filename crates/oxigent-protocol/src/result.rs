@@ -84,6 +84,108 @@ pub struct ResultMessage {
     extra: Map<String, Value>,
 }
 
+impl ResultMessage {
+    /// A result message whose subtype and `is_error` follow from `terminal_reason` by the pairing
+    /// of C001-IF-002 §5 and C001-IF-003, so no invalid pair can be built:
+    ///
+    /// | `terminal_reason` | `subtype` | `is_error` |
+    /// |---|---|---|
+    /// | `Completed` | `Success` | false |
+    /// | `ApiError` | `Success` | true |
+    /// | `MaxTurns` | `ErrorMaxTurns` | true |
+    /// | `BudgetExhausted` | `ErrorMaxBudgetUsd` | true |
+    /// | `AbortedStreaming`, `AbortedTools`, `TurnSetupFailed`, `PromptTooLong`, `RapidRefillBreaker`, or `None` | `ErrorDuringExecution` | true |
+    ///
+    /// For the success subtype `text` becomes `result`; for an error subtype it becomes the one
+    /// entry of `errors` (C001-IF-003 requires at least one; more can be pushed). The other
+    /// fields start empty, zero or `None`, and are set through their public fields.
+    ///
+    /// # Errors
+    ///
+    /// A [`ProtocolError`] for [`TerminalReason::Other`]: this version pairs no subtype with a
+    /// reason it does not know.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use oxigent_protocol::{MessageId, ResultMessage, ResultSubtype, SessionId, TerminalReason};
+    ///
+    /// let (uuid, session) = (MessageId::new_random(), SessionId::new_random());
+    /// let done = ResultMessage::new(uuid, session, Some(TerminalReason::Completed), "Done")?;
+    /// assert_eq!((done.subtype, done.is_error), (ResultSubtype::Success, false));
+    /// assert_eq!(done.result.as_deref(), Some("Done"));
+    ///
+    /// let crashed = ResultMessage::new(uuid, session, None, "transcript write failed")?;
+    /// assert_eq!(crashed.subtype, ResultSubtype::ErrorDuringExecution);
+    /// assert_eq!(crashed.errors, ["transcript write failed"]);
+    /// assert!(crashed.is_error && crashed.result.is_none());
+    ///
+    /// assert!(ResultMessage::new(uuid, session, Some(TerminalReason::Other("x".into())), "").is_err());
+    /// # Ok::<(), oxigent_protocol::ProtocolError>(())
+    /// ```
+    pub fn new(
+        uuid: MessageId,
+        session_id: SessionId,
+        terminal_reason: Option<TerminalReason>,
+        text: impl Into<String>,
+    ) -> Result<Self, ProtocolError> {
+        let (subtype, is_error) = paired_subtype(terminal_reason.as_ref()).ok_or_else(|| {
+            ProtocolError::new(format!(
+                "result message: no subtype is paired with the terminal reason {:?}",
+                terminal_reason
+                    .as_ref()
+                    .map_or("", TerminalReason::as_json_str)
+            ))
+        })?;
+        let text = text.into();
+        let (result, errors) = if subtype.is_error_subtype() {
+            (None, vec![text])
+        } else {
+            (Some(text), Vec::new())
+        };
+        Ok(Self {
+            uuid,
+            session_id,
+            subtype,
+            is_error,
+            terminal_reason,
+            stop_reason: None,
+            result,
+            errors,
+            api_error_status: None,
+            duration_ms: 0,
+            duration_api_ms: 0,
+            num_turns: 0,
+            usage: Usage::default(),
+            model_usage: BTreeMap::new(),
+            total_cost_usd: 0.0,
+            permission_denials: Vec::new(),
+            user_message_uuids: Vec::new(),
+            extra: Map::new(),
+        })
+    }
+}
+
+/// Subtype and `is_error` paired with a terminal reason (C001-IF-002 §5); `None` for an unknown
+/// reason.
+fn paired_subtype(terminal_reason: Option<&TerminalReason>) -> Option<(ResultSubtype, bool)> {
+    Some(match terminal_reason {
+        Some(TerminalReason::Completed) => (ResultSubtype::Success, false),
+        Some(TerminalReason::ApiError) => (ResultSubtype::Success, true),
+        Some(TerminalReason::MaxTurns) => (ResultSubtype::ErrorMaxTurns, true),
+        Some(TerminalReason::BudgetExhausted) => (ResultSubtype::ErrorMaxBudgetUsd, true),
+        Some(
+            TerminalReason::AbortedStreaming
+            | TerminalReason::AbortedTools
+            | TerminalReason::TurnSetupFailed
+            | TerminalReason::PromptTooLong
+            | TerminalReason::RapidRefillBreaker,
+        )
+        | None => (ResultSubtype::ErrorDuringExecution, true),
+        Some(TerminalReason::Other(_)) => return None,
+    })
+}
+
 /// Subtype of a result message.
 ///
 /// JSON: `"success"`, `"error_max_turns"`, `"error_max_budget_usd"`, `"error_during_execution"`;
@@ -436,3 +538,161 @@ impl FromJson for PermissionDenial {
 }
 
 serde_via_json!(ResultMessage, PermissionDenial);
+
+/// C001-TC-003: the subtype and terminal-reason table of C001-IF-002 §5 (protocol level of
+/// C001-TS-01053, C001-TS-01054 and C001-TS-01055; the scripted sessions run in C001-TC-017).
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const NINE: [&str; 9] = [
+        "completed",
+        "max_turns",
+        "budget_exhausted",
+        "aborted_streaming",
+        "aborted_tools",
+        "api_error",
+        "turn_setup_failed",
+        "prompt_too_long",
+        "rapid_refill_breaker",
+    ];
+
+    fn built(reason: Option<TerminalReason>) -> Value {
+        let message = ResultMessage::new(
+            MessageId::new_random(),
+            SessionId::new_random(),
+            reason,
+            "text",
+        )
+        .expect("a slice reason pairs with a subtype");
+        message.to_json_value()
+    }
+
+    /// The JSON constraints C001-IF-003 puts on a result message's subtype, flag and texts.
+    fn assert_schema_pairing(json: &Value) {
+        let subtype = json["subtype"].as_str().expect("subtype");
+        let is_error = json["is_error"].as_bool().expect("is_error");
+        match json.get("terminal_reason").and_then(Value::as_str) {
+            Some("completed") => assert_eq!((subtype, is_error), ("success", false)),
+            Some("api_error") => assert_eq!((subtype, is_error), ("success", true)),
+            Some("max_turns") => assert_eq!((subtype, is_error), ("error_max_turns", true)),
+            Some("budget_exhausted") => {
+                assert_eq!((subtype, is_error), ("error_max_budget_usd", true));
+            }
+            _ => assert_eq!((subtype, is_error), ("error_during_execution", true)),
+        }
+        if subtype == "success" {
+            assert!(json["result"].is_string(), "{json}");
+            assert!(json.get("errors").is_none(), "{json}");
+        } else {
+            assert!(json.get("result").is_none(), "{json}");
+            assert!(
+                !json["errors"].as_array().expect("errors").is_empty(),
+                "{json}"
+            );
+        }
+    }
+
+    /// C001-TS-01053 (protocol level): each case's terminal reason yields its subtype.
+    #[test]
+    fn ts_01053_each_case_yields_its_subtype() {
+        let cases = [
+            // response 1 text with stop "end_turn"
+            (Some(TerminalReason::Completed), "success"),
+            // max-turns 1 and response 1 an "echo" call
+            (Some(TerminalReason::MaxTurns), "error_max_turns"),
+            // budget 0.01 USD and response 1 an "echo" call costing 0.012 USD
+            (
+                Some(TerminalReason::BudgetExhausted),
+                "error_max_budget_usd",
+            ),
+            // response 1 with stop reason "future_reason": no terminal reason (C001-REQ-0110)
+            (None, "error_during_execution"),
+        ];
+        for (reason, subtype) in cases {
+            let json = built(reason.clone());
+            assert_eq!(json["subtype"], subtype, "{reason:?}");
+            assert_schema_pairing(&json);
+        }
+    }
+
+    /// C001-TS-01054 (protocol level): each trigger's terminal reason is written as its JSON value
+    /// with the subtype paired to it.
+    #[test]
+    fn ts_01054_each_trigger_yields_its_terminal_reason() {
+        let triggers = [
+            (TerminalReason::Completed, "completed"),
+            (TerminalReason::MaxTurns, "max_turns"),
+            (TerminalReason::BudgetExhausted, "budget_exhausted"),
+            (TerminalReason::AbortedStreaming, "aborted_streaming"),
+            (TerminalReason::AbortedTools, "aborted_tools"),
+            (TerminalReason::ApiError, "api_error"),
+            (TerminalReason::TurnSetupFailed, "turn_setup_failed"),
+        ];
+        for (reason, text) in triggers {
+            let json = built(Some(reason.clone()));
+            assert_eq!(json["terminal_reason"], text);
+            assert_schema_pairing(&json);
+            let read = ResultMessage::from_json_value(json).expect("reads");
+            assert_eq!(read.terminal_reason, Some(reason));
+        }
+    }
+
+    /// C001-TS-01055 (protocol level): the known terminal reasons are exactly the nine slice
+    /// values, the constructor builds a result for each of them (and for none), and refuses any
+    /// other reason. The suite-wide collection of terminal reasons runs with the acceptance suite.
+    #[test]
+    fn ts_01055_only_the_nine_slice_terminal_reasons_are_known() {
+        for text in NINE {
+            let reason = TerminalReason::from_json_str(text);
+            assert!(!matches!(reason, TerminalReason::Other(_)), "{text}");
+            assert_eq!(reason.as_json_str(), text);
+            assert_schema_pairing(&built(Some(reason)));
+        }
+        assert_schema_pairing(&built(None));
+        for text in [
+            "tool_deferred",
+            "hook_stopped",
+            "model_error",
+            "image_error",
+        ] {
+            let reason = TerminalReason::from_json_str(text);
+            assert_eq!(reason, TerminalReason::Other(text.to_owned()));
+            let error = ResultMessage::new(
+                MessageId::new_random(),
+                SessionId::new_random(),
+                Some(reason),
+                "text",
+            )
+            .unwrap_err();
+            assert!(error.reason.contains(text), "{error}");
+        }
+    }
+
+    #[test]
+    fn constructed_results_round_trip() {
+        for reason in NINE
+            .iter()
+            .map(|t| Some(TerminalReason::from_json_str(t)))
+            .chain([None])
+        {
+            let mut message = ResultMessage::new(
+                MessageId::new_random(),
+                SessionId::new_random(),
+                reason,
+                "é",
+            )
+            .expect("builds");
+            message.api_error_status = Some(400);
+            message.permission_denials.push(PermissionDenial::new(
+                "Bash",
+                "toolu_01",
+                Value::Null,
+                "denied",
+            ));
+            let text = serde_json::to_string(&message).expect("writes");
+            let read: ResultMessage = serde_json::from_str(&text).expect("reads");
+            assert_eq!(read, message);
+        }
+    }
+}
