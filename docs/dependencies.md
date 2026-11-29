@@ -511,3 +511,55 @@ coverage builds run the same hostile inputs on a default-size stack (so an abort
 too) with a 60 s watchdog against hangs, because unoptimised code is about ten times slower.
 The html5ever, markup5ever and tendril crates are optimised in debug builds
 (`[profile.dev.package.*]`).
+
+## Pseudo-terminal backend (for C001-ADR-011) — C001-T-103 spike
+
+Spike: `spikes/pty/` (own workspace, `unsafe_code = "forbid"`), run by
+`.github/workflows/spike-pty.yml` on `ubuntu-latest`, `macos-latest` and `windows-latest`
+(run 46261133939) and locally on Windows 11. A probe child echoes each input line and reports
+every interrupt and termination it receives (tokio signal handlers: SIGINT/SIGTERM on Unix,
+CTRL_C/CTRL_BREAK on Windows) without exiting on them. No `unsafe` code in any driver.
+
+| Step | A `portable-pty` 0.9.0 — Linux | A — macOS | A — Windows (ConPTY) | B `nix::pty::openpty` — Linux | B — macOS | B `conpty` 0.7.0 — Windows |
+|---|---|---|---|---|---|---|
+| Spawn, type a line, read it back | pass | pass | pass | pass | pass | pass |
+| Interrupt: byte `0x03` on the input | pass (SIGINT: the pty is the controlling terminal) | pass | pass (CTRL_C_EVENT), see the note | **fail**: no SIGINT (no controlling terminal without `unsafe` `pre_exec`) | **fail** (same) | pass (CTRL_C_EVENT) |
+| Interrupt: win32-input-mode Ctrl+C `ESC[67;46;3;1;8;1_` | n/a | n/a | pass | n/a | n/a | pass |
+| Interrupt: `kill(pid, SIGINT)` (nix, safe) | pass | pass | n/a | pass | pass | n/a |
+| Termination: `kill(pid, SIGTERM)` | pass | pass | n/a | pass | pass | n/a |
+| Termination: win32-input-mode Ctrl+Break `ESC[3;70;0;1;8;1_` (and with ENHANCED_KEY, `Cs=264`) | n/a | n/a | pass (CTRL_BREAK_EVENT) | n/a | n/a | pass |
+| Probe still reads input after the events | pass | pass | pass | pass | pass | pass |
+
+Candidate C `expectrl` 0.9.0 was not run: it fails `cargo deny` (RUSTSEC-2026-0441 through
+nix 0.26.4, no safe upgrade), so it drops out under the §5 RustSec row (C001-T-003).
+
+**Note: inherited "ignore Ctrl+C".** A Windows process started by a parent that ignores Ctrl+C
+inherits that flag: with the driver started from Git Bash (locally and on the runner), neither
+`0x03` nor the Ctrl+C key sequence raised CTRL_C_EVENT in the probe, while Ctrl+Break still did;
+started from PowerShell, both raised it. Neither crate creates a new process group
+(`portable-pty` `win/psuedocon.rs:145`, `conpty` `process.rs:315`), so the flag comes from the
+ancestors. The CLI tests that deliver Ctrl+C on Windows must therefore run from a test process
+that does not ignore Ctrl+C (the CI `test` job runs `cargo test` from PowerShell). Whether the
+`oxigent` binary should re-enable Ctrl+C itself is a question for the architect (C001-T-088);
+re-enabling needs `SetConsoleCtrlHandler(NULL, FALSE)`, which has no safe wrapper in the pinned set.
+
+**ConPTY cursor query.** `portable-pty` creates the pseudo console with
+`PSEUDOCONSOLE_INHERIT_CURSOR`; the harness must answer the `ESC[6n` query (the spike answers
+`ESC[1;1R`), or the child's output stalls.
+
+**Recommendation for C001-ADR-011: candidate A, `portable-pty`, on all three platforms.**
+- One safe API on Linux, macOS and Windows; on Unix it makes the pty the child's controlling
+  terminal itself, so byte `0x03` delivers SIGINT as a real terminal does, with no `unsafe` in the
+  workspace (C001-CON-16). Candidate B on Unix cannot do that without `unsafe` `pre_exec`.
+- Interrupt delivery: Unix — byte `0x03` on the input (or `nix::sys::signal::kill` with SIGINT);
+  Windows — byte `0x03` on the ConPTY input raises CTRL_C_EVENT.
+- Termination delivery: Unix — `kill` with SIGTERM; Windows — the win32-input-mode Ctrl+Break key
+  sequence raises CTRL_BREAK_EVENT. This is the first mechanism of the §5 row "Windows
+  CTRL_BREAK_EVENT delivery without `unsafe` in the workspace", so no stop is needed.
+- Costs: a second `nix` major (0.28, Unix, dev-dependency of `oxigent-it` only) next to 0.32 —
+  `deny.toml` `multiple-versions = "warn"` keeps `cargo deny` passing; per the §5 duplicate-version
+  row this is recorded for the architect. `winapi` 0.3 stays in the graph (no RustSec advisory).
+
+**§5 outcome rules applied.** Pseudo-terminal backend: candidate A works on every platform (no
+fallback). CTRL_C_EVENT: byte `0x03` works (no fallback). CTRL_BREAK_EVENT: win32-input-mode
+encoding works (the row's first mechanism; no stop).

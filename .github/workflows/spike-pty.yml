@@ -53,6 +53,6 @@ jobs:
           {
             echo "### spike-pty on ${{ matrix.os }}"
             echo '```'
-            grep -h RESULT a.txt b.txt a-gitbash.txt 2>/dev/null | sed 's/^/ /'
+            cat a.txt b.txt a-gitbash.txt 2>/dev/null | grep RESULT | sed 's/^/ /' || true
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
