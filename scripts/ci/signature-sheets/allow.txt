@@ -38,11 +38,6 @@ oxigent::Effort::XHigh
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler
-oxigent::HandlerError
-oxigent::HandlerError: Debug
-oxigent::HandlerError: Display
-oxigent::HandlerError: From
-oxigent::HandlerError::new
 oxigent::ImageMediaType
 oxigent::ImageMediaType: Clone
 oxigent::ImageMediaType: Copy
@@ -105,21 +100,6 @@ oxigent::OptionsBuilder::tools
 oxigent::OptionsBuilder::trust_decision
 oxigent::OptionsBuilder::trust_handler
 oxigent::OptionsBuilder::web_fetch_via_proxy
-oxigent::PermissionDecision
-oxigent::PermissionDecision: Clone
-oxigent::PermissionDecision: Debug
-oxigent::PermissionDecision: PartialEq
-oxigent::PermissionDecision::Allow
-oxigent::PermissionDecision::Deny
-oxigent::PermissionDecision::allow
-oxigent::PermissionDecision::allow_with_updates
-oxigent::PermissionDecision::deny
-oxigent::PermissionDecision::deny_and_interrupt
-oxigent::PermissionHandler
-oxigent::PermissionHandler::decide
-oxigent::PermissionRequest
-oxigent::PermissionRequest: Clone
-oxigent::PermissionRequest: Debug
 oxigent::PermissionSettings
 oxigent::PermissionSettings: Clone
 oxigent::PermissionSettings: Debug
@@ -179,22 +159,6 @@ oxigent::Thinking::Disabled
 oxigent::Thinking::Enabled
 oxigent::TracingSink
 oxigent::TracingSink: DiagnosticSink
-oxigent::TrustAnswer
-oxigent::TrustAnswer: Clone
-oxigent::TrustAnswer: Copy
-oxigent::TrustAnswer: Debug
-oxigent::TrustAnswer: Eq
-oxigent::TrustAnswer: PartialEq
-oxigent::TrustAnswer::DoNotTrust
-oxigent::TrustAnswer::TrustAndRemember
-oxigent::TrustAnswer::TrustOnce
-oxigent::TrustHandler
-oxigent::TrustHandler::decide
-oxigent::TrustRequest
-oxigent::TrustRequest: Clone
-oxigent::TrustRequest: Debug
-oxigent::TrustRequest: Eq
-oxigent::TrustRequest: PartialEq
 oxigent::UserInput
 oxigent::UserInput: Clone
 oxigent::UserInput: Debug

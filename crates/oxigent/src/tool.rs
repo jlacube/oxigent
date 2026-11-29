@@ -271,6 +271,23 @@ impl ToolContext {
         }
     }
 
+    /// A context for tests of tool handlers outside a session, with a handle that cancels it.
+    /// Not part of the stable API.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn for_testing(
+        tool_use_id: impl Into<String>,
+        session_id: SessionId,
+        cwd: impl Into<PathBuf>,
+    ) -> (Self, ToolCancelHandle) {
+        let cancel = CancellationToken::new();
+        let handle = ToolCancelHandle(cancel.clone());
+        (
+            Self::new(tool_use_id.into(), session_id, cwd.into(), cancel),
+            handle,
+        )
+    }
+
     /// The ID of the `tool_use` block being answered.
     #[must_use]
     pub fn tool_use_id(&self) -> &str {
@@ -298,6 +315,18 @@ impl ToolContext {
     /// Completes when the call is interrupted, cancelled or its session dropped.
     pub fn cancelled(&self) -> impl std::future::Future<Output = ()> + Send + '_ {
         self.cancel.cancelled()
+    }
+}
+
+/// Cancels a [`ToolContext`] made by `ToolContext::for_testing`. Not part of the stable API.
+#[doc(hidden)]
+#[derive(Clone, Debug)]
+pub struct ToolCancelHandle(CancellationToken);
+
+impl ToolCancelHandle {
+    /// Cancels the context, as an interrupt would.
+    pub fn cancel(&self) {
+        self.0.cancel();
     }
 }
 
