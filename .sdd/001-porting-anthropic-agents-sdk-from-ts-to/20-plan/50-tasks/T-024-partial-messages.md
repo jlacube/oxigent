@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-023]
 implements: [C001-REQ-0123, C001-REQ-0124, C001-REQ-0125, C001-REQ-0126]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01031, C001-TS-01044, C001-TS-01045, C001-TS-01046, C001-T
 components: [C001-COMP-003]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: c4fd0df, completed_at: 2026-11-30, notes: "raw events forwarded as stream events when enabled, message before its stop event, synthetic message_stop on a cut stream" }
 ---
 
 # C001-T-024 — Partial messages and raw stream events
