@@ -28,6 +28,7 @@ pub struct Assembler {
     usage: ResponseUsage,
     open: BTreeMap<u64, OpenBlock>,
     blocks: Vec<ContentBlock>,
+    raw: Vec<Value>,
     stop_reason: Option<StopReason>,
     stopped: bool,
 }
@@ -41,6 +42,7 @@ impl Assembler {
             usage: ResponseUsage::default(),
             open: BTreeMap::new(),
             blocks: Vec::new(),
+            raw: Vec::new(),
             stop_reason: None,
             stopped: false,
         }
@@ -103,7 +105,8 @@ impl Assembler {
             }
             "content_block_stop" => {
                 let open = self.open.remove(&index)?;
-                let block = finish(open);
+                let (raw, block) = finish(open);
+                self.raw.push(raw);
                 self.blocks.push(block.clone());
                 Some(self.message(block))
             }
@@ -155,6 +158,13 @@ impl Assembler {
         &self.blocks
     }
 
+    /// Every completed block as it arrived (JSON), for the conversation: sent back unchanged in
+    /// later requests, thinking signatures included (C001-REQ-0220, C001-REQ-0108).
+    #[must_use]
+    pub fn raw_blocks(&self) -> &[Value] {
+        &self.raw
+    }
+
     /// The text of the completed text blocks, joined.
     #[must_use]
     pub fn text(&self) -> String {
@@ -174,7 +184,7 @@ impl Assembler {
     }
 }
 
-fn finish(open: OpenBlock) -> ContentBlock {
+fn finish(open: OpenBlock) -> (Value, ContentBlock) {
     let mut block = open.block;
     if block.get("type").and_then(Value::as_str) == Some("tool_use") {
         let input = if open.partial_json.trim().is_empty() {
@@ -188,7 +198,9 @@ fn finish(open: OpenBlock) -> ContentBlock {
         block.insert("input".to_owned(), input);
     }
     let value = Value::Object(block);
-    serde_json::from_value(value.clone()).unwrap_or(ContentBlock::Unknown(value))
+    let typed = serde_json::from_value(value.clone())
+        .unwrap_or_else(|_| ContentBlock::Unknown(value.clone()));
+    (value, typed)
 }
 
 #[cfg(test)]

@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use futures_util::StreamExt;
 use oxigent_core::diagnostics::Diagnostics;
+use oxigent_core::permission::gate::AllowAll;
 use oxigent_core::session::init::InitFacts;
 use oxigent_core::session::{MessageStream, SessionSpec, start_client, start_query};
 use oxigent_model::mock::{MockModelClient, Turn};
@@ -39,6 +40,9 @@ fn spec() -> SessionSpec {
             .with_backoff(Duration::from_millis(1), Duration::from_millis(1)),
         diagnostics: Diagnostics::disabled(),
         table: ModelTable::release().expect("table"),
+        tool_definitions: Vec::new(),
+        tools: Vec::new(),
+        gate: Arc::new(AllowAll),
     }
 }
 
@@ -248,4 +252,179 @@ async fn session_dropping_the_stream_ends_the_session_task() {
     })
     .await;
     assert!(closed.is_ok());
+}
+
+// -------------------------------------------------------------------------------------------
+// C001-T-023 extension of C001-TC-017: tool rounds, stop reasons, failed requests.
+// -------------------------------------------------------------------------------------------
+
+mod common;
+
+#[tokio::test]
+async fn ts_01038_messages_of_a_three_round_session_are_identified() {
+    let echo = common::Echo::new("echo");
+    let mock = MockModelClient::new();
+    for i in 1..=3 {
+        mock.push(common::response(
+            &format!("msg_{i}"),
+            &[common::echo_call(&format!("t{i}"), json!({"text": "x"}))],
+            "tool_use",
+        ));
+    }
+    mock.push(common::response(
+        "msg_4",
+        &[common::text("done")],
+        "end_turn",
+    ));
+    let messages = collect(start_query(
+        common::spec_with(&[echo]),
+        Arc::new(mock),
+        prompt("go"),
+    ))
+    .await;
+    let Message::System(SystemMessage::Init(init)) = &messages[0] else {
+        panic!("init first")
+    };
+    let mut ids = std::collections::HashSet::new();
+    for message in &messages {
+        assert_eq!(message.session_id(), Some(init.session_id), "{message:?}");
+        let id = message.uuid().expect("every message has an ID");
+        assert!(id.to_string().parse::<uuid_check::Uuid>().is_ok());
+        assert!(ids.insert(id), "message IDs are unique");
+    }
+    assert!(
+        messages.len() > 4 + 3 + 1,
+        "init, 4 assistants, 3 tool-result users, result"
+    );
+}
+
+/// A minimal UUID text check (8-4-4-4-12 hexadecimal), so the test needs no UUID crate.
+mod uuid_check {
+    pub struct Uuid;
+    impl std::str::FromStr for Uuid {
+        type Err = ();
+        fn from_str(s: &str) -> Result<Self, ()> {
+            let groups: Vec<&str> = s.split('-').collect();
+            let lengths: Vec<usize> = groups.iter().map(|g| g.len()).collect();
+            if lengths == [8, 4, 4, 4, 12]
+                && groups
+                    .iter()
+                    .all(|g| g.chars().all(|c| c.is_ascii_hexdigit()))
+            {
+                Ok(Uuid)
+            } else {
+                Err(())
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn ts_01049_three_turns_give_three_result_messages() {
+    let echo = common::Echo::new("echo");
+    let mock = MockModelClient::new();
+    mock.push(common::response(
+        "m1",
+        &[common::text("turn 1")],
+        "end_turn",
+    ));
+    mock.push(common::response(
+        "m2",
+        &[common::echo_call("a", json!({"text": "1"}))],
+        "tool_use",
+    ));
+    mock.push(common::response(
+        "m3",
+        &[common::echo_call("b", json!({"text": "2"}))],
+        "tool_use",
+    ));
+    mock.push(common::response(
+        "m4",
+        &[common::text("turn 2")],
+        "end_turn",
+    ));
+    mock.push(common::response(
+        "m5",
+        &[common::text("odd")],
+        "future_reason",
+    ));
+    let (handle, mut stream) = start_client(common::spec_with(&[echo]), Arc::new(mock));
+    let mut all = vec![stream.next().await.expect("init")];
+    for question in ["one", "two", "three"] {
+        handle.send(question).await.expect("sent");
+        loop {
+            let message = stream.next().await.expect("message");
+            let is_result = matches!(message, Message::Result(_));
+            all.push(message);
+            if is_result {
+                break;
+            }
+        }
+    }
+    handle.close().await;
+    assert!(stream.next().await.is_none());
+    let results: Vec<usize> = all
+        .iter()
+        .enumerate()
+        .filter(|(_, m)| matches!(m, Message::Result(_)))
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(results.len(), 3);
+    assert_eq!(
+        *results.last().unwrap(),
+        all.len() - 1,
+        "the last result ends the stream's last turn"
+    );
+    let Message::Result(third) = &all[results[2]] else {
+        unreachable!()
+    };
+    assert_eq!(third.subtype, ResultSubtype::ErrorDuringExecution);
+}
+
+#[tokio::test]
+async fn ts_01102_a_turn_ended_by_a_failure_reports_its_http_status() {
+    let cases: [(ModelFailure, Option<u16>); 3] = [
+        (
+            ModelFailure::Status {
+                status: 400,
+                retry_after: None,
+                error_type: Some("invalid_request_error".into()),
+                message: "bad".into(),
+            },
+            Some(400),
+        ),
+        (
+            ModelFailure::Status {
+                status: 401,
+                retry_after: None,
+                error_type: Some("authentication_error".into()),
+                message: "key".into(),
+            },
+            Some(401),
+        ),
+        (
+            ModelFailure::Connection {
+                message: "connection refused".into(),
+            },
+            None,
+        ),
+    ];
+    for (failure, status) in cases {
+        let mock = MockModelClient::new();
+        // A connection failure is retried; it fails every attempt (1 + 10 retries).
+        for _ in 0..11 {
+            mock.push(Turn::failure(failure.clone()));
+        }
+        let messages = collect(start_query(spec(), Arc::new(mock), prompt("Hi"))).await;
+        let Some(Message::Result(result)) = messages.last() else {
+            panic!("result last")
+        };
+        assert_eq!(
+            result.terminal_reason,
+            Some(TerminalReason::ApiError),
+            "{failure:?}"
+        );
+        assert!(result.is_error);
+        assert_eq!(result.api_error_status, status, "{failure:?}");
+    }
 }

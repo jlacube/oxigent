@@ -11,6 +11,7 @@
 pub mod assemble;
 pub mod init;
 pub mod result;
+pub mod turn;
 pub mod turn_state;
 
 use std::pin::Pin;
@@ -21,13 +22,14 @@ use futures_core::Stream;
 use futures_util::StreamExt;
 use oxigent_model::policy::RetryPolicy;
 use oxigent_model::request::{RequestParts, Thinking, assemble as assemble_request};
-use oxigent_model::retry::{RetryItem, default_jitter, send_with_retry};
-use oxigent_model::seam::ModelClient;
+use oxigent_model::retry::{FinalFailure, RetryItem, default_jitter, send_with_retry};
+use oxigent_model::seam::{ModelClient, ModelFailure};
 use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
-    ApiAssistantMessage, ApiRetryMessage, AssistantMessage, ContentBlock, DiagnosticCode,
-    DiagnosticLevel, Message, MessageId, SessionId, StopReason, SystemMessage, TerminalReason,
+    ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
+    DiagnosticCode, DiagnosticLevel, Message, MessageId, SessionId, SystemMessage, TerminalReason,
+    ToolResultBlock, UserContentBlock, UserMessage,
 };
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, oneshot};
@@ -35,9 +37,12 @@ use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
 use crate::diagnostics::Diagnostics;
+use crate::permission::gate::PermissionGate;
+use crate::tools::dispatch::{DispatchTool, Dispatcher};
 use assemble::Assembler;
 use init::{InitFacts, init_message};
 use result::{TurnOutcome, TurnStats, build_result};
+use turn::Next;
 use turn_state::{TurnEvent, TurnState};
 
 /// Capacity of the output channel: the runtime waits when the application reads slowly.
@@ -46,7 +51,7 @@ pub const OUTPUT_CAPACITY: usize = 64;
 pub const COMMAND_CAPACITY: usize = 16;
 
 /// What a session is started with.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct SessionSpec {
     /// The session ID.
     pub session_id: SessionId,
@@ -64,6 +69,22 @@ pub struct SessionSpec {
     pub diagnostics: Diagnostics,
     /// The model table.
     pub table: &'static ModelTable,
+    /// The tool definitions sent with every request, in request order (C001-IF-012 §1).
+    pub tool_definitions: Vec<Value>,
+    /// The tools the dispatcher runs.
+    pub tools: Vec<DispatchTool>,
+    /// The permission gate of dispatch (C001-T-022; the engine from C001-T-043).
+    pub gate: Arc<dyn PermissionGate>,
+}
+
+impl std::fmt::Debug for SessionSpec {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SessionSpec")
+            .field("session_id", &self.session_id)
+            .field("init", &self.init)
+            .field("tools", &self.tool_definitions.len())
+            .finish_non_exhaustive()
+    }
 }
 
 /// The session was closed: `send` after `close`, or the task has ended.
@@ -286,14 +307,80 @@ impl Session {
         Ok(())
     }
 
+    /// The turn's request-response cycle (C001-T-023): requests until a stop reason ends the
+    /// turn, running each response's tool calls in between.
     async fn request(&mut self, stats: &mut TurnStats) -> Result<TurnOutcome, StreamDropped> {
+        let turn_cancel = self.cancel.child_token();
+        let dispatcher = Dispatcher::new(
+            self.spec.tools.clone(),
+            Arc::clone(&self.spec.gate),
+            self.spec.session_id,
+            self.spec.init.cwd.clone(),
+        );
+        loop {
+            let (assembler, failure) = self.one_request(stats, &turn_cancel).await?;
+            if let Some(failure) = failure {
+                return self.api_failure(failure).await;
+            }
+            let stop_reason = assembler.stop_reason().cloned();
+            let calls = turn::tool_calls(assembler.raw_blocks());
+            match turn::next_step(stop_reason.as_ref()) {
+                Next::RunTools => {
+                    let _ = self.step(TurnEvent::ToolUse);
+                    let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
+                    self.answer(&dispatched.results, false).await?;
+                    if dispatched.interrupted {
+                        let _ = self.step(TurnEvent::Interrupt);
+                        return Ok(TurnOutcome {
+                            terminal_reason: Some(TerminalReason::AbortedTools),
+                            text: "the turn was interrupted by a permission decision".to_owned(),
+                            stop_reason,
+                            api_error_status: None,
+                        });
+                    }
+                    let _ = self.step(TurnEvent::ToolsDone);
+                }
+                Next::Continue => {
+                    let _ = self.step(TurnEvent::Resend);
+                }
+                Next::Complete => {
+                    self.answer(&turn::unanswered(&calls), true).await?;
+                    let _ = self.step(TurnEvent::RequestEnded);
+                    return Ok(TurnOutcome {
+                        terminal_reason: Some(TerminalReason::Completed),
+                        text: assembler.text(),
+                        stop_reason,
+                        api_error_status: None,
+                    });
+                }
+                Next::Fail(text) => {
+                    self.answer(&turn::unanswered(&calls), true).await?;
+                    let _ = self.step(TurnEvent::RequestEnded);
+                    return Ok(TurnOutcome {
+                        terminal_reason: None,
+                        text,
+                        stop_reason,
+                        api_error_status: None,
+                    });
+                }
+            }
+        }
+    }
+
+    /// One model request with retries: emits its messages, accounts its usage and appends its
+    /// content, unchanged, to the conversation.
+    async fn one_request(
+        &mut self,
+        stats: &mut TurnStats,
+        turn_cancel: &CancellationToken,
+    ) -> Result<(Assembler, Option<FinalFailure>), StreamDropped> {
         let spec = &self.spec;
-        let model = spec.init.model.clone();
         let assembled = assemble_request(
             spec.table,
             &RequestParts {
-                model: &model,
+                model: &spec.init.model,
                 system: &spec.system_prompt,
+                tools: &spec.tool_definitions,
                 messages: &self.conversation,
                 thinking: spec.thinking,
                 effort: spec.effort,
@@ -313,7 +400,7 @@ impl Session {
             Arc::clone(&self.client),
             assembled.request,
             spec.retry,
-            self.cancel.child_token(),
+            turn_cancel.child_token(),
             default_jitter(),
         );
         let mut assembler = Assembler::new(spec.session_id);
@@ -344,45 +431,64 @@ impl Session {
         }
         stats.duration_api += api_started.elapsed();
         self.record_usage(&assembler);
-        if !assembler.blocks().is_empty() {
-            let blocks: Vec<Value> = assembler
-                .blocks()
-                .iter()
-                .filter_map(|b| serde_json::to_value(b).ok())
-                .collect();
+        if !assembler.raw_blocks().is_empty() {
+            // The blocks go back unchanged, thinking signatures included (C001-REQ-0220,
+            // C001-REQ-0108).
             self.conversation
-                .push(json!({"role": "assistant", "content": blocks}));
+                .push(json!({"role": "assistant", "content": assembler.raw_blocks()}));
         }
+        Ok((assembler, failure))
+    }
+
+    /// Answers calls in one user message (C001-REQ-0105), on the stream and in the conversation.
+    async fn answer(
+        &mut self,
+        results: &[ToolResultBlock],
+        synthetic: bool,
+    ) -> Result<(), StreamDropped> {
+        if results.is_empty() {
+            return Ok(());
+        }
+        let content: Vec<Value> = results.iter().map(turn::tool_result_json).collect();
+        self.conversation
+            .push(json!({"role": "user", "content": content}));
+        let blocks = results
+            .iter()
+            .cloned()
+            .map(UserContentBlock::ToolResult)
+            .collect();
+        let mut message = UserMessage::new(
+            MessageId::new_random(),
+            self.spec.session_id,
+            ApiUserMessage::new(blocks),
+        );
+        message.is_synthetic = synthetic;
+        self.emit(Message::User(message)).await
+    }
+
+    /// C001-REQ-0224, C001-REQ-0225: an assistant message with the error category, then a result
+    /// of subtype success with `is_error` true and terminal reason `api_error`.
+    async fn api_failure(&mut self, failure: FinalFailure) -> Result<TurnOutcome, StreamDropped> {
         let _ = self.step(TurnEvent::RequestEnded);
-        if let Some(failure) = failure {
-            // C001-REQ-0224, C001-REQ-0225: an assistant message with the error category, then a
-            // result of subtype success with is_error true and terminal reason api_error.
-            let text = failure.to_string();
-            let mut api = ApiAssistantMessage::new(
-                "",
-                model,
-                vec![ContentBlock::Text { text: text.clone() }],
-            );
-            api.stop_reason = None;
-            let mut message =
-                AssistantMessage::new(MessageId::new_random(), self.spec.session_id, api);
-            message.error = Some(failure.category.clone());
-            self.emit(Message::Assistant(message)).await?;
-            let status = match &failure.failure {
-                oxigent_model::seam::ModelFailure::Status { status, .. } => Some(*status),
-                _ => None,
-            };
-            return Ok(TurnOutcome {
-                terminal_reason: Some(TerminalReason::ApiError),
-                text,
-                stop_reason: None,
-                api_error_status: status,
-            });
-        }
-        Ok(outcome_of_stop(
-            assembler.stop_reason().cloned(),
-            assembler.text(),
-        ))
+        let text = failure.to_string();
+        let api = ApiAssistantMessage::new(
+            "",
+            self.spec.init.model.clone(),
+            vec![ContentBlock::Text { text: text.clone() }],
+        );
+        let mut message = AssistantMessage::new(MessageId::new_random(), self.spec.session_id, api);
+        message.error = Some(failure.category.clone());
+        self.emit(Message::Assistant(message)).await?;
+        let status = match &failure.failure {
+            ModelFailure::Status { status, .. } => Some(*status),
+            _ => None,
+        };
+        Ok(TurnOutcome {
+            terminal_reason: Some(TerminalReason::ApiError),
+            text,
+            stop_reason: None,
+            api_error_status: status,
+        })
     }
 
     fn record_usage(&mut self, assembler: &Assembler) {
@@ -398,48 +504,5 @@ impl Session {
                 format!("no price for {model}; its cost counts as 0 USD"),
             );
         }
-    }
-}
-
-/// The outcome of a response by its stop reason (`state-machines.md` §1 end rows).
-fn outcome_of_stop(stop_reason: Option<StopReason>, text: String) -> TurnOutcome {
-    match stop_reason {
-        Some(
-            StopReason::EndTurn
-            | StopReason::StopSequence
-            | StopReason::MaxTokens
-            | StopReason::Refusal,
-        ) => TurnOutcome {
-            terminal_reason: Some(TerminalReason::Completed),
-            text,
-            stop_reason,
-            api_error_status: None,
-        },
-        Some(StopReason::Other(other)) => TurnOutcome {
-            terminal_reason: None,
-            text: format!("unknown stop reason {other}"),
-            stop_reason: Some(StopReason::Other(other)),
-            api_error_status: None,
-        },
-        Some(reason) => TurnOutcome {
-            // tool_use, pause_turn and model_context_window_exceeded arrive with C001-T-023 and
-            // the compaction tasks.
-            terminal_reason: None,
-            text: format!(
-                "internal error: stop reason {} is not handled yet",
-                serde_json::to_value(&reason)
-                    .ok()
-                    .and_then(|v| v.as_str().map(str::to_owned))
-                    .unwrap_or_default()
-            ),
-            stop_reason: Some(reason),
-            api_error_status: None,
-        },
-        None => TurnOutcome {
-            terminal_reason: None,
-            text: "the response ended without a stop reason".to_owned(),
-            stop_reason: None,
-            api_error_status: None,
-        },
     }
 }
