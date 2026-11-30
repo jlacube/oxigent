@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: in-progress
+status: done
 depends_on: [C001-T-038, C001-T-039]
 implements: [C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-038]
 components: [C001-COMP-005]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 99427d7, completed_at: 2026-11-30, notes: "read-only table with exclusions, network git forms kept out, redirection and tee file accesses; module-level TC-038; CI green" }
 ---
 
 # C001-T-040 — Read-only command set, network commands and redirection targets

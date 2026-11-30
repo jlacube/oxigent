@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: in-progress
+status: done
 depends_on: [C001-T-038]
 implements: [C001-REQ-0739, C001-REQ-0740, C001-REQ-0741, C001-REQ-0742, C001-REQ-0743, C001-REQ-0744, C001-REQ-0745, C001-REQ-0746]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-039]
 components: [C001-COMP-005]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 03b95b6, completed_at: 2026-11-30, notes: "layered working dirs in both forms, protected paths under the case rule, outside-access blocks, Read rules on search paths; module-level TC-039; CI green" }
 ---
 
 # C001-T-041 — Working directories, protected paths and outside-access blocks
