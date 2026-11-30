@@ -164,10 +164,29 @@ pub fn response_usage(
     start_usage: Value,
     delta_usage: Value,
 ) -> Turn {
+    response_full(
+        "claude-opus-5-5",
+        id,
+        blocks,
+        stop,
+        start_usage,
+        delta_usage,
+    )
+}
+
+/// [`response_usage`] reported by `model` (C001-T-118: per-model usage).
+pub fn response_full(
+    model: &str,
+    id: &str,
+    blocks: &[Value],
+    stop: &str,
+    start_usage: Value,
+    delta_usage: Value,
+) -> Turn {
     let mut turn = Turn::stream().event(RawEvent::new(
         "message_start",
         json!({"type": "message_start", "message": {"id": id, "type": "message", "role": "assistant",
-            "model": "claude-opus-5-5", "content": [], "stop_reason": null,
+            "model": model, "content": [], "stop_reason": null,
             "usage": start_usage}}),
     ));
     for (index, block) in blocks.iter().enumerate() {
