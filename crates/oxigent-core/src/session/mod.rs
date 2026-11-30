@@ -109,6 +109,7 @@ impl std::error::Error for SessionClosed {}
 enum Command {
     Send {
         content: Vec<Value>,
+        id: MessageId,
         reply: oneshot::Sender<MessageId>,
     },
     Close,
@@ -153,12 +154,31 @@ impl SessionHandle {
     ///
     /// [`SessionClosed`] when the session task has ended.
     pub async fn send_content(&self, content: Vec<Value>) -> Result<MessageId, SessionClosed> {
+        self.send_with_id(MessageId::new_random(), content).await
+    }
+
+    /// Sends a user message whose ID the caller chose (listed in the result,
+    /// C001-REQ-0114).
+    ///
+    /// # Errors
+    ///
+    /// [`SessionClosed`] when the session task has ended.
+    pub async fn send_with_id(
+        &self,
+        id: MessageId,
+        content: Vec<Value>,
+    ) -> Result<MessageId, SessionClosed> {
         let (reply, answer) = oneshot::channel();
         self.commands
-            .send(Command::Send { content, reply })
+            .send(Command::Send { content, id, reply })
             .await
             .map_err(|_| SessionClosed)?;
         answer.await.map_err(|_| SessionClosed)
+    }
+
+    /// Completes when the session task has ended.
+    pub async fn closed(&self) {
+        self.commands.closed().await;
     }
 
     /// Asks the session to end after the running turn; the stream then ends.
@@ -204,8 +224,19 @@ pub fn start_query(
     client: Arc<dyn ModelClient>,
     prompt: Vec<Value>,
 ) -> MessageStream {
+    start_query_with_id(spec, client, prompt, MessageId::new_random())
+}
+
+/// As [`start_query`], with the prompt's message ID chosen by the caller.
+#[must_use]
+pub fn start_query_with_id(
+    spec: SessionSpec,
+    client: Arc<dyn ModelClient>,
+    prompt: Vec<Value>,
+    id: MessageId,
+) -> MessageStream {
     let (output, messages) = mpsc::channel(OUTPUT_CAPACITY);
-    tokio::spawn(run(spec, client, None, Some(prompt), output));
+    tokio::spawn(run(spec, client, None, Some((prompt, id)), output));
     MessageStream { messages }
 }
 
@@ -229,7 +260,7 @@ async fn run(
     spec: SessionSpec,
     client: Arc<dyn ModelClient>,
     commands: Option<mpsc::Receiver<Command>>,
-    prompt: Option<Vec<Value>>,
+    prompt: Option<(Vec<Value>, MessageId)>,
     output: mpsc::Sender<Message>,
 ) {
     let mut session = Session {
@@ -247,15 +278,14 @@ async fn run(
     if session.emit(init).await.is_err() {
         return;
     }
-    if let Some(prompt) = prompt {
-        let _ = session.turn(prompt, MessageId::new_random()).await;
+    if let Some((prompt, id)) = prompt {
+        let _ = session.turn(prompt, id).await;
         return;
     }
     let Some(mut commands) = commands else { return };
     while let Some(command) = commands.recv().await {
         match command {
-            Command::Send { content, reply } => {
-                let id = MessageId::new_random();
+            Command::Send { content, id, reply } => {
                 let _ = reply.send(id);
                 if session.turn(content, id).await.is_err() {
                     return;

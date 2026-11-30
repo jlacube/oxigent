@@ -1,0 +1,13 @@
+error[E0308]: mismatched types
+ --> tests/ui/max_turns_string.rs:4:51
+  |
+4 |     let _ = oxigent::Options::builder().max_turns("5");
+  |                                         --------- ^^^ expected `u32`, found `&str`
+  |                                         |
+  |                                         arguments to this method are incorrect
+  |
+note: method defined here
+ --> src/options.rs
+  |
+  |     pub fn max_turns(mut self, limit: u32) -> Self {
+  |            ^^^^^^^^^

@@ -1139,7 +1139,10 @@ checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 name = "oxigent"
 version = "0.1.0-alpha.1"
 dependencies = [
+ "futures-core",
+ "futures-util",
  "oxigent-core",
+ "oxigent-it",
  "oxigent-model",
  "oxigent-protocol",
  "oxigent-tools",
@@ -1148,6 +1151,7 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
+ "trybuild",
 ]
 
 [[package]]

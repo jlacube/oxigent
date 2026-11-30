@@ -1,18 +1,6 @@
 # Signature-sheet items not implemented yet (C001-T-008). One <crate>::<item> per line.
 # Later tasks remove their lines; the checker fails on a line whose item exists.
-oxigent::CancelHandle
-oxigent::CancelHandle: Clone
-oxigent::CancelHandle: Debug
-oxigent::CancelHandle::cancel
-oxigent::CancelHandle::is_cancelled
-oxigent::Client
-oxigent::Client: Clone
-oxigent::Client::cancel
-oxigent::Client::close
-oxigent::Client::connect
 oxigent::Client::interrupt
-oxigent::Client::send
-oxigent::Client::session_id
 oxigent::Client::set_permission_mode
 oxigent::DecisionReason
 oxigent::DecisionReason: Clone
@@ -24,107 +12,17 @@ oxigent::DecisionReason::NoMatchingRule
 oxigent::DecisionReason::OutsideWorkingDirectories
 oxigent::DecisionReason::ProtectedPath
 oxigent::DecisionReason::UnparseableCommand
-oxigent::Effort
-oxigent::Effort: Clone
-oxigent::Effort: Copy
-oxigent::Effort: Debug
-oxigent::Effort: Eq
-oxigent::Effort: PartialEq
-oxigent::Effort::High
-oxigent::Effort::Low
-oxigent::Effort::Max
-oxigent::Effort::Medium
-oxigent::Effort::XHigh
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler
-oxigent::ImageMediaType
-oxigent::ImageMediaType: Clone
-oxigent::ImageMediaType: Copy
-oxigent::ImageMediaType: Debug
-oxigent::ImageMediaType: Eq
-oxigent::ImageMediaType: PartialEq
-oxigent::ImageMediaType::Gif
-oxigent::ImageMediaType::Jpeg
-oxigent::ImageMediaType::Png
-oxigent::ImageMediaType::Webp
-oxigent::MessageStream
-oxigent::MessageStream: Stream
-oxigent::Options
-oxigent::Options: Clone
-oxigent::Options: Debug
-oxigent::Options::builder
-oxigent::OptionsBuilder
-oxigent::OptionsBuilder: Default
-oxigent::OptionsBuilder::add_dir
-oxigent::OptionsBuilder::additional_directories
-oxigent::OptionsBuilder::allow_bypass_permissions
-oxigent::OptionsBuilder::allowed_tools
-oxigent::OptionsBuilder::api_key
-oxigent::OptionsBuilder::base_url
-oxigent::OptionsBuilder::bearer_token
-oxigent::OptionsBuilder::build
-oxigent::OptionsBuilder::can_use_tool
-oxigent::OptionsBuilder::compaction_threshold
-oxigent::OptionsBuilder::connect
-oxigent::OptionsBuilder::continue_session
-oxigent::OptionsBuilder::custom_tool
-oxigent::OptionsBuilder::cwd
-oxigent::OptionsBuilder::diagnostics
-oxigent::OptionsBuilder::diagnostics_level
-oxigent::OptionsBuilder::disallowed_tools
-oxigent::OptionsBuilder::effort
-oxigent::OptionsBuilder::empty_base_env
-oxigent::OptionsBuilder::env
-oxigent::OptionsBuilder::env_unset
-oxigent::OptionsBuilder::fallback_models
-oxigent::OptionsBuilder::fork_session
-oxigent::OptionsBuilder::git_bash_path
-oxigent::OptionsBuilder::include_partial_messages
-oxigent::OptionsBuilder::key_helper
-oxigent::OptionsBuilder::max_budget_usd
-oxigent::OptionsBuilder::max_turns
-oxigent::OptionsBuilder::model
-oxigent::OptionsBuilder::permission_mode
-oxigent::OptionsBuilder::persist_session
-oxigent::OptionsBuilder::require_existing_session
-oxigent::OptionsBuilder::resume
-oxigent::OptionsBuilder::retry_policy
 oxigent::OptionsBuilder::setting_sources
 oxigent::OptionsBuilder::settings
 oxigent::OptionsBuilder::settings_json
-oxigent::OptionsBuilder::storage_dir
-oxigent::OptionsBuilder::system_prompt
-oxigent::OptionsBuilder::thinking
-oxigent::OptionsBuilder::tools
-oxigent::OptionsBuilder::trust_decision
-oxigent::OptionsBuilder::trust_handler
-oxigent::OptionsBuilder::web_fetch_via_proxy
 oxigent::PermissionSettings
 oxigent::PermissionSettings: Clone
 oxigent::PermissionSettings: Debug
 oxigent::PermissionSettings: Default
 oxigent::PermissionSettings: PartialEq
-oxigent::Query
-oxigent::Query: Stream
-oxigent::Query::cancel
-oxigent::Query::cancel_handle
-oxigent::Query::session_id
-oxigent::RetryPolicy
-oxigent::RetryPolicy: Clone
-oxigent::RetryPolicy: Copy
-oxigent::RetryPolicy: Debug
-oxigent::RetryPolicy: Default
-oxigent::RetryPolicy: Eq
-oxigent::RetryPolicy: PartialEq
-oxigent::RetryPolicy::with_backoff
-oxigent::RetryPolicy::with_header_timeout
-oxigent::RetryPolicy::with_max_retries
-oxigent::Secret
-oxigent::Secret: Clone
-oxigent::Secret: Debug
-oxigent::Secret: Display
-oxigent::Secret: From
 oxigent::SettingSource
 oxigent::SettingSource: Clone
 oxigent::SettingSource: Copy
@@ -139,33 +37,6 @@ oxigent::Settings
 oxigent::Settings: Clone
 oxigent::Settings: Default
 oxigent::Settings: PartialEq
-oxigent::SystemPrompt
-oxigent::SystemPrompt: Clone
-oxigent::SystemPrompt: Debug
-oxigent::SystemPrompt: Eq
-oxigent::SystemPrompt: PartialEq
-oxigent::SystemPrompt::Custom
-oxigent::SystemPrompt::Preset
-oxigent::SystemPrompt::preset
-oxigent::SystemPrompt::preset_with_append
-oxigent::Thinking
-oxigent::Thinking: Clone
-oxigent::Thinking: Copy
-oxigent::Thinking: Debug
-oxigent::Thinking: Eq
-oxigent::Thinking: PartialEq
-oxigent::Thinking::Adaptive
-oxigent::Thinking::Disabled
-oxigent::Thinking::Enabled
 oxigent::TracingSink
 oxigent::TracingSink: DiagnosticSink
-oxigent::UserInput
-oxigent::UserInput: Clone
-oxigent::UserInput: Debug
-oxigent::UserInput: From
-oxigent::UserInput::id
-oxigent::UserInput::text
-oxigent::UserInput::with_image
-oxigent::UserInput::with_text
-oxigent::query
 oxigent_protocol::PermissionRule: FromStr

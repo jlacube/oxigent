@@ -25,6 +25,7 @@ oxigent-model = { path = "crates/oxigent-model", version = "0.1.0-alpha.1" }
 oxigent-core = { path = "crates/oxigent-core", version = "0.1.0-alpha.1" }
 oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0-alpha.1" }
 oxigent = { path = "crates/oxigent", version = "0.1.0-alpha.1" }
+oxigent-it = { path = "crates/oxigent-it" }
 
 # C001-T-006: the only dependencies of oxigent-protocol (C001-COMP-001, C001-CON-12).
 # float_roundtrip: f64 values (costs) survive a JSON text round trip exactly (C001-REQ-0118).
