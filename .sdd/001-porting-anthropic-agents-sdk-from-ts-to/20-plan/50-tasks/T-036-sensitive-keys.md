@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: in-progress
+status: done
 depends_on: [C001-T-035]
 implements: [C001-REQ-0823, C001-REQ-0824, C001-REQ-0833]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0829, C001-TS-0830, C001-TS-0832, C001-TS-0843, C001-TS-08
 components: [C001-COMP-006]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 0bb5eba, completed_at: 2026-12-01, notes: "sensitive keys withheld until trusted, applied once trusted, reported by name in a settings_not_in_effect notice; TC-029 to TC-033 extensions; CI green" }
 ---
 
 # C001-T-036 — Withhold and report sensitive keys until the folder is trusted
