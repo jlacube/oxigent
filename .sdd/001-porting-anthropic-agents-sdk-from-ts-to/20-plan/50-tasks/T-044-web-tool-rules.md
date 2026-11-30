@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-043, C001-T-045]
 implements: [C001-REQ-0602, C001-REQ-0603, C001-REQ-0604, C001-REQ-0605]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0603, C001-TS-0604, C001-TS-0605, C001-TS-0606, C001-TS-06
 components: [C001-COMP-005]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 73e1aec, completed_at: 2026-11-30, notes: "exact and wildcard domain rules on the WHATWG host, ask when nothing decides, deny without a callback, nothing fetched before approval; CI green" }
 ---
 
 # C001-T-044 — Web-tool permission rules and approval before any network request
