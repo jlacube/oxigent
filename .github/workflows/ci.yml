@@ -363,6 +363,9 @@ jobs:
             exit 0
           fi
           cargo bench -p oxigent-core --bench agent_step
+      - name: agent_step p95 (information only until C001-T-089)
+        if: hashFiles('crates/oxigent-core/benches/agent_step.rs') != ''
+        run: python3 scripts/ci/bench_p95.py || python scripts/ci/bench_p95.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
