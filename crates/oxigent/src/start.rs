@@ -10,10 +10,12 @@ use std::sync::Arc;
 
 use oxigent_core::credential::{self, Credential, CredentialInputs};
 use oxigent_core::diagnostics::Diagnostics;
-use oxigent_core::permission::gate::{
-    GateCallback, GateDecision, GateRequest, InterimGate, PermissionGate,
-};
-use oxigent_core::permission::mode::{ModeCall, ModeState, mode_approves};
+use oxigent_core::permission::case_rule::case_rule_at;
+use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
+use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
+use oxigent_core::permission::gate::{GateCallback, GateDecision, GateRequest};
+use oxigent_core::permission::mode::ModeState;
+use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::init::InitFacts;
@@ -23,7 +25,7 @@ use oxigent_model::auth::Credential as ModelCredential;
 use oxigent_model::http::{BuildError, HttpModelClient, HttpSettings};
 use oxigent_model::seam::{BoxFuture, ModelClient};
 use oxigent_model::table::ModelTable;
-use oxigent_protocol::{ImageSource, PermissionMode, SessionId, ToolResultContent};
+use oxigent_protocol::{ImageSource, PermissionMode, RuleBehavior, SessionId, ToolResultContent};
 use serde_json::{Value, json};
 
 use crate::diagnostics::into_runtime_sink;
@@ -142,6 +144,14 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     }
     .for_session(session_id)
     .with_secrets(vec![secret]);
+    // C001-REQ-0717, C001-REQ-0718: a bare deny rule removes its tool from the definitions; the
+    // dispatcher keeps it, so a call of it anyway is denied by the engine (C001-TS-0726).
+    let rules = option_rules(o, &diagnostics);
+    definitions.retain(|d| {
+        !d["name"]
+            .as_str()
+            .is_some_and(|name| rules.removes_tool(name))
+    });
     let system_prompt = match &o.system_prompt {
         Some(SystemPrompt::Custom(text)) => text.clone(),
         Some(SystemPrompt::Preset { append: Some(text) }) => format!("{BASE_PROMPT}\n\n{text}"),
@@ -159,7 +169,12 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             cwd: o.cwd.clone(),
             model,
             permission_mode: initial_mode,
-            tools: o.custom_tools.iter().map(|t| t.name().to_owned()).collect(),
+            tools: o
+                .custom_tools
+                .iter()
+                .map(|t| t.name().to_owned())
+                .filter(|name| !rules.removes_tool(name))
+                .collect(),
             credential_source: resolved.source,
         },
         system_prompt,
@@ -170,7 +185,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         table,
         tool_definitions: definitions,
         tools,
-        gate: Arc::new(FacadeGate::new(o, Arc::clone(&mode))),
+        gate: Arc::new(engine(o, rules.clone(), Arc::clone(&mode))),
         partial_messages: o.include_partial_messages,
         fallback_models: o.fallback_models.clone(),
         limits: oxigent_core::session::limits::Limits {
@@ -240,83 +255,61 @@ impl ToolHandler for ToolAdapter {
     }
 }
 
-/// The interim permission gate of the facade until the permission engine (C001-T-043): a bare
-/// tool name in the deny rules denies, in the allow rules allows; `bypassPermissions` approves
-/// and `dontAsk` denies what is left (C001-REQ-0705, C001-REQ-0706); otherwise the callback
-/// decides, and without one the call is denied.
-struct FacadeGate {
-    allowed: Vec<String>,
-    denied: Vec<String>,
-    mode: Arc<ModeState>,
-    inner: InterimGate,
+/// The rules of the options, per layer (C001-IF-011 §1).
+fn option_rules(options: &Inner, diagnostics: &Diagnostics) -> RuleSet {
+    let mut rules = RuleSet::new();
+    for (behavior, texts) in [
+        (RuleBehavior::Allow, &options.allowed_tools),
+        (RuleBehavior::Deny, &options.disallowed_tools),
+    ] {
+        for text in texts {
+            // `build()` refused every rule that does not parse (C001-REQ-0725).
+            let _ = rules.add_text(Layer::Options, behavior, text, diagnostics);
+        }
+    }
+    rules
 }
 
-impl FacadeGate {
-    fn new(options: &Inner, mode: Arc<ModeState>) -> Self {
-        let callback = options.can_use_tool.as_ref().map(|handler| {
-            let handler: Arc<dyn PermissionHandler> = Arc::clone(handler);
-            let callback: GateCallback = Arc::new(move |request: GateRequest| {
-                let decision = handler.decide(PermissionRequest::new(
-                    request.tool_name,
-                    request.input,
-                    request.tool_use_id,
-                    request.session_id,
-                ));
-                Box::pin(async move {
-                    match decision.await {
-                        Ok(PermissionDecision::Allow { updated_input, .. }) => {
-                            Ok(GateDecision::Allow { updated_input })
-                        }
-                        Ok(PermissionDecision::Deny { message, interrupt }) => {
-                            Ok(GateDecision::Deny { message, interrupt })
-                        }
-                        Err(error) => Err(error.to_string()),
+/// The permission engine of a session (C001-T-043): the rules of the options (C001-IF-011 §1;
+/// settings layers arrive with C001-T-032 to C001-T-034), the primary working directory and the
+/// additional directories, the mode state and the permission callback.
+fn engine(options: &Inner, rules: RuleSet, mode: Arc<ModeState>) -> PermissionEngine {
+    let cwd = options.cwd.clone();
+    let mut dirs = WorkingDirs::new(DirForms::of(&cwd, &cwd));
+    for dir in &options.additional_directories {
+        let forms = DirForms::of(dir, &cwd);
+        dirs.add(Layer::Options, forms, case_rule_at(dir));
+    }
+    let callback = options.can_use_tool.as_ref().map(|handler| {
+        let handler: Arc<dyn PermissionHandler> = Arc::clone(handler);
+        let callback: GateCallback = Arc::new(move |request: GateRequest| {
+            let decision = handler.decide(PermissionRequest::new(
+                request.tool_name,
+                request.input,
+                request.tool_use_id,
+                request.session_id,
+            ));
+            Box::pin(async move {
+                match decision.await {
+                    Ok(PermissionDecision::Allow { updated_input, .. }) => {
+                        Ok(GateDecision::Allow { updated_input })
                     }
-                })
-            });
-            callback
+                    Ok(PermissionDecision::Deny { message, interrupt }) => {
+                        Ok(GateDecision::Deny { message, interrupt })
+                    }
+                    Err(error) => Err(error.to_string()),
+                }
+            })
         });
-        Self {
-            allowed: options.allowed_tools.clone(),
-            denied: options.disallowed_tools.clone(),
-            mode,
-            inner: InterimGate::new(callback),
-        }
-    }
-}
-
-impl PermissionGate for FacadeGate {
-    fn check(&self, request: GateRequest) -> BoxFuture<'static, GateDecision> {
-        if self.denied.contains(&request.tool_name) {
-            let message = format!("{} is denied by a rule", request.tool_name);
-            return Box::pin(async move {
-                GateDecision::Deny {
-                    message,
-                    interrupt: false,
-                }
-            });
-        }
-        // The mode in effect when the check starts (C001-REQ-0710).
-        let mode = self.mode.current();
-        if self.allowed.contains(&request.tool_name) || mode_approves(&mode, ModeCall::Other) {
-            return Box::pin(async {
-                GateDecision::Allow {
-                    updated_input: None,
-                }
-            });
-        }
-        if mode == PermissionMode::DontAsk {
-            let message = format!(
-                "{} needs approval, and the mode is dontAsk",
-                request.tool_name
-            );
-            return Box::pin(async move {
-                GateDecision::Deny {
-                    message,
-                    interrupt: false,
-                }
-            });
-        }
-        self.inner.check(request)
-    }
+        callback
+    });
+    PermissionEngine::new(EngineConfig {
+        rules,
+        dirs,
+        blocks: OutsideBlocks::default(),
+        mode,
+        cwd,
+        home: std::env::home_dir(),
+        callback,
+    })
 }

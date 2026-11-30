@@ -11,7 +11,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use oxigent_model::seam::BoxFuture;
-use oxigent_protocol::{SessionId, ToolErrorKind, ToolResultBlock, ToolResultContent};
+use oxigent_protocol::{
+    PermissionDenial, SessionId, ToolErrorKind, ToolResultBlock, ToolResultContent,
+};
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
@@ -82,6 +84,8 @@ pub struct Dispatched {
     pub results: Vec<ToolResultBlock>,
     /// Whether a deny with interrupt ended the turn (C001-REQ-0753).
     pub interrupted: bool,
+    /// The calls the gate denied, in call order (C001-REQ-0765, C001-REQ-0766).
+    pub denials: Vec<PermissionDenial>,
 }
 
 fn error_result(tool_use_id: &str, kind: ToolErrorKind, text: String) -> ToolResultBlock {
@@ -148,6 +152,7 @@ impl Dispatcher {
             })
             .collect();
         let mut results: Vec<Option<ToolResultBlock>> = vec![None; calls.len()];
+        let mut denials: Vec<Option<PermissionDenial>> = vec![None; calls.len()];
         let mut interrupted = false;
         for group in groups(&read_only) {
             if interrupted || turn.is_cancelled() {
@@ -165,8 +170,9 @@ impl Dispatcher {
                 .iter()
                 .map(|&index| self.run(calls[index].clone(), turn.child_token()));
             let outcomes = futures_util::future::join_all(runs).await;
-            for (&index, (block, stop)) in group.iter().zip(outcomes) {
+            for (&index, (block, stop, denial)) in group.iter().zip(outcomes) {
                 results[index] = Some(block);
+                denials[index] = denial;
                 if stop {
                     interrupted = true;
                     turn.cancel();
@@ -176,11 +182,25 @@ impl Dispatcher {
         Dispatched {
             results: results.into_iter().flatten().collect(),
             interrupted,
+            denials: denials.into_iter().flatten().collect(),
         }
     }
 
-    /// One call: validate, gate, run. The bool is true for a deny with interrupt.
-    async fn run(&self, call: ToolCall, cancel: CancellationToken) -> (ToolResultBlock, bool) {
+    /// One call: validate, gate, run. The bool is true for a deny with interrupt; a denial by the
+    /// gate is returned for the permission-denied message and the result.
+    async fn run(
+        &self,
+        call: ToolCall,
+        cancel: CancellationToken,
+    ) -> (ToolResultBlock, bool, Option<PermissionDenial>) {
+        self.run_inner(call, cancel).await
+    }
+
+    async fn run_inner(
+        &self,
+        call: ToolCall,
+        cancel: CancellationToken,
+    ) -> (ToolResultBlock, bool, Option<PermissionDenial>) {
         let Some(tool) = self.tools.get(&call.name).cloned() else {
             return (
                 error_result(
@@ -189,6 +209,7 @@ impl Dispatcher {
                     format!("Tool {} is not available.", call.name),
                 ),
                 false,
+                None,
             );
         };
         if let Err(violations) = tool.schema.validate(&call.input) {
@@ -199,6 +220,7 @@ impl Dispatcher {
                     invalid_input_text(&call.name, &violations),
                 ),
                 false,
+                None,
             );
         }
         let decision = self
@@ -212,6 +234,8 @@ impl Dispatcher {
             .await;
         let input = match decision {
             GateDecision::Deny { message, interrupt } => {
+                let denial =
+                    PermissionDenial::new(&call.name, &call.id, call.input.clone(), &message);
                 return (
                     error_result(
                         &call.id,
@@ -219,6 +243,7 @@ impl Dispatcher {
                         format!("Permission denied: {message}"),
                     ),
                     interrupt,
+                    Some(denial),
                 );
             }
             GateDecision::Allow {
@@ -232,6 +257,7 @@ impl Dispatcher {
                             invalid_input_text(&call.name, &violations),
                         ),
                         false,
+                        None,
                     );
                 }
                 input
@@ -254,7 +280,7 @@ impl Dispatcher {
                 // future is dropped without waiting longer (C001-REQ-0311, C001-CON-18).
                 let _ = tokio::time::timeout(CANCEL_GRACE, &mut task).await;
                 task.abort();
-                return (error_result(&call.id, ToolErrorKind::Interrupted, INTERRUPTED_TEXT.to_owned()), false);
+                return (error_result(&call.id, ToolErrorKind::Interrupted, INTERRUPTED_TEXT.to_owned()), false, None);
             }
             joined = &mut task => joined,
         };
@@ -267,6 +293,6 @@ impl Dispatcher {
                 format!("Tool {} failed unexpectedly.", call.name),
             ),
         };
-        (block, false)
+        (block, false, None)
     }
 }

@@ -32,9 +32,9 @@ use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
     ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
-    DiagnosticCode, DiagnosticLevel, Message, MessageId, PermissionMode, SessionId, StatusMessage,
-    StopReason, StreamEventMessage, SystemMessage, TerminalReason, ToolResultBlock,
-    UserContentBlock, UserMessage,
+    DiagnosticCode, DiagnosticLevel, Message, MessageId, PermissionDeniedMessage, PermissionMode,
+    SessionId, StatusMessage, StopReason, StreamEventMessage, SystemMessage, TerminalReason,
+    ToolResultBlock, UserContentBlock, UserMessage,
 };
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
@@ -550,6 +550,22 @@ impl Session {
                 Next::RunTools => {
                     let _ = self.step(TurnEvent::ToolUse);
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
+                    // C001-REQ-0765, C001-REQ-0766: announce each denial and list it in the result.
+                    for denial in &dispatched.denials {
+                        let message = PermissionDeniedMessage::new(
+                            MessageId::new_random(),
+                            self.spec.session_id,
+                            &denial.tool_name,
+                            &denial.tool_use_id,
+                            denial.tool_input.clone(),
+                            &denial.reason,
+                        );
+                        self.emit(Message::System(SystemMessage::PermissionDenied(message)))
+                            .await?;
+                    }
+                    stats
+                        .permission_denials
+                        .extend(dispatched.denials.iter().cloned());
                     self.answer(&dispatched.results, false).await?;
                     if dispatched.interrupted || turn_cancel.is_cancelled() {
                         // Queued inputs stay queued and start the next turn.

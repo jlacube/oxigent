@@ -3,6 +3,7 @@
 pub mod bash;
 pub mod case_rule;
 pub mod dirs;
+pub mod engine;
 pub mod gate;
 pub mod mode;
 pub mod path;

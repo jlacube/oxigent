@@ -7,7 +7,8 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use oxigent_protocol::{
-    MessageId, ModelUsage, ResultMessage, SessionId, StopReason, TerminalReason, Usage,
+    MessageId, ModelUsage, PermissionDenial, ResultMessage, SessionId, StopReason, TerminalReason,
+    Usage,
 };
 
 use crate::runtime::turn_failure_result;
@@ -43,6 +44,8 @@ pub struct TurnStats {
     pub total_cost_usd: f64,
     /// The user messages the turn answered (C001-REQ-0114).
     pub user_message_uuids: Vec<MessageId>,
+    /// The calls the permission engine denied during the turn (C001-REQ-0766).
+    pub permission_denials: Vec<PermissionDenial>,
 }
 
 /// The one result message of a turn.
@@ -87,6 +90,7 @@ pub fn build_result(
     result.model_usage = stats.model_usage.clone();
     result.total_cost_usd = stats.total_cost_usd;
     result.user_message_uuids = stats.user_message_uuids.clone();
+    result.permission_denials = stats.permission_denials.clone();
     result
 }
 

@@ -229,6 +229,16 @@ impl RuleSet {
         &mut self.layers[index].1
     }
 
+    /// Whether a bare deny rule names `tool` (or every tool with `*`): the tool is left out of
+    /// the model's tool definitions (C001-REQ-0717). Allow rules never add a tool
+    /// (C001-REQ-0718, C001-REQ-0315).
+    #[must_use]
+    pub fn removes_tool(&self, tool: &str) -> bool {
+        self.rules(RuleBehavior::Deny).any(|(_, r)| {
+            r.specifier().is_none() && (r.tool_name() == tool || r.tool_name() == "*")
+        })
+    }
+
     /// Every `behavior` rule of every layer, with its layer, layers in the order first used.
     pub fn rules(&self, behavior: RuleBehavior) -> impl Iterator<Item = (Layer, &PermissionRule)> {
         self.layers
