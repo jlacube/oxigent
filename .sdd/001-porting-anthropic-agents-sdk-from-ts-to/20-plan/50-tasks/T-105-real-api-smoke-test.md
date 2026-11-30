@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-027]
 implements: [C001-REQ-0201]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02001]
 components: [C001-COMP-002, C001-COMP-014]
 risk_refs: [C001-RISK-007, C001-RISK-017]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: f1b9b80, completed_at: 2026-11-30, notes: "Real-API smoke passed locally (2/2, Opus 5.5); observed event and delta types all present in the sse fixtures, no mock drift" }
 ---
 
 # C001-T-105 — Opt-in smoke test against the real Messages API

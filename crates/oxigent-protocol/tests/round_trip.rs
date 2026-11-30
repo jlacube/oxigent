@@ -7,6 +7,7 @@
 //! per variant; every message identified; identifiers unique across threads). The session-level
 //! parts of those three scenarios run in C001-TC-017 (C001-T-019). C001-T-007 adds results built
 //! by `ResultMessage::new` to the generators and a round trip of generated permission updates.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 mod common;
 

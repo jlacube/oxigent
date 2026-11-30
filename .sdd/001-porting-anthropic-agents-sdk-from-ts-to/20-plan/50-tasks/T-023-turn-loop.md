@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-014, C001-T-019, C001-T-022]
 implements: [C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0107, C001-REQ-0108, C001-REQ-0109, C001-REQ-0110, C001-REQ-0121, C001-REQ-0220, C001-REQ-0225]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01006, C001-TS-01007, C001-TS-01009, C001-TS-01010, C001-T
 components: [C001-COMP-003]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 2bfc0e2, completed_at: 2026-11-30, notes: "turn loop with tool rounds, every stop reason, thinking blocks byte-identical, unanswered calls; 18 scenarios" }
 ---
 
 # C001-T-023 — Turn loop: tool-use cycle, stop reasons and thinking blocks

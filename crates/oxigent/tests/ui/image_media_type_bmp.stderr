@@ -1,0 +1,5 @@
+error[E0599]: no variant, associated function, or constant named `Bmp` found for enum `ImageMediaType` in the current scope
+ --> tests/ui/image_media_type_bmp.rs:4:79
+  |
+4 |     let _ = oxigent::UserInput::text("x").with_image(oxigent::ImageMediaType::Bmp, "Qk0=");
+  |                                                                               ^^^ variant, associated function, or constant not found in `ImageMediaType`

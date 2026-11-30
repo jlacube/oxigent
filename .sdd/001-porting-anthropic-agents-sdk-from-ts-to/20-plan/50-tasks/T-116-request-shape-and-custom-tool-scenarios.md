@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-028]
 implements: [C001-REQ-0216, C001-REQ-0217, C001-REQ-0218, C001-REQ-0219, C001-REQ-0227, C001-REQ-0228, C001-REQ-0229, C001-REQ-0301, C001-REQ-0302, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02033, C001-TS-02034, C001-TS-02035, C001-TS-02036, C001-T
 components: [C001-COMP-002, C001-COMP-004, C001-COMP-014]
 risk_refs: [C001-RISK-011]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: a2f7e92, completed_at: 2026-11-30, notes: "request_shape, custom_tools, schema_rules; no production change" }
 ---
 
 # C001-T-116 — Request-shape, custom-tool and schema-rule scenarios over query()

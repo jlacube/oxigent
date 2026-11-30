@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-015, C001-T-023]
 implements: [C001-REQ-0213, C001-REQ-0214, C001-REQ-0215]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01019, C001-TS-02029]
 components: [C001-COMP-002, C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 34a055c, completed_at: 2026-11-30, notes: "fallback validation, refusal and exhausted-overload switches, session stays on the fallback; TS-01019/02029" }
 ---
 
 # C001-T-025 — Fallback models

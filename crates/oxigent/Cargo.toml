@@ -10,11 +10,34 @@ repository.workspace = true
 publish = false
 readme = "README.md"
 
+[features]
+# Forwarding only (C001-ADR-009 point 6, C001-T-011): the test connector of oxigent-model for
+# integration tests and test builds of the binary; never in a release build.
+test-connector = ["oxigent-model/test-connector"]
+# The TracingSink of C001-IF-001 §12 (C001-T-018); not enabled by default.
+tracing = ["dep:tracing"]
+
 [dependencies]
 oxigent-protocol.workspace = true
 oxigent-model.workspace = true
 oxigent-core.workspace = true
 oxigent-tools.workspace = true
+thiserror.workspace = true
+serde_json.workspace = true
+tokio-util.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+futures-core.workspace = true
+tracing = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test-util"] }
+futures-util.workspace = true
+# The mock Messages API server of the facade tests (C001-T-027). A dev-dependency cycle
+# (oxigent-it depends on oxigent) is allowed; the tests use only its server, which exchanges no
+# oxigent type.
+oxigent-it.workspace = true
+trybuild.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

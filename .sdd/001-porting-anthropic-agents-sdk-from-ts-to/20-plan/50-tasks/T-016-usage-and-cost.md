@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-009, C001-T-010]
 implements: [C001-REQ-0230, C001-REQ-0231, C001-REQ-0232, C001-REQ-0233, C001-REQ-0234]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-014]
 components: [C001-COMP-002]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: b906f73, completed_at: 2026-11-29, notes: "ResponseUsage from SSE, accumulator deduplicated by response ID, per-model cost incl. web search, unpriced model reported once" }
 ---
 
 # C001-T-016 — Usage and cost accounting per model

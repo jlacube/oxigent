@@ -1,3 +1,4 @@
-# Clippy configuration. CI runs `cargo clippy --workspace --all-targets -- -D warnings`;
-# clippy::pedantic is advisory (constitution, Quality bar).
-msrv = "1.98"
+# Tests may unwrap, expect and panic (C001-T-018); library code may not (workspace lints).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

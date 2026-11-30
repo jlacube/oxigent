@@ -15,6 +15,11 @@ default-run = "oxigent"
 name = "oxigent"
 path = "src/main.rs"
 
+[features]
+# Forwarding only (C001-ADR-009 point 6, C001-T-011): the test connector of oxigent-model for
+# integration tests and test builds of the binary; never in a release build.
+test-connector = ["oxigent/test-connector"]
+
 [dependencies]
 oxigent.workspace = true
 oxigent-protocol.workspace = true

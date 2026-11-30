@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-028]
 implements: [C001-REQ-0201, C001-REQ-0202, C001-REQ-0204, C001-REQ-0211, C001-REQ-0212, C001-REQ-0225, C001-REQ-0237, C001-REQ-0239]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02008, C001-TS-02009, C001-TS-02010, C001-TS-02075, C001-T
 components: [C001-COMP-002, C001-COMP-014]
 risk_refs: [C001-RISK-024, C001-RISK-025]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 8d2124e, completed_at: 2026-11-30, notes: "start_checks, model_selection, http_client, api_errors extensions; no production change" }
 ---
 
 # C001-T-115 — Start-check, model-selection, HTTP-client and API-error scenarios over query()

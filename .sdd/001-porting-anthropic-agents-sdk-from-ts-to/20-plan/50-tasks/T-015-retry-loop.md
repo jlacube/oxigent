@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-013]
 implements: [C001-REQ-0221, C001-REQ-0222, C001-REQ-0223, C001-REQ-0224, C001-REQ-0226, C001-REQ-0235]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-013]
 components: [C001-COMP-002, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: e2fe66c, completed_at: 2026-11-29, notes: "RetryPolicy + ERR-CFG-018, retry driver with jittered backoff, retry-after floor, header timeout, no retry after emission; paused-clock tests" }
 ---
 
 # C001-T-015 — Retry loop, failure classification and failed-request reporting

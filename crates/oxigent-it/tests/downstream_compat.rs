@@ -16,9 +16,10 @@
 //! `probe_build_compiles_the_wildcard_fixture` runs; it also compiles `ui/probe/`, which names
 //! the probe variant, so the probe build fails if the flag did not reach the cases.
 //!
-//! Linux only: the expected compiler output is pinned to one platform. C001-T-018 adds the
+//! Linux only: the expected compiler output is pinned to one platform. C001-T-018 added the
 //! system-subtype and error enums to the fixture; C001-T-095 adds the cargo-semver-checks step.
 #![cfg(target_os = "linux")]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 /// Name of the only test of the probe build.
 #[cfg(not(oxigent_semver_probe))]

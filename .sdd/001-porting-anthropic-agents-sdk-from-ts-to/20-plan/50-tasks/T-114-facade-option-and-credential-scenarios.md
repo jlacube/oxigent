@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-027]
 implements: [C001-REQ-0201, C001-REQ-0203, C001-REQ-0206, C001-REQ-0235, C001-REQ-0236, C001-REQ-0237, C001-REQ-0238]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02002, C001-TS-02073, C001-TS-02074, C001-TS-02076, C001-T
 components: [C001-COMP-014, C001-COMP-002, C001-COMP-010]
 risk_refs: [C001-RISK-025]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: c927bae, completed_at: 2026-11-30, notes: "CAP-02 option, start-error and credential scenarios in facade.rs; no production change" }
 ---
 
 # C001-T-114 — Facade option, start-error and credential scenarios

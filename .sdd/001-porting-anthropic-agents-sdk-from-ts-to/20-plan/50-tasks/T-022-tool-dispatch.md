@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-019, C001-T-020, C001-T-021]
 implements: [C001-REQ-0305, C001-REQ-0306, C001-REQ-0307, C001-REQ-0308, C001-REQ-0310, C001-REQ-0311, C001-REQ-0318, C001-REQ-0320]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-020]
 components: [C001-COMP-004, C001-COMP-003]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 09275b3, completed_at: 2026-11-30, notes: "dispatcher (own-task handlers, panic/err to error results, per-call cancel), read-only grouping, interim gate; module-level TC-020" }
 ---
 
 # C001-T-022 — Tool dispatch

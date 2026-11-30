@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-014, C001-T-015, C001-T-017, C001-T-018, C001-T-019]
 implements: [C001-REQ-0147, C001-REQ-0148, C001-REQ-0149, C001-REQ-0150]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01091, C001-TS-01092, C001-TS-01093, C001-TS-01094, C001-T
 components: [C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: dfdd544, completed_at: 2026-11-30, notes: "query/Client/MessageStream/OptionsBuilder with validation, facade value types, session start wiring; TS-01091..01096; settings setters, interrupt, set_permission_mode left to their tasks" }
 ---
 
 # C001-T-027 — Facade: query(), Client, MessageStream and the options builder

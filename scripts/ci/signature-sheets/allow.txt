@@ -1,74 +1,6 @@
 # Signature-sheet items not implemented yet (C001-T-008). One <crate>::<item> per line.
 # Later tasks remove their lines; the checker fails on a line whose item exists.
-oxigent::BoxFuture
-oxigent::BuiltinTool
-oxigent::BuiltinTool: Clone
-oxigent::BuiltinTool: Copy
-oxigent::BuiltinTool: Debug
-oxigent::BuiltinTool: Eq
-oxigent::BuiltinTool: Hash
-oxigent::BuiltinTool: PartialEq
-oxigent::BuiltinTool::ALL
-oxigent::BuiltinTool::Bash
-oxigent::BuiltinTool::Edit
-oxigent::BuiltinTool::Glob
-oxigent::BuiltinTool::Grep
-oxigent::BuiltinTool::Read
-oxigent::BuiltinTool::WebFetch
-oxigent::BuiltinTool::WebSearch
-oxigent::BuiltinTool::Write
-oxigent::BuiltinTool::name
-oxigent::BypassRefusal
-oxigent::BypassRefusal: Clone
-oxigent::BypassRefusal: Copy
-oxigent::BypassRefusal: Debug
-oxigent::BypassRefusal: Eq
-oxigent::BypassRefusal: PartialEq
-oxigent::BypassRefusal::NoOptIn
-oxigent::BypassRefusal::RunningAsRoot
-oxigent::CancelHandle
-oxigent::CancelHandle: Clone
-oxigent::CancelHandle: Debug
-oxigent::CancelHandle::cancel
-oxigent::CancelHandle::is_cancelled
-oxigent::Client
-oxigent::Client: Clone
-oxigent::Client::cancel
-oxigent::Client::close
-oxigent::Client::connect
-oxigent::Client::interrupt
-oxigent::Client::send
-oxigent::Client::session_id
 oxigent::Client::set_permission_mode
-oxigent::ConfigError
-oxigent::ConfigError: Clone
-oxigent::ConfigError: Debug
-oxigent::ConfigError: PartialEq
-oxigent::ConfigErrorKind
-oxigent::ConfigErrorKind: Clone
-oxigent::ConfigErrorKind: Debug
-oxigent::ConfigErrorKind: PartialEq
-oxigent::ConfigErrorKind::CompactionThresholdTooLow
-oxigent::ConfigErrorKind::ConflictingSessionOptions
-oxigent::ConfigErrorKind::DirectoryNotFound
-oxigent::ConfigErrorKind::DuplicateFallback
-oxigent::ConfigErrorKind::DuplicateToolName
-oxigent::ConfigErrorKind::ForkWithoutSession
-oxigent::ConfigErrorKind::InvalidBaseUrl
-oxigent::ConfigErrorKind::InvalidBudget
-oxigent::ConfigErrorKind::InvalidEnvName
-oxigent::ConfigErrorKind::InvalidInputSchema
-oxigent::ConfigErrorKind::InvalidMaxTurns
-oxigent::ConfigErrorKind::InvalidRetryPolicy
-oxigent::ConfigErrorKind::InvalidRule
-oxigent::ConfigErrorKind::InvalidSettings
-oxigent::ConfigErrorKind::InvalidThinkingBudget
-oxigent::ConfigErrorKind::InvalidToolName
-oxigent::ConfigErrorKind::MissingPrice
-oxigent::ConfigErrorKind::ReservedToolName
-oxigent::ConfigErrorKind::UnknownTool
-oxigent::ConfigErrorKind::UnsupportedPermissionMode
-oxigent::ConfigErrorKind::UnsupportedProxyValue
 oxigent::DecisionReason
 oxigent::DecisionReason: Clone
 oxigent::DecisionReason: Debug
@@ -79,156 +11,17 @@ oxigent::DecisionReason::NoMatchingRule
 oxigent::DecisionReason::OutsideWorkingDirectories
 oxigent::DecisionReason::ProtectedPath
 oxigent::DecisionReason::UnparseableCommand
-oxigent::DiagnosticSink
-oxigent::DiagnosticSink::record
-oxigent::Effort
-oxigent::Effort: Clone
-oxigent::Effort: Copy
-oxigent::Effort: Debug
-oxigent::Effort: Eq
-oxigent::Effort: PartialEq
-oxigent::Effort::High
-oxigent::Effort::Low
-oxigent::Effort::Max
-oxigent::Effort::Medium
-oxigent::Effort::XHigh
-oxigent::Error
-oxigent::Error: Debug
-oxigent::Error: Display
-oxigent::Error: Error
-oxigent::Error::BypassNotAllowed
-oxigent::Error::Cancelled
-oxigent::Error::Config
-oxigent::Error::InvalidInput
-oxigent::Error::MissingCredential
-oxigent::Error::RuntimeUnavailable
-oxigent::Error::SessionClosed
-oxigent::Error::SessionInUse
-oxigent::Error::SessionNotFound
-oxigent::Error::Storage
-oxigent::Error::TranscriptUnreadable
-oxigent::Error::code
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler
-oxigent::FnTool
-oxigent::FnTool: Tool
-oxigent::FnTool::read_only
-oxigent::HandlerError
-oxigent::HandlerError: Debug
-oxigent::HandlerError: Display
-oxigent::HandlerError: From
-oxigent::HandlerError::new
-oxigent::ImageMediaType
-oxigent::ImageMediaType: Clone
-oxigent::ImageMediaType: Copy
-oxigent::ImageMediaType: Debug
-oxigent::ImageMediaType: Eq
-oxigent::ImageMediaType: PartialEq
-oxigent::ImageMediaType::Gif
-oxigent::ImageMediaType::Jpeg
-oxigent::ImageMediaType::Png
-oxigent::ImageMediaType::Webp
-oxigent::InvalidInputKind
-oxigent::InvalidInputKind: Clone
-oxigent::InvalidInputKind: Copy
-oxigent::InvalidInputKind: Debug
-oxigent::InvalidInputKind: Eq
-oxigent::InvalidInputKind: PartialEq
-oxigent::InvalidInputKind::EmptyImageData
-oxigent::InvalidInputKind::InvalidImageBase64
-oxigent::MessageStream
-oxigent::MessageStream: Stream
-oxigent::Options
-oxigent::Options: Clone
-oxigent::Options: Debug
-oxigent::Options::builder
-oxigent::OptionsBuilder
-oxigent::OptionsBuilder: Default
-oxigent::OptionsBuilder::add_dir
-oxigent::OptionsBuilder::additional_directories
-oxigent::OptionsBuilder::allow_bypass_permissions
-oxigent::OptionsBuilder::allowed_tools
-oxigent::OptionsBuilder::api_key
-oxigent::OptionsBuilder::base_url
-oxigent::OptionsBuilder::bearer_token
-oxigent::OptionsBuilder::build
-oxigent::OptionsBuilder::can_use_tool
-oxigent::OptionsBuilder::compaction_threshold
-oxigent::OptionsBuilder::connect
-oxigent::OptionsBuilder::continue_session
-oxigent::OptionsBuilder::custom_tool
-oxigent::OptionsBuilder::cwd
-oxigent::OptionsBuilder::diagnostics
-oxigent::OptionsBuilder::diagnostics_level
-oxigent::OptionsBuilder::disallowed_tools
-oxigent::OptionsBuilder::effort
-oxigent::OptionsBuilder::empty_base_env
-oxigent::OptionsBuilder::env
-oxigent::OptionsBuilder::env_unset
-oxigent::OptionsBuilder::fallback_models
-oxigent::OptionsBuilder::fork_session
-oxigent::OptionsBuilder::git_bash_path
-oxigent::OptionsBuilder::include_partial_messages
-oxigent::OptionsBuilder::key_helper
-oxigent::OptionsBuilder::max_budget_usd
-oxigent::OptionsBuilder::max_turns
-oxigent::OptionsBuilder::model
-oxigent::OptionsBuilder::permission_mode
-oxigent::OptionsBuilder::persist_session
-oxigent::OptionsBuilder::require_existing_session
-oxigent::OptionsBuilder::resume
-oxigent::OptionsBuilder::retry_policy
 oxigent::OptionsBuilder::setting_sources
 oxigent::OptionsBuilder::settings
 oxigent::OptionsBuilder::settings_json
-oxigent::OptionsBuilder::storage_dir
-oxigent::OptionsBuilder::system_prompt
-oxigent::OptionsBuilder::thinking
-oxigent::OptionsBuilder::tools
-oxigent::OptionsBuilder::trust_decision
-oxigent::OptionsBuilder::trust_handler
-oxigent::OptionsBuilder::web_fetch_via_proxy
-oxigent::PermissionDecision
-oxigent::PermissionDecision: Clone
-oxigent::PermissionDecision: Debug
-oxigent::PermissionDecision: PartialEq
-oxigent::PermissionDecision::Allow
-oxigent::PermissionDecision::Deny
-oxigent::PermissionDecision::allow
-oxigent::PermissionDecision::allow_with_updates
-oxigent::PermissionDecision::deny
-oxigent::PermissionDecision::deny_and_interrupt
-oxigent::PermissionHandler
-oxigent::PermissionHandler::decide
-oxigent::PermissionRequest
-oxigent::PermissionRequest: Clone
-oxigent::PermissionRequest: Debug
 oxigent::PermissionSettings
 oxigent::PermissionSettings: Clone
 oxigent::PermissionSettings: Debug
 oxigent::PermissionSettings: Default
 oxigent::PermissionSettings: PartialEq
-oxigent::Query
-oxigent::Query: Stream
-oxigent::Query::cancel
-oxigent::Query::cancel_handle
-oxigent::Query::session_id
-oxigent::RetryPolicy
-oxigent::RetryPolicy: Clone
-oxigent::RetryPolicy: Copy
-oxigent::RetryPolicy: Debug
-oxigent::RetryPolicy: Default
-oxigent::RetryPolicy: Eq
-oxigent::RetryPolicy: PartialEq
-oxigent::RetryPolicy::with_backoff
-oxigent::RetryPolicy::with_header_timeout
-oxigent::RetryPolicy::with_max_retries
-oxigent::Secret
-oxigent::Secret: Clone
-oxigent::Secret: Debug
-oxigent::Secret: Display
-oxigent::Secret: From
 oxigent::SettingSource
 oxigent::SettingSource: Clone
 oxigent::SettingSource: Copy
@@ -243,82 +36,6 @@ oxigent::Settings
 oxigent::Settings: Clone
 oxigent::Settings: Default
 oxigent::Settings: PartialEq
-oxigent::SystemPrompt
-oxigent::SystemPrompt: Clone
-oxigent::SystemPrompt: Debug
-oxigent::SystemPrompt: Eq
-oxigent::SystemPrompt: PartialEq
-oxigent::SystemPrompt::Custom
-oxigent::SystemPrompt::Preset
-oxigent::SystemPrompt::preset
-oxigent::SystemPrompt::preset_with_append
-oxigent::Thinking
-oxigent::Thinking: Clone
-oxigent::Thinking: Copy
-oxigent::Thinking: Debug
-oxigent::Thinking: Eq
-oxigent::Thinking: PartialEq
-oxigent::Thinking::Adaptive
-oxigent::Thinking::Disabled
-oxigent::Thinking::Enabled
-oxigent::Tool
-oxigent::Tool::call
-oxigent::Tool::description
-oxigent::Tool::input_schema
-oxigent::Tool::name
-oxigent::Tool::read_only
-oxigent::ToolContent
-oxigent::ToolContent: Clone
-oxigent::ToolContent: Debug
-oxigent::ToolContent: PartialEq
-oxigent::ToolContent::Image
-oxigent::ToolContent::Text
-oxigent::ToolContext
-oxigent::ToolContext: Clone
-oxigent::ToolContext::cancelled
-oxigent::ToolContext::cwd
-oxigent::ToolContext::is_cancelled
-oxigent::ToolContext::session_id
-oxigent::ToolContext::tool_use_id
-oxigent::ToolError
-oxigent::ToolError: Debug
-oxigent::ToolError: Display
-oxigent::ToolError: From
-oxigent::ToolError::new
-oxigent::ToolOutput
-oxigent::ToolOutput: Clone
-oxigent::ToolOutput: Debug
-oxigent::ToolOutput: PartialEq
-oxigent::ToolOutput::error
-oxigent::ToolOutput::text
-oxigent::ToolOutput::with_image
-oxigent::ToolOutput::with_text
 oxigent::TracingSink
 oxigent::TracingSink: DiagnosticSink
-oxigent::TrustAnswer
-oxigent::TrustAnswer: Clone
-oxigent::TrustAnswer: Copy
-oxigent::TrustAnswer: Debug
-oxigent::TrustAnswer: Eq
-oxigent::TrustAnswer: PartialEq
-oxigent::TrustAnswer::DoNotTrust
-oxigent::TrustAnswer::TrustAndRemember
-oxigent::TrustAnswer::TrustOnce
-oxigent::TrustHandler
-oxigent::TrustHandler::decide
-oxigent::TrustRequest
-oxigent::TrustRequest: Clone
-oxigent::TrustRequest: Debug
-oxigent::TrustRequest: Eq
-oxigent::TrustRequest: PartialEq
-oxigent::UserInput
-oxigent::UserInput: Clone
-oxigent::UserInput: Debug
-oxigent::UserInput: From
-oxigent::UserInput::id
-oxigent::UserInput::text
-oxigent::UserInput::with_image
-oxigent::UserInput::with_text
-oxigent::query
-oxigent::tool
 oxigent_protocol::PermissionRule: FromStr

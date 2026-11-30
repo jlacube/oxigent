@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-001]
 implements: [C001-REQ-0211, C001-REQ-0212]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-008]
 components: [C001-COMP-002]
 risk_refs: [C001-RISK-009]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 166223c, completed_at: 2026-11-29, notes: "13-model table reviewed 2026-11-29, ModelTable lookups, module-level TC-008; schema gaps raised as D-002" }
 ---
 
 # C001-T-010 — Compiled model table

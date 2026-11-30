@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-023]
 implements: [C001-REQ-0304, C001-REQ-0305, C001-REQ-0306, C001-REQ-0307, C001-REQ-0308, C001-REQ-0310, C001-REQ-0318, C001-REQ-0320]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-03002, C001-TS-03007, C001-TS-03009, C001-TS-03045, C001-T
 components: [C001-COMP-003, C001-COMP-004]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 13bc8e5, completed_at: 2026-11-30, notes: "15 CAP-03 scenarios through the session task: tool_calls.rs and dispatch.rs extensions, paused-clock intervals" }
 ---
 
 # C001-T-113 — Tool-call and dispatch scenarios through the turn loop

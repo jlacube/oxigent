@@ -3,6 +3,7 @@
 //! Covers C001-TS-0618 (an HTML page is converted), C001-TS-0619 (Markdown passes unchanged), the
 //! fixture pages, and the robustness gate: 100 000 nested elements and a 10 MiB page convert
 //! without an abort, each on a thread with the default stack size, within 10 s.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::path::Path;
 use std::sync::mpsc;

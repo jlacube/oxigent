@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-011, C001-T-012]
 implements: [C001-REQ-0201, C001-REQ-0202, C001-REQ-0236, C001-REQ-0237, C001-NFR-009]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-011]
 components: [C001-COMP-002]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 5bb5926, completed_at: 2026-11-29, notes: "SSE parser + 10k proptest, auth headers, base-URL ERR-CFG-016, reqwest seam client with proxy rules, no redirects, header timeout" }
 ---
 
 # C001-T-013 — HTTPS transport, authentication headers and the SSE parser

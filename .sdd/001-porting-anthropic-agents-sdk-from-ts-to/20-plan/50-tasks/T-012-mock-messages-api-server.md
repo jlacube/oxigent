@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-007]
 implements: [C001-REQ-0123]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-010]
 components: [C001-COMP-002, C001-COMP-015]
 risk_refs: [C001-RISK-007]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 2aa1675, completed_at: 2026-11-29, notes: "hyper mock server with script DSL, paused-clock delays, cut streams, request log, 8 SSE fixtures, standalone mock-api binary" }
 ---
 
 # C001-T-012 — Mock Messages API server on a paused clock

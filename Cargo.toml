@@ -11,7 +11,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 edition = "2024"
 # MSRV: latest stable (1.100) minus 2 on 2026-11-29; floor 1.89 (C001-CON-17, C001-NFR-010).
 rust-version = "1.98"
@@ -20,19 +20,35 @@ repository = "https://github.com/jlacube/oxigent"
 publish = false
 
 [workspace.dependencies]
-oxigent-protocol = { path = "crates/oxigent-protocol", version = "0.1.0-alpha.1" }
-oxigent-model = { path = "crates/oxigent-model", version = "0.1.0-alpha.1" }
-oxigent-core = { path = "crates/oxigent-core", version = "0.1.0-alpha.1" }
-oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0-alpha.1" }
-oxigent = { path = "crates/oxigent", version = "0.1.0-alpha.1" }
+oxigent-protocol = { path = "crates/oxigent-protocol", version = "0.1.0-alpha.2" }
+oxigent-model = { path = "crates/oxigent-model", version = "0.1.0-alpha.2" }
+oxigent-core = { path = "crates/oxigent-core", version = "0.1.0-alpha.2" }
+oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0-alpha.2" }
+oxigent = { path = "crates/oxigent", version = "0.1.0-alpha.2" }
+oxigent-it = { path = "crates/oxigent-it" }
 
 # C001-T-006: the only dependencies of oxigent-protocol (C001-COMP-001, C001-CON-12).
 # float_roundtrip: f64 values (costs) survive a JSON text round trip exactly (C001-REQ-0118).
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
+# C001-T-018: the public error enum (C001-IF-001 §13) and the optional tracing sink (§12).
+thiserror = "2"
+tracing = { version = "0.1", default-features = false, features = ["std"] }
 # C001-T-006: dev-dependencies (property tests, downstream-compatibility suite C001-TC-001).
 proptest = "1.9.0"
 trybuild = "1.0.110"
+# C001-T-104: the C001-NFR-001 benchmark (C001-TC-091), oxigent-core dev-dependency only.
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
+
+# Async runtime crates, added by C001-T-009 (model-client seam); tokio is the runtime every ADR
+# assumes (reqwest, hyper-util, process-wrap `tokio1`).
+tokio = { version = "1.54.1", default-features = false }
+tokio-util = { version = "0.7.20", default-features = false }
+futures-core = { version = "0.3.34", default-features = false, features = ["std"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+# HTTP body helpers of the mock Messages API server (C001-T-012, oxigent-it only).
+http-body-util = "0.1.5"
+bytes = "1.12.2"
 
 # Third-party crates pinned by C001-T-003 (docs/dependencies.md). Minimum versions here,
 # exact versions in Cargo.lock. A crate is added to a member only by the task that uses it.
@@ -74,8 +90,13 @@ missing_docs = "deny"
 # The semver probe of C001-TC-001 (C001-T-006): only the downstream-compatibility suite sets it.
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(oxigent_semver_probe)'] }
 
+# No unwrap, expect or panic! on recoverable paths of library code (C001-T-018, C001-CON-18);
+# tests may use them (clippy.toml).
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
 
 # The HTML tokenizer stack runs on pages of up to 10 MiB in tests (C001-T-005 gate); optimise it
 # in debug builds so test timings stay far from the gate's 10 s bound on CI runners.

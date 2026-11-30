@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-003, C001-T-007, C001-T-011, C001-T-100]
 implements: [C001-REQ-0301, C001-REQ-0302, C001-REQ-0303, C001-REQ-0304, C001-REQ-0325, C001-REQ-0326]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-018]
 components: [C001-COMP-004]
 risk_refs: [C001-RISK-011]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 52e2d87, completed_at: 2026-11-30, notes: "Tool trait and FnTool, registry with name rule, schema compile/validate per ADR-004 (in-memory refs, regex engine)" }
 ---
 
 # C001-T-020 — Tool trait, registry, tool names and input-schema validation

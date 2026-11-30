@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-003, C001-T-100]
 implements: [C001-REQ-0204, C001-REQ-0239, C001-REQ-0241, C001-NFR-004, C001-NFR-006]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-009]
 components: [C001-COMP-002]
 risk_refs: [C001-RISK-010, C001-RISK-011, C001-RISK-024]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: e87c761, completed_at: 2026-11-29, notes: "proxy rule matrix + ERR-CFG-021, ring TLS config, connection seam + test connector, redirect rule, recording proxy, provider source search" }
 ---
 
 # C001-T-011 — Connection seam, rustls configuration and proxy rules

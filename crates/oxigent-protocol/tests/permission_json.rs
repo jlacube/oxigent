@@ -5,6 +5,7 @@
 //! compared as parsed JSON values. C001-TS-07502: the reference camelCase spellings, `cliArg`, an
 //! empty specifier and an unknown behaviour fail deserialisation. The schema-validity assertions
 //! of both scenarios (C001-T-008) go through the schema registry helper of `oxigent-it`.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 #[path = "../../oxigent-it/src/schema.rs"]
 mod schema;

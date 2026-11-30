@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-009, C001-T-018]
 implements: [C001-REQ-0101, C001-REQ-0103, C001-REQ-0119, C001-REQ-0127, C001-REQ-0128, C001-REQ-0129, C001-REQ-0130, C001-REQ-0131]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01001, C001-TS-01002, C001-TS-01037, C001-TS-01039]
 components: [C001-COMP-003]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: a253c10, completed_at: 2026-11-30, notes: "session task with ordered stream, turn state machine, init/result builders, assembler; TS-01001/01002/01037/01039" }
 ---
 
 # C001-T-019 — Session task, ordered message stream, init and result messages

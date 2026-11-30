@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-020]
 implements: [C001-REQ-0311]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-019]
 components: [C001-COMP-004]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 114ee57, completed_at: 2026-11-30, notes: "DelayedTool, PanickingTool, FailingTool, CancellationProbe; stub permission/trust handler traits; recording handlers and sink, each self-tested" }
 ---
 
 # C001-T-021 — Test tools and hooks
