@@ -227,3 +227,123 @@ fn settings_sources_the_saved_permission_file_is_found_without_creating_anything
     let dir = project_dir_blocking(&storage, &canonical).unwrap();
     assert_eq!(find_project_dir(&storage, &canonical).unwrap(), Some(dir));
 }
+
+// ---- C001-T-035 extension of C001-TC-030: permission outcomes through the built-in names ------
+
+mod common;
+
+use common::settings::Project;
+use oxigent_core::permission::engine::Outcome;
+
+fn bash(command: &str) -> serde_json::Value {
+    json!({"command": command})
+}
+
+fn asked(outcome: &Outcome) -> bool {
+    matches!(outcome, Outcome::Ask(_))
+}
+
+#[test]
+fn settings_sources_no_settings_sources_option_ts_0802() {
+    let p = Project::new("ts0802");
+    let file = json!({"model": "m-file", "permissions": {"deny": ["Bash(make *)"]}});
+    p.user(file.clone()).project(file.clone()).local(file);
+    let s = p.start(&p.cwd, &[], false, None, None);
+    assert!(
+        asked(&s.engine.decide("Bash", &bash("make release"))),
+        "the callback is asked"
+    );
+    assert_eq!(s.effective.model, None, "the request does not name m-file");
+}
+
+#[test]
+fn settings_sources_keys_of_the_user_file_apply_ts_0803() {
+    let p = Project::new("ts0803");
+    p.user(json!({"model": "m-user", "permissions": {"deny": ["WebSearch"]}}));
+    let s = p.start(&p.cwd, &[Source::User], false, None, None);
+    assert_eq!(s.effective.model.as_deref(), Some("m-user"));
+    let mut rules = oxigent_core::permission::rules::RuleSet::new();
+    for (l, b, t) in &s.effective.rules {
+        rules
+            .add_text(
+                *l,
+                *b,
+                t,
+                &oxigent_core::diagnostics::Diagnostics::disabled(),
+            )
+            .unwrap();
+    }
+    assert!(
+        rules.removes_tool("WebSearch"),
+        "its definitions do not contain WebSearch"
+    );
+}
+
+#[test]
+fn settings_sources_project_and_local_file_locations_ts_0804_ts_0805() {
+    for (source, write_local) in [(Source::Project, false), (Source::Local, true)] {
+        let p = Project::new("ts0804");
+        let deny = json!({"permissions": {"deny": ["Bash(make *)"]}});
+        if write_local {
+            p.local(deny);
+        } else {
+            p.project(deny);
+        }
+        let sub = p.cwd.join("sub");
+        std::fs::create_dir_all(&sub).unwrap();
+        let here = p.start(&p.cwd, &[source], false, None, None);
+        assert!(
+            matches!(
+                here.engine.decide("Bash", &bash("make release")),
+                Outcome::Deny(_)
+            ),
+            "{source:?}: denied in /work/proj"
+        );
+        let below = p.start(&sub, &[source], false, None, None);
+        assert!(
+            asked(&below.engine.decide("Bash", &bash("make release"))),
+            "{source:?}: no parent search"
+        );
+    }
+}
+
+#[test]
+fn settings_sources_saved_approvals_follow_the_local_source_ts_0806() {
+    let p = Project::new("ts0806");
+    p.saved(json!({"permissions": {"allow": ["Bash(make build)"]}}));
+    let local = p.start(&p.cwd, &[Source::Local], false, None, None);
+    assert_eq!(
+        local.engine.decide("Bash", &bash("make build")),
+        Outcome::Allow,
+        "runs silently"
+    );
+    let others = p.start(&p.cwd, &[Source::User, Source::Project], false, None, None);
+    assert!(asked(&others.engine.decide("Bash", &bash("make build"))));
+}
+
+#[test]
+fn settings_sources_claude_code_files_have_no_effect_ts_0807() {
+    // A fake home holding Claude Code's files next to the storage directory: never loaded.
+    let p = Project::new("ts0807");
+    let home = p
+        .storage
+        .parent()
+        .unwrap()
+        .join(format!("oxigent-cc-home-{}", std::process::id()));
+    let cc = json!({"model": "m-cc", "permissions": {"allow": ["Bash(make *)"], "deny": ["Read"]}});
+    common::settings::write(&home.join(".claude").join("settings.json"), &cc);
+    common::settings::write(&home.join(".claude.json"), &cc);
+    let s = p.start(
+        &p.cwd,
+        &[Source::User, Source::Project, Source::Local],
+        false,
+        None,
+        None,
+    );
+    assert!(asked(&s.engine.decide("Bash", &bash("make release"))));
+    assert_eq!(s.effective.model, None);
+    assert!(
+        s.effective.rules.is_empty(),
+        "no Read deny: the Read tool stays listed"
+    );
+}

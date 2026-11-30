@@ -2,8 +2,8 @@
 //!
 //! The permission handler implements the public `PermissionHandler` trait of `oxigent`, completed
 //! by C001-T-045 (its requests carry the suggestions, the blocked path and the decision reason);
-//! its self-test re-runs against that trait. The trust handler implements the stub
-//! `TrustHandler` until C001-T-035 completes it.
+//! its self-test re-runs against that trait. The trust handler implements the public
+//! `TrustHandler` trait, wired into the query start by C001-T-035.
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};

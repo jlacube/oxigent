@@ -1,0 +1,156 @@
+//! Settings fixtures for the settings and trust tests (C001-T-035): a project and a storage
+//! directory with settings files, and the permission engine composed from them as the facade's
+//! query start does (load, validate, merge, rules, directories, blocks, mode).
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
+use oxigent_core::diagnostics::{Diagnostics, Sink};
+use oxigent_core::permission::case_rule::case_rule_at;
+use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
+use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
+use oxigent_core::permission::gate::GateCallback;
+use oxigent_core::permission::mode::ModeState;
+use oxigent_core::permission::rules::{Layer, RuleSet};
+use oxigent_core::settings::load::load_blocking;
+use oxigent_core::settings::merge::{EffectiveSettings, merge};
+use oxigent_core::settings::sources::{Source, files};
+use oxigent_core::settings::validate::{file_layer, validate};
+use oxigent_core::store::key::{canonical_path, find_project_dir, project_dir_blocking};
+use oxigent_protocol::{Diagnostic, DiagnosticLevel, PermissionMode};
+use serde_json::Value;
+
+/// A fresh directory under the system temporary directory, canonical.
+pub fn temp(name: &str) -> PathBuf {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "oxigent-settings-{name}-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::canonicalize(dir).unwrap()
+}
+
+pub fn write(path: &Path, value: &Value) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, value.to_string()).unwrap();
+}
+
+/// A project directory (`cwd`) and a storage directory with settings files.
+pub struct Project {
+    pub cwd: PathBuf,
+    pub storage: PathBuf,
+}
+
+/// The engine of a query start and what it was built from.
+pub struct Started {
+    pub engine: PermissionEngine,
+    pub effective: EffectiveSettings,
+    pub warnings: Vec<Diagnostic>,
+}
+
+impl Project {
+    pub fn new(name: &str) -> Self {
+        Self {
+            cwd: temp(&format!("{name}-proj")),
+            storage: temp(&format!("{name}-store")),
+        }
+    }
+
+    pub fn user(&self, value: Value) -> &Self {
+        write(&self.storage.join("settings.json"), &value);
+        self
+    }
+
+    pub fn project(&self, value: Value) -> &Self {
+        write(&self.cwd.join(".claude").join("settings.json"), &value);
+        self
+    }
+
+    pub fn local(&self, value: Value) -> &Self {
+        write(
+            &self.cwd.join(".claude").join("settings.local.json"),
+            &value,
+        );
+        self
+    }
+
+    pub fn local_text(&self, text: &str) -> &Self {
+        let path = self.cwd.join(".claude").join("settings.local.json");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+        self
+    }
+
+    pub fn saved(&self, value: Value) -> &Self {
+        let canonical = canonical_path(&self.cwd).unwrap();
+        let dir = project_dir_blocking(&self.storage, &canonical).unwrap();
+        write(&dir.join("permissions.json"), &value);
+        self
+    }
+
+    /// The engine for a query started in `cwd` with `sources`, the trust decision `trusted` and
+    /// the programmatic layer `programmatic`.
+    pub fn start(
+        &self,
+        cwd: &Path,
+        sources: &[Source],
+        trusted: bool,
+        programmatic: Option<Value>,
+        callback: Option<GateCallback>,
+    ) -> Started {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&seen);
+        let sink: Sink = Arc::new(move |d: &Diagnostic| log.lock().unwrap().push(d.clone()));
+        let diagnostics = Diagnostics::new(sink, DiagnosticLevel::Warning);
+        let saved = canonical_path(cwd)
+            .ok()
+            .and_then(|c| find_project_dir(&self.storage, &c).ok().flatten())
+            .map(|d| d.join("permissions.json"));
+        let mut layers: Vec<(Layer, _)> = load_blocking(&files(sources, &self.storage, cwd, saved))
+            .iter()
+            .map(|l| (l.layer, file_layer(l, &diagnostics)))
+            .collect();
+        if let Some(value) = programmatic {
+            let (layer, errors) = validate(&value);
+            assert!(errors.is_empty(), "{errors:?}");
+            layers.push((Layer::Programmatic, layer));
+        }
+        let effective = merge(&layers, trusted, false, &diagnostics);
+        let mut rules = RuleSet::new();
+        for (layer, behavior, text) in &effective.rules {
+            let _ = rules.add_text(*layer, *behavior, text, &diagnostics);
+        }
+        let mut dirs = WorkingDirs::new(DirForms::of(cwd, cwd));
+        for (layer, dir) in &effective.additional_directories {
+            let path = cwd.join(dir);
+            dirs.add(*layer, DirForms::of(&path, cwd), case_rule_at(&path));
+        }
+        let mode = effective
+            .default_mode
+            .as_ref()
+            .map_or(PermissionMode::Default, |(_, m)| m.clone());
+        let engine = PermissionEngine::new(EngineConfig {
+            rules,
+            dirs,
+            blocks: OutsideBlocks {
+                reads: effective.block_reads.unwrap_or(false),
+                writes: effective.block_writes.unwrap_or(false),
+            },
+            mode: Arc::new(ModeState::new(mode, false)),
+            cwd: cwd.to_path_buf(),
+            home: None,
+            callback,
+            diagnostics: Diagnostics::disabled(),
+        });
+        let warnings = seen.lock().unwrap().clone();
+        Started {
+            engine,
+            effective,
+            warnings,
+        }
+    }
+}

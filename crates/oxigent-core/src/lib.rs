@@ -18,3 +18,4 @@ pub mod session_store;
 pub mod settings;
 pub mod store;
 pub mod tools;
+pub mod trust;

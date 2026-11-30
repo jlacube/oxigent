@@ -2,6 +2,8 @@
 //! responses with any blocks and stop reason, and the "echo" and "slow_echo" tools.
 #![allow(dead_code)]
 
+pub mod settings;
+
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

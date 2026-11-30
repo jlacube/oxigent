@@ -32,8 +32,8 @@ use oxigent_model::http::{BuildError, HttpModelClient, HttpSettings};
 use oxigent_model::seam::{BoxFuture, ModelClient};
 use oxigent_model::table::ModelTable;
 use oxigent_protocol::{
-    Diagnostic, DiagnosticLevel, ImageSource, PermissionMode, RuleBehavior, SessionId,
-    ToolResultContent,
+    Diagnostic, DiagnosticCode, DiagnosticLevel, ImageSource, PermissionMode, RuleBehavior,
+    SessionId, ToolResultContent,
 };
 use serde_json::{Value, json};
 
@@ -41,7 +41,9 @@ use crate::diagnostics::into_runtime_sink;
 use crate::error::{ConfigError, ConfigErrorKind, Error};
 use crate::options::{Inner, Options};
 use crate::permission::{PermissionDecision, PermissionHandler, PermissionRequest};
+use crate::settings::SettingSource;
 use crate::tool::{Tool, ToolContent, ToolContext};
+use crate::trust::{TrustAnswer, TrustRequest};
 use crate::values::SystemPrompt;
 
 /// The base system prompt until the prompt assembler (C001-T-072) replaces it.
@@ -132,10 +134,10 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     if let Some(programmatic) = &o.programmatic {
         layers.push((Layer::Programmatic, programmatic.clone()));
     }
-    // Workspace trust arrives with C001-T-035: until then the project files count as untrusted,
-    // so their sensitive keys are withheld (C001-REQ-0823) and only their deny and ask rules,
-    // model, blocks and window apply.
-    let effective = merge(&layers, false, o.allow_bypass_permissions, &buffer);
+    // Workspace trust (C001-T-035): an untrusted folder's project files keep only their deny and
+    // ask rules, model, blocks and window; their sensitive keys are withheld (C001-REQ-0823).
+    let trusted = decide_trust(o, &layers, &buffer);
+    let effective = merge(&layers, trusted, o.allow_bypass_permissions, &buffer);
     let env = session_env(o, &effective);
     let resolved = credential::resolve(&CredentialInputs {
         bearer_token: o.bearer_token.as_ref().map(|s| s.runtime()),
@@ -463,4 +465,105 @@ fn settings_layers(options: &Inner) -> Vec<Loaded> {
         .map(|s| s.runtime())
         .collect();
     load_blocking(&files(&sources, &storage, &options.cwd, saved))
+}
+
+/// The trust of the primary working directory (C001-REQ-0825 to C001-REQ-0832): decided only when
+/// the `project` or `local` source is selected, in the order trust option, trust record, trust
+/// handler. The handler runs on its own task, waited for here: the query start of a query that
+/// reads settings files runs on a blocking thread.
+fn decide_trust(
+    options: &Inner,
+    layers: &[(Layer, LayerSettings)],
+    diagnostics: &Diagnostics,
+) -> bool {
+    use oxigent_core::trust::{self, HandlerAnswer, RecordRead};
+    let project_files: Vec<&LayerSettings> = layers
+        .iter()
+        .filter(|(l, _)| matches!(l, Layer::ProjectSettings | Layer::LocalSettings))
+        .map(|(_, s)| s)
+        .collect();
+    let selected = options
+        .setting_sources
+        .iter()
+        .any(|s| matches!(s, SettingSource::Project | SettingSource::Local));
+    if !selected {
+        return false;
+    }
+    if let Some(trusted) = options.trust_decision {
+        return trusted;
+    }
+    let Ok(canonical) = store::key::canonical_path(&options.cwd) else {
+        return false;
+    };
+    let storage = store::dir::resolve(options.storage_dir.as_deref()).ok();
+    let recorded = match storage.as_deref().map(trust::read_record) {
+        Some(RecordRead::Paths(paths)) => paths.contains(&canonical),
+        Some(RecordRead::Invalid) => {
+            diagnostics.emit(
+                DiagnosticLevel::Warning,
+                None,
+                "trust.json does not follow the trust-record format; treated as empty",
+            );
+            false
+        }
+        None => false,
+    };
+    let keys = trust::sensitive_keys(&project_files);
+    let mut ask = |keys: &[&'static str]| -> HandlerAnswer {
+        let Some(handler) = &options.trust_handler else {
+            return HandlerAnswer::DoNotTrust;
+        };
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+            return HandlerAnswer::Failed("no tokio runtime to run the trust handler".to_owned());
+        };
+        let request = TrustRequest::new(
+            std::path::PathBuf::from(&canonical),
+            keys.iter().map(|k| (*k).to_owned()).collect(),
+        );
+        let decision = handler.decide(request);
+        match runtime.block_on(tokio::spawn(decision)) {
+            Ok(Ok(TrustAnswer::TrustOnce)) => HandlerAnswer::TrustOnce,
+            Ok(Ok(TrustAnswer::TrustAndRemember)) => HandlerAnswer::TrustAndRemember,
+            Ok(Ok(_)) => HandlerAnswer::DoNotTrust,
+            Ok(Err(error)) => HandlerAnswer::Failed(error.to_string()),
+            Err(join) => HandlerAnswer::Failed(match join.try_into_panic() {
+                Ok(payload) => payload
+                    .downcast_ref::<&str>()
+                    .map(|s| (*s).to_owned())
+                    .or_else(|| payload.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "the trust handler panicked".to_owned()),
+                Err(_) => "the trust handler was cancelled".to_owned(),
+            }),
+        }
+    };
+    let handler: Option<trust::AskHandler<'_>> = if options.trust_handler.is_some() {
+        Some(&mut ask)
+    } else {
+        None
+    };
+    let decision = trust::decide(None, recorded, &keys, handler);
+    match &decision.by {
+        trust::Decided::Handler(HandlerAnswer::Failed(error)) => diagnostics.emit(
+            DiagnosticLevel::Warning,
+            Some(DiagnosticCode::TrustHandlerFailed),
+            format!("trust handler failed; folder treated as not trusted: {error}"),
+        ),
+        trust::Decided::Handler(HandlerAnswer::TrustAndRemember) => {
+            let saved = storage
+                .as_deref()
+                .map_or(Err(std::io::Error::other("no storage directory")), |s| {
+                    trust::remember(s, &canonical)
+                });
+            if let Err(error) = saved {
+                // A failed save only warns; the folder stays trusted for this query.
+                diagnostics.emit(
+                    DiagnosticLevel::Warning,
+                    None,
+                    format!("could not save the trust decision to trust.json: {error}"),
+                );
+            }
+        }
+        _ => {}
+    }
+    decision.trusted
 }

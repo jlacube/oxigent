@@ -245,3 +245,108 @@ proptest! {
         let _ = validate(&json!({"permissions": {"allow": [text.clone()], "deny": [text.clone()]}, "env": {text.clone(): text}}));
     }
 }
+
+// ---- C001-T-035 extension of C001-TC-031: permission outcomes through the built-in names ------
+
+mod common;
+
+use common::settings::Project;
+use oxigent_core::permission::engine::Outcome;
+use oxigent_core::settings::sources::Source;
+
+fn rm() -> Value {
+    json!({"command": "rm -rf build"})
+}
+
+#[test]
+fn settings_validate_an_invalid_entry_leaves_the_deny_rule_ts_0821() {
+    let rows = [
+        (
+            json!({"model": 42, "permissions": {"deny": ["Bash(rm *)"]}}),
+            "model",
+        ),
+        (
+            json!({"permissions": {"deny": ["Bash(rm *)", "Bash(make"]}}),
+            "permissions.deny",
+        ),
+        (
+            json!({"permissions": {"allow": "Bash(make)", "deny": ["Bash(rm *)"]}}),
+            "permissions.allow",
+        ),
+        (
+            json!({"permissions": {"defaultMode": "yolo", "deny": ["Bash(rm *)"]}}),
+            "permissions.defaultMode",
+        ),
+        (
+            json!({"autoCompactWindow": 99999, "permissions": {"deny": ["Bash(rm *)"]}}),
+            "autoCompactWindow",
+        ),
+    ];
+    for (content, key) in rows {
+        let p = Project::new("ts0821");
+        p.user(content);
+        let s = p.start(&p.cwd, &[Source::User], false, None, None);
+        assert!(
+            matches!(s.engine.decide("Bash", &rm()), Outcome::Deny(_)),
+            "{key}: denied"
+        );
+        assert_eq!(s.warnings.len(), 1, "{key}");
+        assert_eq!(
+            s.warnings[0].code.as_deref(),
+            Some("settings.invalid_entry")
+        );
+        assert!(
+            s.warnings[0].message.contains(key),
+            "{}",
+            s.warnings[0].message
+        );
+        assert!(
+            s.warnings[0].message.contains("settings.json"),
+            "{}",
+            s.warnings[0].message
+        );
+    }
+}
+
+#[test]
+fn settings_validate_an_unparseable_file_is_skipped_ts_0822() {
+    for text in [
+        r#"{"permissions":"#,
+        r#"{"permissions":{"allow":["Bash(*)"],}}"#,
+        r#"// comment followed by {"permissions":{}}"#,
+    ] {
+        let p = Project::new("ts0822");
+        p.user(json!({"permissions": {"deny": ["Bash(rm *)"]}}))
+            .local_text(text);
+        let s = p.start(&p.cwd, &[Source::User, Source::Local], false, None, None);
+        assert!(
+            matches!(s.engine.decide("Bash", &rm()), Outcome::Deny(_)),
+            "{text}"
+        );
+        assert_eq!(s.warnings.len(), 1, "{text}");
+        assert!(
+            s.warnings[0].message.contains("settings.local.json"),
+            "{}",
+            s.warnings[0].message
+        );
+    }
+}
+
+#[test]
+fn settings_validate_the_programmatic_layer_applies_with_and_without_sources_ts_0825() {
+    let make = json!({"command": "make release"});
+    for sources in [vec![], vec![Source::User, Source::Project, Source::Local]] {
+        let p = Project::new("ts0825");
+        let s = p.start(
+            &p.cwd,
+            &sources,
+            false,
+            Some(json!({"permissions": {"deny": ["Bash(make *)"]}})),
+            None,
+        );
+        assert!(
+            matches!(s.engine.decide("Bash", &make), Outcome::Deny(_)),
+            "{sources:?}"
+        );
+    }
+}

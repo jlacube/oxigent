@@ -1,7 +1,10 @@
 //! Workspace trust callback (C001-IF-001 §9).
 //!
-//! Stub of C001-T-021: the `TrustHandler` trait of C001-IF-001 §9. No session calls it yet;
-//! C001-T-035 wires it into the settings loader.
+//! The query start asks the [`TrustHandler`] at most once (C001-T-035): when the `project` or
+//! `local` source is selected, a loaded project file holds a sensitive key, no trust decision is
+//! set and the trust record does not hold the folder (C001-REQ-0830). It runs on its own task; an
+//! error or a panic means not trusted, with warning `trust.handler_failed` (C001-REQ-0832). Only
+//! `TrustAndRemember` is written to the trust record (C001-REQ-0826).
 
 use std::path::PathBuf;
 

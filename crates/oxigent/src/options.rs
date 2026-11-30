@@ -475,17 +475,22 @@ impl OptionsBuilder {
         self
     }
 
-    /// Decides workspace trust for this query (C001-REQ-0829).
+    /// Decides workspace trust for this query (C001-REQ-0829): before the trust record, and never
+    /// written to it. Replaces a trust handler; the last call wins.
     #[must_use]
     pub fn trust_decision(mut self, trusted: bool) -> Self {
         self.trust_decision = Some(trusted);
+        self.trust_handler = None;
         self
     }
 
-    /// The trust handler (C001-REQ-0830).
+    /// The trust handler (C001-REQ-0830), asked when a loaded project file holds a sensitive key
+    /// and the trust record does not hold the folder. Replaces a trust decision; the last call
+    /// wins.
     #[must_use]
     pub fn trust_handler(mut self, handler: impl TrustHandler) -> Self {
         self.trust_handler = Some(Arc::new(handler));
+        self.trust_decision = None;
         self
     }
 
