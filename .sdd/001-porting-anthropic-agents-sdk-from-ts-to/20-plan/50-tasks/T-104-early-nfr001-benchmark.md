@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-023, C001-T-102]
 implements: [C001-NFR-001, C001-REQ-1001]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1001, C001-TC-091]
 components: [C001-COMP-003, C001-COMP-004]
 risk_refs: [C001-RISK-026]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 22afc86, completed_at: 2026-11-30, notes: "agent_step bench (a) 58.8 us, (b) 69.5 us per step locally; mock zero-delay fix" }
 ---
 
 # C001-T-104 — Early NFR-001 benchmark: scenarios (a) and (b), information only
