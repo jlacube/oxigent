@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-007]
 implements: [C001-REQ-0714, C001-REQ-0719, C001-REQ-0720, C001-REQ-0723, C001-REQ-0724, C001-REQ-0725]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-035]
 components: [C001-COMP-005, C001-COMP-001]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: bbfe98e, completed_at: 2026-11-30, notes: "FromStr for PermissionRule, layered RuleSet with ignore warnings, param rules, ERR-CFG-011 in the options builder; allow-star check precedes the grammar (TS-0729)" }
 ---
 
 # C001-T-037 — Permission rule grammar, rule sources and rule validation
