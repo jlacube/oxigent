@@ -338,3 +338,243 @@ fn ts_01096_a_wrongly_typed_value_does_not_compile() {
     let cases = trybuild::TestCases::new();
     cases.compile_fail("tests/ui/*.rs");
 }
+
+// -------------------------------------------------------------------------------------------
+// C001-T-114: the CAP-02 option and start-error scenarios of C001-TC-025 and the C001-TC-015
+// extension. Host credential variables are emptied through the `env` option (an empty value
+// counts as not set), so the host environment cannot leak in.
+// -------------------------------------------------------------------------------------------
+
+/// A builder for the mock server with no credential source at all.
+fn no_credentials(api: &MockApi, cwd: &Path) -> OptionsBuilder {
+    Options::builder()
+        .cwd(cwd)
+        .base_url(api.base_url())
+        .env("ANTHROPIC_API_KEY", "")
+        .env("ANTHROPIC_AUTH_TOKEN", "")
+        .env("NO_PROXY", "*")
+}
+
+fn option_of(error: &Error) -> &str {
+    match error {
+        Error::Config(c) => &c.option,
+        other => panic!("a configuration error: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn ts_02002_the_key_is_absent_from_debug_output_of_the_options() {
+    let tmp = temp_dir("02002");
+    let key = "sk-test-canary-1";
+    let options = Options::builder()
+        .cwd(&tmp)
+        .api_key(key)
+        .build()
+        .expect("built");
+    let shown = format!("{options:?}");
+    for start in 0..=key.len() - 8 {
+        let part = &key[start..start + 8];
+        assert!(!shown.contains(part), "{part:?} found in {shown}");
+    }
+}
+
+#[tokio::test]
+async fn ts_02073_retry_policies_with_a_defect_are_rejected() {
+    use std::time::Duration;
+    let api = MockApi::start().await.expect("mock api");
+    let tmp = temp_dir("02073");
+    let cases = [
+        (
+            Duration::from_secs(2),
+            Duration::from_secs(1),
+            Duration::from_secs(60),
+        ),
+        (
+            Duration::from_millis(1000),
+            Duration::from_millis(999),
+            Duration::from_secs(60),
+        ),
+        (
+            Duration::from_secs(1),
+            Duration::from_secs(32),
+            Duration::ZERO,
+        ),
+    ];
+    for (initial, maximum, timeout) in cases {
+        let policy = oxigent::RetryPolicy::default()
+            .with_max_retries(3)
+            .with_backoff(initial, maximum)
+            .with_header_timeout(timeout);
+        let error = base(&api, &tmp)
+            .retry_policy(policy)
+            .build()
+            .expect_err("rejected");
+        assert_eq!(error.code(), "ERR-CFG-018");
+        assert_eq!(option_of(&error), "retry_policy");
+    }
+    assert!(api.requests().is_empty());
+}
+
+#[tokio::test]
+async fn ts_02074_retry_policies_at_the_edge_are_accepted() {
+    use std::time::Duration;
+    let api = MockApi::start().await.expect("mock api");
+    let tmp = temp_dir("02074");
+    let cases = [
+        (
+            3,
+            Duration::from_secs(1),
+            Duration::from_secs(1),
+            Duration::from_secs(60),
+        ),
+        (
+            0,
+            Duration::from_secs(1),
+            Duration::from_secs(32),
+            Duration::from_secs(60),
+        ),
+        (
+            3,
+            Duration::from_secs(1),
+            Duration::from_secs(32),
+            Duration::from_millis(1),
+        ),
+    ];
+    for (retries, initial, maximum, timeout) in cases {
+        let policy = oxigent::RetryPolicy::default()
+            .with_max_retries(retries)
+            .with_backoff(initial, maximum)
+            .with_header_timeout(timeout);
+        base(&api, &tmp)
+            .retry_policy(policy)
+            .build()
+            .expect("accepted");
+    }
+}
+
+#[tokio::test]
+async fn ts_02076_base_url_options_that_are_rejected() {
+    let api = MockApi::start().await.expect("mock api");
+    let tmp = temp_dir("02076");
+    for url in [
+        "127.0.0.1:8080",
+        "/v1",
+        "ftp://gateway.local",
+        "file:///tmp/socket",
+        "http//missing-colon",
+    ] {
+        let error = Options::builder()
+            .cwd(&tmp)
+            .base_url(url)
+            .build()
+            .expect_err(url);
+        assert_eq!(error.code(), "ERR-CFG-016");
+        assert!(error.to_string().contains(url), "{error}");
+    }
+    assert!(api.requests().is_empty());
+}
+
+#[tokio::test]
+async fn ts_02077_base_url_options_that_are_accepted() {
+    let tmp = temp_dir("02077");
+    for url in [
+        "http://127.0.0.1:8080",
+        "https://gateway.example.com/llm",
+        "HTTPS://GATEWAY.EXAMPLE.COM",
+    ] {
+        Options::builder()
+            .cwd(&tmp)
+            .base_url(url)
+            .build()
+            .expect(url);
+    }
+}
+
+#[tokio::test]
+async fn ts_02078_an_invalid_anthropic_base_url_fails_the_start() {
+    let api = MockApi::start().await.expect("mock api");
+    let tmp = temp_dir("02078");
+    let options = |url: &str| {
+        Options::builder()
+            .cwd(&tmp)
+            .api_key("sk-ant-test")
+            .env("ANTHROPIC_BASE_URL", url)
+            .build()
+            .expect("built")
+    };
+    let items: Vec<_> = query("Hi", options("gateway.local:8080")).collect().await;
+    assert_eq!(items.len(), 1);
+    let error = items[0].as_ref().expect_err("start error");
+    assert_eq!(error.code(), "ERR-CFG-016");
+    assert_eq!(option_of(error), "ANTHROPIC_BASE_URL");
+    assert!(error.to_string().contains("gateway.local:8080"));
+
+    let error = Client::connect(options("ftp://gateway.local"))
+        .await
+        .expect_err("start error");
+    assert_eq!(error.code(), "ERR-CFG-016");
+    assert!(error.to_string().contains("ftp://gateway.local"));
+    assert!(api.requests().is_empty());
+}
+
+#[tokio::test]
+async fn ts_02081_thinking_budgets() {
+    let tmp = temp_dir("02081");
+    let build = |model: &str, budget: u32| {
+        Options::builder()
+            .cwd(&tmp)
+            .model(model)
+            .thinking(oxigent::Thinking::Enabled {
+                budget_tokens: budget,
+            })
+            .build()
+    };
+    for (model, budget) in [
+        ("claude-opus-5-5", 1023),
+        ("claude-opus-5-5", 0),
+        ("claude-haiku-4-5", 512),
+    ] {
+        let error = build(model, budget).expect_err("rejected");
+        assert_eq!(error.code(), "ERR-CFG-019");
+        assert_eq!(option_of(&error), "thinking");
+    }
+    build("claude-opus-5-5", 1024).expect("accepted");
+}
+
+#[tokio::test]
+async fn ts_02007_claude_code_credentials_are_not_a_source() {
+    let api = MockApi::start().await.expect("mock api");
+    let tmp = temp_dir("02007");
+    let options = no_credentials(&api, &tmp)
+        .env("CLAUDE_CODE_OAUTH_TOKEN", "oauth-1")
+        .build()
+        .expect("built");
+    let items: Vec<_> = query("Hi", options).collect().await;
+    assert!(matches!(items.as_slice(), [Err(Error::MissingCredential)]));
+    assert!(api.requests().is_empty());
+}
+
+#[tokio::test]
+async fn ts_02012_query_without_any_credential() {
+    let api = MockApi::start().await.expect("mock api");
+    let tmp = temp_dir("02012");
+    let items: Vec<_> = query("Hi", no_credentials(&api, &tmp).build().expect("built"))
+        .collect()
+        .await;
+    assert_eq!(items.len(), 1);
+    let error = items[0].as_ref().expect_err("missing credential");
+    assert!(matches!(error, Error::MissingCredential));
+    assert_eq!(error.code(), "ERR-AUTH-001");
+    assert!(api.requests().is_empty());
+}
+
+#[tokio::test]
+async fn ts_02013_client_without_any_credential() {
+    let api = MockApi::start().await.expect("mock api");
+    let tmp = temp_dir("02013");
+    let error = Client::connect(no_credentials(&api, &tmp).build().expect("built"))
+        .await
+        .expect_err("missing credential");
+    assert_eq!(error.code(), "ERR-AUTH-001");
+    assert!(api.requests().is_empty());
+}
