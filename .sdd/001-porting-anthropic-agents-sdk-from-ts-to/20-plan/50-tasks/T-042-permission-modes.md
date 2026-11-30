@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-002, C001-T-003, C001-T-027, C001-T-037]
 implements: [C001-REQ-0701, C001-REQ-0702, C001-REQ-0703, C001-REQ-0704, C001-REQ-0705, C001-REQ-0706, C001-REQ-0707, C001-REQ-0708, C001-REQ-0709, C001-REQ-0710, C001-REQ-0711, C001-REQ-0712, C001-REQ-0713]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0701, C001-TS-0719, C001-TC-040]
 components: [C001-COMP-005, C001-COMP-014]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: eae0217, completed_at: 2026-11-30, notes: "mode effects, bypass opt-in and root checks, ModeState switch with status message, Client::set_permission_mode; TS-0701 and TS-0719 in oxigent tests; linux_root_ test ran as uid 0 in CI" }
 ---
 
 # C001-T-042 — Permission modes and bypass conditions
