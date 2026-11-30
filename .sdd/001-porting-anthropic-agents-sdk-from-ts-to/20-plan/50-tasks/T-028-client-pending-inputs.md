@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: blocked
 depends_on: [C001-T-023, C001-T-027]
 implements: [C001-REQ-0111, C001-REQ-0112, C001-REQ-0113, C001-REQ-0114, C001-REQ-0115, C001-REQ-0153]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01003, C001-TS-01004, C001-TS-01021, C001-TS-01022, C001-T
 components: [C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "blocked: D-004: C001-TS-01026 needs Client::interrupt of C001-T-030 (which depends on C001-T-028); everything else done in 8f3d01c" }
 ---
 
 # C001-T-028 — Client sessions: pending inputs, result matching and image input
