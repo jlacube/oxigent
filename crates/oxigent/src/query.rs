@@ -124,12 +124,32 @@ impl Stream for Query {
                 }
             };
             let id = prompt.id();
-            let options = options.clone();
-            this.state = State::Starting {
-                prepared: tokio::task::spawn_blocking(move || crate::start::prepare(&options)),
-                content,
-                id,
-            };
+            if crate::start::reads_files(options) {
+                let options = options.clone();
+                this.state = State::Starting {
+                    prepared: tokio::task::spawn_blocking(move || crate::start::prepare(&options)),
+                    content,
+                    id,
+                };
+            } else {
+                // Nothing to read: start inline, as the start checks are quick.
+                match crate::start::prepare(options) {
+                    Ok(prepared) => {
+                        let stream = oxigent_core::session::start_query_with(
+                            prepared.spec,
+                            prepared.client,
+                            content,
+                            id,
+                            this.cancel.clone(),
+                        );
+                        this.state = State::Running(Draining::new(stream, this.cancel.clone()));
+                    }
+                    Err(error) => {
+                        this.state = State::Done;
+                        return Poll::Ready(Some(Err(error)));
+                    }
+                }
+            }
         }
         if let State::Starting {
             prepared,

@@ -6,7 +6,7 @@
 //! model client, adapts the custom tools and the permission callback, and assembles the session
 //! spec.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use oxigent_core::credential::{self, Credential, CredentialInputs};
 use oxigent_core::diagnostics::Diagnostics;
@@ -19,7 +19,9 @@ use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::init::InitFacts;
+use oxigent_core::settings::env as settings_env;
 use oxigent_core::settings::load::{Content, Loaded, load_blocking};
+use oxigent_core::settings::merge::{EffectiveSettings, merge};
 use oxigent_core::settings::sources::files;
 use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
@@ -30,7 +32,8 @@ use oxigent_model::http::{BuildError, HttpModelClient, HttpSettings};
 use oxigent_model::seam::{BoxFuture, ModelClient};
 use oxigent_model::table::ModelTable;
 use oxigent_protocol::{
-    DiagnosticLevel, ImageSource, PermissionMode, RuleBehavior, SessionId, ToolResultContent,
+    Diagnostic, DiagnosticLevel, ImageSource, PermissionMode, RuleBehavior, SessionId,
+    ToolResultContent,
 };
 use serde_json::{Value, json};
 
@@ -56,23 +59,41 @@ fn config(option: &str, kind: ConfigErrorKind) -> Error {
     Error::Config(ConfigError::new(option, kind))
 }
 
-/// The host environment read at session start, then the `env` option over it (C001-REQ-0815).
-fn merged_env(options: &Inner) -> Vec<(String, RuntimeSecret)> {
-    let mut env: Vec<(String, RuntimeSecret)> = std::env::vars_os()
-        .map(|(k, v)| {
-            (
-                k.to_string_lossy().into_owned(),
-                RuntimeSecret::from(v.to_string_lossy().into_owned()),
-            )
-        })
-        .collect();
+/// The session environment (C001-REQ-0815, C001-REQ-0816): the host environment read at session
+/// start, overlaid by the merged `env` settings key, then by the `env` option, which wins as a
+/// dedicated option (C001-REQ-0812). The host process environment is never modified.
+fn session_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(String, RuntimeSecret)> {
+    let mut env = settings_env::host();
+    settings_env::overlay(&mut env, &effective.env);
+    // The option's variables come last, so they win wherever the environment is looked up.
     env.extend(
         options
             .env
             .iter()
-            .map(|(k, v)| (k.clone(), v.runtime().clone())),
+            .map(|(name, value)| (name.clone(), value.runtime().clone())),
     );
     env
+}
+
+/// A diagnostics dispatcher that keeps every record, to replay once the session's own exists.
+fn buffered_diagnostics() -> (Diagnostics, Arc<Mutex<Vec<Diagnostic>>>) {
+    let kept: Arc<Mutex<Vec<Diagnostic>>> = Arc::default();
+    let sink = Arc::clone(&kept);
+    let buffer = Diagnostics::new(
+        Arc::new(move |d: &Diagnostic| {
+            sink.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .push(d.clone());
+        }),
+        DiagnosticLevel::Trace,
+    );
+    (buffer, kept)
+}
+
+/// Whether the query start reads files (the settings layers of C001-T-032): such starts run on a
+/// blocking thread, the others inline.
+pub(crate) fn reads_files(options: &Options) -> bool {
+    !options.inner.setting_sources.is_empty()
 }
 
 pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
@@ -85,13 +106,43 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             },
         )
     })?;
-    let env = merged_env(o);
+    // C001-T-032 to C001-T-034: the settings layers, validated and merged. Their warnings wait
+    // in a buffer until the session's diagnostics exist, which scrub the session's secrets.
+    let (buffer, buffered) = buffered_diagnostics();
+    let mut layers: Vec<(Layer, LayerSettings)> = settings_layers(o)
+        .iter()
+        .map(|layer| {
+            buffer.emit(
+                DiagnosticLevel::Debug,
+                None,
+                format!(
+                    "settings layer {:?} from {}: {}",
+                    layer.layer,
+                    layer.path.display(),
+                    match &layer.content {
+                        Content::Missing => "missing, empty",
+                        Content::Json(_) => "loaded",
+                        Content::Invalid(_) => "not valid JSON",
+                    }
+                ),
+            );
+            (layer.layer, file_layer(layer, &buffer))
+        })
+        .collect();
+    if let Some(programmatic) = &o.programmatic {
+        layers.push((Layer::Programmatic, programmatic.clone()));
+    }
+    // Workspace trust arrives with C001-T-035: until then the project files count as untrusted,
+    // so their sensitive keys are withheld (C001-REQ-0823) and only their deny and ask rules,
+    // model, blocks and window apply.
+    let effective = merge(&layers, false, o.allow_bypass_permissions, &buffer);
+    let env = session_env(o, &effective);
     let resolved = credential::resolve(&CredentialInputs {
         bearer_token: o.bearer_token.as_ref().map(|s| s.runtime()),
         api_key: o.api_key.as_ref().map(|s| s.runtime()),
         key_helper: o.key_helper.as_deref(),
         env: &env,
-        settings_api_key_helper: None,
+        settings_api_key_helper: effective.api_key_helper.as_deref(),
     })
     .map_err(|_| Error::MissingCredential)?;
     let (model_credential, secret) = match &resolved.credential {
@@ -121,7 +172,14 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     let client = HttpModelClient::new(settings).map_err(build_error)?;
 
     let session_id = SessionId::new_random();
-    let model = table.model_or_default(o.model.as_deref()).to_owned();
+    // C001-REQ-0812: the model option wins over the `model` settings key.
+    let settings_model = effective
+        .model
+        .as_deref()
+        .map(|m| table.resolve(m).to_owned());
+    let model = table
+        .model_or_default(o.model.as_deref().or(settings_model.as_deref()))
+        .to_owned();
     let mut tools = Vec::with_capacity(o.custom_tools.len());
     let mut definitions = Vec::with_capacity(o.custom_tools.len());
     for tool in &o.custom_tools {
@@ -150,35 +208,22 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     }
     .for_session(session_id)
     .with_secrets(vec![secret]);
+    let kept: Vec<Diagnostic> = std::mem::take(
+        &mut *buffered
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    );
+    for diagnostic in kept {
+        diagnostics.record(diagnostic);
+    }
     // C001-REQ-0717, C001-REQ-0718: a bare deny rule removes its tool from the definitions; the
     // dispatcher keeps it, so a call of it anyway is denied by the engine (C001-TS-0726).
-    let rules = option_rules(o, &diagnostics);
+    let mut rules = option_rules(o, &diagnostics);
+    // The rules of the settings layers, each with its layer (C001-REQ-0813, C001-REQ-0822).
+    for (layer, behavior, text) in &effective.rules {
+        let _ = rules.add_text(*layer, *behavior, text, &diagnostics);
+    }
     let gate_diagnostics = diagnostics.clone();
-    // C001-T-032: the layers of the selected settings sources, read here (the query start runs
-    // on a blocking thread); validation, merge and trust apply them (C001-T-033 to C001-T-036).
-    // C001-T-033: each file layer is validated entry by entry, with the warnings of
-    // C001-REQ-0817 and C001-REQ-0818; the merge of C001-T-034 applies the typed layers.
-    let file_layers: Vec<(Layer, LayerSettings)> = settings_layers(o)
-        .iter()
-        .map(|layer| {
-            diagnostics.emit(
-                DiagnosticLevel::Debug,
-                None,
-                format!(
-                    "settings layer {:?} from {}: {}",
-                    layer.layer,
-                    layer.path.display(),
-                    match &layer.content {
-                        Content::Missing => "missing, empty",
-                        Content::Json(_) => "loaded",
-                        Content::Invalid(_) => "not valid JSON",
-                    }
-                ),
-            );
-            (layer.layer, file_layer(layer, &diagnostics))
-        })
-        .collect();
-    let _ = (&file_layers, &o.programmatic);
     definitions.retain(|d| {
         !d["name"]
             .as_str()
@@ -189,8 +234,13 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Some(SystemPrompt::Preset { append: Some(text) }) => format!("{BASE_PROMPT}\n\n{text}"),
         _ => BASE_PROMPT.to_owned(),
     };
-    // C001-REQ-0702: `default` unless the options set a mode (settings layers: C001-T-034).
-    let initial_mode = o.permission_mode.clone().unwrap_or(PermissionMode::Default);
+    // C001-REQ-0702, C001-REQ-0812: the mode option, else `permissions.defaultMode`, else
+    // `default`.
+    let initial_mode = o
+        .permission_mode
+        .clone()
+        .or_else(|| effective.default_mode.as_ref().map(|(_, m)| m.clone()))
+        .unwrap_or(PermissionMode::Default);
     let mode = Arc::new(ModeState::new(
         initial_mode.clone(),
         o.allow_bypass_permissions,
@@ -219,6 +269,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         tools,
         gate: Arc::new(engine(
             o,
+            &effective,
             rules.clone(),
             Arc::clone(&mode),
             gate_diagnostics,
@@ -312,6 +363,7 @@ fn option_rules(options: &Inner, diagnostics: &Diagnostics) -> RuleSet {
 /// additional directories, the mode state and the permission callback.
 fn engine(
     options: &Inner,
+    effective: &EffectiveSettings,
     rules: RuleSet,
     mode: Arc<ModeState>,
     diagnostics: Diagnostics,
@@ -321,6 +373,12 @@ fn engine(
     for dir in &options.additional_directories {
         let forms = DirForms::of(dir, &cwd);
         dirs.add(Layer::Options, forms, case_rule_at(dir));
+    }
+    // `permissions.additionalDirectories` of the applied layers; relative ones against the
+    // primary working directory (C001-IF-007).
+    for (layer, dir) in &effective.additional_directories {
+        let path = cwd.join(dir);
+        dirs.add(*layer, DirForms::of(&path, &cwd), case_rule_at(&path));
     }
     let callback = options.can_use_tool.as_ref().map(|handler| {
         let handler: Arc<dyn PermissionHandler> = Arc::clone(handler);
@@ -357,7 +415,10 @@ fn engine(
         rules,
         dirs,
         diagnostics,
-        blocks: OutsideBlocks::default(),
+        blocks: OutsideBlocks {
+            reads: effective.block_reads.unwrap_or(false),
+            writes: effective.block_writes.unwrap_or(false),
+        },
         mode,
         cwd,
         home: std::env::home_dir(),
