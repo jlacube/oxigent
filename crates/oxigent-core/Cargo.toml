@@ -32,6 +32,10 @@ tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test
 # The C001-NFR-001 benchmark (C001-T-104).
 criterion.workspace = true
 
+# C001-TC-029 (C001-T-031): umask 0022 for the owner-only mode checks of tests/store.rs.
+[target.'cfg(unix)'.dev-dependencies]
+nix = { workspace = true }
+
 [lints]
 workspace = true
 
