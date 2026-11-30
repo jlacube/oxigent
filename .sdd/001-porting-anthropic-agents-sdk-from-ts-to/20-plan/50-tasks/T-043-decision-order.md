@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: in-progress
+status: done
 depends_on: [C001-T-022, C001-T-040, C001-T-041, C001-T-042]
 implements: [C001-REQ-0715, C001-REQ-0716, C001-REQ-0717, C001-REQ-0718, C001-REQ-0721, C001-REQ-0722, C001-REQ-0765, C001-REQ-0766, C001-REQ-0315]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0724, C001-TS-0725, C001-TS-0726, C001-TS-0727, C001-TS-07
 components: [C001-COMP-005, C001-COMP-003, C001-COMP-004]
 risk_refs: [C001-RISK-006]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: b3692b6, completed_at: 2026-11-30, notes: "engine in the C001-REQ-0715 order, denials as error results with permission-denied messages and result lists, bare deny removes tools, interim gate removed; CI green" }
 ---
 
 # C001-T-043 — Permission engine: decision order, deny semantics and denial reporting
