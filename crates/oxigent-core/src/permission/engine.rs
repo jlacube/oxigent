@@ -17,8 +17,9 @@
 //! `Edit(...)` rules cover Write and Edit (C001-REQ-0721); a Read deny rule also blocks writes
 //! (C001-REQ-0722); Read rules apply to the search path of Glob and Grep (C001-REQ-0746). For
 //! Bash, every subcommand counts (§4.2) and each redirection target or `tee` operand is decided
-//! as a Read or Edit call; the command's decision is the strictest of all (§4.6). Step 1a (spill
-//! files, C001-REQ-0324) arrives with C001-T-054; WebFetch domain rules with C001-T-044.
+//! as a Read or Edit call; the command's decision is the strictest of all (§4.6). WebFetch
+//! `domain:` rules match the URL's host (`super::web`, C001-T-044). Step 1a (spill files,
+//! C001-REQ-0324) arrives with C001-T-054.
 //!
 //! **The callback** (C001-T-045) gets the call with its context: the reason, the blocked path and
 //! the narrowest suggested updates (C001-IF-011 §9). It runs on its own task without a time limit
@@ -52,7 +53,8 @@ use super::path::{PathForms, forms, from_git_bash, slash_text};
 use super::pattern::{PathMatcher, PatternBase};
 use super::protected::is_protected;
 use super::rules::{RuleSet, param_matches};
-use super::suggest::{add_rules, path_specifier, url_host};
+use super::suggest::{add_rules, path_specifier};
+use super::web::{domain_matches, url_host};
 use crate::diagnostics::Diagnostics;
 
 /// What the engine needs to decide calls.
@@ -742,8 +744,11 @@ impl Inner {
                     named
                         && match r.specifier() {
                             None => true,
-                            // WebFetch domain rules: C001-T-044.
-                            Some(_) if tool == "WebFetch" => false,
+                            // Domain rules (C001-T-044): a URL without a host matches none.
+                            Some(spec) if tool == "WebFetch" => input["url"]
+                                .as_str()
+                                .and_then(url_host)
+                                .is_some_and(|host| domain_matches(spec, &host)),
                             Some(_) => param_matches(r, input),
                         }
                 })
@@ -758,7 +763,9 @@ impl Inner {
         if let Some(rule) = matching(RuleBehavior::Ask) {
             return ask_rule(&rule);
         }
-        if mode_approves(mode, ModeCall::Other) || self.bare_allow(tool) {
+        // (4) Allow rules: bare, or a WebFetch domain rule (parameter allow rules are ignored when
+        // added, C001-REQ-0723).
+        if mode_approves(mode, ModeCall::Other) || matching(RuleBehavior::Allow).is_some() {
             return Outcome::Allow;
         }
         let reason = if matches!(tool, "WebFetch" | "WebSearch") {

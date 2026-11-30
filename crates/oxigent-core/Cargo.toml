@@ -17,6 +17,8 @@ oxigent-model.workspace = true
 brush-parser.workspace = true
 # C001-ADR-004 (C001-T-020): tool input schemas; no default features (no resolver, no reqwest).
 jsonschema.workspace = true
+# C001-T-044: the host of a WebFetch URL for domain rules (WHATWG parser, as oxigent-model).
+url.workspace = true
 # C001-ADR-006 item 6 (C001-T-038): Read and Edit rule patterns.
 globset.workspace = true
 serde_json.workspace = true

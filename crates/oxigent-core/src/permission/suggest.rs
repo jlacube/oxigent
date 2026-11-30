@@ -68,18 +68,3 @@ pub fn add_rules(rules: &[(&str, Option<String>)]) -> Option<PermissionUpdate> {
         )
     })
 }
-
-/// The host of a URL: the authority without user information and port; `None` when the text is
-/// not an absolute `scheme://host` URL.
-#[must_use]
-pub fn url_host(url: &str) -> Option<String> {
-    let (_, rest) = url.split_once("://")?;
-    let authority = rest.split(['/', '?', '#']).next()?;
-    let host_port = authority.rsplit('@').next()?;
-    let host = if let Some(bracketed) = host_port.strip_prefix('[') {
-        bracketed.split(']').next()?
-    } else {
-        host_port.split(':').next()?
-    };
-    (!host.is_empty()).then(|| host.to_ascii_lowercase())
-}
