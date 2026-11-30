@@ -76,13 +76,17 @@ pub fn text_response(id: &str, text: &str) -> String {
 
 /// An "echo" call with stop reason `tool_use`.
 pub fn echo_call(id: &str, tool_use_id: &str, text: &str) -> String {
-    let input = json!({"text": text}).to_string();
+    tool_call(id, tool_use_id, "echo", &json!({"text": text}))
+}
+
+/// A call of tool `name` with `input` and stop reason `tool_use`.
+pub fn tool_call(id: &str, tool_use_id: &str, name: &str, input: &Value) -> String {
     let mut events = vec![
         start(id, "claude-opus-5-5"),
         json!({"type": "content_block_start", "index": 0, "content_block":
-            {"type": "tool_use", "id": tool_use_id, "name": "echo", "input": {}}}),
+            {"type": "tool_use", "id": tool_use_id, "name": name, "input": {}}}),
         json!({"type": "content_block_delta", "index": 0,
-            "delta": {"type": "input_json_delta", "partial_json": input}}),
+            "delta": {"type": "input_json_delta", "partial_json": input.to_string()}}),
         json!({"type": "content_block_stop", "index": 0}),
     ];
     events.extend(end("tool_use"));

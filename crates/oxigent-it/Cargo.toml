@@ -35,8 +35,8 @@ trybuild.workspace = true
 # Paused-clock self-tests of the mock Messages API server (C001-T-012).
 tokio = { workspace = true, features = ["test-util"] }
 # Transport tests of the HTTPS model client (C001-T-013); the mocked model client of the
-# in-process test C001-TC-007 (C001-T-028).
-oxigent-model = { workspace = true, features = ["mock"] }
+# in-process test C001-TC-007 (C001-T-028); the recording connector of C001-TC-107 (C001-T-116).
+oxigent-model = { workspace = true, features = ["mock", "test-connector"] }
 # The session task and the shared session-test helpers of C001-TC-007 (C001-T-028).
 oxigent-core.workspace = true
 tokio-util.workspace = true
