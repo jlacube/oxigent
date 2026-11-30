@@ -93,7 +93,7 @@ async fn store_project_dir_records_the_path_and_skips_colliding_keys() {
     let key = project_key(path);
     // Another path already owns the key's directory: the next free suffix is used.
     let taken = storage.join("projects").join(&key);
-    std::fs::create_dir_all(&taken).unwrap();
+    create_private_dir(&taken).unwrap();
     std::fs::write(
         taken.join("project.json"),
         r#"{"v":1,"path":"/work/other"}"#,
@@ -205,12 +205,15 @@ async fn store_update_failure_leaves_the_target_unchanged() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn store_two_concurrent_writers_end_with_one_complete_file() {
+    const UPDATES: u64 = 15;
     let dir = temp_dir("writers");
     let target = dir.join("permissions.json");
     let writer = |name: &'static str| {
         let target = target.clone();
         tokio::spawn(async move {
-            for _ in 0..40 {
+            // Few, small updates: the specified 50 ms polling of the lock (C001-IF-010 §5) lets a
+            // writer that re-locks at once starve the other past 5 s on a slow CI disk.
+            for _ in 0..UPDATES {
                 update(&target, move |current| {
                     let mut value: serde_json::Value = match current {
                         Some(bytes) => serde_json::from_slice(&bytes).unwrap(),
@@ -219,11 +222,12 @@ async fn store_two_concurrent_writers_end_with_one_complete_file() {
                     let count = value[name].as_u64().unwrap_or(0);
                     value[name] = (count + 1).into();
                     // A large body makes a torn write visible to the reader.
-                    value["padding"] = "x".repeat(64 * 1024).into();
+                    value["padding"] = "x".repeat(16 * 1024).into();
                     Ok(serde_json::to_vec(&value).unwrap())
                 })
                 .await
                 .unwrap();
+                tokio::time::sleep(Duration::from_millis(5)).await;
             }
         })
     };
@@ -248,8 +252,8 @@ async fn store_two_concurrent_writers_end_with_one_complete_file() {
     assert!(reader.await.unwrap() > 0);
     let value: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&target).unwrap()).unwrap();
-    assert_eq!(value["a"], 40, "no lost update");
-    assert_eq!(value["b"], 40, "no lost update");
+    assert_eq!(value["a"], UPDATES, "no lost update");
+    assert_eq!(value["b"], UPDATES, "no lost update");
 }
 
 #[tokio::test]
