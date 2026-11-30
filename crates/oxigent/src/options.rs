@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use oxigent_model::table::ModelTable;
-use oxigent_protocol::{DiagnosticLevel, PermissionMode};
+use oxigent_protocol::{DiagnosticLevel, PermissionMode, RuleBehavior};
 
 use crate::client::{Client, MessageStream};
 use crate::diagnostics::DiagnosticSink;
@@ -575,6 +575,28 @@ impl OptionsBuilder {
                 "max_budget_usd",
                 ConfigErrorKind::InvalidBudget { value: budget },
             ));
+        }
+        // C001-REQ-0725: option rules that do not parse fail the build (ERR-CFG-011); rules that
+        // are ignored with a warning (C001-IF-011 §2, §3) are left to the permission engine.
+        for (option, behavior, texts) in [
+            ("allowed_tools", RuleBehavior::Allow, &self.allowed_tools),
+            (
+                "disallowed_tools",
+                RuleBehavior::Deny,
+                &self.disallowed_tools,
+            ),
+        ] {
+            for text in texts {
+                oxigent_core::permission::rules::parse_rule(behavior, text).map_err(|e| {
+                    config(
+                        option,
+                        ConfigErrorKind::InvalidRule {
+                            rule: e.rule,
+                            reason: e.reason,
+                        },
+                    )
+                })?;
+            }
         }
         let cwd = match self.cwd {
             Some(dir) => dir,

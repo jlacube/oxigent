@@ -2,3 +2,4 @@
 
 pub(crate) mod bash;
 pub mod gate;
+pub mod rules;

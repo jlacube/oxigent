@@ -38,4 +38,3 @@ oxigent::Settings: Default
 oxigent::Settings: PartialEq
 oxigent::TracingSink
 oxigent::TracingSink: DiagnosticSink
-oxigent_protocol::PermissionRule: FromStr

@@ -252,6 +252,26 @@ async fn facade_build_validation_of_the_option_checks() {
         "ERR-CFG-005"
     );
     assert_eq!(code(b().tools(["Read", "Nope"]).build()), "ERR-CFG-010");
+    // C001-REQ-0725 (C001-T-037): an option rule that does not parse; an ignored one builds.
+    assert_eq!(
+        code(b().allowed_tools(["Bash(make"]).build()),
+        "ERR-CFG-011"
+    );
+    assert_eq!(
+        code(b().disallowed_tools(["(rm *)"]).build()),
+        "ERR-CFG-011"
+    );
+    match b().disallowed_tools(["Read(//a)(//b)"]).build() {
+        Err(Error::Config(e)) => {
+            assert_eq!(e.option, "disallowed_tools");
+            assert!(e.to_string().contains("Read(//a)(//b)"), "{e}");
+        }
+        other => panic!("invalid rule: {other:?}"),
+    }
+    b().allowed_tools(["Web*", "Bash(make *)"])
+        .disallowed_tools(["*"])
+        .build()
+        .expect("ignored and valid rules build");
     assert_eq!(
         code(b().continue_session(true).resume("abc").build()),
         "ERR-CFG-013"

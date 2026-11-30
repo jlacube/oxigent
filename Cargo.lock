@@ -1336,6 +1336,7 @@ dependencies = [
  "nix",
  "oxigent-model",
  "oxigent-protocol",
+ "proptest",
  "serde_json",
  "tokio",
  "tokio-util",
