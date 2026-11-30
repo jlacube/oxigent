@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-029]
 implements: [C001-REQ-0213, C001-REQ-0214, C001-REQ-0215, C001-REQ-0230, C001-REQ-0231, C001-REQ-0232, C001-REQ-0233, C001-REQ-0234]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02059, C001-TS-02060, C001-TS-02061, C001-TS-02062, C001-T
 components: [C001-COMP-002, C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 1a454d3, completed_at: 2026-11-30, notes: "usage_cost and fallback_http extensions; no production change" }
 ---
 
 # C001-T-118 — Usage, cost and fallback scenarios over HTTP
