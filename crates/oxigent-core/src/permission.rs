@@ -2,7 +2,9 @@
 
 pub mod bash;
 pub mod case_rule;
+pub mod dirs;
 pub mod gate;
 pub mod path;
 pub mod pattern;
+pub mod protected;
 pub mod rules;

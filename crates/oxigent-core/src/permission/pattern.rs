@@ -185,6 +185,31 @@ impl PathMatcher {
     }
 }
 
+impl PathMatcher {
+    /// For deny and ask rules on the search path of a Glob or Grep call (C001-REQ-0746): whether
+    /// the directory or an ancestor matches, or a rule for the directory's content matches an
+    /// entry directly inside it, in any form under any comparison of `case`. `Read(/secrets/**)`
+    /// and `Read(/secrets/*)` therefore match a search of `/work/proj/secrets`; a pattern for some
+    /// files only, such as `Read(**/*.pem)`, does not deny searching the directories that hold
+    /// them.
+    #[must_use]
+    pub fn matches_search_for_restriction(&self, forms: &PathForms, case: CaseRule) -> bool {
+        if self.matches_for_restriction(forms, case) {
+            return true;
+        }
+        let texts = std::iter::once(forms.lexical()).chain(forms.resolved());
+        texts
+            .flat_map(|text| case.comparisons().iter().map(move |lower| (text, *lower)))
+            .any(|(text, lower)| {
+                let dir = text.strip_suffix('/').unwrap_or(text);
+                self.is_match(&format!("{dir}/{SEARCH_PROBE}"), lower)
+            })
+    }
+}
+
+/// An entry name no pattern names on purpose: it matches `*` and `**`, not `*.pem` or `.env`.
+const SEARCH_PROBE: &str = "oxigent-search-probe";
+
 fn compile(glob: &str) -> Result<globset::Glob, globset::Error> {
     GlobBuilder::new(glob)
         .literal_separator(true)
