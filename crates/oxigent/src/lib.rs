@@ -39,7 +39,7 @@ pub use permission::{
     DecisionReason, HandlerError, PermissionDecision, PermissionHandler, PermissionRequest,
 };
 pub use query::{CancelHandle, Query, query};
-pub use settings::SettingSource;
+pub use settings::{PermissionSettings, SettingSource, Settings};
 pub use tool::{
     BoxFuture, BuiltinTool, FnTool, Tool, ToolCancelHandle, ToolContent, ToolContext, ToolError,
     ToolOutput, tool,

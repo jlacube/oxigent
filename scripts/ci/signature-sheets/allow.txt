@@ -3,16 +3,5 @@
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler
-oxigent::OptionsBuilder::settings
-oxigent::OptionsBuilder::settings_json
-oxigent::PermissionSettings
-oxigent::PermissionSettings: Clone
-oxigent::PermissionSettings: Debug
-oxigent::PermissionSettings: Default
-oxigent::PermissionSettings: PartialEq
-oxigent::Settings
-oxigent::Settings: Clone
-oxigent::Settings: Default
-oxigent::Settings: PartialEq
 oxigent::TracingSink
 oxigent::TracingSink: DiagnosticSink

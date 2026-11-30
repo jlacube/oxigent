@@ -21,6 +21,7 @@ use oxigent_core::session::SessionSpec;
 use oxigent_core::session::init::InitFacts;
 use oxigent_core::settings::load::{Content, Loaded, load_blocking};
 use oxigent_core::settings::sources::files;
+use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
@@ -155,22 +156,29 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     let gate_diagnostics = diagnostics.clone();
     // C001-T-032: the layers of the selected settings sources, read here (the query start runs
     // on a blocking thread); validation, merge and trust apply them (C001-T-033 to C001-T-036).
-    for layer in settings_layers(o) {
-        diagnostics.emit(
-            DiagnosticLevel::Debug,
-            None,
-            format!(
-                "settings layer {:?} from {}: {}",
-                layer.layer,
-                layer.path.display(),
-                match &layer.content {
-                    Content::Missing => "missing, empty",
-                    Content::Json(_) => "loaded",
-                    Content::Invalid(_) => "not valid JSON",
-                }
-            ),
-        );
-    }
+    // C001-T-033: each file layer is validated entry by entry, with the warnings of
+    // C001-REQ-0817 and C001-REQ-0818; the merge of C001-T-034 applies the typed layers.
+    let file_layers: Vec<(Layer, LayerSettings)> = settings_layers(o)
+        .iter()
+        .map(|layer| {
+            diagnostics.emit(
+                DiagnosticLevel::Debug,
+                None,
+                format!(
+                    "settings layer {:?} from {}: {}",
+                    layer.layer,
+                    layer.path.display(),
+                    match &layer.content {
+                        Content::Missing => "missing, empty",
+                        Content::Json(_) => "loaded",
+                        Content::Invalid(_) => "not valid JSON",
+                    }
+                ),
+            );
+            (layer.layer, file_layer(layer, &diagnostics))
+        })
+        .collect();
+    let _ = (&file_layers, &o.programmatic);
     definitions.retain(|d| {
         !d["name"]
             .as_str()

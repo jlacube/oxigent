@@ -17,7 +17,7 @@ use crate::client::{Client, MessageStream};
 use crate::diagnostics::DiagnosticSink;
 use crate::error::{ConfigError, ConfigErrorKind, Error};
 use crate::permission::PermissionHandler;
-use crate::settings::SettingSource;
+use crate::settings::{Programmatic, SettingSource, Settings, validate_programmatic};
 use crate::tool::{BuiltinTool, Tool};
 use crate::trust::TrustHandler;
 use crate::values::{Effort, RetryPolicy, Secret, SystemPrompt, Thinking};
@@ -67,6 +67,8 @@ pub(crate) struct Inner {
     pub can_use_tool: Option<Arc<dyn PermissionHandler>>,
     pub storage_dir: Option<PathBuf>,
     pub setting_sources: Vec<SettingSource>,
+    /// The programmatic settings layer, validated (C001-REQ-0820, C001-REQ-0821).
+    pub programmatic: Option<oxigent_core::settings::validate::LayerSettings>,
     pub trust_decision: Option<bool>,
     pub trust_handler: Option<Arc<dyn TrustHandler>>,
     pub continue_session: bool,
@@ -199,6 +201,7 @@ pub struct OptionsBuilder {
     can_use_tool: Option<Arc<dyn PermissionHandler>>,
     storage_dir: Option<PathBuf>,
     setting_sources: Vec<SettingSource>,
+    programmatic: Option<Programmatic>,
     trust_decision: Option<bool>,
     trust_handler: Option<Arc<dyn TrustHandler>>,
     continue_session: bool,
@@ -443,6 +446,22 @@ impl OptionsBuilder {
     #[must_use]
     pub fn storage_dir(mut self, dir: impl Into<PathBuf>) -> Self {
         self.storage_dir = Some(dir.into());
+        self
+    }
+
+    /// The programmatic settings layer (C001-REQ-0820); replaces an earlier `settings_json`.
+    #[must_use]
+    pub fn settings(mut self, settings: Settings) -> Self {
+        self.programmatic = Some(Programmatic::Typed(Box::new(settings)));
+        self
+    }
+
+    /// The programmatic settings layer as JSON text in the format of the settings files
+    /// (C001-IF-007); replaces an earlier `settings`. Invalid text fails `build()`
+    /// (C001-REQ-0821).
+    #[must_use]
+    pub fn settings_json(mut self, json: impl Into<String>) -> Self {
+        self.programmatic = Some(Programmatic::Json(json.into()));
         self
     }
 
@@ -779,6 +798,11 @@ impl OptionsBuilder {
         {
             return Err(crate::client::mode_error(refusal));
         }
+        let programmatic = self
+            .programmatic
+            .as_ref()
+            .map(|given| validate_programmatic(given, self.allow_bypass_permissions))
+            .transpose()?;
         Ok(Options {
             inner: Arc::new(Inner {
                 cwd,
@@ -806,6 +830,7 @@ impl OptionsBuilder {
                 can_use_tool: self.can_use_tool,
                 storage_dir: self.storage_dir,
                 setting_sources: self.setting_sources,
+                programmatic,
                 trust_decision: self.trust_decision,
                 trust_handler: self.trust_handler,
                 continue_session: self.continue_session,
