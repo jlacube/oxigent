@@ -223,15 +223,25 @@ impl Dispatcher {
                 None,
             );
         }
-        let decision = self
-            .gate
-            .check(GateRequest {
-                tool_name: call.name.clone(),
-                input: call.input.clone(),
-                tool_use_id: call.id.clone(),
-                session_id: self.session_id,
-            })
-            .await;
+        // The wait for the gate (and its callback) ends when the turn is interrupted or the query
+        // cancelled; a later answer runs nothing (C001-REQ-0755).
+        let check = self.gate.check(GateRequest {
+            tool_name: call.name.clone(),
+            input: call.input.clone(),
+            tool_use_id: call.id.clone(),
+            session_id: self.session_id,
+        });
+        let decision = tokio::select! {
+            biased;
+            () = cancel.cancelled() => {
+                return (
+                    error_result(&call.id, ToolErrorKind::Interrupted, INTERRUPTED_TEXT.to_owned()),
+                    false,
+                    None,
+                );
+            }
+            decision = check => decision,
+        };
         let input = match decision {
             GateDecision::Deny { message, interrupt } => {
                 let denial =

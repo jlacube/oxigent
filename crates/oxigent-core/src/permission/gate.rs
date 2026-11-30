@@ -4,10 +4,11 @@
 //! the permission engine of C001-T-043 ([`super::engine::PermissionEngine`]), which replaced the
 //! interim gate of C001-T-022; [`AllowAll`] serves dispatch tests.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use oxigent_model::seam::BoxFuture;
-use oxigent_protocol::SessionId;
+use oxigent_protocol::{PermissionRule, PermissionUpdate, SessionId};
 use serde_json::Value;
 
 /// The call a gate decides.
@@ -46,10 +47,79 @@ pub trait PermissionGate: Send + Sync {
     fn check(&self, request: GateRequest) -> BoxFuture<'static, GateDecision>;
 }
 
+/// Why a call reached the ask outcome (C001-IF-001 §8 `DecisionReason`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AskReason {
+    /// An ask rule matched.
+    AskRule {
+        /// The rule.
+        rule: PermissionRule,
+    },
+    /// A write to a protected path (C001-REQ-0741).
+    ProtectedPath {
+        /// The path.
+        path: PathBuf,
+    },
+    /// A path outside the working directories.
+    OutsideWorkingDirectories {
+        /// The path.
+        path: PathBuf,
+    },
+    /// A Bash command that does not parse (C001-REQ-0729).
+    UnparseableCommand,
+    /// A network call (C001-REQ-0735).
+    NetworkCall,
+    /// No step approved the call.
+    NoMatchingRule,
+}
+
+/// The context the callback receives with the call (C001-REQ-0748).
+#[derive(Debug, Clone, PartialEq)]
+pub struct AskContext {
+    /// Why the call needs approval.
+    pub reason: AskReason,
+    /// The same reason as text, for denial messages.
+    pub message: String,
+    /// The path that blocked the call, when there is one.
+    pub blocked_path: Option<PathBuf>,
+    /// Updates that would approve the same call (C001-REQ-0749, C001-IF-011 §9).
+    pub suggestions: Vec<PermissionUpdate>,
+}
+
+/// What the permission callback is asked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CallbackRequest {
+    /// The call.
+    pub call: GateRequest,
+    /// Its context.
+    pub context: AskContext,
+}
+
+/// The permission callback's answer.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CallbackDecision {
+    /// Run the call, with a changed input when given, and apply `updates` (C001-T-046).
+    Allow {
+        /// The changed input (C001-REQ-0750, C001-REQ-0751).
+        updated_input: Option<Value>,
+        /// The permission updates of the answer.
+        updates: Vec<PermissionUpdate>,
+    },
+    /// Refuse the call with this reason (C001-REQ-0752), interrupting the turn when set
+    /// (C001-REQ-0753).
+    Deny {
+        /// The reason.
+        message: String,
+        /// Whether the turn is interrupted too.
+        interrupt: bool,
+    },
+}
+
 /// The permission callback as the engine calls it at the ask outcome; an `Err` never approves
 /// (C001-REQ-0756).
-pub type GateCallback =
-    Arc<dyn Fn(GateRequest) -> BoxFuture<'static, Result<GateDecision, String>> + Send + Sync>;
+pub type GateCallback = Arc<
+    dyn Fn(CallbackRequest) -> BoxFuture<'static, Result<CallbackDecision, String>> + Send + Sync,
+>;
 
 /// A gate that allows every call; for tests of dispatch.
 ///

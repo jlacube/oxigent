@@ -13,7 +13,7 @@ use oxigent_core::diagnostics::Diagnostics;
 use oxigent_core::permission::case_rule::case_rule_at;
 use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
 use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
-use oxigent_core::permission::gate::{GateCallback, GateDecision, GateRequest};
+use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackRequest, GateCallback};
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::secret::Secret as RuntimeSecret;
@@ -147,6 +147,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     // C001-REQ-0717, C001-REQ-0718: a bare deny rule removes its tool from the definitions; the
     // dispatcher keeps it, so a call of it anyway is denied by the engine (C001-TS-0726).
     let rules = option_rules(o, &diagnostics);
+    let gate_diagnostics = diagnostics.clone();
     definitions.retain(|d| {
         !d["name"]
             .as_str()
@@ -185,7 +186,12 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         table,
         tool_definitions: definitions,
         tools,
-        gate: Arc::new(engine(o, rules.clone(), Arc::clone(&mode))),
+        gate: Arc::new(engine(
+            o,
+            rules.clone(),
+            Arc::clone(&mode),
+            gate_diagnostics,
+        )),
         partial_messages: o.include_partial_messages,
         fallback_models: o.fallback_models.clone(),
         limits: oxigent_core::session::limits::Limits {
@@ -273,7 +279,12 @@ fn option_rules(options: &Inner, diagnostics: &Diagnostics) -> RuleSet {
 /// The permission engine of a session (C001-T-043): the rules of the options (C001-IF-011 §1;
 /// settings layers arrive with C001-T-032 to C001-T-034), the primary working directory and the
 /// additional directories, the mode state and the permission callback.
-fn engine(options: &Inner, rules: RuleSet, mode: Arc<ModeState>) -> PermissionEngine {
+fn engine(
+    options: &Inner,
+    rules: RuleSet,
+    mode: Arc<ModeState>,
+    diagnostics: Diagnostics,
+) -> PermissionEngine {
     let cwd = options.cwd.clone();
     let mut dirs = WorkingDirs::new(DirForms::of(&cwd, &cwd));
     for dir in &options.additional_directories {
@@ -282,20 +293,28 @@ fn engine(options: &Inner, rules: RuleSet, mode: Arc<ModeState>) -> PermissionEn
     }
     let callback = options.can_use_tool.as_ref().map(|handler| {
         let handler: Arc<dyn PermissionHandler> = Arc::clone(handler);
-        let callback: GateCallback = Arc::new(move |request: GateRequest| {
-            let decision = handler.decide(PermissionRequest::new(
-                request.tool_name,
-                request.input,
-                request.tool_use_id,
-                request.session_id,
-            ));
+        let callback: GateCallback = Arc::new(move |asked: CallbackRequest| {
+            let CallbackRequest { call, context } = asked;
+            let decision = handler.decide(PermissionRequest {
+                tool_name: call.tool_name,
+                input: call.input,
+                tool_use_id: call.tool_use_id,
+                suggestions: context.suggestions,
+                blocked_path: context.blocked_path,
+                decision_reason: decision_reason(context.reason),
+                session_id: call.session_id,
+            });
             Box::pin(async move {
                 match decision.await {
-                    Ok(PermissionDecision::Allow { updated_input, .. }) => {
-                        Ok(GateDecision::Allow { updated_input })
-                    }
+                    Ok(PermissionDecision::Allow {
+                        updated_input,
+                        updates,
+                    }) => Ok(CallbackDecision::Allow {
+                        updated_input,
+                        updates,
+                    }),
                     Ok(PermissionDecision::Deny { message, interrupt }) => {
-                        Ok(GateDecision::Deny { message, interrupt })
+                        Ok(CallbackDecision::Deny { message, interrupt })
                     }
                     Err(error) => Err(error.to_string()),
                 }
@@ -306,10 +325,24 @@ fn engine(options: &Inner, rules: RuleSet, mode: Arc<ModeState>) -> PermissionEn
     PermissionEngine::new(EngineConfig {
         rules,
         dirs,
+        diagnostics,
         blocks: OutsideBlocks::default(),
         mode,
         cwd,
         home: std::env::home_dir(),
         callback,
     })
+}
+
+/// The public decision reason of the engine's ask reason.
+fn decision_reason(reason: AskReason) -> crate::permission::DecisionReason {
+    use crate::permission::DecisionReason as D;
+    match reason {
+        AskReason::AskRule { rule } => D::AskRule { rule },
+        AskReason::ProtectedPath { path } => D::ProtectedPath { path },
+        AskReason::OutsideWorkingDirectories { path } => D::OutsideWorkingDirectories { path },
+        AskReason::UnparseableCommand => D::UnparseableCommand,
+        AskReason::NetworkCall => D::NetworkCall,
+        AskReason::NoMatchingRule => D::NoMatchingRule,
+    }
 }

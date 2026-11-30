@@ -19,7 +19,9 @@ use common::{
 use oxigent_core::diagnostics::Diagnostics;
 use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
 use oxigent_core::permission::engine::{EngineConfig, Outcome, PermissionEngine};
-use oxigent_core::permission::gate::{GateCallback, GateDecision, GateRequest, PermissionGate};
+use oxigent_core::permission::gate::{
+    CallbackDecision, CallbackRequest, GateCallback, GateDecision, GateRequest, PermissionGate,
+};
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::session::{start_client, start_query};
@@ -62,6 +64,7 @@ fn engine(
         cwd: cwd.to_path_buf(),
         home: None,
         callback,
+        diagnostics: Diagnostics::disabled(),
     })
 }
 
@@ -251,11 +254,12 @@ async fn decision_order_the_ask_outcome_per_mode_and_callback() {
     let p = project("ask");
     let asked = Arc::new(AtomicUsize::new(0));
     let seen = Arc::clone(&asked);
-    let callback: GateCallback = Arc::new(move |_r: GateRequest| {
+    let callback: GateCallback = Arc::new(move |_r: CallbackRequest| {
         seen.fetch_add(1, Ordering::SeqCst);
         Box::pin(async {
-            Ok(GateDecision::Allow {
+            Ok(CallbackDecision::Allow {
                 updated_input: None,
+                updates: Vec::new(),
             })
         })
     });

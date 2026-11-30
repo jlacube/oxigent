@@ -1,8 +1,9 @@
 //! Recording permission and trust handlers with scripted answers (C001-T-021).
 //!
-//! They implement the stub `PermissionHandler` and `TrustHandler` traits of `oxigent` until
-//! C001-T-045 and C001-T-035 complete them; those tasks re-run these self-tests against the public
-//! traits.
+//! The permission handler implements the public `PermissionHandler` trait of `oxigent`, completed
+//! by C001-T-045 (its requests carry the suggestions, the blocked path and the decision reason);
+//! its self-test re-runs against that trait. The trust handler implements the stub
+//! `TrustHandler` until C001-T-035 completes it.
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};

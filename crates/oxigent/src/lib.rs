@@ -34,7 +34,9 @@ pub use oxigent_protocol::{
     StreamEventMessage, SystemMessage, TerminalReason, ToolErrorKind, ToolResultBlock,
     ToolResultContent, UnknownMessage, UpdateDestination, Usage, UserContentBlock, UserMessage,
 };
-pub use permission::{HandlerError, PermissionDecision, PermissionHandler, PermissionRequest};
+pub use permission::{
+    DecisionReason, HandlerError, PermissionDecision, PermissionHandler, PermissionRequest,
+};
 pub use query::{CancelHandle, Query, query};
 pub use tool::{
     BoxFuture, BuiltinTool, FnTool, Tool, ToolCancelHandle, ToolContent, ToolContext, ToolError,

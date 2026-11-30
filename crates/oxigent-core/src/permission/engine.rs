@@ -1,5 +1,5 @@
-//! The permission engine (C001-COMP-005; C001-T-043): decides each tool call in the order of
-//! C001-REQ-0715 and replaces the interim gate of C001-T-022.
+//! The permission engine (C001-COMP-005; C001-T-043, C001-T-045): decides each tool call in the
+//! order of C001-REQ-0715 and replaces the interim gate of C001-T-022.
 //!
 //! A call is decided at the first step that applies:
 //!
@@ -19,26 +19,41 @@
 //! Bash, every subcommand counts (§4.2) and each redirection target or `tee` operand is decided
 //! as a Read or Edit call; the command's decision is the strictest of all (§4.6). Step 1a (spill
 //! files, C001-REQ-0324) arrives with C001-T-054; WebFetch domain rules with C001-T-044.
+//!
+//! **The callback** (C001-T-045) gets the call with its context: the reason, the blocked path and
+//! the narrowest suggested updates (C001-IF-011 §9). It runs on its own task without a time limit
+//! (C001-REQ-0754); an error or a panic denies the call with its text and a warning
+//! (C001-REQ-0756). A changed input is checked again against step 1 only (C001-REQ-0767), never
+//! against the later steps nor the callback (C001-SPEC-STATES §3). Dispatch abandons the wait
+//! when the turn is interrupted or the query cancelled (C001-REQ-0755).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use oxigent_model::seam::BoxFuture;
-use oxigent_protocol::{PermissionMode, PermissionRule, RuleBehavior};
+use oxigent_protocol::{
+    DiagnosticLevel, PermissionMode, PermissionRule, PermissionUpdate, RuleBehavior,
+};
 use serde_json::Value;
 
 use super::bash::matcher::{all_approved, approved_by_rules, restriction_matches};
-use super::bash::readonly::read_only_operands;
+use super::bash::model::Purpose;
+use super::bash::readonly::{is_network_git, read_only_operands};
 use super::bash::redirect::{Access, FileAccess, file_accesses};
-use super::bash::{Analysis, analyse};
+use super::bash::{Analysis, SubCommand, analyse};
 use super::case_rule::case_rule_at;
 use super::dirs::{OutsideBlocks, WorkingDirs, search_path};
-use super::gate::{GateCallback, GateDecision, GateRequest, PermissionGate};
+use super::gate::{
+    AskContext, AskReason, CallbackDecision, CallbackRequest, GateCallback, GateDecision,
+    GateRequest, PermissionGate,
+};
 use super::mode::{AskResolution, ModeCall, ModeState, ask_resolution, mode_approves};
-use super::path::{forms, from_git_bash, slash_text};
+use super::path::{PathForms, forms, from_git_bash, slash_text};
 use super::pattern::{PathMatcher, PatternBase};
 use super::protected::is_protected;
 use super::rules::{RuleSet, param_matches};
+use super::suggest::{add_rules, path_specifier, url_host};
+use crate::diagnostics::Diagnostics;
 
 /// What the engine needs to decide calls.
 pub struct EngineConfig {
@@ -56,17 +71,19 @@ pub struct EngineConfig {
     pub home: Option<PathBuf>,
     /// The permission callback; `None` denies the ask outcome.
     pub callback: Option<GateCallback>,
+    /// Warnings of failed callbacks (C001-REQ-0756).
+    pub diagnostics: Diagnostics,
 }
 
 /// The decision of the steps before the callback.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Outcome {
     /// Run the call.
     Allow,
     /// Refuse the call, with the reason.
     Deny(String),
-    /// The ask outcome, with why the call needs approval.
-    Ask(String),
+    /// The ask outcome, with the context the callback receives.
+    Ask(AskContext),
 }
 
 impl Outcome {
@@ -88,6 +105,16 @@ impl Outcome {
     }
 }
 
+/// The answer of the ask outcome, with the updates of an allow answer as a value (C001-T-046
+/// applies them).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Answer {
+    /// The gate's decision.
+    pub decision: GateDecision,
+    /// The permission updates of an allow answer.
+    pub updates: Vec<PermissionUpdate>,
+}
+
 /// How a file is touched by a call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum FileKind {
@@ -99,6 +126,13 @@ enum FileKind {
     Write,
 }
 
+/// Which steps run: all of them, or step 1 only for a changed input (C001-REQ-0767).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Steps {
+    All,
+    DenyOnly,
+}
+
 /// A Read or Edit rule with its compiled pattern.
 struct PathRule {
     rule: PermissionRule,
@@ -106,7 +140,7 @@ struct PathRule {
 }
 
 struct Compiled {
-    /// Per behavior: Read rules, then Edit rules (the specifier forms).
+    /// Per behavior (allow, ask, deny): the Read and the Edit specifier rules.
     read: [Vec<PathRule>; 3],
     edit: [Vec<PathRule>; 3],
 }
@@ -169,36 +203,104 @@ impl PermissionEngine {
         }
     }
 
-    /// Decides `tool_name` with `input` through steps 1 to 6, the ask outcome as a value. Reads
-    /// the file system (path forms); call it off the async threads.
+    /// Decides `tool_name` with `input` through steps 1 to 6, the ask outcome as a value with its
+    /// callback context. Reads the file system (path forms); call it off the async threads.
     #[must_use]
     pub fn decide(&self, tool_name: &str, input: &Value) -> Outcome {
-        let inner = &self.inner;
-        let mode = inner.config.mode.current();
-        match tool_name {
-            "Read" | "Write" | "Edit" | "Glob" | "Grep" => {
-                let kind = match tool_name {
-                    "Read" => FileKind::Read,
-                    "Glob" | "Grep" => FileKind::Search,
-                    _ => FileKind::Write,
-                };
-                let path = match kind {
-                    FileKind::Search => {
-                        search_path(input["path"].as_str().map(Path::new), &inner.config.cwd)
-                    }
-                    _ => match input["file_path"].as_str() {
-                        Some(text) => PathBuf::from(native(text)),
-                        None => return Outcome::Ask(format!("{tool_name} names no path")),
-                    },
-                };
-                inner.file_call(tool_name, kind, &path, &mode)
-            }
-            "Bash" => match input["command"].as_str() {
-                Some(command) => inner.bash_call(command, &mode),
-                None => Outcome::Ask("Bash names no command".to_owned()),
-            },
-            _ => inner.other_call(tool_name, input, &mode),
+        self.inner.decide(tool_name, input, Steps::All)
+    }
+
+    /// Step 1 only, for a changed input (C001-REQ-0767): the denial reason, if any.
+    #[must_use]
+    pub fn deny_reason(&self, tool_name: &str, input: &Value) -> Option<String> {
+        match self.inner.decide(tool_name, input, Steps::DenyOnly) {
+            Outcome::Deny(reason) => Some(reason),
+            _ => None,
         }
+    }
+
+    /// The ask outcome of `request` with `context`: denied in `dontAsk` or without a callback,
+    /// else the callback's answer, a changed input checked again against step 1.
+    pub async fn answer(&self, request: GateRequest, context: AskContext) -> Answer {
+        let config = &self.inner.config;
+        let mode = config.mode.current();
+        let tool = request.tool_name.clone();
+        let deny = |message: String| Answer {
+            decision: GateDecision::Deny {
+                message,
+                interrupt: false,
+            },
+            updates: Vec::new(),
+        };
+        let callback = match (
+            ask_resolution(&mode, config.callback.is_some()),
+            &config.callback,
+        ) {
+            (AskResolution::Callback, Some(callback)) => Arc::clone(callback),
+            _ if mode == PermissionMode::DontAsk => {
+                return deny(format!(
+                    "{tool} needs approval ({}), and the permission mode is dontAsk",
+                    context.message
+                ));
+            }
+            _ => {
+                return deny(format!(
+                    "{tool} needs approval ({}), and no permission callback is registered",
+                    context.message
+                ));
+            }
+        };
+        // Its own task: a panic is caught as a join error (C001-REQ-0756); no time limit
+        // (C001-REQ-0754).
+        let call = CallbackRequest {
+            call: request.clone(),
+            context,
+        };
+        let answered = tokio::spawn(async move { callback(call).await }).await;
+        let failure = match answered {
+            Ok(Ok(CallbackDecision::Allow {
+                updated_input,
+                updates,
+            })) => {
+                if let Some(changed) = &updated_input {
+                    let engine = self.clone();
+                    let (tool, changed) = (tool.clone(), changed.clone());
+                    let refused =
+                        tokio::task::spawn_blocking(move || engine.deny_reason(&tool, &changed))
+                            .await
+                            .unwrap_or_else(|_| Some("the permission check failed".to_owned()));
+                    if let Some(reason) = refused {
+                        return deny(reason);
+                    }
+                }
+                return Answer {
+                    decision: GateDecision::Allow { updated_input },
+                    updates,
+                };
+            }
+            Ok(Ok(CallbackDecision::Deny { message, interrupt })) => {
+                return Answer {
+                    decision: GateDecision::Deny { message, interrupt },
+                    updates: Vec::new(),
+                };
+            }
+            Ok(Err(error)) => error,
+            Err(join) => match join.try_into_panic() {
+                Ok(payload) => payload
+                    .downcast_ref::<&str>()
+                    .map(|s| (*s).to_owned())
+                    .or_else(|| payload.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "the permission callback panicked".to_owned()),
+                Err(_) => "the permission callback was cancelled".to_owned(),
+            },
+        };
+        config.diagnostics.emit(
+            DiagnosticLevel::Warning,
+            // errors.md §5 has no code for this warning.
+            None,
+            format!("the permission callback failed for {tool}: {failure}"),
+        );
+        deny(failure)
     }
 }
 
@@ -223,8 +325,103 @@ fn pattern_base(cwd: &Path, home: Option<&Path>) -> PatternBase {
     PatternBase::new(both(cwd), home.map(both).unwrap_or_default())
 }
 
+/// The bare rules that name the calling tool.
+#[derive(Default)]
+struct Bare {
+    ask: Option<PermissionRule>,
+    allow: bool,
+}
+
+fn ask(reason: AskReason, message: String, blocked_path: Option<PathBuf>) -> Outcome {
+    Outcome::Ask(AskContext {
+        reason,
+        message,
+        blocked_path,
+        suggestions: Vec::new(),
+    })
+}
+
+fn ask_rule(rule: &PermissionRule) -> Outcome {
+    ask(
+        AskReason::AskRule { rule: rule.clone() },
+        format!("the rule {rule} asks"),
+        None,
+    )
+}
+
+fn denied_by(rule: &PermissionRule) -> String {
+    format!("denied by the rule {rule}")
+}
+
+fn spec_refs(specs: &[Option<String>]) -> Vec<Option<&str>> {
+    specs.iter().map(Option::as_deref).collect()
+}
+
+fn bash_rule(spec: Option<&str>) -> String {
+    match spec {
+        Some(spec) => format!("Bash({spec})"),
+        None => "Bash".to_owned(),
+    }
+}
+
 impl Inner {
-    /// Bare rules of `behavior` that name `tool` (or `*`, outside allow rules).
+    fn decide(&self, tool_name: &str, input: &Value, steps: Steps) -> Outcome {
+        let mode = self.config.mode.current();
+        let outcome = match tool_name {
+            "Read" | "Write" | "Edit" | "Glob" | "Grep" => {
+                let kind = match tool_name {
+                    "Read" => FileKind::Read,
+                    "Glob" | "Grep" => FileKind::Search,
+                    _ => FileKind::Write,
+                };
+                match self.target(kind, input) {
+                    Some(path) => self.file_call(tool_name, kind, &path, &mode, steps),
+                    None => ask(
+                        AskReason::NoMatchingRule,
+                        format!("{tool_name} names no path"),
+                        None,
+                    ),
+                }
+            }
+            "Bash" => match input["command"].as_str() {
+                Some(command) => self.bash_call(command, &mode, steps),
+                None => ask(
+                    AskReason::NoMatchingRule,
+                    "Bash names no command".to_owned(),
+                    None,
+                ),
+            },
+            _ => self.other_call(tool_name, input, &mode, steps),
+        };
+        match outcome {
+            Outcome::Ask(mut context) => {
+                context.suggestions = self.suggestions(tool_name, input, &context);
+                Outcome::Ask(context)
+            }
+            other => other,
+        }
+    }
+
+    /// The target of a file tool: its `file_path`, or the search path of Glob and Grep.
+    fn target(&self, kind: FileKind, input: &Value) -> Option<PathBuf> {
+        let path = match kind {
+            FileKind::Search => search_path(
+                input["path"]
+                    .as_str()
+                    .map(|p| PathBuf::from(native(p)))
+                    .as_deref(),
+                &self.config.cwd,
+            ),
+            _ => PathBuf::from(native(input["file_path"].as_str()?)),
+        };
+        Some(if path.is_absolute() {
+            path
+        } else {
+            self.config.cwd.join(path)
+        })
+    }
+
+    /// A bare rule of `behavior` that names `tool` (or `*`).
     fn bare(&self, behavior: RuleBehavior, tool: &str) -> Option<PermissionRule> {
         self.config
             .rules
@@ -232,27 +429,6 @@ impl Inner {
             .map(|(_, r)| r)
             .find(|r| r.specifier().is_none() && (r.tool_name() == tool || r.tool_name() == "*"))
             .cloned()
-    }
-
-    /// The first path rule of `rules` that matches.
-    fn path_rule(
-        rules: &[PathRule],
-        test: impl Fn(&PathMatcher) -> bool,
-    ) -> Option<&PermissionRule> {
-        rules.iter().find(|r| test(&r.matcher)).map(|r| &r.rule)
-    }
-
-    /// Steps 1 to 6 for a Read, Glob, Grep, Write or Edit call on `path`, with the bare rules
-    /// that name the tool.
-    fn file_call(&self, tool: &str, kind: FileKind, path: &Path, mode: &PermissionMode) -> Outcome {
-        if let Some(rule) = self.bare(RuleBehavior::Deny, tool) {
-            return Outcome::Deny(denied_by(&rule));
-        }
-        let bare = Bare {
-            ask: self.bare(RuleBehavior::Ask, tool),
-            allow: self.bare_allow(tool),
-        };
-        self.file_access(kind, path, mode, &bare)
     }
 
     /// Whether a bare allow rule names `tool` (never `*`, C001-REQ-0720).
@@ -263,6 +439,32 @@ impl Inner {
             .any(|(_, r)| r.specifier().is_none() && r.tool_name() == tool)
     }
 
+    fn path_rule(
+        rules: &[PathRule],
+        test: impl Fn(&PathMatcher) -> bool,
+    ) -> Option<&PermissionRule> {
+        rules.iter().find(|r| test(&r.matcher)).map(|r| &r.rule)
+    }
+
+    /// Steps 1 to 6 for a Read, Glob, Grep, Write or Edit call on `path`.
+    fn file_call(
+        &self,
+        tool: &str,
+        kind: FileKind,
+        path: &Path,
+        mode: &PermissionMode,
+        steps: Steps,
+    ) -> Outcome {
+        if let Some(rule) = self.bare(RuleBehavior::Deny, tool) {
+            return Outcome::Deny(denied_by(&rule));
+        }
+        let bare = Bare {
+            ask: self.bare(RuleBehavior::Ask, tool),
+            allow: self.bare_allow(tool),
+        };
+        self.file_access(kind, path, mode, &bare, steps)
+    }
+
     /// Steps 1 to 6 for one file access, with the bare rules of the calling tool (none for a Bash
     /// redirection or `tee` operand).
     fn file_access(
@@ -271,6 +473,7 @@ impl Inner {
         path: &Path,
         mode: &PermissionMode,
         bare: &Bare,
+        steps: Steps,
     ) -> Outcome {
         let cfg = &self.config;
         let forms = forms(path, &cfg.cwd);
@@ -304,20 +507,29 @@ impl Inner {
                 forms.lexical()
             ));
         }
+        if steps == Steps::DenyOnly {
+            return Outcome::Allow;
+        }
         // (2) Ask rules; protected writes unless bypassing.
-        let ask = index(RuleBehavior::Ask);
+        let ask_index = index(RuleBehavior::Ask);
         let ask_rules = if kind == FileKind::Write {
-            &edit[ask]
+            &edit[ask_index]
         } else {
-            &read[ask]
+            &read[ask_index]
         };
         if let Some(rule) = Self::path_rule(ask_rules, restrict).or(bare.ask.as_ref()) {
-            return Outcome::Ask(format!("the rule {rule} asks"));
+            return ask_rule(rule);
         }
         let protected = kind == FileKind::Write && is_protected(&forms, case);
         let bypass = *mode == PermissionMode::BypassPermissions;
         if protected && !bypass {
-            return Outcome::Ask(format!("{} is a protected path", forms.lexical()));
+            return ask(
+                AskReason::ProtectedPath {
+                    path: path.to_path_buf(),
+                },
+                format!("{} is a protected path", forms.lexical()),
+                Some(path.to_path_buf()),
+            );
         }
         // (3) Mode.
         let call = match kind {
@@ -344,36 +556,57 @@ impl Inner {
             return Outcome::Allow;
         }
         // (6) Ask.
-        Outcome::Ask(if inside {
-            format!("{} needs approval", forms.lexical())
+        if inside {
+            ask(
+                AskReason::NoMatchingRule,
+                format!("{} needs approval", forms.lexical()),
+                None,
+            )
         } else {
-            format!("{} is outside the working directories", forms.lexical())
-        })
+            ask(
+                AskReason::OutsideWorkingDirectories {
+                    path: path.to_path_buf(),
+                },
+                format!("{} is outside the working directories", forms.lexical()),
+                Some(path.to_path_buf()),
+            )
+        }
+    }
+
+    /// The Bash specifiers of `behavior` rules (`None` for a bare rule).
+    fn bash_specs(&self, behavior: RuleBehavior) -> Vec<Option<String>> {
+        self.config
+            .rules
+            .rules(behavior)
+            .map(|(_, r)| r)
+            .filter(|r| {
+                r.tool_name() == "Bash"
+                    || (r.tool_name() == "*"
+                        && r.specifier().is_none()
+                        && behavior != RuleBehavior::Allow)
+            })
+            .map(|r| r.specifier().map(str::to_owned))
+            .collect()
+    }
+
+    /// Whether `sub` is approved by an allow rule or the read-only set.
+    fn sub_approved(&self, sub: &SubCommand, allow: &[Option<&str>]) -> bool {
+        approved_by_rules(sub, allow)
+            || read_only_operands(sub)
+                .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p)))
     }
 
     /// Steps 1 to 6 for a Bash call: the command, then each file access; the strictest wins.
-    fn bash_call(&self, command: &str, mode: &PermissionMode) -> Outcome {
+    fn bash_call(&self, command: &str, mode: &PermissionMode, steps: Steps) -> Outcome {
         let analysis = analyse(command);
-        let specs = |behavior: RuleBehavior| -> Vec<Option<String>> {
-            self.config
-                .rules
-                .rules(behavior)
-                .map(|(_, r)| r)
-                .filter(|r| {
-                    r.tool_name() == "Bash"
-                        || (r.tool_name() == "*"
-                            && r.specifier().is_none()
-                            && behavior != RuleBehavior::Allow)
-                })
-                .map(|r| r.specifier().map(str::to_owned))
-                .collect()
+        let matches = |spec: &Option<String>| {
+            restriction_matches(&analysis, command, &spec_refs(std::slice::from_ref(spec)))
         };
-
         // (1) Deny on any subcommand, or on the whole text when unparseable.
-        let deny = specs(RuleBehavior::Deny);
-        if let Some(spec) = deny
+        if let Some(spec) = self
+            .bash_specs(RuleBehavior::Deny)
             .iter()
-            .find(|s| restriction_matches(&analysis, command, &spec_refs(std::slice::from_ref(*s))))
+            .find(|s| matches(s))
         {
             return Outcome::Deny(format!("denied by the rule {}", bash_rule(spec.as_deref())));
         }
@@ -390,50 +623,75 @@ impl Inner {
                             Access::ReadWrite => &[FileKind::Read, FileKind::Write],
                         };
                         kinds.iter().fold(Outcome::Allow, |acc, kind| {
-                            acc.stricter(self.file_access(*kind, &path, mode, &Bare::default()))
+                            acc.stricter(self.file_access(
+                                *kind,
+                                &path,
+                                mode,
+                                &Bare::default(),
+                                steps,
+                            ))
                         })
                     }
                     FileAccess::Unresolvable { target } => {
-                        if *mode == PermissionMode::BypassPermissions {
+                        if steps == Steps::DenyOnly || *mode == PermissionMode::BypassPermissions {
                             Outcome::Allow
                         } else {
-                            Outcome::Ask(format!(
-                                "the redirection target {target} cannot be resolved"
-                            ))
+                            ask(
+                                AskReason::NoMatchingRule,
+                                format!("the redirection target {target} cannot be resolved"),
+                                None,
+                            )
                         }
                     }
                 };
                 files = files.stricter(outcome);
             }
         }
-        if let Outcome::Deny(_) = files {
+        if matches!(files, Outcome::Deny(_)) || steps == Steps::DenyOnly {
             return files;
         }
         // (2) Ask rules.
-        let ask = specs(RuleBehavior::Ask);
-        if let Some(spec) = ask
+        if let Some(spec) = self
+            .bash_specs(RuleBehavior::Ask)
             .iter()
-            .find(|s| restriction_matches(&analysis, command, &spec_refs(std::slice::from_ref(*s))))
+            .find(|s| matches(s))
         {
-            return Outcome::Ask(format!("the rule {} asks", bash_rule(spec.as_deref())));
+            let text = bash_rule(spec.as_deref());
+            return match text.parse::<PermissionRule>() {
+                Ok(rule) => ask_rule(&rule),
+                Err(_) => ask(
+                    AskReason::NoMatchingRule,
+                    format!("the rule {text} asks"),
+                    None,
+                ),
+            };
         }
         // (3) Mode; (4) allow rules and (5) the read-only set, per subcommand.
         let command_outcome = if mode_approves(mode, ModeCall::Other) {
             Outcome::Allow
         } else {
-            let allow = specs(RuleBehavior::Allow);
+            let allow = self.bash_specs(RuleBehavior::Allow);
             let allow = spec_refs(&allow);
-            let approved = all_approved(&analysis, |sub| {
-                approved_by_rules(sub, &allow)
-                    || read_only_operands(sub)
-                        .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p)))
-            });
-            if approved {
+            if all_approved(&analysis, |sub| self.sub_approved(sub, &allow)) {
                 Outcome::Allow
-            } else if analysis == Analysis::Unparseable {
-                Outcome::Ask("the command cannot be parsed".to_owned())
             } else {
-                Outcome::Ask("the command needs approval".to_owned())
+                match &analysis {
+                    Analysis::Unparseable => ask(
+                        AskReason::UnparseableCommand,
+                        "the command cannot be parsed".to_owned(),
+                        None,
+                    ),
+                    Analysis::Parsed(subs) if subs.iter().any(is_network_git) => ask(
+                        AskReason::NetworkCall,
+                        "the command makes a network call".to_owned(),
+                        None,
+                    ),
+                    Analysis::Parsed(_) => ask(
+                        AskReason::NoMatchingRule,
+                        "the command needs approval".to_owned(),
+                        None,
+                    ),
+                }
             }
         };
         command_outcome.stricter(files)
@@ -466,7 +724,13 @@ impl Inner {
     }
 
     /// Steps 1 to 6 for any other tool: bare rules and `param:value` rules (C001-REQ-0724).
-    fn other_call(&self, tool: &str, input: &Value, mode: &PermissionMode) -> Outcome {
+    fn other_call(
+        &self,
+        tool: &str,
+        input: &Value,
+        mode: &PermissionMode,
+        steps: Steps,
+    ) -> Outcome {
         let matching = |behavior: RuleBehavior| -> Option<PermissionRule> {
             self.config
                 .rules
@@ -488,35 +752,75 @@ impl Inner {
         if let Some(rule) = matching(RuleBehavior::Deny) {
             return Outcome::Deny(denied_by(&rule));
         }
+        if steps == Steps::DenyOnly {
+            return Outcome::Allow;
+        }
         if let Some(rule) = matching(RuleBehavior::Ask) {
-            return Outcome::Ask(format!("the rule {rule} asks"));
+            return ask_rule(&rule);
         }
         if mode_approves(mode, ModeCall::Other) || self.bare_allow(tool) {
             return Outcome::Allow;
         }
-        Outcome::Ask(format!("{tool} needs approval"))
+        let reason = if matches!(tool, "WebFetch" | "WebSearch") {
+            AskReason::NetworkCall
+        } else {
+            AskReason::NoMatchingRule
+        };
+        ask(reason, format!("{tool} needs approval"), None)
     }
-}
 
-/// The bare rules that name the calling tool.
-#[derive(Default)]
-struct Bare {
-    ask: Option<PermissionRule>,
-    allow: bool,
-}
-
-fn spec_refs(specs: &[Option<String>]) -> Vec<Option<&str>> {
-    specs.iter().map(Option::as_deref).collect()
-}
-
-fn denied_by(rule: &PermissionRule) -> String {
-    format!("denied by the rule {rule}")
-}
-
-fn bash_rule(spec: Option<&str>) -> String {
-    match spec {
-        Some(spec) => format!("Bash({spec})"),
-        None => "Bash".to_owned(),
+    /// The narrowest updates that would approve the call (C001-IF-011 §9); none for a protected
+    /// path.
+    fn suggestions(
+        &self,
+        tool: &str,
+        input: &Value,
+        context: &AskContext,
+    ) -> Vec<PermissionUpdate> {
+        if matches!(context.reason, AskReason::ProtectedPath { .. }) {
+            return Vec::new();
+        }
+        let cwd = slash_text(&super::path::lexical(&self.config.cwd, &self.config.cwd));
+        let file_rule =
+            |rule_tool: &'static str, kind: FileKind| -> Vec<(&'static str, Option<String>)> {
+                self.target(kind, input)
+                    .map(|path| {
+                        let lexical: PathForms = forms(&path, &self.config.cwd);
+                        vec![(rule_tool, Some(path_specifier(lexical.lexical(), &cwd)))]
+                    })
+                    .unwrap_or_default()
+            };
+        let rules: Vec<(&str, Option<String>)> = match tool {
+            "Write" | "Edit" => file_rule("Edit", FileKind::Write),
+            "Read" => file_rule("Read", FileKind::Read),
+            "Glob" | "Grep" => file_rule("Read", FileKind::Search),
+            "Bash" => {
+                let Some(command) = input["command"].as_str() else {
+                    return Vec::new();
+                };
+                let Analysis::Parsed(subs) = analyse(command) else {
+                    return Vec::new();
+                };
+                let allow = self.bash_specs(RuleBehavior::Allow);
+                let allow = spec_refs(&allow);
+                let mut texts: Vec<String> = Vec::new();
+                for sub in subs.iter().filter(|s| !self.sub_approved(s, &allow)) {
+                    if let Some(text) = sub.matching_text(Purpose::Approval)
+                        && !texts.contains(&text)
+                    {
+                        texts.push(text);
+                    }
+                }
+                texts.into_iter().map(|t| ("Bash", Some(t))).collect()
+            }
+            "WebFetch" => input["url"]
+                .as_str()
+                .and_then(url_host)
+                .map(|host| vec![("WebFetch", Some(format!("domain:{host}")))])
+                .unwrap_or_default(),
+            _ => vec![(tool, None)],
+        };
+        add_rules(&rules).into_iter().collect()
     }
 }
 
@@ -538,42 +842,9 @@ impl PermissionGate for PermissionEngine {
                     message,
                     interrupt: false,
                 },
-                Outcome::Ask(reason) => engine.ask(request, reason).await,
+                // C001-T-046 applies `updates` to the session's layers.
+                Outcome::Ask(context) => engine.answer(request, context).await.decision,
             }
         })
-    }
-}
-
-impl PermissionEngine {
-    /// The ask outcome: the callback, or a denial in `dontAsk` or without a callback.
-    async fn ask(&self, request: GateRequest, reason: String) -> GateDecision {
-        let config = &self.inner.config;
-        let mode = config.mode.current();
-        let tool = request.tool_name.clone();
-        match (
-            ask_resolution(&mode, config.callback.is_some()),
-            &config.callback,
-        ) {
-            (AskResolution::Callback, Some(callback)) => match callback(request).await {
-                Ok(decision) => decision,
-                // A callback error never approves (C001-REQ-0756).
-                Err(error) => GateDecision::Deny {
-                    message: format!("the permission callback failed: {error}"),
-                    interrupt: false,
-                },
-            },
-            _ if mode == PermissionMode::DontAsk => GateDecision::Deny {
-                message: format!(
-                    "{tool} needs approval ({reason}), and the permission mode is dontAsk"
-                ),
-                interrupt: false,
-            },
-            _ => GateDecision::Deny {
-                message: format!(
-                    "{tool} needs approval ({reason}), and no permission callback is registered"
-                ),
-                interrupt: false,
-            },
-        }
     }
 }

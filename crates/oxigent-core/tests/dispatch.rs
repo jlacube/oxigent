@@ -11,7 +11,9 @@ use std::time::Duration;
 
 use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
 use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
-use oxigent_core::permission::gate::{AllowAll, GateCallback, GateDecision, PermissionGate};
+use oxigent_core::permission::gate::{
+    AllowAll, CallbackDecision, CallbackRequest, GateCallback, PermissionGate,
+};
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::RuleSet;
 use oxigent_core::tools::dispatch::{
@@ -344,26 +346,29 @@ async fn dispatch_gate_denials_and_updated_input() {
     let rig = rig();
     let calls_seen = Arc::new(AtomicUsize::new(0));
     let seen = calls_seen.clone();
-    let callback: GateCallback = Arc::new(move |request| {
+    let callback: GateCallback = Arc::new(move |request: CallbackRequest| {
         seen.fetch_add(1, Ordering::SeqCst);
         Box::pin(async move {
-            Ok(match request.tool_use_id.as_str() {
-                "deny" => GateDecision::Deny {
+            Ok(match request.call.tool_use_id.as_str() {
+                "deny" => CallbackDecision::Deny {
                     message: "not today".into(),
                     interrupt: false,
                 },
-                "fix" => GateDecision::Allow {
+                "fix" => CallbackDecision::Allow {
                     updated_input: Some(json!({"n": 3})),
+                    updates: Vec::new(),
                 },
-                "break" => GateDecision::Allow {
+                "break" => CallbackDecision::Allow {
                     updated_input: Some(json!({"n": "x"})),
+                    updates: Vec::new(),
                 },
-                "stop" => GateDecision::Deny {
+                "stop" => CallbackDecision::Deny {
                     message: "stop it".into(),
                     interrupt: true,
                 },
-                _ => GateDecision::Allow {
+                _ => CallbackDecision::Allow {
                     updated_input: None,
+                    updates: Vec::new(),
                 },
             })
         })
@@ -431,6 +436,7 @@ fn engine(callback: Option<GateCallback>) -> PermissionEngine {
         cwd,
         home: None,
         callback,
+        diagnostics: oxigent_core::diagnostics::Diagnostics::disabled(),
     })
 }
 
@@ -762,6 +768,7 @@ async fn dispatch_a_call_denied_by_a_rule_is_not_run_ts_01008_ts_03011() {
         cwd,
         home: None,
         callback: None,
+        diagnostics: oxigent_core::diagnostics::Diagnostics::disabled(),
     });
     let d = dispatcher(rig_tools_only(), Arc::new(gate));
     let dispatched = d

@@ -11,3 +11,4 @@ pub mod pattern;
 pub mod protected;
 pub mod root;
 pub mod rules;
+pub mod suggest;

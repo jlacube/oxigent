@@ -1,15 +1,5 @@
 # Signature-sheet items not implemented yet (C001-T-008). One <crate>::<item> per line.
 # Later tasks remove their lines; the checker fails on a line whose item exists.
-oxigent::DecisionReason
-oxigent::DecisionReason: Clone
-oxigent::DecisionReason: Debug
-oxigent::DecisionReason: PartialEq
-oxigent::DecisionReason::AskRule
-oxigent::DecisionReason::NetworkCall
-oxigent::DecisionReason::NoMatchingRule
-oxigent::DecisionReason::OutsideWorkingDirectories
-oxigent::DecisionReason::ProtectedPath
-oxigent::DecisionReason::UnparseableCommand
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler
