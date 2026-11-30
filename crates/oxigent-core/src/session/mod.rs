@@ -9,6 +9,7 @@
 //! interrupt and cancel.
 
 pub mod assemble;
+pub mod cancel;
 pub mod fallback;
 pub mod init;
 pub mod limits;
@@ -170,10 +171,28 @@ impl SessionHandle {
         self.pending.wait_ended().await;
     }
 
-    /// Asks the session to end after the running turn and the inputs already queued; the stream
-    /// then ends. Later sends fail with [`SessionClosed`].
+    /// Closes the session: the running turn is interrupted (its result still comes), queued
+    /// inputs are discarded, and the stream then ends (C001-REQ-0142). Later sends and interrupts
+    /// fail with [`SessionClosed`].
     pub async fn close(&self) {
         self.pending.close();
+    }
+
+    /// Interrupts the running turn and completes when it has ended; a no-op while idle
+    /// (C001-REQ-0137, C001-REQ-0139).
+    ///
+    /// # Errors
+    ///
+    /// [`SessionClosed`] after close or cancel, or once the session task has ended
+    /// (C001-REQ-0143).
+    pub async fn interrupt(&self) -> Result<(), SessionClosed> {
+        self.pending.interrupt().await.map_err(|_| SessionClosed)
+    }
+
+    /// Cancels the session: the running request and tools stop, no result message comes and the
+    /// stream ends (C001-REQ-0140).
+    pub fn cancel(&self) {
+        self.pending.cancel();
     }
 }
 
@@ -199,7 +218,8 @@ pub fn start_client(
 ) -> (SessionHandle, MessageStream) {
     let (alive, alive_rx) = mpsc::channel(1);
     let (output, messages) = mpsc::channel(OUTPUT_CAPACITY);
-    let pending = Arc::new(Pending::default());
+    let cancel = CancellationToken::new();
+    let pending = Arc::new(Pending::new(cancel.clone()));
     let handle = SessionHandle {
         pending: Arc::clone(&pending),
         _alive: alive,
@@ -211,6 +231,7 @@ pub fn start_client(
         Some(Inbox { pending, alive_rx }),
         None,
         output,
+        cancel,
     ));
     (handle, MessageStream { messages })
 }
@@ -233,8 +254,21 @@ pub fn start_query_with_id(
     prompt: Vec<Value>,
     id: MessageId,
 ) -> MessageStream {
+    start_query_with(spec, client, prompt, id, CancellationToken::new())
+}
+
+/// As [`start_query_with_id`], cancelled through `cancel` (C001-REQ-0140): the running request
+/// and tools stop, no result message comes and the stream ends.
+#[must_use]
+pub fn start_query_with(
+    spec: SessionSpec,
+    client: Arc<dyn ModelClient>,
+    prompt: Vec<Value>,
+    id: MessageId,
+    cancel: CancellationToken,
+) -> MessageStream {
     let (output, messages) = mpsc::channel(OUTPUT_CAPACITY);
-    tokio::spawn(run(spec, client, None, Some((prompt, id)), output));
+    tokio::spawn(run(spec, client, None, Some((prompt, id)), output, cancel));
     MessageStream { messages }
 }
 
@@ -279,8 +313,11 @@ async fn run(
     inbox: Option<Inbox>,
     prompt: Option<(Vec<Value>, MessageId)>,
     output: mpsc::Sender<Message>,
+    cancel: CancellationToken,
 ) {
     let _end = EndGuard(inbox.as_ref().map(|i| Arc::clone(&i.pending)));
+    // Dropping the stream cancels the session (C001-REQ-0141).
+    let _watcher = cancel::watch_stream(&output, &cancel);
     let mut session = Session {
         pending: inbox.as_ref().map(|i| Arc::clone(&i.pending)),
         model: spec.init.model.clone(),
@@ -290,7 +327,7 @@ async fn run(
         conversation: Vec::new(),
         usage: UsageAccumulator::new(),
         state: TurnState::Idle,
-        cancel: CancellationToken::new(),
+        cancel,
         spec,
     };
     let init = init_message(session.spec.session_id, &session.spec.init);
@@ -319,11 +356,13 @@ async fn run(
         let inputs = tokio::select! {
             inputs = pending.wait_inputs() => inputs,
             None = alive_rx.recv(), if handles_alive => {
+                // Every handle is gone: the session stops (C001-REQ-0141).
                 handles_alive = false;
-                pending.close();
+                pending.cancel();
                 continue;
             }
             () = session.output.closed() => None,
+            () = session.cancel.cancelled() => None,
         };
         let Some(inputs) = inputs else { return };
         if session.turn(inputs).await.is_err() {
@@ -376,9 +415,18 @@ impl Session {
             Ok(()) => {
                 self.conversation
                     .push(json!({"role": "user", "content": content}));
-                self.request(&mut stats).await?
+                let turn_cancel = self.cancel.child_token();
+                if let Some(pending) = &self.pending {
+                    pending.begin_turn(turn_cancel.clone());
+                }
+                self.request(&mut stats, &turn_cancel).await?
             }
         };
+        if self.cancel.is_cancelled() {
+            // A cancelled session yields no result message (C001-REQ-0140).
+            self.end_turn();
+            return Err(StreamDropped);
+        }
         stats.duration = started.elapsed();
         stats.usage = self.usage.turn_usage();
         stats.model_usage = self.usage.model_usage().clone();
@@ -388,16 +436,29 @@ impl Session {
             self.state = TurnState::Ending;
         }
         let result = build_result(self.spec.session_id, &outcome, &stats);
-        self.emit(Message::Result(result)).await?;
+        let emitted = self.emit(Message::Result(result)).await;
+        self.end_turn();
+        emitted?;
         let _ = self.step(TurnEvent::ResultEmitted);
         self.state = TurnState::Idle;
         Ok(())
     }
 
+    /// Tells `interrupt` that the running turn has ended.
+    fn end_turn(&self) {
+        if let Some(pending) = &self.pending {
+            pending.end_turn();
+        }
+    }
+
     /// The turn's request-response cycle (C001-T-023): requests until a stop reason ends the
     /// turn, running each response's tool calls in between.
-    async fn request(&mut self, stats: &mut TurnStats) -> Result<TurnOutcome, StreamDropped> {
-        let turn_cancel = self.cancel.child_token();
+    async fn request(
+        &mut self,
+        stats: &mut TurnStats,
+        turn_cancel: &CancellationToken,
+    ) -> Result<TurnOutcome, StreamDropped> {
+        let turn_cancel = turn_cancel.clone();
         let dispatcher = Dispatcher::new(
             self.spec.tools.clone(),
             Arc::clone(&self.spec.gate),
@@ -406,6 +467,20 @@ impl Session {
         );
         loop {
             let (assembler, failure) = self.one_request(stats, &turn_cancel).await?;
+            if turn_cancel.is_cancelled() {
+                // Interrupted while the response streamed (C001-REQ-0137): its complete blocks
+                // stay in the history, its calls get the interrupted result (C001-REQ-0138).
+                self.append_response(&assembler);
+                let calls = turn::tool_calls(assembler.raw_blocks());
+                self.answer(&turn::unanswered(&calls), true).await?;
+                let _ = self.step(TurnEvent::Interrupt);
+                return Ok(TurnOutcome {
+                    terminal_reason: Some(TerminalReason::AbortedStreaming),
+                    text: "the turn was interrupted while a response streamed".to_owned(),
+                    stop_reason: assembler.stop_reason().cloned(),
+                    api_error_status: None,
+                });
+            }
             if let Some(failure) = failure {
                 // HTTP 529 after the last retry moves to the next fallback (C001-REQ-0215).
                 if failure.is_overload_exhausted() && self.switch_model("persistent overload") {
@@ -431,8 +506,14 @@ impl Session {
                     .reached(stats.num_turns, self.usage.total_cost_usd())
             {
                 // The turn would continue: it ends at the limit, its calls not run
-                // (C001-REQ-0132, C001-REQ-0133).
-                self.answer(&turn::unanswered(&calls), true).await?;
+                // (C001-REQ-0132, C001-REQ-0133); their results name the limit.
+                let why = if reached.reason == TerminalReason::MaxTurns {
+                    "The tool call was not run: the turn reached the max-turns limit."
+                } else {
+                    "The tool call was not run: the session's budget is exhausted."
+                };
+                self.answer(&turn::unanswered_with(&calls, why), true)
+                    .await?;
                 let _ = self.step(TurnEvent::RequestEnded);
                 return Ok(TurnOutcome {
                     terminal_reason: Some(reached.reason),
@@ -446,12 +527,17 @@ impl Session {
                     let _ = self.step(TurnEvent::ToolUse);
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
                     self.answer(&dispatched.results, false).await?;
-                    if dispatched.interrupted {
+                    if dispatched.interrupted || turn_cancel.is_cancelled() {
                         // Queued inputs stay queued and start the next turn.
                         let _ = self.step(TurnEvent::Interrupt);
+                        let text = if dispatched.interrupted {
+                            "the turn was interrupted by a permission decision"
+                        } else {
+                            "the turn was interrupted while tools ran"
+                        };
                         return Ok(TurnOutcome {
                             terminal_reason: Some(TerminalReason::AbortedTools),
-                            text: "the turn was interrupted by a permission decision".to_owned(),
+                            text: text.to_owned(),
                             stop_reason,
                             api_error_status: None,
                         });
@@ -464,7 +550,15 @@ impl Session {
                     let _ = self.step(TurnEvent::Resend);
                 }
                 Next::Complete => {
-                    self.answer(&turn::unanswered(&calls), true).await?;
+                    let unanswered = if stop_reason == Some(StopReason::MaxTokens) {
+                        turn::unanswered_with(
+                            &calls,
+                            "The tool call was not run: the response was truncated at max_tokens (truncated response).",
+                        )
+                    } else {
+                        turn::unanswered(&calls)
+                    };
+                    self.answer(&unanswered, true).await?;
                     let _ = self.step(TurnEvent::RequestEnded);
                     return Ok(TurnOutcome {
                         terminal_reason: Some(TerminalReason::Completed),

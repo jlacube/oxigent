@@ -1,6 +1,5 @@
 # Signature-sheet items not implemented yet (C001-T-008). One <crate>::<item> per line.
 # Later tasks remove their lines; the checker fails on a line whose item exists.
-oxigent::Client::interrupt
 oxigent::Client::set_permission_mode
 oxigent::DecisionReason
 oxigent::DecisionReason: Clone

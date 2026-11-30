@@ -92,6 +92,7 @@ pub struct Response {
     event_delay: Duration,
     body: Body,
     cut_after: Option<usize>,
+    pause_after: Option<(usize, Duration)>,
 }
 
 impl Response {
@@ -105,6 +106,7 @@ impl Response {
             event_delay: Duration::ZERO,
             body: Body::Events(split_events(sse)),
             cut_after: None,
+            pause_after: None,
         }
     }
 
@@ -118,6 +120,7 @@ impl Response {
             event_delay: Duration::ZERO,
             body: Body::Bytes(body.to_string().into_bytes()),
             cut_after: None,
+            pause_after: None,
         }
     }
 
@@ -140,6 +143,7 @@ impl Response {
             event_delay: Duration::ZERO,
             body: Body::Bytes(body.to_vec()),
             cut_after: None,
+            pause_after: None,
         }
     }
 
@@ -161,6 +165,14 @@ impl Response {
     #[must_use]
     pub fn event_delay(mut self, delay: Duration) -> Self {
         self.event_delay = delay;
+        self
+    }
+
+    /// Sends the first `events` events, then waits `delay` before the next one (a response that
+    /// streams a little and then stalls, C001-T-030).
+    #[must_use]
+    pub fn pause_after(mut self, events: usize, delay: Duration) -> Self {
+        self.pause_after = Some((events, delay));
         self
     }
 
@@ -201,6 +213,8 @@ impl RecordedRequest {
 struct State {
     script: VecDeque<Response>,
     requests: Vec<RecordedRequest>,
+    /// Indexes of the requests whose response the client dropped before it ended.
+    dropped: Vec<usize>,
     log: Option<std::path::PathBuf>,
 }
 
@@ -304,6 +318,28 @@ impl MockApi {
     pub fn remaining(&self) -> usize {
         lock(&self.state).script.len()
     }
+
+    /// The indexes (into [`MockApi::requests`]) of the requests whose response the client dropped
+    /// before the response ended: during the header delay or mid-stream (C001-T-030).
+    #[must_use]
+    pub fn dropped(&self) -> Vec<usize> {
+        lock(&self.state).dropped.clone()
+    }
+}
+
+/// Records its request as dropped unless the response ended first.
+struct DropWatch {
+    state: Shared,
+    index: usize,
+    ended: bool,
+}
+
+impl Drop for DropWatch {
+    fn drop(&mut self) {
+        if !self.ended {
+            lock(&self.state).dropped.push(self.index);
+        }
+    }
 }
 
 impl Drop for MockApi {
@@ -340,7 +376,7 @@ async fn handle(
         .map(|b| b.to_bytes())
         .unwrap_or_default();
     let body = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
-    let scripted = {
+    let (scripted, index) = {
         let mut state = lock(&state);
         let recorded = RecordedRequest {
             method: method.clone(),
@@ -352,7 +388,8 @@ async fn handle(
             append_log(log, &recorded);
         }
         state.requests.push(recorded);
-        if method == "POST" && path.starts_with("/v1/messages") {
+        let index = state.requests.len() - 1;
+        let scripted = if method == "POST" && path.starts_with("/v1/messages") {
             state.script.pop_front()
         } else {
             Some(Response::error(
@@ -360,13 +397,19 @@ async fn handle(
                 "not_found_error",
                 "mock api: unknown route",
             ))
-        }
+        };
+        (scripted, index)
     };
     let response = scripted.unwrap_or_else(|| {
         Response::error(500, "api_error", "mock api: no scripted response left")
     });
+    let watch = DropWatch {
+        state: Arc::clone(&state),
+        index,
+        ended: false,
+    };
     tokio::time::sleep(response.header_delay).await;
-    Ok(build(response))
+    Ok(build(response, watch))
 }
 
 /// The error that cuts a stream. The body first yields once, so hyper flushes the events already
@@ -396,35 +439,57 @@ fn append_log(path: &std::path::Path, request: &RecordedRequest) {
     }
 }
 
-fn build(response: Response) -> hyper::Response<ResponseBody> {
+fn build(response: Response, mut watch: DropWatch) -> hyper::Response<ResponseBody> {
     let mut builder = hyper::Response::builder()
         .status(StatusCode::from_u16(response.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR));
     for (name, value) in &response.headers {
         builder = builder.header(name, value);
     }
     let body: ResponseBody = match response.body {
-        Body::Bytes(bytes) => http_body_util::Full::new(Bytes::from(bytes))
-            .map_err(|never| match never {})
-            .boxed(),
+        Body::Bytes(bytes) => {
+            watch.ended = true;
+            http_body_util::Full::new(Bytes::from(bytes))
+                .map_err(|never| match never {})
+                .boxed()
+        }
         Body::Events(events) => {
             let delay = response.event_delay;
             let cut = response.cut_after;
+            let pause = response.pause_after;
             let stream = futures_util::stream::unfold(
-                (events.into_iter().enumerate(), cut, false),
-                move |(mut events, cut, done)| async move {
+                (events.into_iter().enumerate(), cut, false, watch),
+                move |(mut events, cut, done, mut watch)| async move {
                     if done {
                         return None;
                     }
                     match events.next() {
                         Some((n, _)) if cut.is_some_and(|c| n >= c) => {
-                            Some((cut_error().await, (events, cut, true)))
+                            // A cut is the server's doing, not a drop by the client.
+                            watch.ended = true;
+                            Some((cut_error().await, (events, cut, true, watch)))
                         }
-                        Some((_, event)) => {
+                        Some((n, event)) => {
+                            if let Some((after, stall)) = pause
+                                && n == after
+                            {
+                                tokio::time::sleep(stall).await;
+                            }
                             tokio::time::sleep(delay).await;
-                            Some((Ok(Frame::data(Bytes::from(event))), (events, cut, false)))
+                            Some((
+                                Ok(Frame::data(Bytes::from(event))),
+                                (events, cut, false, watch),
+                            ))
                         }
-                        None if cut.is_some() => Some((cut_error().await, (events, cut, true))),
-                        None => None,
+                        None if cut.is_some() => {
+                            watch.ended = true;
+                            Some((cut_error().await, (events, cut, true, watch)))
+                        }
+                        None => {
+                            // The response ended: not a drop.
+                            watch.ended = true;
+                            drop(watch);
+                            None
+                        }
                     }
                 },
             );

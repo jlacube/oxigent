@@ -1,12 +1,13 @@
 //! One-shot queries (C001-IF-001 §2, C001-REQ-0101, C001-REQ-0103; C001-T-027).
 
-use std::future::Future;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
 use futures_core::Stream;
 use oxigent_protocol::{Message, SessionId, SystemMessage};
-use tokio_util::sync::{CancellationToken, WaitForCancellationFutureOwned};
+use tokio_util::sync::CancellationToken;
+
+use crate::client::Draining;
 
 use crate::error::Error;
 use crate::input::UserInput;
@@ -37,7 +38,6 @@ pub fn query(prompt: impl Into<UserInput>, options: Options) -> Query {
             prompt: prompt.into(),
             options,
         },
-        cancelled: Box::pin(cancel.clone().cancelled_owned()),
         cancel,
         session_id: None,
     }
@@ -45,7 +45,7 @@ pub fn query(prompt: impl Into<UserInput>, options: Options) -> Query {
 
 enum State {
     Pending { prompt: UserInput, options: Options },
-    Running(oxigent_core::session::MessageStream),
+    Running(Draining),
     Done,
 }
 
@@ -55,7 +55,6 @@ enum State {
 pub struct Query {
     state: State,
     cancel: CancellationToken,
-    cancelled: Pin<Box<WaitForCancellationFutureOwned>>,
     session_id: Option<SessionId>,
 }
 
@@ -69,7 +68,8 @@ impl std::fmt::Debug for Query {
 }
 
 impl Query {
-    /// Cancels the query (C001-REQ-0140): the stream ends with `Err(Error::Cancelled)`.
+    /// Cancels the query (C001-REQ-0140): the running request and tools stop, no result message
+    /// comes, and the stream ends with `Err(Error::Cancelled)`.
     pub fn cancel(&self) {
         self.cancel.cancel();
     }
@@ -97,23 +97,25 @@ impl Stream for Query {
         if matches!(this.state, State::Done) {
             return Poll::Ready(None);
         }
-        if this.cancelled.as_mut().poll(cx).is_ready() {
-            this.state = State::Done;
-            return Poll::Ready(Some(Err(Error::Cancelled)));
-        }
         if let State::Pending { prompt, options } = &this.state {
+            if this.cancel.is_cancelled() {
+                this.state = State::Done;
+                return Poll::Ready(Some(Err(Error::Cancelled)));
+            }
             if tokio::runtime::Handle::try_current().is_err() {
                 this.state = State::Done;
                 return Poll::Ready(Some(Err(Error::RuntimeUnavailable)));
             }
             let started = prompt.content().and_then(|content| {
                 let prepared = crate::start::prepare(options)?;
-                Ok(oxigent_core::session::start_query_with_id(
+                let stream = oxigent_core::session::start_query_with(
                     prepared.spec,
                     prepared.client,
                     content,
                     prompt.id(),
-                ))
+                    this.cancel.clone(),
+                );
+                Ok(Draining::new(stream, this.cancel.clone()))
             });
             match started {
                 Ok(stream) => this.state = State::Running(stream),
@@ -126,13 +128,14 @@ impl Stream for Query {
         let State::Running(stream) = &mut this.state else {
             return Poll::Ready(None);
         };
-        match Pin::new(stream).poll_next(cx) {
-            Poll::Ready(Some(message)) => {
+        match stream.poll_next(cx) {
+            Poll::Ready(Some(Ok(message))) => {
                 if let Message::System(SystemMessage::Init(init)) = &message {
                     this.session_id = Some(init.session_id);
                 }
                 Poll::Ready(Some(Ok(message)))
             }
+            Poll::Ready(Some(Err(error))) => Poll::Ready(Some(Err(error))),
             Poll::Ready(None) => {
                 this.state = State::Done;
                 Poll::Ready(None)

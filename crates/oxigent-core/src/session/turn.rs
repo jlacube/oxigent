@@ -107,13 +107,20 @@ pub fn tool_result_json(block: &ToolResultBlock) -> Value {
 /// The error results recorded for calls that end the turn unanswered (C001-REQ-0138).
 #[must_use]
 pub fn unanswered(calls: &[ToolCall]) -> Vec<ToolResultBlock> {
+    unanswered_with(calls, INTERRUPTED_TEXT)
+}
+
+/// As [`unanswered`], with a text that names why the calls were not run (C001-REQ-0138: the
+/// truncated response, the max-turns limit, the exhausted budget).
+#[must_use]
+pub fn unanswered_with(calls: &[ToolCall], text: &str) -> Vec<ToolResultBlock> {
     calls
         .iter()
         .map(|c| {
             let mut block = ToolResultBlock::new(
                 &c.id,
                 vec![ToolResultContent::Text {
-                    text: INTERRUPTED_TEXT.to_owned(),
+                    text: text.to_owned(),
                 }],
                 true,
             );

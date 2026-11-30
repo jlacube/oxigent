@@ -93,6 +93,9 @@ fn error_result(tool_use_id: &str, kind: ToolErrorKind, text: String) -> ToolRes
 /// The ERR-TOOL-005 text.
 pub const INTERRUPTED_TEXT: &str = "The tool call was interrupted and did not complete.";
 
+/// How long a cancelled handler may run on before its future is dropped (C001-T-030).
+pub const CANCEL_GRACE: std::time::Duration = std::time::Duration::from_millis(50);
+
 /// Runs a response's calls.
 #[derive(Clone)]
 pub struct Dispatcher {
@@ -247,7 +250,9 @@ impl Dispatcher {
         let joined = tokio::select! {
             biased;
             () = cancel.cancelled() => {
-                // Drop the handler's future (C001-REQ-0311).
+                // A short grace lets a handler that watches its cancellation see it; then its
+                // future is dropped without waiting longer (C001-REQ-0311, C001-CON-18).
+                let _ = tokio::time::timeout(CANCEL_GRACE, &mut task).await;
                 task.abort();
                 return (error_result(&call.id, ToolErrorKind::Interrupted, INTERRUPTED_TEXT.to_owned()), false);
             }

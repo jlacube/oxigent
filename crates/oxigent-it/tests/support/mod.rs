@@ -93,15 +93,22 @@ pub fn echo_call(id: &str, tool_use_id: &str, text: &str) -> String {
 
 /// A call of tool `name` with `input` and stop reason `tool_use`.
 pub fn tool_call(id: &str, tool_use_id: &str, name: &str, input: &Value) -> String {
-    let mut events = vec![
-        start(id, "claude-opus-5-5"),
-        json!({"type": "content_block_start", "index": 0, "content_block":
+    tool_calls(id, &[(tool_use_id, name, input.clone())], "tool_use")
+}
+
+/// One response holding these calls `(tool_use_id, name, input)`, with stop reason `stop`.
+pub fn tool_calls(id: &str, calls: &[(&str, &str, Value)], stop: &str) -> String {
+    let mut events = vec![start(id, "claude-opus-5-5")];
+    for (index, (tool_use_id, name, input)) in calls.iter().enumerate() {
+        events.push(
+            json!({"type": "content_block_start", "index": index, "content_block":
             {"type": "tool_use", "id": tool_use_id, "name": name, "input": {}}}),
-        json!({"type": "content_block_delta", "index": 0,
-            "delta": {"type": "input_json_delta", "partial_json": input.to_string()}}),
-        json!({"type": "content_block_stop", "index": 0}),
-    ];
-    events.extend(end("tool_use"));
+        );
+        events.push(json!({"type": "content_block_delta", "index": index,
+            "delta": {"type": "input_json_delta", "partial_json": input.to_string()}}));
+        events.push(json!({"type": "content_block_stop", "index": index}));
+    }
+    events.extend(end(stop));
     sse(&events)
 }
 
