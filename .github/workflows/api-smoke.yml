@@ -1,0 +1,36 @@
+# Opt-in smoke test against the real Messages API (C001-T-105, C001-RISK-007).
+# Manual dispatch only, never on pull requests. ANTHROPIC_API_KEY comes from the repository secret
+# of the same name and is never echoed. The uploaded log holds event types only (no header, no
+# key). C001-M-02 is complete only with one passing run, its log attached to the tag (75-rollout.md
+# step 5).
+name: api-smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  api-smoke:
+    name: api-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Real-API smoke tests
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: cargo test -p oxigent-it --test real_api_smoke -- --ignored real_api_ --test-threads=1
+      - name: Upload the event log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-smoke-events
+          path: target/real-api-events.jsonl
+          if-no-files-found: warn
