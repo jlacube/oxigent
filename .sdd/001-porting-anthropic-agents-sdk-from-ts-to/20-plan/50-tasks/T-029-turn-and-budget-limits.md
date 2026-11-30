@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-016, C001-T-023, C001-T-025, C001-T-027]
 implements: [C001-REQ-0132, C001-REQ-0133, C001-REQ-0134, C001-REQ-0135, C001-REQ-0136]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01057, C001-TS-01058, C001-TS-01059, C001-TS-01060, C001-T
 components: [C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: c75bed0, completed_at: 2026-11-30, notes: "limits.rs in the session task; TC-027 and the TC-017 extension; builder rows in oxigent/tests/limit_options.rs" }
 ---
 
 # C001-T-029 — Max-turns and budget limits
