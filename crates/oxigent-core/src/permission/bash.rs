@@ -7,6 +7,8 @@
 mod adapter;
 pub mod matcher;
 pub mod model;
+pub mod readonly;
+pub mod redirect;
 
 #[cfg(test)]
 mod spike_tests;

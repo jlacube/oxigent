@@ -243,3 +243,35 @@ pub fn collapse(text: &str) -> String {
     }
     out
 }
+
+/// The literal value of a word as written: quotes removed and escapes resolved. `None` when the
+/// word holds an unquoted or double-quoted expansion (`$`, backquote) or an unquoted glob
+/// character (`*`, `?`, `[`), whose value cannot be known before the command runs. A leading
+/// `~` is kept as written; the caller maps it to the home directory.
+#[must_use]
+pub fn literal(word: &str) -> Option<String> {
+    let mut out = String::with_capacity(word.len());
+    let mut chars = word.chars();
+    let mut quote: Option<char> = None;
+    while let Some(c) = chars.next() {
+        match (quote, c) {
+            (Some('\''), '\'') | (Some('"'), '"') => quote = None,
+            (Some('\''), _) => out.push(c),
+            (Some(_), '$' | '`') | (None, '$' | '`' | '*' | '?') => return None,
+            // `[` opens a bracket expression only when a `]` follows (`[ -f a ]` is literal).
+            (None, '[') if chars.as_str().contains(']') => return None,
+            (Some(_), '\\') => match chars.next() {
+                Some(next @ ('$' | '`' | '"' | '\\')) => out.push(next),
+                Some(next) => {
+                    out.push('\\');
+                    out.push(next);
+                }
+                None => return None,
+            },
+            (None, '\\') => out.push(chars.next()?),
+            (None, '\'' | '"') => quote = Some(c),
+            _ => out.push(c),
+        }
+    }
+    quote.is_none().then_some(out)
+}
