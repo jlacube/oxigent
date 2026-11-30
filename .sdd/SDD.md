@@ -30,5 +30,5 @@ Read `NNN-slug/20-plan/handoff.md`. Install the sdd CLI once with
 <!-- sdd:status:begin -->
 | Change | Title | Phase | Status | Tasks done | Open defects | Updated |
 |---|---|---|---|---|---|---|
-| 001 | Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be designed and implemented differently | 20-plan | approved | 49/124 | 3 | 2026-11-30 |
+| 001 | Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be designed and implemented differently | 20-plan | approved | 50/124 | 3 | 2026-11-30 |
 <!-- sdd:status:end -->
