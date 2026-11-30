@@ -11,6 +11,7 @@
 pub mod assemble;
 pub mod fallback;
 pub mod init;
+pub mod pending;
 pub mod result;
 pub mod turn;
 pub mod turn_state;
@@ -33,7 +34,7 @@ use oxigent_protocol::{
     SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock, UserMessage,
 };
 use serde_json::{Value, json};
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::mpsc;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
@@ -43,14 +44,13 @@ use crate::tools::dispatch::{DispatchTool, Dispatcher};
 use assemble::Assembler;
 use fallback::Fallbacks;
 use init::{InitFacts, init_message};
+use pending::{Input, Pending};
 use result::{TurnOutcome, TurnStats, build_result};
 use turn::Next;
 use turn_state::{TurnEvent, TurnState};
 
 /// Capacity of the output channel: the runtime waits when the application reads slowly.
 pub const OUTPUT_CAPACITY: usize = 64;
-/// Capacity of the command channel.
-pub const COMMAND_CAPACITY: usize = 16;
 
 /// What a session is started with.
 #[derive(Clone)]
@@ -106,29 +106,14 @@ impl std::fmt::Display for SessionClosed {
 
 impl std::error::Error for SessionClosed {}
 
-enum Command {
-    Send {
-        content: Vec<Value>,
-        id: MessageId,
-        reply: oneshot::Sender<MessageId>,
-    },
-    Close,
-}
-
-/// Sends commands to a session task. Clones address the same session.
+/// Sends user messages to a session task. Clones address the same session; the session ends
+/// when every handle is dropped and its queued inputs have run.
 #[derive(Debug, Clone)]
 pub struct SessionHandle {
-    commands: mpsc::Sender<Command>,
+    pending: Arc<Pending>,
+    /// Dropped with the last handle, which tells an idle session task to end.
+    _alive: mpsc::Sender<()>,
     session_id: SessionId,
-}
-
-impl std::fmt::Debug for Command {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Send { .. } => f.write_str("Send"),
-            Self::Close => f.write_str("Close"),
-        }
-    }
 }
 
 impl SessionHandle {
@@ -168,22 +153,23 @@ impl SessionHandle {
         id: MessageId,
         content: Vec<Value>,
     ) -> Result<MessageId, SessionClosed> {
-        let (reply, answer) = oneshot::channel();
-        self.commands
-            .send(Command::Send { content, id, reply })
-            .await
+        self.pending
+            .push(Input { id, content })
             .map_err(|_| SessionClosed)?;
-        answer.await.map_err(|_| SessionClosed)
+        // A cooperative yield point: a sender in a loop cannot starve the session task.
+        tokio::task::consume_budget().await;
+        Ok(id)
     }
 
     /// Completes when the session task has ended.
     pub async fn closed(&self) {
-        self.commands.closed().await;
+        self.pending.wait_ended().await;
     }
 
-    /// Asks the session to end after the running turn; the stream then ends.
+    /// Asks the session to end after the running turn and the inputs already queued; the stream
+    /// then ends. Later sends fail with [`SessionClosed`].
     pub async fn close(&self) {
-        let _ = self.commands.send(Command::Close).await;
+        self.pending.close();
     }
 }
 
@@ -207,13 +193,21 @@ pub fn start_client(
     spec: SessionSpec,
     client: Arc<dyn ModelClient>,
 ) -> (SessionHandle, MessageStream) {
-    let (commands, receiver) = mpsc::channel(COMMAND_CAPACITY);
+    let (alive, alive_rx) = mpsc::channel(1);
     let (output, messages) = mpsc::channel(OUTPUT_CAPACITY);
+    let pending = Arc::new(Pending::default());
     let handle = SessionHandle {
-        commands,
+        pending: Arc::clone(&pending),
+        _alive: alive,
         session_id: spec.session_id,
     };
-    tokio::spawn(run(spec, client, Some(receiver), None, output));
+    tokio::spawn(run(
+        spec,
+        client,
+        Some(Inbox { pending, alive_rx }),
+        None,
+        output,
+    ));
     (handle, MessageStream { messages })
 }
 
@@ -251,6 +245,25 @@ struct Session {
     usage: UsageAccumulator,
     state: TurnState,
     cancel: CancellationToken,
+    /// The pending inputs of a `Client` session; `None` for a one-shot query.
+    pending: Option<Arc<Pending>>,
+}
+
+/// What a `Client` session task reads its inputs from.
+struct Inbox {
+    pending: Arc<Pending>,
+    alive_rx: mpsc::Receiver<()>,
+}
+
+/// Marks the queue as ended when the session task returns, however it returns.
+struct EndGuard(Option<Arc<Pending>>);
+
+impl Drop for EndGuard {
+    fn drop(&mut self) {
+        if let Some(pending) = &self.0 {
+            pending.end();
+        }
+    }
 }
 
 /// The output channel is gone: the stream was dropped, which cancels the session.
@@ -259,11 +272,13 @@ struct StreamDropped;
 async fn run(
     spec: SessionSpec,
     client: Arc<dyn ModelClient>,
-    commands: Option<mpsc::Receiver<Command>>,
+    inbox: Option<Inbox>,
     prompt: Option<(Vec<Value>, MessageId)>,
     output: mpsc::Sender<Message>,
 ) {
+    let _end = EndGuard(inbox.as_ref().map(|i| Arc::clone(&i.pending)));
     let mut session = Session {
+        pending: inbox.as_ref().map(|i| Arc::clone(&i.pending)),
         model: spec.init.model.clone(),
         fallbacks: Fallbacks::new(spec.fallback_models.clone()),
         client,
@@ -279,19 +294,36 @@ async fn run(
         return;
     }
     if let Some((prompt, id)) = prompt {
-        let _ = session.turn(prompt, id).await;
+        let _ = session
+            .turn(vec![Input {
+                id,
+                content: prompt,
+            }])
+            .await;
         return;
     }
-    let Some(mut commands) = commands else { return };
-    while let Some(command) = commands.recv().await {
-        match command {
-            Command::Send { content, id, reply } => {
-                let _ = reply.send(id);
-                if session.turn(content, id).await.is_err() {
-                    return;
-                }
+    let Some(Inbox {
+        pending,
+        mut alive_rx,
+    }) = inbox
+    else {
+        return;
+    };
+    let mut handles_alive = true;
+    loop {
+        // Idle: wait for inputs, the last handle to go, or the stream to be dropped.
+        let inputs = tokio::select! {
+            inputs = pending.wait_inputs() => inputs,
+            None = alive_rx.recv(), if handles_alive => {
+                handles_alive = false;
+                pending.close();
+                continue;
             }
-            Command::Close => return,
+            () = session.output.closed() => None,
+        };
+        let Some(inputs) = inputs else { return };
+        if session.turn(inputs).await.is_err() {
+            return;
         }
     }
 }
@@ -307,17 +339,15 @@ impl Session {
         Ok(())
     }
 
-    async fn turn(
-        &mut self,
-        content: Vec<Value>,
-        message_id: MessageId,
-    ) -> Result<(), StreamDropped> {
+    /// One turn for these inputs (one user message holding their content, in order).
+    async fn turn(&mut self, inputs: Vec<Input>) -> Result<(), StreamDropped> {
         let started = Instant::now();
         self.usage.start_turn();
         let mut stats = TurnStats {
-            user_message_uuids: vec![message_id],
+            user_message_uuids: inputs.iter().map(|i| i.id).collect(),
             ..TurnStats::default()
         };
+        let content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
         let outcome = match self
             .step(TurnEvent::Start)
             .and_then(|()| self.step(TurnEvent::SetupDone))
@@ -384,6 +414,7 @@ impl Session {
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
                     self.answer(&dispatched.results, false).await?;
                     if dispatched.interrupted {
+                        // Queued inputs stay queued and start the next turn.
                         let _ = self.step(TurnEvent::Interrupt);
                         return Ok(TurnOutcome {
                             terminal_reason: Some(TerminalReason::AbortedTools),
@@ -392,9 +423,11 @@ impl Session {
                             api_error_status: None,
                         });
                     }
+                    self.deliver_pending(stats);
                     let _ = self.step(TurnEvent::ToolsDone);
                 }
                 Next::Continue => {
+                    self.deliver_pending(stats);
                     let _ = self.step(TurnEvent::Resend);
                 }
                 Next::Complete => {
@@ -506,6 +539,27 @@ impl Session {
         stats.duration_api += api_started.elapsed();
         self.record_usage(&assembler);
         Ok((assembler, failure))
+    }
+
+    /// Adds the inputs queued during the turn to the next request (C001-REQ-0112): after the
+    /// tool results of the last user message, or as a new user message after an assistant one.
+    fn deliver_pending(&mut self, stats: &mut TurnStats) {
+        let Some(pending) = &self.pending else { return };
+        let inputs = pending.take_all();
+        if inputs.is_empty() {
+            return;
+        }
+        stats.user_message_uuids.extend(inputs.iter().map(|i| i.id));
+        let mut content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
+        if let Some(last) = self.conversation.last_mut()
+            && last["role"] == "user"
+            && let Some(blocks) = last["content"].as_array_mut()
+        {
+            blocks.append(&mut content);
+            return;
+        }
+        self.conversation
+            .push(json!({"role": "user", "content": content}));
     }
 
     /// Appends a response's content to the conversation, unchanged: thinking signatures included

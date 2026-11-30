@@ -91,6 +91,15 @@ impl UserInput {
         self
     }
 
+    /// Replaces the message ID assigned at creation (a test seam for scenarios that name the ID,
+    /// C001-TS-01027). Not part of the stable API.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn with_id(mut self, id: MessageId) -> Self {
+        self.id = id;
+        self
+    }
+
     /// The message ID, assigned at creation; listed in `ResultMessage::user_message_uuids`.
     #[must_use]
     pub fn id(&self) -> MessageId {
