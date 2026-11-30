@@ -77,6 +77,19 @@ pub fn echo_schema() -> Value {
     json!({"type": "object", "properties": {"text": {"type": "string"}, "wait_ms": {"type": "integer"}}})
 }
 
+/// A response costing `usd` on claude-opus-5-5 ($4 per million input tokens), with no output
+/// tokens: `usd` must be a multiple of 0.000004.
+pub fn costing(id: &str, blocks: &[Value], stop: &str, usd: f64) -> Turn {
+    let input = (usd * 1_000_000.0 / 4.0).round() as u64;
+    response_usage(
+        id,
+        blocks,
+        stop,
+        json!({"input_tokens": input, "output_tokens": 0}),
+        json!({"output_tokens": 0}),
+    )
+}
+
 /// A spec with the given tools.
 pub fn spec_with(tools: &[Echo]) -> SessionSpec {
     let dispatch: Vec<DispatchTool> = tools
@@ -111,6 +124,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         gate: Arc::new(AllowAll),
         partial_messages: false,
         fallback_models: Vec::new(),
+        limits: Default::default(),
     }
 }
 
@@ -132,11 +146,29 @@ pub fn thinking(t: &str, signature: &str) -> Value {
 
 /// A response with these complete blocks and stop reason, as the API streams it.
 pub fn response(id: &str, blocks: &[Value], stop: &str) -> Turn {
+    response_usage(
+        id,
+        blocks,
+        stop,
+        json!({"input_tokens": 10, "output_tokens": 1}),
+        json!({"output_tokens": 7}),
+    )
+}
+
+/// A response whose message_start carries `start_usage` and whose message_delta carries
+/// `delta_usage` (cumulative), for scripted costs (C001-T-029).
+pub fn response_usage(
+    id: &str,
+    blocks: &[Value],
+    stop: &str,
+    start_usage: Value,
+    delta_usage: Value,
+) -> Turn {
     let mut turn = Turn::stream().event(RawEvent::new(
         "message_start",
         json!({"type": "message_start", "message": {"id": id, "type": "message", "role": "assistant",
             "model": "claude-opus-5-5", "content": [], "stop_reason": null,
-            "usage": {"input_tokens": 10, "output_tokens": 1}}}),
+            "usage": start_usage}}),
     ));
     for (index, block) in blocks.iter().enumerate() {
         let start = match block["type"].as_str() {
@@ -196,9 +228,12 @@ pub fn response(id: &str, blocks: &[Value], stop: &str) -> Turn {
     }
     turn.event(RawEvent::new(
         "message_delta",
-        json!({"type": "message_delta", "delta": {"stop_reason": stop}, "usage": {"output_tokens": 7}}),
+        json!({"type": "message_delta", "delta": {"stop_reason": stop}, "usage": delta_usage}),
     ))
-    .event(RawEvent::new("message_stop", json!({"type": "message_stop"})))
+    .event(RawEvent::new(
+        "message_stop",
+        json!({"type": "message_stop"}),
+    ))
 }
 
 pub async fn collect(stream: MessageStream) -> Vec<Message> {

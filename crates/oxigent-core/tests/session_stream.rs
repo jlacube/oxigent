@@ -45,6 +45,7 @@ fn spec() -> SessionSpec {
         gate: Arc::new(AllowAll),
         partial_messages: false,
         fallback_models: Vec::new(),
+        limits: Default::default(),
     }
 }
 
@@ -428,5 +429,230 @@ async fn ts_01102_a_turn_ended_by_a_failure_reports_its_http_status() {
         );
         assert!(result.is_error);
         assert_eq!(result.api_error_status, status, "{failure:?}");
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// C001-T-029 extension of C001-TC-017: result subtypes, terminal reasons and fields with limits,
+// budget and usage. The interrupt rows of C001-TS-01054 and C001-TS-01056 run in C001-TC-028
+// (C001-T-030), the key-helper row of C001-TS-01054 in C001-TC-049 (C001-T-050).
+// -------------------------------------------------------------------------------------------
+
+mod limit_cases {
+    use super::*;
+    use oxigent_core::session::limits::Limits;
+    use oxigent_core::session::start_query_with_id;
+    use oxigent_protocol::{MessageId, ResultMessage};
+
+    /// The scripted cases of C001-TS-01005, C001-TS-01053, C001-TS-01054 and C001-TS-01056.
+    #[derive(Debug, Clone, Copy)]
+    enum Case {
+        /// Response 1 text "Done" with stop "end_turn".
+        Completed,
+        /// Max-turns 1 and response 1 an "echo" call.
+        MaxTurns,
+        /// Budget 0.01 USD and response 1 an "echo" call costing 0.012 USD.
+        Budget,
+        /// Response 1 with stop reason "future_reason".
+        FutureReason,
+        /// HTTP 400 for request 1.
+        Http400,
+    }
+
+    async fn run(case: Case) -> Vec<Message> {
+        let echo = common::Echo::new("echo");
+        let mut spec = common::spec_with(std::slice::from_ref(&echo));
+        let mock = MockModelClient::new();
+        let call = [common::echo_call("t1", json!({"text": "x"}))];
+        match case {
+            Case::Completed => {
+                mock.push(common::response(
+                    "msg_1",
+                    &[common::text("Done")],
+                    "end_turn",
+                ));
+            }
+            Case::MaxTurns => {
+                spec.limits = Limits {
+                    max_turns: Some(1),
+                    max_budget_usd: None,
+                };
+                mock.push(common::response("msg_1", &call, "tool_use"));
+            }
+            Case::Budget => {
+                spec.limits = Limits {
+                    max_turns: None,
+                    max_budget_usd: Some(0.01),
+                };
+                mock.push(common::costing("msg_1", &call, "tool_use", 0.012));
+            }
+            Case::FutureReason => {
+                mock.push(common::response(
+                    "msg_1",
+                    &[common::text("Hmm")],
+                    "future_reason",
+                ));
+            }
+            Case::Http400 => {
+                mock.push(Turn::failure(ModelFailure::Status {
+                    status: 400,
+                    retry_after: None,
+                    error_type: Some("invalid_request_error".into()),
+                    message: "bad".into(),
+                }));
+            }
+        }
+        collect(start_query(spec, Arc::new(mock), prompt("Go"))).await
+    }
+
+    async fn result(case: Case) -> ResultMessage {
+        common::result_of(&run(case).await).clone()
+    }
+
+    #[tokio::test]
+    async fn ts_01005_the_stream_ends_without_an_error_item_after_its_result() {
+        let rows = [
+            (Case::Completed, ResultSubtype::Success, false),
+            (Case::MaxTurns, ResultSubtype::ErrorMaxTurns, true),
+            (
+                Case::FutureReason,
+                ResultSubtype::ErrorDuringExecution,
+                true,
+            ),
+        ];
+        for (case, subtype, is_error) in rows {
+            let messages = run(case).await;
+            // The core stream carries messages only: the last item is the result.
+            let Some(Message::Result(result)) = messages.last() else {
+                panic!("{case:?}: a result last")
+            };
+            assert_eq!(result.subtype, subtype, "{case:?}");
+            assert_eq!(result.is_error, is_error, "{case:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn ts_01051_a_successful_two_request_turn_reports_its_fields() {
+        let echo = common::Echo::new("echo");
+        let spec = common::spec_with(std::slice::from_ref(&echo));
+        let session_id = spec.session_id;
+        let mock = MockModelClient::new();
+        mock.push(common::response_usage(
+            "msg_1",
+            &[common::echo_call("t1", json!({"text": "x"}))],
+            "tool_use",
+            json!({"input_tokens": 100, "output_tokens": 1, "cache_read_input_tokens": 0,
+                "cache_creation_input_tokens": 50}),
+            json!({"output_tokens": 20}),
+        ));
+        mock.push(common::response_usage(
+            "msg_2",
+            &[common::text("Done.")],
+            "end_turn",
+            json!({"input_tokens": 150, "output_tokens": 1, "cache_read_input_tokens": 50,
+                "cache_creation_input_tokens": 0}),
+            json!({"output_tokens": 30}),
+        ));
+        let id = MessageId::new_random();
+        let messages = collect(start_query_with_id(
+            spec,
+            Arc::new(mock),
+            prompt("Echo then finish"),
+            id,
+        ))
+        .await;
+        let result = common::result_of(&messages);
+        assert_eq!(result.subtype, ResultSubtype::Success);
+        assert!(!result.is_error);
+        assert_eq!(result.terminal_reason, Some(TerminalReason::Completed));
+        assert_eq!(result.stop_reason, Some(StopReason::EndTurn));
+        assert_eq!(result.result.as_deref(), Some("Done."));
+        assert_eq!(result.num_turns, 2);
+        assert!(result.duration_ms >= result.duration_api_ms);
+        let u = &result.usage;
+        assert_eq!(
+            (
+                u.input_tokens,
+                u.output_tokens,
+                u.cache_read_input_tokens,
+                u.cache_creation_input_tokens
+            ),
+            (250, 50, 50, 50)
+        );
+        assert!(result.model_usage.contains_key("claude-opus-5-5"));
+        assert!(result.total_cost_usd > 0.0);
+        assert!(result.permission_denials.is_empty());
+        assert_eq!(result.session_id, session_id);
+        assert_eq!(result.user_message_uuids, [id]);
+    }
+
+    #[tokio::test]
+    async fn ts_01052_an_error_result_carries_an_errors_list_instead_of_a_result_text() {
+        let result = result(Case::MaxTurns).await;
+        assert_eq!(result.subtype, ResultSubtype::ErrorMaxTurns);
+        assert!(!result.errors.is_empty());
+        assert!(result.result.is_none());
+    }
+
+    #[tokio::test]
+    async fn ts_01053_each_case_yields_its_subtype() {
+        let rows = [
+            (Case::Completed, ResultSubtype::Success),
+            (Case::MaxTurns, ResultSubtype::ErrorMaxTurns),
+            (Case::Budget, ResultSubtype::ErrorMaxBudgetUsd),
+            (Case::FutureReason, ResultSubtype::ErrorDuringExecution),
+        ];
+        for (case, subtype) in rows {
+            assert_eq!(result(case).await.subtype, subtype, "{case:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn ts_01054_each_trigger_yields_its_terminal_reason() {
+        let rows = [
+            (Case::Completed, TerminalReason::Completed),
+            (Case::MaxTurns, TerminalReason::MaxTurns),
+            (Case::Budget, TerminalReason::BudgetExhausted),
+            (Case::Http400, TerminalReason::ApiError),
+        ];
+        for (case, reason) in rows {
+            assert_eq!(result(case).await.terminal_reason, Some(reason), "{case:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn ts_01056_subtype_and_terminal_reason_give_is_error() {
+        let rows = [
+            (
+                Case::Completed,
+                ResultSubtype::Success,
+                TerminalReason::Completed,
+                false,
+            ),
+            (
+                Case::Http400,
+                ResultSubtype::Success,
+                TerminalReason::ApiError,
+                true,
+            ),
+            (
+                Case::MaxTurns,
+                ResultSubtype::ErrorMaxTurns,
+                TerminalReason::MaxTurns,
+                true,
+            ),
+            (
+                Case::Budget,
+                ResultSubtype::ErrorMaxBudgetUsd,
+                TerminalReason::BudgetExhausted,
+                true,
+            ),
+        ];
+        for (case, subtype, reason, is_error) in rows {
+            let result = result(case).await;
+            assert_eq!(result.subtype, subtype, "{case:?}");
+            assert_eq!(result.terminal_reason, Some(reason), "{case:?}");
+            assert_eq!(result.is_error, is_error, "{case:?}");
+        }
     }
 }

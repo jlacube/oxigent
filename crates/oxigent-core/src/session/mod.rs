@@ -11,6 +11,7 @@
 pub mod assemble;
 pub mod fallback;
 pub mod init;
+pub mod limits;
 pub mod pending;
 pub mod result;
 pub mod turn;
@@ -44,6 +45,7 @@ use crate::tools::dispatch::{DispatchTool, Dispatcher};
 use assemble::Assembler;
 use fallback::Fallbacks;
 use init::{InitFacts, init_message};
+use limits::Limits;
 use pending::{Input, Pending};
 use result::{TurnOutcome, TurnStats, build_result};
 use turn::Next;
@@ -82,6 +84,8 @@ pub struct SessionSpec {
     pub partial_messages: bool,
     /// The fallback models, resolved and validated (`fallback::validate`, C001-REQ-0213).
     pub fallback_models: Vec<String>,
+    /// The max-turns limit and the budget (C001-REQ-0132 to C001-REQ-0134).
+    pub limits: Limits,
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -358,6 +362,17 @@ impl Session {
                 stop_reason: None,
                 api_error_status: None,
             },
+            Ok(()) if self.spec.limits.budget_spent(self.usage.total_cost_usd()) => {
+                // A spent budget refuses the turn without a request (C001-REQ-0134).
+                let _ = self.step(TurnEvent::RequestEnded);
+                let reached = self.spec.limits.budget_text(self.usage.total_cost_usd());
+                TurnOutcome {
+                    terminal_reason: Some(reached.reason),
+                    text: reached.text,
+                    stop_reason: None,
+                    api_error_status: None,
+                }
+            }
             Ok(()) => {
                 self.conversation
                     .push(json!({"role": "user", "content": content}));
@@ -408,7 +423,25 @@ impl Session {
             }
             self.append_response(&assembler);
             let calls = turn::tool_calls(assembler.raw_blocks());
-            match turn::next_step(stop_reason.as_ref()) {
+            let next = turn::next_step(stop_reason.as_ref());
+            if matches!(next, Next::RunTools | Next::Continue)
+                && let Some(reached) = self
+                    .spec
+                    .limits
+                    .reached(stats.num_turns, self.usage.total_cost_usd())
+            {
+                // The turn would continue: it ends at the limit, its calls not run
+                // (C001-REQ-0132, C001-REQ-0133).
+                self.answer(&turn::unanswered(&calls), true).await?;
+                let _ = self.step(TurnEvent::RequestEnded);
+                return Ok(TurnOutcome {
+                    terminal_reason: Some(reached.reason),
+                    text: reached.text,
+                    stop_reason,
+                    api_error_status: None,
+                });
+            }
+            match next {
                 Next::RunTools => {
                     let _ = self.step(TurnEvent::ToolUse);
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;

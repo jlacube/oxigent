@@ -164,6 +164,10 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         gate: Arc::new(FacadeGate::new(o)),
         partial_messages: o.include_partial_messages,
         fallback_models: o.fallback_models.clone(),
+        limits: oxigent_core::session::limits::Limits {
+            max_turns: o.max_turns,
+            max_budget_usd: o.max_budget_usd,
+        },
     };
     Ok(Prepared {
         spec,
