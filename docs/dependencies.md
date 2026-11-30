@@ -584,6 +584,8 @@ advisories are checked by `cargo deny check` on every pull request.
 | `tokio`, `hyper` (`server`, `client`, `http1`), `hyper-util` (`tokio`), `futures-util`; new: `http-body-util` 0.1.5, `bytes` 1.12.2 | C001-T-012 | `oxigent-it` | The in-process mock Messages API server (`mock_api`) and its standalone `mock-api` binary. `hyper` and `hyper-util` are the C001-ADR-009 pins; `http-body-util` and `bytes` are hyper's body helpers, already in the graph through reqwest |
 | `thiserror` 2 | C001-T-018 | `oxigent` | The public error enum, which C001-IF-001 §13 and C001-T-018 name |
 | `tracing` 0.1 (no default features, `std`) | C001-T-018 | `oxigent`, optional behind the non-default feature `tracing` | `TracingSink` of C001-IF-001 §12 |
+| `criterion` 0.8.2 (no default features, `cargo_bench_support`; Apache-2.0 OR MIT, MSRV 1.86) | C001-T-104 | dev-dependency of `oxigent-core` | The C001-NFR-001 benchmark `benches/agent_step.rs` (C001-TC-091), which `60-test-plan.md` names as a criterion benchmark with `iter_custom`. Without default features: no `plotters`, no `rayon`, no HTML reports |
+| `oxigent-core` (path), `oxigent` feature `tracing`, `tracing` 0.1 | C001-T-028, C001-T-117 | dev-dependencies of `oxigent-it` | The shared session-test helpers and the session task for C001-TC-007, and a minimal recording `tracing` subscriber for C001-TS-01103. No new third-party crate |
 
 ## Spec questions raised during implementation (for C001-T-100)
 

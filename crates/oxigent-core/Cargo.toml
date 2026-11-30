@@ -29,5 +29,13 @@ futures-util.workspace = true
 oxigent-model = { workspace = true, features = ["test-connector", "mock"] }
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test-util"] }
 
+# The C001-NFR-001 benchmark (C001-T-104).
+criterion.workspace = true
+
 [lints]
 workspace = true
+
+[[bench]]
+# C001-TC-091: SDK-side time per agent step (C001-NFR-001), criterion harness.
+name = "agent_step"
+harness = false

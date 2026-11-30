@@ -216,10 +216,17 @@ impl ModelClient for MockModelClient {
                     message: "mock model client: no scripted turn left".to_owned(),
                 });
             };
-            tokio::select! {
-                biased;
-                () = cancel.cancelled() => return Err(ModelFailure::Cancelled),
-                () = tokio::time::sleep(turn.header_delay) => {}
+            if cancel.is_cancelled() {
+                return Err(ModelFailure::Cancelled);
+            }
+            // A zero delay is no timer: a zero-length sleep still waits for the next timer tick
+            // (about 15.6 ms on Windows), which would dominate the C001-NFR-001 benchmark.
+            if !turn.header_delay.is_zero() {
+                tokio::select! {
+                    biased;
+                    () = cancel.cancelled() => return Err(ModelFailure::Cancelled),
+                    () = tokio::time::sleep(turn.header_delay) => {}
+                }
             }
             match turn.outcome {
                 Outcome::Failure(failure) => Err(failure),
@@ -238,12 +245,17 @@ fn event_stream(steps: Vec<Step>, cancel: CancellationToken) -> EventStream {
                 return None;
             }
             let step = steps.pop_front()?;
-            tokio::select! {
-                biased;
-                () = cancel.cancelled() => {
-                    return Some((Err(ModelFailure::Cancelled), (steps, cancel, true)));
+            if cancel.is_cancelled() {
+                return Some((Err(ModelFailure::Cancelled), (steps, cancel, true)));
+            }
+            if !step.delay.is_zero() {
+                tokio::select! {
+                    biased;
+                    () = cancel.cancelled() => {
+                        return Some((Err(ModelFailure::Cancelled), (steps, cancel, true)));
+                    }
+                    () = tokio::time::sleep(step.delay) => {}
                 }
-                () = tokio::time::sleep(step.delay) => {}
             }
             let ends = step.item.is_err();
             Some((step.item, (steps, cancel, ends)))
