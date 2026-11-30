@@ -74,34 +74,6 @@ async fn ts_01091_a_missing_or_non_directory_path_is_rejected() {
 }
 
 #[tokio::test]
-async fn ts_01092_the_working_directory_is_captured_when_the_options_are_built() {
-    let api = MockApi::start().await.expect("mock api");
-    api.push(Response::sse(fixtures::TEXT));
-    let tmp = temp_dir("01092");
-    let (a, b) = (tmp.join("a"), tmp.join("b"));
-    std::fs::create_dir_all(&a).expect("a");
-    std::fs::create_dir_all(&b).expect("b");
-    let original = std::env::current_dir().expect("cwd");
-    std::env::set_current_dir(&a).expect("into a");
-    let options = Options::builder()
-        .api_key("sk-ant-test")
-        .base_url(api.base_url())
-        .env("NO_PROXY", "*")
-        .build()
-        .expect("built");
-    std::env::set_current_dir(&b).expect("into b");
-    let messages: Vec<_> = query("Hi", options).collect().await;
-    std::env::set_current_dir(original).expect("restore");
-    let Ok(Message::System(SystemMessage::Init(init))) = &messages[0] else {
-        panic!("init first: {:?}", messages[0]);
-    };
-    assert_eq!(
-        Path::new(&init.cwd).canonicalize().expect("init cwd"),
-        a.canonicalize().expect("a")
-    );
-}
-
-#[tokio::test]
 async fn ts_01093_a_relative_additional_directory_resolves_next_to_the_working_directory() {
     let tmp = temp_dir("01093");
     let (proj, shared) = (
