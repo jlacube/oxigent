@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-003, C001-T-037]
 implements: [C001-REQ-0737, C001-REQ-0738]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-036]
 components: [C001-COMP-005]
 risk_refs: [C001-RISK-018]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: ef36451, completed_at: 2026-11-30, notes: "globset translator with ancestor matching, lexical and resolved path forms, case rule (macOS Unknown), macOS case-sensitive APFS CI volume; module-level TC-036 green on OS3" }
 ---
 
 # C001-T-038 — Path patterns, path normalisation and the case rule

@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-004, C001-T-037, C001-T-100]
 implements: [C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0731, C001-REQ-0732]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-037, C001-TC-005]
 components: [C001-COMP-005]
 risk_refs: [C001-RISK-006, C001-RISK-012]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 7830ff7, completed_at: 2026-11-30, notes: "brush-parser adapter to the command model, wrapper and assignment stripping, specifier wildcards, subcommand matching; differential check against bash and no-panic proptests; CI green" }
 ---
 
 # C001-T-039 — Bash analysis adapter and subcommand matching
