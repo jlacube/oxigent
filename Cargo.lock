@@ -1194,6 +1194,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "tokio-util",
+ "tracing",
  "trybuild",
 ]
 

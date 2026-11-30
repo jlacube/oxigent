@@ -39,6 +39,9 @@ tokio = { workspace = true, features = ["test-util"] }
 oxigent-model = { workspace = true, features = ["mock", "test-connector"] }
 # The session task and the shared session-test helpers of C001-TC-007 (C001-T-028).
 oxigent-core.workspace = true
+# Tracing forwarding and a recording subscriber for C001-TS-01103 (C001-T-117).
+oxigent = { workspace = true, features = ["tracing"] }
+tracing.workspace = true
 tokio-util.workspace = true
 
 [lints]

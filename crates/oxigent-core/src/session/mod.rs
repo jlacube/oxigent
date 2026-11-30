@@ -516,6 +516,15 @@ impl Session {
         }
         let api_started = Instant::now();
         stats.num_turns += 1;
+        // A debug trace per model request (C001-REQ-0151); it names no secret.
+        spec.diagnostics.emit(
+            DiagnosticLevel::Debug,
+            None,
+            format!(
+                "model request {} of the turn to {}",
+                stats.num_turns, self.model
+            ),
+        );
         let mut stream = send_with_retry(
             Arc::clone(&self.client),
             assembled.request,

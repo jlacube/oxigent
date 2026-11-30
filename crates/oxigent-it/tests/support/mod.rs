@@ -8,9 +8,11 @@ use futures_util::StreamExt;
 use oxigent::{Message, Options, OptionsBuilder, ResultMessage, ToolOutput, query};
 use serde_json::{Value, json};
 
-/// A fresh temporary directory.
+/// A fresh temporary directory, unique per call (tests of one binary run in parallel).
 pub fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("oxigent-it-{}-{name}", std::process::id()));
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let dir = std::env::temp_dir().join(format!("oxigent-it-{}-{name}-{n}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("temp dir");
     dir
@@ -64,8 +66,13 @@ fn end(stop: &str) -> [Value; 2] {
 
 /// The "successful response": a text block with stop reason `end_turn`.
 pub fn text_response(id: &str, text: &str) -> String {
+    text_response_from(id, text, "claude-opus-5-5")
+}
+
+/// [`text_response`] reported by `model`.
+pub fn text_response_from(id: &str, text: &str, model: &str) -> String {
     let mut events = vec![
-        start(id, "claude-opus-5-5"),
+        start(id, model),
         json!({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}),
         json!({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": text}}),
         json!({"type": "content_block_stop", "index": 0}),
