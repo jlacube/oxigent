@@ -81,7 +81,7 @@ async fn ts_01098_diagnostic_records_hold_no_secret() {
         .diagnostics_level(DiagnosticLevel::Debug)
         .build()
         .unwrap();
-    let messages = run("Hi", options).await;
+    let messages = support::virtual_time(run("Hi", options)).await;
     assert_eq!(api.requests().len(), 2, "a retried request");
     assert!(matches!(messages.last(), Some(Message::Result(r)) if !r.is_error));
     let records = sink.records();

@@ -16,7 +16,7 @@ use oxigent::{
     TerminalReason,
 };
 use oxigent_it::mock_api::{MockApi, Response, split_events};
-use support::{against, result_of, run, text_response};
+use support::{against, result_of, run, text_response, virtual_time, virtual_time_by};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::time::Instant;
 
@@ -66,7 +66,16 @@ async fn query_with(base_url: &str, policy: Option<RetryPolicy>) -> Vec<Message>
     if let Some(policy) = policy {
         builder = builder.retry_policy(policy);
     }
-    run("Hi", builder.build().unwrap()).await
+    virtual_time(run("Hi", builder.build().unwrap())).await
+}
+
+/// [`query_with`] on 1 s virtual-clock steps, for long runs of immediate answers.
+async fn coarse(base_url: &str, policy: Option<RetryPolicy>) -> Vec<Message> {
+    let mut builder = against(base_url, "retry");
+    if let Some(policy) = policy {
+        builder = builder.retry_policy(policy);
+    }
+    virtual_time_by(Duration::from_secs(1), run("Hi", builder.build().unwrap())).await
 }
 
 /// Asserts that a delay lies in [base, min(1.25 × base, max)] (a delay "from `base` ms").
@@ -173,33 +182,31 @@ async fn ts_02040_retryable_failures_are_retried() {
 
 #[tokio::test(start_paused = true)]
 async fn ts_02041_retry_after_sets_the_delay_floor() {
-    // (retry-after, date header, minimum ms, maximum ms)
-    let next_second = {
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_secs();
-        UNIX_EPOCH + Duration::from_secs(now + 1)
-    };
-    let rows: Vec<(String, Option<String>, u64, u64)> = vec![
-        ("3".into(), None, 3_000, 60_000),
-        (
-            imf_fixdate(next_second + Duration::from_secs(5)),
-            Some(imf_fixdate(next_second)),
-            5_000,
-            60_000,
-        ),
-        ("60".into(), None, 60_000, 75_000),
-        ("120".into(), None, 60_000, 75_000),
-        ("soon".into(), None, 1_000, 1_250),
+    // (retry-after, minimum ms, maximum ms); "date" stands for an HTTP date 5 s after the Date
+    // header, both computed right before the row runs.
+    let rows = [
+        ("3", 3_000, 60_000),
+        ("date", 5_000, 60_000),
+        ("60", 60_000, 75_000),
+        ("120", 60_000, 75_000),
+        ("soon", 1_000, 1_250),
     ];
-    for (value, date, min, max) in rows {
+    for (value, min, max) in rows {
         let api = MockApi::start().await.unwrap();
-        let mut failure =
-            Response::error(429, "rate_limit_error", "slow down").header("retry-after", &value);
-        if let Some(date) = &date {
-            failure = failure.header("date", date);
-        }
+        let mut failure = Response::error(429, "rate_limit_error", "slow down");
+        let value = if value == "date" {
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_secs();
+            // At least 1 s of real time ahead, so the query reaches the parse before it.
+            let next_second = UNIX_EPOCH + Duration::from_secs(now + 2);
+            failure = failure.header("date", &imf_fixdate(next_second));
+            imf_fixdate(next_second + Duration::from_secs(5))
+        } else {
+            value.to_owned()
+        };
+        failure = failure.header("retry-after", &value);
         api.push(failure);
         api.push(ok());
         let started = Instant::now();
@@ -278,7 +285,7 @@ async fn persistent_overload(policy: Option<RetryPolicy>, requests: usize) -> Ve
     for _ in 0..requests {
         api.push(Response::error(529, "overloaded_error", "busy"));
     }
-    let messages = query_with(&api.base_url(), policy).await;
+    let messages = coarse(&api.base_url(), policy).await;
     assert_eq!(api.requests().len(), requests);
     retries(&messages)
         .iter()
@@ -292,7 +299,7 @@ async fn ts_02046_the_default_policy_under_persistent_overload() {
     for _ in 0..11 {
         api.push(Response::error(529, "overloaded_error", "busy"));
     }
-    let messages = query_with(&api.base_url(), None).await;
+    let messages = coarse(&api.base_url(), None).await;
     assert_eq!(api.requests().len(), 11);
     let all = retries(&messages);
     assert_eq!(all.len(), 10);

@@ -71,13 +71,18 @@ pub fn text_response(id: &str, text: &str) -> String {
 
 /// [`text_response`] reported by `model`.
 pub fn text_response_from(id: &str, text: &str, model: &str) -> String {
+    text_reply(id, text, model, "end_turn")
+}
+
+/// A text response reported by `model` with stop reason `stop`.
+pub fn text_reply(id: &str, text: &str, model: &str, stop: &str) -> String {
     let mut events = vec![
         start(id, model),
         json!({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}),
         json!({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": text}}),
         json!({"type": "content_block_stop", "index": 0}),
     ];
-    events.extend(end("end_turn"));
+    events.extend(end(stop));
     sse(&events)
 }
 
@@ -112,6 +117,39 @@ pub fn with_echo(builder: OptionsBuilder) -> OptionsBuilder {
             },
         ))
         .allowed_tools(["echo"])
+}
+
+/// Runs `future` on the paused clock, moving it forward in 10 ms steps with yields in between.
+///
+/// A paused clock left to itself jumps to the next timer whenever the runtime is idle, even while
+/// loopback I/O is in flight, so a 60 s header timeout can fire before bytes already sent arrive
+/// (seen on macOS). This driver keeps the runtime busy and polls I/O between steps, so virtual
+/// time never passes in-flight I/O by more than a few steps. Use it in `start_paused` tests.
+pub async fn virtual_time<F: std::future::Future>(future: F) -> F::Output {
+    virtual_time_by(std::time::Duration::from_millis(10), future).await
+}
+
+/// [`virtual_time`] with steps of `step`: coarser steps for long runs whose timers are far apart
+/// (the 60 s header timeout against immediate answers).
+pub async fn virtual_time_by<F: std::future::Future>(
+    step: std::time::Duration,
+    future: F,
+) -> F::Output {
+    let driver = async {
+        loop {
+            tokio::time::advance(step).await;
+            // Enough yields for the runtime to poll the I/O driver at least once.
+            for _ in 0..64 {
+                tokio::task::yield_now().await;
+            }
+        }
+    };
+    tokio::pin!(future);
+    tokio::select! {
+        biased;
+        output = &mut future => output,
+        () = driver => unreachable!("the driver never ends"),
+    }
 }
 
 /// Every message of a query, each one checked to be `Ok`.
