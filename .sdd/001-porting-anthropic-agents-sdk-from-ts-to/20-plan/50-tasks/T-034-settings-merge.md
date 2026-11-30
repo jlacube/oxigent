@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-011, C001-T-033]
 implements: [C001-REQ-0239, C001-REQ-0811, C001-REQ-0812, C001-REQ-0813, C001-REQ-0814, C001-REQ-0815, C001-REQ-0816, C001-REQ-0822]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02088, C001-TS-02080, C001-TS-0812, C001-TS-0813, C001-TS-
 components: [C001-COMP-006]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 7071f36, completed_at: 2026-12-01, notes: "merge by precedence, list merge with layers, untrusted project files keep deny and ask only, bypass_ignored, session env over an unchanged host feeding credentials, base URL and proxy checks; CI green" }
 ---
 
 # C001-T-034 — Settings merge, honoured keys and the session environment

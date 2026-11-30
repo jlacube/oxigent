@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-008, C001-T-032]
 implements: [C001-REQ-0817, C001-REQ-0818, C001-REQ-0820, C001-REQ-0821]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0827, C001-TS-0854, C001-TC-031]
 components: [C001-COMP-006, C001-COMP-014]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: d19e5cd, completed_at: 2026-12-01, notes: "per-entry validation with invalid_entry and invalid_file warnings naming file and key, strict programmatic layer (ERR-CFG-012/011, ERR-PERM); CI green with the start fix in 7071f36" }
 ---
 
 # C001-T-033 — Settings validation and the programmatic settings layer
