@@ -125,6 +125,33 @@ pub fn project_dir_blocking(storage: &Path, canonical: &str) -> io::Result<PathB
     Err(io::Error::other("no free project directory"))
 }
 
+/// The existing project directory of `canonical` under `storage`, without creating anything
+/// (C001-IF-010 §1: never created on a read); `None` when no `projects/<key>[-n]` directory
+/// records it yet.
+///
+/// # Errors
+///
+/// An I/O error reading a `project.json` other than a missing file.
+pub fn find_project_dir(storage: &Path, canonical: &str) -> io::Result<Option<PathBuf>> {
+    let projects = storage.join("projects");
+    let key = project_key(canonical);
+    for suffix in 0u32.. {
+        let name = if suffix == 0 {
+            key.clone()
+        } else {
+            format!("{key}-{suffix}")
+        };
+        let dir = projects.join(name);
+        match recorded_path(&dir.join("project.json"))? {
+            Some(recorded) if recorded == canonical => return Ok(Some(dir)),
+            Some(_) => {}
+            None if dir.join("project.json").exists() => {}
+            None => return Ok(None),
+        }
+    }
+    Ok(None)
+}
+
 /// The path recorded in a `project.json`, `None` when the file is missing or unreadable.
 fn recorded_path(file: &Path) -> io::Result<Option<String>> {
     match std::fs::read(file) {

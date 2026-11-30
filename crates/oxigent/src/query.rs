@@ -1,5 +1,6 @@
 //! One-shot queries (C001-IF-001 §2, C001-REQ-0101, C001-REQ-0103; C001-T-027).
 
+use std::future::Future;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
@@ -44,7 +45,16 @@ pub fn query(prompt: impl Into<UserInput>, options: Options) -> Query {
 }
 
 enum State {
-    Pending { prompt: UserInput, options: Options },
+    Pending {
+        prompt: UserInput,
+        options: Options,
+    },
+    /// The start checks and file reads of `prepare`, on a blocking thread (C001-T-032).
+    Starting {
+        prepared: tokio::task::JoinHandle<Result<crate::start::Prepared, Error>>,
+        content: Vec<serde_json::Value>,
+        id: oxigent_protocol::MessageId,
+    },
     Running(Draining),
     Done,
 }
@@ -106,22 +116,55 @@ impl Stream for Query {
                 this.state = State::Done;
                 return Poll::Ready(Some(Err(Error::RuntimeUnavailable)));
             }
-            let started = prompt.content().and_then(|content| {
-                let prepared = crate::start::prepare(options)?;
-                let stream = oxigent_core::session::start_query_with(
-                    prepared.spec,
-                    prepared.client,
-                    content,
-                    prompt.id(),
-                    this.cancel.clone(),
-                );
-                Ok(Draining::new(stream, this.cancel.clone()))
-            });
-            match started {
-                Ok(stream) => this.state = State::Running(stream),
+            let content = match prompt.content() {
+                Ok(content) => content,
                 Err(error) => {
                     this.state = State::Done;
                     return Poll::Ready(Some(Err(error)));
+                }
+            };
+            let id = prompt.id();
+            let options = options.clone();
+            this.state = State::Starting {
+                prepared: tokio::task::spawn_blocking(move || crate::start::prepare(&options)),
+                content,
+                id,
+            };
+        }
+        if let State::Starting {
+            prepared,
+            content,
+            id,
+        } = &mut this.state
+        {
+            if this.cancel.is_cancelled() {
+                prepared.abort();
+                this.state = State::Done;
+                return Poll::Ready(Some(Err(Error::Cancelled)));
+            }
+            let joined = match Pin::new(prepared).poll(cx) {
+                Poll::Pending => return Poll::Pending,
+                Poll::Ready(joined) => joined,
+            };
+            match joined {
+                Ok(Ok(prepared)) => {
+                    let stream = oxigent_core::session::start_query_with(
+                        prepared.spec,
+                        prepared.client,
+                        std::mem::take(content),
+                        *id,
+                        this.cancel.clone(),
+                    );
+                    this.state = State::Running(Draining::new(stream, this.cancel.clone()));
+                }
+                Ok(Err(error)) => {
+                    this.state = State::Done;
+                    return Poll::Ready(Some(Err(error)));
+                }
+                Err(_) => {
+                    // The blocking start task was aborted with the runtime.
+                    this.state = State::Done;
+                    return Poll::Ready(Some(Err(Error::Cancelled)));
                 }
             }
         }

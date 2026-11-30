@@ -19,13 +19,18 @@ use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::init::InitFacts;
+use oxigent_core::settings::load::{Content, Loaded, load_blocking};
+use oxigent_core::settings::sources::files;
+use oxigent_core::store;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
 use oxigent_model::auth::Credential as ModelCredential;
 use oxigent_model::http::{BuildError, HttpModelClient, HttpSettings};
 use oxigent_model::seam::{BoxFuture, ModelClient};
 use oxigent_model::table::ModelTable;
-use oxigent_protocol::{ImageSource, PermissionMode, RuleBehavior, SessionId, ToolResultContent};
+use oxigent_protocol::{
+    DiagnosticLevel, ImageSource, PermissionMode, RuleBehavior, SessionId, ToolResultContent,
+};
 use serde_json::{Value, json};
 
 use crate::diagnostics::into_runtime_sink;
@@ -148,6 +153,24 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     // dispatcher keeps it, so a call of it anyway is denied by the engine (C001-TS-0726).
     let rules = option_rules(o, &diagnostics);
     let gate_diagnostics = diagnostics.clone();
+    // C001-T-032: the layers of the selected settings sources, read here (the query start runs
+    // on a blocking thread); validation, merge and trust apply them (C001-T-033 to C001-T-036).
+    for layer in settings_layers(o) {
+        diagnostics.emit(
+            DiagnosticLevel::Debug,
+            None,
+            format!(
+                "settings layer {:?} from {}: {}",
+                layer.layer,
+                layer.path.display(),
+                match &layer.content {
+                    Content::Missing => "missing, empty",
+                    Content::Json(_) => "loaded",
+                    Content::Invalid(_) => "not valid JSON",
+                }
+            ),
+        );
+    }
     definitions.retain(|d| {
         !d["name"]
             .as_str()
@@ -345,4 +368,30 @@ fn decision_reason(reason: AskReason) -> crate::permission::DecisionReason {
         AskReason::NetworkCall => D::NetworkCall,
         AskReason::NoMatchingRule => D::NoMatchingRule,
     }
+}
+
+/// The layers of the selected settings sources (C001-REQ-0801 to C001-REQ-0809): the storage
+/// directory of the option or `~/.oxigent`, the saved-permission file of the primary working
+/// directory when its project directory exists, nothing created.
+fn settings_layers(options: &Inner) -> Vec<Loaded> {
+    if options.setting_sources.is_empty() {
+        return Vec::new();
+    }
+    let Ok(storage) = store::dir::resolve(options.storage_dir.as_deref()) else {
+        return Vec::new();
+    };
+    let saved = store::key::canonical_path(&options.cwd)
+        .ok()
+        .and_then(|canonical| {
+            store::key::find_project_dir(&storage, &canonical)
+                .ok()
+                .flatten()
+        })
+        .map(|dir| dir.join("permissions.json"));
+    let sources: Vec<_> = options
+        .setting_sources
+        .iter()
+        .map(|s| s.runtime())
+        .collect();
+    load_blocking(&files(&sources, &storage, &options.cwd, saved))
 }

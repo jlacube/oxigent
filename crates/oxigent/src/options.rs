@@ -17,6 +17,7 @@ use crate::client::{Client, MessageStream};
 use crate::diagnostics::DiagnosticSink;
 use crate::error::{ConfigError, ConfigErrorKind, Error};
 use crate::permission::PermissionHandler;
+use crate::settings::SettingSource;
 use crate::tool::{BuiltinTool, Tool};
 use crate::trust::TrustHandler;
 use crate::values::{Effort, RetryPolicy, Secret, SystemPrompt, Thinking};
@@ -65,6 +66,7 @@ pub(crate) struct Inner {
     pub disallowed_tools: Vec<String>,
     pub can_use_tool: Option<Arc<dyn PermissionHandler>>,
     pub storage_dir: Option<PathBuf>,
+    pub setting_sources: Vec<SettingSource>,
     pub trust_decision: Option<bool>,
     pub trust_handler: Option<Arc<dyn TrustHandler>>,
     pub continue_session: bool,
@@ -196,6 +198,7 @@ pub struct OptionsBuilder {
     disallowed_tools: Vec<String>,
     can_use_tool: Option<Arc<dyn PermissionHandler>>,
     storage_dir: Option<PathBuf>,
+    setting_sources: Vec<SettingSource>,
     trust_decision: Option<bool>,
     trust_handler: Option<Arc<dyn TrustHandler>>,
     continue_session: bool,
@@ -440,6 +443,16 @@ impl OptionsBuilder {
     #[must_use]
     pub fn storage_dir(mut self, dir: impl Into<PathBuf>) -> Self {
         self.storage_dir = Some(dir.into());
+        self
+    }
+
+    /// The settings sources to load (C001-REQ-0801); none by default (C001-REQ-0802).
+    #[must_use]
+    pub fn setting_sources<I>(mut self, sources: I) -> Self
+    where
+        I: IntoIterator<Item = SettingSource>,
+    {
+        self.setting_sources = sources.into_iter().collect();
         self
     }
 
@@ -792,6 +805,7 @@ impl OptionsBuilder {
                 disallowed_tools: self.disallowed_tools,
                 can_use_tool: self.can_use_tool,
                 storage_dir: self.storage_dir,
+                setting_sources: self.setting_sources,
                 trust_decision: self.trust_decision,
                 trust_handler: self.trust_handler,
                 continue_session: self.continue_session,

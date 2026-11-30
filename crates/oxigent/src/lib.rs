@@ -11,6 +11,7 @@ mod input;
 mod options;
 mod permission;
 mod query;
+mod settings;
 mod start;
 mod tool;
 mod trust;
@@ -38,6 +39,7 @@ pub use permission::{
     DecisionReason, HandlerError, PermissionDecision, PermissionHandler, PermissionRequest,
 };
 pub use query::{CancelHandle, Query, query};
+pub use settings::SettingSource;
 pub use tool::{
     BoxFuture, BuiltinTool, FnTool, Tool, ToolCancelHandle, ToolContent, ToolContext, ToolError,
     ToolOutput, tool,
