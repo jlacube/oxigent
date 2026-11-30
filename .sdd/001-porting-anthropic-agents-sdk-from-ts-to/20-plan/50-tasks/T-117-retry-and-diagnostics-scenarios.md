@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: todo
+status: done
 depends_on: [C001-T-029]
 implements: [C001-REQ-0221, C001-REQ-0222, C001-REQ-0223, C001-REQ-0224, C001-REQ-0226, C001-REQ-0151, C001-REQ-0152]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02040, C001-TS-02041, C001-TS-02042, C001-TS-02043, C001-T
 components: [C001-COMP-002, C001-COMP-003, C001-COMP-014]
 risk_refs: [C001-RISK-025]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 18ae23a, completed_at: 2026-11-30, notes: "retry_http and diagnostics extensions; adds a per-request debug trace in the session task" }
 ---
 
 # C001-T-117 — Retry and diagnostics scenarios over HTTP
