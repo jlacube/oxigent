@@ -83,6 +83,16 @@ jobs:
           print(f"temp-dir file system is case-{case}")
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.write(f"OXIGENT_TEST_FS_CASE={case}\n")
+      - name: Case-sensitive APFS volume (macOS)
+        # C001-ADR-008 follow-up 1 (C001-T-038): a case-sensitive volume next to the default
+        # one, where the case-tagged rows of C001-TC-036 also give the stricter outcome. Tests
+        # read OXIGENT_TEST_CS_VOLUME.
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          hdiutil create -size 64m -fs "Case-sensitive APFS" -volname oxigent-cs -type SPARSE "$RUNNER_TEMP/oxigent-cs"
+          hdiutil attach "$RUNNER_TEMP/oxigent-cs.sparseimage"
+          echo "OXIGENT_TEST_CS_VOLUME=/Volumes/oxigent-cs" >> "$GITHUB_ENV"
       # Later tasks add the `test-connector` feature for oxigent-tools web tests and oxigent-it
       # (C001-T-011) to this job.
       - name: cargo test --workspace --all-targets
