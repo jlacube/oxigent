@@ -32,9 +32,10 @@ use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
     ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
-    DiagnosticCode, DiagnosticLevel, Message, MessageId, PermissionDeniedMessage, PermissionMode,
-    SessionId, StatusMessage, StopReason, StreamEventMessage, SystemMessage, TerminalReason,
-    ToolResultBlock, UserContentBlock, UserMessage,
+    DiagnosticCode, DiagnosticLevel, InfoLevel, InformationalMessage, Message, MessageId,
+    PermissionDeniedMessage, PermissionMode, SessionId, StatusMessage, StopReason,
+    StreamEventMessage, SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock,
+    UserMessage,
 };
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
@@ -357,6 +358,28 @@ async fn run(
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
         return;
+    }
+    // C001-REQ-0833: the withheld sensitive keys, by name only.
+    if !session.spec.init.withheld_keys.is_empty() {
+        let keys = &session.spec.init.withheld_keys;
+        let mut notice = InformationalMessage::new(
+            MessageId::new_random(),
+            session.spec.session_id,
+            InfoLevel::Info,
+            format!(
+                "settings not in effect until the folder is trusted: {}",
+                keys.join(", ")
+            ),
+        );
+        notice.tag = Some("settings_not_in_effect".to_owned());
+        notice.keys.clone_from(keys);
+        if session
+            .emit(Message::System(SystemMessage::Informational(notice)))
+            .await
+            .is_err()
+        {
+            return;
+        }
     }
     if let Some((prompt, id)) = prompt {
         let _ = session

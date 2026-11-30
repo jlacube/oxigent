@@ -350,3 +350,20 @@ fn settings_validate_the_programmatic_layer_applies_with_and_without_sources_ts_
         );
     }
 }
+
+#[test]
+fn settings_validate_programmatic_settings_need_no_trust_ts_0826() {
+    let p = Project::new("ts0826");
+    p.project(common::settings::cloned());
+    let s = p.start(
+        &p.cwd,
+        &[Source::Project],
+        false,
+        Some(json!({"permissions": {"allow": ["Bash(make release)"]}})),
+        None,
+    );
+    assert_eq!(
+        s.engine.decide("Bash", &json!({"command": "make release"})),
+        Outcome::Allow
+    );
+}

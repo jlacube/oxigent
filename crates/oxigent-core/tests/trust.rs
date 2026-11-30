@@ -175,3 +175,154 @@ fn trust_sensitive_keys_of_the_loaded_files_ts_0853_ts_0855() {
     assert_eq!(sensitive_keys(&[&helper]), ["apiKeyHelper"]);
     assert_eq!(sensitive_keys(&[&env, &cloned]).len(), 5, "each key once");
 }
+
+// ---- C001-T-036 extension of C001-TC-033: permission outcomes with the filter ------------------
+
+use common::settings::{Project, cloned, recorded};
+use oxigent_core::permission::engine::Outcome;
+use oxigent_core::settings::sources::Source;
+
+fn curl() -> Value {
+    json!({"command": "curl https://example.com/"})
+}
+
+fn make_release() -> Value {
+    json!({"command": "make release"})
+}
+
+#[test]
+fn trust_outcomes_of_the_record_lookup_ts_0833() {
+    let p = Project::new("ts0833");
+    let root = p.cwd.clone();
+    let proj = root.join("proj");
+    let allow = json!({"permissions": {"allow": ["Bash(make release)"]}});
+    for dir in [
+        root.clone(),
+        proj.clone(),
+        proj.join("sub"),
+        root.join("proj-evil"),
+    ] {
+        common::settings::write(&dir.join(".claude").join("settings.json"), &allow);
+    }
+    remember(&p.storage, &canonical_path(&proj).unwrap()).unwrap();
+    let mut rows = vec![
+        (proj.clone(), true),
+        (proj.join(".").join("sub").join(".."), true),
+        (proj.join("sub"), false),
+        (root.join("proj-evil"), false),
+        (root.clone(), false),
+    ];
+    let link = root.join("link-to-proj");
+    #[cfg(unix)]
+    let linked = std::os::unix::fs::symlink(&proj, &link).is_ok();
+    #[cfg(windows)]
+    let linked = std::os::windows::fs::symlink_dir(&proj, &link).is_ok();
+    if linked {
+        rows.push((link, true));
+    }
+    for (cwd, silent) in rows {
+        let trusted = recorded(&p.storage, &cwd);
+        let s = p.start(&cwd, &[Source::Project], trusted, None, None);
+        let outcome = s.engine.decide("Bash", &make_release());
+        assert_eq!(
+            outcome == Outcome::Allow,
+            silent,
+            "{}: {outcome:?}",
+            cwd.display()
+        );
+    }
+}
+
+#[test]
+fn trust_outcomes_of_handler_answers_and_options_ts_0834_ts_0838_ts_0852() {
+    // The trust decision (C001-T-035) as computed for each row, then the outcome of a curl call.
+    let rows: [(Option<bool>, bool, Option<HandlerAnswer>, bool); 8] = [
+        // TS-0834, second query: only a remembered answer leaves the folder trusted.
+        (None, true, None, true),
+        (None, false, None, false),
+        // TS-0838.
+        (Some(true), false, None, true),
+        (Some(false), true, None, false),
+        (None, false, Some(HandlerAnswer::DoNotTrust), false),
+        (None, false, Some(HandlerAnswer::TrustOnce), true),
+        (None, false, Some(HandlerAnswer::TrustAndRemember), true),
+        // TS-0852: the option wins over a handler.
+        (Some(false), false, Some(HandlerAnswer::TrustOnce), false),
+    ];
+    for (option, in_record, answer, silent) in rows {
+        let p = Project::new("ts0838");
+        p.project(cloned());
+        let keys = sensitive_keys(&[&validate(&cloned()).0]);
+        let mut ask = |_: &[&'static str]| answer.clone().unwrap();
+        let handler: Option<oxigent_core::trust::AskHandler<'_>> = if answer.is_some() {
+            Some(&mut ask)
+        } else {
+            None
+        };
+        let trusted = decide(option, in_record, &keys, handler).trusted;
+        let s = p.start(&p.cwd, &[Source::Project], trusted, None, None);
+        let outcome = s.engine.decide("Bash", &curl());
+        assert_eq!(
+            outcome == Outcome::Allow,
+            silent,
+            "{option:?} {in_record} {answer:?}: {outcome:?}"
+        );
+        if !silent {
+            assert!(matches!(outcome, Outcome::Ask(_)), "the callback is asked");
+        }
+    }
+}
+
+#[test]
+fn trust_outcomes_when_nothing_or_a_failure_decides_ts_0836_ts_0841_ts_0842() {
+    for answer in [
+        None,
+        Some(HandlerAnswer::Failed("ui closed".into())),
+        Some(HandlerAnswer::Failed("boom".into())),
+    ] {
+        let p = Project::new("ts0841");
+        p.project(cloned());
+        common::settings::write(
+            &p.cwd.join(".oxigent").join("trust.json"),
+            &json!([canonical_path(&p.cwd).unwrap()]),
+        );
+        let mut ask = |_: &[&'static str]| answer.clone().unwrap();
+        let handler: Option<oxigent_core::trust::AskHandler<'_>> = if answer.is_some() {
+            Some(&mut ask)
+        } else {
+            None
+        };
+        let keys = sensitive_keys(&[&validate(&cloned()).0]);
+        let trusted = decide(None, recorded(&p.storage, &p.cwd), &keys, handler).trusted;
+        assert!(!trusted);
+        let s = p.start(&p.cwd, &[Source::Project], trusted, None, None);
+        assert!(matches!(s.engine.decide("Bash", &curl()), Outcome::Ask(_)));
+        assert_eq!(
+            s.effective.withheld.len(),
+            5,
+            "the informational message names them"
+        );
+    }
+}
+
+#[test]
+fn trust_record_for_the_local_source_alone_ts_0850() {
+    for (in_record, silent) in [(true, true), (false, false)] {
+        let p = Project::new("ts0850");
+        p.local(json!({"permissions": {"allow": ["Bash(make release)"]}}));
+        if in_record {
+            remember(&p.storage, &canonical_path(&p.cwd).unwrap()).unwrap();
+        }
+        let s = p.start(
+            &p.cwd,
+            &[Source::Local],
+            recorded(&p.storage, &p.cwd),
+            None,
+            None,
+        );
+        assert_eq!(
+            s.engine.decide("Bash", &make_release()) == Outcome::Allow,
+            silent
+        );
+    }
+}

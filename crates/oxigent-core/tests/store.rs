@@ -305,3 +305,52 @@ fn store_session_lock_refuses_a_second_holder_and_is_released_on_drop() {
     let again = SessionLock::try_acquire(&path).unwrap();
     assert_eq!(again.path(), path);
 }
+
+// ---- C001-T-036 extension: C001-TS-0809, two tenants in one process ---------------------------
+
+mod common;
+
+#[test]
+fn store_two_tenants_in_one_process_stay_isolated_ts_0809() {
+    use common::settings::{Project, cloned, recorded};
+    use oxigent_core::permission::engine::Outcome;
+    use oxigent_core::settings::sources::Source;
+    let a = Project::new("tenant-a");
+    let b = Project::new("tenant-b");
+    // One cloned repository, two storage directories.
+    a.project(cloned());
+    let shared_cwd = a.cwd.clone();
+    oxigent_core::trust::remember(&a.storage, &canonical_path(&shared_cwd).unwrap()).unwrap();
+    let curl = serde_json::json!({"command": "curl https://example.com/"});
+    let (cwd_a, cwd_b) = (shared_cwd.clone(), shared_cwd.clone());
+    let curl_a = curl.clone();
+    let tenant_a = std::thread::spawn(move || {
+        let s = a.start(
+            &cwd_a,
+            &[Source::Project],
+            recorded(&a.storage, &cwd_a),
+            None,
+            None,
+        );
+        s.engine.decide("Bash", &curl_a)
+    });
+    let tenant_b = std::thread::spawn(move || {
+        let s = b.start(
+            &cwd_b,
+            &[Source::Project],
+            recorded(&b.storage, &cwd_b),
+            None,
+            None,
+        );
+        s.engine.decide("Bash", &curl)
+    });
+    assert_eq!(
+        tenant_a.join().unwrap(),
+        Outcome::Allow,
+        "tenant A runs it silently"
+    );
+    assert!(
+        matches!(tenant_b.join().unwrap(), Outcome::Ask(_)),
+        "tenant B is asked"
+    );
+}

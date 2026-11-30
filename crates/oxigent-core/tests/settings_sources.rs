@@ -347,3 +347,35 @@ fn settings_sources_claude_code_files_have_no_effect_ts_0807() {
         "no Read deny: the Read tool stays listed"
     );
 }
+
+#[test]
+fn settings_sources_each_selection_loads_exactly_its_files_ts_0801() {
+    let rows: [(Vec<Source>, [bool; 3]); 5] = [
+        (vec![], [false, false, false]),
+        (vec![Source::User], [true, false, false]),
+        (vec![Source::Project], [false, true, false]),
+        (vec![Source::Local], [false, false, true]),
+        (
+            vec![Source::User, Source::Project, Source::Local],
+            [true, true, true],
+        ),
+    ];
+    for (sources, silent) in rows {
+        let p = Project::new("ts0801");
+        p.user(json!({"permissions": {"allow": ["Bash(make user)"]}}))
+            .project(json!({"permissions": {"allow": ["Bash(make project)"]}}))
+            .local(json!({"permissions": {"allow": ["Bash(make local)"]}}));
+        // "/work/proj" is trusted.
+        let s = p.start(&p.cwd, &sources, true, None, None);
+        for (command, expected) in ["make user", "make project", "make local"]
+            .iter()
+            .zip(silent)
+        {
+            assert_eq!(
+                s.engine.decide("Bash", &bash(command)) == Outcome::Allow,
+                expected,
+                "{sources:?} {command}"
+            );
+        }
+    }
+}

@@ -32,6 +32,7 @@ fn spec() -> SessionSpec {
             permission_mode: PermissionMode::Default,
             tools: vec!["Read".into(), "echo".into()],
             credential_source: CredentialSource::EnvApiKey,
+            withheld_keys: Vec::new(),
         },
         system_prompt: "You are oxigent.".into(),
         thinking: None,

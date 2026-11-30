@@ -113,6 +113,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
             permission_mode: PermissionMode::Default,
             tools: tools.iter().map(|t| t.name.to_owned()).collect(),
             credential_source: CredentialSource::EnvApiKey,
+            withheld_keys: Vec::new(),
         },
         system_prompt: "You are oxigent.".into(),
         thinking: None,

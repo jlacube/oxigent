@@ -316,3 +316,92 @@ fn settings_merge_env_merges_per_variable_and_the_host_is_unchanged() {
     );
     assert_eq!(std::env::vars().collect::<Vec<_>>(), before);
 }
+
+// ---- C001-T-036 extension of C001-TC-032 -------------------------------------------------------
+
+mod common;
+
+#[test]
+fn settings_merge_allow_rules_from_every_layer_apply_together_ts_0814() {
+    use common::settings::Project;
+    use oxigent_core::settings::sources::Source;
+    let p = Project::new("ts0814");
+    let allow = |c: &str| json!({"permissions": {"allow": [format!("Bash(make {c})")]}});
+    p.user(allow("a"))
+        .project(allow("b"))
+        .local(allow("c"))
+        .saved(allow("d"));
+    let s = p.start(
+        &p.cwd,
+        &[Source::User, Source::Project, Source::Local],
+        true,
+        Some(allow("e")),
+        None,
+    );
+    // The allowed-tools option adds "make f" in the options layer, as the facade does.
+    let mut rules = RuleSet::new();
+    for (l, b, t) in &s.effective.rules {
+        rules.add_text(*l, *b, t, &quiet()).unwrap();
+    }
+    rules
+        .add_text(
+            Layer::Options,
+            RuleBehavior::Allow,
+            "Bash(make f)",
+            &quiet(),
+        )
+        .unwrap();
+    let cwd = p.cwd.clone();
+    let engine = PermissionEngine::new(EngineConfig {
+        rules,
+        dirs: WorkingDirs::new(DirForms::of(&cwd, &cwd)),
+        blocks: OutsideBlocks::default(),
+        mode: Arc::new(ModeState::new(PermissionMode::Default, false)),
+        cwd,
+        home: None,
+        callback: None,
+        diagnostics: quiet(),
+    });
+    for c in ["a", "b", "c", "d", "e", "f"] {
+        assert_eq!(
+            engine.decide("Bash", &json!({"command": format!("make {c}")})),
+            Outcome::Allow,
+            "make {c}"
+        );
+    }
+}
+
+#[test]
+fn settings_merge_restrictive_rules_of_the_cloned_files_ts_0828_ts_0847() {
+    use common::settings::{Project, cloned};
+    use oxigent_core::settings::sources::Source;
+    for local in [false, true] {
+        for (trusted, command, denied) in [
+            (false, "rm -rf build", true),
+            (false, "git push origin main", false),
+            (true, "rm -rf build", true),
+        ] {
+            let p = Project::new("ts0828");
+            let source = if local {
+                p.local(cloned());
+                Source::Local
+            } else {
+                p.project(cloned());
+                Source::Project
+            };
+            let s = p.start(&p.cwd, &[source], trusted, None, None);
+            let outcome = s.engine.decide("Bash", &json!({"command": command}));
+            if denied {
+                assert!(
+                    matches!(outcome, Outcome::Deny(_)),
+                    "{source:?} {trusted} {command}: {outcome:?}"
+                );
+            } else {
+                assert!(
+                    matches!(outcome, Outcome::Ask(_)),
+                    "{source:?} {trusted} {command}: {outcome:?}"
+                );
+            }
+        }
+    }
+}

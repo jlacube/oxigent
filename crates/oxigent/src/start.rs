@@ -260,6 +260,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
                 .filter(|name| !rules.removes_tool(name))
                 .collect(),
             credential_source: resolved.source,
+            withheld_keys: withheld_keys(&effective),
         },
         system_prompt,
         thinking: o.thinking.map(crate::values::Thinking::runtime),
@@ -566,4 +567,14 @@ fn decide_trust(
         _ => {}
     }
     decision.trusted
+}
+
+/// The names of the withheld sensitive keys, each once, in the order of C001-REQ-0823
+/// (C001-REQ-0833).
+fn withheld_keys(effective: &EffectiveSettings) -> Vec<String> {
+    oxigent_core::trust::SENSITIVE_KEYS
+        .iter()
+        .filter(|key| effective.withheld.iter().any(|w| w.key == **key))
+        .map(|key| (*key).to_owned())
+        .collect()
 }
