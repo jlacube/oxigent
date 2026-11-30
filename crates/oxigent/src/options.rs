@@ -15,7 +15,7 @@ use oxigent_protocol::{DiagnosticLevel, PermissionMode, RuleBehavior};
 
 use crate::client::{Client, MessageStream};
 use crate::diagnostics::DiagnosticSink;
-use crate::error::{BypassRefusal, ConfigError, ConfigErrorKind, Error};
+use crate::error::{ConfigError, ConfigErrorKind, Error};
 use crate::permission::PermissionHandler;
 use crate::tool::{BuiltinTool, Tool};
 use crate::trust::TrustHandler;
@@ -756,12 +756,15 @@ impl OptionsBuilder {
                 ));
             }
         }
-        if self.permission_mode == Some(PermissionMode::BypassPermissions)
-            && !self.allow_bypass_permissions
+        // C001-REQ-0707, C001-REQ-0708: bypass needs the opt-in and is refused as root.
+        if let Some(mode) = &self.permission_mode
+            && let Err(refusal) = oxigent_core::permission::mode::check_mode(
+                mode,
+                self.allow_bypass_permissions,
+                oxigent_core::permission::root::running_as_root(),
+            )
         {
-            return Err(Error::BypassNotAllowed {
-                reason: BypassRefusal::NoOptIn,
-            });
+            return Err(crate::client::mode_error(refusal));
         }
         Ok(Options {
             inner: Arc::new(Inner {

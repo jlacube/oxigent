@@ -13,6 +13,7 @@ use oxigent_core::diagnostics::Diagnostics;
 use oxigent_core::permission::gate::{
     GateCallback, GateDecision, GateRequest, InterimGate, PermissionGate,
 };
+use oxigent_core::permission::mode::{ModeCall, ModeState, mode_approves};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::init::InitFacts;
@@ -39,6 +40,8 @@ const BASE_PROMPT: &str = "You are oxigent, an agent that helps the user with so
 pub(crate) struct Prepared {
     pub spec: SessionSpec,
     pub client: Arc<dyn ModelClient>,
+    /// The mode in effect, shared by the gate and `Client::set_permission_mode` (C001-REQ-0710).
+    pub mode: Arc<ModeState>,
 }
 
 fn config(option: &str, kind: ConfigErrorKind) -> Error {
@@ -144,12 +147,18 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Some(SystemPrompt::Preset { append: Some(text) }) => format!("{BASE_PROMPT}\n\n{text}"),
         _ => BASE_PROMPT.to_owned(),
     };
+    // C001-REQ-0702: `default` unless the options set a mode (settings layers: C001-T-034).
+    let initial_mode = o.permission_mode.clone().unwrap_or(PermissionMode::Default);
+    let mode = Arc::new(ModeState::new(
+        initial_mode.clone(),
+        o.allow_bypass_permissions,
+    ));
     let spec = SessionSpec {
         session_id,
         init: InitFacts {
             cwd: o.cwd.clone(),
             model,
-            permission_mode: o.permission_mode.clone().unwrap_or(PermissionMode::Default),
+            permission_mode: initial_mode,
             tools: o.custom_tools.iter().map(|t| t.name().to_owned()).collect(),
             credential_source: resolved.source,
         },
@@ -161,7 +170,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         table,
         tool_definitions: definitions,
         tools,
-        gate: Arc::new(FacadeGate::new(o)),
+        gate: Arc::new(FacadeGate::new(o, Arc::clone(&mode))),
         partial_messages: o.include_partial_messages,
         fallback_models: o.fallback_models.clone(),
         limits: oxigent_core::session::limits::Limits {
@@ -172,6 +181,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     Ok(Prepared {
         spec,
         client: Arc::new(client),
+        mode,
     })
 }
 
@@ -231,16 +241,18 @@ impl ToolHandler for ToolAdapter {
 }
 
 /// The interim permission gate of the facade until the permission engine (C001-T-043): a bare
-/// tool name in the deny rules denies, in the allow rules allows; otherwise the callback decides,
-/// and without one the call is denied.
+/// tool name in the deny rules denies, in the allow rules allows; `bypassPermissions` approves
+/// and `dontAsk` denies what is left (C001-REQ-0705, C001-REQ-0706); otherwise the callback
+/// decides, and without one the call is denied.
 struct FacadeGate {
     allowed: Vec<String>,
     denied: Vec<String>,
+    mode: Arc<ModeState>,
     inner: InterimGate,
 }
 
 impl FacadeGate {
-    fn new(options: &Inner) -> Self {
+    fn new(options: &Inner, mode: Arc<ModeState>) -> Self {
         let callback = options.can_use_tool.as_ref().map(|handler| {
             let handler: Arc<dyn PermissionHandler> = Arc::clone(handler);
             let callback: GateCallback = Arc::new(move |request: GateRequest| {
@@ -267,6 +279,7 @@ impl FacadeGate {
         Self {
             allowed: options.allowed_tools.clone(),
             denied: options.disallowed_tools.clone(),
+            mode,
             inner: InterimGate::new(callback),
         }
     }
@@ -283,10 +296,24 @@ impl PermissionGate for FacadeGate {
                 }
             });
         }
-        if self.allowed.contains(&request.tool_name) {
+        // The mode in effect when the check starts (C001-REQ-0710).
+        let mode = self.mode.current();
+        if self.allowed.contains(&request.tool_name) || mode_approves(&mode, ModeCall::Other) {
             return Box::pin(async {
                 GateDecision::Allow {
                     updated_input: None,
+                }
+            });
+        }
+        if mode == PermissionMode::DontAsk {
+            let message = format!(
+                "{} needs approval, and the mode is dontAsk",
+                request.tool_name
+            );
+            return Box::pin(async move {
+                GateDecision::Deny {
+                    message,
+                    interrupt: false,
                 }
             });
         }

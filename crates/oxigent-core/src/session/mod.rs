@@ -32,8 +32,9 @@ use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
     ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
-    DiagnosticCode, DiagnosticLevel, Message, MessageId, SessionId, StopReason, StreamEventMessage,
-    SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock, UserMessage,
+    DiagnosticCode, DiagnosticLevel, Message, MessageId, PermissionMode, SessionId, StatusMessage,
+    StopReason, StreamEventMessage, SystemMessage, TerminalReason, ToolResultBlock,
+    UserContentBlock, UserMessage,
 };
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
@@ -118,6 +119,8 @@ pub struct SessionHandle {
     pending: Arc<Pending>,
     /// Dropped with the last handle, which tells an idle session task to end.
     _alive: mpsc::Sender<()>,
+    /// The session's output, held weakly so a handle never keeps the stream open.
+    output: mpsc::WeakSender<Message>,
     session_id: SessionId,
 }
 
@@ -194,6 +197,26 @@ impl SessionHandle {
     pub fn cancel(&self) {
         self.pending.cancel();
     }
+
+    /// Emits the status message of a permission-mode change, carrying the new mode
+    /// (C001-REQ-0712). The mode itself is held by the caller's
+    /// [`ModeState`](crate::permission::mode::ModeState).
+    ///
+    /// # Errors
+    ///
+    /// [`SessionClosed`] once the stream is gone or the session was cancelled.
+    pub async fn announce_mode(&self, mode: PermissionMode) -> Result<(), SessionClosed> {
+        if self.pending.is_closing() {
+            return Err(SessionClosed);
+        }
+        let output = self.output.upgrade().ok_or(SessionClosed)?;
+        let mut status = StatusMessage::new(MessageId::new_random(), self.session_id, None);
+        status.permission_mode = Some(mode);
+        output
+            .send(Message::System(SystemMessage::Status(status)))
+            .await
+            .map_err(|_| SessionClosed)
+    }
 }
 
 /// The ordered messages of a session.
@@ -223,6 +246,7 @@ pub fn start_client(
     let handle = SessionHandle {
         pending: Arc::clone(&pending),
         _alive: alive,
+        output: output.downgrade(),
         session_id: spec.session_id,
     };
     tokio::spawn(run(
