@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-064]
 implements: [C001-REQ-0618, C001-REQ-0630, C001-REQ-0631, C001-REQ-0632, C001-REQ-0633, C001-REQ-0635]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0636, C001-TS-0672, C001-TS-0673, C001-TS-0674, C001-TS-06
 components: [C001-COMP-013]
 risk_refs: [C001-RISK-013, C001-RISK-024]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 073ddd3, completed_at: 2026-12-01, notes: "Body cap on direct and proxy paths, content-coding refusal, charset decoding; CI green on 5a871a5" }
 ---
 
 # C001-T-123 — WebFetch page body: size cap, character decoding and content coding
