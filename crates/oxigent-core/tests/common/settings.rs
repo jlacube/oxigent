@@ -50,6 +50,8 @@ pub struct Started {
     pub engine: PermissionEngine,
     pub effective: EffectiveSettings,
     pub warnings: Vec<Diagnostic>,
+    /// Every warning, also those emitted later by the engine (failed saves).
+    pub log: Arc<Mutex<Vec<Diagnostic>>>,
 }
 
 impl Project {
@@ -144,13 +146,15 @@ impl Project {
             cwd: cwd.to_path_buf(),
             home: None,
             callback,
-            diagnostics: Diagnostics::disabled(),
-        });
+            diagnostics: diagnostics.clone(),
+        })
+        .with_storage(self.storage.clone());
         let warnings = seen.lock().unwrap().clone();
         Started {
             engine,
             effective,
             warnings,
+            log: seen,
         }
     }
 }

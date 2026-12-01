@@ -354,3 +354,50 @@ fn store_two_tenants_in_one_process_stay_isolated_ts_0809() {
         "tenant B is asked"
     );
 }
+
+#[test]
+fn store_modes_of_trust_and_saved_updates_under_umask_0022_ts_0837() {
+    use oxigent_core::settings::save::{save, target_file};
+    use oxigent_protocol::{
+        PermissionUpdate, PermissionUpdateKind, RuleBehavior, UpdateDestination,
+    };
+    umask_0022();
+    let root = temp_dir("ts0837");
+    let storage = root.join("home-u").join(".oxigent");
+    let cwd = temp_dir("ts0837-proj");
+    let canonical = canonical_path(&cwd).unwrap();
+    oxigent_core::trust::remember(&storage, &canonical).unwrap();
+    let update = |dest| {
+        PermissionUpdate::new(
+            PermissionUpdateKind::AddRules {
+                behavior: RuleBehavior::Allow,
+                rules: vec!["Bash(make x)".parse().unwrap()],
+            },
+            dest,
+        )
+    };
+    for dest in [UpdateDestination::User, UpdateDestination::Local] {
+        let file = target_file(dest, &storage, &canonical).unwrap().unwrap();
+        save(&file, &update(dest)).unwrap();
+    }
+    #[cfg(unix)]
+    {
+        let saved = target_file(UpdateDestination::Local, &storage, &canonical)
+            .unwrap()
+            .unwrap();
+        for file in [
+            storage.join("settings.json"),
+            storage.join("trust.json"),
+            saved.clone(),
+        ] {
+            assert_eq!(mode(&file), 0o600, "{}", file.display());
+        }
+        for dir in [
+            storage.clone(),
+            storage.join("projects"),
+            saved.parent().unwrap().to_path_buf(),
+        ] {
+            assert_eq!(mode(&dir), 0o700, "{}", dir.display());
+        }
+    }
+}

@@ -12,4 +12,5 @@ pub mod protected;
 pub mod root;
 pub mod rules;
 pub mod suggest;
+pub mod update;
 pub mod web;

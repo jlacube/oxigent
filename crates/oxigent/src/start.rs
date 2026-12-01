@@ -414,7 +414,7 @@ fn engine(
         });
         callback
     });
-    PermissionEngine::new(EngineConfig {
+    let engine = PermissionEngine::new(EngineConfig {
         rules,
         dirs,
         diagnostics,
@@ -426,7 +426,12 @@ fn engine(
         cwd,
         home: std::env::home_dir(),
         callback,
-    })
+    });
+    // File-destination permission updates are saved under the storage directory (C001-T-046).
+    match store::dir::resolve(options.storage_dir.as_deref()) {
+        Ok(storage) => engine.with_storage(storage),
+        Err(_) => engine,
+    }
 }
 
 /// The public decision reason of the engine's ask reason.

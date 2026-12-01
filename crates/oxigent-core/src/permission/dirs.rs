@@ -91,6 +91,24 @@ impl WorkingDirs {
         }
     }
 
+    /// The directories of `layer`.
+    #[must_use]
+    pub fn layer(&self, layer: Layer) -> Vec<DirForms> {
+        self.layers
+            .iter()
+            .find(|(l, _)| *l == layer)
+            .map(|(_, list)| list.clone())
+            .unwrap_or_default()
+    }
+
+    /// Replaces the directories of `layer`.
+    pub fn set_layer(&mut self, layer: Layer, dirs: Vec<DirForms>) {
+        self.layers.retain(|(l, _)| *l != layer);
+        if !dirs.is_empty() {
+            self.layers.push((layer, dirs));
+        }
+    }
+
     /// Every working directory: the primary one first.
     pub fn all(&self) -> impl Iterator<Item = &DirForms> {
         std::iter::once(&self.primary).chain(self.layers.iter().flat_map(|(_, list)| list.iter()))

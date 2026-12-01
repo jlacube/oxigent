@@ -719,3 +719,280 @@ async fn callback_changed_input_is_checked_against_deny_rules_and_blocks() {
         matches!(answer.decision, GateDecision::Deny { ref message, .. } if message.contains("blockWritesOutsideWorkingDirectories"))
     );
 }
+
+// ---- C001-T-046 extension of C001-TC-043: updates applied to the running session ---------------
+
+/// A callback that answers its first call with allow and the call's suggestions, destination
+/// changed to `session`, and denies every later call; it counts its calls.
+fn applies_first_suggestion() -> (GateCallback, Arc<Mutex<Vec<CallbackRequest>>>) {
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&asked);
+    let callback: GateCallback = Arc::new(move |r: CallbackRequest| {
+        let mut log = log.lock().unwrap();
+        let first = log.is_empty();
+        let updates = r
+            .context
+            .suggestions
+            .iter()
+            .map(|u| {
+                oxigent_protocol::PermissionUpdate::new(
+                    u.kind.clone(),
+                    oxigent_protocol::UpdateDestination::Session,
+                )
+            })
+            .collect();
+        log.push(r);
+        let decision = if first {
+            CallbackDecision::Allow {
+                updated_input: None,
+                updates,
+            }
+        } else {
+            CallbackDecision::Deny {
+                message: "no".into(),
+                interrupt: false,
+            }
+        };
+        Box::pin(async move { Ok(decision) })
+    });
+    (callback, asked)
+}
+
+#[tokio::test]
+async fn callback_applying_the_suggestion_approves_the_repeated_call_ts_0764() {
+    let p = project("ts0764");
+    let (callback, asked) = applies_first_suggestion();
+    let gate = engine_with(
+        &p,
+        &[],
+        PermissionMode::Default,
+        OutsideBlocks::default(),
+        Some(callback),
+    );
+    let bash = strict_bash();
+    let mock = MockModelClient::new();
+    mock.push(response(
+        "msg_1",
+        &[call("t1", "Bash", json!({"command": "make release"}))],
+        "tool_use",
+    ));
+    mock.push(response("msg_2", &[text("turn 1")], "end_turn"));
+    mock.push(response(
+        "msg_3",
+        &[call("t2", "Bash", json!({"command": "make release"}))],
+        "tool_use",
+    ));
+    mock.push(response("msg_4", &[text("turn 2")], "end_turn"));
+    let (handle, mut stream) = start_client(
+        with_gate(spec_fixtures(std::slice::from_ref(&bash)), gate),
+        Arc::new(mock),
+    );
+    for turn in ["one", "two"] {
+        handle.send(turn).await.unwrap();
+        while let Some(m) = stream.next().await {
+            if matches!(m, Message::Result(_)) {
+                break;
+            }
+        }
+    }
+    handle.close().await;
+    assert_eq!(
+        asked.lock().unwrap().len(),
+        1,
+        "the callback is called once"
+    );
+    assert_eq!(
+        bash.run_count(),
+        2,
+        "the second make release runs without a callback call"
+    );
+}
+
+#[tokio::test]
+async fn callback_changed_input_caught_by_each_guard_ts_0788() {
+    let p = project("ts0788");
+    let outside_write = std::env::temp_dir().join("oxigent-cron").join("job");
+    let ssh = std::env::temp_dir()
+        .join("oxigent-home-u")
+        .join(".ssh")
+        .join("id_ed25519");
+    type Row = (
+        Vec<(RuleBehavior, &'static str)>,
+        PermissionMode,
+        OutsideBlocks,
+        &'static str,
+        Value,
+        Value,
+    );
+    let rows: Vec<Row> = vec![
+        (
+            vec![(RuleBehavior::Deny, "Bash(rm *)")],
+            PermissionMode::Default,
+            OutsideBlocks::default(),
+            "Bash",
+            json!({"command": "make test"}),
+            json!({"command": "rm -rf build"}),
+        ),
+        (
+            vec![],
+            PermissionMode::Default,
+            OutsideBlocks {
+                reads: false,
+                writes: true,
+            },
+            "Write",
+            json!({"file_path": p.join("a.txt").to_string_lossy()}),
+            json!({"file_path": outside_write.to_string_lossy(), "content": "x"}),
+        ),
+    ];
+    // Row 2 (a deny rule in bypassPermissions) cannot reach the callback as written: the mode
+    // approves "make test" first (defect D-007). Its guard, the deny rule on the changed input of
+    // an answer given in that mode, is checked on the engine here.
+    let recording = Recording::answering(allow_with(json!({"command": "rm -rf build"})));
+    let e = engine_with(
+        &p,
+        &[(RuleBehavior::Deny, "Bash(rm *)")],
+        PermissionMode::BypassPermissions,
+        OutsideBlocks::default(),
+        Some(recording.callback()),
+    );
+    let asked = oxigent_core::permission::gate::AskContext {
+        reason: AskReason::NoMatchingRule,
+        message: "asked".into(),
+        blocked_path: None,
+        suggestions: Vec::new(),
+    };
+    let answer = e
+        .answer(request("Bash", json!({"command": "make test"})), asked)
+        .await;
+    assert!(
+        matches!(answer.decision, GateDecision::Deny { ref message, .. } if message.contains("Bash(rm *)"))
+    );
+    // Row 4 (blockReadsOutsideWorkingDirectories) cannot reach the callback as written: a Read
+    // inside the working directories is approved by the built-in read approval first (defect
+    // D-006). Its guard, a changed input caught by the block, is checked on the engine here.
+    let blocks = OutsideBlocks {
+        reads: true,
+        writes: false,
+    };
+    let recording = Recording::answering(allow_with(json!({"file_path": ssh.to_string_lossy()})));
+    let e = engine_with(
+        &p,
+        &[],
+        PermissionMode::Default,
+        blocks,
+        Some(recording.callback()),
+    );
+    let context = oxigent_core::permission::gate::AskContext {
+        reason: AskReason::NoMatchingRule,
+        message: "asked".into(),
+        blocked_path: None,
+        suggestions: Vec::new(),
+    };
+    let read = json!({"file_path": p.join("a.txt").to_string_lossy()});
+    let answer = e.answer(request("Read", read), context).await;
+    assert!(
+        matches!(answer.decision, GateDecision::Deny { ref message, .. } if message.contains("blockReadsOutsideWorkingDirectories"))
+    );
+    for (rules, mode, blocks, tool_name, input, changed) in rows {
+        let recording = Recording::answering(allow_with(changed.clone()));
+        let gate = engine_with(&p, &rules, mode.clone(), blocks, Some(recording.callback()));
+        let stub = Echo::new(match tool_name {
+            "Bash" => "Bash",
+            "Write" => "Write",
+            _ => "Read",
+        });
+        let mock = mock_calling(&[call("t1", tool_name, input)]);
+        let messages = collect(start_query(
+            with_gate(spec_with(std::slice::from_ref(&stub)), gate),
+            mock.clone(),
+            prompt("Go"),
+        ))
+        .await;
+        assert_eq!(stub.calls(), 0, "{tool_name}: the tool does not run");
+        let result = &results_of_request(&mock, 1)[0];
+        assert_eq!(result["is_error"], true);
+        assert!(
+            result_text(result).contains("Permission denied"),
+            "{result}"
+        );
+        assert!(
+            messages
+                .iter()
+                .any(|m| matches!(m, Message::System(SystemMessage::PermissionDenied(_))))
+        );
+        assert_eq!(recording.requests().len(), 1, "called exactly once");
+    }
+}
+
+#[tokio::test]
+async fn callback_accepting_the_suggestion_widens_nothing_else_ts_0794() {
+    let p = project("ts0794");
+    let ssh = std::env::temp_dir()
+        .join(format!("oxigent-home-ts0794-{}", std::process::id()))
+        .join(".ssh");
+    std::fs::create_dir_all(&ssh).unwrap();
+    std::fs::write(ssh.join("known_hosts"), "hosts").unwrap();
+    let (callback, asked) = applies_first_suggestion();
+    let gate = engine_with(
+        &p,
+        &[],
+        PermissionMode::Default,
+        OutsideBlocks::default(),
+        Some(callback),
+    );
+    let engine = gate.clone();
+    let (read, bash, write) = (Echo::new("Read"), Echo::new("Bash"), Echo::new("Write"));
+    let file = |name: &str| json!({"file_path": ssh.join(name).to_string_lossy()});
+    let mock = MockModelClient::new();
+    mock.push(response(
+        "msg_1",
+        &[call("t1", "Read", file("known_hosts"))],
+        "tool_use",
+    ));
+    mock.push(response(
+        "msg_2",
+        &[call("t2", "Read", file("known_hosts"))],
+        "tool_use",
+    ));
+    mock.push(response(
+        "msg_3",
+        &[call("t3", "Read", file("id_ed25519"))],
+        "tool_use",
+    ));
+    mock.push(response(
+        "msg_4",
+        &[call(
+            "t4",
+            "Bash",
+            json!({"command": format!("ls {}", ssh.display())}),
+        )],
+        "tool_use",
+    ));
+    mock.push(response("msg_5", &[text("done")], "end_turn"));
+    collect(start_query(
+        with_gate(
+            spec_with(&[read.clone(), bash.clone(), write.clone()]),
+            gate,
+        ),
+        Arc::new(mock),
+        prompt("Go"),
+    ))
+    .await;
+    assert_eq!(read.calls(), 2, "the repeated Read on known_hosts runs");
+    assert_eq!(
+        asked.lock().unwrap().len(),
+        3,
+        "asked for the first Read, id_ed25519 and ls"
+    );
+    // After the mode acceptEdits, a Write in that directory still needs approval.
+    engine.apply_updates(&[oxigent_protocol::PermissionUpdate::new(
+        oxigent_protocol::PermissionUpdateKind::SetMode {
+            mode: PermissionMode::AcceptEdits,
+        },
+        oxigent_protocol::UpdateDestination::Session,
+    )]);
+    let outcome = engine.decide("Write", &file("authorized_keys"));
+    assert!(matches!(outcome, Outcome::Ask(_)), "{outcome:?}");
+    assert!(!ssh.join("authorized_keys").exists());
+}
