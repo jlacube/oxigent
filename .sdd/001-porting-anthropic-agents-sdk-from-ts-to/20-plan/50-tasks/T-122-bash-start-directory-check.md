@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-052]
 implements: [C001-REQ-0531, C001-REQ-0513, C001-REQ-0528]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0566, C001-TS-0567, C001-TS-0568, C001-TS-0561]
 components: [C001-COMP-012, C001-COMP-016]
 risk_refs: [C001-RISK-005, C001-RISK-023]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 1779b1d, completed_at: 2026-12-01, notes: "Start-directory check with one notice per result and the not_found error naming W; green in CI" }
 ---
 
 # C001-T-122 — Bash tool: start-directory check and the working-directory-gone error
