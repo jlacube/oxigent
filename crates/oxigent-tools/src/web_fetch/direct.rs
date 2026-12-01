@@ -140,14 +140,16 @@ pub async fn get(
     } else {
         stream
     };
-    request(stream, checked, user_agent).await
+    request(stream, checked, user_agent, false).await
 }
 
-/// Sends one origin-form `GET` over `stream` and reads the whole response.
-async fn request(
+/// Sends one `GET` over `stream` and reads the whole response: origin-form, or absolute-form
+/// when `absolute` (an `http` request through a proxy).
+pub async fn request(
     stream: BoxStream,
     checked: &Checked,
     user_agent: &str,
+    absolute: bool,
 ) -> Result<Page, FetchError> {
     let net = |e: hyper::Error| FetchError::Network(e.to_string());
     let (mut sender, conn) = tokio::time::timeout(
@@ -162,6 +164,11 @@ async fn request(
     if let Some(q) = checked.url.query() {
         target.push('?');
         target.push_str(q);
+    }
+    if absolute {
+        let mut url = checked.url.clone();
+        url.set_fragment(None);
+        target = url.to_string();
     }
     let host = match checked.url.port() {
         Some(p) => format!("{}:{p}", checked.url.host_str().unwrap_or_default()),
