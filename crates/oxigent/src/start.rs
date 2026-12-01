@@ -249,6 +249,14 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         .clone()
         .or_else(|| effective.default_mode.as_ref().map(|(_, m)| m.clone()))
         .unwrap_or(PermissionMode::Default);
+    // C001-REQ-0708: a mode from a settings file is checked too (the options and the
+    // programmatic layer were checked at build), so bypass as root fails whatever its source.
+    oxigent_core::permission::mode::check_mode(
+        &initial_mode,
+        o.allow_bypass_permissions,
+        oxigent_core::permission::root::running_as_root(),
+    )
+    .map_err(crate::client::mode_error)?;
     let mode = Arc::new(ModeState::new(
         initial_mode.clone(),
         o.allow_bypass_permissions,
