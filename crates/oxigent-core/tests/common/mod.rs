@@ -130,6 +130,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         fallback_models: Vec::new(),
         limits: Default::default(),
         turn_start: None,
+        spill: None,
     }
 }
 

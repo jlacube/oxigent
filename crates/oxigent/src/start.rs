@@ -31,6 +31,7 @@ use oxigent_core::settings::reload::{PROXY_VARIABLES, Reloader};
 use oxigent_core::settings::sources::files;
 use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
+use oxigent_core::store::spill::SpillDir;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
 use oxigent_model::auth::Credential as ModelCredential;
@@ -233,6 +234,10 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     );
 
     let session_id = SessionId::new_random();
+    // C001-T-054: the session's spill directory, created on the first spill.
+    let spill = store::dir::resolve(o.storage_dir.as_deref())
+        .ok()
+        .map(|storage| Arc::new(SpillDir::persistent(&storage, &o.cwd, session_id)));
     // C001-REQ-0812: the model option wins over the `model` settings key.
     let settings_model = effective
         .model
@@ -325,6 +330,11 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
+    if let Some(spill) = &spill {
+        let engine = gate_engine.clone();
+        spill.on_create(Box::new(move |dir| engine.set_spill_dir(dir)));
+    }
     // The Bash tool when the tool selection names it (C001-T-051, C001-T-053); the default set of
     // built-in tools comes with C001-T-066.
     if o.tools
@@ -345,6 +355,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             handler: Arc::new(
                 oxigent_tools::bash::BashTool::new(Arc::clone(&shell))
                     .with_env(subprocess_env.clone())
+                    .with_spill(spill.clone())
                     .with_working_dirs({
                         let engine = gate_engine.clone();
                         Arc::new(move |dir: &std::path::Path| engine.inside_working_dirs(dir))
@@ -455,6 +466,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             max_budget_usd: o.max_budget_usd,
         },
         turn_start,
+        spill: spill.clone(),
     };
     Ok(Prepared { spec, client, mode })
 }

@@ -92,6 +92,8 @@ pub struct SessionSpec {
     /// Runs at the start of every turn: the key helper of C001-T-050 and, after the first turn,
     /// the settings reload of C001-T-047.
     pub turn_start: Option<Arc<dyn TurnStart>>,
+    /// The session's spill directory (C001-T-054); none in tests that do not spill.
+    pub spill: Option<Arc<crate::store::spill::SpillDir>>,
 }
 
 /// Work done at the start of every turn, before its first request: the key helper (C001-REQ-0207,
@@ -527,12 +529,15 @@ impl Session {
         turn_cancel: &CancellationToken,
     ) -> Result<TurnOutcome, StreamDropped> {
         let turn_cancel = turn_cancel.clone();
-        let dispatcher = Dispatcher::new(
+        let mut dispatcher = Dispatcher::new(
             self.spec.tools.clone(),
             Arc::clone(&self.spec.gate),
             self.spec.session_id,
             self.spec.init.cwd.clone(),
         );
+        if let Some(spill) = &self.spec.spill {
+            dispatcher = dispatcher.with_spill(Arc::clone(spill));
+        }
         loop {
             let (assembler, failure) = self.one_request(stats, &turn_cancel).await?;
             if turn_cancel.is_cancelled() {

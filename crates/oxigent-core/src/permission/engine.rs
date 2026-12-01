@@ -18,8 +18,8 @@
 //! (C001-REQ-0722); Read rules apply to the search path of Glob and Grep (C001-REQ-0746). For
 //! Bash, every subcommand counts (§4.2) and each redirection target or `tee` operand is decided
 //! as a Read or Edit call; the command's decision is the strictest of all (§4.6). WebFetch
-//! `domain:` rules match the URL's host (`super::web`, C001-T-044). Step 1a (spill files,
-//! C001-REQ-0324) arrives with C001-T-054.
+//! `domain:` rules match the URL's host (`super::web`, C001-T-044). Step 1a: a Read of the
+//! session's own spill file runs after the deny rules and before the ask rules (C001-REQ-0324).
 //!
 //! **The callback** (C001-T-045) gets the call with its context: the reason, the blocked path and
 //! the narrowest suggested updates (C001-IF-011 §9). It runs on its own task without a time limit
@@ -238,8 +238,22 @@ impl PermissionEngine {
         self.snapshot().config.rules.clone()
     }
 
-    /// Whether `dir` lies inside the working directories in effect, compared on both path forms
-    /// under the case rule (C001-IF-011 §8): the Bash tool's directory carry-over (C001-T-052).
+    /// Grants Read on the session's spill directory `dir` (step 1a, C001-REQ-0324). Blocking: it
+    /// reads the file system.
+    pub fn set_spill_dir(&self, dir: &Path) {
+        let mut current = self
+            .shared
+            .current
+            .write()
+            .unwrap_or_else(PoisonError::into_inner);
+        let mut config = current.config.clone();
+        let forms = crate::permission::dirs::DirForms::of(dir, &config.cwd);
+        config.dirs.set_spill(forms);
+        *current = Arc::new(Inner::build(config));
+    }
+
+    /// Whether `dir` lies inside the working directories in effect, compared on physical paths
+    /// under the case rule: the Bash tool's directory carry-over (C001-T-052, C001-IF-012 §9).
     #[must_use]
     pub fn inside_working_dirs(&self, dir: &Path) -> bool {
         let inner = self.snapshot();
@@ -365,6 +379,9 @@ impl PermissionEngine {
             *rules.layer_mut(Layer::Session) = session.clone();
         }
         dirs.set_layer(Layer::Session, config.dirs.layer(Layer::Session));
+        if let Some(spill) = config.dirs.spill() {
+            dirs.set_spill(spill.clone());
+        }
         let cwd = config.cwd.clone();
         for update in self
             .shared
@@ -727,6 +744,11 @@ impl Inner {
             ));
         }
         if steps == Steps::DenyOnly {
+            return Outcome::Allow;
+        }
+        // (1a) A Read of the session's own spill file, after the deny rules and before the ask
+        // rules (C001-REQ-0324, C001-REQ-0715).
+        if kind == FileKind::Read && cfg.dirs.in_spill(&forms, case) {
             return Outcome::Allow;
         }
         // (2) Ask rules; protected writes unless bypassing.

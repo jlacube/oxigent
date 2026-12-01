@@ -109,6 +109,7 @@ pub struct Dispatcher {
     gate: Arc<dyn PermissionGate>,
     session_id: SessionId,
     cwd: PathBuf,
+    spill: Option<Arc<crate::store::spill::SpillDir>>,
 }
 
 impl std::fmt::Debug for Dispatcher {
@@ -140,7 +141,16 @@ impl Dispatcher {
             gate,
             session_id,
             cwd,
+            spill: None,
         }
+    }
+
+    /// The dispatcher, spilling oversized results and unsupported images into `spill`
+    /// (C001-REQ-0309, C001-REQ-0321).
+    #[must_use]
+    pub fn with_spill(mut self, spill: Arc<crate::store::spill::SpillDir>) -> Self {
+        self.spill = Some(spill);
+        self
     }
 
     /// Runs `calls` under the turn's cancellation token.
@@ -300,6 +310,10 @@ impl Dispatcher {
             Ok(Ok(output)) => {
                 let mut block = ToolResultBlock::new(&call.id, output.content, output.is_error);
                 block.error_kind = output.error_kind;
+                // C001-REQ-0309, C001-REQ-0321: oversized text and unsupported images.
+                if let Some(spill) = &self.spill {
+                    crate::tools::spill::apply(&mut block, &call.name, spill);
+                }
                 block
             }
             Ok(Err(text)) => error_result(&call.id, ToolErrorKind::HandlerFailed, text),

@@ -80,6 +80,7 @@ pub struct BashTool {
     env: Option<Vec<(OsString, OsString)>>,
     state: Arc<ShellState>,
     inside: Option<InsideRule>,
+    spill: Option<Arc<oxigent_core::store::spill::SpillDir>>,
 }
 
 impl std::fmt::Debug for BashTool {
@@ -100,7 +101,16 @@ impl BashTool {
             env: None,
             state: Arc::default(),
             inside: None,
+            spill: None,
         }
+    }
+
+    /// The tool, spilling oversized output into the session's spill directory (C001-T-054);
+    /// without one, into the host's temporary directory.
+    #[must_use]
+    pub fn with_spill(mut self, spill: Option<Arc<oxigent_core::store::spill::SpillDir>>) -> Self {
+        self.spill = spill;
+        self
     }
 
     /// The tool, giving each command exactly `env` (the per-command environment of C001-IF-001
@@ -264,7 +274,15 @@ impl BashTool {
             text.push_str("[stderr]\n");
             text.push_str(&stderr);
         }
-        let spill = output::spill_path(&ctx.tool_use_id);
+        let spill = self.spill.as_ref().and_then(|s| s.dir().ok()).map_or_else(
+            || output::spill_path(&ctx.tool_use_id),
+            |dir| {
+                dir.join(oxigent_core::store::spill::sanitise(&format!(
+                    "{}.txt",
+                    ctx.tool_use_id
+                )))
+            },
+        );
         match finished.ended {
             // A call the runtime stopped gives no report: the start directory stays.
             Ended::Stopped(StopReason::Timeout) => {

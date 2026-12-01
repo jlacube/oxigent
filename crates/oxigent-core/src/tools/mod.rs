@@ -4,3 +4,4 @@ pub mod dispatch;
 pub mod registry;
 pub mod schedule;
 pub mod schema;
+pub mod spill;
