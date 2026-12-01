@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-01T06:36:29Z",
+  "generated_at": "2026-12-01T07:07:35Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -36,7 +36,7 @@
           "total": 124,
           "done": 58,
           "blocked": 3,
-          "in_progress": 2
+          "in_progress": 3
         },
         "last_report": "2026-12-01T00:00:00Z"
       },
@@ -115,6 +115,16 @@
           "id": "D-008",
           "ref": "C001-REQ-0749",
           "summary": "C001-IF-011 §9 names the lexical form of the path in suggested Read and Edit rules, but §8 approves a call only when both the lexical and the resolved form match an allow rule (stricter outcome): for a path whose forms differ (a symbolic link, macOS /var -> /private/var, Windows 8.3 short names) the suggestion does not approve the same call, against C001-REQ-0749; suggest both forms, or let §8 approve on the lexical form for suggested rules",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-01",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-009",
+          "ref": "C001-TS-02020",
+          "summary": "errors.md ERR-DIAG-009 words warning auth.key_helper_slow as 'key helper <command> took longer than 10 s', naming the command, but C001-TS-02020 uses the key-helper command 'sleep <seconds>; echo key-slow-9d1e' and requires that no diagnostic record contains 'key-slow-9d1e', which the command text holds; either the warning names the helper by its credential source (option:key_helper, settings:apiKeyHelper) or the scenario's canary must not appear in the command",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
           "status": "open",
