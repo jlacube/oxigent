@@ -7,6 +7,7 @@ pub mod bash;
 pub mod edit;
 pub mod file;
 pub mod glob;
+pub mod grep;
 pub mod read;
 pub mod read_state;
 #[doc(hidden)]

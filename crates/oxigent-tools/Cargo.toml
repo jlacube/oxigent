@@ -20,6 +20,9 @@ serde_json.workspace = true
 # C001-ADR-006: the Glob walk and patterns.
 ignore.workspace = true
 globset.workspace = true
+# C001-ADR-006 item 3: in-process search.
+grep-regex.workspace = true
+grep-searcher.workspace = true
 # Read, Write and Edit read files off the session task (spawn_blocking).
 tokio = { workspace = true, features = ["rt"] }
 

@@ -460,6 +460,28 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": schema,
         }));
     }
+    if selected(crate::tool::BuiltinTool::Grep) {
+        let schema = oxigent_tools::grep::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::grep::GrepTool::new(Some(Arc::clone(
+                &read_denied,
+            )))),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Grep".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Grep",
+            "description": oxigent_tools::grep::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
     if let Some(spill) = &spill {
         let engine = gate_engine.clone();
