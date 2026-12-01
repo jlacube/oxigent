@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-01T00:17:55Z",
+  "generated_at": "2026-12-01T00:32:26Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -105,6 +105,16 @@
           "id": "D-007",
           "ref": "C001-TS-0788",
           "summary": "C001-TS-0788 row 2 (a deny rule in bypassPermissions) requests a Bash call 'make test' that the bypassPermissions mode approves at step 3 of C001-REQ-0715 (C001-REQ-0706) before the ask outcome: the callback is never asked, so no changed input arises and the row cannot hold as written",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-01",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-008",
+          "ref": "C001-REQ-0749",
+          "summary": "C001-IF-011 §9 names the lexical form of the path in suggested Read and Edit rules, but §8 approves a call only when both the lexical and the resolved form match an allow rule (stricter outcome): for a path whose forms differ (a symbolic link, macOS /var -> /private/var, Windows 8.3 short names) the suggestion does not approve the same call, against C001-REQ-0749; suggest both forms, or let §8 approve on the lexical form for suggested rules",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
           "status": "open",
