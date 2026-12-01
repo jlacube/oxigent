@@ -176,12 +176,10 @@ async fn ts_0601_web_tools_are_declared_as_client_tools() {
     api.push(Response::sse(&text_response("msg_f", "42")));
     api.push(Response::sse(&text_response("msg_3", "done")));
     let _installed = Installed::new(connector(page, api.address()));
-    // The default tool set of C001-T-066 offers both web tools; until then the selection names
-    // them. Either way the agent loop declares them as client tools.
+    // No tool selection: the default set of C001-T-066 offers both web tools.
     let options = scrubbed_with("0601", &[("NO_PROXY", "127.0.0.1")])
         .api_key("sk-test-0001")
         .base_url(api.base_url())
-        .tools(["WebFetch", "WebSearch"])
         .allowed_tools(["WebFetch", "WebSearch"])
         .build()
         .unwrap();

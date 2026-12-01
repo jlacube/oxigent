@@ -49,12 +49,10 @@ pub const MAX_TIMEOUT_MS: u64 = 600_000;
 /// Commands whose exit status 1 is a valid result (C001-REQ-0506).
 const EXIT_1_OK: [&str; 8] = ["grep", "rg", "egrep", "fgrep", "find", "diff", "test", "["];
 
-/// The tool's description for the model.
-pub const DESCRIPTION: &str = "Runs a shell command in a new bash process and returns its \
-standard output, standard error and exit code. Each call starts a fresh shell; the working \
-directory carries over between calls. Use `timeout` (milliseconds, at most 600000) for long \
-commands; the default is 120000. Large output is shortened, with the full text saved to a file \
-whose path the result names.";
+/// The tool's description for the model, from its versioned file (C001-T-066).
+pub fn description() -> &'static str {
+    crate::descriptions::text("Bash")
+}
 
 /// The tool's input schema (C001-IF-013).
 #[must_use]

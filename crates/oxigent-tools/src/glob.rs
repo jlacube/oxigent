@@ -29,10 +29,10 @@ pub const CAP: usize = 100;
 /// Grep results (C001-REQ-0747).
 pub type ReadDenied = Arc<dyn Fn(&Path) -> bool + Send + Sync>;
 
-/// The tool's description for the model.
-pub const DESCRIPTION: &str = "Finds files whose path matches a glob pattern (*, ?, [...], **, \
-{a,b}) relative to path, by default the working directory. Returns absolute paths, most recently \
-modified first, at most 100.";
+/// The tool's description for the model, from its versioned file (C001-T-066).
+pub fn description() -> &'static str {
+    crate::descriptions::text("Glob")
+}
 
 /// The tool's input schema (C001-IF-013).
 #[must_use]

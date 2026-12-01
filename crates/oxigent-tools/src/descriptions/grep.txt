@@ -1,0 +1,2 @@
+version: 1
+Searches file contents with a regular expression (ripgrep syntax). output_mode files_with_matches (default) lists matching files, content shows matching lines with line numbers (-A, -B, -C for context), count gives match counts. Filter with glob or type; -i for case-insensitive, multiline to match across lines; page with offset and head_limit.

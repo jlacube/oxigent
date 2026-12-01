@@ -30,11 +30,10 @@ use serde_json::{Value, json};
 use crate::glob::{ReadDenied, search_root};
 use crate::write::output;
 
-/// The tool's description for the model.
-pub const DESCRIPTION: &str = "Searches file contents with a regular expression (ripgrep syntax). \
-output_mode files_with_matches (default) lists matching files, content shows matching lines with \
-line numbers (-A, -B, -C for context), count gives match counts. Filter with glob or type; -i for \
-case-insensitive, multiline to match across lines; page with offset and head_limit.";
+/// The tool's description for the model, from its versioned file (C001-T-066).
+pub fn description() -> &'static str {
+    crate::descriptions::text("Grep")
+}
 
 /// The tool's input schema (C001-IF-013).
 #[must_use]

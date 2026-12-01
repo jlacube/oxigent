@@ -4,6 +4,7 @@
 //! Implementation crate: no stability promise (C001-CON-02).
 
 pub mod bash;
+pub mod descriptions;
 pub mod edit;
 pub mod file;
 pub mod glob;

@@ -1,0 +1,2 @@
+version: 1
+Fetches a web page by URL and answers a prompt about its content. HTML is converted to Markdown; the page is read by a small model that returns the answer. A redirect to another host is reported instead of followed: fetch the new URL with a new call.

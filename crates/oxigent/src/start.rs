@@ -330,11 +330,11 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Arc::clone(&mode),
         gate_diagnostics,
     );
-    // The file tools when the tool selection names them (C001-T-055 onward), sharing one read
-    // state per session; the default set of built-in tools comes with C001-T-066.
+    // C001-T-066: the eight built-in tools by default, or those the tool selection names
+    // (C001-REQ-0312, C001-REQ-0313); the file tools share one read state per session.
     let read_state = Arc::new(oxigent_tools::read_state::ReadState::default());
     let selected =
-        |tool: crate::tool::BuiltinTool| o.tools.as_ref().is_some_and(|t| t.contains(&tool));
+        |tool: crate::tool::BuiltinTool| o.tools.as_ref().is_none_or(|t| t.contains(&tool));
     if selected(crate::tool::BuiltinTool::Read) {
         let schema = oxigent_tools::read::input_schema();
         tools.push(DispatchTool {
@@ -360,7 +360,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "Read",
-            "description": oxigent_tools::read::DESCRIPTION,
+            "description": oxigent_tools::read::description(),
             "input_schema": schema,
         }));
     }
@@ -393,7 +393,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "Write",
-            "description": oxigent_tools::write::DESCRIPTION,
+            "description": oxigent_tools::write::description(),
             "input_schema": schema,
         }));
     }
@@ -425,7 +425,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "Edit",
-            "description": oxigent_tools::edit::DESCRIPTION,
+            "description": oxigent_tools::edit::description(),
             "input_schema": schema,
         }));
     }
@@ -456,7 +456,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "Glob",
-            "description": oxigent_tools::glob::DESCRIPTION,
+            "description": oxigent_tools::glob::description(),
             "input_schema": schema,
         }));
     }
@@ -478,7 +478,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "Grep",
-            "description": oxigent_tools::grep::DESCRIPTION,
+            "description": oxigent_tools::grep::description(),
             "input_schema": schema,
         }));
     }
@@ -523,7 +523,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "WebFetch",
-            "description": oxigent_tools::web_fetch::tool::DESCRIPTION,
+            "description": oxigent_tools::web_fetch::tool::description(),
             "input_schema": schema,
         }));
     }
@@ -549,7 +549,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "WebSearch",
-            "description": oxigent_tools::web_search::DESCRIPTION,
+            "description": oxigent_tools::web_search::description(),
             "input_schema": schema,
         }));
     }
@@ -558,12 +558,8 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         let engine = gate_engine.clone();
         spill.on_create(Box::new(move |dir| engine.set_spill_dir(dir)));
     }
-    // The Bash tool when the tool selection names it (C001-T-051, C001-T-053); the default set of
-    // built-in tools comes with C001-T-066.
-    if o.tools
-        .as_ref()
-        .is_some_and(|t| t.contains(&crate::tool::BuiltinTool::Bash))
-    {
+    // The Bash tool (C001-T-051, C001-T-053), offered like the other built-ins.
+    if selected(crate::tool::BuiltinTool::Bash) {
         let schema = oxigent_tools::bash::input_schema();
         let compiled = compile(&schema).map_err(|e| {
             config(
@@ -589,10 +585,30 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         });
         definitions.push(json!({
             "name": "Bash",
-            "description": oxigent_tools::bash::DESCRIPTION,
+            "description": oxigent_tools::bash::description(),
             "input_schema": schema,
         }));
     }
+    // C001-REQ-0717: a bare deny rule removes a built-in from the definitions as it does a custom
+    // tool; the dispatcher keeps it, so a call of it is denied by the engine. The definitions go
+    // in the reference order of the built-ins, then the custom tools in their given order.
+    definitions.retain(|d| {
+        !d["name"]
+            .as_str()
+            .is_some_and(|name| rules.removes_tool(name))
+    });
+    let rank = |d: &Value| {
+        let name = d["name"].as_str().unwrap_or_default();
+        oxigent_tools::descriptions::all()
+            .iter()
+            .position(|b| b.tool == name)
+            .unwrap_or(usize::MAX)
+    };
+    definitions.sort_by_key(rank);
+    let offered: Vec<String> = definitions
+        .iter()
+        .filter_map(|d| d["name"].as_str().map(str::to_owned))
+        .collect();
     // C001-T-050: the key helper, run with the environment of the Bash tool's commands.
     let helper = helper_command.map(|command| {
         let helper = Arc::new(KeyHelper::new(
@@ -665,12 +681,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             cwd: o.cwd.clone(),
             model,
             permission_mode: initial_mode,
-            tools: o
-                .custom_tools
-                .iter()
-                .map(|t| t.name().to_owned())
-                .filter(|name| !rules.removes_tool(name))
-                .collect(),
+            tools: offered,
             credential_source: resolved.source,
             withheld_keys: withheld_keys(&effective),
         },

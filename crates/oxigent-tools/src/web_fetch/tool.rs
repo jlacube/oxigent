@@ -38,10 +38,10 @@ pub const INSTRUCTIONS: &str = "You answer a question about the content of one w
 only the page content given. Answer concisely; quote the page where it helps. If the page does \
 not contain the answer, say so.";
 
-/// The tool's description for the model.
-pub const DESCRIPTION: &str = "Fetches a web page by URL and answers a prompt about its content. \
-HTML is converted to Markdown; the page is read by a small model that returns the answer. A \
-redirect to another host is reported instead of followed: fetch the new URL with a new call.";
+/// The tool's description for the model, from its versioned file (C001-T-066).
+pub fn description() -> &'static str {
+    crate::descriptions::text("WebFetch")
+}
 
 /// The tool's input schema (C001-IF-013).
 #[must_use]
@@ -50,7 +50,7 @@ pub fn input_schema() -> Value {
         "type": "object",
         "required": ["url", "prompt"],
         "properties": {
-            "url": {"type": "string", "minLength": 1},
+            "url": {"type": "string", "format": "uri"},
             "prompt": {"type": "string", "minLength": 1}
         },
         "additionalProperties": false

@@ -1,0 +1,2 @@
+version: 1
+Finds files whose path matches a glob pattern (*, ?, [...], **, {a,b}) relative to path, by default the working directory. Returns absolute paths, most recently modified first, at most 100.

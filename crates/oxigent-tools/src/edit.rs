@@ -21,10 +21,10 @@ use crate::read::resolve;
 use crate::read_state::ReadState;
 use crate::write::{PriorReadRule, output, write_atomic};
 
-/// The tool's description for the model.
-pub const DESCRIPTION: &str = "Replaces an exact string in a file: old_string must occur exactly \
-once unless replace_all is set. The file must be read with the Read tool first. Use the Write tool \
-to create a file or replace a whole file.";
+/// The tool's description for the model, from its versioned file (C001-T-066).
+pub fn description() -> &'static str {
+    crate::descriptions::text("Edit")
+}
 
 /// The tool's input schema (C001-IF-013).
 #[must_use]

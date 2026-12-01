@@ -1,0 +1,2 @@
+version: 1
+Replaces an exact string in a file: old_string must occur exactly once unless replace_all is set. The file must be read with the Read tool first. Use the Write tool to create a file or replace a whole file.

@@ -40,10 +40,10 @@ pub const TURN_LIMIT: usize = 200;
 /// The `max_tokens` of the secondary request.
 pub const SECONDARY_MAX_TOKENS: u32 = 4096;
 
-/// The tool's description for the model.
-pub const DESCRIPTION: &str = "Searches the web and returns the title and URL of each result. \
-Optionally limit the search to allowed_domains or exclude blocked_domains (not both). Fetch a \
-result's page with WebFetch to read it.";
+/// The tool's description for the model, from its versioned file (C001-T-066).
+pub fn description() -> &'static str {
+    crate::descriptions::text("WebSearch")
+}
 
 /// The tool's input schema (C001-IF-013).
 #[must_use]

@@ -37,11 +37,10 @@ pub const BINARY_EXTENSIONS: &[&str] = &[
     "ttf", "otf", "woff", "woff2", "eot",
 ];
 
-/// The tool's description for the model.
-pub const DESCRIPTION: &str = "Reads a text file and returns its lines numbered from 1 as \
-`<n>\\t<line>`. Relative paths resolve against the working directory. Use offset and limit to read \
-part of a long file. Directories and binary files are refused; use Glob, or Bash with ls, file or \
-xxd, for those.";
+/// The tool's description for the model, from its versioned file (C001-T-066).
+pub fn description() -> &'static str {
+    crate::descriptions::text("Read")
+}
 
 /// The tool's input schema (C001-IF-013).
 #[must_use]

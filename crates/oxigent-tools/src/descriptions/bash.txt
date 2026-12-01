@@ -1,0 +1,2 @@
+version: 1
+Runs a shell command in a new bash process and returns its standard output, standard error and exit code. Each call starts a fresh shell; the working directory carries over between calls. Use `timeout` (milliseconds, at most 600000) for long commands; the default is 120000. Large output is shortened, with the full text saved to a file whose path the result names.
