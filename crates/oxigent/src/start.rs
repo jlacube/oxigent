@@ -482,6 +482,46 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": schema,
         }));
     }
+    if selected(crate::tool::BuiltinTool::WebFetch) {
+        // C001-T-064: page requests through the connection seam with the shared TLS roots; the
+        // proxy variables only with the opt-in (C001-REQ-0628); the secondary request through
+        // the session's model client with the `haiku` alias (C001-REQ-0607).
+        let tls = oxigent_model::tls::client_config(oxigent_model::http::test_roots())
+            .map_err(|e| build_error(BuildError::Tls(e)))?;
+        let mut fetch = oxigent_tools::web_fetch::fetch::FetchConfig::direct(
+            oxigent_model::net::connector(),
+            tls,
+            &format!("oxigent/{}", env!("CARGO_PKG_VERSION")),
+        );
+        if o.web_fetch_via_proxy {
+            fetch = fetch
+                .with_proxy_env(start_pairs.iter().map(|(k, v)| (k.as_str(), v.as_str())))
+                .map_err(|e| build_error(BuildError::Proxy(e)))?;
+        }
+        let secondary: Arc<dyn ModelClient> = client.clone();
+        let schema = oxigent_tools::web_fetch::tool::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::web_fetch::tool::WebFetchTool::new(
+                fetch,
+                secondary,
+                table.resolve("haiku").to_owned(),
+            )),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "WebFetch".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "WebFetch",
+            "description": oxigent_tools::web_fetch::tool::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
     if let Some(spill) = &spill {
         let engine = gate_engine.clone();

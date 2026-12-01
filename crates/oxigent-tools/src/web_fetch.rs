@@ -5,3 +5,4 @@ pub mod direct;
 pub mod fetch;
 pub mod host;
 pub mod markdown;
+pub mod tool;

@@ -29,6 +29,7 @@ hyper.workspace = true
 hyper-util.workspace = true
 http-body-util.workspace = true
 tokio-rustls.workspace = true
+futures-util.workspace = true
 rustls.workspace = true
 # Read, Write and Edit read files off the session task (spawn_blocking).
 tokio = { workspace = true, features = ["rt", "time", "io-util"] }
@@ -39,7 +40,7 @@ nix = { workspace = true }
 
 [dev-dependencies]
 oxigent-model = { workspace = true, features = ["mock", "test-connector"] }
-tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "net", "io-util"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "net", "io-util", "test-util"] }
 tokio-util.workspace = true
 futures-util.workspace = true
 

@@ -129,15 +129,21 @@ impl HttpSettings {
     }
 }
 
+/// The extra TLS roots of the installed test connector (none in release builds): the model
+/// client and WebFetch page requests trust them alike (C001-ADR-009 point 6).
 #[cfg(feature = "test-connector")]
-fn test_roots() -> Vec<rustls::pki_types::CertificateDer<'static>> {
+#[must_use]
+pub fn test_roots() -> Vec<rustls::pki_types::CertificateDer<'static>> {
     crate::net::test_connector::installed_recording()
         .map(|c| c.root_certificates())
         .unwrap_or_default()
 }
 
+/// The extra TLS roots of the installed test connector: none in a build without the
+/// `test-connector` feature.
 #[cfg(not(feature = "test-connector"))]
-fn test_roots() -> Vec<rustls::pki_types::CertificateDer<'static>> {
+#[must_use]
+pub fn test_roots() -> Vec<rustls::pki_types::CertificateDer<'static>> {
     Vec::new()
 }
 
