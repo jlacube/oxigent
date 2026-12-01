@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-022, C001-T-041]
 implements: [C001-REQ-0401, C001-REQ-0402, C001-REQ-0403, C001-REQ-0408, C001-REQ-0409, C001-REQ-0410, C001-REQ-0411, C001-REQ-0412, C001-REQ-0413]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0401, C001-TS-0402, C001-TS-0403, C001-TS-0404, C001-TS-04
 components: [C001-COMP-011]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 32e9d17, completed_at: 2026-12-01, notes: "Read tool base behaviour and read state; green in CI (be1455d); TS-0402 rows for Write/Edit/Glob/Grep run with those tools" }
 ---
 
 # C001-T-055 — Read tool: paths, line numbers, paging, decoding and refusals
