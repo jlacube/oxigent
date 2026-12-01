@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-005, C001-T-015, C001-T-044, C001-T-063, C001-T-100]
 implements: [C001-REQ-0606, C001-REQ-0607, C001-REQ-0608, C001-REQ-0609, C001-REQ-0610, C001-REQ-0611, C001-REQ-0617, C001-REQ-0618, C001-REQ-0619]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0616, C001-TS-0617, C001-TS-0618, C001-TS-0619, C001-TS-06
 components: [C001-COMP-013]
 risk_refs: [C001-RISK-013, C001-RISK-024]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 2a0797d, completed_at: 2026-12-01, notes: "WebFetch tool with conversion, cache and secondary request; query-level scenarios in ce4f89c; CI green on 452fda1" }
 ---
 
 # C001-T-064 — WebFetch tool: conversion, secondary request, cache and errors
