@@ -169,7 +169,7 @@ pub fn read(state: &ReadState, input: &Value, cwd: &Path, remaining: u64) -> Cal
     if meta.is_dir() {
         return output(
             format!(
-                "{shown} is a directory, not a file. List its files with the Glob tool, or with ls through the Bash tool."
+                "{shown} is a directory; list it with the Glob tool or the Bash tool (ls)."
             ),
             Some(ToolErrorKind::IsDirectory),
         );
@@ -275,7 +275,7 @@ pub fn read(state: &ReadState, input: &Value, cwd: &Path, remaining: u64) -> Cal
 fn binary(path: &Path, kind: &str) -> CallOutput {
     output(
         format!(
-            "{} is a binary file ({kind}) and cannot be read as text. Inspect it through the Bash tool with file, xxd or a tool for its format.",
+            "{} is a binary file ({kind}); inspect it with another tool, for example file or xxd through Bash.",
             path.display()
         ),
         Some(ToolErrorKind::BinaryFile),
