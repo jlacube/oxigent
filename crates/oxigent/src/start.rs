@@ -429,6 +429,37 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": schema,
         }));
     }
+    // C001-REQ-0747: Glob and Grep leave out files a Read deny rule matches.
+    let read_denied: oxigent_tools::glob::ReadDenied = {
+        let engine = gate_engine.clone();
+        Arc::new(move |p: &std::path::Path| {
+            engine
+                .deny_reason("Read", &json!({"file_path": p.to_string_lossy()}))
+                .is_some()
+        })
+    };
+    if selected(crate::tool::BuiltinTool::Glob) {
+        let schema = oxigent_tools::glob::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::glob::GlobTool::new(Some(Arc::clone(
+                &read_denied,
+            )))),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Glob".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Glob",
+            "description": oxigent_tools::glob::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
     if let Some(spill) = &spill {
         let engine = gate_engine.clone();
