@@ -269,6 +269,7 @@ async fn bash_run_exit_1_of_a_listed_command_is_valid_ts_0512() {
     std::fs::write(cwd.join("file.txt"), "beta\n").unwrap();
     std::fs::write(cwd.join("other.txt"), "gamma\n").unwrap();
     let rg = which("rg");
+    let timeout = which("timeout");
     for command in [
         "grep zzz file.txt",
         "rg zzz file.txt",
@@ -285,6 +286,10 @@ async fn bash_run_exit_1_of_a_listed_command_is_valid_ts_0512() {
     ] {
         if command.starts_with("rg ") && !rg {
             eprintln!("rg is not installed on this runner; row skipped");
+            continue;
+        }
+        if command.starts_with("timeout ") && !timeout {
+            eprintln!("timeout is not installed on this runner (macOS); row skipped");
             continue;
         }
         let block = bash(&cwd, json!({"command": command})).await;
