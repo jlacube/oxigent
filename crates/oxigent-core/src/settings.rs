@@ -6,6 +6,7 @@
 pub mod env;
 pub mod load;
 pub mod merge;
+pub mod reload;
 pub mod save;
 pub mod sources;
 pub mod validate;

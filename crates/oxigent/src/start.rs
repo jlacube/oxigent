@@ -6,6 +6,7 @@
 //! model client, adapts the custom tools and the permission callback, and assembles the session
 //! spec.
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use oxigent_core::credential::{self, Credential, CredentialInputs};
@@ -18,10 +19,12 @@ use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
+use oxigent_core::session::TurnStart;
 use oxigent_core::session::init::InitFacts;
 use oxigent_core::settings::env as settings_env;
 use oxigent_core::settings::load::{Content, Loaded, load_blocking};
 use oxigent_core::settings::merge::{EffectiveSettings, merge};
+use oxigent_core::settings::reload::{PROXY_VARIABLES, Reloader};
 use oxigent_core::settings::sources::files;
 use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
@@ -168,10 +171,13 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     };
     let pairs: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.expose())).collect();
     let mut settings =
-        HttpSettings::from_environment(o.base_url.as_deref(), &pairs, model_credential)
+        HttpSettings::from_environment(o.base_url.as_deref(), &pairs, model_credential.clone())
             .map_err(build_error)?;
     settings.header_timeout = o.retry_policy.header_timeout;
-    let client = HttpModelClient::new(settings).map_err(build_error)?;
+    // Swappable: a turn-start reload that changes the proxy variables rebuilds it (C001-T-047).
+    let client = Arc::new(SwappableClient::new(Arc::new(
+        HttpModelClient::new(settings).map_err(build_error)?,
+    )));
 
     let session_id = SessionId::new_random();
     // C001-REQ-0812: the model option wins over the `model` settings key.
@@ -247,6 +253,60 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         initial_mode.clone(),
         o.allow_bypass_permissions,
     ));
+    let gate_engine = engine(
+        o,
+        &effective,
+        rules.clone(),
+        Arc::clone(&mode),
+        gate_diagnostics,
+    );
+    // C001-T-047: the turn-start reload, when settings files are read.
+    let turn_start: Option<Arc<dyn TurnStart>> = if o.setting_sources.is_empty() {
+        None
+    } else {
+        let start_env: Vec<(String, String)> = env
+            .iter()
+            .map(|(k, v)| (k.clone(), v.expose().to_owned()))
+            .collect();
+        let host_proxy = proxy_vars(
+            settings_env::host()
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.expose())),
+        );
+        let option_proxy = proxy_vars(
+            o.env
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.runtime().expose())),
+        );
+        let file_proxy = proxy_vars(effective.env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+        let option_rules = [
+            (RuleBehavior::Allow, &o.allowed_tools),
+            (RuleBehavior::Deny, &o.disallowed_tools),
+        ]
+        .into_iter()
+        .flat_map(|(b, texts)| texts.iter().map(move |t| (b, t.clone())))
+        .collect();
+        Some(Arc::new(ReloadHook(Arc::new(Reload {
+            reloader: Reloader::new(
+                settings_files(o),
+                trusted,
+                o.programmatic.clone(),
+                option_rules,
+                o.additional_directories.clone(),
+                o.cwd.clone(),
+                diagnostics.clone(),
+            ),
+            engine: gate_engine.clone(),
+            client: Arc::clone(&client),
+            last: Mutex::new(overlay_proxy(&[&host_proxy, &file_proxy, &option_proxy])),
+            host_proxy,
+            option_proxy,
+            start_env,
+            base_url: o.base_url.clone(),
+            credential: model_credential,
+            header_timeout: o.retry_policy.header_timeout,
+        }))))
+    };
     let spec = SessionSpec {
         session_id,
         init: InitFacts {
@@ -270,25 +330,16 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         table,
         tool_definitions: definitions,
         tools,
-        gate: Arc::new(engine(
-            o,
-            &effective,
-            rules.clone(),
-            Arc::clone(&mode),
-            gate_diagnostics,
-        )),
+        gate: Arc::new(gate_engine.clone()),
         partial_messages: o.include_partial_messages,
         fallback_models: o.fallback_models.clone(),
         limits: oxigent_core::session::limits::Limits {
             max_turns: o.max_turns,
             max_budget_usd: o.max_budget_usd,
         },
+        turn_start,
     };
-    Ok(Prepared {
-        spec,
-        client: Arc::new(client),
-        mode,
-    })
+    Ok(Prepared { spec, client, mode })
 }
 
 fn build_error(error: BuildError) -> Error {
@@ -451,6 +502,11 @@ fn decision_reason(reason: AskReason) -> crate::permission::DecisionReason {
 /// directory of the option or `~/.oxigent`, the saved-permission file of the primary working
 /// directory when its project directory exists, nothing created.
 fn settings_layers(options: &Inner) -> Vec<Loaded> {
+    load_blocking(&settings_files(options))
+}
+
+/// The files of the selected settings sources.
+fn settings_files(options: &Inner) -> Vec<oxigent_core::settings::sources::SourceFile> {
     if options.setting_sources.is_empty() {
         return Vec::new();
     }
@@ -470,7 +526,7 @@ fn settings_layers(options: &Inner) -> Vec<Loaded> {
         .iter()
         .map(|s| s.runtime())
         .collect();
-    load_blocking(&files(&sources, &storage, &options.cwd, saved))
+    files(&sources, &storage, &options.cwd, saved)
 }
 
 /// The trust of the primary working directory (C001-REQ-0825 to C001-REQ-0832): decided only when
@@ -582,4 +638,130 @@ fn withheld_keys(effective: &EffectiveSettings) -> Vec<String> {
         .filter(|key| effective.withheld.iter().any(|w| w.key == **key))
         .map(|key| (*key).to_owned())
         .collect()
+}
+
+/// A model client that a turn-start reload can replace (C001-T-047, C001-ADR-001 point 4).
+struct SwappableClient {
+    current: std::sync::RwLock<Arc<dyn ModelClient>>,
+}
+
+impl SwappableClient {
+    fn new(client: Arc<dyn ModelClient>) -> Self {
+        Self {
+            current: std::sync::RwLock::new(client),
+        }
+    }
+
+    fn get(&self) -> Arc<dyn ModelClient> {
+        Arc::clone(
+            &self
+                .current
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        )
+    }
+
+    fn replace(&self, client: Arc<dyn ModelClient>) {
+        *self
+            .current
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = client;
+    }
+}
+
+impl ModelClient for SwappableClient {
+    fn send(
+        &self,
+        request: oxigent_model::seam::ModelRequest,
+        cancel: tokio_util::sync::CancellationToken,
+    ) -> BoxFuture<'_, Result<oxigent_model::seam::EventStream, oxigent_model::seam::ModelFailure>>
+    {
+        Box::pin(async move { self.get().send(request, cancel).await })
+    }
+}
+
+/// The six proxy variables among `vars`.
+fn proxy_vars<'a>(vars: impl Iterator<Item = (&'a str, &'a str)>) -> BTreeMap<String, String> {
+    vars.filter(|(k, _)| PROXY_VARIABLES.contains(k))
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect()
+}
+
+/// `layers` overlaid in order, later ones winning per variable.
+fn overlay_proxy(layers: &[&BTreeMap<String, String>]) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    for layer in layers {
+        for (k, v) in *layer {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    out
+}
+
+/// The turn-start reload of a query that reads settings files (C001-REQ-0834 to C001-REQ-0836,
+/// C001-REQ-0240): the rules and directories go to the engine; the proxy variables, merged over
+/// the host values read at query start (and under the `env` option), are checked and the model
+/// client rebuilt when they changed. A rejected proxy value fails that turn, naming the variable.
+struct Reload {
+    reloader: Reloader,
+    engine: PermissionEngine,
+    client: Arc<SwappableClient>,
+    host_proxy: BTreeMap<String, String>,
+    option_proxy: BTreeMap<String, String>,
+    last: Mutex<BTreeMap<String, String>>,
+    start_env: Vec<(String, String)>,
+    base_url: Option<String>,
+    credential: ModelCredential,
+    header_timeout: std::time::Duration,
+}
+
+impl Reload {
+    fn run(&self) -> Result<(), String> {
+        let reloaded = self.reloader.reload();
+        self.engine.reload(reloaded.rules, reloaded.dirs);
+        let merged = overlay_proxy(&[&self.host_proxy, &reloaded.proxy, &self.option_proxy]);
+        let mut last = self
+            .last
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if *last == merged {
+            return Ok(());
+        }
+        let mut pairs: Vec<(String, String)> = self
+            .start_env
+            .iter()
+            .filter(|(k, _)| !PROXY_VARIABLES.contains(&k.as_str()))
+            .cloned()
+            .collect();
+        pairs.extend(merged.iter().map(|(k, v)| (k.clone(), v.clone())));
+        let mut settings = HttpSettings::from_environment(
+            self.base_url.as_deref(),
+            &pairs,
+            self.credential.clone(),
+        )
+        .map_err(|e| match e {
+            BuildError::Proxy(proxy) => proxy.to_string(),
+            other => other.to_string(),
+        })?;
+        settings.header_timeout = self.header_timeout;
+        let client = HttpModelClient::new(settings).map_err(|e| e.to_string())?;
+        self.client.replace(Arc::new(client));
+        *last = merged;
+        Ok(())
+    }
+}
+
+/// The session's handle on the reload.
+struct ReloadHook(Arc<Reload>);
+
+impl TurnStart for ReloadHook {
+    fn turn_start(&self) -> BoxFuture<'static, Result<(), String>> {
+        let reload = Arc::clone(&self.0);
+        // The reload reads files: on a blocking thread.
+        Box::pin(async move {
+            tokio::task::spawn_blocking(move || reload.run())
+                .await
+                .unwrap_or_else(|_| Err("the settings reload failed".to_owned()))
+        })
+    }
 }

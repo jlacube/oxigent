@@ -128,6 +128,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         partial_messages: false,
         fallback_models: Vec::new(),
         limits: Default::default(),
+        turn_start: None,
     }
 }
 

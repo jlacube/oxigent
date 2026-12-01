@@ -3,8 +3,11 @@
 //! Listens on `127.0.0.1` on a free port, records the request line of every request it receives
 //! (`CONNECT host:port` or an absolute-form `GET http://…`) and answers each one with
 //! `403 Forbidden`, so nothing passes through it. Used by C001-TC-009 (self-test and the
-//! C001-T-115 extension), C001-TC-062, C001-TC-063, C001-TC-108 and C001-TC-094. C001-T-047 adds
-//! a forwarding mode.
+//! C001-T-115 extension), C001-TC-062, C001-TC-063, C001-TC-108 and C001-TC-094.
+//!
+//! The forwarding mode (C001-T-047) records the same way and then passes each request on: an
+//! absolute-form request is sent to its target in origin form with `Connection: close`, and a
+//! `CONNECT` becomes a tunnel. Every request therefore opens its own connection and is recorded.
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -54,6 +57,19 @@ impl RecordingProxy {
     ///
     /// The listener cannot be bound.
     pub fn start() -> std::io::Result<Self> {
+        Self::start_with(false)
+    }
+
+    /// Starts a proxy that records and forwards every request.
+    ///
+    /// # Errors
+    ///
+    /// The listener cannot be bound.
+    pub fn forwarding() -> std::io::Result<Self> {
+        Self::start_with(true)
+    }
+
+    fn start_with(forward: bool) -> std::io::Result<Self> {
         let listener = TcpListener::bind("127.0.0.1:0")?;
         let address = listener.local_addr()?;
         let requests = Arc::new(Mutex::new(Vec::new()));
@@ -67,7 +83,12 @@ impl RecordingProxy {
                         break;
                     }
                     if let Ok(socket) = socket {
-                        serve(socket, &requests);
+                        if forward {
+                            let requests = Arc::clone(&requests);
+                            std::thread::spawn(move || relay(socket, &requests));
+                        } else {
+                            serve(socket, &requests);
+                        }
                     }
                 }
             })
@@ -142,6 +163,92 @@ fn serve(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>) {
     let _ = socket
         .write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
     let _ = socket.flush();
+}
+
+/// Records the request line, then forwards the request (forwarding mode).
+fn relay(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>) {
+    let _ = socket.set_read_timeout(Some(Duration::from_secs(30)));
+    let Ok(read_half) = socket.try_clone() else {
+        return;
+    };
+    let mut reader = BufReader::new(read_half);
+    let mut line = String::new();
+    if reader.read_line(&mut line).unwrap_or(0) == 0 {
+        return;
+    }
+    let mut headers = Vec::new();
+    loop {
+        let mut header = String::new();
+        if reader.read_line(&mut header).unwrap_or(0) == 0 || header.trim().is_empty() {
+            break;
+        }
+        headers.push(header);
+    }
+    let mut parts = line.split_whitespace();
+    let method = parts.next().unwrap_or_default().to_owned();
+    let target = parts.next().unwrap_or_default().to_owned();
+    let version = parts.next().unwrap_or("HTTP/1.1").to_owned();
+    requests
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .push(ProxyRequest {
+            method: method.clone(),
+            target: target.clone(),
+        });
+    let mut client = socket;
+    let refuse = |client: &mut TcpStream, status: &str| {
+        let _ =
+            client.write_all(format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").as_bytes());
+    };
+    if method == "CONNECT" {
+        let Ok(upstream) = TcpStream::connect(&target) else {
+            refuse(&mut client, "502 Bad Gateway");
+            return;
+        };
+        let _ = client.write_all(b"HTTP/1.1 200 Connection established\r\n\r\n");
+        pipe(reader, client, upstream);
+        return;
+    }
+    // Absolute form: http://host:port/path, sent to host:port in origin form.
+    let Some(rest) = target.strip_prefix("http://") else {
+        refuse(&mut client, "400 Bad Request");
+        return;
+    };
+    let (authority, path) = rest
+        .split_once('/')
+        .map_or((rest, "/".to_owned()), |(a, p)| (a, format!("/{p}")));
+    let Ok(mut upstream) = TcpStream::connect(authority) else {
+        refuse(&mut client, "502 Bad Gateway");
+        return;
+    };
+    let mut head = format!("{method} {path} {version}\r\n");
+    for header in headers {
+        let lower = header.to_ascii_lowercase();
+        if !lower.starts_with("connection:") && !lower.starts_with("proxy-connection:") {
+            head.push_str(&header);
+        }
+    }
+    head.push_str("Connection: close\r\n\r\n");
+    if upstream.write_all(head.as_bytes()).is_err() {
+        return;
+    }
+    pipe(reader, client, upstream);
+}
+
+/// Copies the rest of the client's bytes to the upstream and the upstream's answer back, until
+/// the upstream closes.
+fn pipe(mut from_client: BufReader<TcpStream>, mut client: TcpStream, upstream: TcpStream) {
+    let Ok(mut to_upstream) = upstream.try_clone() else {
+        return;
+    };
+    let uploader = std::thread::spawn(move || {
+        let _ = std::io::copy(&mut from_client, &mut to_upstream);
+        let _ = to_upstream.shutdown(std::net::Shutdown::Write);
+    });
+    let mut from_upstream = upstream;
+    let _ = std::io::copy(&mut from_upstream, &mut client);
+    let _ = client.shutdown(std::net::Shutdown::Both);
+    let _ = uploader.join();
 }
 
 #[cfg(test)]

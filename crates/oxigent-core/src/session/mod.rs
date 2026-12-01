@@ -27,7 +27,7 @@ use futures_util::StreamExt;
 use oxigent_model::policy::RetryPolicy;
 use oxigent_model::request::{RequestParts, Thinking, assemble as assemble_request};
 use oxigent_model::retry::{FinalFailure, RetryItem, default_jitter, send_with_retry};
-use oxigent_model::seam::{ModelClient, ModelFailure};
+use oxigent_model::seam::{BoxFuture, ModelClient, ModelFailure};
 use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
@@ -89,6 +89,16 @@ pub struct SessionSpec {
     pub fallback_models: Vec<String>,
     /// The max-turns limit and the budget (C001-REQ-0132 to C001-REQ-0134).
     pub limits: Limits,
+    /// Runs at the start of every turn after the first: the settings reload of C001-T-047.
+    pub turn_start: Option<Arc<dyn TurnStart>>,
+}
+
+/// Work done at the start of every turn after the first (C001-REQ-0834 to C001-REQ-0836): an
+/// `Err` fails that turn with terminal reason `turn_setup_failed` and its text, sends no
+/// request, and leaves the session open (C001-REQ-0240).
+pub trait TurnStart: Send + Sync {
+    /// Runs before the turn's first request.
+    fn turn_start(&self) -> BoxFuture<'static, Result<(), String>>;
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -310,6 +320,8 @@ struct Session {
     cancel: CancellationToken,
     /// The pending inputs of a `Client` session; `None` for a one-shot query.
     pending: Option<Arc<Pending>>,
+    /// Turns started so far.
+    turns_started: u32,
 }
 
 /// What a `Client` session task reads its inputs from.
@@ -354,6 +366,7 @@ async fn run(
         state: TurnState::Idle,
         cancel,
         spec,
+        turns_started: 0,
     };
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
@@ -438,8 +451,14 @@ impl Session {
             ..TurnStats::default()
         };
         let content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
+        self.turns_started += 1;
+        let setup = match &self.spec.turn_start {
+            Some(hook) if self.turns_started > 1 => hook.turn_start().await,
+            _ => Ok(()),
+        };
         let outcome = match self
             .step(TurnEvent::Start)
+            .and(setup)
             .and_then(|()| self.step(TurnEvent::SetupDone))
         {
             Err(internal) => TurnOutcome {

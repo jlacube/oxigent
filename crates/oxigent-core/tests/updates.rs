@@ -1011,3 +1011,120 @@ fn updates_overlays_are_re_applied_to_a_rebuilt_rule_set() {
     );
     let _ = recorded;
 }
+
+// ---- C001-T-047 extension of C001-TC-044: C001-TS-0798 ----------------------------------------
+
+#[test]
+fn updates_reload_at_the_start_of_turn_2_ts_0798() {
+    use oxigent_core::permission::engine::Outcome;
+    use oxigent_core::settings::reload::Reloader;
+    use oxigent_core::settings::sources::files;
+    let sources = [Source::User, Source::Local];
+    // (case, update applied in turn 1, storage blocked, user file before, edit, call, silent)
+    type Row = (
+        &'static str,
+        PermissionUpdate,
+        bool,
+        Option<Value>,
+        Option<Value>,
+        &'static str,
+        bool,
+    );
+    let rows: Vec<Row> = vec![
+        (
+            "session add",
+            add(
+                RuleBehavior::Allow,
+                &["Bash(make x)"],
+                UpdateDestination::Session,
+            ),
+            false,
+            None,
+            None,
+            "make x",
+            true,
+        ),
+        (
+            "session add, file deny",
+            add(
+                RuleBehavior::Allow,
+                &["Bash(make x)"],
+                UpdateDestination::Session,
+            ),
+            false,
+            None,
+            Some(json!({"permissions": {"deny": ["Bash(make x)"]}})),
+            "make x",
+            false,
+        ),
+        (
+            "local add, save failed",
+            add(
+                RuleBehavior::Allow,
+                &["Bash(make z)"],
+                UpdateDestination::Local,
+            ),
+            true,
+            None,
+            None,
+            "make z",
+            true,
+        ),
+        (
+            "user remove, save failed",
+            remove(
+                RuleBehavior::Allow,
+                &["Bash(make y)"],
+                UpdateDestination::User,
+            ),
+            true,
+            Some(json!({"permissions": {"allow": ["Bash(make y)"]}})),
+            None,
+            "make y",
+            false,
+        ),
+    ];
+    for (case, update, blocked, user, edit, command, silent) in rows {
+        let p = Project::new("ts0798");
+        if let Some(user) = &user {
+            p.user(user.clone());
+        }
+        // A read-only storage directory: the update lock file cannot be created.
+        let store = if blocked {
+            let file = p.storage.join("blocked");
+            std::fs::write(&file, "x").unwrap();
+            // Settings stay readable where they are; saves go to the blocked path.
+            Project {
+                cwd: p.cwd.clone(),
+                storage: file,
+            }
+        } else {
+            Project {
+                cwd: p.cwd.clone(),
+                storage: p.storage.clone(),
+            }
+        };
+        let started = p.start(&p.cwd, &sources, true, None, None);
+        let engine = started.engine.clone().with_storage(store.storage.clone());
+        engine.apply_updates(std::slice::from_ref(&update));
+        if let Some(edit) = edit {
+            p.user(edit);
+        }
+        let reloader = Reloader::new(
+            files(&sources, &p.storage, &p.cwd, None),
+            true,
+            None,
+            Vec::new(),
+            Vec::new(),
+            p.cwd.clone(),
+            oxigent_core::diagnostics::Diagnostics::disabled(),
+        );
+        let reloaded = reloader.reload();
+        engine.reload(reloaded.rules, reloaded.dirs);
+        let outcome = engine.decide("Bash", &bash(command));
+        assert_eq!(outcome == Outcome::Allow, silent, "{case}: {outcome:?}");
+        if case.contains("file deny") {
+            assert!(matches!(outcome, Outcome::Deny(_)), "{case}: denied");
+        }
+    }
+}
