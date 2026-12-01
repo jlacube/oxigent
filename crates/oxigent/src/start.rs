@@ -114,6 +114,23 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     // C001-T-032 to C001-T-034: the settings layers, validated and merged. Their warnings wait
     // in a buffer until the session's diagnostics exist, which scrub the session's secrets.
     let (buffer, buffered) = buffered_diagnostics();
+    // C001-REQ-0524: on Windows, a missing Git Bash is reported before the first request when the
+    // Bash tool is offered.
+    if cfg!(windows)
+        && o.tools
+            .as_ref()
+            .is_none_or(|tools| tools.contains(&crate::tool::BuiltinTool::Bash))
+        && let Err(missing) = oxigent_core::process::shell::locate(
+            o.git_bash_path.as_deref(),
+            &oxigent_core::process::shell::HostEnv::from_process(),
+        )
+    {
+        buffer.emit(
+            DiagnosticLevel::Warning,
+            Some(DiagnosticCode::BashGitBashMissing),
+            missing.warning(),
+        );
+    }
     let mut layers: Vec<(Layer, LayerSettings)> = settings_layers(o)
         .iter()
         .map(|layer| {

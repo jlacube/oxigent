@@ -121,11 +121,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Remove Git Bash from PATH
+      - name: Hide Git for Windows
+        # C001-T-048: the nogitbash_ scenarios need a runner without Git for Windows: every Git
+        # directory leaves PATH and the installation is renamed, so neither the git.exe lookup
+        # nor %ProgramFiles%\Git\bin\bash.exe finds it (C001-REQ-0521).
         run: |
-          $kept = $env:PATH -split ';' | Where-Object { $_ -and ($_ -notmatch '\\Git\\(usr\\)?bin\\?$') }
+          $kept = $env:PATH -split ';' | Where-Object { $_ -and ($_ -notmatch '\\Git\\') }
           "PATH=$($kept -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "OXIGENT_GIT_BASH_PATH=" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $git = Join-Path $env:ProgramFiles 'Git'
+          if (Test-Path $git) { Rename-Item $git 'Git-hidden-by-ci' }
       - name: Check that no Git Bash is on PATH
         # The WSL launchers may stay: %SystemRoot%\System32\bash.exe, which the SDK never uses
         # (C001-REQ-0522, C001-TS-0541), and the WSL app-execution alias in
