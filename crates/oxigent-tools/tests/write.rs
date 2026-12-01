@@ -356,6 +356,17 @@ async fn write_a_case_variant_of_the_working_directory_is_inside_ts_0786() {
         .join("src")
         .join("a.rs");
     let b = s.write(&variant, "fn a() {}\n").await;
+    if cfg!(target_os = "macos") {
+        // The case rule is Unknown on macOS (C001-IF-011 §6, C001-RISK-018 accepted): the case
+        // variant gets the stricter outcome, here the ask outcome without a callback.
+        assert_eq!(
+            b.error_kind,
+            Some(ToolErrorKind::PermissionDenied),
+            "{}",
+            text(&b)
+        );
+        return;
+    }
     assert!(!b.is_error, "{}", text(&b));
     assert!(w.join("src").join("a.rs").exists());
 }
