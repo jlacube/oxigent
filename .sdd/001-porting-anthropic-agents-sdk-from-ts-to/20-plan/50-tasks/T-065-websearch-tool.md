@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-014, C001-T-015, C001-T-016, C001-T-044, C001-T-105]
 implements: [C001-REQ-0601, C001-REQ-0620, C001-REQ-0621, C001-REQ-0622, C001-REQ-0623, C001-REQ-0624, C001-REQ-0625, C001-REQ-0626, C001-REQ-0627]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0601, C001-TS-0602, C001-TS-0641, C001-TS-0642, C001-TS-06
 components: [C001-COMP-013, C001-COMP-003]
 risk_refs: [C001-RISK-017]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: c50e7b1, completed_at: 2026-12-02, notes: "WebSearch tool and usage ledger; CI green e129ad6; real-API check C001-AS-04 passed 2026-12-02 (owner run, server-side search available)" }
 ---
 
 # C001-T-065 — WebSearch tool and web-tool usage accounting
