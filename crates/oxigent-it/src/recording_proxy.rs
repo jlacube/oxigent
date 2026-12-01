@@ -57,7 +57,7 @@ impl RecordingProxy {
     ///
     /// The listener cannot be bound.
     pub fn start() -> std::io::Result<Self> {
-        Self::start_with(false)
+        Self::start_with(false, Vec::new())
     }
 
     /// Starts a proxy that records and forwards every request.
@@ -66,10 +66,22 @@ impl RecordingProxy {
     ///
     /// The listener cannot be bound.
     pub fn forwarding() -> std::io::Result<Self> {
-        Self::start_with(true)
+        Self::start_with(true, Vec::new())
     }
 
-    fn start_with(forward: bool) -> std::io::Result<Self> {
+    /// [`Self::forwarding`] with an authority table: a request for `host:port` listed in `map`
+    /// is forwarded to the mapped address instead of a looked-up one, so test host names such as
+    /// `docs.example.test` reach a local server without any name lookup.
+    ///
+    /// # Errors
+    ///
+    /// The listener cannot be bound.
+    pub fn forwarding_to(map: Vec<(String, SocketAddr)>) -> std::io::Result<Self> {
+        Self::start_with(true, map)
+    }
+
+    fn start_with(forward: bool, map: Vec<(String, SocketAddr)>) -> std::io::Result<Self> {
+        let map = Arc::new(map);
         let listener = TcpListener::bind("127.0.0.1:0")?;
         let address = listener.local_addr()?;
         let requests = Arc::new(Mutex::new(Vec::new()));
@@ -77,6 +89,7 @@ impl RecordingProxy {
         let worker = {
             let requests = Arc::clone(&requests);
             let stop = Arc::clone(&stop);
+            let map = Arc::clone(&map);
             std::thread::spawn(move || {
                 for socket in listener.incoming() {
                     if stop.load(Ordering::SeqCst) {
@@ -84,8 +97,8 @@ impl RecordingProxy {
                     }
                     if let Ok(socket) = socket {
                         if forward {
-                            let requests = Arc::clone(&requests);
-                            std::thread::spawn(move || relay(socket, &requests));
+                            let (requests, map) = (Arc::clone(&requests), Arc::clone(&map));
+                            std::thread::spawn(move || relay(socket, &requests, &map));
                         } else {
                             serve(socket, &requests);
                         }
@@ -166,7 +179,11 @@ fn serve(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>) {
 }
 
 /// Records the request line, then forwards the request (forwarding mode).
-fn relay(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>) {
+fn relay(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>, map: &[(String, SocketAddr)]) {
+    let open = |authority: &str| match map.iter().find(|(a, _)| a.eq_ignore_ascii_case(authority)) {
+        Some((_, addr)) => TcpStream::connect(addr),
+        None => TcpStream::connect(authority),
+    };
     let _ = socket.set_read_timeout(Some(Duration::from_secs(30)));
     let Ok(read_half) = socket.try_clone() else {
         return;
@@ -201,7 +218,7 @@ fn relay(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>) {
             client.write_all(format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").as_bytes());
     };
     if method == "CONNECT" {
-        let Ok(upstream) = TcpStream::connect(&target) else {
+        let Ok(upstream) = open(&target) else {
             refuse(&mut client, "502 Bad Gateway");
             return;
         };
@@ -217,7 +234,12 @@ fn relay(socket: TcpStream, requests: &Mutex<Vec<ProxyRequest>>) {
     let (authority, path) = rest
         .split_once('/')
         .map_or((rest, "/".to_owned()), |(a, p)| (a, format!("/{p}")));
-    let Ok(mut upstream) = TcpStream::connect(authority) else {
+    let authority = if authority.contains(':') {
+        authority.to_owned()
+    } else {
+        format!("{authority}:80")
+    };
+    let Ok(mut upstream) = open(&authority) else {
         refuse(&mut client, "502 Bad Gateway");
         return;
     };
