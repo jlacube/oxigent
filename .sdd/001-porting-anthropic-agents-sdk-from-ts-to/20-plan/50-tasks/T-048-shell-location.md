@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-001, C001-T-018, C001-T-100]
 implements: [C001-REQ-0507, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0524]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0513, C001-TS-0536, C001-TS-0537, C001-TS-0538, C001-TS-05
 components: [C001-COMP-016]
 risk_refs: [C001-RISK-005]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: cbef146, completed_at: 2026-12-01, notes: "Shell locator per platform, Git Bash warning; win-nogb job hides Git; green in CI (fixes d53d53a, 13abf5c, d8d24a5)" }
 ---
 
 # C001-T-048 — Shell location
