@@ -285,3 +285,24 @@ pub async fn observe(
         other => panic!("unexpected runs and callback calls: {other:?}"),
     }
 }
+
+/// One call of a scenario: query-option `rules`, `mode`, the recording deny callback when
+/// `callback` is true (none otherwise), and the outcome of `tool` with `input`.
+pub async fn seen(
+    p: &Project,
+    rules: &[(oxigent_protocol::RuleBehavior, &str)],
+    mode: Option<PermissionMode>,
+    tool: &'static str,
+    input: Value,
+    callback: bool,
+) -> Seen {
+    let (handler, asked) = recording_deny();
+    let opts = Opts {
+        rules: rules.iter().map(|(b, t)| (*b, (*t).to_owned())).collect(),
+        mode,
+        home: Some(p.storage.join("home")),
+        ..Opts::default()
+    };
+    let s = p.start_with(&p.cwd, &[], false, None, callback.then_some(handler), &opts);
+    observe(s.engine, &asked, tool, input).await
+}

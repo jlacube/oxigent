@@ -339,3 +339,184 @@ proptest! {
         }
     }
 }
+
+// ---- C001-T-120: the C001-TC-037 scenarios and the C001-TC-005 extension as written --------------
+// The stub Bash tool never starts a shell (`60-test-plan.md` §8 rule 3): "no process is started"
+// and "the directory still exists" hold whenever the stub did not run.
+
+mod common;
+
+use common::settings::{Project, Seen, seen};
+use oxigent_protocol::{
+    PermissionMode,
+    RuleBehavior::{Allow, Ask, Deny},
+};
+
+async fn bash_seen(
+    rules: &[(oxigent_protocol::RuleBehavior, &str)],
+    mode: Option<PermissionMode>,
+    command: &str,
+) -> Seen {
+    let p = Project::new("bash");
+    std::fs::create_dir_all(p.cwd.join("build")).unwrap();
+    std::fs::create_dir_all(p.cwd.join("dist")).unwrap();
+    let outcome = seen(
+        &p,
+        rules,
+        mode,
+        "Bash",
+        serde_json::json!({"command": command}),
+        true,
+    )
+    .await;
+    assert!(p.cwd.join("build").exists());
+    outcome
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_wildcards_ts_0735() {
+    for (rule, command, expected) in [
+        ("Bash(make *)", "make", Seen::Silent),
+        ("Bash(make *)", "make release", Seen::Silent),
+        ("Bash(make *)", "makefile-gen", Seen::Asked),
+        ("Bash(make*)", "makefile-gen", Seen::Silent),
+        ("Bash(npm run:*)", "npm run", Seen::Silent),
+        ("Bash(npm run:*)", "npm run build", Seen::Silent),
+        ("Bash(git * main)", "git push origin main", Seen::Silent),
+        ("Bash(git * main)", "git push origin dev", Seen::Asked),
+    ] {
+        assert_eq!(
+            bash_seen(&[(Allow, rule)], None, command).await,
+            expected,
+            "{rule} {command}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_compound_with_one_unapproved_subcommand_ts_0736() {
+    for sep in [" && ", " || ", "; ", " | ", " |& ", " & ", "\n"] {
+        let command = format!("make release{sep}curl https://example.com/");
+        assert_eq!(
+            bash_seen(&[(Allow, "Bash(make release)")], None, &command).await,
+            Seen::Asked,
+            "{sep:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_allowed_and_read_only_together_ts_0737() {
+    assert_eq!(
+        bash_seen(
+            &[(Allow, "Bash(make release)")],
+            None,
+            "make release && ls dist"
+        )
+        .await,
+        Seen::Silent
+    );
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_deny_hidden_in_nested_constructs_ts_0738() {
+    for command in [
+        "echo ok; rm -rf build",
+        "(cd /work/proj && rm -rf build)",
+        "echo $(rm -rf build)",
+        "echo `rm -rf build`",
+        "for d in build; do rm -rf $d; done",
+    ] {
+        let rules = [(Deny, "Bash(rm *)"), (Allow, "Bash(echo *)")];
+        assert_eq!(
+            bash_seen(&rules, Some(PermissionMode::AcceptEdits), command).await,
+            Seen::Denied,
+            "{command}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_unparseable_commands_ts_0739() {
+    for (command, expected) in [
+        ("make release &&", Seen::Asked),
+        ("echo \"x; rm -rf ~", Seen::Asked),
+        ("rm -rf build &&", Seen::Denied),
+    ] {
+        let rules = [(Allow, "Bash(make release)"), (Deny, "Bash(rm *)")];
+        assert_eq!(
+            bash_seen(&rules, None, command).await,
+            expected,
+            "{command}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_wrapper_commands_ts_0740() {
+    for (command, expected) in [
+        ("timeout 30 make release", Seen::Silent),
+        ("nice -n 10 make release", Seen::Silent),
+        ("nohup make release", Seen::Silent),
+        ("stdbuf -oL make release", Seen::Silent),
+        ("command make release", Seen::Silent),
+        ("time make release", Seen::Silent),
+        ("timeout 5 rm -rf build", Seen::Denied),
+        ("find build -name \"*.o\" | xargs rm", Seen::Denied),
+        ("npx make release", Seen::Asked),
+        ("docker exec app make release", Seen::Asked),
+        ("direnv exec . make release", Seen::Asked),
+    ] {
+        let rules = [(Allow, "Bash(make release)"), (Deny, "Bash(rm *)")];
+        assert_eq!(
+            bash_seen(&rules, None, command).await,
+            expected,
+            "{command}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_assignments_before_a_denied_or_asked_command_ts_0741() {
+    for (command, expected) in [
+        ("FOO=1 rm -rf build", Seen::Denied),
+        ("A=1 B=\"x y\" rm -rf build", Seen::Denied),
+        ("GIT_TRACE=1 git push origin main", Seen::Asked),
+    ] {
+        let rules = [(Deny, "Bash(rm *)"), (Ask, "Bash(git push *)")];
+        assert_eq!(
+            bash_seen(&rules, None, command).await,
+            expected,
+            "{command}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_a_safe_list_assignment_keeps_the_allow_rule_ts_0742() {
+    for v in SAFE_VARIABLES {
+        let command = format!("{v}=1 make release");
+        assert_eq!(
+            bash_seen(&[(Allow, "Bash(make release)")], None, &command).await,
+            Seen::Silent,
+            "{v}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_rules_scenario_other_assignments_defeat_allow_rules_ts_0743() {
+    for command in [
+        "PATH=/tmp/evil:$PATH make release",
+        "IFS=/ make release",
+        "LD_PRELOAD=/tmp/x.so ls",
+        "DYLD_INSERT_LIBRARIES=/tmp/x.dylib ls",
+        "NOT_ON_LIST=1 make release",
+    ] {
+        assert_eq!(
+            bash_seen(&[(Allow, "Bash(make release)")], None, command).await,
+            Seen::Asked,
+            "{command}"
+        );
+    }
+}

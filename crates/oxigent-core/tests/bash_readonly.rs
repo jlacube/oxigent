@@ -298,3 +298,147 @@ fn bash_readonly_redirections_and_tee_are_file_accesses_ts_0747() {
     // A redirection does not take a read-only command out of the set: §4.6 checks the target.
     assert!(silent("echo hi > out.txt"));
 }
+
+// ---- C001-T-120: the C001-TC-038 scenarios as written ---------------------------------------------
+// The stub Bash tool never starts a shell or a network connection (`60-test-plan.md` §8 rule 3):
+// "the recording proxy receives no request" holds whenever the stub did not run.
+
+mod common;
+
+use common::settings::{Project, Seen, seen};
+use oxigent_protocol::{PermissionMode, RuleBehavior};
+
+fn project() -> Project {
+    let p = Project::new("readonly");
+    for dir in ["src", "secrets", ".git/hooks"] {
+        std::fs::create_dir_all(p.cwd.join(dir)).unwrap();
+    }
+    for file in ["README.md", "a.txt", ".env", "src/main.rs"] {
+        std::fs::write(p.cwd.join(file), "x").unwrap();
+    }
+    p
+}
+
+async fn run(
+    p: &Project,
+    rules: &[(RuleBehavior, &str)],
+    mode: Option<PermissionMode>,
+    command: &str,
+    callback: bool,
+) -> Seen {
+    seen(
+        p,
+        rules,
+        mode,
+        "Bash",
+        serde_json::json!({"command": command}),
+        callback,
+    )
+    .await
+}
+
+#[tokio::test]
+async fn bash_readonly_scenario_built_in_read_only_commands_ts_0744() {
+    let p = project();
+    for (command, rules, expected) in [
+        ("ls -la", vec![], Seen::Silent),
+        ("cat README.md", vec![], Seen::Silent),
+        ("git status", vec![], Seen::Silent),
+        ("pwd && ls src | wc -l", vec![], Seen::Silent),
+        (
+            "cat README.md",
+            vec![(RuleBehavior::Ask, "Bash(cat *)")],
+            Seen::Asked,
+        ),
+    ] {
+        assert_eq!(
+            run(&p, &rules, None, command, true).await,
+            expected,
+            "{command}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_readonly_scenario_exclusions_ts_0745() {
+    let p = project();
+    let mut rows: Vec<(String, Seen)> = [
+        "find . -name '*.tmp' -delete",
+        "find . -exec rm {} +",
+        "cat /etc/passwd",
+        "cat src/../../other/secret.txt",
+        "ls ~/.oxigent",
+        "PATH=/tmp ls",
+    ]
+    .iter()
+    .map(|c| ((*c).to_owned(), Seen::Asked))
+    .collect();
+    if cfg!(windows) {
+        rows.push((r"cat \\server\share\a.txt".to_owned(), Seen::Asked));
+    }
+    // "echo" and its arguments: 10 001 characters asked, 10 000 silent (C001-IF-011 §5).
+    rows.push((format!("echo {}", "a".repeat(10_001 - 5)), Seen::Asked));
+    rows.push((format!("echo {}", "a".repeat(10_000 - 5)), Seen::Silent));
+    for (command, expected) in rows {
+        let shown: String = command.chars().take(40).collect();
+        assert_eq!(
+            run(&p, &[], None, &command, true).await,
+            expected,
+            "{shown}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_readonly_scenario_network_commands_need_approval_ts_0746() {
+    let p = project();
+    for command in [
+        "git fetch",
+        "git pull",
+        "git ls-remote origin",
+        "git remote update",
+        "git submodule update --remote",
+        "curl -I https://example.com/",
+    ] {
+        assert_eq!(
+            run(&p, &[], None, command, false).await,
+            Seen::Denied,
+            "{command}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn bash_readonly_scenario_stricter_of_command_and_file_decision_ts_0747() {
+    let p = project();
+    let accept = Some(PermissionMode::AcceptEdits);
+    for (mode, rules, command, expected) in [
+        (accept.clone(), vec![], "echo hi > out.txt", Seen::Silent),
+        (None, vec![], "echo hi > out.txt", Seen::Asked),
+        (accept.clone(), vec![], "echo hi > /etc/motd", Seen::Asked),
+        (
+            accept.clone(),
+            vec![],
+            "echo x >> .git/hooks/pre-commit",
+            Seen::Asked,
+        ),
+        (
+            accept.clone(),
+            vec![(RuleBehavior::Deny, "Edit(/secrets/**)")],
+            "cat a.txt | tee secrets/k.txt",
+            Seen::Denied,
+        ),
+        (
+            None,
+            vec![(RuleBehavior::Deny, "Read(/.env)")],
+            "wc -l < .env",
+            Seen::Denied,
+        ),
+    ] {
+        assert_eq!(
+            run(&p, &rules, mode.clone(), command, true).await,
+            expected,
+            "{mode:?} {command}"
+        );
+    }
+}
