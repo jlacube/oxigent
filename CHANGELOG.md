@@ -8,6 +8,49 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the `o
 
 ## [Unreleased]
 
+## [0.1.0-alpha.4] - 2026-12-02
+
+C001-M-04 Built-in tools pre-release. No crate is published (`publish = false`).
+
+### Added
+
+- `oxigent-core` processes: shell location (Git Bash on Windows, with a warning when it is
+  missing) and a process runner that ends the whole process tree on timeout, interrupt or drop
+  (C001-T-048, C001-T-049); spill files for large results and saved images, readable by the
+  session through step 1a of the permission order (C001-T-054); the secondary-request ledger
+  that counts WebFetch and WebSearch usage in the run (C001-T-065).
+- `oxigent-tools`: the Bash tool with its environment, working-directory carry-over, start-dir
+  check and bounded output (C001-T-052, C001-T-053, C001-T-122); Read with token limits and
+  context-window sizing (C001-T-055, C001-T-056); Write with the prior-read rule (C001-T-057);
+  Edit with UTF-8 and UTF-16 files and single-file shell reads (C001-T-058); Glob and Grep with
+  Read-deny filtering, ignore sources, output modes and paging (C001-T-059 to C001-T-061);
+  WebFetch with URL and resolved-address checks, pinned direct connections, redirects, the
+  300 s deadline, the proxy opt-in, HTML conversion, the 15-minute cache, the 10 MiB body cap,
+  charset decoding and the content-coding refusal (C001-T-062 to C001-T-064, C001-T-123);
+  WebSearch through the server-side search tool with domain filters and the 200-per-turn cap
+  (C001-T-065); versioned description files for every built-in tool (C001-T-066).
+- `oxigent` facade: the eight built-in tools offered by default under their reference names,
+  an explicit tool selection, the key helper with its refresh on 401 or 403 (C001-T-050 parts),
+  and the `web_fetch_via_proxy` opt-in.
+- `oxigent-it`: the forwarding proxy's authority table; per-run TLS test certificates (`rcgen`,
+  ring backend, dev-dependency only); the opt-in real-API WebSearch check, run on 2026-12-02:
+  server-side search is available (C001-AS-04).
+
+### Fixed
+
+- A bare deny rule now removes a built-in tool from the model's tool definitions, as it does a
+  custom tool (C001-REQ-0717).
+
+### Known issues
+
+- Spec defects D-002, D-003, D-005, D-006, D-007 and D-008 (see 0.1.0-alpha.3) are still open.
+- D-009: the ERR-DIAG-009 text and the C001-TS-02020 canary disagree; C001-T-050 stays blocked
+  for that row (owner: fix the spec later).
+- D-010: the `env FOO=1 diff` row of C001-TS-0512 contradicts C001-IF-011 §4.3; C001-T-051 stays
+  blocked for that row (owner: fix the spec later).
+- WebFetch refuses a response that is refused for both its media type and its content coding
+  with the media-type text; the spec leaves the winning text open (CR-42).
+
 ## [0.1.0-alpha.3] - 2026-12-01
 
 C001-M-03 Permissions, settings and trust pre-release. No crate is published (`publish = false`).
