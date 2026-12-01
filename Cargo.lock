@@ -1676,6 +1676,7 @@ dependencies = [
 name = "oxigent-tools"
 version = "0.1.0-alpha.3"
 dependencies = [
+ "encoding_rs",
  "futures-util",
  "globset",
  "grep-regex",

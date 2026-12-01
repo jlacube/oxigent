@@ -105,23 +105,13 @@ impl ToolHandler for WebFetchTool {
     }
 }
 
-/// Whether a media type (without parameters, lower case) is text (C001-REQ-0618).
-#[must_use]
-pub fn is_text(media_type: &str) -> bool {
-    media_type.starts_with("text/")
-        || matches!(
-            media_type,
-            "application/json" | "application/xml" | "application/xhtml+xml"
-        )
-        || media_type.ends_with("+json")
-        || media_type.ends_with("+xml")
-}
+pub use super::headers::is_text;
 
-/// The body of an accepted page as text: UTF-8 with U+FFFD for invalid sequences. C001-T-123
-/// replaces it with the bounded reader and the character decoding.
+/// The body of an accepted page as text, decoded by byte-order mark, declared charset or UTF-8
+/// (C001-T-123; the fetch layer already capped it at 10 MiB).
 #[must_use]
 pub fn read_body(page: &Page) -> String {
-    String::from_utf8_lossy(&page.body).into_owned()
+    super::body::decode(&page.body, page.header("content-type"))
 }
 
 impl WebFetchTool {
@@ -173,6 +163,7 @@ impl WebFetchTool {
             Err(FetchError::Rejected(text)) => {
                 return Err(output(text, Some(ToolErrorKind::UrlRejected)));
             }
+            Err(FetchError::Refused(kind, text)) => return Err(output(text, Some(kind))),
             Err(FetchError::Network(text)) => {
                 let text = if text.starts_with("Fetch failed") {
                     text
@@ -182,37 +173,16 @@ impl WebFetchTool {
                 return Err(output(text, Some(ToolErrorKind::NetworkFailure)));
             }
         };
-        if page.status >= 400 {
+        // The status, media type, coding and size were checked by the fetch layer; a body without
+        // Content-Type is accepted only as UTF-8 without NUL (C001-REQ-0618).
+        let media = page
+            .header("content-type")
+            .map(|v| super::headers::media_type(v).to_ascii_lowercase());
+        if media.is_none() && (std::str::from_utf8(&page.body).is_err() || page.body.contains(&0)) {
             return Err(output(
-                format!(
-                    "Fetch failed: the page request for {url} returned HTTP {}.",
-                    page.status
-                ),
-                Some(ToolErrorKind::HttpStatus),
+                "No content type given and the content is not UTF-8 text.".to_owned(),
+                Some(ToolErrorKind::UnsupportedMediaType),
             ));
-        }
-        let media = page.header("content-type").map(|v| {
-            v.split(';')
-                .next()
-                .unwrap_or_default()
-                .trim()
-                .to_ascii_lowercase()
-        });
-        match &media {
-            Some(m) if !is_text(m) => {
-                return Err(output(
-                    format!("Fetch failed: the media type {m} is not text."),
-                    Some(ToolErrorKind::UnsupportedMediaType),
-                ));
-            }
-            None if std::str::from_utf8(&page.body).is_err() || page.body.contains(&0) => {
-                return Err(output(
-                    "Fetch failed: no media type was given and the body is not UTF-8 text."
-                        .to_owned(),
-                    Some(ToolErrorKind::UnsupportedMediaType),
-                ));
-            }
-            _ => {}
         }
         let text = read_body(&page);
         if media.as_deref() == Some("text/html") {

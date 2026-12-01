@@ -30,6 +30,7 @@ hyper-util.workspace = true
 http-body-util.workspace = true
 tokio-rustls.workspace = true
 futures-util.workspace = true
+encoding_rs.workspace = true
 rustls.workspace = true
 # Read, Write and Edit read files off the session task (spawn_blocking).
 tokio = { workspace = true, features = ["rt", "time", "io-util"] }

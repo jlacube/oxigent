@@ -13,7 +13,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use http_body_util::{BodyExt, Empty};
+use http_body_util::Empty;
 use hyper::body::Bytes;
 use hyper_util::rt::TokioIo;
 use oxigent_model::net::seam::{BoxStream, Connector};
@@ -34,12 +34,15 @@ pub enum FetchError {
     Rejected(String),
     /// The network failed (ERR-TOOL-020, `network_failure`).
     Network(String),
+    /// A response refused on its head or for its body size: the tool error kind and the text
+    /// (`http_status`, `unsupported_media_type`, `too_large`).
+    Refused(oxigent_protocol::ToolErrorKind, String),
 }
 
 impl std::fmt::Display for FetchError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Rejected(t) | Self::Network(t) => f.write_str(t),
+            Self::Rejected(t) | Self::Network(t) | Self::Refused(_, t) => f.write_str(t),
         }
     }
 }
@@ -182,7 +185,7 @@ pub async fn request(
         .map_err(|e| FetchError::Network(e.to_string()))?;
     let response = sender.send_request(req).await.map_err(net)?;
     let status = response.status().as_u16();
-    let headers = response
+    let headers: Vec<(String, String)> = response
         .headers()
         .iter()
         .map(|(k, v)| {
@@ -192,13 +195,29 @@ pub async fn request(
             )
         })
         .collect();
-    let body = response
-        .into_body()
-        .collect()
-        .await
-        .map_err(net)?
-        .to_bytes()
-        .to_vec();
+    // A redirect needs no body; any other response passes the header checks before a body byte
+    // is read, then the capped reader (C001-IF-012 §10). On a refusal the connection is closed.
+    let redirect = (300..400).contains(&status) && headers.iter().any(|(k, _)| k == "location");
+    let body = if redirect {
+        Vec::new()
+    } else if let Err((kind, text)) = super::headers::check(status, &headers) {
+        driver.abort();
+        return Err(FetchError::Refused(kind, text));
+    } else {
+        match super::body::read_capped(response.into_body()).await {
+            Ok(body) => body,
+            Err(cause) => {
+                driver.abort();
+                return Err(match cause {
+                    None => FetchError::Refused(
+                        oxigent_protocol::ToolErrorKind::TooLarge,
+                        super::headers::too_large(),
+                    ),
+                    Some(cause) => FetchError::Network(cause),
+                });
+            }
+        }
+    };
     driver.abort();
     Ok(Page {
         status,

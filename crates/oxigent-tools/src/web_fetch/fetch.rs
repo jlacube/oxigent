@@ -182,18 +182,16 @@ async fn through_proxy(
     proxy: &Url,
     cfg: &FetchConfig,
 ) -> Result<Page, FetchError> {
-    let failure = |what: String| FetchError::Network(format!("Fetch failed: the proxy {what}."));
-    let host = proxy
-        .host_str()
-        .ok_or_else(|| failure("has no host".to_owned()))?
-        .to_owned();
+    let host = proxy.host_str().unwrap_or_default().to_owned();
+    // ERR-TOOL-020: "Fetch failed: proxy <proxy host>: <cause>".
+    let failure = |what: String| FetchError::Network(format!("Fetch failed: proxy {host}: {what}"));
     let port = proxy.port_or_known_default().unwrap_or(80);
     let bare = host.trim_start_matches('[').trim_end_matches(']');
     let addrs = cfg
         .connector
         .resolve(bare, port)
         .await
-        .map_err(|e| failure(format!("could not be resolved ({e})")))?;
+        .map_err(|e| failure(format!("could not be resolved ({e}).")))?;
     let mut stream: Option<BoxStream> = None;
     for addr in addrs {
         if let Ok(Ok(s)) =
@@ -203,14 +201,14 @@ async fn through_proxy(
             break;
         }
     }
-    let mut stream = stream.ok_or_else(|| failure("could not be reached".to_owned()))?;
+    let mut stream = stream.ok_or_else(|| failure("could not be reached.".to_owned()))?;
     if proxy.scheme() == "https" {
         let name = ServerName::try_from(bare.to_owned())
-            .map_err(|e| failure(format!("has an invalid name ({e})")))?;
+            .map_err(|e| failure(format!("invalid name ({e}).")))?;
         let tls = tokio_rustls::TlsConnector::from(Arc::clone(&cfg.tls))
             .connect(name, stream)
             .await
-            .map_err(|e| failure(format!("TLS failed ({e})")))?;
+            .map_err(|e| failure(format!("TLS failed ({e}).")))?;
         stream = Box::new(tls);
     }
     if checked.url.scheme() == "http" {
@@ -225,16 +223,16 @@ async fn through_proxy(
     stream
         .write_all(format!("CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n").as_bytes())
         .await
-        .map_err(|e| failure(format!("refused the tunnel ({e})")))?;
+        .map_err(|e| failure(format!("the tunnel failed ({e}).")))?;
     let mut head = Vec::new();
     let mut byte = [0u8; 1];
     while !head.ends_with(b"\r\n\r\n") {
         let n = stream
             .read(&mut byte)
             .await
-            .map_err(|e| failure(format!("closed the tunnel ({e})")))?;
+            .map_err(|e| failure(format!("the tunnel closed ({e}).")))?;
         if n == 0 || head.len() > 16_384 {
-            return Err(failure("closed the tunnel".to_owned()));
+            return Err(failure("the tunnel closed.".to_owned()));
         }
         head.push(byte[0]);
     }
@@ -245,7 +243,7 @@ async fn through_proxy(
         .is_some_and(|code| code.starts_with('2'));
     if !ok {
         return Err(failure(format!(
-            "answered CONNECT with {}",
+            "CONNECT answered {}.",
             status_line.lines().next().unwrap_or_default()
         )));
     }

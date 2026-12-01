@@ -90,13 +90,28 @@ fn pki() -> TestPki {
     }
 }
 
-/// A page server answering every request with `body` as text/plain; records the request lines.
+/// What the page server sends, always as text/plain.
+#[derive(Clone, Copy)]
+enum Served {
+    /// This text with `Content-Length`.
+    Text(&'static str),
+    /// This many bytes "a" in chunks of 65 536 bytes.
+    Chunked(usize),
+    /// The head with this `Content-Length`, then nothing until the client closes.
+    Announced(u64),
+}
+
+/// A page server answering every request as `Served`; records the request heads.
 struct PageServer {
     addr: SocketAddr,
     lines: Arc<Mutex<Vec<String>>>,
 }
 
 async fn page_server(tls: Option<Arc<rustls::ServerConfig>>, body: &'static str) -> PageServer {
+    page_server_as(tls, Served::Text(body)).await
+}
+
+async fn page_server_as(tls: Option<Arc<rustls::ServerConfig>>, body: Served) -> PageServer {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let lines: Arc<Mutex<Vec<String>>> = Arc::default();
@@ -124,7 +139,7 @@ async fn page_server(tls: Option<Arc<rustls::ServerConfig>>, body: &'static str)
 async fn serve<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
     mut stream: S,
     seen: &Mutex<Vec<String>>,
-    body: &str,
+    body: Served,
 ) {
     let mut buf = Vec::new();
     let mut chunk = [0u8; 1024];
@@ -134,15 +149,45 @@ async fn serve<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
             Ok(n) => buf.extend_from_slice(&chunk[..n]),
         }
     }
-    let head = String::from_utf8_lossy(&buf).into_owned();
     seen.lock()
         .unwrap()
-        .push(head.lines().next().unwrap_or_default().to_owned());
-    let answer = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-        body.len()
-    );
-    let _ = stream.write_all(answer.as_bytes()).await;
+        .push(String::from_utf8_lossy(&buf).into_owned());
+    let head = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n";
+    match body {
+        Served::Text(text) => {
+            let answer = format!("{head}Content-Length: {}\r\n\r\n{text}", text.len());
+            let _ = stream.write_all(answer.as_bytes()).await;
+        }
+        Served::Chunked(size) => {
+            let _ = stream
+                .write_all(format!("{head}Transfer-Encoding: chunked\r\n\r\n").as_bytes())
+                .await;
+            let mut left = size;
+            while left > 0 {
+                let n = left.min(65_536);
+                let mut data = format!("{n:x}\r\n").into_bytes();
+                data.extend(std::iter::repeat_n(b'a', n));
+                data.extend_from_slice(b"\r\n");
+                if stream.write_all(&data).await.is_err() {
+                    return;
+                }
+                left -= n;
+            }
+            let _ = stream.write_all(b"0\r\n\r\n").await;
+        }
+        Served::Announced(length) => {
+            let _ = stream
+                .write_all(format!("{head}Content-Length: {length}\r\n\r\n").as_bytes())
+                .await;
+            let mut sink = [0u8; 64];
+            while let Ok(n) = stream.read(&mut sink).await {
+                if n == 0 {
+                    break;
+                }
+            }
+            return;
+        }
+    }
     let _ = stream.shutdown().await;
 }
 
@@ -442,4 +487,106 @@ async fn ts_0665_direct_connection_with_the_full_check() {
         drop(installed);
     }
     assert!(proxy.requests().is_empty(), "{:?}", proxy.requests());
+}
+
+const CAP: usize = 10_485_760;
+
+#[tokio::test]
+async fn ts_0673_the_cap_applies_through_the_proxy() {
+    let _serial = SERIAL.lock().await;
+    let pki = pki();
+    let rows = [
+        ("http", Served::Chunked(CAP), false),
+        ("http", Served::Chunked(CAP + 1), true),
+        ("http", Served::Announced(20_971_520), true),
+        ("https", Served::Chunked(CAP), false),
+        ("https", Served::Chunked(CAP + 1), true),
+    ];
+    for (scheme, served, refused) in rows {
+        let page =
+            page_server_as((scheme == "https").then(|| Arc::clone(&pki.server)), served).await;
+        let port = if scheme == "https" { 443 } else { 80 };
+        let proxy =
+            RecordingProxy::forwarding_to(vec![(format!("docs.example.test:{port}"), page.addr)])
+                .unwrap();
+        let url = format!("{scheme}://docs.example.test/big.txt");
+        let api = agent_loop(&url).await;
+        let connector = RecordingConnector::new()
+            .host("docs.example.test", &[ip(DOCS)])
+            .root_certificate_pem(&pki.root_pem)
+            .unwrap();
+        let _installed = Installed::new(loopback_route(
+            loopback_route(connector, api.address()),
+            proxy.address(),
+        ));
+        let variable = if scheme == "https" {
+            "HTTPS_PROXY"
+        } else {
+            "HTTP_PROXY"
+        };
+        let proxy_url = proxy.url();
+        let env = [(variable, proxy_url.as_str()), ("NO_PROXY", "127.0.0.1")];
+        let _ = fetch_query(&api, &format!("0673-{scheme}"), &env, true).await;
+        let recorded = proxy.requests();
+        assert_eq!(recorded.len(), 1, "{scheme}: {recorded:?}");
+        if scheme == "https" {
+            assert_eq!(recorded[0].target, "docs.example.test:443");
+        } else {
+            assert_eq!(recorded[0].target, "http://docs.example.test/big.txt");
+        }
+        let requests = api.requests();
+        let result = tool_result(&requests);
+        if refused {
+            assert_eq!(result["is_error"], true, "{scheme}: {result}");
+            assert!(
+                result["content"].to_string().contains("10485760 bytes"),
+                "{result}"
+            );
+            assert!(
+                secondary(&requests).is_empty(),
+                "{scheme}: no secondary request"
+            );
+        } else {
+            assert_ne!(result["is_error"], true, "{scheme}: {result}");
+            assert!(
+                !secondary(&requests).is_empty(),
+                "{scheme}: a secondary request"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn ts_0686_no_accept_encoding_through_the_proxy() {
+    let _serial = SERIAL.lock().await;
+    // The forwarding proxy passes the request headers on unchanged (except Connection), so the
+    // head the page server receives behind it is the head the proxy recorded.
+    let page = page_server(None, "faq").await;
+    let proxy = RecordingProxy::forwarding_to(vec![("docs.example.test:80".to_owned(), page.addr)])
+        .unwrap();
+    let api = agent_loop("http://docs.example.test/faq.txt").await;
+    let _installed = Installed::new(loopback_route(
+        loopback_route(
+            RecordingConnector::new().host("docs.example.test", &[ip(DOCS)]),
+            api.address(),
+        ),
+        proxy.address(),
+    ));
+    let proxy_url = proxy.url();
+    let env = [
+        ("HTTP_PROXY", proxy_url.as_str()),
+        ("NO_PROXY", "127.0.0.1"),
+    ];
+    let _ = fetch_query(&api, "0686", &env, true).await;
+    assert_eq!(
+        proxy.requests()[0].target,
+        "http://docs.example.test/faq.txt"
+    );
+    let heads = page.lines.lock().unwrap().clone();
+    assert_eq!(heads.len(), 1);
+    assert!(
+        !heads[0].to_ascii_lowercase().contains("accept-encoding"),
+        "{}",
+        heads[0]
+    );
 }
