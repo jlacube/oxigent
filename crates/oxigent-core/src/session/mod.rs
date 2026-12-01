@@ -605,6 +605,14 @@ impl Session {
                         self.emit(Message::System(SystemMessage::PermissionDenied(message)))
                             .await?;
                     }
+                    // C001-REQ-0712: a set-mode update of a callback answer is announced.
+                    if let Some(mode) = self.spec.gate.take_mode_change() {
+                        let mut status =
+                            StatusMessage::new(MessageId::new_random(), self.spec.session_id, None);
+                        status.permission_mode = Some(mode);
+                        self.emit(Message::System(SystemMessage::Status(status)))
+                            .await?;
+                    }
                     stats
                         .permission_denials
                         .extend(dispatched.denials.iter().cloned());

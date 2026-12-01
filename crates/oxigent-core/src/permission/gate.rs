@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use oxigent_model::seam::BoxFuture;
-use oxigent_protocol::{PermissionRule, PermissionUpdate, SessionId};
+use oxigent_protocol::{PermissionMode, PermissionRule, PermissionUpdate, SessionId};
 use serde_json::Value;
 
 /// The call a gate decides.
@@ -45,6 +45,12 @@ pub enum GateDecision {
 pub trait PermissionGate: Send + Sync {
     /// Decides one call.
     fn check(&self, request: GateRequest) -> BoxFuture<'static, GateDecision>;
+
+    /// The mode a callback answer set since the last call, if it changed (a set-mode update,
+    /// C001-REQ-0712): the session announces it with a status message.
+    fn take_mode_change(&self) -> Option<PermissionMode> {
+        None
+    }
 }
 
 /// Why a call reached the ask outcome (C001-IF-001 §8 `DecisionReason`).

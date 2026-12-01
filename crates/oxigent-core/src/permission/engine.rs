@@ -175,6 +175,8 @@ struct Shared {
     /// File-destination updates whose save failed: kept in effect and re-applied after a reload
     /// (C001-REQ-0763, C001-REQ-0771).
     failed: Mutex<Vec<PermissionUpdate>>,
+    /// The mode a set-mode update changed to, not yet announced (C001-REQ-0712).
+    mode_change: Mutex<Option<PermissionMode>>,
 }
 
 struct Inner {
@@ -201,6 +203,7 @@ impl PermissionEngine {
                 current: RwLock::new(Arc::new(Inner::build(config))),
                 storage: None,
                 failed: Mutex::new(Vec::new()),
+                mode_change: Mutex::new(None),
             }),
         }
     }
@@ -214,6 +217,7 @@ impl PermissionEngine {
                 current: RwLock::new(current),
                 storage: Some(storage),
                 failed: Mutex::new(Vec::new()),
+                mode_change: Mutex::new(None),
             }),
         }
     }
@@ -248,12 +252,20 @@ impl PermissionEngine {
             let mut config = current.config.clone();
             for update in updates {
                 if let PermissionUpdateKind::SetMode { mode } = &update.kind {
-                    if let Err(refusal) = config.mode.set(mode.clone()) {
-                        config.diagnostics.emit(
+                    match config.mode.set(mode.clone()) {
+                        Ok((mode, true)) => {
+                            *self
+                                .shared
+                                .mode_change
+                                .lock()
+                                .unwrap_or_else(PoisonError::into_inner) = Some(mode);
+                        }
+                        Ok(_) => {}
+                        Err(refusal) => config.diagnostics.emit(
                             DiagnosticLevel::Warning,
                             None,
                             format!("permission update set_mode refused: {refusal:?}"),
-                        );
+                        ),
                     }
                 } else {
                     update::apply(
@@ -1025,6 +1037,14 @@ impl Inner {
 }
 
 impl PermissionGate for PermissionEngine {
+    fn take_mode_change(&self) -> Option<PermissionMode> {
+        self.shared
+            .mode_change
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+    }
+
     fn check(&self, request: GateRequest) -> BoxFuture<'static, GateDecision> {
         let engine = self.clone();
         Box::pin(async move {
