@@ -1451,10 +1451,14 @@ dependencies = [
 name = "oxigent-tools"
 version = "0.1.0-alpha.3"
 dependencies = [
+ "futures-util",
  "html5ever",
  "oxigent-core",
  "oxigent-model",
  "oxigent-protocol",
+ "serde_json",
+ "tokio",
+ "tokio-util",
 ]
 
 [[package]]

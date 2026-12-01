@@ -41,6 +41,8 @@ pub struct CallOutput {
     pub content: Vec<ToolResultContent>,
     /// Whether the handler marked the result as an error.
     pub is_error: bool,
+    /// The error kind of an error result a built-in tool gives (C001-IF-002 `ToolErrorKind`).
+    pub error_kind: Option<ToolErrorKind>,
 }
 
 /// The runtime's view of a tool handler; the facade adapts the public `Tool` trait to it.
@@ -295,7 +297,11 @@ impl Dispatcher {
             joined = &mut task => joined,
         };
         let block = match joined {
-            Ok(Ok(output)) => ToolResultBlock::new(&call.id, output.content, output.is_error),
+            Ok(Ok(output)) => {
+                let mut block = ToolResultBlock::new(&call.id, output.content, output.is_error);
+                block.error_kind = output.error_kind;
+                block
+            }
             Ok(Err(text)) => error_result(&call.id, ToolErrorKind::HandlerFailed, text),
             Err(_) => error_result(
                 &call.id,

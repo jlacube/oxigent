@@ -460,6 +460,7 @@ impl ToolHandler for ToolAdapter {
             Ok(CallOutput {
                 content,
                 is_error: output.is_error,
+                error_kind: None,
             })
         })
     }

@@ -70,6 +70,7 @@ impl ToolHandler for Echo {
                     text: input["text"].as_str().unwrap_or_default().to_owned(),
                 }],
                 is_error: false,
+                error_kind: None,
             })
         })
     }
@@ -362,8 +363,13 @@ impl ToolHandler for Fixture {
                         text: format!("Order {}", input["order_id"].as_str().unwrap_or_default()),
                     }],
                     is_error: false,
+                    error_kind: None,
                 }),
-                Behavior::Content(content, is_error) => Ok(CallOutput { content, is_error }),
+                Behavior::Content(content, is_error) => Ok(CallOutput {
+                    content,
+                    is_error,
+                    error_kind: None,
+                }),
                 Behavior::Error(text) => Err(text.to_owned()),
                 Behavior::Panic(message) => {
                     runs.lock()
@@ -379,6 +385,7 @@ impl ToolHandler for Fixture {
                             text: format!("slept {}", ctx.tool_use_id),
                         }],
                         is_error: false,
+                        error_kind: None,
                     })
                 }
             };

@@ -75,6 +75,7 @@ impl ToolHandler for Blocking {
                     text: format!("done {}", ctx.tool_use_id),
                 }],
                 is_error: false,
+                error_kind: None,
             })
         })
     }
@@ -157,6 +158,7 @@ fn rig() -> Rig {
                 text: format!("ok {id}"),
             }],
             is_error: false,
+            error_kind: None,
         })
     };
     let fail: fn(&str) -> Result<CallOutput, String> = |_| Err("disk full".to_owned());
