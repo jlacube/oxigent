@@ -119,9 +119,7 @@ fn child(case: &str, test: &str, envs: &[(&str, String)]) -> (String, String) {
 async fn child_query(case: &str) {
     let api = MockApi::start().await.unwrap();
     api.push(unpriced_ok());
-    let mut builder = against(&api.base_url(), "diag-child")
-        .model(UNPRICED)
-        .env("NO_PROXY", "127.0.0.1");
+    let mut builder = against(&api.base_url(), "diag-child").model(UNPRICED);
     builder = match case {
         "unrouted" => builder.diagnostics_level(DiagnosticLevel::Debug),
         "stderr" => builder
@@ -171,6 +169,9 @@ async fn ts_01099_enabled_but_unrouted_diagnostics_stay_in_the_process() {
         ("USERPROFILE", scratch.display().to_string()),
         ("HTTPS_PROXY", proxy.url()),
         ("HTTP_PROXY", proxy.url()),
+        // The local mock server is reached directly (the env option does not reach the proxy
+        // rules, C001-IF-001 §11).
+        ("NO_PROXY", "127.0.0.1".to_owned()),
     ];
     let (stdout, stderr) = child(
         "unrouted",

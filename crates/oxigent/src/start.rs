@@ -7,6 +7,7 @@
 //! spec.
 
 use std::collections::BTreeMap;
+use std::ffi::OsString;
 use std::sync::{Arc, Mutex};
 
 use oxigent_core::credential::helper::KeyHelper;
@@ -66,20 +67,40 @@ fn config(option: &str, kind: ConfigErrorKind) -> Error {
     Error::Config(ConfigError::new(option, kind))
 }
 
-/// The session environment (C001-REQ-0815, C001-REQ-0816): the host environment read at session
-/// start, overlaid by the merged `env` settings key, then by the `env` option, which wins as a
-/// dedicated option (C001-REQ-0812). The host process environment is never modified.
-fn session_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(String, RuntimeSecret)> {
+/// The environment the runtime reads for its own configuration (C001-REQ-0815; C001-IF-001 §11):
+/// the host environment read at session start, overlaid by the merged `env` settings key. The
+/// `env` option does not reach it: the credential, base-URL and proxy variables come from the
+/// host and the settings key only. The host process environment is never modified.
+fn runtime_env(effective: &EffectiveSettings) -> Vec<(String, RuntimeSecret)> {
     let mut env = settings_env::host();
     settings_env::overlay(&mut env, &effective.env);
-    // The option's variables come last, so they win wherever the environment is looked up.
-    env.extend(
-        options
-            .env
-            .iter()
-            .map(|(name, value)| (name.clone(), value.runtime().clone())),
-    );
     env
+}
+
+/// The environment of tool subprocesses and the key helper (C001-REQ-0514 to C001-REQ-0517;
+/// C001-IF-001 §11): the host environment (none with `empty_base_env`), overlaid by the merged
+/// `env` settings key, then by the `env` option; `env_unset` names are removed.
+fn tool_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(OsString, OsString)> {
+    let mut env = if options.empty_base_env {
+        Vec::new()
+    } else {
+        settings_env::host()
+    };
+    settings_env::overlay(&mut env, &effective.env);
+    let option: BTreeMap<String, String> = options
+        .env
+        .iter()
+        .map(|(k, v)| (k.clone(), v.runtime().expose().to_owned()))
+        .collect();
+    settings_env::overlay(&mut env, &option);
+    for name in &options.env_unset {
+        let unset = BTreeMap::from([(name.clone(), String::new())]);
+        settings_env::overlay(&mut env, &unset);
+        env.retain(|(k, _)| k != name);
+    }
+    env.into_iter()
+        .map(|(k, v)| (OsString::from(k), OsString::from(v.expose())))
+        .collect()
 }
 
 /// A diagnostics dispatcher that keeps every record, to replay once the session's own exists.
@@ -160,7 +181,13 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     // ask rules, model, blocks and window; their sensitive keys are withheld (C001-REQ-0823).
     let trusted = decide_trust(o, &layers, &buffer);
     let effective = merge(&layers, trusted, o.allow_bypass_permissions, &buffer);
-    let env = session_env(o, &effective);
+    let env = runtime_env(&effective);
+    let subprocess_env = tool_env(o, &effective);
+    // The shell of the Bash tool and the key helper, discovered once per session (C001-T-048).
+    let shell = Arc::new(SessionShell::new(
+        o.git_bash_path.clone(),
+        HostEnv::from_process(),
+    ));
     let resolved = credential::resolve(&CredentialInputs {
         bearer_token: o.bearer_token.as_ref().map(|s| s.runtime()),
         api_key: o.api_key.as_ref().map(|s| s.runtime()),
@@ -236,6 +263,35 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": tool.input_schema(),
         }));
     }
+    // The Bash tool when the tool selection names it (C001-T-051, C001-T-053); the default set of
+    // built-in tools comes with C001-T-066.
+    if o.tools
+        .as_ref()
+        .is_some_and(|t| t.contains(&crate::tool::BuiltinTool::Bash))
+    {
+        let schema = oxigent_tools::bash::input_schema();
+        let compiled = compile(&schema).map_err(|e| {
+            config(
+                "tools",
+                ConfigErrorKind::InvalidInputSchema {
+                    tool: "Bash".to_owned(),
+                    reason: e.reason,
+                },
+            )
+        })?;
+        tools.push(DispatchTool {
+            handler: Arc::new(
+                oxigent_tools::bash::BashTool::new(Arc::clone(&shell))
+                    .with_env(subprocess_env.clone()),
+            ),
+            schema: Arc::new(compiled),
+        });
+        definitions.push(json!({
+            "name": "Bash",
+            "description": oxigent_tools::bash::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     let diagnostics = match &o.diagnostics {
         Some(sink) => Diagnostics::new(into_runtime_sink(Arc::clone(sink)), o.diagnostics_level),
         None => Diagnostics::disabled(),
@@ -306,16 +362,8 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
                 oxigent_protocol::CredentialSource::SettingsApiKeyHelper => "settings:apiKeyHelper",
                 _ => "option:key_helper",
             },
-            Arc::new(SessionShell::new(
-                o.git_bash_path.clone(),
-                HostEnv::from_process(),
-            )),
-            Some(
-                start_pairs
-                    .iter()
-                    .map(|(k, v)| (k.into(), v.into()))
-                    .collect(),
-            ),
+            Arc::clone(&shell),
+            Some(subprocess_env.clone()),
             o.cwd.clone(),
             diagnostics.clone(),
         ));
@@ -336,11 +384,8 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
                 .iter()
                 .map(|(k, v)| (k.as_str(), v.expose())),
         );
-        let option_proxy = proxy_vars(
-            o.env
-                .iter()
-                .map(|(k, v)| (k.as_str(), v.runtime().expose())),
-        );
+        // The `env` option does not reach the runtime's proxy variables (C001-IF-001 §11).
+        let option_proxy = BTreeMap::new();
         let file_proxy = proxy_vars(effective.env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
         let option_rules = [
             (RuleBehavior::Allow, &o.allowed_tools),

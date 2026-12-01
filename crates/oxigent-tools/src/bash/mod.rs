@@ -13,6 +13,7 @@
 
 pub mod output;
 
+use std::ffi::OsString;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -60,13 +61,22 @@ pub fn input_schema() -> Value {
 #[derive(Debug, Clone)]
 pub struct BashTool {
     shell: Arc<SessionShell>,
+    env: Option<Vec<(OsString, OsString)>>,
 }
 
 impl BashTool {
     /// The tool, running commands with `shell`.
     #[must_use]
     pub fn new(shell: Arc<SessionShell>) -> Self {
-        Self { shell }
+        Self { shell, env: None }
+    }
+
+    /// The tool, giving each command exactly `env` (the per-command environment of C001-IF-001
+    /// §11, built afresh for each command, so no change persists, C001-REQ-0514).
+    #[must_use]
+    pub fn with_env(mut self, env: Vec<(OsString, OsString)>) -> Self {
+        self.env = Some(env);
+        self
     }
 }
 
@@ -85,7 +95,8 @@ impl ToolHandler for BashTool {
         ctx: CallContext,
     ) -> BoxFuture<'static, Result<CallOutput, String>> {
         let shell = Arc::clone(&self.shell);
-        Box::pin(async move { Ok(run_call(&shell, &input, &ctx).await) })
+        let env = self.env.clone();
+        Box::pin(async move { Ok(run_call(&shell, env, &input, &ctx).await) })
     }
 }
 
@@ -97,7 +108,12 @@ fn text_output(text: String, error_kind: Option<ToolErrorKind>) -> CallOutput {
     }
 }
 
-async fn run_call(shell: &SessionShell, input: &Value, ctx: &CallContext) -> CallOutput {
+async fn run_call(
+    shell: &SessionShell,
+    env: Option<Vec<(OsString, OsString)>>,
+    input: &Value,
+    ctx: &CallContext,
+) -> CallOutput {
     let command = input["command"].as_str().unwrap_or_default();
     let timeout_ms = input["timeout"]
         .as_u64()
@@ -115,7 +131,7 @@ async fn run_call(shell: &SessionShell, input: &Value, ctx: &CallContext) -> Cal
             command.into(),
         ],
         cwd: ctx.cwd.clone(),
-        env: None,
+        env,
     };
     let finished = match run(&spec, Some(Duration::from_millis(timeout_ms)), &ctx.cancel).await {
         Ok(finished) => finished,

@@ -24,6 +24,9 @@ use serde_json::{Value, json};
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
+mod bash_call;
+pub use bash_call::bash_call;
+
 /// The recorded SSE fixtures of `fixtures/sse/` (C001-IF-014 §5 event shapes).
 pub mod fixtures {
     /// One text block, with a `ping`.
