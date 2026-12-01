@@ -19,6 +19,7 @@
 pub mod epilogue;
 pub mod output;
 pub mod paths;
+pub mod shell_read;
 pub mod shell_state;
 pub mod start_dir;
 
@@ -81,6 +82,7 @@ pub struct BashTool {
     state: Arc<ShellState>,
     inside: Option<InsideRule>,
     spill: Option<Arc<oxigent_core::store::spill::SpillDir>>,
+    read_state: Option<Arc<crate::read_state::ReadState>>,
 }
 
 impl std::fmt::Debug for BashTool {
@@ -102,7 +104,16 @@ impl BashTool {
             state: Arc::default(),
             inside: None,
             spill: None,
+            read_state: None,
         }
+    }
+
+    /// The tool, recording a single-file shell read in the session's read state for the Edit tool
+    /// (C001-REQ-0431).
+    #[must_use]
+    pub fn with_read_state(mut self, state: Arc<crate::read_state::ReadState>) -> Self {
+        self.read_state = Some(state);
+        self
     }
 
     /// The tool, spilling oversized output into the session's spill directory (C001-T-054);
@@ -305,6 +316,14 @@ impl BashTool {
             }
             Ended::Exited(status) => {
                 let code = status.code().unwrap_or(-1);
+                // C001-REQ-0431: a single-file shell read that exited with code 0.
+                if code == 0
+                    && let Some(state) = &self.read_state
+                    && let Some(file) = shell_read::file_read(command, &start)
+                    && let Ok(bytes) = std::fs::read(&file)
+                {
+                    state.record(&file, &bytes, false);
+                }
                 let outcome = report.read();
                 drop(report);
                 let inside = |dir: &Path| match &self.inside {

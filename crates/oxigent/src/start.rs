@@ -397,6 +397,38 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": schema,
         }));
     }
+    if selected(crate::tool::BuiltinTool::Edit) {
+        // C001-REQ-0429, C001-REQ-0430: the Write tool's rule.
+        let dry = gate_engine.clone();
+        let prior = oxigent_tools::write::PriorReadRule {
+            rule: table.prior_read(&model),
+            read_approved: Some(Arc::new(move |p: &std::path::Path| {
+                dry.decide("Read", &json!({"file_path": p.to_string_lossy()}))
+                    == oxigent_core::permission::engine::Outcome::Allow
+            })),
+        };
+        let schema = oxigent_tools::edit::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::edit::EditTool::new(
+                Arc::clone(&read_state),
+                prior,
+            )),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Edit".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Edit",
+            "description": oxigent_tools::edit::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
     if let Some(spill) = &spill {
         let engine = gate_engine.clone();
@@ -423,6 +455,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
                 oxigent_tools::bash::BashTool::new(Arc::clone(&shell))
                     .with_env(subprocess_env.clone())
                     .with_spill(spill.clone())
+                    .with_read_state(Arc::clone(&read_state))
                     .with_working_dirs({
                         let engine = gate_engine.clone();
                         Arc::new(move |dir: &std::path::Path| engine.inside_working_dirs(dir))
