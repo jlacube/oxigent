@@ -23,16 +23,23 @@ globset.workspace = true
 # C001-ADR-006 item 3: in-process search.
 grep-regex.workspace = true
 grep-searcher.workspace = true
+# C001-ADR-009 candidate A (C001-T-062): the WebFetch request path.
+url.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+http-body-util.workspace = true
+tokio-rustls.workspace = true
+rustls.workspace = true
 # Read, Write and Edit read files off the session task (spawn_blocking).
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["rt", "time"] }
 
 # C001-T-052: the report file is read with O_NOFOLLOW and O_NONBLOCK.
 [target.'cfg(unix)'.dependencies]
 nix = { workspace = true }
 
 [dev-dependencies]
-oxigent-model = { workspace = true, features = ["mock"] }
-tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time"] }
+oxigent-model = { workspace = true, features = ["mock", "test-connector"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "net", "io-util"] }
 tokio-util.workspace = true
 futures-util.workspace = true
 

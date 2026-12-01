@@ -1573,14 +1573,20 @@ dependencies = [
  "grep-regex",
  "grep-searcher",
  "html5ever",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
  "ignore",
  "nix",
  "oxigent-core",
  "oxigent-model",
  "oxigent-protocol",
+ "rustls",
  "serde_json",
  "tokio",
+ "tokio-rustls",
  "tokio-util",
+ "url",
 ]
 
 [[package]]
