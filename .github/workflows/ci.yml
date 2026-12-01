@@ -152,7 +152,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the user ID
         run: test "$(id -u)" = 0 && echo "running as user ID 0"
-      - name: Run the linux_root_ tests of C001-TS-0714
+      - name: Run the linux_root_ tests of C001-TS-0714 and C001-TS-0721
         shell: bash
         run: |
           if [ ! -f crates/oxigent-core/tests/modes.rs ]; then
@@ -161,6 +161,8 @@ jobs:
           fi
           apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 >/dev/null
           python3 scripts/ci/run_filtered_tests.py linux_root_ -p oxigent-core --test modes
+          # C001-T-121: the query-start rows of C001-TS-0714 need the options of the facade.
+          python3 scripts/ci/run_filtered_tests.py linux_root_ -p oxigent --test permission_modes
 
   msrv:
     name: msrv

@@ -190,3 +190,87 @@ async fn permission_modes_an_opted_in_client_can_switch_to_bypass() {
     }
     client.close().await.unwrap();
 }
+
+// ---- C001-T-121: the query-start scenarios of C001-TC-040 as written ----------------------------
+// The other C001-T-121 scenarios run in `crates/oxigent-core/tests/modes.rs`.
+
+/// Builds `builder` and starts a query; returns the error of either step, the typed error the
+/// application sees when it starts the query.
+async fn start_error(builder: oxigent::OptionsBuilder) -> Error {
+    let options = match builder.build() {
+        Ok(options) => options,
+        Err(error) => return error,
+    };
+    let mut stream = query("Hi", options);
+    match stream.next().await {
+        Some(Err(error)) => error,
+        other => panic!("the query fails at start: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn permission_modes_a_mode_outside_the_slice_is_rejected_ts_0702() {
+    for value in ["plan", "auto", "Default"] {
+        let api = MockApi::start().await.unwrap();
+        let settings = format!(r#"{{"permissions":{{"defaultMode":"{value}"}}}}"#);
+        let error = start_error(options(&api, "ts0702").settings_json(settings)).await;
+        assert_eq!(error.code(), "ERR-CFG-012", "{value}: {error:?}");
+        assert!(api.requests().is_empty(), "{value}: no model request");
+    }
+}
+
+#[tokio::test]
+async fn permission_modes_bypass_requested_without_the_opt_in_ts_0713() {
+    for programmatic in [false, true] {
+        let api = MockApi::start().await.unwrap();
+        let builder = options(&api, "ts0713");
+        let builder = if programmatic {
+            builder.settings_json(r#"{"permissions":{"defaultMode":"bypassPermissions"}}"#)
+        } else {
+            builder.permission_mode(PermissionMode::BypassPermissions)
+        };
+        let error = start_error(builder).await;
+        assert_eq!(
+            error.code(),
+            "ERR-PERM-001",
+            "programmatic {programmatic}: {error:?}"
+        );
+        assert!(api.requests().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn linux_root_permission_modes_bypass_as_root_ts_0714() {
+    if !oxigent_core::permission::root::running_as_root() {
+        eprintln!(
+            "not running as user ID 0: C001-TS-0714 runs in the test-linux-root job; its macOS row needs a root runner and is skipped"
+        );
+        return;
+    }
+    // Linux row: the permission-mode option; the user-file row (macOS in the scenario) runs on
+    // the same root runner, as the mechanism is the same.
+    for user_file in [false, true] {
+        let api = MockApi::start().await.unwrap();
+        let storage = temp_dir(&format!("ts0714-store-{user_file}"));
+        let builder = options(&api, "ts0714").allow_bypass_permissions(true);
+        let builder = if user_file {
+            std::fs::write(
+                storage.join("settings.json"),
+                r#"{"permissions":{"defaultMode":"bypassPermissions"}}"#,
+            )
+            .unwrap();
+            builder
+                .storage_dir(&storage)
+                .setting_sources([oxigent::SettingSource::User])
+        } else {
+            builder.permission_mode(PermissionMode::BypassPermissions)
+        };
+        let error = start_error(builder).await;
+        assert_eq!(
+            error.code(),
+            "ERR-PERM-002",
+            "user file {user_file}: {error:?}"
+        );
+        assert!(api.requests().is_empty());
+    }
+}

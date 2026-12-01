@@ -52,6 +52,8 @@ pub struct Started {
     pub warnings: Vec<Diagnostic>,
     /// Every warning, also those emitted later by the engine (failed saves).
     pub log: Arc<Mutex<Vec<Diagnostic>>>,
+    /// The mode of the query, as a `Client` holds it.
+    pub mode: Arc<ModeState>,
 }
 
 impl Project {
@@ -141,7 +143,7 @@ impl Project {
             assert!(errors.is_empty(), "{errors:?}");
             layers.push((Layer::Programmatic, layer));
         }
-        let effective = merge(&layers, trusted, false, &diagnostics);
+        let effective = merge(&layers, trusted, !opts.no_opt_in, &diagnostics);
         let mut rules = RuleSet::new();
         for (behavior, text) in &opts.rules {
             rules
@@ -165,6 +167,7 @@ impl Project {
                 .as_ref()
                 .map_or(PermissionMode::Default, |(_, m)| m.clone())
         });
+        let mode_state = Arc::new(ModeState::new(mode, !opts.no_opt_in));
         let engine = PermissionEngine::new(EngineConfig {
             rules,
             dirs,
@@ -172,7 +175,7 @@ impl Project {
                 reads: effective.block_reads.unwrap_or(false),
                 writes: effective.block_writes.unwrap_or(false),
             },
-            mode: Arc::new(ModeState::new(mode, true)),
+            mode: Arc::clone(&mode_state),
             cwd: cwd.to_path_buf(),
             home: opts.home.clone(),
             callback,
@@ -185,6 +188,7 @@ impl Project {
             effective,
             warnings,
             log: seen,
+            mode: mode_state,
         }
     }
 }
@@ -218,6 +222,8 @@ pub struct Opts {
     pub mode: Option<PermissionMode>,
     /// The home directory, for `~/` patterns.
     pub home: Option<PathBuf>,
+    /// The bypass opt-in is not given (it is by default).
+    pub no_opt_in: bool,
 }
 
 /// The recording permission callback of the scenarios: answers deny, counts its calls.
@@ -255,6 +261,16 @@ pub async fn observe(
     tool: &'static str,
     input: Value,
 ) -> Seen {
+    observe_text(engine, asked, tool, input).await.0
+}
+
+/// [`observe`], with the text of the tool result the model received.
+pub async fn observe_text(
+    engine: PermissionEngine,
+    asked: &std::sync::atomic::AtomicUsize,
+    tool: &'static str,
+    input: Value,
+) -> (Seen, String) {
     use super::{Behavior, Fixture, call, collect, prompt, response, spec_fixtures, text};
     let stub = Fixture::with(
         tool,
@@ -271,19 +287,26 @@ pub async fn observe(
     mock.push(response("msg_2", &[text("done")], "end_turn"));
     let mut spec = spec_fixtures(std::slice::from_ref(&stub));
     spec.gate = Arc::new(engine);
+    let mock = Arc::new(mock);
+    let client: Arc<dyn oxigent_model::seam::ModelClient> = mock.clone();
     collect(oxigent_core::session::start_query(
         spec,
-        Arc::new(mock),
+        client,
         prompt("Go"),
     ))
     .await;
+    let text = super::results_of_request(&mock, 1)
+        .first()
+        .map(super::result_text)
+        .unwrap_or_default();
     let calls = asked.load(std::sync::atomic::Ordering::SeqCst) - before;
-    match (stub.run_count(), calls) {
+    let seen = match (stub.run_count(), calls) {
         (1, 0) => Seen::Silent,
         (0, 1) => Seen::Asked,
         (0, 0) => Seen::Denied,
         other => panic!("unexpected runs and callback calls: {other:?}"),
-    }
+    };
+    (seen, text)
 }
 
 /// One call of a scenario: query-option `rules`, `mode`, the recording deny callback when
