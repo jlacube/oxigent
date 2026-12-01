@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: in-progress
+status: done
 depends_on: [C001-T-011, C001-T-036, C001-T-046]
 implements: [C001-REQ-0240, C001-REQ-0834, C001-REQ-0835, C001-REQ-0836]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0844, C001-TS-0845, C001-TS-0846, C001-TS-0856, C001-TS-08
 components: [C001-COMP-006, C001-COMP-005, C001-COMP-002]
 risk_refs: [C001-RISK-024]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 2599f05, completed_at: 2026-12-01, notes: "Turn-start reload (rules, directories, proxy variables) with swappable model client; core and facade scenarios green in CI" }
 ---
 
 # C001-T-047 — Reload permission settings at each turn start
