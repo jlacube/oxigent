@@ -47,7 +47,9 @@ mod unix {
             };
             assert_eq!(located.kind, expected, "{shell:?}");
             let out = Command::new(&located.path)
-                .args(["-c", "ps -p $$ -o comm="])
+                // As the Bash tool runs a command: through `eval` with a command after it, so the
+                // shell does not replace itself with the last command (C001-IF-012 §9).
+                .args(["-c", r#"eval "$1"; :"#, "oxigent", "ps -p $$ -o comm="])
                 .output()
                 .unwrap();
             let stdout = String::from_utf8_lossy(&out.stdout);
@@ -106,7 +108,15 @@ mod windows {
 
     fn run(bash: &Path, command: &str) -> String {
         let out = Command::new(bash).args(["-c", command]).output().unwrap();
-        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+        let stdout = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+        assert!(
+            !stdout.is_empty(),
+            "{} -c {command}: {}, stderr {}",
+            bash.display(),
+            out.status,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        stdout
     }
 
     /// `cygpath -w /` of `bash`, without the trailing separator, in lower case.
