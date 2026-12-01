@@ -932,6 +932,9 @@ async fn callback_accepting_the_suggestion_widens_nothing_else_ts_0794() {
         .join(format!("oxigent-home-ts0794-{}", std::process::id()))
         .join(".ssh");
     std::fs::create_dir_all(&ssh).unwrap();
+    // The scenario's path holds no link: use the canonical form, so the lexical path of the
+    // suggestion is also the resolved one (paths whose forms differ: defect D-008).
+    let ssh = std::fs::canonicalize(&ssh).unwrap();
     std::fs::write(ssh.join("known_hosts"), "hosts").unwrap();
     let (callback, asked) = applies_first_suggestion();
     let gate = engine_with(

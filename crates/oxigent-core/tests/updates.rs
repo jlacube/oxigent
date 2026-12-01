@@ -591,7 +591,9 @@ fn updates_a_killed_process_leaves_a_valid_file_ts_0781() {
         let output = child.wait_with_output().unwrap();
         let reported: Vec<String> = String::from_utf8_lossy(&output.stderr)
             .lines()
-            .filter_map(|l| l.strip_prefix("saved ").map(|n| format!("Bash(make k{n})")))
+            // A kill can cut the last line short: count complete numbers only.
+            .filter_map(|l| l.strip_prefix("saved ")?.trim().parse::<u32>().ok())
+            .map(|n| format!("Bash(make k{n})"))
             .collect();
         if !target.exists() {
             assert!(reported.is_empty(), "round {round}");
