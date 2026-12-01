@@ -59,17 +59,51 @@ pub fn input_schema() -> Value {
     })
 }
 
+/// The token limit of one Read call without `allow_large` (C001-REQ-0404, C001-REQ-0406).
+pub const TOKEN_LIMIT: u64 = 25_000;
+
+/// The byte limit of a whole-file Read without `allow_large` (C001-REQ-0405).
+pub const WHOLE_FILE_LIMIT: u64 = 262_144;
+
+/// The remaining context window, in tokens, for `allow_large` (C001-REQ-0407; C001-IF-012 §3).
+pub type Remaining = Arc<dyn Fn() -> u64 + Send + Sync>;
+
+/// The token estimate of a text: `ceil(utf8_byte_len / 4)` (C001-IF-012 §3).
+#[must_use]
+pub fn estimate(text: &str) -> u64 {
+    (text.len() as u64).div_ceil(4)
+}
+
 /// The Read tool of one session.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ReadTool {
     state: Arc<ReadState>,
+    remaining: Remaining,
+}
+
+impl std::fmt::Debug for ReadTool {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadTool").finish_non_exhaustive()
+    }
 }
 
 impl ReadTool {
-    /// The tool, recording reads in `state` (shared with Write and Edit).
+    /// The tool, recording reads in `state` (shared with Write and Edit); `allow_large` reads
+    /// are sized against the full token limit until [`ReadTool::with_remaining`] gives the
+    /// context window.
     #[must_use]
     pub fn new(state: Arc<ReadState>) -> Self {
-        Self { state }
+        Self {
+            state,
+            remaining: Arc::new(|| TOKEN_LIMIT),
+        }
+    }
+
+    /// The tool, sizing `allow_large` reads against `remaining` (the context account, C001-T-026).
+    #[must_use]
+    pub fn with_remaining(mut self, remaining: Remaining) -> Self {
+        self.remaining = remaining;
+        self
     }
 }
 
@@ -88,10 +122,12 @@ impl ToolHandler for ReadTool {
         ctx: CallContext,
     ) -> BoxFuture<'static, Result<CallOutput, String>> {
         let state = Arc::clone(&self.state);
+        let remaining = (self.remaining)();
         Box::pin(async move {
-            let out = tokio::task::spawn_blocking(move || read(&state, &input, &ctx.cwd))
-                .await
-                .map_err(|e| e.to_string())?;
+            let out =
+                tokio::task::spawn_blocking(move || read(&state, &input, &ctx.cwd, remaining))
+                    .await
+                    .map_err(|e| e.to_string())?;
             Ok(out)
         })
     }
@@ -116,9 +152,9 @@ pub fn resolve(file_path: &str, cwd: &Path) -> PathBuf {
     }
 }
 
-/// One Read call.
+/// One Read call; `remaining` is the context window left for an `allow_large` read.
 #[must_use]
-pub fn read(state: &ReadState, input: &Value, cwd: &Path) -> CallOutput {
+pub fn read(state: &ReadState, input: &Value, cwd: &Path, remaining: u64) -> CallOutput {
     let path = resolve(input["file_path"].as_str().unwrap_or_default(), cwd);
     let shown = path.display();
     let meta = match std::fs::metadata(&path) {
@@ -144,6 +180,18 @@ pub fn read(state: &ReadState, input: &Value, cwd: &Path) -> CallOutput {
         .filter(|e| BINARY_EXTENSIONS.contains(&e.as_str()))
     {
         return binary(&path, &ext);
+    }
+    let ranged = !input["offset"].is_null() || !input["limit"].is_null();
+    let allow_large = input["allow_large"].as_bool() == Some(true);
+    // C001-REQ-0405: a whole-file read above 256 KB, refused before reading.
+    if !ranged && !allow_large && meta.len() > WHOLE_FILE_LIMIT {
+        return output(
+            format!(
+                "{shown} is {} bytes, above the 262144-byte limit for reading a whole file. Read it in ranges with offset and limit.",
+                meta.len()
+            ),
+            Some(ToolErrorKind::TooLarge),
+        );
     }
     let bytes = match std::fs::read(&path) {
         Ok(bytes) => bytes,
@@ -176,9 +224,48 @@ pub fn read(state: &ReadState, input: &Value, cwd: &Path) -> CallOutput {
         .as_u64()
         .map_or(usize::MAX, |l| usize::try_from(l).unwrap_or(usize::MAX));
     let end = offset.saturating_sub(1).saturating_add(limit).min(total);
-    let mut out = String::new();
-    for (i, line) in lines[offset - 1..end].iter().enumerate() {
-        out.push_str(&format!("{}\t{line}\n", offset + i));
+    let numbered: Vec<String> = lines[offset - 1..end]
+        .iter()
+        .enumerate()
+        .map(|(i, line)| format!("{}\t{line}\n", offset + i))
+        .collect();
+    let out: String = numbered.concat();
+    let tokens = estimate(&out);
+    if allow_large {
+        // C001-REQ-0407, C001-REQ-0453: the remaining context replaces both limits.
+        if tokens > remaining {
+            return output(
+                format!(
+                    "{shown} (lines {offset}-{end}) is about {tokens} tokens, above the {remaining} tokens left in the context window. Read a smaller range with offset and limit."
+                ),
+                Some(ToolErrorKind::TooLarge),
+            );
+        }
+    } else if tokens > TOKEN_LIMIT {
+        if ranged {
+            // C001-REQ-0404.
+            return output(
+                format!(
+                    "Lines {offset}-{end} are about {tokens} tokens, above the 25000-token limit of one Read call. Read a smaller range with offset and limit."
+                ),
+                Some(ToolErrorKind::TooLarge),
+            );
+        }
+        // C001-REQ-0406: the leading lines within the limit, then the partial-view notice.
+        let mut kept = String::new();
+        let mut count = 0;
+        for line in &numbered {
+            if ((kept.len() + line.len()) as u64).div_ceil(4) > TOKEN_LIMIT {
+                break;
+            }
+            kept.push_str(line);
+            count += 1;
+        }
+        kept.push_str(&format!(
+            "[PARTIAL view: lines 1-{count} of {total}. Read more with offset and limit.]"
+        ));
+        state.record(&path, &bytes, true);
+        return output(kept, None);
     }
     let partial = offset > 1 || end < total;
     state.record(&path, &bytes, partial);

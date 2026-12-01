@@ -338,7 +338,16 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     if selected(crate::tool::BuiltinTool::Read) {
         let schema = oxigent_tools::read::input_schema();
         tools.push(DispatchTool {
-            handler: Arc::new(oxigent_tools::read::ReadTool::new(Arc::clone(&read_state))),
+            // allow_large reads are sized against the model's compaction threshold until the
+            // session feeds the context account of C001-T-026 (compaction, C001-T-074).
+            handler: Arc::new(
+                oxigent_tools::read::ReadTool::new(Arc::clone(&read_state)).with_remaining({
+                    let threshold =
+                        oxigent_core::context::account::ContextAccount::new(table, &model, None)
+                            .threshold();
+                    Arc::new(move || threshold)
+                }),
+            ),
             schema: Arc::new(compile(&schema).map_err(|e| {
                 config(
                     "tools",
