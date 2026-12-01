@@ -20,6 +20,7 @@ pub mod epilogue;
 pub mod output;
 pub mod paths;
 pub mod shell_state;
+pub mod start_dir;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -186,7 +187,15 @@ impl BashTool {
             }
         };
         let primary = ctx.cwd.clone();
-        let start = self.state.start_dir(&primary);
+        // C001-T-122: the start-directory check before the start.
+        let (mut start, mut start_reset) =
+            match start_dir::check(&self.state.start_dir(&primary), &primary) {
+                Ok(checked) => checked,
+                Err(text) => return text_output(text, Some(ToolErrorKind::NotFound)),
+            };
+        if start_reset {
+            self.state.set(start.clone());
+        }
         let report = match ReportFile::create() {
             Ok(report) => report,
             Err(e) => {
@@ -201,14 +210,41 @@ impl BashTool {
             prelude(shell.kind),
             epilogue::epilogue()
         );
-        let spec = RunCommand {
+        let mut spec = RunCommand {
             program: shell.path.clone(),
             args: vec!["-c".into(), script.into(), "oxigent".into(), command.into()],
             cwd: start.clone(),
             env: Some(command_env(self.env.as_deref(), report.path())),
         };
-        let finished = match run(&spec, Some(Duration::from_millis(timeout_ms)), &ctx.cancel).await
-        {
+        let timeout = Some(Duration::from_millis(timeout_ms));
+        let mut first = run(&spec, timeout, &ctx.cancel).await;
+        // A start that failed because the directory disappeared after the check gets one new
+        // start, checked the same way (C001-IF-012 §9).
+        if first.is_err() && !start.is_dir() {
+            match start_dir::check(&start, &primary) {
+                Ok((dir, _)) => {
+                    start = dir;
+                    start_reset = true;
+                    self.state.set(start.clone());
+                    spec.cwd = start.clone();
+                    first = run(&spec, timeout, &ctx.cancel).await;
+                }
+                Err(text) => {
+                    drop(report);
+                    return text_output(text, Some(ToolErrorKind::NotFound));
+                }
+            }
+        }
+        let with_notice = |mut text: String, reset: bool| {
+            if reset {
+                if !text.is_empty() && !text.ends_with('\n') {
+                    text.push('\n');
+                }
+                text.push_str(&shell_state::notice(&primary));
+            }
+            text
+        };
+        let finished = match first {
             Ok(finished) => finished,
             Err(e) => {
                 drop(report);
@@ -235,7 +271,10 @@ impl BashTool {
                 drop(report);
                 let text = format!("Command timed out after {timeout_ms} ms.\n{text}");
                 text_output(
-                    output::bounded(&text, output::FAILURE_LIMIT, &spill),
+                    with_notice(
+                        output::bounded(&text, output::FAILURE_LIMIT, &spill),
+                        start_reset,
+                    ),
                     Some(ToolErrorKind::Timeout),
                 )
             }
@@ -268,13 +307,8 @@ impl BashTool {
                 } else {
                     output::SUCCESS_LIMIT
                 };
-                let mut text = output::bounded(&text, limit, &spill);
-                if reset {
-                    if !text.is_empty() && !text.ends_with('\n') {
-                        text.push('\n');
-                    }
-                    text.push_str(&shell_state::notice(&primary));
-                }
+                // One notice per tool result, also when the start and the report both reset.
+                let text = with_notice(output::bounded(&text, limit, &spill), reset || start_reset);
                 text_output(text, failed.then_some(ToolErrorKind::CommandFailed))
             }
         }
