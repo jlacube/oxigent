@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-051, C001-T-057]
 implements: [C001-REQ-0420, C001-REQ-0421, C001-REQ-0422, C001-REQ-0423, C001-REQ-0424, C001-REQ-0425, C001-REQ-0426, C001-REQ-0427, C001-REQ-0428, C001-REQ-0429, C001-REQ-0430, C001-REQ-0431]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0449, C001-TS-0450, C001-TS-0451, C001-TS-0452, C001-TS-04
 components: [C001-COMP-011, C001-COMP-012]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 7dc8081, completed_at: 2026-12-01, notes: "Edit tool, encodings and single-file shell reads; CI green on cb66691" }
 ---
 
 # C001-T-058 — Edit tool, encodings and single-file shell reads

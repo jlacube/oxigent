@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-055]
 implements: [C001-REQ-0414, C001-REQ-0415, C001-REQ-0416, C001-REQ-0417, C001-REQ-0418, C001-REQ-0419]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0430, C001-TS-0431, C001-TS-0432, C001-TS-0433, C001-TS-04
 components: [C001-COMP-011]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: f8b01fe, completed_at: 2026-12-01, notes: "Write tool and the prior-read rule; macOS TS-0786 expectation fixed in ea1a997; CI green on cb66691" }
 ---
 
 # C001-T-057 — Write tool and the prior-read rule

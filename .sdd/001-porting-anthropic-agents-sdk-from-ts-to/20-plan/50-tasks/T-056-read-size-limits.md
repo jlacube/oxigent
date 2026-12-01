@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-026, C001-T-055]
 implements: [C001-REQ-0404, C001-REQ-0405, C001-REQ-0406, C001-REQ-0407, C001-REQ-0453]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0410, C001-TS-0411, C001-TS-0412, C001-TS-0413, C001-TS-04
 components: [C001-COMP-011, C001-COMP-008]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: "1e56341", completed_at: 2026-12-01, notes: "Read tool token limits and context-window sizing; CI green on cb66691" }
 ---
 
 # C001-T-056 — Read tool: token limits and context-window sizing

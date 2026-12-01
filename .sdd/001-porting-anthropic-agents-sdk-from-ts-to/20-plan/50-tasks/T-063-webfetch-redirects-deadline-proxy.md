@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-062]
 implements: [C001-REQ-0614, C001-REQ-0615, C001-REQ-0616, C001-REQ-0629, C001-REQ-0634]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0628, C001-TS-0629, C001-TS-0630, C001-TS-0631, C001-TS-06
 components: [C001-COMP-013, C001-COMP-002, C001-COMP-014]
 risk_refs: [C001-RISK-024]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 7e411df, completed_at: 2026-12-01, notes: "WebFetch redirects, 300 s deadline and proxy opt-in at the fetch layer; CI green on cb66691" }
 ---
 
 # C001-T-063 — WebFetch networking: redirects, deadline and the proxy opt-in

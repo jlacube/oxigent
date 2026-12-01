@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-003, C001-T-022, C001-T-041]
 implements: [C001-REQ-0432, C001-REQ-0433, C001-REQ-0434, C001-REQ-0435, C001-REQ-0436, C001-REQ-0437, C001-REQ-0747]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0470, C001-TS-0471, C001-TS-0472, C001-TS-0473, C001-TS-04
 components: [C001-COMP-011, C001-COMP-005]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: a5e4fe5, completed_at: 2026-12-01, notes: "Glob tool and Read-deny result filtering; CI green on cb66691" }
 ---
 
 # C001-T-059 — Glob tool and Read-deny result filtering

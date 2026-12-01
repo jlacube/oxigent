@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: done
 depends_on: [C001-T-003, C001-T-011]
 implements: [C001-REQ-0612, C001-REQ-0613, C001-REQ-0628]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0623, C001-TS-0624, C001-TS-0625, C001-TS-0626, C001-TS-06
 components: [C001-COMP-013, C001-COMP-002]
 risk_refs: [C001-RISK-024]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: f656217, completed_at: 2026-12-01, notes: "WebFetch URL and host checks, resolved-address check and pinned requests; CI green on cb66691" }
 ---
 
 # C001-T-062 — WebFetch networking: URL parsing, host checks and pinned direct connections
