@@ -168,9 +168,7 @@ pub fn read(state: &ReadState, input: &Value, cwd: &Path, remaining: u64) -> Cal
     };
     if meta.is_dir() {
         return output(
-            format!(
-                "{shown} is a directory; list it with the Glob tool or the Bash tool (ls)."
-            ),
+            format!("{shown} is a directory; list it with the Glob tool or the Bash tool (ls)."),
             Some(ToolErrorKind::IsDirectory),
         );
     }

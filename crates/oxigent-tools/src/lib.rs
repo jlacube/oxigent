@@ -9,3 +9,4 @@ pub mod read;
 pub mod read_state;
 #[doc(hidden)]
 pub mod web_fetch;
+pub mod write;

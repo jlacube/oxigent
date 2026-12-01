@@ -364,6 +364,39 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": schema,
         }));
     }
+    if selected(crate::tool::BuiltinTool::Write) {
+        // C001-REQ-0418, C001-REQ-0419: the table's rule for the session's model; the relaxed
+        // rule's dry run is the engine's decision on a Read call, without the callback.
+        let dry = gate_engine.clone();
+        let prior = oxigent_tools::write::PriorReadRule {
+            rule: table.prior_read(&model),
+            read_approved: Some(Arc::new(move |p: &std::path::Path| {
+                dry.decide("Read", &json!({"file_path": p.to_string_lossy()}))
+                    == oxigent_core::permission::engine::Outcome::Allow
+            })),
+        };
+        let schema = oxigent_tools::write::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::write::WriteTool::new(
+                Arc::clone(&read_state),
+                prior,
+            )),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Write".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Write",
+            "description": oxigent_tools::write::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
     if let Some(spill) = &spill {
         let engine = gate_engine.clone();
