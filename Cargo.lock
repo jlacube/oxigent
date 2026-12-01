@@ -1453,6 +1453,7 @@ version = "0.1.0-alpha.3"
 dependencies = [
  "futures-util",
  "html5ever",
+ "nix",
  "oxigent-core",
  "oxigent-model",
  "oxigent-protocol",

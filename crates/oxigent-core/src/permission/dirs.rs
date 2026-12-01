@@ -130,6 +130,24 @@ impl WorkingDirs {
                 })
         })
     }
+
+    /// Whether the path's physical (resolved) form lies inside the physical form of a working
+    /// directory: the rule of the Bash tool's directory carry-over, "compared on physical paths
+    /// under the case rule" (C001-IF-012 §9 step 6), where a working directory given through a
+    /// link still holds its physical subdirectories.
+    #[must_use]
+    pub fn contains_physical(&self, forms: &PathForms, case: CaseRule) -> bool {
+        let Some(resolved) = forms.resolved() else {
+            return false;
+        };
+        case.comparisons().iter().all(|lower| {
+            self.all().any(|d| {
+                d.canonical
+                    .as_deref()
+                    .is_some_and(|c| within(resolved, c, *lower))
+            })
+        })
+    }
 }
 
 /// The settings `permissions.blockReadsOutsideWorkingDirectories` and

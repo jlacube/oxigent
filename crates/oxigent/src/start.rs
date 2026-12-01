@@ -263,35 +263,6 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": tool.input_schema(),
         }));
     }
-    // The Bash tool when the tool selection names it (C001-T-051, C001-T-053); the default set of
-    // built-in tools comes with C001-T-066.
-    if o.tools
-        .as_ref()
-        .is_some_and(|t| t.contains(&crate::tool::BuiltinTool::Bash))
-    {
-        let schema = oxigent_tools::bash::input_schema();
-        let compiled = compile(&schema).map_err(|e| {
-            config(
-                "tools",
-                ConfigErrorKind::InvalidInputSchema {
-                    tool: "Bash".to_owned(),
-                    reason: e.reason,
-                },
-            )
-        })?;
-        tools.push(DispatchTool {
-            handler: Arc::new(
-                oxigent_tools::bash::BashTool::new(Arc::clone(&shell))
-                    .with_env(subprocess_env.clone()),
-            ),
-            schema: Arc::new(compiled),
-        });
-        definitions.push(json!({
-            "name": "Bash",
-            "description": oxigent_tools::bash::DESCRIPTION,
-            "input_schema": schema,
-        }));
-    }
     let diagnostics = match &o.diagnostics {
         Some(sink) => Diagnostics::new(into_runtime_sink(Arc::clone(sink)), o.diagnostics_level),
         None => Diagnostics::disabled(),
@@ -354,6 +325,39 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // The Bash tool when the tool selection names it (C001-T-051, C001-T-053); the default set of
+    // built-in tools comes with C001-T-066.
+    if o.tools
+        .as_ref()
+        .is_some_and(|t| t.contains(&crate::tool::BuiltinTool::Bash))
+    {
+        let schema = oxigent_tools::bash::input_schema();
+        let compiled = compile(&schema).map_err(|e| {
+            config(
+                "tools",
+                ConfigErrorKind::InvalidInputSchema {
+                    tool: "Bash".to_owned(),
+                    reason: e.reason,
+                },
+            )
+        })?;
+        tools.push(DispatchTool {
+            handler: Arc::new(
+                oxigent_tools::bash::BashTool::new(Arc::clone(&shell))
+                    .with_env(subprocess_env.clone())
+                    .with_working_dirs({
+                        let engine = gate_engine.clone();
+                        Arc::new(move |dir: &std::path::Path| engine.inside_working_dirs(dir))
+                    }),
+            ),
+            schema: Arc::new(compiled),
+        });
+        definitions.push(json!({
+            "name": "Bash",
+            "description": oxigent_tools::bash::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     // C001-T-050: the key helper, run with the environment of the Bash tool's commands.
     let helper = helper_command.map(|command| {
         let helper = Arc::new(KeyHelper::new(

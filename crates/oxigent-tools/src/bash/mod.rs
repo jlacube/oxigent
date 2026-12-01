@@ -1,30 +1,42 @@
-//! The Bash tool (C001-COMP-012; C001-T-051; C001-IF-012 §9, C001-IF-013).
+//! The Bash tool (C001-COMP-012; C001-T-051, C001-T-052, C001-T-053; C001-IF-012 §9,
+//! C001-IF-013).
 //!
 //! One new shell process per command (C001-REQ-0501), through the process runner of C001-T-049
-//! in the shell of C001-T-048: `<shell> -c 'eval "$1"' oxigent <command>`. The result text is
-//! standard output, then `[stderr]` and standard error when there is any, then
-//! `[exit code <n>]` for a non-zero exit. A non-zero exit is an error result of kind
-//! `command_failed`, except exit 1 of a listed command (C001-REQ-0506), decided on the first
-//! subcommand of the command model after assignments and wrappers (C001-IF-011 §4.3). Timeouts:
-//! 120 000 ms by default, requests capped at 600 000 ms; on expiry the tree is stopped and the
-//! error result of kind `timeout` holds the output so far (C001-REQ-0503 to C001-REQ-0505).
-//! Output above the size limit is spilled ([`output`]). The start-up files, the directory
-//! carry-over and the environment overlay come with C001-T-052 and C001-T-053.
+//! in the shell of C001-T-048: `<shell> -c '<prelude>; eval "$1"; <epilogue>' oxigent <command>`,
+//! started in the session's current directory ([`shell_state`]). The prelude sources
+//! `~/.bashrc` or `~/.zshrc` when it exists and enables alias expansion (C001-REQ-0508); the
+//! epilogue writes the final directory to the command's report file ([`epilogue`]), from which
+//! the next start directory is decided (C001-REQ-0510 to C001-REQ-0513, C001-REQ-0527).
+//!
+//! The result text is standard output, then `[stderr]` and standard error when there is any,
+//! then `[exit code <n>]` for a non-zero exit, then the reset notice when there is one. A
+//! non-zero exit is an error result of kind `command_failed`, except exit 1 of a listed command
+//! (C001-REQ-0506), decided on the first subcommand of the command model after assignments and
+//! wrappers (C001-IF-011 §4.3). Timeouts: 120 000 ms by default, requests capped at 600 000 ms;
+//! on expiry the tree is stopped and the error result of kind `timeout` holds the output so far
+//! (C001-REQ-0503 to C001-REQ-0505). Output above the size limit is spilled ([`output`]).
 
+pub mod epilogue;
 pub mod output;
+pub mod paths;
+pub mod shell_state;
 
 use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 use oxigent_core::permission::bash::analyse;
 use oxigent_core::permission::bash::model::{Analysis, Purpose};
 use oxigent_core::process::runner::{Ended, RunCommand, StopReason, run};
-use oxigent_core::process::shell::SessionShell;
+use oxigent_core::process::shell::{SessionShell, ShellKind};
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, ToolHandler};
 use oxigent_model::seam::BoxFuture;
 use oxigent_protocol::{ToolErrorKind, ToolResultContent};
 use serde_json::{Value, json};
+
+use epilogue::ReportFile;
+use shell_state::ShellState;
 
 /// The timeout of a call that requests none, in milliseconds.
 pub const DEFAULT_TIMEOUT_MS: u64 = 120_000;
@@ -57,18 +69,37 @@ pub fn input_schema() -> Value {
     })
 }
 
+/// Whether a directory lies inside the session's working directories.
+pub type InsideRule = Arc<dyn Fn(&Path) -> bool + Send + Sync>;
+
 /// The Bash tool of one session.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct BashTool {
     shell: Arc<SessionShell>,
     env: Option<Vec<(OsString, OsString)>>,
+    state: Arc<ShellState>,
+    inside: Option<InsideRule>,
+}
+
+impl std::fmt::Debug for BashTool {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BashTool")
+            .field("shell", &self.shell)
+            .field("state", &self.state)
+            .finish_non_exhaustive()
+    }
 }
 
 impl BashTool {
     /// The tool, running commands with `shell`.
     #[must_use]
     pub fn new(shell: Arc<SessionShell>) -> Self {
-        Self { shell, env: None }
+        Self {
+            shell,
+            env: None,
+            state: Arc::default(),
+            inside: None,
+        }
     }
 
     /// The tool, giving each command exactly `env` (the per-command environment of C001-IF-001
@@ -76,6 +107,14 @@ impl BashTool {
     #[must_use]
     pub fn with_env(mut self, env: Vec<(OsString, OsString)>) -> Self {
         self.env = Some(env);
+        self
+    }
+
+    /// The tool, deciding "inside the working directories" with `inside` (the permission
+    /// engine's working directories, C001-IF-011 §8); without it, inside the primary one.
+    #[must_use]
+    pub fn with_working_dirs(mut self, inside: InsideRule) -> Self {
+        self.inside = Some(inside);
         self
     }
 }
@@ -94,9 +133,8 @@ impl ToolHandler for BashTool {
         input: Value,
         ctx: CallContext,
     ) -> BoxFuture<'static, Result<CallOutput, String>> {
-        let shell = Arc::clone(&self.shell);
-        let env = self.env.clone();
-        Box::pin(async move { Ok(run_call(&shell, env, &input, &ctx).await) })
+        let tool = self.clone();
+        Box::pin(async move { Ok(tool.run_call(&input, &ctx).await) })
     }
 }
 
@@ -108,82 +146,146 @@ fn text_output(text: String, error_kind: Option<ToolErrorKind>) -> CallOutput {
     }
 }
 
-async fn run_call(
-    shell: &SessionShell,
-    env: Option<Vec<(OsString, OsString)>>,
-    input: &Value,
-    ctx: &CallContext,
-) -> CallOutput {
-    let command = input["command"].as_str().unwrap_or_default();
-    let timeout_ms = input["timeout"]
-        .as_u64()
-        .map_or(DEFAULT_TIMEOUT_MS, |t| t.min(MAX_TIMEOUT_MS));
-    let shell = match shell.get() {
-        Ok(shell) => shell,
-        Err(missing) => return text_output(missing.text(), Some(ToolErrorKind::ShellNotFound)),
-    };
-    let spec = RunCommand {
-        program: shell.path.clone(),
-        args: vec![
-            "-c".into(),
-            r#"eval "$1""#.into(),
-            "oxigent".into(),
-            command.into(),
-        ],
-        cwd: ctx.cwd.clone(),
-        env,
-    };
-    let finished = match run(&spec, Some(Duration::from_millis(timeout_ms)), &ctx.cancel).await {
-        Ok(finished) => finished,
-        Err(e) => {
-            return text_output(
-                format!("The command could not start: {e}"),
-                Some(ToolErrorKind::CommandFailed),
-            );
-        }
-    };
-    let stdout = String::from_utf8_lossy(&finished.stdout);
-    let stderr = String::from_utf8_lossy(&finished.stderr);
-    let mut text = stdout.into_owned();
-    if !stderr.is_empty() {
-        if !text.is_empty() && !text.ends_with('\n') {
-            text.push('\n');
-        }
-        text.push_str("[stderr]\n");
-        text.push_str(&stderr);
+/// The prelude of `kind` (C001-REQ-0508).
+fn prelude(kind: ShellKind) -> &'static str {
+    match kind {
+        ShellKind::Bash => "if [ -f ~/.bashrc ]; then . ~/.bashrc; fi; shopt -s expand_aliases",
+        ShellKind::Zsh => "if [ -f ~/.zshrc ]; then . ~/.zshrc; fi; setopt aliases",
     }
-    let spill = output::spill_path(&ctx.tool_use_id);
-    match finished.ended {
-        Ended::Stopped(StopReason::Timeout) => {
-            let text = format!("Command timed out after {timeout_ms} ms.\n{text}");
-            text_output(
-                output::bounded(&text, output::FAILURE_LIMIT, &spill),
-                Some(ToolErrorKind::Timeout),
-            )
+}
+
+/// `env` (or the host environment) with the report variable set last (C001-REQ-0529).
+fn command_env(env: Option<&[(OsString, OsString)]>, report: &Path) -> Vec<(OsString, OsString)> {
+    let mut vars: Vec<(OsString, OsString)> = match env {
+        Some(env) => env.to_vec(),
+        None => std::env::vars_os().collect(),
+    };
+    let same = |name: &OsString| {
+        let name = name.to_string_lossy();
+        if cfg!(windows) {
+            name.eq_ignore_ascii_case(epilogue::VARIABLE)
+        } else {
+            name == epilogue::VARIABLE
         }
-        Ended::Stopped(StopReason::Cancelled) => text_output(
-            oxigent_core::tools::dispatch::INTERRUPTED_TEXT.to_owned(),
-            Some(ToolErrorKind::Interrupted),
-        ),
-        Ended::Exited(status) => {
-            let code = status.code().unwrap_or(-1);
-            let failed = code != 0 && !(code == 1 && exit_1_is_valid(command));
-            if code != 0 {
-                if !text.is_empty() && !text.ends_with('\n') {
-                    text.push('\n');
-                }
-                text.push_str(&format!("[exit code {code}]"));
+    };
+    vars.retain(|(k, _)| !same(k));
+    vars.push((epilogue::VARIABLE.into(), paths::shell_form(report).into()));
+    vars
+}
+
+impl BashTool {
+    async fn run_call(&self, input: &Value, ctx: &CallContext) -> CallOutput {
+        let command = input["command"].as_str().unwrap_or_default();
+        let timeout_ms = input["timeout"]
+            .as_u64()
+            .map_or(DEFAULT_TIMEOUT_MS, |t| t.min(MAX_TIMEOUT_MS));
+        let shell = match self.shell.get() {
+            Ok(shell) => shell,
+            Err(missing) => {
+                return text_output(missing.text(), Some(ToolErrorKind::ShellNotFound));
             }
-            let limit = if failed {
-                output::FAILURE_LIMIT
-            } else {
-                output::SUCCESS_LIMIT
-            };
-            text_output(
-                output::bounded(&text, limit, &spill),
-                failed.then_some(ToolErrorKind::CommandFailed),
-            )
+        };
+        let primary = ctx.cwd.clone();
+        let start = self.state.start_dir(&primary);
+        let report = match ReportFile::create() {
+            Ok(report) => report,
+            Err(e) => {
+                return text_output(
+                    format!("The command could not start: no directory report file ({e})"),
+                    Some(ToolErrorKind::CommandFailed),
+                );
+            }
+        };
+        let script = format!(
+            "{}; eval \"$1\"; {}",
+            prelude(shell.kind),
+            epilogue::epilogue()
+        );
+        let spec = RunCommand {
+            program: shell.path.clone(),
+            args: vec!["-c".into(), script.into(), "oxigent".into(), command.into()],
+            cwd: start.clone(),
+            env: Some(command_env(self.env.as_deref(), report.path())),
+        };
+        let finished = match run(&spec, Some(Duration::from_millis(timeout_ms)), &ctx.cancel).await
+        {
+            Ok(finished) => finished,
+            Err(e) => {
+                drop(report);
+                return text_output(
+                    format!("The command could not start: {e}"),
+                    Some(ToolErrorKind::CommandFailed),
+                );
+            }
+        };
+        let stdout = String::from_utf8_lossy(&finished.stdout);
+        let stderr = String::from_utf8_lossy(&finished.stderr);
+        let mut text = stdout.into_owned();
+        if !stderr.is_empty() {
+            if !text.is_empty() && !text.ends_with('\n') {
+                text.push('\n');
+            }
+            text.push_str("[stderr]\n");
+            text.push_str(&stderr);
         }
+        let spill = output::spill_path(&ctx.tool_use_id);
+        match finished.ended {
+            // A call the runtime stopped gives no report: the start directory stays.
+            Ended::Stopped(StopReason::Timeout) => {
+                drop(report);
+                let text = format!("Command timed out after {timeout_ms} ms.\n{text}");
+                text_output(
+                    output::bounded(&text, output::FAILURE_LIMIT, &spill),
+                    Some(ToolErrorKind::Timeout),
+                )
+            }
+            Ended::Stopped(StopReason::Cancelled) => {
+                drop(report);
+                text_output(
+                    oxigent_core::tools::dispatch::INTERRUPTED_TEXT.to_owned(),
+                    Some(ToolErrorKind::Interrupted),
+                )
+            }
+            Ended::Exited(status) => {
+                let code = status.code().unwrap_or(-1);
+                let outcome = report.read();
+                drop(report);
+                let inside = |dir: &Path| match &self.inside {
+                    Some(rule) => rule(dir),
+                    None => shell_state::inside_primary(&primary, dir),
+                };
+                let (next, reset) = shell_state::next(&start, &primary, code, &outcome, &inside);
+                self.state.set(next);
+                let failed = code != 0 && !(code == 1 && exit_1_is_valid(command));
+                if code != 0 {
+                    if !text.is_empty() && !text.ends_with('\n') {
+                        text.push('\n');
+                    }
+                    text.push_str(&format!("[exit code {code}]"));
+                }
+                let limit = if failed {
+                    output::FAILURE_LIMIT
+                } else {
+                    output::SUCCESS_LIMIT
+                };
+                let mut text = output::bounded(&text, limit, &spill);
+                if reset {
+                    if !text.is_empty() && !text.ends_with('\n') {
+                        text.push('\n');
+                    }
+                    text.push_str(&shell_state::notice(&primary));
+                }
+                text_output(text, failed.then_some(ToolErrorKind::CommandFailed))
+            }
+        }
+    }
+}
+
+impl BashTool {
+    /// The next start directory.
+    #[must_use]
+    pub fn current_dir(&self, primary: &Path) -> PathBuf {
+        self.state.start_dir(primary)
     }
 }
 

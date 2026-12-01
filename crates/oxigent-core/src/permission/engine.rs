@@ -238,6 +238,18 @@ impl PermissionEngine {
         self.snapshot().config.rules.clone()
     }
 
+    /// Whether `dir` lies inside the working directories in effect, compared on both path forms
+    /// under the case rule (C001-IF-011 §8): the Bash tool's directory carry-over (C001-T-052).
+    #[must_use]
+    pub fn inside_working_dirs(&self, dir: &Path) -> bool {
+        let inner = self.snapshot();
+        let forms = crate::permission::path::forms(dir, &inner.config.cwd);
+        inner
+            .config
+            .dirs
+            .contains_physical(&forms, crate::permission::case_rule::case_rule_at(dir))
+    }
+
     /// Applies `updates` to the running session, each to its destination's layer only, before
     /// the next check (C001-REQ-0758, C001-REQ-0769); `SetMode` sets the mode. Then saves every
     /// file-destination update (blocking); a failed save warns, naming the file, and keeps the

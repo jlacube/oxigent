@@ -63,10 +63,25 @@ fn engine(cwd: &Path, allow_bash: bool, callback: Option<GateCallback>) -> Permi
     })
 }
 
+/// The host environment with HOME (and USERPROFILE) on an empty directory, so the host's
+/// start-up files do not run in the tests' commands.
+pub fn isolated_env() -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
+    let home = workdir("home");
+    let mut env: Vec<_> = std::env::vars_os()
+        .filter(|(k, _)| {
+            let k = k.to_string_lossy();
+            !k.eq_ignore_ascii_case("HOME") && !k.eq_ignore_ascii_case("USERPROFILE")
+        })
+        .collect();
+    env.push(("HOME".into(), home.clone().into_os_string()));
+    env.push(("USERPROFILE".into(), home.into_os_string()));
+    env
+}
+
 fn dispatcher(cwd: &Path, gate: PermissionEngine) -> Dispatcher {
     let shell = Arc::new(SessionShell::new(None, HostEnv::from_process()));
     let tool = DispatchTool {
-        handler: Arc::new(BashTool::new(shell)),
+        handler: Arc::new(BashTool::new(shell).with_env(isolated_env())),
         schema: Arc::new(compile(&input_schema()).unwrap()),
     };
     Dispatcher::new(

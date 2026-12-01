@@ -18,6 +18,10 @@ oxigent-core.workspace = true
 html5ever.workspace = true
 serde_json.workspace = true
 
+# C001-T-052: the report file is read with O_NOFOLLOW and O_NONBLOCK.
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true }
+
 [dev-dependencies]
 oxigent-model = { workspace = true, features = ["mock"] }
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time"] }
