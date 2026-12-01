@@ -147,6 +147,11 @@ mod windows {
             }
             std::fs::copy(src.join("bin/bash.exe"), p.join("bin/bash.exe")).unwrap();
             std::fs::copy(src.join("cmd/git.exe"), p.join("cmd/git.exe")).unwrap();
+            // Newer launchers find the top level by the git.exe of mingw64\bin.
+            let mingw_git = src.join("mingw64/bin/git.exe");
+            if mingw_git.exists() {
+                std::fs::copy(&mingw_git, p.join("mingw64/bin/git.exe")).unwrap();
+            }
             for entry in std::fs::read_dir(src.join("usr/bin")).unwrap() {
                 let path = entry.unwrap().path();
                 let name = path.file_name().unwrap().to_string_lossy().to_lowercase();
