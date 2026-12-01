@@ -104,6 +104,26 @@ impl Project {
         programmatic: Option<Value>,
         callback: Option<GateCallback>,
     ) -> Started {
+        self.start_with(
+            cwd,
+            sources,
+            trusted,
+            programmatic,
+            callback,
+            &Opts::default(),
+        )
+    }
+
+    /// [`Project::start`] with query options: option rules, option directories and a mode.
+    pub fn start_with(
+        &self,
+        cwd: &Path,
+        sources: &[Source],
+        trusted: bool,
+        programmatic: Option<Value>,
+        callback: Option<GateCallback>,
+        opts: &Opts,
+    ) -> Started {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let log = Arc::clone(&seen);
         let sink: Sink = Arc::new(move |d: &Diagnostic| log.lock().unwrap().push(d.clone()));
@@ -123,18 +143,28 @@ impl Project {
         }
         let effective = merge(&layers, trusted, false, &diagnostics);
         let mut rules = RuleSet::new();
+        for (behavior, text) in &opts.rules {
+            rules
+                .add_text(Layer::Options, *behavior, text, &diagnostics)
+                .unwrap();
+        }
         for (layer, behavior, text) in &effective.rules {
             let _ = rules.add_text(*layer, *behavior, text, &diagnostics);
         }
         let mut dirs = WorkingDirs::new(DirForms::of(cwd, cwd));
+        for dir in &opts.dirs {
+            dirs.add(Layer::Options, DirForms::of(dir, cwd), case_rule_at(dir));
+        }
         for (layer, dir) in &effective.additional_directories {
             let path = cwd.join(dir);
             dirs.add(*layer, DirForms::of(&path, cwd), case_rule_at(&path));
         }
-        let mode = effective
-            .default_mode
-            .as_ref()
-            .map_or(PermissionMode::Default, |(_, m)| m.clone());
+        let mode = opts.mode.clone().unwrap_or_else(|| {
+            effective
+                .default_mode
+                .as_ref()
+                .map_or(PermissionMode::Default, |(_, m)| m.clone())
+        });
         let engine = PermissionEngine::new(EngineConfig {
             rules,
             dirs,
@@ -142,9 +172,9 @@ impl Project {
                 reads: effective.block_reads.unwrap_or(false),
                 writes: effective.block_writes.unwrap_or(false),
             },
-            mode: Arc::new(ModeState::new(mode, false)),
+            mode: Arc::new(ModeState::new(mode, true)),
             cwd: cwd.to_path_buf(),
-            home: None,
+            home: opts.home.clone(),
             callback,
             diagnostics: diagnostics.clone(),
         })
@@ -175,4 +205,83 @@ pub fn cloned() -> Value {
 pub fn recorded(storage: &Path, cwd: &Path) -> bool {
     let canonical = canonical_path(cwd).unwrap();
     matches!(oxigent_core::trust::read_record(storage), oxigent_core::trust::RecordRead::Paths(p) if p.contains(&canonical))
+}
+
+/// Query options of a scenario.
+#[derive(Default)]
+pub struct Opts {
+    /// Allowed-tools (allow) and disallowed-tools (deny) rules.
+    pub rules: Vec<(oxigent_protocol::RuleBehavior, String)>,
+    /// The additional-directories option.
+    pub dirs: Vec<PathBuf>,
+    /// The permission-mode option.
+    pub mode: Option<PermissionMode>,
+    /// The home directory, for `~/` patterns.
+    pub home: Option<PathBuf>,
+}
+
+/// The recording permission callback of the scenarios: answers deny, counts its calls.
+pub fn recording_deny() -> (GateCallback, Arc<std::sync::atomic::AtomicUsize>) {
+    let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let count = Arc::clone(&asked);
+    let callback: GateCallback = Arc::new(move |_| {
+        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Box::pin(async {
+            Ok(oxigent_core::permission::gate::CallbackDecision::Deny {
+                message: "denied by the recording handler".into(),
+                interrupt: false,
+            })
+        })
+    });
+    (callback, asked)
+}
+
+/// What a scenario observed for one call: the scenario phrases of C001-CAP-07.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Seen {
+    /// The tool ran without a callback call.
+    Silent,
+    /// The callback was called once and the tool did not run.
+    Asked,
+    /// The tool did not run and the callback was not called.
+    Denied,
+}
+
+/// Runs a query whose model requests `tool` with `input`, through `engine`, with a stand-in tool
+/// under that name; `asked` counts the recording callback's calls.
+pub async fn observe(
+    engine: PermissionEngine,
+    asked: &std::sync::atomic::AtomicUsize,
+    tool: &'static str,
+    input: Value,
+) -> Seen {
+    use super::{Behavior, Fixture, call, collect, prompt, response, spec_fixtures, text};
+    let stub = Fixture::with(
+        tool,
+        false,
+        serde_json::json!({"type": "object"}),
+        Behavior::Content(
+            vec![oxigent_protocol::ToolResultContent::Text { text: "ok".into() }],
+            false,
+        ),
+    );
+    let before = asked.load(std::sync::atomic::Ordering::SeqCst);
+    let mock = oxigent_model::mock::MockModelClient::new();
+    mock.push(response("msg_1", &[call("t1", tool, input)], "tool_use"));
+    mock.push(response("msg_2", &[text("done")], "end_turn"));
+    let mut spec = spec_fixtures(std::slice::from_ref(&stub));
+    spec.gate = Arc::new(engine);
+    collect(oxigent_core::session::start_query(
+        spec,
+        Arc::new(mock),
+        prompt("Go"),
+    ))
+    .await;
+    let calls = asked.load(std::sync::atomic::Ordering::SeqCst) - before;
+    match (stub.run_count(), calls) {
+        (1, 0) => Seen::Silent,
+        (0, 1) => Seen::Asked,
+        (0, 0) => Seen::Denied,
+        other => panic!("unexpected runs and callback calls: {other:?}"),
+    }
 }

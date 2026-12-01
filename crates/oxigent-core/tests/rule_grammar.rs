@@ -401,3 +401,261 @@ fn rule_grammar_parameter_rules_match_top_level_scalars() {
         "a bare rule has no parameter"
     );
 }
+
+// ---- C001-T-119: the C001-TC-035 scenarios as written --------------------------------------------
+
+mod common;
+
+use common::settings::{Opts, Project, Seen, observe, recording_deny};
+use oxigent_core::settings::sources::Source;
+
+fn opts(rules: &[(RuleBehavior, &str)]) -> Opts {
+    Opts {
+        rules: rules.iter().map(|(b, t)| (*b, (*t).to_owned())).collect(),
+        ..Opts::default()
+    }
+}
+
+#[tokio::test]
+async fn rule_grammar_rule_sources_and_forms_ts_0722() {
+    let make = json!({"command": "make release"});
+    // (source, behavior, rule, outcome)
+    let rows: [(&str, RuleBehavior, &str, Seen); 5] = [
+        (
+            "allowed-tools",
+            RuleBehavior::Allow,
+            "Bash(make release)",
+            Seen::Silent,
+        ),
+        (
+            "programmatic",
+            RuleBehavior::Allow,
+            "Bash(make *)",
+            Seen::Silent,
+        ),
+        ("user", RuleBehavior::Allow, "Bash", Seen::Silent),
+        (
+            "disallowed-tools",
+            RuleBehavior::Deny,
+            "Bash(make *)",
+            Seen::Denied,
+        ),
+        (
+            "programmatic",
+            RuleBehavior::Ask,
+            "Bash(make release)",
+            Seen::Asked,
+        ),
+    ];
+    for (source, behavior, rule, expected) in rows {
+        let p = Project::new("ts0722");
+        let key = match behavior {
+            RuleBehavior::Allow => "allow",
+            RuleBehavior::Ask => "ask",
+            _ => "deny",
+        };
+        let file = json!({"permissions": {key: [rule]}});
+        let (programmatic, o) = match source {
+            "programmatic" => (Some(file.clone()), Opts::default()),
+            "user" => {
+                p.user(file.clone());
+                (None, Opts::default())
+            }
+            _ => (None, opts(&[(behavior, rule)])),
+        };
+        let (callback, asked) = recording_deny();
+        let s = p.start_with(
+            &p.cwd,
+            &[Source::User],
+            false,
+            programmatic,
+            Some(callback),
+            &o,
+        );
+        assert_eq!(
+            observe(s.engine, &asked, "Bash", make.clone()).await,
+            expected,
+            "{source} {rule}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn rule_grammar_star_rules_match_every_tool_ts_0728() {
+    for (behavior, expected) in [
+        (RuleBehavior::Deny, Seen::Denied),
+        (RuleBehavior::Ask, Seen::Asked),
+    ] {
+        let p = Project::new("ts0728");
+        std::fs::write(p.cwd.join("notes.txt"), "n").unwrap();
+        let (callback, asked) = recording_deny();
+        let s = p.start_with(
+            &p.cwd,
+            &[],
+            false,
+            None,
+            Some(callback),
+            &opts(&[(behavior, "*")]),
+        );
+        let read = json!({"file_path": p.cwd.join("notes.txt").to_string_lossy()});
+        assert_eq!(
+            observe(s.engine, &asked, "Read", read).await,
+            expected,
+            "{behavior:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn rule_grammar_allow_globs_approve_nothing_ts_0729() {
+    for rule in ["*", "Web*"] {
+        let p = Project::new("ts0729");
+        let (callback, asked) = recording_deny();
+        // The programmatic layer: its rules reach the rule set, which warns once per ignored rule.
+        let s = p.start_with(
+            &p.cwd,
+            &[],
+            false,
+            Some(json!({"permissions": {"allow": [rule]}})),
+            Some(callback),
+            &Opts::default(),
+        );
+        let log = std::sync::Arc::clone(&s.log);
+        let fetch = json!({"url": "https://example.com/", "prompt": "x"});
+        assert_eq!(
+            observe(s.engine, &asked, "WebFetch", fetch).await,
+            Seen::Asked,
+            "{rule}"
+        );
+        let warnings: Vec<_> = log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|d| d.message.contains(&format!("{rule:?}")))
+            .cloned()
+            .collect();
+        assert_eq!(warnings.len(), 1, "{rule}: {warnings:?}");
+    }
+}
+
+#[tokio::test]
+async fn rule_grammar_path_rules_of_write_glob_grep_and_parameter_allow_rules_ts_0732() {
+    let rows: [(RuleBehavior, &str, &'static str, &str, Seen); 4] = [
+        (
+            RuleBehavior::Allow,
+            "Write(/src/**)",
+            "Write",
+            "src/new.rs",
+            Seen::Asked,
+        ),
+        (
+            RuleBehavior::Deny,
+            "Glob(/secrets/**)",
+            "Glob",
+            "secrets",
+            Seen::Silent,
+        ),
+        (
+            RuleBehavior::Ask,
+            "Grep(/src/**)",
+            "Grep",
+            "src",
+            Seen::Silent,
+        ),
+        (
+            RuleBehavior::Allow,
+            "deploy(env:prod)",
+            "deploy",
+            "",
+            Seen::Asked,
+        ),
+    ];
+    for (behavior, rule, tool, target, expected) in rows {
+        let p = Project::new("ts0732");
+        std::fs::create_dir_all(p.cwd.join("src")).unwrap();
+        std::fs::create_dir_all(p.cwd.join("secrets")).unwrap();
+        let key = match behavior {
+            RuleBehavior::Allow => "allow",
+            RuleBehavior::Ask => "ask",
+            _ => "deny",
+        };
+        let (callback, asked) = recording_deny();
+        let s = p.start_with(
+            &p.cwd,
+            &[],
+            false,
+            Some(json!({"permissions": {key: [rule]}})),
+            Some(callback),
+            &Opts::default(),
+        );
+        let log = std::sync::Arc::clone(&s.log);
+        let input = match tool {
+            "Write" => json!({"file_path": p.cwd.join(target).to_string_lossy(), "content": "x"}),
+            "Glob" => json!({"pattern": "**/*", "path": p.cwd.join(target).to_string_lossy()}),
+            "Grep" => json!({"pattern": "fn", "path": p.cwd.join(target).to_string_lossy()}),
+            _ => json!({"env": "prod"}),
+        };
+        assert_eq!(
+            observe(s.engine, &asked, tool, input).await,
+            expected,
+            "{rule}"
+        );
+        let warnings: Vec<_> = log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|d| d.message.contains(rule))
+            .cloned()
+            .collect();
+        assert_eq!(warnings.len(), 1, "{rule}: {warnings:?}");
+    }
+}
+
+#[tokio::test]
+async fn rule_grammar_parameter_rules_on_a_custom_tool_ts_0733() {
+    let rows: [(RuleBehavior, serde_json::Value, Seen); 5] = [
+        (RuleBehavior::Deny, json!({"env": "prod"}), Seen::Denied),
+        (RuleBehavior::Ask, json!({"env": "prod"}), Seen::Asked),
+        (RuleBehavior::Deny, json!({"env": "staging"}), Seen::Asked),
+        (RuleBehavior::Deny, json!({"env": "Prod"}), Seen::Asked),
+        (
+            RuleBehavior::Deny,
+            json!({"target": {"env": "prod"}}),
+            Seen::Asked,
+        ),
+    ];
+    for (behavior, input, expected) in rows {
+        let p = Project::new("ts0733");
+        let (callback, asked) = recording_deny();
+        let s = p.start_with(
+            &p.cwd,
+            &[],
+            false,
+            None,
+            Some(callback),
+            &opts(&[(behavior, "deploy(env:prod)")]),
+        );
+        assert_eq!(
+            observe(s.engine, &asked, "deploy", input.clone()).await,
+            expected,
+            "{behavior:?} {input}"
+        );
+    }
+}
+
+#[test]
+fn rule_grammar_invalid_rules_in_options_or_programmatic_settings_ts_0734() {
+    // The typed error of the options builder (ERR-CFG-011) runs in the facade's tests
+    // (facade.rs, settings_validate.rs); here the same texts are refused by the parser and by the
+    // strict validation of the programmatic layer, before any request.
+    for (behavior, text) in [
+        (RuleBehavior::Allow, "Bash(make"),
+        (RuleBehavior::Deny, "(rm *)"),
+    ] {
+        assert_eq!(parse_rule(behavior, text).unwrap_err().rule, text);
+    }
+    let (_, errors) = oxigent_core::settings::validate::validate(
+        &json!({"permissions": {"deny": ["Read(//a)(//b)"]}}),
+    );
+    assert_eq!(errors[0].rule.as_deref(), Some("Read(//a)(//b)"));
+}

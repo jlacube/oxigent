@@ -356,3 +356,66 @@ fn web_domain_specifiers() {
     assert!(!domain_matches("other:x", "x"));
     assert!(!domain_matches("domain:", ""));
 }
+
+// ---- C001-T-119: C001-TS-0608 and C001-TS-0609 as written ----------------------------------------
+
+use common::settings::{Opts, Project, Seen, observe, recording_deny};
+use oxigent_core::settings::sources::Source;
+
+fn page() -> Value {
+    fetch("http://docs.example.test/page")
+}
+
+#[tokio::test]
+async fn web_an_untrusted_shared_allow_rule_does_not_approve_ts_0608() {
+    let p = Project::new("ts0608");
+    p.project(json!({"permissions": {"allow": ["WebFetch(domain:docs.example.test)"]}}));
+    let (callback, asked) = recording_deny();
+    let s = p.start_with(
+        &p.cwd,
+        &[Source::Project],
+        false,
+        None,
+        Some(callback),
+        &Opts::default(),
+    );
+    assert_eq!(
+        observe(s.engine, &asked, "WebFetch", page()).await,
+        Seen::Asked,
+        "invoked once, 0 page requests"
+    );
+}
+
+#[tokio::test]
+async fn web_user_configuration_resolves_the_call_ts_0609() {
+    let rows: [(&str, Seen); 4] = [
+        ("option allow", Seen::Silent),
+        ("user deny", Seen::Denied),
+        ("bypass", Seen::Silent),
+        ("dontAsk", Seen::Denied),
+    ];
+    for (configuration, expected) in rows {
+        let p = Project::new("ts0609");
+        let mut o = Opts::default();
+        let mut sources = vec![];
+        match configuration {
+            "option allow" => o.rules.push((
+                RuleBehavior::Allow,
+                "WebFetch(domain:docs.example.test)".to_owned(),
+            )),
+            "user deny" => {
+                p.user(json!({"permissions": {"deny": ["WebFetch"]}}));
+                sources.push(Source::User);
+            }
+            "bypass" => o.mode = Some(PermissionMode::BypassPermissions),
+            _ => o.mode = Some(PermissionMode::DontAsk),
+        }
+        let (callback, asked) = recording_deny();
+        let s = p.start_with(&p.cwd, &sources, false, None, Some(callback), &o);
+        assert_eq!(
+            observe(s.engine, &asked, "WebFetch", page()).await,
+            expected,
+            "{configuration}"
+        );
+    }
+}

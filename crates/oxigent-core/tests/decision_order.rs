@@ -545,3 +545,108 @@ async fn decision_order_valid_but_denied_by_a_rule_ts_03011() {
         "lookup_order"
     );
 }
+
+// ---- C001-T-119: C001-TS-0723 and C001-TS-0730 as written ----------------------------------------
+
+use common::settings::{Opts, Project as SettingsProject, Seen, observe, recording_deny};
+
+#[tokio::test]
+async fn decision_order_as_written_ts_0723() {
+    type Row = (
+        PermissionMode,
+        Vec<(RuleBehavior, &'static str)>,
+        &'static str,
+        &'static str,
+        Seen,
+    );
+    let rows: Vec<Row> = vec![
+        (
+            DEFAULT,
+            vec![(DENY, "Bash(git *)"), (ALLOW, "Bash(git status)")],
+            "Bash",
+            "git status",
+            Seen::Denied,
+        ),
+        (
+            DEFAULT,
+            vec![(ASK, "Bash(git push *)"), (ALLOW, "Bash(git push *)")],
+            "Bash",
+            "git push origin main",
+            Seen::Asked,
+        ),
+        (
+            PermissionMode::AcceptEdits,
+            vec![(ASK, "Edit(/src/**)")],
+            "Edit",
+            "src/a.rs",
+            Seen::Asked,
+        ),
+        (
+            DEFAULT,
+            vec![(ALLOW, "Bash(make release)")],
+            "Bash",
+            "make release",
+            Seen::Silent,
+        ),
+        (
+            DEFAULT,
+            vec![(DENY, "Read(/notes.txt)")],
+            "Read",
+            "notes.txt",
+            Seen::Denied,
+        ),
+        (DEFAULT, vec![], "Read", "notes.txt", Seen::Silent),
+        (DEFAULT, vec![], "Bash", "make release", Seen::Asked),
+    ];
+    for (mode, rules, tool, arg, expected) in rows {
+        let p = SettingsProject::new("ts0723");
+        std::fs::create_dir_all(p.cwd.join("src")).unwrap();
+        std::fs::write(p.cwd.join("notes.txt"), "n").unwrap();
+        // Every rule of the row comes through the query options.
+        let o = Opts {
+            rules: rules.iter().map(|(b, t)| (*b, (*t).to_owned())).collect(),
+            mode: Some(mode.clone()),
+            ..Opts::default()
+        };
+        let (callback, asked) = recording_deny();
+        let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+        let input = if tool == "Bash" {
+            json!({"command": arg})
+        } else {
+            path_input(&p.cwd.join(arg))
+        };
+        assert_eq!(
+            observe(s.engine, &asked, tool, input).await,
+            expected,
+            "{mode:?} {rules:?} {tool} {arg}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn decision_order_edit_rules_as_written_ts_0730() {
+    for (behavior, tool, expected) in [
+        (ALLOW, "Write", Seen::Silent),
+        (DENY, "Write", Seen::Denied),
+        (DENY, "Edit", Seen::Denied),
+    ] {
+        let p = SettingsProject::new("ts0730");
+        let o = Opts {
+            rules: vec![(behavior, "Edit(/src/**)".to_owned())],
+            ..Opts::default()
+        };
+        let (callback, asked) = recording_deny();
+        let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+        assert_eq!(
+            observe(
+                s.engine,
+                &asked,
+                tool,
+                path_input(&p.cwd.join("src").join("new.rs"))
+            )
+            .await,
+            expected,
+            "{behavior:?} {tool}"
+        );
+    }
+}

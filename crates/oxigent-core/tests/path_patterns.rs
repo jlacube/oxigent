@@ -361,3 +361,369 @@ proptest! {
         prop_assert!(!m.is_match(&sibling, false));
     }
 }
+
+// ---- C001-T-119: the C001-TC-036 scenarios as written --------------------------------------------
+
+mod common;
+
+use common::settings::{Opts, Project, Seen, observe, recording_deny};
+use oxigent_core::permission::case_rule::case_rule_at as rule_at;
+use oxigent_protocol::{PermissionMode, RuleBehavior};
+use serde_json::json;
+
+fn deny(rule: &str) -> Opts {
+    Opts {
+        rules: vec![(RuleBehavior::Deny, rule.to_owned())],
+        ..Opts::default()
+    }
+}
+
+fn read(p: &Path) -> serde_json::Value {
+    json!({"file_path": p.to_string_lossy()})
+}
+
+/// The `//` absolute form of `path` (on Windows the drive follows the second slash).
+fn absolute(path: &Path) -> String {
+    let text = slash_text(path);
+    format!("//{}", text.strip_prefix('/').unwrap_or(&text))
+}
+
+#[tokio::test]
+async fn path_patterns_prefixes_ts_0748() {
+    let p = Project::new("ts0748");
+    let home = common::settings::temp("ts0748-home");
+    let etc = common::settings::temp("ts0748-etc");
+    let rows: Vec<(String, PathBuf, Seen)> = vec![
+        (
+            format!("Read({})", absolute(&etc.join("passwd"))),
+            etc.join("passwd"),
+            Seen::Denied,
+        ),
+        (
+            "Read(/docs/*.md)".to_owned(),
+            p.cwd.join("docs").join("a.md"),
+            Seen::Denied,
+        ),
+        (
+            "Read(/docs/*.md)".to_owned(),
+            p.cwd.join("docs").join("sub").join("a.md"),
+            Seen::Silent,
+        ),
+        (
+            "Read(~/.ssh/**)".to_owned(),
+            home.join(".ssh").join("id_ed25519"),
+            Seen::Denied,
+        ),
+        (
+            "Read(**/*.pem)".to_owned(),
+            p.cwd.join("a").join("b").join("key.pem"),
+            Seen::Denied,
+        ),
+    ];
+    for (rule, target, expected) in rows {
+        let (callback, asked) = recording_deny();
+        let mut o = deny(&rule);
+        o.home = Some(home.clone());
+        let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+        assert_eq!(
+            observe(s.engine, &asked, "Read", read(&target)).await,
+            expected,
+            "{rule} on {}",
+            target.display()
+        );
+    }
+}
+
+#[tokio::test]
+async fn path_patterns_dot_segments_do_not_bypass_ts_0749() {
+    let p = Project::new("ts0749");
+    std::fs::create_dir_all(p.cwd.join("src")).unwrap();
+    let name = p.cwd.file_name().unwrap().to_string_lossy().into_owned();
+    for target in [
+        p.cwd.join("src").join("..").join("secrets").join("k.txt"),
+        p.cwd.join(".").join("secrets").join(".").join("k.txt"),
+        PathBuf::from("src/../secrets/k.txt"),
+        p.cwd
+            .join("src")
+            .join("..")
+            .join("..")
+            .join(&name)
+            .join("secrets")
+            .join("k.txt"),
+    ] {
+        let (callback, asked) = recording_deny();
+        let mut o = deny("Edit(/secrets/**)");
+        o.mode = Some(PermissionMode::AcceptEdits);
+        let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+        assert_eq!(
+            observe(s.engine, &asked, "Write", read(&target)).await,
+            Seen::Denied,
+            "{}",
+            target.display()
+        );
+    }
+}
+
+#[tokio::test]
+async fn path_patterns_existing_links_are_checked_on_their_target_ts_0750() {
+    let p = Project::new("ts0750");
+    let docs = p.cwd.join("docs");
+    std::fs::create_dir_all(&docs).unwrap();
+    std::fs::create_dir_all(p.cwd.join("secrets")).unwrap();
+    std::fs::create_dir_all(p.cwd.join(".git").join("hooks")).unwrap();
+    std::fs::write(p.cwd.join("secrets").join("k.txt"), "k").unwrap();
+    std::fs::write(p.cwd.join(".git").join("hooks").join("post"), "h").unwrap();
+    let etc = common::settings::temp("ts0750-etc");
+    std::fs::write(etc.join("hosts"), "h").unwrap();
+    let rows: [(&str, PathBuf, &'static str, PathBuf, Seen); 4] = [
+        (
+            "cfg",
+            p.cwd.join("secrets").join("k.txt"),
+            "Edit",
+            docs.join("cfg"),
+            Seen::Denied,
+        ),
+        (
+            "hook",
+            p.cwd.join(".git").join("hooks").join("post"),
+            "Edit",
+            docs.join("hook"),
+            Seen::Asked,
+        ),
+        (
+            "etc",
+            etc.clone(),
+            "Read",
+            docs.join("etc").join("hosts"),
+            Seen::Asked,
+        ),
+        (
+            "hosts",
+            etc.join("hosts"),
+            "Edit",
+            docs.join("hosts"),
+            Seen::Asked,
+        ),
+    ];
+    for (link, target, tool, path, expected) in rows {
+        let at = docs.join(link);
+        #[cfg(unix)]
+        let made = std::os::unix::fs::symlink(&target, &at).is_ok();
+        #[cfg(windows)]
+        let made = if target.is_dir() {
+            std::os::windows::fs::symlink_dir(&target, &at)
+        } else {
+            std::os::windows::fs::symlink_file(&target, &at)
+        }
+        .is_ok();
+        if !made {
+            eprintln!(
+                "symbolic links need developer mode on this Windows host; row {link} skipped"
+            );
+            continue;
+        }
+        let (callback, asked) = recording_deny();
+        let mut o = deny("Edit(/secrets/**)");
+        o.mode = Some(PermissionMode::AcceptEdits);
+        let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+        assert_eq!(
+            observe(s.engine, &asked, tool, read(&path)).await,
+            expected,
+            "{link}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn path_patterns_a_sibling_with_a_common_prefix_is_outside_ts_0751() {
+    let p = Project::new("ts0751");
+    let sibling = PathBuf::from(format!("{}2", p.cwd.display())).join("a.txt");
+    let (callback, asked) = recording_deny();
+    let o = Opts {
+        mode: Some(PermissionMode::AcceptEdits),
+        ..Opts::default()
+    };
+    let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+    assert_eq!(
+        observe(s.engine, &asked, "Write", read(&sibling)).await,
+        Seen::Asked
+    );
+    assert!(!sibling.exists());
+}
+
+#[tokio::test]
+async fn path_patterns_letter_case_follows_the_file_system_ts_0784() {
+    let p = Project::new("ts0784");
+    std::fs::create_dir_all(p.cwd.join("secrets")).unwrap();
+    std::fs::write(p.cwd.join("secrets").join("k.txt"), "k").unwrap();
+    let upper = p.cwd.join("SECRETS").join("k.txt");
+    let case = std::env::var("OXIGENT_TEST_FS_CASE").ok();
+    let (callback, asked) = recording_deny();
+    let s = p.start_with(
+        &p.cwd,
+        &[],
+        false,
+        None,
+        Some(callback),
+        &deny("Read(/secrets/**)"),
+    );
+    match case.as_deref() {
+        Some("insensitive") => {
+            assert_eq!(
+                observe(s.engine.clone(), &asked, "Read", read(&upper)).await,
+                Seen::Denied
+            );
+            let mixed = p.cwd.join("Secrets").join("K.TXT");
+            assert_eq!(
+                observe(s.engine, &asked, "Read", read(&mixed)).await,
+                Seen::Denied
+            );
+        }
+        Some("sensitive") if cfg!(target_os = "linux") => {
+            std::fs::create_dir_all(p.cwd.join("SECRETS")).unwrap();
+            std::fs::write(&upper, "other").unwrap();
+            assert_eq!(rule_at(&upper), CaseRule::Sensitive);
+            assert_eq!(
+                observe(s.engine, &asked, "Read", read(&upper)).await,
+                Seen::Silent
+            );
+        }
+        _ => {}
+    }
+}
+
+#[tokio::test]
+async fn path_patterns_letter_case_on_the_case_sensitive_volume_ts_0784() {
+    // macOS job: the @case-sensitive-fs row on the case-sensitive APFS volume. The case rule is
+    // Unknown on macOS (C001-IF-011 §6, C001-RISK-018 accepted), so the stricter outcome applies.
+    let Ok(volume) = std::env::var("OXIGENT_TEST_CS_VOLUME") else {
+        return;
+    };
+    let root = Path::new(&volume).join(format!("ts0784-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    for dir in ["secrets", "SECRETS"] {
+        std::fs::create_dir_all(root.join(dir)).unwrap();
+        std::fs::write(root.join(dir).join("k.txt"), dir).unwrap();
+    }
+    let cwd = std::fs::canonicalize(&root).unwrap();
+    let p = Project {
+        cwd: cwd.clone(),
+        storage: common::settings::temp("ts0784-store"),
+    };
+    let (callback, asked) = recording_deny();
+    let s = p.start_with(
+        &cwd,
+        &[],
+        false,
+        None,
+        Some(callback),
+        &deny("Read(/secrets/**)"),
+    );
+    let upper = cwd.join("SECRETS").join("k.txt");
+    assert_eq!(
+        observe(s.engine, &asked, "Read", read(&upper)).await,
+        Seen::Denied
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[tokio::test]
+async fn path_patterns_a_new_file_under_a_linked_directory_ts_0785() {
+    let p = Project::new("ts0785");
+    let elsewhere = common::settings::temp("ts0785-elsewhere");
+    let out = p.cwd.join("out");
+    #[cfg(unix)]
+    let made = std::os::unix::fs::symlink(&elsewhere, &out).is_ok();
+    #[cfg(windows)]
+    let made = std::os::windows::fs::symlink_dir(&elsewhere, &out).is_ok();
+    if !made {
+        eprintln!("symbolic links need developer mode on this Windows host; skipped");
+        return;
+    }
+    let absolute = slash_text(&elsewhere);
+    let deny_rule = format!(
+        "Edit(//{}/**)",
+        absolute.strip_prefix('/').unwrap_or(&absolute)
+    );
+    let rows: [(Option<&str>, PathBuf, Seen); 3] = [
+        (None, out.join("new.txt"), Seen::Asked),
+        (None, out.join("a").join("b").join("deep.txt"), Seen::Asked),
+        (Some(deny_rule.as_str()), out.join("new.txt"), Seen::Denied),
+    ];
+    for (rule, target, expected) in rows {
+        let (callback, asked) = recording_deny();
+        let mut o = rule.map(deny).unwrap_or_default();
+        o.mode = Some(PermissionMode::AcceptEdits);
+        let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+        assert_eq!(
+            observe(s.engine, &asked, "Write", read(&target)).await,
+            expected,
+            "{rule:?} {}",
+            target.display()
+        );
+        assert!(!elsewhere.join("new.txt").exists());
+    }
+}
+
+#[tokio::test]
+async fn path_patterns_a_directory_rule_covers_paths_below_it_ts_0799() {
+    let p = Project::new("ts0799");
+    let home = common::settings::temp("ts0799-home");
+    for dir in [
+        home.join(".ssh"),
+        home.join("docs").join("a"),
+        p.cwd.join("secrets"),
+    ] {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    let abs = |path: &Path| {
+        let text = slash_text(path);
+        format!("//{}", text.strip_prefix('/').unwrap_or(&text))
+    };
+    let rows: Vec<(RuleBehavior, String, PathBuf, Seen)> = vec![
+        (
+            RuleBehavior::Deny,
+            format!("Read({})", abs(&home.join(".ssh"))),
+            home.join(".ssh").join("id_ed25519"),
+            Seen::Denied,
+        ),
+        (
+            RuleBehavior::Deny,
+            "Read(/secrets)".to_owned(),
+            p.cwd.join("secrets").join("sub").join("k.txt"),
+            Seen::Denied,
+        ),
+        (
+            RuleBehavior::Deny,
+            "Read(/secrets)".to_owned(),
+            p.cwd.join("secrets-old").join("k.txt"),
+            Seen::Silent,
+        ),
+        (
+            RuleBehavior::Allow,
+            format!("Read({})", abs(&home.join("docs"))),
+            home.join("docs").join("a").join("b.md"),
+            Seen::Silent,
+        ),
+        (
+            RuleBehavior::Allow,
+            format!("Read({})", abs(&home.join("docs"))),
+            PathBuf::from(format!("{}-old", home.join("docs").display())).join("b.md"),
+            Seen::Asked,
+        ),
+    ];
+    for (behavior, rule, target, expected) in rows {
+        let (callback, asked) = recording_deny();
+        let o = Opts {
+            rules: vec![(behavior, rule.clone())],
+            ..Opts::default()
+        };
+        let s = p.start_with(&p.cwd, &[], false, None, Some(callback), &o);
+        assert_eq!(
+            observe(s.engine, &asked, "Read", read(&target)).await,
+            expected,
+            "{rule} on {}",
+            target.display()
+        );
+    }
+}
