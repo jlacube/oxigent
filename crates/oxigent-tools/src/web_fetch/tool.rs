@@ -13,8 +13,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use futures_util::StreamExt;
+use oxigent_core::session::ledger::SecondaryLedger;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, ToolHandler};
 use oxigent_model::seam::{BoxFuture, ModelClient, ModelFailure, ModelRequest};
+use oxigent_model::usage::ResponseUsage;
 use oxigent_protocol::ToolErrorKind;
 use serde_json::{Value, json};
 
@@ -62,6 +64,7 @@ pub struct WebFetchTool {
     client: Arc<dyn ModelClient>,
     model: String,
     cache: Arc<Mutex<HashMap<String, (tokio::time::Instant, String)>>>,
+    ledger: Option<Arc<SecondaryLedger>>,
 }
 
 impl std::fmt::Debug for WebFetchTool {
@@ -82,7 +85,15 @@ impl WebFetchTool {
             client,
             model: model.into(),
             cache: Arc::default(),
+            ledger: None,
         }
+    }
+
+    /// Reports the usage of each secondary request to the session's ledger (C001-REQ-0627).
+    #[must_use]
+    pub fn with_ledger(mut self, ledger: Arc<SecondaryLedger>) -> Self {
+        self.ledger = Some(ledger);
+        self
     }
 }
 
@@ -226,19 +237,31 @@ impl WebFetchTool {
             Err(e) => return failed(&e),
         };
         let mut text = String::new();
+        let mut usage = ResponseUsage::default();
+        let mut failure = None;
         while let Some(event) = stream.next().await {
             match event {
                 Ok(e) => {
+                    usage.observe(&e);
                     if e.data["type"] == "content_block_delta"
                         && e.data["delta"]["type"] == "text_delta"
                     {
                         text.push_str(e.data["delta"]["text"].as_str().unwrap_or_default());
                     }
                 }
-                Err(e) => return failed(&e),
+                Err(e) => {
+                    failure = Some(e);
+                    break;
+                }
             }
         }
-        output(text, None)
+        if let Some(ledger) = &self.ledger {
+            ledger.push(usage);
+        }
+        match failure {
+            Some(e) => failed(&e),
+            None => output(text, None),
+        }
     }
 }
 

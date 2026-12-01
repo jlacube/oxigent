@@ -131,6 +131,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         limits: Default::default(),
         turn_start: None,
         spill: None,
+        secondary: None,
     }
 }
 

@@ -482,6 +482,8 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             "input_schema": schema,
         }));
     }
+    // C001-REQ-0627: the usage of WebFetch and WebSearch secondary requests counts in the run.
+    let ledger = Arc::new(oxigent_core::session::ledger::SecondaryLedger::new());
     if selected(crate::tool::BuiltinTool::WebFetch) {
         // C001-T-064: page requests through the connection seam with the shared TLS roots; the
         // proxy variables only with the opt-in (C001-REQ-0628); the secondary request through
@@ -501,11 +503,14 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         let secondary: Arc<dyn ModelClient> = client.clone();
         let schema = oxigent_tools::web_fetch::tool::input_schema();
         tools.push(DispatchTool {
-            handler: Arc::new(oxigent_tools::web_fetch::tool::WebFetchTool::new(
-                fetch,
-                secondary,
-                table.resolve("haiku").to_owned(),
-            )),
+            handler: Arc::new(
+                oxigent_tools::web_fetch::tool::WebFetchTool::new(
+                    fetch,
+                    secondary,
+                    table.resolve("haiku").to_owned(),
+                )
+                .with_ledger(Arc::clone(&ledger)),
+            ),
             schema: Arc::new(compile(&schema).map_err(|e| {
                 config(
                     "tools",
@@ -519,6 +524,32 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         definitions.push(json!({
             "name": "WebFetch",
             "description": oxigent_tools::web_fetch::tool::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
+    if selected(crate::tool::BuiltinTool::WebSearch) {
+        // C001-T-065: one secondary request per call to the query's current model, declaring the
+        // server-side web search tool; its usage counts in the run through the ledger.
+        let schema = oxigent_tools::web_search::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::web_search::WebSearchTool::new(
+                client.clone(),
+                Arc::clone(&ledger),
+                table.model_or_default(o.model.as_deref()).to_owned(),
+            )),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "WebSearch".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "WebSearch",
+            "description": oxigent_tools::web_search::DESCRIPTION,
             "input_schema": schema,
         }));
     }
@@ -660,6 +691,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         },
         turn_start,
         spill: spill.clone(),
+        secondary: Some(Arc::clone(&ledger)),
     };
     Ok(Prepared { spec, client, mode })
 }

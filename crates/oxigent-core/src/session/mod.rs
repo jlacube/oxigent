@@ -12,6 +12,7 @@ pub mod assemble;
 pub mod cancel;
 pub mod fallback;
 pub mod init;
+pub mod ledger;
 pub mod limits;
 pub mod pending;
 pub mod result;
@@ -94,6 +95,9 @@ pub struct SessionSpec {
     pub turn_start: Option<Arc<dyn TurnStart>>,
     /// The session's spill directory (C001-T-054); none in tests that do not spill.
     pub spill: Option<Arc<crate::store::spill::SpillDir>>,
+    /// The ledger of secondary requests (WebFetch, WebSearch): drained into the run's usage
+    /// and numbered by turn (C001-REQ-0627).
+    pub secondary: Option<Arc<ledger::SecondaryLedger>>,
 }
 
 /// Work done at the start of every turn, before its first request: the key helper (C001-REQ-0207,
@@ -450,6 +454,9 @@ impl Session {
     async fn turn(&mut self, inputs: Vec<Input>) -> Result<(), StreamDropped> {
         let started = Instant::now();
         self.usage.start_turn();
+        if let Some(ledger) = &self.spec.secondary {
+            ledger.start_turn();
+        }
         let mut stats = TurnStats {
             user_message_uuids: inputs.iter().map(|i| i.id).collect(),
             ..TurnStats::default()
@@ -498,6 +505,7 @@ impl Session {
             return Err(StreamDropped);
         }
         stats.duration = started.elapsed();
+        self.drain_secondary();
         stats.usage = self.usage.turn_usage();
         stats.model_usage = self.usage.model_usage().clone();
         stats.total_cost_usd = self.usage.total_cost_usd();
@@ -599,6 +607,7 @@ impl Session {
                 Next::RunTools => {
                     let _ = self.step(TurnEvent::ToolUse);
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
+                    self.drain_secondary();
                     // C001-REQ-0765, C001-REQ-0766: announce each denial and list it in the result.
                     for denial in &dispatched.denials {
                         let message = PermissionDeniedMessage::new(
@@ -704,6 +713,10 @@ impl Session {
                 Some(DiagnosticCode::ModelUnsupportedParameter),
                 left_out.to_string(),
             );
+        }
+        if let (Some(ledger), Some(model)) = (&spec.secondary, assembled.request.model()) {
+            // WebSearch sends its secondary request to the query's current model (C001-REQ-0626).
+            ledger.set_model(model);
         }
         let api_started = Instant::now();
         stats.num_turns += 1;
@@ -879,7 +892,20 @@ impl Session {
     }
 
     fn record_usage(&mut self, assembler: &Assembler) {
-        let usage = assembler.usage();
+        self.record_response(assembler.usage());
+    }
+
+    /// Adds the usage of the secondary requests made since the last drain (C001-REQ-0627).
+    fn drain_secondary(&mut self) {
+        let Some(ledger) = self.spec.secondary.clone() else {
+            return;
+        };
+        for usage in ledger.drain() {
+            self.record_response(&usage);
+        }
+    }
+
+    fn record_response(&mut self, usage: &oxigent_model::usage::ResponseUsage) {
         let (Some(id), Some(model)) = (&usage.id, &usage.model) else {
             return;
         };

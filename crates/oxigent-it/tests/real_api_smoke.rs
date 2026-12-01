@@ -170,3 +170,29 @@ async fn real_api_one_custom_tool_round() {
     .await;
     assert!(runs.load(Ordering::SeqCst) >= 1, "the tool ran");
 }
+
+/// C001-T-065 (C001-AS-04 check): one WebSearch call whose secondary request declares the
+/// server-side web search tool against the real API. It fails when the account has no
+/// server-side search, which is the outcome to report to P-01 against C001-AS-04.
+#[tokio::test]
+#[ignore = "real-api"]
+async fn real_api_web_search() {
+    let messages = run_and_check(
+        "web_search",
+        "Use the WebSearch tool once with the query \"rust tokio runtime\", then reply with the \
+         title of the first result only.",
+        options()
+            .tools(["WebSearch"])
+            .allowed_tools(["WebSearch"])
+            .build()
+            .unwrap(),
+    )
+    .await;
+    let Some(Message::Result(result)) = messages.last() else {
+        panic!("a result last")
+    };
+    assert!(
+        result.usage.web_search_requests >= 1,
+        "no server-side search ran (C001-AS-04: server-side search unavailable to the account?): {result:?}"
+    );
+}

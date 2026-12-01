@@ -49,6 +49,7 @@ fn spec() -> SessionSpec {
         limits: Default::default(),
         turn_start: None,
         spill: None,
+        secondary: None,
     }
 }
 
