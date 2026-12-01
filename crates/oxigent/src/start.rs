@@ -9,6 +9,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
+use oxigent_core::credential::helper::KeyHelper;
 use oxigent_core::credential::{self, Credential, CredentialInputs};
 use oxigent_core::diagnostics::Diagnostics;
 use oxigent_core::permission::case_rule::case_rule_at;
@@ -17,6 +18,7 @@ use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
 use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackRequest, GateCallback};
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
+use oxigent_core::process::shell::{HostEnv, SessionShell};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::TurnStart;
@@ -176,25 +178,32 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             ModelCredential::BearerToken(token.expose().to_owned()),
             token.clone(),
         ),
-        // Running a key helper arrives with C001-T-050.
-        Credential::KeyHelper(_) => {
-            return Err(config(
-                "key_helper",
-                ConfigErrorKind::InvalidSettings {
-                    reason: "key helper credentials are not available in this version".to_owned(),
-                },
-            ));
-        }
+        // C001-T-050: the helper runs before the first turn's first request (turn-start hook);
+        // until then the client holds no key.
+        Credential::KeyHelper(_) => (
+            ModelCredential::ApiKey(String::new()),
+            RuntimeSecret::from(String::new()),
+        ),
     };
-    let pairs: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.expose())).collect();
-    let mut settings =
-        HttpSettings::from_environment(o.base_url.as_deref(), &pairs, model_credential.clone())
-            .map_err(build_error)?;
-    settings.header_timeout = o.retry_policy.header_timeout;
-    // Swappable: a turn-start reload that changes the proxy variables rebuilds it (C001-T-047).
-    let client = Arc::new(SwappableClient::new(Arc::new(
-        HttpModelClient::new(settings).map_err(build_error)?,
-    )));
+    let helper_command = match &resolved.credential {
+        Credential::KeyHelper(command) => Some(command.clone()),
+        _ => None,
+    };
+    let start_pairs: Vec<(String, String)> = env
+        .iter()
+        .map(|(k, v)| (k.clone(), v.expose().to_owned()))
+        .collect();
+    // Swappable: a turn-start reload that changes the proxy variables (C001-T-047) and a key
+    // helper run (C001-T-050) rebuild it.
+    let client = Arc::new(
+        SwappableClient::new(ClientInputs {
+            base_url: o.base_url.clone(),
+            pairs: start_pairs.clone(),
+            credential: model_credential,
+            header_timeout: o.retry_policy.header_timeout,
+        })
+        .map_err(build_error)?,
+    );
 
     let session_id = SessionId::new_random();
     // C001-REQ-0812: the model option wins over the `model` settings key.
@@ -232,7 +241,11 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         None => Diagnostics::disabled(),
     }
     .for_session(session_id)
-    .with_secrets(vec![secret]);
+    .with_secrets(if secret.is_empty() {
+        Vec::new()
+    } else {
+        vec![secret]
+    });
     let kept: Vec<Diagnostic> = std::mem::take(
         &mut *buffered
             .lock()
@@ -285,14 +298,39 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // C001-T-050: the key helper, run with the environment of the Bash tool's commands.
+    let helper = helper_command.map(|command| {
+        let helper = Arc::new(KeyHelper::new(
+            command,
+            match resolved.source {
+                oxigent_protocol::CredentialSource::SettingsApiKeyHelper => "settings:apiKeyHelper",
+                _ => "option:key_helper",
+            },
+            Arc::new(SessionShell::new(
+                o.git_bash_path.clone(),
+                HostEnv::from_process(),
+            )),
+            Some(
+                start_pairs
+                    .iter()
+                    .map(|(k, v)| (k.into(), v.into()))
+                    .collect(),
+            ),
+            o.cwd.clone(),
+            diagnostics.clone(),
+        ));
+        client.set_helper(Arc::clone(&helper));
+        HelperHook {
+            helper,
+            client: Arc::clone(&client),
+            obtained: std::sync::atomic::AtomicBool::new(false),
+        }
+    });
     // C001-T-047: the turn-start reload, when settings files are read.
-    let turn_start: Option<Arc<dyn TurnStart>> = if o.setting_sources.is_empty() {
+    let reload = if o.setting_sources.is_empty() {
         None
     } else {
-        let start_env: Vec<(String, String)> = env
-            .iter()
-            .map(|(k, v)| (k.clone(), v.expose().to_owned()))
-            .collect();
+        let start_env = start_pairs.clone();
         let host_proxy = proxy_vars(
             settings_env::host()
                 .iter()
@@ -311,7 +349,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         .into_iter()
         .flat_map(|(b, texts)| texts.iter().map(move |t| (b, t.clone())))
         .collect();
-        Some(Arc::new(ReloadHook(Arc::new(Reload {
+        Some(ReloadHook(Arc::new(Reload {
             reloader: Reloader::new(
                 settings_files(o),
                 trusted,
@@ -327,10 +365,15 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             host_proxy,
             option_proxy,
             start_env,
-            base_url: o.base_url.clone(),
-            credential: model_credential,
-            header_timeout: o.retry_policy.header_timeout,
-        }))))
+        })))
+    };
+    let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
+        None
+    } else {
+        Some(Arc::new(TurnHooks {
+            helper: helper.map(Arc::new),
+            reload,
+        }))
     };
     let spec = SessionSpec {
         session_id,
@@ -665,16 +708,54 @@ fn withheld_keys(effective: &EffectiveSettings) -> Vec<String> {
         .collect()
 }
 
-/// A model client that a turn-start reload can replace (C001-T-047, C001-ADR-001 point 4).
+/// What the HTTP model client is built from.
+#[derive(Clone)]
+struct ClientInputs {
+    base_url: Option<String>,
+    pairs: Vec<(String, String)>,
+    credential: ModelCredential,
+    header_timeout: std::time::Duration,
+}
+
+impl ClientInputs {
+    fn build(&self) -> Result<HttpModelClient, BuildError> {
+        let pairs: Vec<(&str, &str)> = self
+            .pairs
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        let mut settings = HttpSettings::from_environment(
+            self.base_url.as_deref(),
+            &pairs,
+            self.credential.clone(),
+        )?;
+        settings.header_timeout = self.header_timeout;
+        HttpModelClient::new(settings)
+    }
+}
+
+/// A model client that a turn-start reload or a key-helper run replaces (C001-T-047,
+/// C001-T-050, C001-ADR-001 point 4). With a key helper, a request answered with HTTP 401 or 403
+/// reruns the helper and is resent with the new key, at most twice, without a retry message
+/// (C001-REQ-0208); a failed rerun leaves the failure in place.
 struct SwappableClient {
     current: std::sync::RwLock<Arc<dyn ModelClient>>,
+    inputs: Mutex<ClientInputs>,
+    helper: std::sync::OnceLock<Arc<KeyHelper>>,
 }
 
 impl SwappableClient {
-    fn new(client: Arc<dyn ModelClient>) -> Self {
-        Self {
-            current: std::sync::RwLock::new(client),
-        }
+    fn new(inputs: ClientInputs) -> Result<Self, BuildError> {
+        let client = inputs.build()?;
+        Ok(Self {
+            current: std::sync::RwLock::new(Arc::new(client)),
+            inputs: Mutex::new(inputs),
+            helper: std::sync::OnceLock::new(),
+        })
+    }
+
+    fn set_helper(&self, helper: Arc<KeyHelper>) {
+        let _ = self.helper.set(helper);
     }
 
     fn get(&self) -> Arc<dyn ModelClient> {
@@ -686,11 +767,26 @@ impl SwappableClient {
         )
     }
 
-    fn replace(&self, client: Arc<dyn ModelClient>) {
+    /// Rebuilds the client from its inputs changed by `change`; on an error nothing changes.
+    fn rebuild(&self, change: impl FnOnce(&mut ClientInputs)) -> Result<(), BuildError> {
+        let mut inputs = self
+            .inputs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut next = inputs.clone();
+        change(&mut next);
+        let client = next.build()?;
+        *inputs = next;
         *self
             .current
             .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = client;
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Arc::new(client);
+        Ok(())
+    }
+
+    fn use_key(&self, key: &RuntimeSecret) -> Result<(), String> {
+        self.rebuild(|inputs| inputs.credential = ModelCredential::ApiKey(key.expose().to_owned()))
+            .map_err(|e| e.to_string())
     }
 }
 
@@ -701,7 +797,75 @@ impl ModelClient for SwappableClient {
         cancel: tokio_util::sync::CancellationToken,
     ) -> BoxFuture<'_, Result<oxigent_model::seam::EventStream, oxigent_model::seam::ModelFailure>>
     {
-        Box::pin(async move { self.get().send(request, cancel).await })
+        Box::pin(async move {
+            let mut refreshes = 0;
+            loop {
+                let result = self.get().send(request.clone(), cancel.clone()).await;
+                let rejected = matches!(
+                    &result,
+                    Err(failure) if failure.class() == oxigent_model::seam::FailureClass::CredentialRejected
+                );
+                let Some(helper) = self.helper.get() else {
+                    return result;
+                };
+                if !rejected || refreshes >= oxigent_core::credential::helper::REFRESHES {
+                    return result;
+                }
+                refreshes += 1;
+                match helper.run_once(&cancel).await {
+                    Ok(key) if self.use_key(&key).is_ok() => {}
+                    _ => return result,
+                }
+            }
+        })
+    }
+}
+
+/// The key helper at a turn's start: run until it gives a key, [`ATTEMPTS`] tries per turn
+/// (C001-REQ-0207, C001-REQ-0210).
+///
+/// [`ATTEMPTS`]: oxigent_core::credential::helper::ATTEMPTS
+struct HelperHook {
+    helper: Arc<KeyHelper>,
+    client: Arc<SwappableClient>,
+    obtained: std::sync::atomic::AtomicBool,
+}
+
+impl HelperHook {
+    async fn run(&self) -> Result<(), String> {
+        if self.obtained.load(std::sync::atomic::Ordering::SeqCst) {
+            return Ok(());
+        }
+        let key = self
+            .helper
+            .obtain(&tokio_util::sync::CancellationToken::new())
+            .await?;
+        self.client.use_key(&key)?;
+        self.obtained
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+/// The turn-start work of a session: the key helper, then the settings reload.
+struct TurnHooks {
+    helper: Option<Arc<HelperHook>>,
+    reload: Option<ReloadHook>,
+}
+
+impl TurnStart for TurnHooks {
+    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>> {
+        let helper = self.helper.clone();
+        let reload = self.reload.as_ref().map(|r| r.turn_start(first));
+        Box::pin(async move {
+            if let Some(helper) = helper {
+                helper.run().await?;
+            }
+            match reload {
+                Some(reload) => reload.await,
+                None => Ok(()),
+            }
+        })
     }
 }
 
@@ -735,9 +899,6 @@ struct Reload {
     option_proxy: BTreeMap<String, String>,
     last: Mutex<BTreeMap<String, String>>,
     start_env: Vec<(String, String)>,
-    base_url: Option<String>,
-    credential: ModelCredential,
-    header_timeout: std::time::Duration,
 }
 
 impl Reload {
@@ -759,18 +920,12 @@ impl Reload {
             .cloned()
             .collect();
         pairs.extend(merged.iter().map(|(k, v)| (k.clone(), v.clone())));
-        let mut settings = HttpSettings::from_environment(
-            self.base_url.as_deref(),
-            &pairs,
-            self.credential.clone(),
-        )
-        .map_err(|e| match e {
-            BuildError::Proxy(proxy) => proxy.to_string(),
-            other => other.to_string(),
-        })?;
-        settings.header_timeout = self.header_timeout;
-        let client = HttpModelClient::new(settings).map_err(|e| e.to_string())?;
-        self.client.replace(Arc::new(client));
+        self.client
+            .rebuild(|inputs| inputs.pairs = pairs)
+            .map_err(|e| match e {
+                BuildError::Proxy(proxy) => proxy.to_string(),
+                other => other.to_string(),
+            })?;
         *last = merged;
         Ok(())
     }
@@ -780,7 +935,11 @@ impl Reload {
 struct ReloadHook(Arc<Reload>);
 
 impl TurnStart for ReloadHook {
-    fn turn_start(&self) -> BoxFuture<'static, Result<(), String>> {
+    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>> {
+        if first {
+            // The query start read the files just now.
+            return Box::pin(std::future::ready(Ok(())));
+        }
         let reload = Arc::clone(&self.0);
         // The reload reads files: on a blocking thread.
         Box::pin(async move {

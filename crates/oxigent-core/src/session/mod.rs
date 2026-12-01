@@ -89,16 +89,18 @@ pub struct SessionSpec {
     pub fallback_models: Vec<String>,
     /// The max-turns limit and the budget (C001-REQ-0132 to C001-REQ-0134).
     pub limits: Limits,
-    /// Runs at the start of every turn after the first: the settings reload of C001-T-047.
+    /// Runs at the start of every turn: the key helper of C001-T-050 and, after the first turn,
+    /// the settings reload of C001-T-047.
     pub turn_start: Option<Arc<dyn TurnStart>>,
 }
 
-/// Work done at the start of every turn after the first (C001-REQ-0834 to C001-REQ-0836): an
-/// `Err` fails that turn with terminal reason `turn_setup_failed` and its text, sends no
-/// request, and leaves the session open (C001-REQ-0240).
+/// Work done at the start of every turn, before its first request: the key helper (C001-REQ-0207,
+/// C001-REQ-0210) and, after the first turn, the settings reload (C001-REQ-0834 to
+/// C001-REQ-0836). An `Err` fails that turn with terminal reason `turn_setup_failed` and its
+/// text, sends no request, and leaves the session open (C001-REQ-0240).
 pub trait TurnStart: Send + Sync {
-    /// Runs before the turn's first request.
-    fn turn_start(&self) -> BoxFuture<'static, Result<(), String>>;
+    /// Runs before the turn's first request; `first` is true for the session's first turn.
+    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>>;
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -453,7 +455,7 @@ impl Session {
         let content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
         self.turns_started += 1;
         let setup = match &self.spec.turn_start {
-            Some(hook) if self.turns_started > 1 => hook.turn_start().await,
+            Some(hook) => hook.turn_start(self.turns_started == 1).await,
             _ => Ok(()),
         };
         let outcome = match self
