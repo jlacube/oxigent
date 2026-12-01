@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-018, C001-T-031, C001-T-045]
 implements: [C001-REQ-0801, C001-REQ-0802, C001-REQ-0803, C001-REQ-0804, C001-REQ-0805, C001-REQ-0806, C001-REQ-0807, C001-REQ-0809, C001-REQ-0819]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0810, C001-TC-030]
 components: [C001-COMP-006]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: bade31d, completed_at: 2026-11-30, notes: "settings sources mapped to files, read-only layer loading, missing file empty, Claude Code files never named; prepare on a blocking thread; TS-0810 green; CI green" }
 ---
 
 # C001-T-032 — Settings sources and file loading

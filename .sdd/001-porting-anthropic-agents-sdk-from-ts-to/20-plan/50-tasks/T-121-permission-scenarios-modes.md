@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-036, C001-T-046]
 implements: [C001-REQ-0702, C001-REQ-0703, C001-REQ-0704, C001-REQ-0705, C001-REQ-0706, C001-REQ-0707, C001-REQ-0708, C001-REQ-0709, C001-REQ-0710, C001-REQ-0711, C001-REQ-0712, C001-REQ-0713]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0702, C001-TS-0703, C001-TS-0704, C001-TS-0706, C001-TS-07
 components: [C001-COMP-005, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 6976df8, completed_at: 2026-12-01, notes: "18 mode scenarios as written (core session for open-Client rows, facade for query-start rows); root rows green in test-linux-root; fixes 5b1b581 and 3ce3c0a" }
 ---
 
 # C001-T-121 — Permission scenarios, batch 3: permission modes and bypass conditions

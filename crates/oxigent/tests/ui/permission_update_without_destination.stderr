@@ -1,0 +1,15 @@
+error[E0061]: this function takes 2 arguments but 1 argument was supplied
+ --> tests/ui/permission_update_without_destination.rs:6:19
+  |
+6 |     let _update = PermissionUpdate::new(kind);
+  |                   ^^^^^^^^^^^^^^^^^^^^^------ argument #2 of type `UpdateDestination` is missing
+  |
+note: associated function defined here
+ --> $WORKSPACE/crates/oxigent-protocol/src/permission.rs
+  |
+  |     pub fn new(kind: PermissionUpdateKind, destination: UpdateDestination) -> Self {
+  |            ^^^
+help: provide the argument
+  |
+6 |     let _update = PermissionUpdate::new(kind, /* UpdateDestination */);
+  |                                             +++++++++++++++++++++++++

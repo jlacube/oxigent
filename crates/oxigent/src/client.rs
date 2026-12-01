@@ -7,16 +7,19 @@ use std::sync::Arc;
 use std::task::{Context, Poll};
 
 use futures_core::Stream;
+use oxigent_core::permission::mode::{ModeRefusal, ModeState};
 use oxigent_core::session::SessionHandle;
-use oxigent_protocol::{Message, MessageId, SessionId};
+use oxigent_protocol::{Message, MessageId, PermissionMode, SessionId};
 use tokio_util::sync::{CancellationToken, WaitForCancellationFutureOwned};
 
-use crate::error::Error;
+use crate::error::{BypassRefusal, ConfigError, ConfigErrorKind, Error};
 use crate::input::UserInput;
 use crate::options::Options;
 
 struct ClientInner {
     handle: SessionHandle,
+    /// The permission mode in effect, shared with the session's permission gate.
+    mode: Arc<ModeState>,
     /// Cancelled by `Client::cancel`: the stream ends with `Err(Error::Cancelled)`.
     cancel: CancellationToken,
 }
@@ -72,12 +75,21 @@ impl Client {
         if tokio::runtime::Handle::try_current().is_err() {
             return Err(Error::RuntimeUnavailable);
         }
-        let prepared = crate::start::prepare(&options)?;
+        // Starts that read settings files run on a blocking thread (C001-T-032).
+        let prepared = if crate::start::reads_files(&options) {
+            let options = options.clone();
+            tokio::task::spawn_blocking(move || crate::start::prepare(&options))
+                .await
+                .map_err(|_| Error::Cancelled)??
+        } else {
+            crate::start::prepare(&options)?
+        };
         let (handle, stream) = oxigent_core::session::start_client(prepared.spec, prepared.client);
         let cancel = CancellationToken::new();
         let client = Client {
             inner: Arc::new(ClientInner {
                 handle,
+                mode: prepared.mode,
                 cancel: cancel.clone(),
             }),
         };
@@ -124,6 +136,31 @@ impl Client {
             .interrupt()
             .await
             .map_err(|_| Error::SessionClosed)
+    }
+
+    /// Switches the permission mode for every permission check that starts after this call
+    /// completes, and returns the mode now in effect (C001-REQ-0710, C001-REQ-0711). A change
+    /// emits a status message carrying the new mode (C001-REQ-0712).
+    ///
+    /// # Errors
+    ///
+    /// - `BypassNotAllowed` for `bypassPermissions` when the query started without the opt-in or
+    ///   runs as root; the current mode is kept (C001-REQ-0713).
+    /// - `Config` for a mode outside the slice (C001-REQ-0701).
+    /// - `SessionClosed` after close or cancel.
+    pub async fn set_permission_mode(&self, mode: PermissionMode) -> Result<PermissionMode, Error> {
+        if self.inner.cancel.is_cancelled() {
+            return Err(Error::SessionClosed);
+        }
+        let (mode, changed) = self.inner.mode.set(mode).map_err(mode_error)?;
+        if changed {
+            self.inner
+                .handle
+                .announce_mode(mode.clone())
+                .await
+                .map_err(|_| Error::SessionClosed)?;
+        }
+        Ok(mode)
     }
 
     /// Ends the session: the running turn is interrupted and still yields its result, queued
@@ -223,5 +260,21 @@ impl Stream for MessageStream {
 
     fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
         self.get_mut().inner.poll_next(cx)
+    }
+}
+
+/// The public error of a refused permission mode.
+pub(crate) fn mode_error(refusal: ModeRefusal) -> Error {
+    match refusal {
+        ModeRefusal::NoOptIn => Error::BypassNotAllowed {
+            reason: BypassRefusal::NoOptIn,
+        },
+        ModeRefusal::RunningAsRoot => Error::BypassNotAllowed {
+            reason: BypassRefusal::RunningAsRoot,
+        },
+        ModeRefusal::Unsupported(mode) => Error::Config(ConfigError::new(
+            "permission_mode",
+            ConfigErrorKind::UnsupportedPermissionMode { mode },
+        )),
     }
 }

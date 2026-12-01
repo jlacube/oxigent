@@ -22,6 +22,9 @@ pub struct InitFacts {
     pub tools: Vec<String>,
     /// The source of the selected credential (C001-REQ-0205).
     pub credential_source: CredentialSource,
+    /// The sensitive settings keys withheld from untrusted project files, by name only
+    /// (C001-REQ-0833); announced by an informational message after the init message.
+    pub withheld_keys: Vec<String>,
 }
 
 /// The init message of a session start.
@@ -39,6 +42,7 @@ pub struct InitFacts {
 ///     permission_mode: PermissionMode::Default,
 ///     tools: vec!["Read".into()],
 ///     credential_source: CredentialSource::EnvApiKey,
+///     withheld_keys: Vec::new(),
 /// });
 /// let Message::System(SystemMessage::Init(init)) = message else { panic!("init") };
 /// assert_eq!(init.session_id, session);

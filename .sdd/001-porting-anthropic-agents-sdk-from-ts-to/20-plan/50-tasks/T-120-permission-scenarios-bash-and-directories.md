@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-036, C001-T-046]
 implements: [C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0731, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0739, C001-REQ-0740, C001-REQ-0741, C001-REQ-0742, C001-REQ-0743, C001-REQ-0744, C001-REQ-0745, C001-REQ-0746]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0735, C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-07
 components: [C001-COMP-005]
 risk_refs: [C001-RISK-006]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: e338238, completed_at: 2026-12-01, notes: "23 Bash, read-only and working-directory scenarios as written, green in CI on Linux, macOS and Windows" }
 ---
 
 # C001-T-120 — Permission scenarios, batch 2: Bash analysis, read-only commands and working directories

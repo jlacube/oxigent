@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-034]
 implements: [C001-REQ-0825, C001-REQ-0826, C001-REQ-0827, C001-REQ-0829, C001-REQ-0830, C001-REQ-0831, C001-REQ-0832]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0835, C001-TS-0839, C001-TS-0840, C001-TS-0851, C001-TS-08
 components: [C001-COMP-006, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 2f1280f, completed_at: 2026-12-01, notes: "trust option, record by canonical path, handler on its own task only for sensitive keys; failures not trusted with a warning; only remember answers written; extension scenarios of TC-030/TC-031; CI green" }
 ---
 
 # C001-T-035 — Workspace trust decision, trust handler and trust record

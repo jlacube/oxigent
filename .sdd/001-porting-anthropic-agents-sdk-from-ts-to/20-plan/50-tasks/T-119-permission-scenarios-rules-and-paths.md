@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-036, C001-T-044, C001-T-046]
 implements: [C001-REQ-0714, C001-REQ-0715, C001-REQ-0719, C001-REQ-0720, C001-REQ-0721, C001-REQ-0723, C001-REQ-0724, C001-REQ-0725, C001-REQ-0737, C001-REQ-0738]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0722, C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-07
 components: [C001-COMP-005, C001-COMP-006]
 risk_refs: [C001-RISK-018]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: ac6f6f4, completed_at: 2026-12-01, notes: "17 rule, path, decision-order and web scenarios as written, green in CI on Linux, macOS and Windows" }
 ---
 
 # C001-T-119 — Permission scenarios, batch 1: rule sources, path patterns and decision order

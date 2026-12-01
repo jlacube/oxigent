@@ -17,6 +17,10 @@ oxigent-model.workspace = true
 brush-parser.workspace = true
 # C001-ADR-004 (C001-T-020): tool input schemas; no default features (no resolver, no reqwest).
 jsonschema.workspace = true
+# C001-T-044: the host of a WebFetch URL for domain rules (WHATWG parser, as oxigent-model).
+url.workspace = true
+# C001-ADR-006 item 6 (C001-T-038): Read and Edit rule patterns.
+globset.workspace = true
 serde_json.workspace = true
 # The session task (C001-T-019).
 tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
@@ -29,8 +33,19 @@ futures-util.workspace = true
 oxigent-model = { workspace = true, features = ["test-connector", "mock"] }
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "test-util"] }
 
+# Property test of the rule grammar (C001-T-037).
+proptest.workspace = true
+
 # The C001-NFR-001 benchmark (C001-T-104).
 criterion.workspace = true
+
+# C001-ADR-008 (C001-T-042): running_as_root through geteuid.
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true }
+
+# C001-TC-029 (C001-T-031): umask 0022 for the owner-only mode checks of tests/store.rs.
+[target.'cfg(unix)'.dev-dependencies]
+nix = { workspace = true }
 
 [lints]
 workspace = true

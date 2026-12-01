@@ -585,6 +585,9 @@ advisories are checked by `cargo deny check` on every pull request.
 | `thiserror` 2 | C001-T-018 | `oxigent` | The public error enum, which C001-IF-001 §13 and C001-T-018 name |
 | `tracing` 0.1 (no default features, `std`) | C001-T-018 | `oxigent`, optional behind the non-default feature `tracing` | `TracingSink` of C001-IF-001 §12 |
 | `criterion` 0.8.2 (no default features, `cargo_bench_support`; Apache-2.0 OR MIT, MSRV 1.86) | C001-T-104 | dev-dependency of `oxigent-core` | The C001-NFR-001 benchmark `benches/agent_step.rs` (C001-TC-091), which `60-test-plan.md` names as a criterion benchmark with `iter_custom`. Without default features: no `plotters`, no `rayon`, no HTML reports |
+| `nix` 0.32.0 (C001-ADR-003 pin) | C001-T-031 | Unix dev-dependency of `oxigent-core` | Sets the umask to 0022 in `tests/store.rs`, so the owner-only mode checks of C001-TC-029 (C001-NFR-007 method) do not depend on the runner. No new third-party crate |
+| `proptest` 1 | C001-T-037 | dev-dependency of `oxigent-core` | Property test of the rule grammar on arbitrary strings (C001-TC-035, "no panic on any string"); named by C001-T-037 step 1. No new third-party crate |
+| `url` 2.5.9 (C001-ADR-009 pin, already a dependency of `oxigent-model`) | C001-T-044 | `oxigent-core` | The host of a WebFetch URL for `domain:` rules (C001-REQ-0604, C001-REQ-0605), with WHATWG parsing of user information, ports and case; the task names `url` until the web tool's parser of C001-T-062. No new third-party crate |
 | `oxigent-core` (path), `oxigent` feature `tracing`, `tracing` 0.1 | C001-T-028, C001-T-117 | dev-dependencies of `oxigent-it` | The shared session-test helpers and the session task for C001-TC-007, and a minimal recording `tracing` subscriber for C001-TS-01103. No new third-party crate |
 
 ## Spec questions raised during implementation (for C001-T-100)

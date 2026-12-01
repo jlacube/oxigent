@@ -11,12 +11,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use oxigent_model::table::ModelTable;
-use oxigent_protocol::{DiagnosticLevel, PermissionMode};
+use oxigent_protocol::{DiagnosticLevel, PermissionMode, RuleBehavior};
 
 use crate::client::{Client, MessageStream};
 use crate::diagnostics::DiagnosticSink;
-use crate::error::{BypassRefusal, ConfigError, ConfigErrorKind, Error};
+use crate::error::{ConfigError, ConfigErrorKind, Error};
 use crate::permission::PermissionHandler;
+use crate::settings::{Programmatic, SettingSource, Settings, validate_programmatic};
 use crate::tool::{BuiltinTool, Tool};
 use crate::trust::TrustHandler;
 use crate::values::{Effort, RetryPolicy, Secret, SystemPrompt, Thinking};
@@ -65,6 +66,9 @@ pub(crate) struct Inner {
     pub disallowed_tools: Vec<String>,
     pub can_use_tool: Option<Arc<dyn PermissionHandler>>,
     pub storage_dir: Option<PathBuf>,
+    pub setting_sources: Vec<SettingSource>,
+    /// The programmatic settings layer, validated (C001-REQ-0820, C001-REQ-0821).
+    pub programmatic: Option<oxigent_core::settings::validate::LayerSettings>,
     pub trust_decision: Option<bool>,
     pub trust_handler: Option<Arc<dyn TrustHandler>>,
     pub continue_session: bool,
@@ -196,6 +200,8 @@ pub struct OptionsBuilder {
     disallowed_tools: Vec<String>,
     can_use_tool: Option<Arc<dyn PermissionHandler>>,
     storage_dir: Option<PathBuf>,
+    setting_sources: Vec<SettingSource>,
+    programmatic: Option<Programmatic>,
     trust_decision: Option<bool>,
     trust_handler: Option<Arc<dyn TrustHandler>>,
     continue_session: bool,
@@ -443,17 +449,48 @@ impl OptionsBuilder {
         self
     }
 
-    /// Decides workspace trust for this query (C001-REQ-0829).
+    /// The programmatic settings layer (C001-REQ-0820); replaces an earlier `settings_json`.
     #[must_use]
-    pub fn trust_decision(mut self, trusted: bool) -> Self {
-        self.trust_decision = Some(trusted);
+    pub fn settings(mut self, settings: Settings) -> Self {
+        self.programmatic = Some(Programmatic::Typed(Box::new(settings)));
         self
     }
 
-    /// The trust handler (C001-REQ-0830).
+    /// The programmatic settings layer as JSON text in the format of the settings files
+    /// (C001-IF-007); replaces an earlier `settings`. Invalid text fails `build()`
+    /// (C001-REQ-0821).
+    #[must_use]
+    pub fn settings_json(mut self, json: impl Into<String>) -> Self {
+        self.programmatic = Some(Programmatic::Json(json.into()));
+        self
+    }
+
+    /// The settings sources to load (C001-REQ-0801); none by default (C001-REQ-0802).
+    #[must_use]
+    pub fn setting_sources<I>(mut self, sources: I) -> Self
+    where
+        I: IntoIterator<Item = SettingSource>,
+    {
+        self.setting_sources = sources.into_iter().collect();
+        self
+    }
+
+    /// Decides workspace trust for this query (C001-REQ-0829): before the trust record, and never
+    /// written to it. Replaces a trust handler; the last call wins.
+    #[must_use]
+    pub fn trust_decision(mut self, trusted: bool) -> Self {
+        self.trust_decision = Some(trusted);
+        self.trust_handler = None;
+        self
+    }
+
+    /// The trust handler (C001-REQ-0830), asked when a loaded project file holds a sensitive key
+    /// and the trust record does not hold the folder. Replaces a trust decision; the last call
+    /// wins.
     #[must_use]
     pub fn trust_handler(mut self, handler: impl TrustHandler) -> Self {
         self.trust_handler = Some(Arc::new(handler));
+        self.trust_decision = None;
         self
     }
 
@@ -575,6 +612,28 @@ impl OptionsBuilder {
                 "max_budget_usd",
                 ConfigErrorKind::InvalidBudget { value: budget },
             ));
+        }
+        // C001-REQ-0725: option rules that do not parse fail the build (ERR-CFG-011); rules that
+        // are ignored with a warning (C001-IF-011 §2, §3) are left to the permission engine.
+        for (option, behavior, texts) in [
+            ("allowed_tools", RuleBehavior::Allow, &self.allowed_tools),
+            (
+                "disallowed_tools",
+                RuleBehavior::Deny,
+                &self.disallowed_tools,
+            ),
+        ] {
+            for text in texts {
+                oxigent_core::permission::rules::parse_rule(behavior, text).map_err(|e| {
+                    config(
+                        option,
+                        ConfigErrorKind::InvalidRule {
+                            rule: e.rule,
+                            reason: e.reason,
+                        },
+                    )
+                })?;
+            }
         }
         let cwd = match self.cwd {
             Some(dir) => dir,
@@ -734,13 +793,21 @@ impl OptionsBuilder {
                 ));
             }
         }
-        if self.permission_mode == Some(PermissionMode::BypassPermissions)
-            && !self.allow_bypass_permissions
+        // C001-REQ-0707, C001-REQ-0708: bypass needs the opt-in and is refused as root.
+        if let Some(mode) = &self.permission_mode
+            && let Err(refusal) = oxigent_core::permission::mode::check_mode(
+                mode,
+                self.allow_bypass_permissions,
+                oxigent_core::permission::root::running_as_root(),
+            )
         {
-            return Err(Error::BypassNotAllowed {
-                reason: BypassRefusal::NoOptIn,
-            });
+            return Err(crate::client::mode_error(refusal));
         }
+        let programmatic = self
+            .programmatic
+            .as_ref()
+            .map(|given| validate_programmatic(given, self.allow_bypass_permissions))
+            .transpose()?;
         Ok(Options {
             inner: Arc::new(Inner {
                 cwd,
@@ -767,6 +834,8 @@ impl OptionsBuilder {
                 disallowed_tools: self.disallowed_tools,
                 can_use_tool: self.can_use_tool,
                 storage_dir: self.storage_dir,
+                setting_sources: self.setting_sources,
+                programmatic,
                 trust_decision: self.trust_decision,
                 trust_handler: self.trust_handler,
                 continue_session: self.continue_session,

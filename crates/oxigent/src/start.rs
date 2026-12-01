@@ -6,30 +6,47 @@
 //! model client, adapts the custom tools and the permission callback, and assembles the session
 //! spec.
 
-use std::sync::Arc;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
 
 use oxigent_core::credential::{self, Credential, CredentialInputs};
 use oxigent_core::diagnostics::Diagnostics;
-use oxigent_core::permission::gate::{
-    GateCallback, GateDecision, GateRequest, InterimGate, PermissionGate,
-};
+use oxigent_core::permission::case_rule::case_rule_at;
+use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
+use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
+use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackRequest, GateCallback};
+use oxigent_core::permission::mode::ModeState;
+use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
+use oxigent_core::session::TurnStart;
 use oxigent_core::session::init::InitFacts;
+use oxigent_core::settings::env as settings_env;
+use oxigent_core::settings::load::{Content, Loaded, load_blocking};
+use oxigent_core::settings::merge::{EffectiveSettings, merge};
+use oxigent_core::settings::reload::{PROXY_VARIABLES, Reloader};
+use oxigent_core::settings::sources::files;
+use oxigent_core::settings::validate::{LayerSettings, file_layer};
+use oxigent_core::store;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
 use oxigent_model::auth::Credential as ModelCredential;
 use oxigent_model::http::{BuildError, HttpModelClient, HttpSettings};
 use oxigent_model::seam::{BoxFuture, ModelClient};
 use oxigent_model::table::ModelTable;
-use oxigent_protocol::{ImageSource, PermissionMode, SessionId, ToolResultContent};
+use oxigent_protocol::{
+    Diagnostic, DiagnosticCode, DiagnosticLevel, ImageSource, PermissionMode, RuleBehavior,
+    SessionId, ToolResultContent,
+};
 use serde_json::{Value, json};
 
 use crate::diagnostics::into_runtime_sink;
 use crate::error::{ConfigError, ConfigErrorKind, Error};
 use crate::options::{Inner, Options};
 use crate::permission::{PermissionDecision, PermissionHandler, PermissionRequest};
+use crate::settings::SettingSource;
 use crate::tool::{Tool, ToolContent, ToolContext};
+use crate::trust::{TrustAnswer, TrustRequest};
 use crate::values::SystemPrompt;
 
 /// The base system prompt until the prompt assembler (C001-T-072) replaces it.
@@ -39,29 +56,49 @@ const BASE_PROMPT: &str = "You are oxigent, an agent that helps the user with so
 pub(crate) struct Prepared {
     pub spec: SessionSpec,
     pub client: Arc<dyn ModelClient>,
+    /// The mode in effect, shared by the gate and `Client::set_permission_mode` (C001-REQ-0710).
+    pub mode: Arc<ModeState>,
 }
 
 fn config(option: &str, kind: ConfigErrorKind) -> Error {
     Error::Config(ConfigError::new(option, kind))
 }
 
-/// The host environment read at session start, then the `env` option over it (C001-REQ-0815).
-fn merged_env(options: &Inner) -> Vec<(String, RuntimeSecret)> {
-    let mut env: Vec<(String, RuntimeSecret)> = std::env::vars_os()
-        .map(|(k, v)| {
-            (
-                k.to_string_lossy().into_owned(),
-                RuntimeSecret::from(v.to_string_lossy().into_owned()),
-            )
-        })
-        .collect();
+/// The session environment (C001-REQ-0815, C001-REQ-0816): the host environment read at session
+/// start, overlaid by the merged `env` settings key, then by the `env` option, which wins as a
+/// dedicated option (C001-REQ-0812). The host process environment is never modified.
+fn session_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(String, RuntimeSecret)> {
+    let mut env = settings_env::host();
+    settings_env::overlay(&mut env, &effective.env);
+    // The option's variables come last, so they win wherever the environment is looked up.
     env.extend(
         options
             .env
             .iter()
-            .map(|(k, v)| (k.clone(), v.runtime().clone())),
+            .map(|(name, value)| (name.clone(), value.runtime().clone())),
     );
     env
+}
+
+/// A diagnostics dispatcher that keeps every record, to replay once the session's own exists.
+fn buffered_diagnostics() -> (Diagnostics, Arc<Mutex<Vec<Diagnostic>>>) {
+    let kept: Arc<Mutex<Vec<Diagnostic>>> = Arc::default();
+    let sink = Arc::clone(&kept);
+    let buffer = Diagnostics::new(
+        Arc::new(move |d: &Diagnostic| {
+            sink.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .push(d.clone());
+        }),
+        DiagnosticLevel::Trace,
+    );
+    (buffer, kept)
+}
+
+/// Whether the query start reads files (the settings layers of C001-T-032): such starts run on a
+/// blocking thread, the others inline.
+pub(crate) fn reads_files(options: &Options) -> bool {
+    !options.inner.setting_sources.is_empty()
 }
 
 pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
@@ -74,13 +111,43 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             },
         )
     })?;
-    let env = merged_env(o);
+    // C001-T-032 to C001-T-034: the settings layers, validated and merged. Their warnings wait
+    // in a buffer until the session's diagnostics exist, which scrub the session's secrets.
+    let (buffer, buffered) = buffered_diagnostics();
+    let mut layers: Vec<(Layer, LayerSettings)> = settings_layers(o)
+        .iter()
+        .map(|layer| {
+            buffer.emit(
+                DiagnosticLevel::Debug,
+                None,
+                format!(
+                    "settings layer {:?} from {}: {}",
+                    layer.layer,
+                    layer.path.display(),
+                    match &layer.content {
+                        Content::Missing => "missing, empty",
+                        Content::Json(_) => "loaded",
+                        Content::Invalid(_) => "not valid JSON",
+                    }
+                ),
+            );
+            (layer.layer, file_layer(layer, &buffer))
+        })
+        .collect();
+    if let Some(programmatic) = &o.programmatic {
+        layers.push((Layer::Programmatic, programmatic.clone()));
+    }
+    // Workspace trust (C001-T-035): an untrusted folder's project files keep only their deny and
+    // ask rules, model, blocks and window; their sensitive keys are withheld (C001-REQ-0823).
+    let trusted = decide_trust(o, &layers, &buffer);
+    let effective = merge(&layers, trusted, o.allow_bypass_permissions, &buffer);
+    let env = session_env(o, &effective);
     let resolved = credential::resolve(&CredentialInputs {
         bearer_token: o.bearer_token.as_ref().map(|s| s.runtime()),
         api_key: o.api_key.as_ref().map(|s| s.runtime()),
         key_helper: o.key_helper.as_deref(),
         env: &env,
-        settings_api_key_helper: None,
+        settings_api_key_helper: effective.api_key_helper.as_deref(),
     })
     .map_err(|_| Error::MissingCredential)?;
     let (model_credential, secret) = match &resolved.credential {
@@ -104,13 +171,23 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     };
     let pairs: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.expose())).collect();
     let mut settings =
-        HttpSettings::from_environment(o.base_url.as_deref(), &pairs, model_credential)
+        HttpSettings::from_environment(o.base_url.as_deref(), &pairs, model_credential.clone())
             .map_err(build_error)?;
     settings.header_timeout = o.retry_policy.header_timeout;
-    let client = HttpModelClient::new(settings).map_err(build_error)?;
+    // Swappable: a turn-start reload that changes the proxy variables rebuilds it (C001-T-047).
+    let client = Arc::new(SwappableClient::new(Arc::new(
+        HttpModelClient::new(settings).map_err(build_error)?,
+    )));
 
     let session_id = SessionId::new_random();
-    let model = table.model_or_default(o.model.as_deref()).to_owned();
+    // C001-REQ-0812: the model option wins over the `model` settings key.
+    let settings_model = effective
+        .model
+        .as_deref()
+        .map(|m| table.resolve(m).to_owned());
+    let model = table
+        .model_or_default(o.model.as_deref().or(settings_model.as_deref()))
+        .to_owned();
     let mut tools = Vec::with_capacity(o.custom_tools.len());
     let mut definitions = Vec::with_capacity(o.custom_tools.len());
     for tool in &o.custom_tools {
@@ -139,19 +216,119 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     }
     .for_session(session_id)
     .with_secrets(vec![secret]);
+    let kept: Vec<Diagnostic> = std::mem::take(
+        &mut *buffered
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    );
+    for diagnostic in kept {
+        diagnostics.record(diagnostic);
+    }
+    // C001-REQ-0717, C001-REQ-0718: a bare deny rule removes its tool from the definitions; the
+    // dispatcher keeps it, so a call of it anyway is denied by the engine (C001-TS-0726).
+    let mut rules = option_rules(o, &diagnostics);
+    // The rules of the settings layers, each with its layer (C001-REQ-0813, C001-REQ-0822).
+    for (layer, behavior, text) in &effective.rules {
+        let _ = rules.add_text(*layer, *behavior, text, &diagnostics);
+    }
+    let gate_diagnostics = diagnostics.clone();
+    definitions.retain(|d| {
+        !d["name"]
+            .as_str()
+            .is_some_and(|name| rules.removes_tool(name))
+    });
     let system_prompt = match &o.system_prompt {
         Some(SystemPrompt::Custom(text)) => text.clone(),
         Some(SystemPrompt::Preset { append: Some(text) }) => format!("{BASE_PROMPT}\n\n{text}"),
         _ => BASE_PROMPT.to_owned(),
+    };
+    // C001-REQ-0702, C001-REQ-0812: the mode option, else `permissions.defaultMode`, else
+    // `default`.
+    let initial_mode = o
+        .permission_mode
+        .clone()
+        .or_else(|| effective.default_mode.as_ref().map(|(_, m)| m.clone()))
+        .unwrap_or(PermissionMode::Default);
+    // C001-REQ-0708: a mode from a settings file is checked too (the options and the
+    // programmatic layer were checked at build), so bypass as root fails whatever its source.
+    oxigent_core::permission::mode::check_mode(
+        &initial_mode,
+        o.allow_bypass_permissions,
+        oxigent_core::permission::root::running_as_root(),
+    )
+    .map_err(crate::client::mode_error)?;
+    let mode = Arc::new(ModeState::new(
+        initial_mode.clone(),
+        o.allow_bypass_permissions,
+    ));
+    let gate_engine = engine(
+        o,
+        &effective,
+        rules.clone(),
+        Arc::clone(&mode),
+        gate_diagnostics,
+    );
+    // C001-T-047: the turn-start reload, when settings files are read.
+    let turn_start: Option<Arc<dyn TurnStart>> = if o.setting_sources.is_empty() {
+        None
+    } else {
+        let start_env: Vec<(String, String)> = env
+            .iter()
+            .map(|(k, v)| (k.clone(), v.expose().to_owned()))
+            .collect();
+        let host_proxy = proxy_vars(
+            settings_env::host()
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.expose())),
+        );
+        let option_proxy = proxy_vars(
+            o.env
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.runtime().expose())),
+        );
+        let file_proxy = proxy_vars(effective.env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+        let option_rules = [
+            (RuleBehavior::Allow, &o.allowed_tools),
+            (RuleBehavior::Deny, &o.disallowed_tools),
+        ]
+        .into_iter()
+        .flat_map(|(b, texts)| texts.iter().map(move |t| (b, t.clone())))
+        .collect();
+        Some(Arc::new(ReloadHook(Arc::new(Reload {
+            reloader: Reloader::new(
+                settings_files(o),
+                trusted,
+                o.programmatic.clone(),
+                option_rules,
+                o.additional_directories.clone(),
+                o.cwd.clone(),
+                diagnostics.clone(),
+            ),
+            engine: gate_engine.clone(),
+            client: Arc::clone(&client),
+            last: Mutex::new(overlay_proxy(&[&host_proxy, &file_proxy, &option_proxy])),
+            host_proxy,
+            option_proxy,
+            start_env,
+            base_url: o.base_url.clone(),
+            credential: model_credential,
+            header_timeout: o.retry_policy.header_timeout,
+        }))))
     };
     let spec = SessionSpec {
         session_id,
         init: InitFacts {
             cwd: o.cwd.clone(),
             model,
-            permission_mode: o.permission_mode.clone().unwrap_or(PermissionMode::Default),
-            tools: o.custom_tools.iter().map(|t| t.name().to_owned()).collect(),
+            permission_mode: initial_mode,
+            tools: o
+                .custom_tools
+                .iter()
+                .map(|t| t.name().to_owned())
+                .filter(|name| !rules.removes_tool(name))
+                .collect(),
             credential_source: resolved.source,
+            withheld_keys: withheld_keys(&effective),
         },
         system_prompt,
         thinking: o.thinking.map(crate::values::Thinking::runtime),
@@ -161,18 +338,16 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         table,
         tool_definitions: definitions,
         tools,
-        gate: Arc::new(FacadeGate::new(o)),
+        gate: Arc::new(gate_engine.clone()),
         partial_messages: o.include_partial_messages,
         fallback_models: o.fallback_models.clone(),
         limits: oxigent_core::session::limits::Limits {
             max_turns: o.max_turns,
             max_budget_usd: o.max_budget_usd,
         },
+        turn_start,
     };
-    Ok(Prepared {
-        spec,
-        client: Arc::new(client),
-    })
+    Ok(Prepared { spec, client, mode })
 }
 
 fn build_error(error: BuildError) -> Error {
@@ -230,66 +405,371 @@ impl ToolHandler for ToolAdapter {
     }
 }
 
-/// The interim permission gate of the facade until the permission engine (C001-T-043): a bare
-/// tool name in the deny rules denies, in the allow rules allows; otherwise the callback decides,
-/// and without one the call is denied.
-struct FacadeGate {
-    allowed: Vec<String>,
-    denied: Vec<String>,
-    inner: InterimGate,
+/// The rules of the options, per layer (C001-IF-011 §1).
+fn option_rules(options: &Inner, diagnostics: &Diagnostics) -> RuleSet {
+    let mut rules = RuleSet::new();
+    for (behavior, texts) in [
+        (RuleBehavior::Allow, &options.allowed_tools),
+        (RuleBehavior::Deny, &options.disallowed_tools),
+    ] {
+        for text in texts {
+            // `build()` refused every rule that does not parse (C001-REQ-0725).
+            let _ = rules.add_text(Layer::Options, behavior, text, diagnostics);
+        }
+    }
+    rules
 }
 
-impl FacadeGate {
-    fn new(options: &Inner) -> Self {
-        let callback = options.can_use_tool.as_ref().map(|handler| {
-            let handler: Arc<dyn PermissionHandler> = Arc::clone(handler);
-            let callback: GateCallback = Arc::new(move |request: GateRequest| {
-                let decision = handler.decide(PermissionRequest::new(
-                    request.tool_name,
-                    request.input,
-                    request.tool_use_id,
-                    request.session_id,
-                ));
-                Box::pin(async move {
-                    match decision.await {
-                        Ok(PermissionDecision::Allow { updated_input, .. }) => {
-                            Ok(GateDecision::Allow { updated_input })
-                        }
-                        Ok(PermissionDecision::Deny { message, interrupt }) => {
-                            Ok(GateDecision::Deny { message, interrupt })
-                        }
-                        Err(error) => Err(error.to_string()),
-                    }
-                })
+/// The permission engine of a session (C001-T-043): the rules of the options (C001-IF-011 §1;
+/// settings layers arrive with C001-T-032 to C001-T-034), the primary working directory and the
+/// additional directories, the mode state and the permission callback.
+fn engine(
+    options: &Inner,
+    effective: &EffectiveSettings,
+    rules: RuleSet,
+    mode: Arc<ModeState>,
+    diagnostics: Diagnostics,
+) -> PermissionEngine {
+    let cwd = options.cwd.clone();
+    let mut dirs = WorkingDirs::new(DirForms::of(&cwd, &cwd));
+    for dir in &options.additional_directories {
+        let forms = DirForms::of(dir, &cwd);
+        dirs.add(Layer::Options, forms, case_rule_at(dir));
+    }
+    // `permissions.additionalDirectories` of the applied layers; relative ones against the
+    // primary working directory (C001-IF-007).
+    for (layer, dir) in &effective.additional_directories {
+        let path = cwd.join(dir);
+        dirs.add(*layer, DirForms::of(&path, &cwd), case_rule_at(&path));
+    }
+    let callback = options.can_use_tool.as_ref().map(|handler| {
+        let handler: Arc<dyn PermissionHandler> = Arc::clone(handler);
+        let callback: GateCallback = Arc::new(move |asked: CallbackRequest| {
+            let CallbackRequest { call, context } = asked;
+            let decision = handler.decide(PermissionRequest {
+                tool_name: call.tool_name,
+                input: call.input,
+                tool_use_id: call.tool_use_id,
+                suggestions: context.suggestions,
+                blocked_path: context.blocked_path,
+                decision_reason: decision_reason(context.reason),
+                session_id: call.session_id,
             });
-            callback
+            Box::pin(async move {
+                match decision.await {
+                    Ok(PermissionDecision::Allow {
+                        updated_input,
+                        updates,
+                    }) => Ok(CallbackDecision::Allow {
+                        updated_input,
+                        updates,
+                    }),
+                    Ok(PermissionDecision::Deny { message, interrupt }) => {
+                        Ok(CallbackDecision::Deny { message, interrupt })
+                    }
+                    Err(error) => Err(error.to_string()),
+                }
+            })
         });
-        Self {
-            allowed: options.allowed_tools.clone(),
-            denied: options.disallowed_tools.clone(),
-            inner: InterimGate::new(callback),
-        }
+        callback
+    });
+    let engine = PermissionEngine::new(EngineConfig {
+        rules,
+        dirs,
+        diagnostics,
+        blocks: OutsideBlocks {
+            reads: effective.block_reads.unwrap_or(false),
+            writes: effective.block_writes.unwrap_or(false),
+        },
+        mode,
+        cwd,
+        home: std::env::home_dir(),
+        callback,
+    });
+    // File-destination permission updates are saved under the storage directory (C001-T-046).
+    match store::dir::resolve(options.storage_dir.as_deref()) {
+        Ok(storage) => engine.with_storage(storage),
+        Err(_) => engine,
     }
 }
 
-impl PermissionGate for FacadeGate {
-    fn check(&self, request: GateRequest) -> BoxFuture<'static, GateDecision> {
-        if self.denied.contains(&request.tool_name) {
-            let message = format!("{} is denied by a rule", request.tool_name);
-            return Box::pin(async move {
-                GateDecision::Deny {
-                    message,
-                    interrupt: false,
-                }
-            });
+/// The public decision reason of the engine's ask reason.
+fn decision_reason(reason: AskReason) -> crate::permission::DecisionReason {
+    use crate::permission::DecisionReason as D;
+    match reason {
+        AskReason::AskRule { rule } => D::AskRule { rule },
+        AskReason::ProtectedPath { path } => D::ProtectedPath { path },
+        AskReason::OutsideWorkingDirectories { path } => D::OutsideWorkingDirectories { path },
+        AskReason::UnparseableCommand => D::UnparseableCommand,
+        AskReason::NetworkCall => D::NetworkCall,
+        AskReason::NoMatchingRule => D::NoMatchingRule,
+    }
+}
+
+/// The layers of the selected settings sources (C001-REQ-0801 to C001-REQ-0809): the storage
+/// directory of the option or `~/.oxigent`, the saved-permission file of the primary working
+/// directory when its project directory exists, nothing created.
+fn settings_layers(options: &Inner) -> Vec<Loaded> {
+    load_blocking(&settings_files(options))
+}
+
+/// The files of the selected settings sources.
+fn settings_files(options: &Inner) -> Vec<oxigent_core::settings::sources::SourceFile> {
+    if options.setting_sources.is_empty() {
+        return Vec::new();
+    }
+    let Ok(storage) = store::dir::resolve(options.storage_dir.as_deref()) else {
+        return Vec::new();
+    };
+    let saved = store::key::canonical_path(&options.cwd)
+        .ok()
+        .and_then(|canonical| {
+            store::key::find_project_dir(&storage, &canonical)
+                .ok()
+                .flatten()
+        })
+        .map(|dir| dir.join("permissions.json"));
+    let sources: Vec<_> = options
+        .setting_sources
+        .iter()
+        .map(|s| s.runtime())
+        .collect();
+    files(&sources, &storage, &options.cwd, saved)
+}
+
+/// The trust of the primary working directory (C001-REQ-0825 to C001-REQ-0832): decided only when
+/// the `project` or `local` source is selected, in the order trust option, trust record, trust
+/// handler. The handler runs on its own task, waited for here: the query start of a query that
+/// reads settings files runs on a blocking thread.
+fn decide_trust(
+    options: &Inner,
+    layers: &[(Layer, LayerSettings)],
+    diagnostics: &Diagnostics,
+) -> bool {
+    use oxigent_core::trust::{self, HandlerAnswer, RecordRead};
+    let project_files: Vec<&LayerSettings> = layers
+        .iter()
+        .filter(|(l, _)| matches!(l, Layer::ProjectSettings | Layer::LocalSettings))
+        .map(|(_, s)| s)
+        .collect();
+    let selected = options
+        .setting_sources
+        .iter()
+        .any(|s| matches!(s, SettingSource::Project | SettingSource::Local));
+    if !selected {
+        return false;
+    }
+    if let Some(trusted) = options.trust_decision {
+        return trusted;
+    }
+    let Ok(canonical) = store::key::canonical_path(&options.cwd) else {
+        return false;
+    };
+    let storage = store::dir::resolve(options.storage_dir.as_deref()).ok();
+    let recorded = match storage.as_deref().map(trust::read_record) {
+        Some(RecordRead::Paths(paths)) => paths.contains(&canonical),
+        Some(RecordRead::Invalid) => {
+            diagnostics.emit(
+                DiagnosticLevel::Warning,
+                None,
+                "trust.json does not follow the trust-record format; treated as empty",
+            );
+            false
         }
-        if self.allowed.contains(&request.tool_name) {
-            return Box::pin(async {
-                GateDecision::Allow {
-                    updated_input: None,
-                }
-            });
+        None => false,
+    };
+    let keys = trust::sensitive_keys(&project_files);
+    let mut ask = |keys: &[&'static str]| -> HandlerAnswer {
+        let Some(handler) = &options.trust_handler else {
+            return HandlerAnswer::DoNotTrust;
+        };
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+            return HandlerAnswer::Failed("no tokio runtime to run the trust handler".to_owned());
+        };
+        let request = TrustRequest::new(
+            std::path::PathBuf::from(&canonical),
+            keys.iter().map(|k| (*k).to_owned()).collect(),
+        );
+        let decision = handler.decide(request);
+        match runtime.block_on(tokio::spawn(decision)) {
+            Ok(Ok(TrustAnswer::TrustOnce)) => HandlerAnswer::TrustOnce,
+            Ok(Ok(TrustAnswer::TrustAndRemember)) => HandlerAnswer::TrustAndRemember,
+            Ok(Ok(_)) => HandlerAnswer::DoNotTrust,
+            Ok(Err(error)) => HandlerAnswer::Failed(error.to_string()),
+            Err(join) => HandlerAnswer::Failed(match join.try_into_panic() {
+                Ok(payload) => payload
+                    .downcast_ref::<&str>()
+                    .map(|s| (*s).to_owned())
+                    .or_else(|| payload.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "the trust handler panicked".to_owned()),
+                Err(_) => "the trust handler was cancelled".to_owned(),
+            }),
         }
-        self.inner.check(request)
+    };
+    let handler: Option<trust::AskHandler<'_>> = if options.trust_handler.is_some() {
+        Some(&mut ask)
+    } else {
+        None
+    };
+    let decision = trust::decide(None, recorded, &keys, handler);
+    match &decision.by {
+        trust::Decided::Handler(HandlerAnswer::Failed(error)) => diagnostics.emit(
+            DiagnosticLevel::Warning,
+            Some(DiagnosticCode::TrustHandlerFailed),
+            format!("trust handler failed; folder treated as not trusted: {error}"),
+        ),
+        trust::Decided::Handler(HandlerAnswer::TrustAndRemember) => {
+            let saved = storage
+                .as_deref()
+                .map_or(Err(std::io::Error::other("no storage directory")), |s| {
+                    trust::remember(s, &canonical)
+                });
+            if let Err(error) = saved {
+                // A failed save only warns; the folder stays trusted for this query.
+                diagnostics.emit(
+                    DiagnosticLevel::Warning,
+                    None,
+                    format!("could not save the trust decision to trust.json: {error}"),
+                );
+            }
+        }
+        _ => {}
+    }
+    decision.trusted
+}
+
+/// The names of the withheld sensitive keys, each once, in the order of C001-REQ-0823
+/// (C001-REQ-0833).
+fn withheld_keys(effective: &EffectiveSettings) -> Vec<String> {
+    oxigent_core::trust::SENSITIVE_KEYS
+        .iter()
+        .filter(|key| effective.withheld.iter().any(|w| w.key == **key))
+        .map(|key| (*key).to_owned())
+        .collect()
+}
+
+/// A model client that a turn-start reload can replace (C001-T-047, C001-ADR-001 point 4).
+struct SwappableClient {
+    current: std::sync::RwLock<Arc<dyn ModelClient>>,
+}
+
+impl SwappableClient {
+    fn new(client: Arc<dyn ModelClient>) -> Self {
+        Self {
+            current: std::sync::RwLock::new(client),
+        }
+    }
+
+    fn get(&self) -> Arc<dyn ModelClient> {
+        Arc::clone(
+            &self
+                .current
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        )
+    }
+
+    fn replace(&self, client: Arc<dyn ModelClient>) {
+        *self
+            .current
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = client;
+    }
+}
+
+impl ModelClient for SwappableClient {
+    fn send(
+        &self,
+        request: oxigent_model::seam::ModelRequest,
+        cancel: tokio_util::sync::CancellationToken,
+    ) -> BoxFuture<'_, Result<oxigent_model::seam::EventStream, oxigent_model::seam::ModelFailure>>
+    {
+        Box::pin(async move { self.get().send(request, cancel).await })
+    }
+}
+
+/// The six proxy variables among `vars`.
+fn proxy_vars<'a>(vars: impl Iterator<Item = (&'a str, &'a str)>) -> BTreeMap<String, String> {
+    vars.filter(|(k, _)| PROXY_VARIABLES.contains(k))
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect()
+}
+
+/// `layers` overlaid in order, later ones winning per variable.
+fn overlay_proxy(layers: &[&BTreeMap<String, String>]) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    for layer in layers {
+        for (k, v) in *layer {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    out
+}
+
+/// The turn-start reload of a query that reads settings files (C001-REQ-0834 to C001-REQ-0836,
+/// C001-REQ-0240): the rules and directories go to the engine; the proxy variables, merged over
+/// the host values read at query start (and under the `env` option), are checked and the model
+/// client rebuilt when they changed. A rejected proxy value fails that turn, naming the variable.
+struct Reload {
+    reloader: Reloader,
+    engine: PermissionEngine,
+    client: Arc<SwappableClient>,
+    host_proxy: BTreeMap<String, String>,
+    option_proxy: BTreeMap<String, String>,
+    last: Mutex<BTreeMap<String, String>>,
+    start_env: Vec<(String, String)>,
+    base_url: Option<String>,
+    credential: ModelCredential,
+    header_timeout: std::time::Duration,
+}
+
+impl Reload {
+    fn run(&self) -> Result<(), String> {
+        let reloaded = self.reloader.reload();
+        self.engine.reload(reloaded.rules, reloaded.dirs);
+        let merged = overlay_proxy(&[&self.host_proxy, &reloaded.proxy, &self.option_proxy]);
+        let mut last = self
+            .last
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if *last == merged {
+            return Ok(());
+        }
+        let mut pairs: Vec<(String, String)> = self
+            .start_env
+            .iter()
+            .filter(|(k, _)| !PROXY_VARIABLES.contains(&k.as_str()))
+            .cloned()
+            .collect();
+        pairs.extend(merged.iter().map(|(k, v)| (k.clone(), v.clone())));
+        let mut settings = HttpSettings::from_environment(
+            self.base_url.as_deref(),
+            &pairs,
+            self.credential.clone(),
+        )
+        .map_err(|e| match e {
+            BuildError::Proxy(proxy) => proxy.to_string(),
+            other => other.to_string(),
+        })?;
+        settings.header_timeout = self.header_timeout;
+        let client = HttpModelClient::new(settings).map_err(|e| e.to_string())?;
+        self.client.replace(Arc::new(client));
+        *last = merged;
+        Ok(())
+    }
+}
+
+/// The session's handle on the reload.
+struct ReloadHook(Arc<Reload>);
+
+impl TurnStart for ReloadHook {
+    fn turn_start(&self) -> BoxFuture<'static, Result<(), String>> {
+        let reload = Arc::clone(&self.0);
+        // The reload reads files: on a blocking thread.
+        Box::pin(async move {
+            tokio::task::spawn_blocking(move || reload.run())
+                .await
+                .unwrap_or_else(|_| Err("the settings reload failed".to_owned()))
+        })
     }
 }

@@ -1,12 +1,14 @@
-//! Permission callback (C001-IF-001 §8).
+//! Permission callback (C001-IF-001 §8; C001-T-045).
 //!
-//! Stub of C001-T-021: the `PermissionHandler` trait with the `decide` method of C001-IF-001 §8,
-//! over a minimal [`PermissionRequest`]. No session calls it yet; C001-T-045 completes the request
-//! (suggestions, blocked path, decision reason) and wires it into the permission engine.
+//! The permission engine calls the [`PermissionHandler`] at the ask outcome, never in `dontAsk`,
+//! with the call and its context: the suggested updates, the blocked path and the decision reason
+//! (C001-REQ-0748). It waits without a time limit (C001-REQ-0754); an error or a panic of the
+//! handler denies the call with its text (C001-REQ-0756).
 
 use std::fmt;
+use std::path::PathBuf;
 
-use oxigent_protocol::{PermissionUpdate, SessionId};
+use oxigent_protocol::{PermissionRule, PermissionUpdate, SessionId};
 use serde_json::Value;
 
 use crate::tool::BoxFuture;
@@ -36,7 +38,7 @@ where
     }
 }
 
-/// A call to decide (stub: C001-T-045 adds suggestions, blocked path and decision reason).
+/// A call to decide, with its context (C001-REQ-0748).
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct PermissionRequest {
@@ -46,12 +48,21 @@ pub struct PermissionRequest {
     pub input: Value,
     /// The `tool_use` block being decided.
     pub tool_use_id: String,
+    /// At least one update that would approve the call, unless the target is protected
+    /// (C001-REQ-0749); each the narrowest allow rule for the call's own target, destination
+    /// `Session` (C001-IF-011 §9).
+    pub suggestions: Vec<PermissionUpdate>,
+    /// The path that blocked the call: a protected path or one outside the working directories.
+    pub blocked_path: Option<PathBuf>,
+    /// Why the call needs approval.
+    pub decision_reason: DecisionReason,
     /// The session.
     pub session_id: SessionId,
 }
 
 impl PermissionRequest {
-    /// A request for one call.
+    /// A request for one call with an empty context (no suggestion, no blocked path,
+    /// [`DecisionReason::NoMatchingRule`]); for handler tests.
     #[must_use]
     pub fn new(
         tool_name: impl Into<String>,
@@ -63,9 +74,48 @@ impl PermissionRequest {
             tool_name: tool_name.into(),
             input,
             tool_use_id: tool_use_id.into(),
+            suggestions: Vec::new(),
+            blocked_path: None,
+            decision_reason: DecisionReason::NoMatchingRule,
             session_id,
         }
     }
+}
+
+/// Why a call reached the permission handler (C001-IF-001 §8).
+///
+/// # Examples
+///
+/// ```
+/// use oxigent::DecisionReason;
+///
+/// let reason = DecisionReason::ProtectedPath { path: "/work/proj/.git/config".into() };
+/// assert_ne!(reason, DecisionReason::NoMatchingRule);
+/// ```
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum DecisionReason {
+    /// An ask rule matched.
+    AskRule {
+        /// The rule.
+        rule: PermissionRule,
+    },
+    /// A write to a protected path (C001-REQ-0741).
+    ProtectedPath {
+        /// The path.
+        path: PathBuf,
+    },
+    /// A path outside the working directories.
+    OutsideWorkingDirectories {
+        /// The path.
+        path: PathBuf,
+    },
+    /// A Bash command that does not parse (C001-REQ-0729).
+    UnparseableCommand,
+    /// A network call (C001-REQ-0735).
+    NetworkCall,
+    /// No rule, mode or built-in approval settled the call.
+    NoMatchingRule,
 }
 
 /// The handler's answer (C001-REQ-0750 to C001-REQ-0753).

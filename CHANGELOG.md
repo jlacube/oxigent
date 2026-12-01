@@ -8,6 +8,51 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the `o
 
 ## [Unreleased]
 
+## [0.1.0-alpha.3] - 2026-12-01
+
+C001-M-03 Permissions, settings and trust pre-release. No crate is published (`publish = false`).
+
+### Added
+
+- `oxigent-core` storage and settings: the storage directory with its project keys, update lock
+  and atomic writes (C001-T-031); the settings sources and files (C001-T-032), their validation
+  with diagnostics for skipped entries (C001-T-033), the merge of the layers with trust-based
+  withholding (C001-T-034), workspace trust with the trust record and handler (C001-T-035), the
+  sensitive keys of untrusted project files and the `settings_not_in_effect` message
+  (C001-T-036), and the turn-start reload of permission rules, directories and proxy variables,
+  with the model client rebuilt when the proxy variables change (C001-T-047).
+- `oxigent-core` permissions: the rule grammar (C001-T-037), path patterns with lexical and
+  resolved forms and the case rule (C001-T-038), the Bash analysis adapter on the command model
+  (C001-T-039), the read-only command set and redirection targets (C001-T-040), working
+  directories, protected paths and the outside-access blocks (C001-T-041), the four permission
+  modes with the bypass opt-in and root check (C001-T-042), the permission engine with its
+  decision order, which replaces the interim gate (C001-T-043), web-tool domain rules
+  (C001-T-044), the permission callback with suggestions and denials (C001-T-045), and
+  permission updates applied per destination layer and saved under the storage directory
+  (C001-T-046).
+- `oxigent` facade: the setting sources, programmatic settings, trust option and handler,
+  storage directory, rule, directory and mode options wired into `query()` and `Client`.
+- `oxigent-it`: a forwarding mode of the recording proxy.
+- The CAP-06 to CAP-08 permission scenarios run as written (C001-T-119 to C001-T-121); the
+  `test-linux-root` job runs the root rows of C001-TS-0714 and C001-TS-0721.
+
+### Fixed
+
+- A set-mode update in a permission callback answer is announced with a status message
+  (C001-REQ-0712).
+
+### Known issues
+
+- Spec defects D-002, D-003 and D-005 (see 0.1.0-alpha.2) are still open.
+- D-006 and D-007: two example rows of C001-TS-0788 cannot reach the permission callback (a
+  built-in read approval and `bypassPermissions` approve the call first); their checks run on the
+  engine. C001-T-046 is complete apart from those rows.
+- D-008: a suggested Read or Edit rule names the lexical path only, so for a path whose lexical
+  and resolved forms differ (a symbolic link, macOS `/var`, Windows short names) it does not
+  approve the same call.
+- On macOS the case rule is always unknown, so case variants of allowed paths prompt
+  (C001-RISK-018, accepted).
+
 ## [0.1.0-alpha.2] - 2026-11-30
 
 C001-M-02 Model client and agent loop pre-release. No crate is published (`publish = false`).

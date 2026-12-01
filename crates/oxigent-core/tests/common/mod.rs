@@ -2,6 +2,8 @@
 //! responses with any blocks and stop reason, and the "echo" and "slow_echo" tools.
 #![allow(dead_code)]
 
+pub mod settings;
+
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -111,6 +113,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
             permission_mode: PermissionMode::Default,
             tools: tools.iter().map(|t| t.name.to_owned()).collect(),
             credential_source: CredentialSource::EnvApiKey,
+            withheld_keys: Vec::new(),
         },
         system_prompt: "You are oxigent.".into(),
         thinking: None,
@@ -125,6 +128,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         partial_messages: false,
         fallback_models: Vec::new(),
         limits: Default::default(),
+        turn_start: None,
     }
 }
 

@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-03"
-status: todo
+status: done
 depends_on: [C001-T-001]
 implements: [C001-REQ-0808, C001-REQ-0828, C001-NFR-007]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-029]
 components: [C001-COMP-006, C001-COMP-007]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: b364d9d, completed_at: 2026-11-30, notes: "oxigent_core::store: storage dir, FNV-1a project key with collision rule, session and update locks, atomic replace, owner-only modes; module-level TC-029 in tests/store.rs" }
 ---
 
 # C001-T-031 — Storage directory, project key, locks and atomic replace

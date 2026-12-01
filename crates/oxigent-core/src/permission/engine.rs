@@ -1,0 +1,1070 @@
+//! The permission engine (C001-COMP-005; C001-T-043, C001-T-045): decides each tool call in the
+//! order of C001-REQ-0715 and replaces the interim gate of C001-T-022.
+//!
+//! A call is decided at the first step that applies:
+//!
+//! 1. a matching deny rule, or an outside-access block, denies it (C001-REQ-0744, C001-REQ-0745);
+//! 2. a matching ask rule sends it to the ask outcome; so does a write to a protected path or a
+//!    Bash redirection whose target cannot be resolved, unless the mode is `bypassPermissions`
+//!    (C001-REQ-0741, C001-IF-011 §4.6);
+//! 3. the permission mode approves it (C001-REQ-0704, C001-REQ-0706);
+//! 4. a matching allow rule approves it;
+//! 5. a built-in approval approves it: Read, Glob and Grep inside the working directories, Bash
+//!    commands whose every subcommand is read-only (C001-REQ-0740, C001-REQ-0733);
+//! 6. otherwise it reaches the ask outcome: the callback decides, or the call is denied when the
+//!    mode is `dontAsk` or no callback is registered (C001-REQ-0703, C001-REQ-0705).
+//!
+//! `Edit(...)` rules cover Write and Edit (C001-REQ-0721); a Read deny rule also blocks writes
+//! (C001-REQ-0722); Read rules apply to the search path of Glob and Grep (C001-REQ-0746). For
+//! Bash, every subcommand counts (§4.2) and each redirection target or `tee` operand is decided
+//! as a Read or Edit call; the command's decision is the strictest of all (§4.6). WebFetch
+//! `domain:` rules match the URL's host (`super::web`, C001-T-044). Step 1a (spill files,
+//! C001-REQ-0324) arrives with C001-T-054.
+//!
+//! **The callback** (C001-T-045) gets the call with its context: the reason, the blocked path and
+//! the narrowest suggested updates (C001-IF-011 §9). It runs on its own task without a time limit
+//! (C001-REQ-0754); an error or a panic denies the call with its text and a warning
+//! (C001-REQ-0756). A changed input is checked again against step 1 only (C001-REQ-0767), never
+//! against the later steps nor the callback (C001-SPEC-STATES §3). Dispatch abandons the wait
+//! when the turn is interrupted or the query cancelled (C001-REQ-0755).
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
+
+use oxigent_model::seam::BoxFuture;
+use oxigent_protocol::{
+    DiagnosticCode, DiagnosticLevel, PermissionMode, PermissionRule, PermissionUpdate,
+    PermissionUpdateKind, RuleBehavior, UpdateDestination,
+};
+use serde_json::Value;
+
+use super::bash::matcher::{all_approved, approved_by_rules, restriction_matches};
+use super::bash::model::Purpose;
+use super::bash::readonly::{is_network_git, read_only_operands};
+use super::bash::redirect::{Access, FileAccess, file_accesses};
+use super::bash::{Analysis, SubCommand, analyse};
+use super::case_rule::case_rule_at;
+use super::dirs::{OutsideBlocks, WorkingDirs, search_path};
+use super::gate::{
+    AskContext, AskReason, CallbackDecision, CallbackRequest, GateCallback, GateDecision,
+    GateRequest, PermissionGate,
+};
+use super::mode::{AskResolution, ModeCall, ModeState, ask_resolution, mode_approves};
+use super::path::{PathForms, forms, from_git_bash, slash_text};
+use super::pattern::{PathMatcher, PatternBase};
+use super::protected::is_protected;
+use super::rules::{Layer, RuleSet, param_matches};
+use super::suggest::{add_rules, path_specifier};
+use super::update;
+use super::web::{domain_matches, url_host};
+use crate::diagnostics::Diagnostics;
+use crate::settings::save;
+
+/// What the engine needs to decide calls.
+#[derive(Clone)]
+pub struct EngineConfig {
+    /// The rules of every layer (C001-IF-011 §1).
+    pub rules: RuleSet,
+    /// The working directories (C001-IF-011 §8).
+    pub dirs: WorkingDirs,
+    /// The outside-access blocks of the applied settings.
+    pub blocks: OutsideBlocks,
+    /// The mode in effect, shared with `Client::set_permission_mode`.
+    pub mode: Arc<ModeState>,
+    /// The primary working directory.
+    pub cwd: PathBuf,
+    /// The home directory, for `~/` patterns and `~` operands.
+    pub home: Option<PathBuf>,
+    /// The permission callback; `None` denies the ask outcome.
+    pub callback: Option<GateCallback>,
+    /// Warnings of failed callbacks (C001-REQ-0756).
+    pub diagnostics: Diagnostics,
+}
+
+/// The decision of the steps before the callback.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Outcome {
+    /// Run the call.
+    Allow,
+    /// Refuse the call, with the reason.
+    Deny(String),
+    /// The ask outcome, with the context the callback receives.
+    Ask(AskContext),
+}
+
+impl Outcome {
+    fn rank(&self) -> u8 {
+        match self {
+            Self::Deny(_) => 2,
+            Self::Ask(_) => 1,
+            Self::Allow => 0,
+        }
+    }
+
+    /// The stricter of two outcomes: deny, then ask, then allow (C001-IF-011 §4.6, §8).
+    fn stricter(self, other: Self) -> Self {
+        if other.rank() > self.rank() {
+            other
+        } else {
+            self
+        }
+    }
+}
+
+/// The answer of the ask outcome, with the updates of an allow answer as a value (C001-T-046
+/// applies them).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Answer {
+    /// The gate's decision.
+    pub decision: GateDecision,
+    /// The permission updates of an allow answer.
+    pub updates: Vec<PermissionUpdate>,
+}
+
+/// How a file is touched by a call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FileKind {
+    /// Read: Read calls and Bash input redirections.
+    Read,
+    /// A search path: Glob and Grep.
+    Search,
+    /// Write: Write and Edit calls, Bash output redirections and `tee`.
+    Write,
+}
+
+/// Which steps run: all of them, or step 1 only for a changed input (C001-REQ-0767).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Steps {
+    All,
+    DenyOnly,
+}
+
+/// A Read or Edit rule with its compiled pattern.
+struct PathRule {
+    rule: PermissionRule,
+    matcher: PathMatcher,
+}
+
+struct Compiled {
+    /// Per behavior (allow, ask, deny): the Read and the Edit specifier rules.
+    read: [Vec<PathRule>; 3],
+    edit: [Vec<PathRule>; 3],
+}
+
+fn index(behavior: RuleBehavior) -> usize {
+    match behavior {
+        RuleBehavior::Allow => 0,
+        RuleBehavior::Ask => 1,
+        _ => 2,
+    }
+}
+
+const BEHAVIORS: [RuleBehavior; 3] = [RuleBehavior::Allow, RuleBehavior::Ask, RuleBehavior::Deny];
+
+/// The permission engine: the gate of dispatch. Its rules and directories change with permission
+/// updates (C001-T-046): each change builds a new snapshot, which later checks read.
+#[derive(Clone)]
+pub struct PermissionEngine {
+    shared: Arc<Shared>,
+}
+
+struct Shared {
+    current: RwLock<Arc<Inner>>,
+    /// The storage directory updates with a file destination are saved to.
+    storage: Option<PathBuf>,
+    /// File-destination updates whose save failed: kept in effect and re-applied after a reload
+    /// (C001-REQ-0763, C001-REQ-0771).
+    failed: Mutex<Vec<PermissionUpdate>>,
+    /// The mode a set-mode update changed to, not yet announced (C001-REQ-0712).
+    mode_change: Mutex<Option<PermissionMode>>,
+}
+
+struct Inner {
+    config: EngineConfig,
+    compiled: Compiled,
+}
+
+impl std::fmt::Debug for PermissionEngine {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let inner = self.snapshot();
+        f.debug_struct("PermissionEngine")
+            .field("cwd", &inner.config.cwd)
+            .field("mode", &inner.config.mode.current())
+            .finish_non_exhaustive()
+    }
+}
+
+impl PermissionEngine {
+    /// An engine over `config`; the path rules are compiled once per change.
+    #[must_use]
+    pub fn new(config: EngineConfig) -> Self {
+        Self {
+            shared: Arc::new(Shared {
+                current: RwLock::new(Arc::new(Inner::build(config))),
+                storage: None,
+                failed: Mutex::new(Vec::new()),
+                mode_change: Mutex::new(None),
+            }),
+        }
+    }
+
+    /// The engine saving file-destination updates under `storage` (C001-REQ-0759, C001-REQ-0760).
+    #[must_use]
+    pub fn with_storage(self, storage: PathBuf) -> Self {
+        let current = Arc::clone(&self.snapshot());
+        Self {
+            shared: Arc::new(Shared {
+                current: RwLock::new(current),
+                storage: Some(storage),
+                failed: Mutex::new(Vec::new()),
+                mode_change: Mutex::new(None),
+            }),
+        }
+    }
+
+    fn snapshot(&self) -> Arc<Inner> {
+        Arc::clone(
+            &self
+                .shared
+                .current
+                .read()
+                .unwrap_or_else(PoisonError::into_inner),
+        )
+    }
+
+    /// The rules in effect (with their layers), for inspection.
+    #[must_use]
+    pub fn rules(&self) -> RuleSet {
+        self.snapshot().config.rules.clone()
+    }
+
+    /// Applies `updates` to the running session, each to its destination's layer only, before
+    /// the next check (C001-REQ-0758, C001-REQ-0769); `SetMode` sets the mode. Then saves every
+    /// file-destination update (blocking); a failed save warns, naming the file, and keeps the
+    /// update in effect and in the failed list (C001-REQ-0763).
+    pub fn apply_updates(&self, updates: &[PermissionUpdate]) {
+        {
+            let mut current = self
+                .shared
+                .current
+                .write()
+                .unwrap_or_else(PoisonError::into_inner);
+            let mut config = current.config.clone();
+            for update in updates {
+                if let PermissionUpdateKind::SetMode { mode } = &update.kind {
+                    match config.mode.set(mode.clone()) {
+                        Ok((mode, true)) => {
+                            *self
+                                .shared
+                                .mode_change
+                                .lock()
+                                .unwrap_or_else(PoisonError::into_inner) = Some(mode);
+                        }
+                        Ok(_) => {}
+                        Err(refusal) => config.diagnostics.emit(
+                            DiagnosticLevel::Warning,
+                            None,
+                            format!("permission update set_mode refused: {refusal:?}"),
+                        ),
+                    }
+                } else {
+                    update::apply(
+                        &mut config.rules,
+                        &mut config.dirs,
+                        &config.cwd.clone(),
+                        update,
+                    );
+                }
+            }
+            *current = Arc::new(Inner::build(config));
+        }
+        for update in updates
+            .iter()
+            .filter(|u| u.destination != UpdateDestination::Session)
+        {
+            if self.save(update).is_err() {
+                self.shared
+                    .failed
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(update.clone());
+            }
+        }
+    }
+
+    /// Saves one file-destination update; `Err` with the file (or the reason) when it failed,
+    /// after the warning.
+    fn save(&self, update: &PermissionUpdate) -> Result<(), String> {
+        let inner = self.snapshot();
+        let diagnostics = &inner.config.diagnostics;
+        let warn = |file: &str, error: &str| {
+            diagnostics.emit(
+                DiagnosticLevel::Warning,
+                Some(DiagnosticCode::PermissionsSaveFailed),
+                format!("could not save permission update to {file}: {error}"),
+            );
+        };
+        let Some(storage) = &self.shared.storage else {
+            warn("(no storage directory)", "saving is not configured");
+            return Err("no storage directory".to_owned());
+        };
+        let canonical = match crate::store::key::canonical_path(&inner.config.cwd) {
+            Ok(c) => c,
+            Err(e) => {
+                warn(&inner.config.cwd.display().to_string(), &e.to_string());
+                return Err(e.to_string());
+            }
+        };
+        let file = match save::target_file(update.destination, storage, &canonical) {
+            Ok(Some(file)) => file,
+            Ok(None) => return Ok(()),
+            Err(e) => {
+                warn(&storage.display().to_string(), &e.to_string());
+                return Err(e.to_string());
+            }
+        };
+        save::save(&file, update).map_err(|e| {
+            warn(&file.display().to_string(), &e.to_string());
+            file.display().to_string()
+        })
+    }
+
+    /// The file-destination updates whose save failed, in order.
+    #[must_use]
+    pub fn failed_updates(&self) -> Vec<PermissionUpdate> {
+        self.shared
+            .failed
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// Replaces the rules and directories with ones rebuilt from reloaded layers (C001-T-047),
+    /// keeping the session layer and re-applying every update whose save failed
+    /// (C001-REQ-0771).
+    pub fn reload(&self, mut rules: RuleSet, mut dirs: WorkingDirs) {
+        let mut current = self
+            .shared
+            .current
+            .write()
+            .unwrap_or_else(PoisonError::into_inner);
+        let mut config = current.config.clone();
+        if let Some(session) = config.rules.layer(Layer::Session) {
+            *rules.layer_mut(Layer::Session) = session.clone();
+        }
+        dirs.set_layer(Layer::Session, config.dirs.layer(Layer::Session));
+        let cwd = config.cwd.clone();
+        for update in self
+            .shared
+            .failed
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+        {
+            update::apply(&mut rules, &mut dirs, &cwd, update);
+        }
+        config.rules = rules;
+        config.dirs = dirs;
+        *current = Arc::new(Inner::build(config));
+    }
+}
+
+impl Inner {
+    /// Compiles the path rules of `config`.
+    fn build(config: EngineConfig) -> Self {
+        let base = pattern_base(&config.cwd, config.home.as_deref());
+        let compile = |tool: &str, behavior: RuleBehavior| -> Vec<PathRule> {
+            config
+                .rules
+                .rules(behavior)
+                .filter(|(_, r)| r.tool_name() == tool)
+                .filter_map(|(_, r)| {
+                    let pattern = r.specifier()?.to_owned();
+                    Some(PathRule {
+                        rule: r.clone(),
+                        matcher: PathMatcher::new(&[pattern], &base),
+                    })
+                })
+                .collect()
+        };
+        let compiled = Compiled {
+            read: BEHAVIORS.map(|b| compile("Read", b)),
+            edit: BEHAVIORS.map(|b| compile("Edit", b)),
+        };
+        Self { config, compiled }
+    }
+}
+
+impl PermissionEngine {
+    /// Decides `tool_name` with `input` through steps 1 to 6, the ask outcome as a value with its
+    /// callback context. Reads the file system (path forms); call it off the async threads.
+    #[must_use]
+    pub fn decide(&self, tool_name: &str, input: &Value) -> Outcome {
+        self.snapshot().decide(tool_name, input, Steps::All)
+    }
+
+    /// Step 1 only, for a changed input (C001-REQ-0767): the denial reason, if any.
+    #[must_use]
+    pub fn deny_reason(&self, tool_name: &str, input: &Value) -> Option<String> {
+        match self.snapshot().decide(tool_name, input, Steps::DenyOnly) {
+            Outcome::Deny(reason) => Some(reason),
+            _ => None,
+        }
+    }
+
+    /// The ask outcome of `request` with `context`: denied in `dontAsk` or without a callback,
+    /// else the callback's answer, a changed input checked again against step 1.
+    pub async fn answer(&self, request: GateRequest, context: AskContext) -> Answer {
+        let inner = self.snapshot();
+        let config = &inner.config;
+        let mode = config.mode.current();
+        let tool = request.tool_name.clone();
+        let deny = |message: String| Answer {
+            decision: GateDecision::Deny {
+                message,
+                interrupt: false,
+            },
+            updates: Vec::new(),
+        };
+        let callback = match (
+            ask_resolution(&mode, config.callback.is_some()),
+            &config.callback,
+        ) {
+            (AskResolution::Callback, Some(callback)) => Arc::clone(callback),
+            _ if mode == PermissionMode::DontAsk => {
+                return deny(format!(
+                    "{tool} needs approval ({}), and the permission mode is dontAsk",
+                    context.message
+                ));
+            }
+            _ => {
+                return deny(format!(
+                    "{tool} needs approval ({}), and no permission callback is registered",
+                    context.message
+                ));
+            }
+        };
+        // Its own task: a panic is caught as a join error (C001-REQ-0756); no time limit
+        // (C001-REQ-0754).
+        let call = CallbackRequest {
+            call: request.clone(),
+            context,
+        };
+        let answered = tokio::spawn(async move { callback(call).await }).await;
+        let failure = match answered {
+            Ok(Ok(CallbackDecision::Allow {
+                updated_input,
+                updates,
+            })) => {
+                if let Some(changed) = &updated_input {
+                    let engine = self.clone();
+                    let (tool, changed) = (tool.clone(), changed.clone());
+                    let refused =
+                        tokio::task::spawn_blocking(move || engine.deny_reason(&tool, &changed))
+                            .await
+                            .unwrap_or_else(|_| Some("the permission check failed".to_owned()));
+                    if let Some(reason) = refused {
+                        return deny(reason);
+                    }
+                }
+                // C001-REQ-0762: more than 4096 entries make the answer a deny, applying nothing.
+                if !update::within_limit(&updates) {
+                    return deny(format!(
+                        "the permission updates of the answer hold more than {} entries",
+                        update::MAX_ENTRIES
+                    ));
+                }
+                if !updates.is_empty() {
+                    let engine = self.clone();
+                    let applied = updates.clone();
+                    let _ =
+                        tokio::task::spawn_blocking(move || engine.apply_updates(&applied)).await;
+                }
+                return Answer {
+                    decision: GateDecision::Allow { updated_input },
+                    updates,
+                };
+            }
+            Ok(Ok(CallbackDecision::Deny { message, interrupt })) => {
+                return Answer {
+                    decision: GateDecision::Deny { message, interrupt },
+                    updates: Vec::new(),
+                };
+            }
+            Ok(Err(error)) => error,
+            Err(join) => match join.try_into_panic() {
+                Ok(payload) => payload
+                    .downcast_ref::<&str>()
+                    .map(|s| (*s).to_owned())
+                    .or_else(|| payload.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "the permission callback panicked".to_owned()),
+                Err(_) => "the permission callback was cancelled".to_owned(),
+            },
+        };
+        config.diagnostics.emit(
+            DiagnosticLevel::Warning,
+            // errors.md §5 has no code for this warning.
+            None,
+            format!("the permission callback failed for {tool}: {failure}"),
+        );
+        deny(failure)
+    }
+}
+
+/// On Windows, a Git Bash path `/c/dir` names `C:\dir` (C001-REQ-0525).
+fn native(text: &str) -> String {
+    if cfg!(windows) {
+        from_git_bash(text).unwrap_or_else(|| text.to_owned())
+    } else {
+        text.to_owned()
+    }
+}
+
+/// The anchors of patterns: each base directory in its lexical and canonical form.
+fn pattern_base(cwd: &Path, home: Option<&Path>) -> PatternBase {
+    let both = |dir: &Path| -> Vec<String> {
+        let mut out = vec![slash_text(dir)];
+        if let Ok(canonical) = std::fs::canonicalize(dir) {
+            out.push(slash_text(&canonical));
+        }
+        out
+    };
+    PatternBase::new(both(cwd), home.map(both).unwrap_or_default())
+}
+
+/// The bare rules that name the calling tool.
+#[derive(Default)]
+struct Bare {
+    ask: Option<PermissionRule>,
+    allow: bool,
+}
+
+fn ask(reason: AskReason, message: String, blocked_path: Option<PathBuf>) -> Outcome {
+    Outcome::Ask(AskContext {
+        reason,
+        message,
+        blocked_path,
+        suggestions: Vec::new(),
+    })
+}
+
+fn ask_rule(rule: &PermissionRule) -> Outcome {
+    ask(
+        AskReason::AskRule { rule: rule.clone() },
+        format!("the rule {rule} asks"),
+        None,
+    )
+}
+
+fn denied_by(rule: &PermissionRule) -> String {
+    format!("denied by the rule {rule}")
+}
+
+fn spec_refs(specs: &[Option<String>]) -> Vec<Option<&str>> {
+    specs.iter().map(Option::as_deref).collect()
+}
+
+fn bash_rule(spec: Option<&str>) -> String {
+    match spec {
+        Some(spec) => format!("Bash({spec})"),
+        None => "Bash".to_owned(),
+    }
+}
+
+impl Inner {
+    fn decide(&self, tool_name: &str, input: &Value, steps: Steps) -> Outcome {
+        let mode = self.config.mode.current();
+        let outcome = match tool_name {
+            "Read" | "Write" | "Edit" | "Glob" | "Grep" => {
+                let kind = match tool_name {
+                    "Read" => FileKind::Read,
+                    "Glob" | "Grep" => FileKind::Search,
+                    _ => FileKind::Write,
+                };
+                match self.target(kind, input) {
+                    Some(path) => self.file_call(tool_name, kind, &path, &mode, steps),
+                    None => ask(
+                        AskReason::NoMatchingRule,
+                        format!("{tool_name} names no path"),
+                        None,
+                    ),
+                }
+            }
+            "Bash" => match input["command"].as_str() {
+                Some(command) => self.bash_call(command, &mode, steps),
+                None => ask(
+                    AskReason::NoMatchingRule,
+                    "Bash names no command".to_owned(),
+                    None,
+                ),
+            },
+            _ => self.other_call(tool_name, input, &mode, steps),
+        };
+        match outcome {
+            Outcome::Ask(mut context) => {
+                context.suggestions = self.suggestions(tool_name, input, &context);
+                Outcome::Ask(context)
+            }
+            other => other,
+        }
+    }
+
+    /// The target of a file tool: its `file_path`, or the search path of Glob and Grep.
+    fn target(&self, kind: FileKind, input: &Value) -> Option<PathBuf> {
+        let path = match kind {
+            FileKind::Search => search_path(
+                input["path"]
+                    .as_str()
+                    .map(|p| PathBuf::from(native(p)))
+                    .as_deref(),
+                &self.config.cwd,
+            ),
+            _ => PathBuf::from(native(input["file_path"].as_str()?)),
+        };
+        Some(if path.is_absolute() {
+            path
+        } else {
+            self.config.cwd.join(path)
+        })
+    }
+
+    /// A bare rule of `behavior` that names `tool` (or `*`).
+    fn bare(&self, behavior: RuleBehavior, tool: &str) -> Option<PermissionRule> {
+        self.config
+            .rules
+            .rules(behavior)
+            .map(|(_, r)| r)
+            .find(|r| r.specifier().is_none() && (r.tool_name() == tool || r.tool_name() == "*"))
+            .cloned()
+    }
+
+    /// Whether a bare allow rule names `tool` (never `*`, C001-REQ-0720).
+    fn bare_allow(&self, tool: &str) -> bool {
+        self.config
+            .rules
+            .rules(RuleBehavior::Allow)
+            .any(|(_, r)| r.specifier().is_none() && r.tool_name() == tool)
+    }
+
+    fn path_rule(
+        rules: &[PathRule],
+        test: impl Fn(&PathMatcher) -> bool,
+    ) -> Option<&PermissionRule> {
+        rules.iter().find(|r| test(&r.matcher)).map(|r| &r.rule)
+    }
+
+    /// Steps 1 to 6 for a Read, Glob, Grep, Write or Edit call on `path`.
+    fn file_call(
+        &self,
+        tool: &str,
+        kind: FileKind,
+        path: &Path,
+        mode: &PermissionMode,
+        steps: Steps,
+    ) -> Outcome {
+        if let Some(rule) = self.bare(RuleBehavior::Deny, tool) {
+            return Outcome::Deny(denied_by(&rule));
+        }
+        let bare = Bare {
+            ask: self.bare(RuleBehavior::Ask, tool),
+            allow: self.bare_allow(tool),
+        };
+        self.file_access(kind, path, mode, &bare, steps)
+    }
+
+    /// Steps 1 to 6 for one file access, with the bare rules of the calling tool (none for a Bash
+    /// redirection or `tee` operand).
+    fn file_access(
+        &self,
+        kind: FileKind,
+        path: &Path,
+        mode: &PermissionMode,
+        bare: &Bare,
+        steps: Steps,
+    ) -> Outcome {
+        let cfg = &self.config;
+        let forms = forms(path, &cfg.cwd);
+        let case = case_rule_at(path);
+        let read = &self.compiled.read;
+        let edit = &self.compiled.edit;
+        let restrict = |m: &PathMatcher| match kind {
+            FileKind::Search => m.matches_search_for_restriction(&forms, case),
+            _ => m.matches_for_restriction(&forms, case),
+        };
+        // (1) Deny: Read rules on every access (C001-REQ-0722), Edit rules on writes, blocks.
+        let deny = index(RuleBehavior::Deny);
+        if let Some(rule) = Self::path_rule(&read[deny], restrict) {
+            return Outcome::Deny(denied_by(rule));
+        }
+        if kind == FileKind::Write
+            && let Some(rule) = Self::path_rule(&edit[deny], restrict)
+        {
+            return Outcome::Deny(denied_by(rule));
+        }
+        let inside = cfg.dirs.contains(&forms, case);
+        if kind == FileKind::Write && cfg.blocks.writes && !inside {
+            return Outcome::Deny(format!(
+                "{} is outside the working directories and permissions.blockWritesOutsideWorkingDirectories is set",
+                forms.lexical()
+            ));
+        }
+        if kind != FileKind::Write && cfg.blocks.reads && !inside {
+            return Outcome::Deny(format!(
+                "{} is outside the working directories and permissions.blockReadsOutsideWorkingDirectories is set",
+                forms.lexical()
+            ));
+        }
+        if steps == Steps::DenyOnly {
+            return Outcome::Allow;
+        }
+        // (2) Ask rules; protected writes unless bypassing.
+        let ask_index = index(RuleBehavior::Ask);
+        let ask_rules = if kind == FileKind::Write {
+            &edit[ask_index]
+        } else {
+            &read[ask_index]
+        };
+        if let Some(rule) = Self::path_rule(ask_rules, restrict).or(bare.ask.as_ref()) {
+            return ask_rule(rule);
+        }
+        let protected = kind == FileKind::Write && is_protected(&forms, case);
+        let bypass = *mode == PermissionMode::BypassPermissions;
+        if protected && !bypass {
+            return ask(
+                AskReason::ProtectedPath {
+                    path: path.to_path_buf(),
+                },
+                format!("{} is a protected path", forms.lexical()),
+                Some(path.to_path_buf()),
+            );
+        }
+        // (3) Mode.
+        let call = match kind {
+            FileKind::Write => ModeCall::FileEdit { inside, protected },
+            _ => ModeCall::Other,
+        };
+        if mode_approves(mode, call) {
+            return Outcome::Allow;
+        }
+        // (4) Allow rules.
+        let allow = index(RuleBehavior::Allow);
+        let allow_rules = if kind == FileKind::Write {
+            &edit[allow]
+        } else {
+            &read[allow]
+        };
+        if bare.allow
+            || Self::path_rule(allow_rules, |m| m.matches_for_approval(&forms, case)).is_some()
+        {
+            return Outcome::Allow;
+        }
+        // (5) Built-in approval: reads inside the working directories.
+        if kind != FileKind::Write && inside {
+            return Outcome::Allow;
+        }
+        // (6) Ask.
+        if inside {
+            ask(
+                AskReason::NoMatchingRule,
+                format!("{} needs approval", forms.lexical()),
+                None,
+            )
+        } else {
+            ask(
+                AskReason::OutsideWorkingDirectories {
+                    path: path.to_path_buf(),
+                },
+                format!("{} is outside the working directories", forms.lexical()),
+                Some(path.to_path_buf()),
+            )
+        }
+    }
+
+    /// The Bash specifiers of `behavior` rules (`None` for a bare rule).
+    fn bash_specs(&self, behavior: RuleBehavior) -> Vec<Option<String>> {
+        self.config
+            .rules
+            .rules(behavior)
+            .map(|(_, r)| r)
+            .filter(|r| {
+                r.tool_name() == "Bash"
+                    || (r.tool_name() == "*"
+                        && r.specifier().is_none()
+                        && behavior != RuleBehavior::Allow)
+            })
+            .map(|r| r.specifier().map(str::to_owned))
+            .collect()
+    }
+
+    /// Whether `sub` is approved by an allow rule or the read-only set.
+    fn sub_approved(&self, sub: &SubCommand, allow: &[Option<&str>]) -> bool {
+        approved_by_rules(sub, allow)
+            || read_only_operands(sub)
+                .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p)))
+    }
+
+    /// Steps 1 to 6 for a Bash call: the command, then each file access; the strictest wins.
+    fn bash_call(&self, command: &str, mode: &PermissionMode, steps: Steps) -> Outcome {
+        let analysis = analyse(command);
+        let matches = |spec: &Option<String>| {
+            restriction_matches(&analysis, command, &spec_refs(std::slice::from_ref(spec)))
+        };
+        // (1) Deny on any subcommand, or on the whole text when unparseable.
+        if let Some(spec) = self
+            .bash_specs(RuleBehavior::Deny)
+            .iter()
+            .find(|s| matches(s))
+        {
+            return Outcome::Deny(format!("denied by the rule {}", bash_rule(spec.as_deref())));
+        }
+        // File accesses of redirections and `tee`, each decided as a Read or Edit call.
+        let mut files = Outcome::Allow;
+        if let Analysis::Parsed(subs) = &analysis {
+            for access in subs.iter().flat_map(file_accesses) {
+                let outcome = match access {
+                    FileAccess::Path { path, access } => {
+                        let path = self.operand_path(&path);
+                        let kinds: &[FileKind] = match access {
+                            Access::Read => &[FileKind::Read],
+                            Access::Write => &[FileKind::Write],
+                            Access::ReadWrite => &[FileKind::Read, FileKind::Write],
+                        };
+                        kinds.iter().fold(Outcome::Allow, |acc, kind| {
+                            acc.stricter(self.file_access(
+                                *kind,
+                                &path,
+                                mode,
+                                &Bare::default(),
+                                steps,
+                            ))
+                        })
+                    }
+                    FileAccess::Unresolvable { target } => {
+                        if steps == Steps::DenyOnly || *mode == PermissionMode::BypassPermissions {
+                            Outcome::Allow
+                        } else {
+                            ask(
+                                AskReason::NoMatchingRule,
+                                format!("the redirection target {target} cannot be resolved"),
+                                None,
+                            )
+                        }
+                    }
+                };
+                files = files.stricter(outcome);
+            }
+        }
+        if matches!(files, Outcome::Deny(_)) || steps == Steps::DenyOnly {
+            return files;
+        }
+        // (2) Ask rules.
+        if let Some(spec) = self
+            .bash_specs(RuleBehavior::Ask)
+            .iter()
+            .find(|s| matches(s))
+        {
+            let text = bash_rule(spec.as_deref());
+            return match text.parse::<PermissionRule>() {
+                Ok(rule) => ask_rule(&rule),
+                Err(_) => ask(
+                    AskReason::NoMatchingRule,
+                    format!("the rule {text} asks"),
+                    None,
+                ),
+            };
+        }
+        // (3) Mode; (4) allow rules and (5) the read-only set, per subcommand.
+        let command_outcome = if mode_approves(mode, ModeCall::Other) {
+            Outcome::Allow
+        } else {
+            let allow = self.bash_specs(RuleBehavior::Allow);
+            let allow = spec_refs(&allow);
+            if all_approved(&analysis, |sub| self.sub_approved(sub, &allow)) {
+                Outcome::Allow
+            } else {
+                match &analysis {
+                    Analysis::Unparseable => ask(
+                        AskReason::UnparseableCommand,
+                        "the command cannot be parsed".to_owned(),
+                        None,
+                    ),
+                    Analysis::Parsed(subs) if subs.iter().any(is_network_git) => ask(
+                        AskReason::NetworkCall,
+                        "the command makes a network call".to_owned(),
+                        None,
+                    ),
+                    Analysis::Parsed(_) => ask(
+                        AskReason::NoMatchingRule,
+                        "the command needs approval".to_owned(),
+                        None,
+                    ),
+                }
+            }
+        };
+        command_outcome.stricter(files)
+    }
+
+    /// A Bash operand as a path: `~` is the home directory; relative to the primary working
+    /// directory; Git Bash drive paths on Windows.
+    fn operand_path(&self, operand: &str) -> PathBuf {
+        let home = self.config.home.as_deref();
+        if operand == "~"
+            && let Some(home) = home
+        {
+            return home.to_path_buf();
+        }
+        if let (Some(rest), Some(home)) = (operand.strip_prefix("~/"), home) {
+            return home.join(rest);
+        }
+        let path = PathBuf::from(native(operand));
+        if path.is_absolute() {
+            path
+        } else {
+            self.config.cwd.join(path)
+        }
+    }
+
+    fn operand_inside(&self, operand: &str) -> bool {
+        let path = self.operand_path(operand);
+        let forms = forms(&path, &self.config.cwd);
+        self.config.dirs.contains(&forms, case_rule_at(&path))
+    }
+
+    /// Steps 1 to 6 for any other tool: bare rules and `param:value` rules (C001-REQ-0724).
+    fn other_call(
+        &self,
+        tool: &str,
+        input: &Value,
+        mode: &PermissionMode,
+        steps: Steps,
+    ) -> Outcome {
+        let matching = |behavior: RuleBehavior| -> Option<PermissionRule> {
+            self.config
+                .rules
+                .rules(behavior)
+                .map(|(_, r)| r)
+                .find(|r| {
+                    let named = r.tool_name() == tool
+                        || (r.tool_name() == "*" && behavior != RuleBehavior::Allow);
+                    named
+                        && match r.specifier() {
+                            None => true,
+                            // Domain rules (C001-T-044): a URL without a host matches none.
+                            Some(spec) if tool == "WebFetch" => input["url"]
+                                .as_str()
+                                .and_then(url_host)
+                                .is_some_and(|host| domain_matches(spec, &host)),
+                            Some(_) => param_matches(r, input),
+                        }
+                })
+                .cloned()
+        };
+        if let Some(rule) = matching(RuleBehavior::Deny) {
+            return Outcome::Deny(denied_by(&rule));
+        }
+        if steps == Steps::DenyOnly {
+            return Outcome::Allow;
+        }
+        if let Some(rule) = matching(RuleBehavior::Ask) {
+            return ask_rule(&rule);
+        }
+        // (4) Allow rules: bare, or a WebFetch domain rule (parameter allow rules are ignored when
+        // added, C001-REQ-0723).
+        if mode_approves(mode, ModeCall::Other) || matching(RuleBehavior::Allow).is_some() {
+            return Outcome::Allow;
+        }
+        let reason = if matches!(tool, "WebFetch" | "WebSearch") {
+            AskReason::NetworkCall
+        } else {
+            AskReason::NoMatchingRule
+        };
+        ask(reason, format!("{tool} needs approval"), None)
+    }
+
+    /// The narrowest updates that would approve the call (C001-IF-011 §9); none for a protected
+    /// path.
+    fn suggestions(
+        &self,
+        tool: &str,
+        input: &Value,
+        context: &AskContext,
+    ) -> Vec<PermissionUpdate> {
+        if matches!(context.reason, AskReason::ProtectedPath { .. }) {
+            return Vec::new();
+        }
+        let cwd = slash_text(&super::path::lexical(&self.config.cwd, &self.config.cwd));
+        let file_rule =
+            |rule_tool: &'static str, kind: FileKind| -> Vec<(&'static str, Option<String>)> {
+                self.target(kind, input)
+                    .map(|path| {
+                        let lexical: PathForms = forms(&path, &self.config.cwd);
+                        vec![(rule_tool, Some(path_specifier(lexical.lexical(), &cwd)))]
+                    })
+                    .unwrap_or_default()
+            };
+        let rules: Vec<(&str, Option<String>)> = match tool {
+            "Write" | "Edit" => file_rule("Edit", FileKind::Write),
+            "Read" => file_rule("Read", FileKind::Read),
+            "Glob" | "Grep" => file_rule("Read", FileKind::Search),
+            "Bash" => {
+                let Some(command) = input["command"].as_str() else {
+                    return Vec::new();
+                };
+                let Analysis::Parsed(subs) = analyse(command) else {
+                    return Vec::new();
+                };
+                let allow = self.bash_specs(RuleBehavior::Allow);
+                let allow = spec_refs(&allow);
+                let mut texts: Vec<String> = Vec::new();
+                for sub in subs.iter().filter(|s| !self.sub_approved(s, &allow)) {
+                    if let Some(text) = sub.matching_text(Purpose::Approval)
+                        && !texts.contains(&text)
+                    {
+                        texts.push(text);
+                    }
+                }
+                texts.into_iter().map(|t| ("Bash", Some(t))).collect()
+            }
+            "WebFetch" => input["url"]
+                .as_str()
+                .and_then(url_host)
+                .map(|host| vec![("WebFetch", Some(format!("domain:{host}")))])
+                .unwrap_or_default(),
+            _ => vec![(tool, None)],
+        };
+        add_rules(&rules).into_iter().collect()
+    }
+}
+
+impl PermissionGate for PermissionEngine {
+    fn take_mode_change(&self) -> Option<PermissionMode> {
+        self.shared
+            .mode_change
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+    }
+
+    fn check(&self, request: GateRequest) -> BoxFuture<'static, GateDecision> {
+        let engine = self.clone();
+        Box::pin(async move {
+            let decide = engine.clone();
+            let tool = request.tool_name.clone();
+            let input = request.input.clone();
+            let outcome = tokio::task::spawn_blocking(move || decide.decide(&tool, &input))
+                .await
+                .unwrap_or_else(|_| Outcome::Deny("the permission check failed".to_owned()));
+            match outcome {
+                Outcome::Allow => GateDecision::Allow {
+                    updated_input: None,
+                },
+                Outcome::Deny(message) => GateDecision::Deny {
+                    message,
+                    interrupt: false,
+                },
+                // C001-T-046 applies `updates` to the session's layers.
+                Outcome::Ask(context) => engine.answer(request, context).await.decision,
+            }
+        })
+    }
+}

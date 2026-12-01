@@ -5,7 +5,7 @@
 //! - **(a) text-only step:** a one-shot query whose one response is text with stop reason
 //!   `end_turn`; one step per query.
 //! - **(b) one tool call through dispatch:** a one-shot query whose response 1 is a call of a
-//!   no-op tool (through the interim permission gate) and whose response 2 is text; the query's
+//!   no-op tool (through the allow-all test gate) and whose response 2 is text; the query's
 //!   time is divided by its 2 steps.
 //!
 //! The mocked model client answers with zero latency, so the time measured is the runtime's own:

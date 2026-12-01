@@ -27,13 +27,15 @@ use futures_util::StreamExt;
 use oxigent_model::policy::RetryPolicy;
 use oxigent_model::request::{RequestParts, Thinking, assemble as assemble_request};
 use oxigent_model::retry::{FinalFailure, RetryItem, default_jitter, send_with_retry};
-use oxigent_model::seam::{ModelClient, ModelFailure};
+use oxigent_model::seam::{BoxFuture, ModelClient, ModelFailure};
 use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
     ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
-    DiagnosticCode, DiagnosticLevel, Message, MessageId, SessionId, StopReason, StreamEventMessage,
-    SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock, UserMessage,
+    DiagnosticCode, DiagnosticLevel, InfoLevel, InformationalMessage, Message, MessageId,
+    PermissionDeniedMessage, PermissionMode, SessionId, StatusMessage, StopReason,
+    StreamEventMessage, SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock,
+    UserMessage,
 };
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
@@ -87,6 +89,16 @@ pub struct SessionSpec {
     pub fallback_models: Vec<String>,
     /// The max-turns limit and the budget (C001-REQ-0132 to C001-REQ-0134).
     pub limits: Limits,
+    /// Runs at the start of every turn after the first: the settings reload of C001-T-047.
+    pub turn_start: Option<Arc<dyn TurnStart>>,
+}
+
+/// Work done at the start of every turn after the first (C001-REQ-0834 to C001-REQ-0836): an
+/// `Err` fails that turn with terminal reason `turn_setup_failed` and its text, sends no
+/// request, and leaves the session open (C001-REQ-0240).
+pub trait TurnStart: Send + Sync {
+    /// Runs before the turn's first request.
+    fn turn_start(&self) -> BoxFuture<'static, Result<(), String>>;
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -118,6 +130,8 @@ pub struct SessionHandle {
     pending: Arc<Pending>,
     /// Dropped with the last handle, which tells an idle session task to end.
     _alive: mpsc::Sender<()>,
+    /// The session's output, held weakly so a handle never keeps the stream open.
+    output: mpsc::WeakSender<Message>,
     session_id: SessionId,
 }
 
@@ -194,6 +208,26 @@ impl SessionHandle {
     pub fn cancel(&self) {
         self.pending.cancel();
     }
+
+    /// Emits the status message of a permission-mode change, carrying the new mode
+    /// (C001-REQ-0712). The mode itself is held by the caller's
+    /// [`ModeState`](crate::permission::mode::ModeState).
+    ///
+    /// # Errors
+    ///
+    /// [`SessionClosed`] once the stream is gone or the session was cancelled.
+    pub async fn announce_mode(&self, mode: PermissionMode) -> Result<(), SessionClosed> {
+        if self.pending.is_closing() {
+            return Err(SessionClosed);
+        }
+        let output = self.output.upgrade().ok_or(SessionClosed)?;
+        let mut status = StatusMessage::new(MessageId::new_random(), self.session_id, None);
+        status.permission_mode = Some(mode);
+        output
+            .send(Message::System(SystemMessage::Status(status)))
+            .await
+            .map_err(|_| SessionClosed)
+    }
 }
 
 /// The ordered messages of a session.
@@ -223,6 +257,7 @@ pub fn start_client(
     let handle = SessionHandle {
         pending: Arc::clone(&pending),
         _alive: alive,
+        output: output.downgrade(),
         session_id: spec.session_id,
     };
     tokio::spawn(run(
@@ -285,6 +320,8 @@ struct Session {
     cancel: CancellationToken,
     /// The pending inputs of a `Client` session; `None` for a one-shot query.
     pending: Option<Arc<Pending>>,
+    /// Turns started so far.
+    turns_started: u32,
 }
 
 /// What a `Client` session task reads its inputs from.
@@ -329,10 +366,33 @@ async fn run(
         state: TurnState::Idle,
         cancel,
         spec,
+        turns_started: 0,
     };
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
         return;
+    }
+    // C001-REQ-0833: the withheld sensitive keys, by name only.
+    if !session.spec.init.withheld_keys.is_empty() {
+        let keys = &session.spec.init.withheld_keys;
+        let mut notice = InformationalMessage::new(
+            MessageId::new_random(),
+            session.spec.session_id,
+            InfoLevel::Info,
+            format!(
+                "settings not in effect until the folder is trusted: {}",
+                keys.join(", ")
+            ),
+        );
+        notice.tag = Some("settings_not_in_effect".to_owned());
+        notice.keys.clone_from(keys);
+        if session
+            .emit(Message::System(SystemMessage::Informational(notice)))
+            .await
+            .is_err()
+        {
+            return;
+        }
     }
     if let Some((prompt, id)) = prompt {
         let _ = session
@@ -391,8 +451,14 @@ impl Session {
             ..TurnStats::default()
         };
         let content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
+        self.turns_started += 1;
+        let setup = match &self.spec.turn_start {
+            Some(hook) if self.turns_started > 1 => hook.turn_start().await,
+            _ => Ok(()),
+        };
         let outcome = match self
             .step(TurnEvent::Start)
+            .and(setup)
             .and_then(|()| self.step(TurnEvent::SetupDone))
         {
             Err(internal) => TurnOutcome {
@@ -526,6 +592,30 @@ impl Session {
                 Next::RunTools => {
                     let _ = self.step(TurnEvent::ToolUse);
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
+                    // C001-REQ-0765, C001-REQ-0766: announce each denial and list it in the result.
+                    for denial in &dispatched.denials {
+                        let message = PermissionDeniedMessage::new(
+                            MessageId::new_random(),
+                            self.spec.session_id,
+                            &denial.tool_name,
+                            &denial.tool_use_id,
+                            denial.tool_input.clone(),
+                            &denial.reason,
+                        );
+                        self.emit(Message::System(SystemMessage::PermissionDenied(message)))
+                            .await?;
+                    }
+                    // C001-REQ-0712: a set-mode update of a callback answer is announced.
+                    if let Some(mode) = self.spec.gate.take_mode_change() {
+                        let mut status =
+                            StatusMessage::new(MessageId::new_random(), self.spec.session_id, None);
+                        status.permission_mode = Some(mode);
+                        self.emit(Message::System(SystemMessage::Status(status)))
+                            .await?;
+                    }
+                    stats
+                        .permission_denials
+                        .extend(dispatched.denials.iter().cloned());
                     self.answer(&dispatched.results, false).await?;
                     if dispatched.interrupted || turn_cancel.is_cancelled() {
                         // Queued inputs stay queued and start the next turn.

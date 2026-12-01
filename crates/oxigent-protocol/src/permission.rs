@@ -1,8 +1,7 @@
 //! Permission modes, rules and updates (C001-IF-002 §6).
 //!
-//! Parsing a rule from its text form (`FromStr for PermissionRule`, grammar of C001-IF-011 §2)
-//! arrives with C001-T-037; until then a rule is built from its parts with
-//! [`PermissionRule::new`].
+//! A rule is parsed from its text form with `FromStr` (grammar of C001-IF-011 §2) or built from
+//! its parts with [`PermissionRule::new`].
 
 use std::fmt;
 use std::path::PathBuf;
@@ -192,6 +191,70 @@ impl PermissionRule {
     #[must_use]
     pub fn specifier(&self) -> Option<&str> {
         self.specifier.as_deref()
+    }
+}
+
+/// Parses the text form `Tool` or `Tool(specifier)` (C001-IF-011 §2).
+///
+/// Leading and trailing white space of the whole rule is removed; nothing else is normalised.
+/// The specifier runs from the first `(` to the `)` that balances it, which must be the rule's
+/// last character, so parentheses inside a specifier must balance.
+///
+/// # Errors
+///
+/// A [`RuleParseError`] holding the trimmed rule and the reason: an empty or invalid tool name,
+/// an empty specifier (`Tool()`), an unbalanced `(` or text after the closing `)`.
+///
+/// # Examples
+///
+/// ```
+/// use oxigent_protocol::PermissionRule;
+///
+/// let rule: PermissionRule = " Bash(npm run test:*) ".parse()?;
+/// assert_eq!(rule.tool_name(), "Bash");
+/// assert_eq!(rule.specifier(), Some("npm run test:*"));
+/// assert!("Bash(make".parse::<PermissionRule>().is_err());
+/// assert!("Read(//a)(//b)".parse::<PermissionRule>().is_err());
+/// # Ok::<(), oxigent_protocol::RuleParseError>(())
+/// ```
+impl std::str::FromStr for PermissionRule {
+    type Err = RuleParseError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let text = s.trim();
+        let error = |reason: &str| RuleParseError {
+            rule: text.to_owned(),
+            reason: reason.to_owned(),
+        };
+        let Some(open) = text.find('(') else {
+            return Self::new(text, None).map_err(|e| error(&e.reason));
+        };
+        let mut depth = 0usize;
+        let mut close = None;
+        for (index, c) in text.char_indices().skip_while(|(i, _)| *i < open) {
+            match c {
+                '(' => depth += 1,
+                ')' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        close = Some(index);
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let Some(close) = close else {
+            return Err(error("unbalanced \"(\""));
+        };
+        if close + 1 != text.len() {
+            return Err(error("text after the closing \")\""));
+        }
+        let tool_name = &text[..open];
+        if tool_name.is_empty() {
+            return Err(error("the tool name is empty"));
+        }
+        Self::new(tool_name, Some(text[open + 1..close].to_owned())).map_err(|e| error(&e.reason))
     }
 }
 

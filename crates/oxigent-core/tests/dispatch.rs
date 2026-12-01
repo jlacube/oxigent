@@ -9,9 +9,13 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
+use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
 use oxigent_core::permission::gate::{
-    AllowAll, GateCallback, GateDecision, InterimGate, PermissionGate,
+    AllowAll, CallbackDecision, CallbackRequest, GateCallback, PermissionGate,
 };
+use oxigent_core::permission::mode::ModeState;
+use oxigent_core::permission::rules::RuleSet;
 use oxigent_core::tools::dispatch::{
     CallContext, CallOutput, DispatchTool, Dispatcher, ToolCall, ToolHandler,
 };
@@ -342,31 +346,34 @@ async fn dispatch_gate_denials_and_updated_input() {
     let rig = rig();
     let calls_seen = Arc::new(AtomicUsize::new(0));
     let seen = calls_seen.clone();
-    let callback: GateCallback = Arc::new(move |request| {
+    let callback: GateCallback = Arc::new(move |request: CallbackRequest| {
         seen.fetch_add(1, Ordering::SeqCst);
         Box::pin(async move {
-            Ok(match request.tool_use_id.as_str() {
-                "deny" => GateDecision::Deny {
+            Ok(match request.call.tool_use_id.as_str() {
+                "deny" => CallbackDecision::Deny {
                     message: "not today".into(),
                     interrupt: false,
                 },
-                "fix" => GateDecision::Allow {
+                "fix" => CallbackDecision::Allow {
                     updated_input: Some(json!({"n": 3})),
+                    updates: Vec::new(),
                 },
-                "break" => GateDecision::Allow {
+                "break" => CallbackDecision::Allow {
                     updated_input: Some(json!({"n": "x"})),
+                    updates: Vec::new(),
                 },
-                "stop" => GateDecision::Deny {
+                "stop" => CallbackDecision::Deny {
                     message: "stop it".into(),
                     interrupt: true,
                 },
-                _ => GateDecision::Allow {
+                _ => CallbackDecision::Allow {
                     updated_input: None,
+                    updates: Vec::new(),
                 },
             })
         })
     });
-    let d = dispatcher(rig.tools, Arc::new(InterimGate::new(Some(callback))));
+    let d = dispatcher(rig.tools, Arc::new(engine(Some(callback))));
     let turn = CancellationToken::new();
     let dispatched = d
         .dispatch(
@@ -404,7 +411,7 @@ async fn dispatch_gate_denials_and_updated_input() {
         "deny, break, stop reach the gate"
     );
 
-    let no_handler = dispatcher(rig_tools_only(), Arc::new(InterimGate::new(None)));
+    let no_handler = dispatcher(rig_tools_only(), Arc::new(engine(None)));
     let denied = no_handler
         .dispatch(vec![call("x", "ok", object())], &CancellationToken::new())
         .await;
@@ -412,6 +419,25 @@ async fn dispatch_gate_denials_and_updated_input() {
         denied.results[0].error_kind,
         Some(ToolErrorKind::PermissionDenied)
     );
+}
+
+/// The permission engine with no rule: a test tool reaches the ask outcome, so the callback
+/// decides, and without one the call is denied (what the interim gate of C001-T-022 did).
+fn engine(callback: Option<GateCallback>) -> PermissionEngine {
+    let cwd = std::env::temp_dir();
+    PermissionEngine::new(EngineConfig {
+        rules: RuleSet::new(),
+        dirs: WorkingDirs::new(DirForms::of(&cwd, &cwd)),
+        blocks: OutsideBlocks::default(),
+        mode: Arc::new(ModeState::new(
+            oxigent_protocol::PermissionMode::Default,
+            false,
+        )),
+        cwd,
+        home: None,
+        callback,
+        diagnostics: oxigent_core::diagnostics::Diagnostics::disabled(),
+    })
 }
 
 fn rig_tools_only() -> Vec<DispatchTool> {
@@ -714,4 +740,53 @@ async fn ts_03036_two_calls_of_a_custom_tool_by_declaration() {
             "{name}"
         );
     }
+}
+
+/// C001-TS-01008 and C001-TS-03011 at dispatcher level (C001-T-043): a bare deny rule on the tool
+/// refuses the call before its handler runs; the call gets an error result and is reported as a
+/// denial with its name, ID, input and reason.
+#[tokio::test]
+async fn dispatch_a_call_denied_by_a_rule_is_not_run_ts_01008_ts_03011() {
+    let cwd = std::env::temp_dir();
+    let mut rules = RuleSet::new();
+    rules
+        .add_text(
+            oxigent_core::permission::rules::Layer::Options,
+            oxigent_protocol::RuleBehavior::Deny,
+            "ok",
+            &oxigent_core::diagnostics::Diagnostics::disabled(),
+        )
+        .unwrap();
+    let gate = PermissionEngine::new(EngineConfig {
+        rules,
+        dirs: WorkingDirs::new(DirForms::of(&cwd, &cwd)),
+        blocks: OutsideBlocks::default(),
+        mode: Arc::new(ModeState::new(
+            oxigent_protocol::PermissionMode::Default,
+            false,
+        )),
+        cwd,
+        home: None,
+        callback: None,
+        diagnostics: oxigent_core::diagnostics::Diagnostics::disabled(),
+    });
+    let d = dispatcher(rig_tools_only(), Arc::new(gate));
+    let dispatched = d
+        .dispatch(
+            vec![call("toolu_04", "ok", json!({"order_id": "7"}))],
+            &CancellationToken::new(),
+        )
+        .await;
+    let result = &dispatched.results[0];
+    assert_eq!(result.error_kind, Some(ToolErrorKind::PermissionDenied));
+    assert!(
+        text(result).contains("denied by the rule ok"),
+        "{}",
+        text(result)
+    );
+    assert!(!text(result).starts_with("ok "), "the handler did not run");
+    assert_eq!(dispatched.denials.len(), 1);
+    assert_eq!(dispatched.denials[0].tool_name, "ok");
+    assert_eq!(dispatched.denials[0].tool_use_id, "toolu_04");
+    assert_eq!(dispatched.denials[0].tool_input, json!({"order_id": "7"}));
 }
