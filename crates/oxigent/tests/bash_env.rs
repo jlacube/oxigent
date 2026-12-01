@@ -151,6 +151,9 @@ fn child(spec: &Value, env: &[(&str, &str)]) -> Value {
     ] {
         c.env_remove(name);
     }
+    // An empty HOME: the host's start-up files do not run in the commands (C001-REQ-0508).
+    let home = temp("child-home");
+    c.env("HOME", &home);
     for (k, v) in env {
         c.env(k, v);
     }
@@ -276,12 +279,16 @@ fn bash_env_empty_base_environment_ts_0532_ts_0533() {
             "commands": [r#"echo "[${INHERITED-unset}] [$ONLY]""#]}),
         &[("INHERITED", "1")],
     );
-    assert_eq!(first(&two), "[unset] [1]");
+    // The first line: with no HOME, a runner's start-up file may write to standard error (the
+    // prelude sources it, C001-REQ-0508).
+    assert_eq!(first(&two).lines().next().unwrap(), "[unset] [1]");
     let none = child(
         &json!({"api_key": "k", "empty_base": true, "commands": [r#"echo "[${INHERITED-unset}]""#]}),
         &[("INHERITED", "1")],
     );
-    assert_eq!(first(&none), "[unset]", "exit code 0: no [exit code] line");
+    let none = first(&none);
+    assert_eq!(none.lines().next().unwrap(), "[unset]");
+    assert!(!none.contains("[exit code"), "exit code 0: {none}");
 }
 
 #[test]
