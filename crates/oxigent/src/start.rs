@@ -330,6 +330,31 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // The file tools when the tool selection names them (C001-T-055 onward), sharing one read
+    // state per session; the default set of built-in tools comes with C001-T-066.
+    let read_state = Arc::new(oxigent_tools::read_state::ReadState::default());
+    let selected =
+        |tool: crate::tool::BuiltinTool| o.tools.as_ref().is_some_and(|t| t.contains(&tool));
+    if selected(crate::tool::BuiltinTool::Read) {
+        let schema = oxigent_tools::read::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::read::ReadTool::new(Arc::clone(&read_state))),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Read".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Read",
+            "description": oxigent_tools::read::DESCRIPTION,
+            "input_schema": schema,
+        }));
+    }
     // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
     if let Some(spill) = &spill {
         let engine = gate_engine.clone();
