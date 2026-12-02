@@ -162,16 +162,7 @@ fn ts_01111_none_fields_are_written_as_null() {
         let written = original.to_json();
         assert_eq!(written.get(field), Some(&Value::Null), "{row}: {written}");
         assert_eq!(written.get(other), other_value.as_ref(), "{row}: {written}");
-        if row == "stream-event" {
-            // D-014: the message schema's StreamEventMessage lists six event types without
-            // "ping", so this row's schema step cannot pass as written; the other fields of the
-            // stream event are checked against the schema with an event type it lists.
-            let mut listed = written.clone();
-            listed["event"] = json!({"type": "message_stop"});
-            SCHEMAS.assert_valid(&definition_of(&listed), &listed);
-        } else {
-            SCHEMAS.assert_valid(&definition_of(&written), &written);
-        }
+        SCHEMAS.assert_valid(&definition_of(&written), &written);
         assert_eq!(
             Message::from_json(written).expect("reads back"),
             original,

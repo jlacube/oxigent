@@ -1,7 +1,7 @@
 //! Extension of C001-TC-013 (C001-T-117): retries of `query()` over HTTP on the paused clock of
 //! the mock Messages API server (C001-REQ-0221 to C001-REQ-0224, C001-REQ-0236). It checks
 //! attempt counts, waits, API retry messages and final results. C001-TS-02040 to C001-TS-02049,
-//! C001-TS-02052, C001-TS-02053, C001-TS-02071, C001-TS-02083.
+//! C001-TS-02052, C001-TS-02053, C001-TS-02071, C001-TS-02083; C001-TS-01114 (C001-T-125).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 mod support;
@@ -469,4 +469,25 @@ async fn ts_02083_jitter_never_takes_the_delay_above_the_32_s_maximum() {
         any_jittered,
         "no delay of retries 1 to 5 was above its doubled base"
     );
+}
+
+// --- C001-T-125: an error event is not emitted (C001-TS-01114, critic CR-59) ------------------
+
+#[tokio::test(start_paused = true)]
+async fn ts_01114_an_error_event_of_the_response_stream_is_not_emitted() {
+    let api = MockApi::start().await.unwrap();
+    api.push(error_event_stream("overloaded_error"));
+    api.push(ok());
+    let options = against(&api.base_url(), "retry")
+        .include_partial_messages(true)
+        .build()
+        .unwrap();
+    let messages = virtual_time(run("Hi", options)).await;
+    // Nothing is asserted on the stream events of request 1 before the failure (C001-REQ-0125).
+    for message in &messages {
+        if let Message::StreamEvent(e) = message {
+            assert_ne!(e.event["type"], "error", "{:?}", e.event);
+        }
+    }
+    assert_eq!(result_of(&messages).subtype, ResultSubtype::Success);
 }

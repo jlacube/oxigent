@@ -1,7 +1,10 @@
 //! C001-T-024: partial messages. C001-TS-01031, 01044 (the extension of C001-TC-010), 01045,
 //! 01046, the transport-failure row of 01047, and 01048. The interrupt and cancel rows of
-//! C001-TS-01047 run in C001-TC-028 (C001-T-030).
+//! C001-TS-01047 run in C001-TC-028 (C001-T-030). C001-T-125 adds C001-TS-01112 and 01113.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+#[path = "../../oxigent-it/src/schema.rs"]
+mod schema;
 
 mod common;
 
@@ -237,4 +240,82 @@ async fn partial_unknown_events_are_forwarded_and_pings_are_not() {
     assert!(kinds.contains(&"future_event".to_owned()));
     assert!(!kinds.contains(&"ping".to_owned()));
     assert_eq!(kinds.len(), 8);
+}
+
+// ---- C001-T-125: later event types and ping (D-014, Q-streamevent-01) -----------------------
+
+/// The response of C001-TS-01112 and 01113: message_start, then `extra`, then content_block_start,
+/// content_block_delta "Hi", content_block_stop, message_delta and message_stop.
+fn hi_events(extra: &[(&'static str, Value)]) -> Vec<(&'static str, Value)> {
+    let mut scripted = seven_events();
+    scripted[2].1 = json!({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Hi"}});
+    scripted.remove(3);
+    for (i, event) in extra.iter().enumerate() {
+        scripted.insert(1 + i, event.clone());
+    }
+    scripted
+}
+
+fn assert_success(messages: &[Message]) {
+    match messages.last() {
+        Some(Message::Result(r)) => {
+            assert_eq!(r.subtype, oxigent_protocol::ResultSubtype::Success);
+            assert!(!r.is_error);
+        }
+        other => panic!("the last message is the result: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn ts_01112_an_event_of_a_later_type_is_emitted_unchanged_in_its_place() {
+    let schemas = schema::Schemas::published().expect("schemas/v1 loads");
+    let rows = [
+        (
+            "future_event",
+            json!({"type": "future_event", "data": {"n": 1, "note": "later"}}),
+        ),
+        ("future_event", json!({"type": "future_event"})),
+        (
+            "block_annotation",
+            json!({"type": "block_annotation", "index": 0, "label": "cite"}),
+        ),
+    ];
+    for (name, event) in rows {
+        let scripted = hi_events(&[(name, event.clone())]);
+        let mock = MockModelClient::new();
+        mock.push(turn_of(&scripted));
+        let messages = collect(start_query(partial(&[]), Arc::new(mock), prompt("Hi"))).await;
+        let expected: Vec<Value> = scripted.iter().map(|(_, d)| d.clone()).collect();
+        assert_eq!(expected.len(), 7);
+        assert_eq!(
+            events(&messages),
+            expected,
+            "{event}: those 7 events in order"
+        );
+        let second = messages
+            .iter()
+            .filter(|m| matches!(m, Message::StreamEvent(_)))
+            .nth(1)
+            .expect("a second stream event");
+        let written = second.to_json();
+        assert_eq!(written["event"], event, "unchanged");
+        schemas.assert_valid("message.schema.json", &written);
+        assert_success(&messages);
+    }
+}
+
+#[tokio::test]
+async fn ts_01113_a_ping_event_is_not_emitted() {
+    let ping = ("ping", json!({"type": "ping"}));
+    let mut scripted = hi_events(std::slice::from_ref(&ping));
+    // The second ping comes right after the content_block_delta "Hi".
+    scripted.insert(4, ping);
+    assert_eq!(scripted[3].1["delta"]["text"], "Hi");
+    let mock = MockModelClient::new();
+    mock.push(turn_of(&scripted));
+    let messages = collect(start_query(partial(&[]), Arc::new(mock), prompt("Hi"))).await;
+    let expected: Vec<Value> = hi_events(&[]).into_iter().map(|(_, d)| d).collect();
+    assert_eq!(events(&messages), expected);
+    assert!(events(&messages).iter().all(|e| e["type"] != "ping"));
+    assert_success(&messages);
 }
