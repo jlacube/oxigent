@@ -169,41 +169,56 @@ async fn key_helper_a_401_with_an_api_key_option_is_not_refreshed_ts_02019() {
     assert_eq!(result["api_error_status"], 401, "{result}");
 }
 
-#[tokio::test]
-async fn key_helper_slow_helper_warning_ts_02020() {
-    let row = |seconds: u64| async move {
-        let cwd = temp("ts02020");
-        let api = MockApi::start().await.unwrap();
-        api.push(Response::sse(fixtures::TEXT));
-        let seen: Arc<Mutex<Vec<Diagnostic>>> = Arc::default();
-        let sink = Arc::clone(&seen);
-        let options = builder(&cwd, &api)
-            .key_helper(format!("sleep {seconds}; echo key-slow-9d1e"))
-            .diagnostics(move |d: &Diagnostic| sink.lock().unwrap().push(d.clone()))
-            .build()
-            .unwrap();
-        collect(options).await;
-        let seen = seen.lock().unwrap().clone();
-        (seconds, seen)
-    };
-    let (slow, quick) = tokio::join!(row(11), row(9));
-    for ((seconds, seen), warnings) in [(slow, 1), (quick, 0)] {
-        let slow: Vec<_> = seen
+/// C001-TS-02020 as revised on 2026-12-02 (defect D-009; Q-keyhelpertext-01): the slow warning
+/// names the helper by its credential source, never by its command. Each row runs in a child
+/// process, so the credential comes only from the row's source.
+#[test]
+fn key_helper_slow_helper_warning_ts_02020() {
+    let rows = [
+        (
+            json!({"key_helper": "sleep 11; echo key-slow-9d1e"}),
+            11,
+            Some("key helper option:key_helper took longer than 10 s"),
+        ),
+        (
+            json!({"key_helper": "sleep 9; echo key-slow-9d1e"}),
+            9,
+            None,
+        ),
+        (
+            json!({"user": {"apiKeyHelper": "sleep 11; echo key-slow-9d1e"}, "sources": ["user"]}),
+            11,
+            Some("key helper settings:apiKeyHelper took longer than 10 s"),
+        ),
+    ];
+    let running: Vec<_> = rows
+        .into_iter()
+        .map(|(spec, seconds, text)| {
+            std::thread::spawn(move || (row(spec.clone()), spec, seconds, text))
+        })
+        .collect();
+    for handle in running {
+        let (outcome, spec, seconds, text) = handle.join().unwrap();
+        let records = outcome["diagnostics"].as_array().expect("diagnostics");
+        let slow: Vec<&Value> = records
             .iter()
-            .filter(|d| d.code.as_deref() == Some("auth.key_helper_slow"))
+            .filter(|d| d["code"] == "auth.key_helper_slow")
             .collect();
-        assert_eq!(slow.len(), warnings, "{seconds} s: {seen:?}");
-        // The helper's output never reaches a record. The slow warning names the command
-        // (errors.md ERR-DIAG-009), which here holds the canary text: defect D-009, so the
-        // canary step is checked on the records other than that warning.
-        let others: Vec<_> = seen
-            .iter()
-            .filter(|d| d.code.as_deref() != Some("auth.key_helper_slow"))
-            .collect();
-        assert!(
-            !format!("{others:?}").contains("key-slow-9d1e"),
-            "{seconds} s: no record holds the output"
-        );
+        match text {
+            Some(text) => {
+                assert_eq!(slow.len(), 1, "{spec}: {records:?}");
+                assert_eq!(slow[0]["message"], text, "{spec}");
+            }
+            None => assert!(
+                !records
+                    .iter()
+                    .any(|d| d["message"].as_str().unwrap_or("").contains("key helper")),
+                "{spec}: no record names a key helper: {records:?}"
+            ),
+        }
+        let all = Value::Array(records.clone()).to_string();
+        assert!(!all.contains("key-slow-9d1e"), "{spec}: {all}");
+        assert!(!all.contains(&format!("sleep {seconds}")), "{spec}: {all}");
     }
 }
 
@@ -361,6 +376,9 @@ async fn key_helper_child_row() {
         })
         .collect();
     b = b.setting_sources(sources);
+    let seen: Arc<Mutex<Vec<Diagnostic>>> = Arc::default();
+    let sink = Arc::clone(&seen);
+    b = b.diagnostics(move |d: &Diagnostic| sink.lock().unwrap().push(d.clone()));
     let mut outcome = json!({});
     match b.build() {
         Err(e) => outcome["error"] = json!(e.code()),
@@ -393,6 +411,12 @@ async fn key_helper_child_row() {
         outcome["authorization"] = json!(r.header("authorization"));
     }
     outcome["helper_runs"] = json!(runs(&cwd));
+    outcome["diagnostics"] = seen
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|d| json!({"code": d.code, "message": d.message}))
+        .collect();
     println!("ROW-OUTCOME {outcome}");
 }
 
