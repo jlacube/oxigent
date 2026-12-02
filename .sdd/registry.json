@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-02T17:38:07Z",
+  "generated_at": "2026-12-02T17:38:33Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -177,9 +177,9 @@
           "summary": "Stream-event row uses the event {\"type\": \"ping\"} and requires the JSON valid against the C001-IF-003 message schema, whose StreamEventMessage.event.type enum lists six types without ping; the row cannot pass as written (blocks C001-T-125)",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "C001-IF-003 message.schema.json accepts ping (and, per Q-streamevent-01, later event types except error); C001-TS-01111 runs as written; C001-T-125 copies the schema into schemas/v1/ as its first commit (G2 5c9a817, G3 def4a03)",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-015",
@@ -187,9 +187,9 @@
           "summary": "The @mock-http scenario needs a model whose table entry is up_to_effort_high with efforts [low, medium, high]; no release model has that entry and query() takes no other table (C001-IF-015 is compiled in), so it cannot run through query() as the T-127 target asks; it passes at module level against a test table",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "C001-TS-02096 is @unit at module level in crates/oxigent-model/tests/request.rs against a test-built C001-IF-015 table (Q-ts02096level-01); C001-T-127 targets and 60-test-plan updated (G2 5c9a817, G3 def4a03)",
+          "closed_at": "2026-12-02"
         }
       ],
       "waivers": []
