@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, HashSet};
 use oxigent_protocol::{ModelUsage, Usage};
 use serde_json::Value;
 
-use crate::cost::cost_usd;
+use crate::cost::request_cost_usd;
 use crate::seam::RawEvent;
 use crate::table::ModelTable;
 
@@ -167,9 +167,9 @@ impl UsageAccumulator {
         entry.cache_read_input_tokens = counts.cache_read_input_tokens;
         entry.cache_creation_input_tokens = counts.cache_creation_input_tokens;
         entry.web_search_requests = counts.web_search_requests;
-        let unpriced_model = match table.prices(model) {
-            Some(prices) => {
-                entry.cost_usd += cost_usd(prices, usage);
+        let unpriced_model = match request_cost_usd(table, model, usage) {
+            Some(cost) => {
+                entry.cost_usd += cost;
                 None
             }
             None => self

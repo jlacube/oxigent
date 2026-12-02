@@ -7,7 +7,7 @@ mod common;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use common::{Echo, collect, prompt, response_full, result_of, spec_with, text};
+use common::{Echo, call, collect, prompt, response_full, result_of, spec_with, text};
 use futures_util::StreamExt;
 use oxigent_core::diagnostics::Diagnostics;
 use oxigent_core::session::{MessageStream, SessionSpec, start_client, start_query};
@@ -308,5 +308,97 @@ async fn ts_02067_a_priced_model_and_an_unpriced_fallback() {
             .iter()
             .any(|w| w.contains(OPUS) && w.contains("price")),
         "{warned:?}"
+    );
+}
+
+// ---- Price tiers by prompt length (C001-T-128; Q-modeltable-01, defect D-002) ----------------
+
+const HAIKU_5_5: &str = "claude-haiku-5-5";
+
+/// The cost of one request on Haiku 5.5 from the release table, at the input and output prices
+/// of `tier` (the tier above 100 000 prompt tokens) or the base ones; cache prices are the base
+/// ones (C001-REQ-0232).
+fn haiku_request(tier: bool, input: u64, output: u64, read: u64, write: u64) -> f64 {
+    let table = ModelTable::release().unwrap();
+    let base = table.prices(HAIKU_5_5).expect("priced");
+    let tiers = &table.model(HAIKU_5_5).unwrap().price_tiers;
+    assert_eq!(tiers.len(), 1, "one tier");
+    assert_eq!(tiers[0].above_prompt_tokens, 100_000);
+    let (input_price, output_price) = if tier {
+        (tiers[0].input, tiers[0].output)
+    } else {
+        (base.input, base.output)
+    };
+    (input as f64 * input_price
+        + output as f64 * output_price
+        + read as f64 * base.cache_read
+        + write as f64 * base.cache_write_5m)
+        / 1_000_000.0
+}
+
+#[tokio::test]
+async fn ts_02097_a_request_is_priced_at_its_prompt_length_tier() {
+    // (prompt, input, cache read, cache creation, tier)
+    let rows = [
+        (99_999, 60_000, 20_000, 19_999, false),
+        (100_000, 60_000, 20_000, 20_000, false),
+        (100_001, 60_000, 20_000, 20_001, true),
+        (100_001, 1_000, 99_001, 0, true),
+        (99_000, 99_000, 0, 0, false),
+    ];
+    for (prompt_tokens, input, read, write, tier) in rows {
+        assert_eq!(input + read + write, prompt_tokens);
+        let mock = MockModelClient::new();
+        mock.push(reply(
+            HAIKU_5_5,
+            "msg_1",
+            &[text("Summary")],
+            "end_turn",
+            json!({"input_tokens": input, "output_tokens": 2000,
+                "cache_read_input_tokens": read, "cache_creation_input_tokens": write}),
+        ));
+        let messages = query(spec(HAIKU_5_5, &[]), &mock, "Summarise").await;
+        let expected = haiku_request(tier, input, 2000, read, write);
+        let total = result_of(&messages).total_cost_usd;
+        assert!(
+            (total - expected).abs() < 1e-9,
+            "{prompt_tokens}: {total} vs {expected}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn ts_02098_each_request_of_a_turn_is_priced_at_its_own_tier() {
+    let echo = Echo::new("echo");
+    let mut spec = spec_with(std::slice::from_ref(&echo));
+    spec.init.model = HAIKU_5_5.to_owned();
+    let mock = MockModelClient::new();
+    mock.push(reply(
+        HAIKU_5_5,
+        "msg_1",
+        &[call("toolu_1", "echo", json!({"text": "x"}))],
+        "tool_use",
+        json!({"input_tokens": 50_000, "output_tokens": 100}),
+    ));
+    mock.push(reply(
+        HAIKU_5_5,
+        "msg_2",
+        &[text("Answer")],
+        "end_turn",
+        json!({"input_tokens": 150_000, "output_tokens": 100}),
+    ));
+    let messages = query(spec, &mock, "Read and answer").await;
+    let result = result_of(&messages);
+    let expected =
+        haiku_request(false, 50_000, 100, 0, 0) + haiku_request(true, 150_000, 100, 0, 0);
+    assert!(
+        (result.total_cost_usd - expected).abs() < 1e-9,
+        "{} vs {expected}",
+        result.total_cost_usd
+    );
+    let per_model = result.model_usage[HAIKU_5_5].cost_usd;
+    assert!(
+        (per_model - expected).abs() < 1e-9,
+        "{per_model} vs {expected}"
     );
 }
