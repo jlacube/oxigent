@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-018, C001-T-027, C001-T-030, C001-T-037]
 implements: [C001-REQ-0144]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01087, C001-TS-01109]
 components: [C001-COMP-014, C001-COMP-001]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 38cb0c0, completed_at: 2026-12-02, notes: "From<RuleParseError>; TS-01109 in error_scope.rs; TS-01087 error-surface check in signature-sheets (doc job)" }
 ---
 
 # C001-T-132 — Scope of the one error enum over the facade and the conversion of protocol errors
