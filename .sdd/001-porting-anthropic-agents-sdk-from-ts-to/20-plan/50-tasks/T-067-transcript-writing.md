@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: blocked
 depends_on: [C001-T-008, C001-T-019, C001-T-031]
 implements: [C001-REQ-0901, C001-REQ-0902, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-NFR-008]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0901, C001-TS-0902, C001-TS-0903, C001-TS-0904, C001-TS-09
 components: [C001-COMP-007]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 6b9b7b8, completed_at: null, notes: "blocked: built and passing except C001-TS-0906/0909 (resume) and the compaction row of C001-TS-0908; waiting for the spec revision of D-016, D-017 and D-018 (answered by P-01 2026-12-02)" }
 ---
 
 # C001-T-067 — Session transcripts: creation, append and session metadata

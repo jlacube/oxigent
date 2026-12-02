@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-02T20:22:55Z",
+  "generated_at": "2026-12-02T21:05:41Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -31,12 +31,12 @@
         }
       },
       "implementation": {
-        "status": "in-progress",
+        "status": "blocked",
         "tasks": {
           "total": 133,
           "done": 90,
-          "blocked": 0,
-          "in_progress": 1
+          "blocked": 1,
+          "in_progress": 0
         },
         "last_report": "2026-12-02T00:00:00Z"
       },
@@ -205,6 +205,16 @@
           "id": "D-017",
           "ref": "C001-TS-01088",
           "summary": "C001-TS-01088 expects a result message with terminal reason turn_setup_failed when the session directory path is a regular file, but ERR-STO-001 (errors.md, C001-IF-010 section 1) makes a transcript that cannot be created at start fail the start with Error::Storage; the spec does not say whether the transcript is created at start or at the first turn's setup",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-02",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-018",
+          "ref": "C001-TS-01099",
+          "summary": "C001-TS-01099 requires that no file is created outside the working directory, but its Given leaves session persistence at its default (on, C001-REQ-0901), so the transcript and project.json of C001-T-067 are created in the storage directory and the scenario fails; it needs persistence off in its Given or the storage directory excluded",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
           "status": "open",
