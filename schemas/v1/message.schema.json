@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.oxigent.invalid/v1/message.schema.json",
   "title": "C001-IF-003 oxigent message, schema version 1",
-  "description": "JSON form of oxigent_protocol::Message (C001-IF-002). Version 1 lists the values the SDK produces in CHG-001; Rust consumers also tolerate unknown types, subtypes, fields and values (C001-REQ-0117). Used by the CLI JSON-lines format (C001-IF-006), the CLI json format (C001-IF-005) and transcripts (C001-IF-009). The $defs RuleBehavior, PermissionRule, UpdateDestination and PermissionUpdate are the JSON form of the permission values of C001-IF-002 section 6, which no message of version 1 carries (Q-permjson-01, defect D-001).",
+  "description": "JSON form of oxigent_protocol::Message (C001-IF-002). Version 1 lists the values the SDK produces in CHG-001, and the stream event type ping, which the runtime never emits (D-014). Like the content block type and the stop reason, the stream event type also accepts a type that the Messages API adds later, which the SDK forwards unchanged (Q-streamevent-01). Rust consumers also tolerate unknown types, subtypes, fields and values (C001-REQ-0117). Used by the CLI JSON-lines format (C001-IF-006), the CLI json format (C001-IF-005) and transcripts (C001-IF-009). The $defs RuleBehavior, PermissionRule, UpdateDestination and PermissionUpdate are the JSON form of the permission values of C001-IF-002 section 6, which no message of version 1 carries (Q-permjson-01, defect D-001).",
   "oneOf": [
     { "$ref": "#/$defs/AssistantMessage" },
     { "$ref": "#/$defs/UserMessage" },
@@ -497,18 +497,40 @@
         "uuid": { "$ref": "#/$defs/Uuid" },
         "session_id": { "$ref": "#/$defs/Uuid" },
         "event": {
-          "description": "Raw Messages API stream event, passed through unchanged (C001-REQ-0123).",
+          "description": "Raw Messages API stream event, passed through unchanged (C001-REQ-0123, C001-IF-014 section 5). ping is valid in the JSON form, so that a message built by an application or a test validates (C001-TS-01111), but the runtime never emits it (C001-IF-014 section 5; Q-pingevent-01, D-014).",
           "type": "object",
           "required": ["type"],
           "properties": {
             "type": {
-              "enum": [
-                "message_start",
-                "content_block_start",
-                "content_block_delta",
-                "content_block_stop",
-                "message_delta",
-                "message_stop"
+              "description": "Known: the six types of C001-REQ-0123 and ping. Any other string except error is a type the Messages API added after this schema version, which the runtime forwards unchanged (C001-IF-014 section 5; Q-streamevent-01, C001-REQ-0117). error never appears: the runtime turns that event into a failure (C001-IF-014 section 7).",
+              "anyOf": [
+                {
+                  "enum": [
+                    "message_start",
+                    "content_block_start",
+                    "content_block_delta",
+                    "content_block_stop",
+                    "message_delta",
+                    "message_stop",
+                    "ping"
+                  ]
+                },
+                {
+                  "description": "A stream event type the Messages API added after this schema version (Q-streamevent-01).",
+                  "type": "string",
+                  "not": {
+                    "enum": [
+                      "message_start",
+                      "content_block_start",
+                      "content_block_delta",
+                      "content_block_stop",
+                      "message_delta",
+                      "message_stop",
+                      "ping",
+                      "error"
+                    ]
+                  }
+                }
               ]
             }
           }
