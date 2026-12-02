@@ -7,7 +7,7 @@
 
 use std::path::PathBuf;
 
-use oxigent_protocol::{MessageId, SessionId};
+use oxigent_protocol::{MessageId, ProtocolError, SessionId};
 
 /// Every error of the public API (C001-REQ-0144).
 ///
@@ -85,6 +85,11 @@ pub enum Error {
     /// Polled outside a tokio runtime (ERR-RUN-002, C001-CON-15).
     #[error("oxigent needs a tokio runtime with time and I/O enabled")]
     RuntimeUnavailable,
+    /// A [`ProtocolError`] converted with `From` (ERR-INP-002), so that `?` carries it in an
+    /// application function returning [`Error`]; no function of `oxigent` returns it itself
+    /// (C001-IF-001 §13, Q-errscope-01).
+    #[error("invalid message JSON: {}", .0.reason)]
+    Protocol(ProtocolError),
     /// Semver probe of the downstream-compatibility suite C001-TC-001; never in a normal build.
     #[cfg(oxigent_semver_probe)]
     #[doc(hidden)]
@@ -113,9 +118,17 @@ impl Error {
             Self::Storage { .. } => "ERR-STO-001",
             Self::Cancelled => "ERR-RUN-001",
             Self::RuntimeUnavailable => "ERR-RUN-002",
+            Self::Protocol(_) => "ERR-INP-002",
             #[cfg(oxigent_semver_probe)]
             Self::SemverProbe => "ERR-PROBE",
         }
+    }
+}
+
+/// `Error::Protocol` (ERR-INP-002).
+impl From<ProtocolError> for Error {
+    fn from(e: ProtocolError) -> Self {
+        Self::Protocol(e)
     }
 }
 
@@ -418,6 +431,27 @@ mod tests {
         // C001-TS-01086 (compile-time check).
         is_error_send_sync_static::<Error>();
         is_error_send_sync_static::<ConfigError>();
+    }
+
+    #[test]
+    fn a_protocol_error_converts_into_error_protocol() {
+        // C001-IF-001 §13, ERR-INP-002 (Q-errscope-01, defect D-003).
+        fn parse(value: serde_json::Value) -> Result<oxigent_protocol::Message, Error> {
+            Ok(oxigent_protocol::Message::from_json(value)?)
+        }
+        let protocol = oxigent_protocol::Message::from_json(serde_json::json!([1, 2]))
+            .expect_err("not a message");
+        let error = parse(serde_json::json!([1, 2])).expect_err("not a message");
+        assert!(
+            matches!(&error, Error::Protocol(e) if *e == protocol),
+            "{error:?}"
+        );
+        assert_eq!(error.code(), "ERR-INP-002");
+        assert_eq!(
+            error.to_string(),
+            format!("invalid message JSON: {}", protocol.reason)
+        );
+        is_error_send_sync_static::<Error>();
     }
 
     #[test]
