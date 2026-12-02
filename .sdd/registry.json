@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-02T08:19:03Z",
+  "generated_at": "2026-12-02T08:23:47Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -9,7 +9,7 @@
       "kind": "greenfield",
       "profile": "full",
       "status": "active",
-      "phase": "10-spec",
+      "phase": "20-plan",
       "phases": {
         "00-ideation": {
           "status": "approved",
@@ -24,9 +24,9 @@
           "approved_by": "Jerome LACUBE"
         },
         "20-plan": {
-          "status": "stale",
-          "approved_hash": "sha256:d595090903ce2fce29e60c8ddf86eaafaee730d50455aa0ad7e20287db9c2cb7",
-          "approved_at": "2026-11-29",
+          "status": "approved",
+          "approved_hash": "sha256:1fb89f0fd325efec1aec48d4e255cac942d7c31a5abffbcbf73ca73f676f350a",
+          "approved_at": "2026-12-02",
           "approved_by": "Jerome LACUBE"
         }
       },
@@ -57,9 +57,9 @@
           "summary": "model-table.schema.json cannot express (1) Haiku 5.5 prompt-length price tier (0.10/0.50 up to 100K prompt tokens, 0.50/2.50 above), (2) models that reject thinking disabled (Opus 5.5, Sonnet 5.5, Fable 5.x; Opus 5 and Haiku 5.5 only at effort high or below), needed by C001-REQ-0219, (3) the review date T-010 step 1 asks to record in the file (no extra fields allowed). T-010 uses the base Haiku tier and records the date in data/README.md; affects C001-T-014 and C001-T-016.",
           "reporter": "C001-T-010",
           "date": "2026-11-29",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-modeltable-01, 10-spec Round 18): C001-IF-015 model-table.schema.json gains optional price_tiers, a per-model thinking.disabled rule and a top-level reviewed date; C001-REQ-0219, C001-REQ-0232; C001-TS-02095 to 02099; tasks C001-T-126 to C001-T-128; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-003",
@@ -67,9 +67,9 @@
           "summary": "TS-01087 requires every public function returning Result in oxigent and oxigent-protocol to use the public error enum, but C001-IF-002 itself declares Message::from_json -> Result<Message, ProtocolError> and FromStr for PermissionRule with Err = RuleParseError, and oxigent-protocol cannot depend on oxigent::Error (dependency direction, C001-CON-12). The scenario needs a scope (oxigent only? inherent fns only? exempt protocol errors?).",
           "reporter": "C001-T-018",
           "date": "2026-11-29",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-errscope-01, 10-spec Round 17): C001-REQ-0144 and C001-TS-01087 scoped to the oxigent crate; ProtocolError and RuleParseError convert into oxigent::Error with From (C001-IF-001 §13, ERR-INP-002); new C001-TS-01109; tasks C001-T-018, C001-T-132; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-004",
@@ -87,9 +87,9 @@
           "summary": "C001-TS-01074 row 'a budget of 0.01 USD spent at 0.012 USD' expects the next request to hold the synthetic tool result, but C001-TS-01065 (C001-REQ-0134) refuses that turn with 0 requests once the budget is spent: the row cannot hold; drop the row or observe the result another way",
           "reporter": "implementer",
           "date": "2026-11-30",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-budgetrow-01, 10-spec Round 17): the 0.01/0.012 USD row is dropped from C001-TS-01074 (C001-TS-01065 covers the spent budget); task C001-T-030; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-006",
@@ -97,9 +97,9 @@
           "summary": "C001-TS-0788 row 4 (blockReadsOutsideWorkingDirectories) requests a Read on /work/proj/a.txt, inside the working directories, which the built-in read approval (C001-REQ-0740, step 5 of C001-REQ-0715) approves before the ask outcome: the callback is never asked, so no changed input arises and the row cannot hold; use a call that reaches the callback (for example a Read outside the working directories or under an ask rule)",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-callbackrows-01 Round 17, Q-callbackrows-02 Round 20): C001-TS-0788 row 4 keeps the Read on /work/proj/a.txt under the ask rule Read(//work/proj/a.txt) so it reaches the callback at step 2; task C001-T-046; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-007",
@@ -107,9 +107,9 @@
           "summary": "C001-TS-0788 row 2 (a deny rule in bypassPermissions) requests a Bash call 'make test' that the bypassPermissions mode approves at step 3 of C001-REQ-0715 (C001-REQ-0706) before the ask outcome: the callback is never asked, so no changed input arises and the row cannot hold as written",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-callbackrows-01, 10-spec Round 17): C001-TS-0788 row 2 becomes a call that reaches the callback (mode default, a Write no rule matches); task C001-T-046; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-008",
@@ -117,9 +117,9 @@
           "summary": "C001-IF-011 §9 names the lexical form of the path in suggested Read and Edit rules, but §8 approves a call only when both the lexical and the resolved form match an allow rule (stricter outcome): for a path whose forms differ (a symbolic link, macOS /var -> /private/var, Windows 8.3 short names) the suggestion does not approve the same call, against C001-REQ-0749; suggest both forms, or let §8 approve on the lexical form for suggested rules",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-suggestforms-01, 10-spec Round 18): when the lexical and resolved rule texts differ under the C001-IF-011 §6 case rule, the suggestion holds one rule per form (C001-REQ-0749, C001-REQ-0768, C001-IF-011 §8/§9); C001-TS-07504, 07505; task C001-T-130; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-009",
@@ -127,9 +127,9 @@
           "summary": "errors.md ERR-DIAG-009 words warning auth.key_helper_slow as 'key helper <command> took longer than 10 s', naming the command, but C001-TS-02020 uses the key-helper command 'sleep <seconds>; echo key-slow-9d1e' and requires that no diagnostic record contains 'key-slow-9d1e', which the command text holds; either the warning names the helper by its credential source (option:key_helper, settings:apiKeyHelper) or the scenario's canary must not appear in the command",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-keyhelpertext-01, 10-spec Round 17): ERR-DIAG-009 and C001-REQ-0209 name the credential source (option:key_helper, settings:apiKeyHelper), never the command; C001-TS-02020 revised; task C001-T-050; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-010",
@@ -137,9 +137,9 @@
           "summary": "C001-TS-0512 lists 'env FOO=1 diff file.txt other.txt' as a command whose exit status 1 is a valid result, but C001-IF-012 §9 decides the exit-code rule of C001-REQ-0506 on the first subcommand after the stripping of C001-IF-011 §4.3, which explicitly does not strip env, so the command name is env, which is not a listed command, and the result is an error; either §4.3 or §9 strips env (with its assignments) for the exit-code rule, or the row is dropped",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-02 (Q-envexit-01, 10-spec Round 18): C001-REQ-0506 and C001-IF-012 §9 strip a leading env and its NAME=value assignments (no env options) for the exit-code rule only; C001-IF-011 §4.3 unchanged; C001-TS-0511/0512 rows; task C001-T-051; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-011",
@@ -147,9 +147,9 @@
           "summary": "C001-TS-0790 needs all 100 updates saved, but storage-layout §5 update locks (try_lock every 50 ms, 5 s timeout) let one writer starve the other: on slow Windows disks 50 back-to-back saves exceed 5 s and the waiting save times out (6 CI failures); needs a fair or blocking lock wait, a longer timeout, or a relaxed scenario",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in code f254486 (P-01 2026-12-02: blocking lock wait); spec revision 2026-12-02: storage-layout §5 / C001-IF-010 §5 state a blocking wait in the OS lock queue for up to 5 s, no fairness claim (CR-48); C001-TS-0790 accepts a reported save failure (Q-ts0790-01, Round 24); task C001-T-046; G2 re-approved 2026-12-02",
+          "closed_at": "2026-12-02"
         },
         {
           "id": "D-012",
