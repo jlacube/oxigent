@@ -11,6 +11,14 @@
 //! tasks shrink it to empty. An allow entry whose item now exists is an error too, so the file
 //! never hides progress.
 //!
+//! 4. Error surface (C001-TS-01087, C001-T-132; C001-IF-001 §13 "Scope of the one error enum"):
+//!    from the rustdoc JSON of `oxigent`, every public function and inherent method defined in
+//!    `oxigent` that returns `Result` (also through `impl Future<Output = Result<…>>`) and the
+//!    `Item` of every `Stream` implemented for a type of `oxigent` must have the error type
+//!    `oxigent::Error`; items re-exported from `oxigent-protocol` are defined there and left out.
+//!    The list must hold `Client::connect`, `Client::send`, `Client::interrupt`,
+//!    `OptionsBuilder::build` and the stream returned by `query`.
+//!
 //! Usage: `signature-sheets [--parse-only] [--doc-dir DIR] [--allow FILE] [--write-allow]`
 //! (run from the repository root).
 
@@ -279,6 +287,195 @@ fn load_rustdoc(doc: &mut Documented, krate: &str, json: &Value) {
     }
 }
 
+/// The items that C001-TS-01087 requires in the error-surface list.
+const REQUIRED_SURFACE: [&str; 5] = [
+    "Client::connect",
+    "Client::send",
+    "Client::interrupt",
+    "OptionsBuilder::build",
+    "query: stream",
+];
+
+/// The rustdoc id of a JSON id value, as the key of `index`.
+fn id_key(id: &Value) -> String {
+    match id {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
+/// The error type of a `Result` type, also inside `impl Future<Output = Result<…>>`: `Some(type)`
+/// for a fallible type, `None` otherwise.
+fn result_error(ty: &Value) -> Option<&Value> {
+    if let Some(path) = ty.get("resolved_path") {
+        if path_last(path.get("path")?.as_str()?) != "Result" {
+            return None;
+        }
+        let args = path
+            .get("args")?
+            .get("angle_bracketed")?
+            .get("args")?
+            .as_array()?;
+        // `Result<T>` of an alias hides the error type: reported as itself, never `Error`.
+        return Some(args.get(1).and_then(|a| a.get("type")).unwrap_or(ty));
+    }
+    for bound in ty.get("impl_trait")?.as_array()? {
+        let trait_ = bound.get("trait_bound")?.get("trait")?;
+        if path_last(trait_.get("path")?.as_str()?) != "Future" {
+            continue;
+        }
+        let constraints = trait_
+            .get("args")?
+            .get("angle_bracketed")?
+            .get("constraints")?
+            .as_array()?;
+        for c in constraints {
+            if c.get("name").and_then(Value::as_str) == Some("Output") {
+                return result_error(c.get("binding")?.get("equality")?.get("type")?);
+            }
+        }
+    }
+    None
+}
+
+/// C001-TS-01087: (the fallible items listed, the items whose error type is not `oxigent::Error`).
+fn error_surface(json: &Value) -> (BTreeSet<String>, Vec<String>) {
+    let mut listed = BTreeSet::new();
+    let mut wrong = Vec::new();
+    let Some(index) = json.get("index").and_then(Value::as_object) else {
+        return (listed, vec!["the rustdoc JSON has no index".to_owned()]);
+    };
+    let local = |it: &Value| it.get("crate_id").and_then(Value::as_u64) == Some(0);
+    let public = |it: &Value| it.get("visibility").and_then(Value::as_str) == Some("public");
+    let kind =
+        |it: &Value| -> Option<String> { it.get("inner")?.as_object()?.keys().next().cloned() };
+    let error_id = index.iter().find_map(|(key, it)| {
+        (local(it)
+            && public(it)
+            && kind(it).as_deref() == Some("enum")
+            && it.get("name").and_then(Value::as_str) == Some("Error"))
+        .then(|| key.clone())
+    });
+    let Some(error_id) = error_id else {
+        return (listed, vec!["no public enum oxigent::Error".to_owned()]);
+    };
+    fn check(
+        listed: &mut BTreeSet<String>,
+        wrong: &mut Vec<String>,
+        error_id: &str,
+        name: String,
+        error: &Value,
+    ) {
+        let ok = error
+            .get("resolved_path")
+            .and_then(|p| p.get("id"))
+            .is_some_and(|id| id_key(id) == error_id);
+        if !ok {
+            wrong.push(format!("{name}: error type {error}"));
+        }
+        listed.insert(name);
+    }
+    // Types with a `Stream` impl, by id.
+    let mut streams: HashSet<String> = HashSet::new();
+    // Free functions: local functions that no impl or trait holds as an item (functions of
+    // private modules reach the crate root through `use` items only).
+    let mut members: HashSet<String> = HashSet::new();
+    for it in index.values().filter(|it| local(it)) {
+        let items = match kind(it).as_deref() {
+            Some("impl") => &it["inner"]["impl"]["items"],
+            Some("trait") => &it["inner"]["trait"]["items"],
+            _ => continue,
+        };
+        for id in items.as_array().into_iter().flatten() {
+            members.insert(id_key(id));
+        }
+    }
+    let free: HashSet<String> = index
+        .iter()
+        .filter(|(key, it)| {
+            local(it) && kind(it).as_deref() == Some("function") && !members.contains(*key)
+        })
+        .map(|(key, _)| key.clone())
+        .collect();
+    for (key, it) in index {
+        if !local(it) {
+            continue;
+        }
+        match kind(it).as_deref() {
+            Some("function") if free.contains(key) && public(it) => {
+                let name = it["name"].as_str().unwrap_or("?").to_owned();
+                if let Some(error) = result_error(&it["inner"]["function"]["sig"]["output"]) {
+                    check(&mut listed, &mut wrong, &error_id, name, error);
+                }
+            }
+            Some("impl") => {
+                let body = &it["inner"]["impl"];
+                let for_ = &body["for"]["resolved_path"];
+                let Some(owner_id) = for_.get("id").map(id_key) else {
+                    continue;
+                };
+                if !index.get(&owner_id).is_some_and(local) {
+                    continue;
+                }
+                let owner = path_last(for_["path"].as_str().unwrap_or("?"));
+                let items = body["items"].as_array().cloned().unwrap_or_default();
+                let trait_ = body.get("trait").filter(|t| !t.is_null());
+                match trait_.and_then(|t| t.get("path")).and_then(Value::as_str) {
+                    None => {
+                        for m in items.iter().filter_map(|i| index.get(&id_key(i))) {
+                            if !public(m) || kind(m).as_deref() != Some("function") {
+                                continue;
+                            }
+                            let name = format!("{owner}::{}", m["name"].as_str().unwrap_or("?"));
+                            if let Some(error) =
+                                result_error(&m["inner"]["function"]["sig"]["output"])
+                            {
+                                check(&mut listed, &mut wrong, &error_id, name, error);
+                            }
+                        }
+                    }
+                    Some(path) if path_last(path) == "Stream" => {
+                        for m in items.iter().filter_map(|i| index.get(&id_key(i))) {
+                            if m.get("name").and_then(Value::as_str) != Some("Item") {
+                                continue;
+                            }
+                            streams.insert(owner_id.clone());
+                            match result_error(&m["inner"]["assoc_type"]["type"]) {
+                                Some(error) => check(
+                                    &mut listed,
+                                    &mut wrong,
+                                    &error_id,
+                                    format!("{owner}: stream"),
+                                    error,
+                                ),
+                                None => wrong.push(format!(
+                                    "{owner}: stream item {} is not a Result",
+                                    m["inner"]["assoc_type"]["type"]
+                                )),
+                            }
+                        }
+                    }
+                    Some(_) => {}
+                }
+            }
+            _ => {}
+        }
+    }
+    // The stream returned by `query`.
+    let query_stream = index.iter().any(|(key, it)| {
+        free.contains(key)
+            && local(it)
+            && it.get("name").and_then(Value::as_str) == Some("query")
+            && it["inner"]["function"]["sig"]["output"]["resolved_path"]
+                .get("id")
+                .is_some_and(|id| streams.contains(&id_key(id)))
+    });
+    if query_stream {
+        listed.insert("query: stream".to_owned());
+    }
+    (listed, wrong)
+}
+
 fn read_allow(path: &Path) -> BTreeSet<String> {
     std::fs::read_to_string(path)
         .unwrap_or_default()
@@ -339,6 +536,7 @@ fn main() -> ExitCode {
     }
 
     let mut doc = Documented::default();
+    let mut surface_failures = 0usize;
     for (krate, _) in &wanted {
         let path = args.doc_dir.join(format!("{krate}.json"));
         let json: Value = match std::fs::read_to_string(&path)
@@ -352,6 +550,24 @@ fn main() -> ExitCode {
             }
         };
         load_rustdoc(&mut doc, krate, &json);
+        if krate == "oxigent" {
+            let (listed, wrong) = error_surface(&json);
+            for w in &wrong {
+                eprintln!("error: C001-TS-01087: {w} is not oxigent::Error");
+            }
+            for required in REQUIRED_SURFACE {
+                if !listed.contains(required) {
+                    eprintln!("error: C001-TS-01087: {required} is not in the error-surface list");
+                    surface_failures += 1;
+                }
+            }
+            surface_failures += wrong.len();
+            println!(
+                "error surface of oxigent: {} fallible items, {} with another error type",
+                listed.len(),
+                wrong.len()
+            );
+        }
     }
 
     let allow = read_allow(&args.allow);
@@ -407,7 +623,7 @@ fn main() -> ExitCode {
         unexpected.len(),
         stale.len()
     );
-    if failures == 0 && unexpected.is_empty() && stale.is_empty() {
+    if failures == 0 && surface_failures == 0 && unexpected.is_empty() && stale.is_empty() {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

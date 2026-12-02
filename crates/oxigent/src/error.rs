@@ -7,7 +7,7 @@
 
 use std::path::PathBuf;
 
-use oxigent_protocol::{MessageId, ProtocolError, SessionId};
+use oxigent_protocol::{MessageId, ProtocolError, RuleParseError, SessionId};
 
 /// Every error of the public API (C001-REQ-0144).
 ///
@@ -129,6 +129,20 @@ impl Error {
 impl From<ProtocolError> for Error {
     fn from(e: ProtocolError) -> Self {
         Self::Protocol(e)
+    }
+}
+
+/// `Error::Config` with option "permission_rule" and [`ConfigErrorKind::InvalidRule`] holding the
+/// rule and the reason (ERR-CFG-011; C001-IF-001 §13, Q-errscope-01).
+impl From<RuleParseError> for Error {
+    fn from(e: RuleParseError) -> Self {
+        Self::Config(ConfigError::new(
+            "permission_rule",
+            ConfigErrorKind::InvalidRule {
+                rule: e.rule,
+                reason: e.reason,
+            },
+        ))
     }
 }
 
