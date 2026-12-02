@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: blocked
+status: done
 depends_on: [C001-T-116, C001-T-126]
 implements: [C001-REQ-0219]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02095, C001-TS-02096]
 components: [C001-COMP-002]
 risk_refs: [C001-RISK-009]
 estimate: S
-report: { commit: bfe2645, completed_at: null, notes: "rule implemented; TS-02095 module and query() rows pass; TS-02096 module level passes; blocked: D-015 on C001-TS-02096 (no release model can express it through query())" }
+report: { commit: "5768e89", completed_at: 2026-12-02, notes: "rule in bfe2645; TS-02096 @unit in oxigent-model request.rs checks code, effort left out, thinking not; TS-02095 through query() on release models" }
 ---
 
 # C001-T-127 — Leave out disabled thinking by the model table's rule
