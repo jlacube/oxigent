@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: in-progress
+status: blocked
 depends_on: [C001-T-006, C001-T-008]
 implements: [C001-REQ-0117, C001-REQ-0118]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01033, C001-TS-01110, C001-TS-01111]
 components: [C001-COMP-001]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: a978dcb, completed_at: null, notes: "all other rows pass; is_synthetic now always written; blocked: D-014 on C001-TS-01111 (ping event not in the message schema)" }
 ---
 
 # C001-T-125 — Protocol JSON scenarios recorded as built
