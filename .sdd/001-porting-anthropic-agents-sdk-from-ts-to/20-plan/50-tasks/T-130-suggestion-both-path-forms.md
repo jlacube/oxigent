@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-046]
 implements: [C001-REQ-0749, C001-REQ-0768, C001-REQ-0772]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-07504, C001-TS-07505, C001-TS-07507]
 components: [C001-COMP-005]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 12b75df, completed_at: 2026-12-02, notes: "Two-form suggestions, none under ask rules; §8 allow step now per form (needed for TS-07505); TS-07504/07505/07507 pass" }
 ---
 
 # C001-T-130 — Suggested Read and Edit rules for both forms of a path
