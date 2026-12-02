@@ -3,8 +3,11 @@
 //! The release's table (`data/model-table.json`) is embedded with `include_str!` and parsed once.
 //! Alias resolution (C001-REQ-0211) and the default model (C001-REQ-0212) come from this table
 //! only. A model ID the table does not list passes through unchanged and gets the fallbacks of
-//! `model-table.schema.json`: context window 200 000, 32 000 output tokens, thinking and effort
-//! sent as configured, prior read required, no price.
+//! `model-table.schema.json`: context window 200 000, 32 000 output tokens, thinking (disabled
+//! included) and effort sent as configured, prior read required, no price.
+//!
+//! The optional fields `reviewed`, `price_tiers` and `thinking.disabled` come from
+//! Q-modeltable-01 (defect D-002, C001-T-126); a table without them keeps its meaning.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -46,6 +49,19 @@ pub enum PriorRead {
     Relaxed,
 }
 
+/// Whether a model takes `thinking: {"type": "disabled"}` (C001-REQ-0219, C001-IF-015).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DisabledThinking {
+    /// Always sent; also the meaning of an absent field.
+    #[default]
+    Accepted,
+    /// Never sent; the thinking parameter is left out with warning `model.unsupported_parameter`.
+    Rejected,
+    /// Sent unless the request carries the effort `xhigh` or `max`.
+    UpToEffortHigh,
+}
+
 /// Thinking support of a model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -55,6 +71,9 @@ pub struct ThinkingSupport {
     pub adaptive: bool,
     /// The model accepts thinking enabled with a token budget.
     pub enabled: bool,
+    /// Whether the model takes disabled thinking; [`DisabledThinking::Accepted`] when absent.
+    #[serde(default)]
+    pub disabled: DisabledThinking,
 }
 
 /// Prices of a model in USD.
@@ -73,6 +92,18 @@ pub struct Prices {
     pub web_search_per_1000: f64,
 }
 
+/// A prompt-length price tier (C001-REQ-0232).
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PriceTier {
+    /// The tier applies to a request with more prompt tokens than this.
+    pub above_prompt_tokens: u64,
+    /// Per million input tokens.
+    pub input: f64,
+    /// Per million output tokens.
+    pub output: f64,
+}
+
 /// One model of the table.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -89,6 +120,9 @@ pub struct ModelInfo {
     pub prior_read: PriorRead,
     /// Prices; `None` counts cost as 0 USD with a warning (C001-REQ-0234).
     pub prices: Option<Prices>,
+    /// Prompt-length tiers, thresholds ascending; empty: the base prices apply to every request.
+    #[serde(default)]
+    pub price_tiers: Vec<PriceTier>,
 }
 
 /// A table that does not parse or whose references do not hold.
@@ -107,6 +141,8 @@ impl std::error::Error for TableError {}
 #[serde(deny_unknown_fields)]
 struct Raw {
     version: u32,
+    #[serde(default)]
+    reviewed: Option<String>,
     default_model: String,
     aliases: BTreeMap<String, String>,
     models: BTreeMap<String, ModelInfo>,
@@ -126,6 +162,7 @@ struct Raw {
 /// ```
 #[derive(Debug, Clone, PartialEq)]
 pub struct ModelTable {
+    reviewed: Option<String>,
     default_model: String,
     aliases: BTreeMap<String, String>,
     models: BTreeMap<String, ModelInfo>,
@@ -179,11 +216,54 @@ impl ModelTable {
                 "alias {alias:?} names {target:?}, which is not in models"
             )));
         }
+        if let Some(date) = &raw.reviewed {
+            let digits = |r: std::ops::Range<usize>| {
+                date.get(r)
+                    .is_some_and(|d| d.bytes().all(|b| b.is_ascii_digit()))
+            };
+            let shaped = date.len() == 10
+                && digits(0..4)
+                && date.get(4..5) == Some("-")
+                && digits(5..7)
+                && date.get(7..8) == Some("-")
+                && digits(8..10);
+            if !shaped {
+                return Err(TableError(format!(
+                    "reviewed {date:?} is not a YYYY-MM-DD date"
+                )));
+            }
+        }
+        for (id, model) in &raw.models {
+            if model.price_tiers.is_empty() {
+                continue;
+            }
+            if model.prices.is_none() {
+                return Err(TableError(format!(
+                    "model {id:?} has price_tiers but no prices"
+                )));
+            }
+            let mut previous = 0;
+            for tier in &model.price_tiers {
+                if tier.above_prompt_tokens <= previous {
+                    return Err(TableError(format!(
+                        "model {id:?}: price tier thresholds must be at least 1, unique and ascending"
+                    )));
+                }
+                previous = tier.above_prompt_tokens;
+            }
+        }
         Ok(Self {
+            reviewed: raw.reviewed,
             default_model: raw.default_model,
             aliases: raw.aliases,
             models: raw.models,
         })
+    }
+
+    /// The date the table's values were last checked (C001-DOD-035); data only.
+    #[must_use]
+    pub fn reviewed(&self) -> Option<&str> {
+        self.reviewed.as_deref()
     }
 
     /// The default model (C001-REQ-0212).
@@ -260,5 +340,49 @@ impl ModelTable {
     #[must_use]
     pub fn prices(&self, id: &str) -> Option<&Prices> {
         self.model(id).and_then(|m| m.prices.as_ref())
+    }
+
+    /// The prices of one request with `prompt_tokens` prompt tokens (`input_tokens` +
+    /// `cache_read_input_tokens` + `cache_creation_input_tokens`, C001-REQ-0232): the input and
+    /// output prices of the tier with the highest threshold below `prompt_tokens`, else the base
+    /// prices; cache and web-search prices are always the base ones. `None` as for
+    /// [`ModelTable::prices`].
+    #[must_use]
+    pub fn prices_for_prompt(&self, id: &str, prompt_tokens: u64) -> Option<Prices> {
+        let model = self.model(id)?;
+        let base = model.prices?;
+        Some(
+            model
+                .price_tiers
+                .iter()
+                .rev()
+                .find(|tier| prompt_tokens > tier.above_prompt_tokens)
+                .map_or(base, |tier| Prices {
+                    input: tier.input,
+                    output: tier.output,
+                    ..base
+                }),
+        )
+    }
+
+    /// The disabled-thinking rule of a model ID; accepted outside the table (C001-REQ-0219).
+    #[must_use]
+    pub fn disabled_thinking(&self, id: &str) -> DisabledThinking {
+        self.model(id)
+            .map_or(DisabledThinking::Accepted, |m| m.thinking.disabled)
+    }
+
+    /// Whether `thinking: {"type": "disabled"}` may be sent with the effort the request carries
+    /// (C001-REQ-0219): never under [`DisabledThinking::Rejected`], not with `xhigh` or `max`
+    /// under [`DisabledThinking::UpToEffortHigh`], always otherwise.
+    #[must_use]
+    pub fn sends_disabled_thinking(&self, id: &str, effort: Option<Effort>) -> bool {
+        match self.disabled_thinking(id) {
+            DisabledThinking::Accepted => true,
+            DisabledThinking::Rejected => false,
+            DisabledThinking::UpToEffortHigh => {
+                !matches!(effort, Some(Effort::Xhigh | Effort::Max))
+            }
+        }
     }
 }
