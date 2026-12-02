@@ -196,8 +196,8 @@ difference from `@anthropic-ai/claude-agent-sdk` 0.3.332 (C001-DEC-007, C001-DEC
 
 ### C001-REQ-0123 — Emit raw stream events when partial messages are on
 - **Pattern:** optional-feature
-- **Statement:** WHERE partial messages are enabled, THE SDK SHALL emit a stream-event message carrying each raw Messages API stream event of a model response (`message_start`, `content_block_start`, `content_block_delta` with text, input-JSON and thinking deltas, `content_block_stop`, `message_delta`, `message_stop`) in the order received.
-- **Rationale:** F-08; streaming transport of RC-01 (C001-CAP-02).
+- **Statement:** WHERE partial messages are enabled, THE SDK SHALL emit a stream-event message carrying each raw Messages API stream event of a model response other than `ping` and `error` (`message_start`, `content_block_start`, `content_block_delta` with text, input-JSON and thinking deltas, `content_block_stop`, `message_delta`, `message_stop`) in the order received.
+- **Rationale:** F-08; streaming transport of RC-01 (C001-CAP-02). The list in the statement names the event types known in CHG-001 and is no closed set: an event of a type that the Messages API adds later is emitted unchanged as well, a `ping` event is not emitted, and an `error` event ends the response as a failure (C001-IF-014 §5 and §7; Q-streamevent-01, C001-REQ-0117).
 - **Stories:** C001-US-0105
 - **Priority:** Should
 - **Acceptance:** C001-AC-0123.1

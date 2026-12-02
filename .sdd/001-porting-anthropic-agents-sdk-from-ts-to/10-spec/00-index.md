@@ -55,7 +55,7 @@ are listed per capability in the next section.
 
 | Capability | Folder | US | REQ | AC | TS |
 |---|---|---|---|---|---|
-| C001-CAP-01 Query API and agent loop | [CAP-01-query-api-and-agent-loop](20-capabilities/CAP-01-query-api-and-agent-loop/stories.md) | C001-US-0101 to C001-US-0111 | C001-REQ-0101 to C001-REQ-0154 (54) | 54 | 111 |
+| C001-CAP-01 Query API and agent loop | [CAP-01-query-api-and-agent-loop](20-capabilities/CAP-01-query-api-and-agent-loop/stories.md) | C001-US-0101 to C001-US-0111 | C001-REQ-0101 to C001-REQ-0154 (54) | 54 | 114 |
 | C001-CAP-02 Model client and authentication | [CAP-02-model-client-and-auth](20-capabilities/CAP-02-model-client-and-auth/stories.md) | C001-US-0201 to C001-US-0207 | C001-REQ-0201 to C001-REQ-0241 (41) | 41 | 99 |
 | C001-CAP-03 Tool framework and custom tools | [CAP-03-tool-framework-and-custom-tools](20-capabilities/CAP-03-tool-framework-and-custom-tools/stories.md) | C001-US-0301 to C001-US-0305 | C001-REQ-0301 to C001-REQ-0326 (26) | 26 | 54 |
 | C001-CAP-04 File and search tools | [CAP-04-file-and-search-tools](20-capabilities/CAP-04-file-and-search-tools/stories.md) | C001-US-0401 to C001-US-0405 | C001-REQ-0401 to C001-REQ-0454 (54) | 54 | 107 |
@@ -90,7 +90,7 @@ inside its own block, after its highest ID.
 | C001-CAP-12 | `C001-TS-1201` to `C001-TS-1299`, overflow `C001-TS-1300` to `C001-TS-1399` | CHG-001 has twelve capabilities, so no other capability claims the overflow block |
 
 ## ID counts
-All counts date from the critic fixes of spec step 7 of the 2026-12-02 revision (Q-revscope-01). US, REQ, NFR and TS come from `sdd trace 001`; the other types are counted from their defining tables, headings or bullets. AC counts one criterion per requirement. Live counts come from `sdd trace 001`.
+All counts date from the D-014 / D-015 revision (Q-streamevent-01, CR-59), 2026-12-02. US, REQ, NFR and TS come from `sdd trace 001`; the other types are counted from their defining tables, headings or bullets. AC counts one criterion per requirement. Live counts come from `sdd trace 001`.
 
 | Type | Count |
 |---|---|
@@ -104,7 +104,7 @@ All counts date from the critic fixes of spec step 7 of the 2026-12-02 revision 
 | REQ | 457 |
 | NFR | 16 |
 | AC | 457 |
-| TS | 968 |
+| TS | 971 |
 | INV | 15 |
 | IF | 15 |
 | COMP | 16 |

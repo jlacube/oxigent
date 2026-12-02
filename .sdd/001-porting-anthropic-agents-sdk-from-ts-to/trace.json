@@ -1,12 +1,12 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-02T08:16:06.978Z",
+  "generated_at": "2026-12-02T16:54:12.567Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 34,
+      "line": 38,
       "title": "Every message of a session arrives on one stream in production order",
       "content_hash": "sha256:eaabe75baee28ca83e44714210f546f359d2be74e3b38f7e4b56b8b7c2c62e01"
     },
@@ -14,7 +14,7 @@
       "id": "C001-AC-0102.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 55,
+      "line": 59,
       "title": "No subprocess is started for the loop or for model requests",
       "content_hash": "sha256:f318e7ebe90d68df2c6383d3f97732b593bf0075546bba370cbd18c3187504a6"
     },
@@ -22,7 +22,7 @@
       "id": "C001-AC-0103.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 75,
+      "line": 79,
       "title": "The query stream ends without an error item right after the result message",
       "content_hash": "sha256:ab2ed00d41131801b3282aea3b661c4ab60b0193441c89530a76e5e73d978d3f"
     },
@@ -30,7 +30,7 @@
       "id": "C001-AC-0104.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 93,
+      "line": 97,
       "title": "Tool calls of a tool_use response run and their results go into the next request",
       "content_hash": "sha256:480cffa9e2772b7b96e85f9492e79b631e8ac37a3ae15299aded9f176946dfd4"
     },
@@ -38,7 +38,7 @@
       "id": "C001-AC-0105.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 126,
+      "line": 130,
       "title": "One tool result per call, in call order, in one user message",
       "content_hash": "sha256:35918e2820c89c4f4951e3a98ab62bd471e5a2a12e38dd5db44474b0f597e012"
     },
@@ -46,7 +46,7 @@
       "id": "C001-AC-0106.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 156,
+      "line": 160,
       "title": "end_turn and stop_sequence end the turn with success and completed",
       "content_hash": "sha256:a927f7f0e33447eb3b0213c5526fc0172e04e3fb364ddc597106e6da45c47e48"
     },
@@ -54,7 +54,7 @@
       "id": "C001-AC-0107.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 182,
+      "line": 186,
       "title": "max_tokens ends the turn and runs no tool call of that response",
       "content_hash": "sha256:24a8dffea7dc924ce5334aa79b00ba0bccff356357dabfc6ee29c268e2894292"
     },
@@ -62,7 +62,7 @@
       "id": "C001-AC-0108.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 203,
+      "line": 207,
       "title": "pause_turn sends a continuation with the paused content unchanged",
       "content_hash": "sha256:1bb6a381f1a9d8c2eaac9a099deaaa4774227704909d4348921cfe25c963deaf"
     },
@@ -70,7 +70,7 @@
       "id": "C001-AC-0109.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 225,
+      "line": 229,
       "title": "A refusal without an untried fallback ends the turn with stop reason refusal",
       "content_hash": "sha256:ca51538c6a15de307b7992b7286e0ce7edfab01d2fff4f4bc4a4eb39dde0fc94"
     },
@@ -78,7 +78,7 @@
       "id": "C001-AC-0110.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 247,
+      "line": 251,
       "title": "An unknown stop reason ends the turn with error_during_execution naming it",
       "content_hash": "sha256:69f005a9a092dc594816475c3256bd4dd4f352b2669f148f049936870bed0855"
     },
@@ -86,7 +86,7 @@
       "id": "C001-AC-0111.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 266,
+      "line": 270,
       "title": "A message sent to an idle Client starts a new turn",
       "content_hash": "sha256:a4f8a74bc4825348500f9f0c0131460bf3662d30113e647e2c2fd1ca2c1c2092"
     },
@@ -94,7 +94,7 @@
       "id": "C001-AC-0112.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 287,
+      "line": 291,
       "title": "A message sent while tools run reaches the next request of the same turn",
       "content_hash": "sha256:c76bd2059ffc76f76ff26ac97e709321bf2cc257280039bbb7a6b57a69c451d2"
     },
@@ -102,7 +102,7 @@
       "id": "C001-AC-0113.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 308,
+      "line": 312,
       "title": "Messages that missed the ending turn start a new turn",
       "content_hash": "sha256:bde987f7cffa79059a974b87a3a092bfc246442689a14d990dff3160dc59398e"
     },
@@ -110,7 +110,7 @@
       "id": "C001-AC-0114.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 330,
+      "line": 334,
       "title": "Each result lists the message IDs of the user messages its turn answered",
       "content_hash": "sha256:5c61fd269421fc7d72d4b9d5885413800a3fb42891b7e6e86bd051a7a208dbac"
     },
@@ -118,7 +118,7 @@
       "id": "C001-AC-0115.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 355,
+      "line": 359,
       "title": "Base64 images of the four supported types reach the model as image blocks",
       "content_hash": "sha256:6f22810d807835b46dac2c88f6f013525a91d6b8d2b196292e9d0ca2a5c23ba8"
     },
@@ -126,7 +126,7 @@
       "id": "C001-AC-0116.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 380,
+      "line": 384,
       "title": "Every produced message is a variant of the one public message enum",
       "content_hash": "sha256:b4eaffb74f706fd58aec98e531a3483372cbae91442ebc5b488fcd28c056b1c2"
     },
@@ -134,7 +134,7 @@
       "id": "C001-AC-0117.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 406,
+      "line": 410,
       "title": "Unknown types, subtypes and fields deserialise to a message value",
       "content_hash": "sha256:9058ed3d7eac15575acdf8b8268e55e95340d70c0b8d504b777e2858647b69ed"
     },
@@ -142,7 +142,7 @@
       "id": "C001-AC-0118.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 424,
+      "line": 428,
       "title": "Serialising and deserialising any message returns an equal message",
       "content_hash": "sha256:0b344680574e3063ab54d5de0193b1e889f78b22abee8260148ee9d9751683fc"
     },
@@ -150,7 +150,7 @@
       "id": "C001-AC-0119.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 470,
+      "line": 474,
       "title": "The first message is a system init with the listed fields",
       "content_hash": "sha256:076d9698e47d25ce7a7e0cf44e25c85dcc4f291437a2fddc6207a8b471b9fc02"
     },
@@ -158,7 +158,7 @@
       "id": "C001-AC-0120.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 491,
+      "line": 495,
       "title": "Every message carries the session ID and a UUID unique in the session",
       "content_hash": "sha256:ac8cc8e7fbf59f457910e79e4c7bae3e122ee6e1967f1587303c3e8182cf1b1e"
     },
@@ -166,7 +166,7 @@
       "id": "C001-AC-0121.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 511,
+      "line": 515,
       "title": "One assistant message per content block, all with the response's API message ID",
       "content_hash": "sha256:94d0992a180b73902cf4ff8465e84d99257d6d6bc11166273fe1fe0f05ca6e0a"
     },
@@ -174,7 +174,7 @@
       "id": "C001-AC-0122.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 531,
+      "line": 535,
       "title": "Adding a variant to a public enum compiles downstream code unchanged",
       "content_hash": "sha256:88d21024004dfa673f9ca4e54c9d075c3872345ab35ca9f5c65db5deb9c61863"
     },
@@ -182,15 +182,15 @@
       "id": "C001-AC-0123.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 548,
-      "title": "With partial messages on, each raw stream event is emitted in received order",
-      "content_hash": "sha256:e4aa1e6d9a24f223d6786c2788f4d52b9449a325da6e55cc58eddbf54747fb56"
+      "line": 552,
+      "title": "With partial messages on, each raw stream event other than ping and error is emitted in received order",
+      "content_hash": "sha256:d54dd516e5f0f1f2146c05c0b2cb84a35aeee1bbc853b85538cc06d68914248b"
     },
     {
       "id": "C001-AC-0124.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 574,
+      "line": 621,
       "title": "Each complete assistant message precedes its block's content_block_stop event",
       "content_hash": "sha256:d55a7d3bbe8f8e5309c00d94441da88c6a140c7f9ac9d181501b47e1d2245f96"
     },
@@ -198,7 +198,7 @@
       "id": "C001-AC-0125.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 587,
+      "line": 634,
       "title": "A cut response stream gets a message_stop event before any later message",
       "content_hash": "sha256:701b608f4ef5f62a4027bfe038237b7482c1e55f2b97322bac85065cf5e4c9ba"
     },
@@ -206,7 +206,7 @@
       "id": "C001-AC-0126.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 606,
+      "line": 653,
       "title": "Without the partial-messages switch no stream-event message appears",
       "content_hash": "sha256:64af1e953e55ce3744ed07840b8ad746d78e39b61127d2a4418b9311e06ace4e"
     },
@@ -214,7 +214,7 @@
       "id": "C001-AC-0127.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 618,
+      "line": 665,
       "title": "Each turn that is not cancelled ends with exactly one result message",
       "content_hash": "sha256:64778ede961febdf0f6d7bbc353775e0156cf070f94bee9f59f34f1accc2bb5b"
     },
@@ -222,7 +222,7 @@
       "id": "C001-AC-0128.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 638,
+      "line": 685,
       "title": "The result message carries every listed outcome field",
       "content_hash": "sha256:f6db3d89bc21414c338dd05915eb678c0a9d10a10d1732e2e2ca08daf2b0265c"
     },
@@ -230,7 +230,7 @@
       "id": "C001-AC-0129.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 674,
+      "line": 721,
       "title": "Result subtypes come only from the four slice values",
       "content_hash": "sha256:6dfc7cbf4f5fbb412070cc93d87c388d8fc55f364cb9c969863a5d4f2dbce5bc"
     },
@@ -238,7 +238,7 @@
       "id": "C001-AC-0130.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 692,
+      "line": 739,
       "title": "Terminal reasons come only from the nine slice values, each from its trigger",
       "content_hash": "sha256:477c5cae1ae3d355c5f49490979d5c343f1dd2089fd4dc05c3e5cf8438948d40"
     },
@@ -246,7 +246,7 @@
       "id": "C001-AC-0131.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 719,
+      "line": 766,
       "title": "is_error is true exactly for error subtypes and for api_error",
       "content_hash": "sha256:02cd48977fe77073c572bcf754b1048a5c326d5d480d7c696cde7b6c386c0832"
     },
@@ -254,7 +254,7 @@
       "id": "C001-AC-0132.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 738,
+      "line": 785,
       "title": "Reaching the limit on a tool_use or pause_turn response ends the turn without running its calls",
       "content_hash": "sha256:09b370aaacc0f05b8870afbed052203f5c515b7c1adb15f4b02a95322009728a"
     },
@@ -262,7 +262,7 @@
       "id": "C001-AC-0133.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 781,
+      "line": 828,
       "title": "Spend at or above the budget after a tool_use or pause_turn response ends the turn",
       "content_hash": "sha256:d308d940baa5c7dce2b6203183860fbe6b44d8be4b09eae0a653233b7d3141dc"
     },
@@ -270,7 +270,7 @@
       "id": "C001-AC-0134.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 815,
+      "line": 862,
       "title": "A turn that starts with the budget spent ends without a model request",
       "content_hash": "sha256:bae29b421855751699818c62f5401afd19ed974222bdc6a0bc89e17cae202a3c"
     },
@@ -278,7 +278,7 @@
       "id": "C001-AC-0135.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 833,
+      "line": 880,
       "title": "A max-turns of 0 or a non-positive or non-finite budget is a typed configuration error",
       "content_hash": "sha256:487e58025b576d3caf1aced9718bd136dd8376a5e9c33567e95bbe1c9cbf77c4"
     },
@@ -286,7 +286,7 @@
       "id": "C001-AC-0136.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 859,
+      "line": 906,
       "title": "A budget with an unpriced model or fallback is a typed configuration error naming the model",
       "content_hash": "sha256:624c3573996b8a3ea9be3a553a79352a34fe4ca038b0b2cf3b7ff7b3fd9d2be9"
     },
@@ -294,7 +294,7 @@
       "id": "C001-AC-0137.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 882,
+      "line": 929,
       "title": "An interrupt stops the running work and ends the turn with an aborted terminal reason",
       "content_hash": "sha256:020b84c4d03f5f08db3ee7f870c18cc19afa665cbd593ed790a6813d96a0f10f"
     },
@@ -302,7 +302,7 @@
       "id": "C001-AC-0138.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 910,
+      "line": 957,
       "title": "Every call left open at the end of a turn gets an error tool result stating why",
       "content_hash": "sha256:71fd8f224c88629032891222860b9a044c07f25155538f49909e62d3e3f7ad6a"
     },
@@ -310,7 +310,7 @@
       "id": "C001-AC-0139.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 935,
+      "line": 982,
       "title": "An interrupt of an idle Client completes and changes nothing",
       "content_hash": "sha256:ceaad0e06317223b4b41f6db70cee38a4122fea83f517b8a70ba5e1ece76cc50"
     },
@@ -318,7 +318,7 @@
       "id": "C001-AC-0140.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 955,
+      "line": 1002,
       "title": "Cancelling stops the work and ends the stream with a typed cancellation error",
       "content_hash": "sha256:23d9f320980216942777c1b98f034b13b5924cff116a52d1cffbf7b962ec16cb"
     },
@@ -326,7 +326,7 @@
       "id": "C001-AC-0141.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 982,
+      "line": 1029,
       "title": "Dropping the stream or the Client stops the model request and the tool calls",
       "content_hash": "sha256:4bd24fc403ff26cc923d299f93e698f343cef8f2910e6965157f61b0e4f277ad"
     },
@@ -334,7 +334,7 @@
       "id": "C001-AC-0142.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1000,
+      "line": 1047,
       "title": "Close interrupts the running turn, starts no new turn and ends the stream",
       "content_hash": "sha256:eb3b5b75dbba0eba9bff756d0198608588438744575fcf4bab1bb37f68b4df13"
     },
@@ -342,7 +342,7 @@
       "id": "C001-AC-0143.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1028,
+      "line": 1075,
       "title": "Sending to or interrupting a closed or cancelled session returns the session-closed error",
       "content_hash": "sha256:a617c53b3cfd0769f972c6ad90036726115384ecb2f91d28fa06136220dd017b"
     },
@@ -350,7 +350,7 @@
       "id": "C001-AC-0144.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1047,
+      "line": 1094,
       "title": "Every public error is a variant of one Error + Send + Sync + 'static enum",
       "content_hash": "sha256:0bebd60e5d7d961c9af01e89ff5f463751ae9cae73e022ab8714bda726615dd2"
     },
@@ -358,7 +358,7 @@
       "id": "C001-AC-0145.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1077,
+      "line": 1124,
       "title": "A failure outside the API and the tools ends the turn with error_during_execution",
       "content_hash": "sha256:0a54330d1b32995936c3dcf3fd61fec7a4ad8c66928817e846d5606cf6370d86"
     },
@@ -366,7 +366,7 @@
       "id": "C001-AC-0146.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1097,
+      "line": 1144,
       "title": "Recoverable failures never panic",
       "content_hash": "sha256:3706479be7b17b431c9ccf98ab92fff95035d819150e9260774e0bd3b9dfff96"
     },
@@ -374,7 +374,7 @@
       "id": "C001-AC-0147.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1118,
+      "line": 1165,
       "title": "A missing or non-directory working or additional directory is a typed configuration error",
       "content_hash": "sha256:11e9ccdede166c9e2008455937d61af47f68e8e7697f6700f28c49512e4de7f5"
     },
@@ -382,7 +382,7 @@
       "id": "C001-AC-0148.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1137,
+      "line": 1184,
       "title": "Without a working directory the process directory at build time is used",
       "content_hash": "sha256:dd18e26b3a8295cdd8b5cfa7f478365faa763c1da285316650dd325dab3b09f0"
     },
@@ -390,7 +390,7 @@
       "id": "C001-AC-0149.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1149,
+      "line": 1196,
       "title": "Relative additional directories resolve against the working directory",
       "content_hash": "sha256:122bb57a95c7323c218b6fe9919f0994c4d6bf4e13e7cec118e5034a219f9719"
     },
@@ -398,7 +398,7 @@
       "id": "C001-AC-0150.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1165,
+      "line": 1212,
       "title": "The core options are typed settings of the builder",
       "content_hash": "sha256:b396487c86373702e07dce91c8a203f936e33f91df71288b98abf76fe0d4bc8d"
     },
@@ -406,7 +406,7 @@
       "id": "C001-AC-0151.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1181,
+      "line": 1228,
       "title": "With diagnostics on, warnings and debug traces arrive as records with level, message and session ID",
       "content_hash": "sha256:a62e69f29645615c0b1a84171ec5925b579edb7fb49203f2c2f9f867c89d7ccd"
     },
@@ -414,7 +414,7 @@
       "id": "C001-AC-0152.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1209,
+      "line": 1256,
       "title": "Unrouted diagnostics reach no standard stream, file or network endpoint",
       "content_hash": "sha256:63ed4047fd020e8cdbb41a42a97a03bff1ea4b2b8afc8865a58b1d10cf031229"
     },
@@ -422,7 +422,7 @@
       "id": "C001-AC-0153.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1228,
+      "line": 1275,
       "title": "An image with empty or non-base64 data is rejected before any model request and is not added to the session",
       "content_hash": "sha256:1fd50ce590b9edc8b6bc9440b44ba5901a2c1c84415565c8e0cf77ff97c762b7"
     },
@@ -430,7 +430,7 @@
       "id": "C001-AC-0154.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1263,
+      "line": 1310,
       "title": "Closing a closing, closed or cancelled session completes without an error and without a further message",
       "content_hash": "sha256:3d825c03af2b595213175400e2ea7bf1940000a38e11a9272d0810ca1da83a0d"
     },
@@ -438,7 +438,7 @@
       "id": "C001-AC-0201.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 47,
+      "line": 49,
       "title": "An API-key credential is sent in x-api-key on every request",
       "content_hash": "sha256:ddea5a6c0f9411d178399eb9b942e6d4697131868ca4ce30deb02f674364380c"
     },
@@ -446,7 +446,7 @@
       "id": "C001-AC-0202.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 65,
+      "line": 67,
       "title": "A bearer-token credential is sent as Authorization: Bearer on every request",
       "content_hash": "sha256:f23f028495ff853a65ff1d23a760061739542cb5a75c11c76cc0d83a13210fd1"
     },
@@ -454,7 +454,7 @@
       "id": "C001-AC-0203.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 77,
+      "line": 79,
       "title": "The first set source in the fixed order supplies the credential",
       "content_hash": "sha256:4752803d87309e16e9ec066f102c46ba27ba0fe7ff4a4764f8e0f2072cb64fd7"
     },
@@ -462,7 +462,7 @@
       "id": "C001-AC-0204.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 136,
+      "line": 138,
       "title": "Requests go to the base-URL option, else ANTHROPIC_BASE_URL, else api.anthropic.com",
       "content_hash": "sha256:a0a33c6124bec45ae48fcc6be6ad91fe72b4dda615edcc0bad7e0c0e50d9d439"
     },
@@ -470,7 +470,7 @@
       "id": "C001-AC-0205.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 364,
+      "line": 366,
       "title": "The init message names the source of the selected credential",
       "content_hash": "sha256:c541ccaf36916e12326e5cefc54b0162e9b7d7e9f68a6f3a7b359e06c101558c"
     },
@@ -478,7 +478,7 @@
       "id": "C001-AC-0206.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 385,
+      "line": 387,
       "title": "No credential source fails the start with the missing-credential error and sends nothing",
       "content_hash": "sha256:b065b0e2357f6b0f90371f2ab76281b967c290e62b422df96166cab168a3e141"
     },
@@ -486,7 +486,7 @@
       "id": "C001-AC-0207.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 414,
+      "line": 416,
       "title": "The trimmed helper output is the API key of the session's requests",
       "content_hash": "sha256:d5179f74b97e5e853a5a8fe1c51e3f4793653ee20ec23321256c39d54eb34868"
     },
@@ -494,7 +494,7 @@
       "id": "C001-AC-0208.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 457,
+      "line": 459,
       "title": "A 401 or 403 reruns the helper and resends, at most twice, without retry messages",
       "content_hash": "sha256:7cf093d597a29babd38b9abc428473a78d1007bdcb1a96a5cc2bd83d899c3bbd"
     },
@@ -502,7 +502,7 @@
       "id": "C001-AC-0209.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 491,
+      "line": 493,
       "title": "A helper run over 10 seconds gives a warning without the helper output",
       "content_hash": "sha256:e9f002d21f4c28bb99662602deb1a23c9489dfc80eebc5af66edb0d2e9ce8b73"
     },
@@ -510,7 +510,7 @@
       "id": "C001-AC-0210.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 510,
+      "line": 512,
       "title": "Three failed helper attempts before the first request end the turn with turn_setup_failed",
       "content_hash": "sha256:219fc5fef6da9dd12ef976be5e7b37a712afd7d2d18bdb3ee2f0a12d7f796139"
     },
@@ -518,7 +518,7 @@
       "id": "C001-AC-0211.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 536,
+      "line": 538,
       "title": "Aliases map to the table's model ID; other values pass unchanged",
       "content_hash": "sha256:5c4bc2a74734c93395dfa9bd865016e0c29542d65fe87fd1eb7bc7cb59c03d10"
     },
@@ -526,7 +526,7 @@
       "id": "C001-AC-0212.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 559,
+      "line": 561,
       "title": "Without a model the table's default model is used",
       "content_hash": "sha256:3908d63a3941ddc3be80219798f7d8aed00dffed1ed363ef59c4ccabba4251db"
     },
@@ -534,7 +534,7 @@
       "id": "C001-AC-0213.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 571,
+      "line": 573,
       "title": "A fallback equal to the model or to another fallback after alias resolution is rejected",
       "content_hash": "sha256:235318681c9e3a639c75ed90f477bb3fa6ff8b08f5495851630bd82f0ec44d7f"
     },
@@ -542,7 +542,7 @@
       "id": "C001-AC-0214.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 593,
+      "line": 595,
       "title": "A refusal moves the request and the rest of the session to the next untried fallback",
       "content_hash": "sha256:f4238dfb85526c26538d34f6b0853aca92f66f231e88734549ec099903f9cac4"
     },
@@ -550,7 +550,7 @@
       "id": "C001-AC-0215.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 615,
+      "line": 617,
       "title": "HTTP 529 after the last retry moves the request to the next untried fallback",
       "content_hash": "sha256:115a96df65dc73d727ece3cdcf2ca0cf58ff4431060f6a522640344bb99f5104"
     },
@@ -558,7 +558,7 @@
       "id": "C001-AC-0216.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 646,
+      "line": 648,
       "title": "The configured thinking mode is sent in each request",
       "content_hash": "sha256:6bccfd2f396a0f3b562811da81dd4ac5894064d8a953644fc4e195fe3d8838e5"
     },
@@ -566,7 +566,7 @@
       "id": "C001-AC-0217.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 690,
+      "line": 692,
       "title": "Without a thinking option adaptive is requested only where the table offers it",
       "content_hash": "sha256:d8c0fdacc1f1e3ba60101edb06904dc35a35b7d2462e0ec24b9c223c5ac5cb22"
     },
@@ -574,7 +574,7 @@
       "id": "C001-AC-0218.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 707,
+      "line": 709,
       "title": "The configured effort level is sent in each request",
       "content_hash": "sha256:7f8c727371f5cbc40deaa5d3333b5269798d68ac546607ca414e6af04a7c6189"
     },
@@ -582,15 +582,15 @@
       "id": "C001-AC-0219.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 726,
+      "line": 728,
       "title": "A parameter the table marks unsupported is left out with a warning naming it",
-      "content_hash": "sha256:a567b0e6530aad4a9a8c990050eaf8926478fc3db6d1b476722bbb0201bdf8be"
+      "content_hash": "sha256:b20bd24e9868a13810a0dc7d3a5c93c9e2f48a6684770c96beb7c57c1ccd411b"
     },
     {
       "id": "C001-AC-0220.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 778,
+      "line": 787,
       "title": "Thinking blocks of earlier responses of the turn are sent back byte-identical",
       "content_hash": "sha256:d36cd15e17d048aa8212d9dda066cef9c7b475a74564ee9d13cc1c5f5bba1d9b"
     },
@@ -598,7 +598,7 @@
       "id": "C001-AC-0221.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 805,
+      "line": 814,
       "title": "Transient failures before any assistant message are retried with backoff and retry-after",
       "content_hash": "sha256:671c8d790e4e1d73d01b4149e52c75ede141ea64061d4584b472f7fdb1a82f3f"
     },
@@ -606,7 +606,7 @@
       "id": "C001-AC-0222.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 855,
+      "line": 864,
       "title": "Each scheduled retry emits an API retry message with attempt, maximum, delay, status and category",
       "content_hash": "sha256:57dc8ab03d92f63a4b239b6b0775f86403d328ef6460d195819c6805a33ed44b"
     },
@@ -614,7 +614,7 @@
       "id": "C001-AC-0223.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 874,
+      "line": 883,
       "title": "The developer's retry settings apply, otherwise the decided defaults",
       "content_hash": "sha256:029039cf3eb6d443bbe6ed1cbdf7b93755626432a0f9007130d407f5c1acb777"
     },
@@ -622,7 +622,7 @@
       "id": "C001-AC-0224.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 921,
+      "line": 930,
       "title": "A final request failure emits an assistant message with the error category",
       "content_hash": "sha256:b968ae5529bdfbc4b8e1aa976145ab2c7bb09916fc514ab14e82a842a6b128ae"
     },
@@ -630,7 +630,7 @@
       "id": "C001-AC-0225.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 940,
+      "line": 949,
       "title": "A final request failure ends the turn with success, is_error, api_error, a failure text and the HTTP status",
       "content_hash": "sha256:57ed66d6b39c16a5703c7d26c5fa22882d0eb7f424398ddffaaaae5dcbc32cb2"
     },
@@ -638,7 +638,7 @@
       "id": "C001-AC-0226.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 975,
+      "line": 984,
       "title": "A response that fails after an assistant message was emitted is not resent",
       "content_hash": "sha256:44357486e8af705d23941236675d893ce0213621fcf1f0005e301eced0a0ea3c"
     },
@@ -646,7 +646,7 @@
       "id": "C001-AC-0227.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1045,
+      "line": 1054,
       "title": "Tools, system prompt and project context lead every request, byte-identical while their inputs stay unchanged",
       "content_hash": "sha256:55aa64a4060f49e383e172a92b48ca11007d0b02d0e83780ea81b3a6460ae283"
     },
@@ -654,7 +654,7 @@
       "id": "C001-AC-0228.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1064,
+      "line": 1073,
       "title": "At most 4 breakpoints, one at the prefix end and one at the last message end",
       "content_hash": "sha256:10a38d865d2d512b4eb588d5895c909c2c6d2b099675554cc21d46899752ea38"
     },
@@ -662,7 +662,7 @@
       "id": "C001-AC-0229.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1083,
+      "line": 1092,
       "title": "Every breakpoint requests the 5-minute lifetime",
       "content_hash": "sha256:598612d203ee8c2f6363dd0623f0ae9691c71f94a14477d61bb74b8b44b98cc1"
     },
@@ -670,7 +670,7 @@
       "id": "C001-AC-0230.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1095,
+      "line": 1104,
       "title": "Turn usage is the sum over the turn's requests",
       "content_hash": "sha256:9618b54de1e4208bda68f2a341969a6394dd74ec740bf0de51d98ad589c356fc"
     },
@@ -678,7 +678,7 @@
       "id": "C001-AC-0231.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1115,
+      "line": 1124,
       "title": "Per-model usage and cost are cumulative over the session",
       "content_hash": "sha256:cd107fccb5ea20428db94e7d49f73de0575b9b320dd2de2f9c233ef1ec588add"
     },
@@ -686,7 +686,7 @@
       "id": "C001-AC-0232.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1135,
+      "line": 1144,
       "title": "Total cost is the sum of counts times the table's prices",
       "content_hash": "sha256:391c54149a2b702349d7a2b4e1d35d00a60c95dffb189fd211257f75d5b4a196"
     },
@@ -694,7 +694,7 @@
       "id": "C001-AC-0233.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1193,
+      "line": 1202,
       "title": "Usage of a response counts once however many assistant messages share its ID",
       "content_hash": "sha256:b1f7a45fb275efc9c88787f6a0baf04ca9bb2e32ca0dc3f03a0b198c1f136817"
     },
@@ -702,7 +702,7 @@
       "id": "C001-AC-0234.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1205,
+      "line": 1214,
       "title": "An unpriced model costs 0 USD and causes a warning naming it",
       "content_hash": "sha256:4f4894c2dbc551ab3348051b90702589a9dfb617a8d224c2d7087c78d43bd249"
     },
@@ -710,7 +710,7 @@
       "id": "C001-AC-0235.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1225,
+      "line": 1234,
       "title": "A maximum backoff below the initial backoff or a zero header timeout is a typed configuration error naming the retry policy",
       "content_hash": "sha256:61cfb5fa33961c1425509a3b12a2ebdf618e33aabd09c9c9269e36337b668196"
     },
@@ -718,7 +718,7 @@
       "id": "C001-AC-0236.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 178,
+      "line": 180,
       "title": "A non-empty base-URL option that is not an absolute http or https URL is a typed configuration error naming the URL",
       "content_hash": "sha256:4d9ba7b187a1f0ede99f44f13fb0228cb6a689ac628b40a0188f2eda4d2c0de1"
     },
@@ -726,7 +726,7 @@
       "id": "C001-AC-0237.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 210,
+      "line": 212,
       "title": "With no option set, an invalid non-empty ANTHROPIC_BASE_URL fails the start with the configuration error naming the URL and sends nothing",
       "content_hash": "sha256:24407e75db0a4878521a4e7215ed48685555b1e3cb210b0e799940cb03e1e16e"
     },
@@ -734,7 +734,7 @@
       "id": "C001-AC-0238.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 664,
+      "line": 666,
       "title": "An enabled thinking mode with a budget below 1024 tokens is a typed configuration error naming the thinking budget",
       "content_hash": "sha256:ba3584802b2fa7d04b6cd75c35fa8fd48780f46413794b26e63142752a4ed2de"
     },
@@ -742,7 +742,7 @@
       "id": "C001-AC-0239.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 243,
+      "line": 245,
       "title": "A non-empty proxy variable that is not an absolute http or https URL, a scheme-less value included, fails the start with ERR-CFG-021 naming the variable without its value, and nothing is sent",
       "content_hash": "sha256:812ad38ae1dade8a56c3a1b09dc2243d8e6a5ce6731ca3643d7b8e5d3c5ac8b5"
     },
@@ -750,7 +750,7 @@
       "id": "C001-AC-0240.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 332,
+      "line": 334,
       "title": "A proxy value that a turn-start reload introduces and that is not an http or https URL fails that turn with ERR-CFG-021 before its first request",
       "content_hash": "sha256:6435b087785cd1d409ba061f1259186443c49f490fa9afd0f7f6be5e17faf8d2"
     },
@@ -758,7 +758,7 @@
       "id": "C001-AC-0241.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 994,
+      "line": 1003,
       "title": "A 3xx answer to a Messages API request fails it at once, without a retry, with a failure that names the status, and nothing is sent to the location it names",
       "content_hash": "sha256:7a2e847adf09793982ad870d116b9372155c4795c1ff03e8afd35aa3a96f9c28"
     },
@@ -4890,7 +4890,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 99,
       "title": "Built-in tools",
-      "content_hash": "sha256:1cc147b817b964254151bdad3b33acf9d8a1e90324dea9e10aa1bd835c771ad7"
+      "content_hash": "sha256:42f7e9a2b6919949bff882c794676839c90eeb9d35acea4d00f850730822f03a"
     },
     {
       "id": "C001-M-05",
@@ -5466,7 +5466,7 @@
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md",
       "line": 197,
       "title": "Emit raw stream events when partial messages are on",
-      "content_hash": "sha256:d4ce1f8782dbc7dea01588744fd9b9513934dc5cf794e7661db3d092a3e8c1c1"
+      "content_hash": "sha256:c0bb626309fd0f8caf6ee8dc4f8294cdee577fa0a1cd74dfbf9813d08ee6b73b"
     },
     {
       "id": "C001-REQ-0124",
@@ -9388,7 +9388,7 @@
       "line": 1,
       "title": "Error enum, no-panic policy and the diagnostics sink",
       "content_hash": "sha256:f31adb6495c1eb1b92cb788f746983da09eb03798848e97250e28eeed770d97a",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-019",
@@ -9496,7 +9496,7 @@
       "line": 1,
       "title": "Interrupt, cancel, close and drop",
       "content_hash": "sha256:75cc0f7a5052b3d1608492795460c0c1637eab3c46e043723b6ae923979dac38",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-031",
@@ -9640,7 +9640,7 @@
       "line": 1,
       "title": "Permission updates on the layered rule set and atomic saving",
       "content_hash": "sha256:c0fdc32e955dd938cacf698984e47ba10786ca286335fe37560b2cd84e1cb315",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-047",
@@ -9676,7 +9676,7 @@
       "line": 1,
       "title": "Key helper: run, refresh after authentication failure, slow warning and failure bound",
       "content_hash": "sha256:7d331d1fb77a53d1d5c650f336a2e9c4400b0dfc37ddacaed84adf91a34657f3",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-051",
@@ -9685,7 +9685,7 @@
       "line": 1,
       "title": "Bash tool: run, timeouts, exit-code classification and bounded output",
       "content_hash": "sha256:9dffc6d317e8b4586c919cb50cf3b4a74d37eef13a67609e917043cd5ee2a6d7",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-052",
@@ -10350,8 +10350,8 @@
       "file": "20-plan/50-tasks/T-125-protocol-json-rows-as-built.md",
       "line": 1,
       "title": "Protocol JSON scenarios recorded as built: unknown fields, null fields and unknown tool-result items",
-      "content_hash": "sha256:0a94d0d8ea4dda562e734f8b7cba582a1cebdff0d18c6ce8a46dec63ed23f567",
-      "status": "todo"
+      "content_hash": "sha256:938469d628d98ccfb6d9d695f8e6e5fc0400dfbd02a6c5f9dba1071e8ad04f75",
+      "status": "blocked"
     },
     {
       "id": "C001-T-126",
@@ -10360,7 +10360,7 @@
       "line": 1,
       "title": "Model table: price tiers, disabled-thinking rule and review date",
       "content_hash": "sha256:646946cf2cd731cd67aad25a1493859d12f8fd7bd9cdf5ac43e5f5aa057e2a8c",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-127",
@@ -10368,8 +10368,8 @@
       "file": "20-plan/50-tasks/T-127-disabled-thinking-rule.md",
       "line": 1,
       "title": "Leave out disabled thinking by the model table's rule",
-      "content_hash": "sha256:c75d02e4f3357207a31cd3a0e2b85ce688fdd4e2c85a9119eae414144118b260",
-      "status": "todo"
+      "content_hash": "sha256:f623f4d55d20f695504fb2aa3627213cf8bd19d0239b5a866e894c680c84ef49",
+      "status": "blocked"
     },
     {
       "id": "C001-T-128",
@@ -10378,7 +10378,7 @@
       "line": 1,
       "title": "Price each request at its prompt-length tier",
       "content_hash": "sha256:448f7f961b29ab3d29667c210d4422937bf18b54934aaf28217b6ef3955cceff",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-129",
@@ -10387,7 +10387,7 @@
       "line": 1,
       "title": "Rule grammar scenarios after the revision: balanced parentheses and the allow-star check",
       "content_hash": "sha256:f62db4eb7d7b5d54a38d1bd2655f4a4043f8f1b65f597dfbb3972a86488d381f",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-130",
@@ -10396,7 +10396,7 @@
       "line": 1,
       "title": "Suggested Read and Edit rules for both forms of a path",
       "content_hash": "sha256:0f874b34e1110d618d08d8355d15fb80a054632799aafbd9d2158b23a68558d9",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-131",
@@ -10405,7 +10405,7 @@
       "line": 1,
       "title": "Web-tool failure kinds, secondary usage per turn and the init tool list, as ratified",
       "content_hash": "sha256:9a50ab5ccd78cb8b5aea6eb230a576cbeed26fb4c1aea348333b747c268e48eb",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-132",
@@ -10414,7 +10414,7 @@
       "line": 1,
       "title": "Scope of the one error enum over the facade and the conversion of protocol errors",
       "content_hash": "sha256:a603432c398f76004f27f48a0f7d6f853b13413d25bd767280a6470b8639dd44",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-133",
@@ -10455,7 +10455,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 90,
       "title": "C001-TS-01034",
-      "content_hash": "sha256:f8da919a5e721a16780a80cce5c4ae7c05996e461019812c5df74a36e06ea325"
+      "content_hash": "sha256:9c7fed7ce00f6fca23e50df8d0b1879a196fd7a91406f83bdd4a7387b68ef9f6"
     },
     {
       "id": "C001-TC-005",
@@ -10519,7 +10519,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 104,
       "title": "C001-TS-02033",
-      "content_hash": "sha256:3c96b9bb0a8aa1a6dac08d4c28163698cbd3b93f409eecde1d6630cc59a30975"
+      "content_hash": "sha256:e8939133353c0de26481bf60032a18911ae88660e886f203165db4dcd37412b9"
     },
     {
       "id": "C001-TC-013",
@@ -10527,7 +10527,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 105,
       "title": "C001-TS-02040",
-      "content_hash": "sha256:629444d69dc8841880b565002f1e11761b1efa59610097ab9c3543fca5b7613d"
+      "content_hash": "sha256:a834e55b88b348fb2c8b64b687731ae6eca7e060bca4f8215cc54972f9e5bc55"
     },
     {
       "id": "C001-TC-014",
@@ -10599,7 +10599,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 115,
       "title": "C001-TS-01031",
-      "content_hash": "sha256:fe575c36c2d2a389e8b5d1d2dada2d825af419f2b49bc6a7f41f9b43d04a4931"
+      "content_hash": "sha256:b2b1f6b4a765ce6991901224b4699e638d4e09761df84caa5c75554efc918b2b"
     },
     {
       "id": "C001-TC-023",
@@ -14989,7 +14989,7 @@
       "id": "C001-TS-01001",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 37,
+      "line": 41,
       "title": "One-shot query yields init, assistant and result in order",
       "content_hash": "sha256:e269963c7e2727f20729495485f493484063e149fd53802f81c5e6942d22b1af"
     },
@@ -15005,7 +15005,7 @@
       "id": "C001-TS-01002",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 45,
+      "line": 49,
       "title": "A Client session delivers two turns on the same stream",
       "content_hash": "sha256:f85f992bbfc6c5ad8a05f1483db32b6d0b689deddc06dee88e06d122d274b33e"
     },
@@ -15021,7 +15021,7 @@
       "id": "C001-TS-01003",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 58,
+      "line": 62,
       "title": "A tool-using query starts no child process",
       "content_hash": "sha256:b9aa5c1cf8768bca46f94f79f7e91be29c9a3f0227724db89b48693920d06b5c"
     },
@@ -15037,7 +15037,7 @@
       "id": "C001-TS-01004",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 66,
+      "line": 70,
       "title": "The real model client talks HTTP in-process",
       "content_hash": "sha256:cce25f1e829fd6e4e21762fcd1d372be66af13ffb31e34a21a8e54247d5389c5"
     },
@@ -15053,7 +15053,7 @@
       "id": "C001-TS-01005",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 78,
+      "line": 82,
       "title": "The stream ends without an error item after a <subtype> result",
       "content_hash": "sha256:f6603a03f6b41802005828be87be9b08b76ff1766a8ddab198aaff2f5b63d841"
     },
@@ -15069,7 +15069,7 @@
       "id": "C001-TS-01006",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 96,
+      "line": 100,
       "title": "An echo call runs and its result reaches request 2",
       "content_hash": "sha256:58b2ae867d7440df7a1fa9ae1d56acd90cd95860155f32606676f512a56c1178"
     },
@@ -15085,7 +15085,7 @@
       "id": "C001-TS-01007",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 106,
+      "line": 110,
       "title": "Three tool rounds run before the model ends the turn",
       "content_hash": "sha256:5262afa5b907c1a0f9e589d93e4c84edc4d38e917112274800ba7a4b41907943"
     },
@@ -15101,7 +15101,7 @@
       "id": "C001-TS-01008",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 115,
+      "line": 119,
       "title": "A call refused by the permission engine is not run",
       "content_hash": "sha256:8466f6f07c56b5a43cee6595589320e1b41b827f54db5be5f625ce9992539c5c"
     },
@@ -15117,7 +15117,7 @@
       "id": "C001-TS-01009",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 129,
+      "line": 133,
       "title": "Three calls get three results in one user message",
       "content_hash": "sha256:dc9581ba94c520158f21ac92ce72b547381f93c093d15881e671cbc00868a4b8"
     },
@@ -15133,7 +15133,7 @@
       "id": "C001-TS-01010",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 138,
+      "line": 142,
       "title": "Result order holds when concurrent calls finish out of order",
       "content_hash": "sha256:5b69dda6a14af8465edd2bc0463037e0bd5d7449fde482b3e243d7470b620ca1"
     },
@@ -15149,7 +15149,7 @@
       "id": "C001-TS-01011",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 146,
+      "line": 150,
       "title": "A call with invalid input still gets its own result",
       "content_hash": "sha256:b2e9ae348138a68686b25c2d1692e46d2523a7606e8cb82590e91f5c55dff72c"
     },
@@ -15165,7 +15165,7 @@
       "id": "C001-TS-01012",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 159,
+      "line": 163,
       "title": "Stop reason <stop> ends the turn",
       "content_hash": "sha256:8d9a85dfda57a1a948fcf5694bebab950fd00ffa87cbd28eb9ab4185b8c30cf0"
     },
@@ -15181,7 +15181,7 @@
       "id": "C001-TS-01013",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 172,
+      "line": 176,
       "title": "An empty end_turn after tool results ends the turn without a resend",
       "content_hash": "sha256:f23513afaf20bc30e1a2d41984c64e74e8d4f1f2228126fa26e6319270bd8d6c"
     },
@@ -15197,7 +15197,7 @@
       "id": "C001-TS-01014",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 185,
+      "line": 189,
       "title": "A truncated response with a tool call ends the turn",
       "content_hash": "sha256:6f5f9ca96671e13fd73407c06f61a16cdc945020cf280be251f390ec50575068"
     },
@@ -15213,7 +15213,7 @@
       "id": "C001-TS-01015",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 194,
+      "line": 198,
       "title": "max_tokens outcome matches the reference",
       "content_hash": "sha256:79ae1e7ae2f03d4476d80be9055bba396bf97fe574de13338c59021117bec75c"
     },
@@ -15229,7 +15229,7 @@
       "id": "C001-TS-01016",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 206,
+      "line": 210,
       "title": "A paused server-tool response is continued",
       "content_hash": "sha256:9967803770f4b21d17c47347e05a7430cf65ac288581251e636be6133fa234dd"
     },
@@ -15245,7 +15245,7 @@
       "id": "C001-TS-01017",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 215,
+      "line": 219,
       "title": "Continuations are bounded by the max-turns limit",
       "content_hash": "sha256:ff4eba88312b68ab49ab698f7b5ef8dbf5610601e65ab09bd78bf00cc9563a6c"
     },
@@ -15261,7 +15261,7 @@
       "id": "C001-TS-01018",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 228,
+      "line": 232,
       "title": "Refusal with no fallback model configured",
       "content_hash": "sha256:adc624c0fe4b0d24d31b2116ac2de935ce1cb5e6dec34be723b1db1ef0b0b342"
     },
@@ -15277,7 +15277,7 @@
       "id": "C001-TS-01019",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 237,
+      "line": 241,
       "title": "Refusal after the only fallback was tried",
       "content_hash": "sha256:e46f7b681491f6ba0c712fcb27bbf7b366701578dc272f17d088424f1155cdfb"
     },
@@ -15293,7 +15293,7 @@
       "id": "C001-TS-01020",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 250,
+      "line": 254,
       "title": "Stop reason \"<stop>\" is unknown",
       "content_hash": "sha256:02ba4304436e16f6de7130f012ece2bd4e447c7e0f280a5671c0184098b613fd"
     },
@@ -15309,7 +15309,7 @@
       "id": "C001-TS-01021",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 269,
+      "line": 273,
       "title": "A follow-up message starts turn 2",
       "content_hash": "sha256:afe050aebbba1791b7f3e7591b7ad4b29f6dada27582551634cac3f627b9fdbe"
     },
@@ -15325,7 +15325,7 @@
       "id": "C001-TS-01022",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 278,
+      "line": 282,
       "title": "The first message after opening starts the first turn",
       "content_hash": "sha256:4a81fd7c5c8bf7ce8e7157ad1c7b1204049ef7756f4bf73c3e916e46120233bb"
     },
@@ -15341,7 +15341,7 @@
       "id": "C001-TS-01023",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 290,
+      "line": 294,
       "title": "A message sent during a tool call joins request 2",
       "content_hash": "sha256:01c5a3864bbe5ed7c3739583686e2d58c0312618ce5dd06d6c44000297534701"
     },
@@ -15357,7 +15357,7 @@
       "id": "C001-TS-01024",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 300,
+      "line": 304,
       "title": "Two messages sent during a tool call keep their order",
       "content_hash": "sha256:eabe6389a3dbc3bd35c3f7dfa7327940a193bf05a581995496536eb43dd1c7df"
     },
@@ -15373,7 +15373,7 @@
       "id": "C001-TS-01025",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 311,
+      "line": 315,
       "title": "A message sent during a final streamed response starts turn 2",
       "content_hash": "sha256:987e4a4269c0ec681a8afc29e9b2a37f1ef4399d5ed4e9618b5d2d76ab933f69"
     },
@@ -15389,7 +15389,7 @@
       "id": "C001-TS-01026",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 320,
+      "line": 324,
       "title": "A message queued before an interrupt is sent afterwards",
       "content_hash": "sha256:5c7d7671f45bc0b7be339c9f2a0e794f1fb538bb46c9bc828a0a1901d311d830"
     },
@@ -15405,7 +15405,7 @@
       "id": "C001-TS-01027",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 333,
+      "line": 337,
       "title": "A one-message turn lists that message",
       "content_hash": "sha256:457fdfe6598b903238e5b23832488f6ba6d78df72ecd1bc29d0699a4f164893d"
     },
@@ -15421,7 +15421,7 @@
       "id": "C001-TS-01028",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 340,
+      "line": 344,
       "title": "A turn that took a mid-turn message lists both messages",
       "content_hash": "sha256:d2cd6e36664357aba48bf3373aff103d1948b439d7c574a84ff07a059bf954a8"
     },
@@ -15437,7 +15437,7 @@
       "id": "C001-TS-01029",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 347,
+      "line": 351,
       "title": "A one-shot query lists its prompt message",
       "content_hash": "sha256:eaed9415e9307206867ac46b595fac23e204661152a5e76124da07b1de813d6a"
     },
@@ -15453,7 +15453,7 @@
       "id": "C001-TS-01030",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 358,
+      "line": 362,
       "title": "A <media_type> image is sent as an image block",
       "content_hash": "sha256:650c93ba82913cf2f37f67b3918d08e4e9dcbe18b3a36baff46f4d368b02460a"
     },
@@ -15469,7 +15469,7 @@
       "id": "C001-TS-01031",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 383,
+      "line": 387,
       "title": "A tool-using session matches exhaustively on the message enum",
       "content_hash": "sha256:eefcbea3fa3904c083f6985d221e35303c6765961d272f92a4c6ed42c3b40202"
     },
@@ -15485,7 +15485,7 @@
       "id": "C001-TS-01032",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 390,
+      "line": 394,
       "title": "The system subtype <subtype> has its own variant",
       "content_hash": "sha256:474d02e39313f7a0a3d3e2a4048391a65f6aa9601bcc3c7e66a2cfc5c4fbfd2f"
     },
@@ -15501,7 +15501,7 @@
       "id": "C001-TS-01033",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 408,
+      "line": 412,
       "title": "JSON with <unknown> deserialises without an error",
       "content_hash": "sha256:ab63def858c3318627301f34db41defbc8de98aeab86fba514368a96f9bb4ae3"
     },
@@ -15517,7 +15517,7 @@
       "id": "C001-TS-01034",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 426,
+      "line": 430,
       "title": "Generated messages of every variant round-trip",
       "content_hash": "sha256:6572ccc4ced799e0e8f3bcae0446cbaddaa1462a84b49d6b559950ed182dd498"
     },
@@ -15533,7 +15533,7 @@
       "id": "C001-TS-01035",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 432,
+      "line": 436,
       "title": "Unknown variants and non-ASCII text round-trip",
       "content_hash": "sha256:79a8683765680a478adb2348d25e2ecb311ba2e96a4b734a24255a25a6954a22"
     },
@@ -15549,7 +15549,7 @@
       "id": "C001-TS-01036",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 473,
+      "line": 477,
       "title": "Init of a one-shot query carries the session facts",
       "content_hash": "sha256:86141f0203d2d4baf1a349373dee901a1aecabae78ba631eaef67b752b4f1523"
     },
@@ -15565,7 +15565,7 @@
       "id": "C001-TS-01037",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 483,
+      "line": 487,
       "title": "A Client session emits init before its first turn",
       "content_hash": "sha256:7c414f2d0909cf6ffec41016b233a86183c62a648ce312d3f62dc9ebe1a28736"
     },
@@ -15581,7 +15581,7 @@
       "id": "C001-TS-01038",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 494,
+      "line": 498,
       "title": "Messages of a three-round session are identified",
       "content_hash": "sha256:b33f654b324d768fb36a9830ba1ad965f559b0c6c8e56cd7c8bbf6ed5cf5ef3f"
     },
@@ -15597,7 +15597,7 @@
       "id": "C001-TS-01039",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 502,
+      "line": 506,
       "title": "Two concurrent queries keep their identities apart",
       "content_hash": "sha256:f797409e162bc96d5485d0fb01e73a370538282cb4a06c2ac189358d0efded56"
     },
@@ -15613,7 +15613,7 @@
       "id": "C001-TS-01040",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 514,
+      "line": 518,
       "title": "A three-block response gives three assistant messages",
       "content_hash": "sha256:aa879cf45af2006e9edd16f1b74640d0f571a9f362db727cc5da8843186fd28e"
     },
@@ -15629,7 +15629,7 @@
       "id": "C001-TS-01041",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 522,
+      "line": 526,
       "title": "A response without content blocks gives no assistant message",
       "content_hash": "sha256:59e7ad5fed25d82e427b30d8e9741d86591d77e1b0fe5a1c78985b3a919ef76b"
     },
@@ -15645,7 +15645,7 @@
       "id": "C001-TS-01042",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 533,
+      "line": 537,
       "title": "A downstream crate survives an added variant",
       "content_hash": "sha256:44fecb0aec638de80731b4a22f0f8dbe95dbb158cb1b116ad9d70cfe76200202"
     },
@@ -15661,7 +15661,7 @@
       "id": "C001-TS-01043",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 540,
+      "line": 544,
       "title": "An exhaustive downstream match without a wildcard is refused",
       "content_hash": "sha256:9de05e881b096b0800ce8a2afeb816366abe9b6f45c75f6b33d2ffa25fea75a2"
     },
@@ -15677,7 +15677,7 @@
       "id": "C001-TS-01044",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 551,
+      "line": 555,
       "title": "A text response yields its seven event kinds in order",
       "content_hash": "sha256:63586600e6a4efffe6f3a2cffb4dcd32c973924fd549bab1ba07da5cfe23e7f3"
     },
@@ -15693,7 +15693,7 @@
       "id": "C001-TS-01045",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 559,
+      "line": 563,
       "title": "A <delta> delta is passed on unchanged",
       "content_hash": "sha256:d351f9d73793886796f900fd08e0cef289231f82b13424a190e378aaac3a45f6"
     },
@@ -15709,7 +15709,7 @@
       "id": "C001-TS-01046",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 577,
+      "line": 624,
       "title": "Two blocks, each complete message before its stop event",
       "content_hash": "sha256:925ebb456e627d26cfe66ee6eb7677ccf26f9c6a765c2a64563cdf127a17539e"
     },
@@ -15725,7 +15725,7 @@
       "id": "C001-TS-01047",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 590,
+      "line": 637,
       "title": "A stream cut by <cut> is closed with message_stop",
       "content_hash": "sha256:801d4fc7b30091134c01d63cd20ee67f41c4f594ffdd8ca76b01df36e39335d6"
     },
@@ -15741,7 +15741,7 @@
       "id": "C001-TS-01048",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 609,
+      "line": 656,
       "title": "Default options yield no stream events",
       "content_hash": "sha256:6fbe23b33574284eb43a8579ed539c2d50997deba376496c3e498282da251566"
     },
@@ -15757,7 +15757,7 @@
       "id": "C001-TS-01049",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 621,
+      "line": 668,
       "title": "Three turns give three result messages",
       "content_hash": "sha256:78e6c46821fb86f42611066108148428dd71ba4518a0695815b046559ff3e5c8"
     },
@@ -15773,7 +15773,7 @@
       "id": "C001-TS-01050",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 629,
+      "line": 676,
       "title": "A cancelled turn yields no result message",
       "content_hash": "sha256:12d91277640f058442ecd6c2d64b184926c808b6f52d348dc34a6030a86a8438"
     },
@@ -15789,7 +15789,7 @@
       "id": "C001-TS-01051",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 641,
+      "line": 688,
       "title": "A successful two-request turn reports its fields",
       "content_hash": "sha256:47886dec4720d15a7ae11f9b493cc4ba9a45fd454bc1551a803a644d911baf73"
     },
@@ -15805,7 +15805,7 @@
       "id": "C001-TS-01052",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 651,
+      "line": 698,
       "title": "An error result carries an errors list instead of a result text",
       "content_hash": "sha256:169a248824e495ed3390ab8b2b3f3bb965702c454e85a9735e9b0459dc855a67"
     },
@@ -15821,7 +15821,7 @@
       "id": "C001-TS-01053",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 677,
+      "line": 724,
       "title": "<case> yields subtype <subtype>",
       "content_hash": "sha256:013e78ac9f63708a490d40cf1eb86474e58e480986b8b6ab640bac1a3e240d52"
     },
@@ -15837,7 +15837,7 @@
       "id": "C001-TS-01054",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 695,
+      "line": 742,
       "title": "<trigger> yields terminal reason <reason>",
       "content_hash": "sha256:6877a142285c8b53d382a269299a3cc2f494c248d90884fdc1c85ae9d8c95c9c"
     },
@@ -15853,7 +15853,7 @@
       "id": "C001-TS-01055",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 711,
+      "line": 758,
       "title": "No other terminal reason appears in the acceptance suite",
       "content_hash": "sha256:70042d6606d2714a08733045f274386432a667469d4ec5aef1ebb9be960a7494"
     },
@@ -15869,7 +15869,7 @@
       "id": "C001-TS-01056",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 722,
+      "line": 769,
       "title": "Subtype <subtype> with terminal reason <reason> has is_error <is_error>",
       "content_hash": "sha256:35361001251bb62cf0cffec4ca76ba6cb3a4b278fdd9f7c82ed94c1f2f6993b9"
     },
@@ -15877,7 +15877,7 @@
       "id": "C001-TS-01057",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 741,
+      "line": 788,
       "title": "The limit stops the turn before the second round's calls",
       "content_hash": "sha256:caa2f1ba3957fdd387d1747e1f3b3a0995579992992a9efac2c526cc5e00e3d2"
     },
@@ -15885,7 +15885,7 @@
       "id": "C001-TS-01058",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 750,
+      "line": 797,
       "title": "Ending on the last allowed request is a success",
       "content_hash": "sha256:8713d2387701b534957f10ee8a6da3a02b1429ffcf71c363f9c59981c0f5b498"
     },
@@ -15893,7 +15893,7 @@
       "id": "C001-TS-01059",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 758,
+      "line": 805,
       "title": "A limit of 1 runs no tool call",
       "content_hash": "sha256:d4afd1c23a6dafd0afa97ad556f3a7e9bd6aa2c1c09008332e62ce38e54dadc7"
     },
@@ -15901,7 +15901,7 @@
       "id": "C001-TS-01060",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 765,
+      "line": 812,
       "title": "No limit set lets 30 rounds run",
       "content_hash": "sha256:e4b4b3d07c6f02fd5d71f74f6d02291d5fd99efe19bd0c99ae656d1ceb07785b"
     },
@@ -15909,7 +15909,7 @@
       "id": "C001-TS-01061",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 772,
+      "line": 819,
       "title": "Tool calls of the last allowed response compared with the reference",
       "content_hash": "sha256:abae07a27e631f6fed687aeac9d048d1095f574096dad1130c02661e53ca981a"
     },
@@ -15917,7 +15917,7 @@
       "id": "C001-TS-01062",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 784,
+      "line": 831,
       "title": "One response overshoots the budget",
       "content_hash": "sha256:f546c1632f89750714ae03b071f8a821e6c11bfd507d41f591631b094d24d0f7"
     },
@@ -15925,7 +15925,7 @@
       "id": "C001-TS-01063",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 793,
+      "line": 840,
       "title": "Cumulative cost <cost> USD against a budget of 0.01 USD",
       "content_hash": "sha256:123e3360a4f80fda8b1a56b746400710eb2da7a977073f50a4a0661feb9fc950"
     },
@@ -15933,7 +15933,7 @@
       "id": "C001-TS-01064",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 806,
+      "line": 853,
       "title": "Overshoot on an end_turn response ends with success",
       "content_hash": "sha256:bf7b0afd6b24c5962029d21a22e86304c111832528a45ff7eacec1ea469681f1"
     },
@@ -15941,7 +15941,7 @@
       "id": "C001-TS-01065",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 818,
+      "line": 865,
       "title": "Turn 2 starts with a cumulative cost of <cost> USD",
       "content_hash": "sha256:302f087c30fcc9ed060959be54c17c4c119375796c9bd8a2aee3e7919d4abe06"
     },
@@ -15949,7 +15949,7 @@
       "id": "C001-TS-01066",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 836,
+      "line": 883,
       "title": "<option> = <value> is rejected",
       "content_hash": "sha256:c64b9b91ab95211354603465087d3b69043696c16b92861e6a8d3e24277677e0"
     },
@@ -15957,7 +15957,7 @@
       "id": "C001-TS-01067",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 851,
+      "line": 898,
       "title": "The smallest valid limits are accepted",
       "content_hash": "sha256:a784058616498de6ca0b64c8971122fda2678f5c5f64449359ba8b9fe407bbb7"
     },
@@ -15965,7 +15965,7 @@
       "id": "C001-TS-01068",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 862,
+      "line": 909,
       "title": "Budget with the unpriced <role> \"<model>\"",
       "content_hash": "sha256:8131da80c78b2bc4e1a1e88cbe64f29d92949fdffaad10510834e2587848bceb"
     },
@@ -15973,7 +15973,7 @@
       "id": "C001-TS-01069",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 874,
+      "line": 921,
       "title": "No budget with an unpriced model is accepted",
       "content_hash": "sha256:4f7d0c02e29ac51f73cbed972edbf2f6845c0a8c53229af77fc9988ea964032b"
     },
@@ -15981,7 +15981,7 @@
       "id": "C001-TS-01070",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 885,
+      "line": 932,
       "title": "Interrupt while a response streams",
       "content_hash": "sha256:def370713e5a132312ea502532a587c1c7df82f076c6af507cfb026b6708bac5"
     },
@@ -15989,7 +15989,7 @@
       "id": "C001-TS-01071",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 893,
+      "line": 940,
       "title": "Interrupt while a tool call runs",
       "content_hash": "sha256:fcf5c4a388b1f24f9c09a6caaa1c568e2f05d419b64bcf4b7975e404cb148849"
     },
@@ -15997,7 +15997,7 @@
       "id": "C001-TS-01072",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 901,
+      "line": 948,
       "title": "Two simultaneous interrupts end the turn once",
       "content_hash": "sha256:70729a73eb5bd22e591ae18aa47cefaf520eb9372a91d68cb2eb1254d55fae51"
     },
@@ -16005,7 +16005,7 @@
       "id": "C001-TS-01073",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 913,
+      "line": 960,
       "title": "Interrupted calls are closed before the next request",
       "content_hash": "sha256:1e7b2d07416a80e792c29b9db4e058ba98bc8c8cee8bec9d2660ae24a6577ce6"
     },
@@ -16013,7 +16013,7 @@
       "id": "C001-TS-01074",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 922,
+      "line": 969,
       "title": "A call left open by <cause> is closed",
       "content_hash": "sha256:5b47018af8c9a2039996fb74b8d2218064930effe49b18341a8043079a6bb8d9"
     },
@@ -16021,7 +16021,7 @@
       "id": "C001-TS-01075",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 938,
+      "line": 985,
       "title": "Interrupt between turns",
       "content_hash": "sha256:e8c68a7b048613b370973e237956d7e6f1a4a0086330e6851884e0754514cda7"
     },
@@ -16029,7 +16029,7 @@
       "id": "C001-TS-01076",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 946,
+      "line": 993,
       "title": "Repeated idle interrupts all complete",
       "content_hash": "sha256:88769d40afed00dca468a09457743c35d442a866361b263343e70d7a26ee5fd3"
     },
@@ -16037,7 +16037,7 @@
       "id": "C001-TS-01077",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 958,
+      "line": 1005,
       "title": "Cancel a query while a response streams",
       "content_hash": "sha256:429a28c7c4261df6341cce3bc17769dd245ece6eb186108f3bc1c1cd53f7f2b6"
     },
@@ -16045,7 +16045,7 @@
       "id": "C001-TS-01078",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 966,
+      "line": 1013,
       "title": "Cancel a Client session while a tool call runs",
       "content_hash": "sha256:87e18fd8b48d2764c11e2b01ca5365e6de151f9d179658aac7f8cf3479657251"
     },
@@ -16053,7 +16053,7 @@
       "id": "C001-TS-01079",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 974,
+      "line": 1021,
       "title": "Cancelling twice yields one cancellation error",
       "content_hash": "sha256:b33ea1ed2a806127ed2388d934db41142d1617da0795b8cfbe065f12af54dddd"
     },
@@ -16061,7 +16061,7 @@
       "id": "C001-TS-01080",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 985,
+      "line": 1032,
       "title": "Dropping the stream during a tool call",
       "content_hash": "sha256:c80528300e6655c12e804ef8574ce28345af65399a29a2c2848fa56b32406b79"
     },
@@ -16069,7 +16069,7 @@
       "id": "C001-TS-01081",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 992,
+      "line": 1039,
       "title": "Dropping the Client during a streamed response",
       "content_hash": "sha256:f18215ad235277c6390d9eaa9723e2ea77c38179c70ac17dc0f88f4fc29f9fcb"
     },
@@ -16077,7 +16077,7 @@
       "id": "C001-TS-01082",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1003,
+      "line": 1050,
       "title": "Close during a running turn",
       "content_hash": "sha256:68024d005697dace2da4b16c6847a646b3c94fdaad421f61c30e2daba6367fa4"
     },
@@ -16085,7 +16085,7 @@
       "id": "C001-TS-01083",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1012,
+      "line": 1059,
       "title": "Close discards queued messages",
       "content_hash": "sha256:6490856f9e9f827a8ec4d4f601122fb852b24b028962787e5711755535cd20ae"
     },
@@ -16093,7 +16093,7 @@
       "id": "C001-TS-01084",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1020,
+      "line": 1067,
       "title": "Close an idle session",
       "content_hash": "sha256:04340c84e2d9c821f30e78f52879511c6cb7b3cf6444c427e2b9ac3868695828"
     },
@@ -16101,7 +16101,7 @@
       "id": "C001-TS-01085",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1031,
+      "line": 1078,
       "title": "<action> after <ending> fails with the session-closed error",
       "content_hash": "sha256:5ed49c3f18b00e8d4a8a1302f896dc6476feb8c3d147ab9679a96995c2e885f5"
     },
@@ -16109,7 +16109,7 @@
       "id": "C001-TS-01086",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1049,
+      "line": 1096,
       "title": "The error enum has the required traits",
       "content_hash": "sha256:1c624ef42ef5f0d5429d3138c1095644d69804e0087979db4883d3c704acfa84"
     },
@@ -16117,7 +16117,7 @@
       "id": "C001-TS-01087",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1055,
+      "line": 1102,
       "title": "Every fallible public item of oxigent returns the one error enum",
       "content_hash": "sha256:387aebb86532f1a08072c9efe2ad49544b02323395c01ed7a221306026223246"
     },
@@ -16125,7 +16125,7 @@
       "id": "C001-TS-01088",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1080,
+      "line": 1127,
       "title": "A failure before the first model request",
       "content_hash": "sha256:100fa0c4668f596850263ae1c7a8db2758a5e1d87650324e9edbe3e54faef7ce"
     },
@@ -16133,7 +16133,7 @@
       "id": "C001-TS-01089",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1088,
+      "line": 1135,
       "title": "A failure after the first model request",
       "content_hash": "sha256:95e3651ae2f171e22e52e69aef820c6029fafb0315151678bb82cd074b2da147"
     },
@@ -16141,7 +16141,7 @@
       "id": "C001-TS-01090",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1100,
+      "line": 1147,
       "title": "<condition> causes no panic",
       "content_hash": "sha256:a9ef5b5695c7719801e3e71bf7fc60014fb11a0999b917db3253fff19cfab206"
     },
@@ -16149,7 +16149,7 @@
       "id": "C001-TS-01091",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1121,
+      "line": 1168,
       "title": "The <role> \"<path>\" is rejected",
       "content_hash": "sha256:712abb3a1deee70ee46b0f73603cb5097e90e2877be4465f189c080eb6946fe0"
     },
@@ -16157,7 +16157,7 @@
       "id": "C001-TS-01092",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1140,
+      "line": 1187,
       "title": "The working directory is captured when the options are built",
       "content_hash": "sha256:e1c159f0736d08173568bf849d0e3ff8f1d9c1df98eef600fc583bbf3cf2f880"
     },
@@ -16165,7 +16165,7 @@
       "id": "C001-TS-01093",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1151,
+      "line": 1198,
       "title": "\"../shared\" resolves next to the working directory",
       "content_hash": "sha256:b442504757302b8146e9567e4a3ea3726bb769fe12f2d7faec944b7e28a47930"
     },
@@ -16173,7 +16173,7 @@
       "id": "C001-TS-01094",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1157,
+      "line": 1204,
       "title": "A missing relative directory is reported by its resolved path",
       "content_hash": "sha256:6cc758c69c7fa3180ed70b4f529e979ba0bb304dcaf4477e749dc70939c9446c"
     },
@@ -16181,7 +16181,7 @@
       "id": "C001-TS-01095",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1167,
+      "line": 1214,
       "title": "All core options set through the builder",
       "content_hash": "sha256:cf5a9f762032ed41819f6f4e90c57c7baacc1fe62146a2636026bd0a6e89fad6"
     },
@@ -16189,7 +16189,7 @@
       "id": "C001-TS-01096",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1173,
+      "line": 1220,
       "title": "A wrongly typed value does not compile",
       "content_hash": "sha256:1bb0d7beb22df17f47bfbc1f1b52f8ab13d89c812208098e60e1359b82437232"
     },
@@ -16197,7 +16197,7 @@
       "id": "C001-TS-01097",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1184,
+      "line": 1231,
       "title": "A warning arrives as a diagnostic record",
       "content_hash": "sha256:0fdb906fa65d3119156f40cb1677d6bddb660c13fee026add55af5b0e2b10b21"
     },
@@ -16205,7 +16205,7 @@
       "id": "C001-TS-01098",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1201,
+      "line": 1248,
       "title": "Diagnostic records hold no secret",
       "content_hash": "sha256:ae6526b2e2707d4eb22d7b8a9a40b12fd1426549e0110475fd8fe09dcd44f8a0"
     },
@@ -16213,7 +16213,7 @@
       "id": "C001-TS-01099",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1212,
+      "line": 1259,
       "title": "Enabled but unrouted diagnostics stay in the process",
       "content_hash": "sha256:8a39b8ed441a85b08e9aa6d33003d8e5a78ea2ee3d90277fb839d147682d395a"
     },
@@ -16221,7 +16221,7 @@
       "id": "C001-TS-01100",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1220,
+      "line": 1267,
       "title": "Diagnostics routed to standard error appear there",
       "content_hash": "sha256:04b9cbe23835cf84df1b373f99fe8161f2536425c6d6f95f7fa228480a5d0fd8"
     },
@@ -16229,7 +16229,7 @@
       "id": "C001-TS-01101",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 372,
+      "line": 376,
       "title": "A media type outside the closed enum cannot be given",
       "content_hash": "sha256:f20d389cfd6411fa75ebd1b17447cc07bf49d66bd824c0dc51b4e0ca0dab58b3"
     },
@@ -16245,7 +16245,7 @@
       "id": "C001-TS-01102",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 659,
+      "line": 706,
       "title": "A turn ended by <failure> reports HTTP status <status>",
       "content_hash": "sha256:785a94f1775e981e36d0d1d0179eefaf1e9ce5b5685c9e57c691f248af296efc"
     },
@@ -16261,7 +16261,7 @@
       "id": "C001-TS-01103",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1193,
+      "line": 1240,
       "title": "Diagnostics forwarded to tracing arrive as tracing events",
       "content_hash": "sha256:b5408fb009a09202e447aef2a07ed44daa610cd4554f25d08e41f787f8e06d3d"
     },
@@ -16277,7 +16277,7 @@
       "id": "C001-TS-01104",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1231,
+      "line": 1278,
       "title": "A Client message whose image data is <case> is rejected",
       "content_hash": "sha256:0ba109c649755604adcecfce16cf6dc9eec9deb8713ef5a74f22542bd9fbffde"
     },
@@ -16293,7 +16293,7 @@
       "id": "C001-TS-01105",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1246,
+      "line": 1293,
       "title": "A query() prompt with an empty image starts no turn",
       "content_hash": "sha256:f4008a801fdbfcda54f120dd07777cd98ae00e75e75055573cc0c8bbd17c2b07"
     },
@@ -16309,7 +16309,7 @@
       "id": "C001-TS-01106",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1254,
+      "line": 1301,
       "title": "Valid padded base64 data is accepted",
       "content_hash": "sha256:b94bf437007e6c5c2afd7ec35e49cf34af6d9ea1e8969c5cf433a41fa266103e"
     },
@@ -16325,7 +16325,7 @@
       "id": "C001-TS-01107",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1266,
+      "line": 1313,
       "title": "Close after the session was <ending>",
       "content_hash": "sha256:f6adadc978f8601ff943118cb1a67536f5ac1fb36a95f9f11095b2462617beae"
     },
@@ -16341,7 +16341,7 @@
       "id": "C001-TS-01108",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1279,
+      "line": 1326,
       "title": "Two clones close a running session at the same time",
       "content_hash": "sha256:4869bcb4af2d537c999a2d157834540d0974fdc2e9d7018f4bfd752dcf470445"
     },
@@ -16357,7 +16357,7 @@
       "id": "C001-TS-01109",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1062,
+      "line": 1109,
       "title": "A <protocol_error> of oxigent-protocol converts into the one error enum",
       "content_hash": "sha256:9a57db5c251a71d27b7d3f94a974444228f3b6444909a2fc938bc5720f3d9efa"
     },
@@ -16373,7 +16373,7 @@
       "id": "C001-TS-01110",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 438,
+      "line": 442,
       "title": "An unknown field on <place> is <outcome> on the JSON round trip",
       "content_hash": "sha256:7c19dbdab8ba4033c95ec0da2e60aceb58417b58dd838a7f0f5406aedbf3a326"
     },
@@ -16389,7 +16389,7 @@
       "id": "C001-TS-01111",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 452,
+      "line": 456,
       "title": "The <type> message writes <field> as null when it is None",
       "content_hash": "sha256:66afd3485d78c5b105550a5fe60e67d7ea326d8781770427c5f90e42142debf1"
     },
@@ -16402,6 +16402,14 @@
       "content_hash": "sha256:94fd874c8341cc3f8902f193153299611137cf15028d68b6687fc2f7cf880f9c"
     },
     {
+      "id": "C001-TS-01112",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
+      "line": 577,
+      "title": "An event of the later type \"<type>\" is emitted unchanged in its place",
+      "content_hash": "sha256:1c9be50d7083cb402f9065d6e3524cc8ba2a3ea79ee12f1ffab3965d5062dfe1"
+    },
+    {
       "id": "C001-TS-1112",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-11-system-prompt-and-project-context/acceptance.md",
@@ -16410,12 +16418,28 @@
       "content_hash": "sha256:1def2104bfa93319738820445eaeffd6dbf59401f91967010cc97a7c6d5a54b7"
     },
     {
+      "id": "C001-TS-01113",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
+      "line": 594,
+      "title": "A ping event is not emitted",
+      "content_hash": "sha256:5f04575d102ec761667b1100aabf59061ccae90ea451effdcd79c010968f2ea0"
+    },
+    {
       "id": "C001-TS-1113",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-11-system-prompt-and-project-context/acceptance.md",
       "line": 161,
       "title": "Only the files of enabled sources are loaded",
       "content_hash": "sha256:00bd5eeaf33a1a022e4c0aa0bd8a197525dff82b4d79400a5fcb8f8af998edf0"
+    },
+    {
+      "id": "C001-TS-01114",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
+      "line": 604,
+      "title": "An error event of the response stream is not emitted",
+      "content_hash": "sha256:8e35ca43649138814c3f669ea6d6afe6b10d001b42340c7982bb14dea5d462c1"
     },
     {
       "id": "C001-TS-1114",
@@ -17677,7 +17701,7 @@
       "id": "C001-TS-02001",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 50,
+      "line": 52,
       "title": "Both requests of a tool round carry the key",
       "content_hash": "sha256:f208388c1a9331d615568f641b2d354dbc8a4db152b8f65d18a14dd77fb2e660"
     },
@@ -17685,7 +17709,7 @@
       "id": "C001-TS-02002",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 57,
+      "line": 59,
       "title": "The key is absent from Debug output of the options",
       "content_hash": "sha256:1f432689118953437cbdc114c410a99ce4ebd860cd49036805fa1634874e61d3"
     },
@@ -17693,7 +17717,7 @@
       "id": "C001-TS-02003",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 68,
+      "line": 70,
       "title": "Gateway bearer token",
       "content_hash": "sha256:a1ff1ea1dc55942e54ba4cb4c523f68d797cf151c4ee99199424f2033b5cf30c"
     },
@@ -17701,7 +17725,7 @@
       "id": "C001-TS-02004",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 80,
+      "line": 82,
       "title": "With <sources> set, <winner> is used",
       "content_hash": "sha256:dd70d57dff31caae1651d47c58bafe957f9a14502416b860b8a8117170af464e"
     },
@@ -17709,7 +17733,7 @@
       "id": "C001-TS-02005",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 96,
+      "line": 98,
       "title": "An apiKeyHelper from an untrusted project file is not used",
       "content_hash": "sha256:2c03cf20af9da6c23159137373b09ed43dffd25a60de6212919ac612184765d9"
     },
@@ -17717,7 +17741,7 @@
       "id": "C001-TS-02006",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 105,
+      "line": 107,
       "title": "Settings files are not read unless a source is listed",
       "content_hash": "sha256:a4a015d66555b4efa479dd08833c6b79439921f3810db453811ac5f5e8dc2e39"
     },
@@ -17725,7 +17749,7 @@
       "id": "C001-TS-02007",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 112,
+      "line": 114,
       "title": "Claude Code credentials are not a source",
       "content_hash": "sha256:83957f79b63c808bf247ac1eec408bba43c0259b502afd2a6b782c0bcc2e8268"
     },
@@ -17733,7 +17757,7 @@
       "id": "C001-TS-02008",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 139,
+      "line": 141,
       "title": "Base URL from <source>",
       "content_hash": "sha256:baefcb261ffa630678015b5a1fa5fc5f94af03d4e48495be90202e1ef834c1f5"
     },
@@ -17741,7 +17765,7 @@
       "id": "C001-TS-02009",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 151,
+      "line": 153,
       "title": "Without a base URL the default host is used",
       "content_hash": "sha256:48a8ce07aed7010736bd34550a450852bd19e7ee2de0d4f688b75855a42a5168"
     },
@@ -17749,7 +17773,7 @@
       "id": "C001-TS-02010",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 158,
+      "line": 160,
       "title": "A base URL with a path prefix keeps the prefix",
       "content_hash": "sha256:a312f30a5695b50304452f9aa715cb363d43bdec94845d633f6441228ab34639"
     },
@@ -17757,7 +17781,7 @@
       "id": "C001-TS-02011",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 367,
+      "line": 369,
       "title": "Init names <source>",
       "content_hash": "sha256:122de26de8a8acf1490f5bc9134fd6cf8e77ba920f2013482e1938df3b335588"
     },
@@ -17765,7 +17789,7 @@
       "id": "C001-TS-02012",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 388,
+      "line": 390,
       "title": "query() without any credential",
       "content_hash": "sha256:c12e69ee9be624776bf7c39a776fd6743ba066f0a59c12ddb1dfe8079cfaa9ea"
     },
@@ -17773,7 +17797,7 @@
       "id": "C001-TS-02013",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 396,
+      "line": 398,
       "title": "Client without any credential",
       "content_hash": "sha256:95e9b69852311d273ef57515284759419d2224c82f372b52300b8798621d7634"
     },
@@ -17781,7 +17805,7 @@
       "id": "C001-TS-02014",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 417,
+      "line": 419,
       "title": "Helper output with surrounding whitespace",
       "content_hash": "sha256:8240c5601f632791bedc39aa15d8bb909880c4599e23c44bf93dca05f564bd06"
     },
@@ -17789,7 +17813,7 @@
       "id": "C001-TS-02015",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 425,
+      "line": 427,
       "title": "The helper runs through Git Bash on Windows",
       "content_hash": "sha256:b5be67a580dc0f140ac6e2c85798b8f0c5ee040cd7090cffd79d96c0efebb112"
     },
@@ -17797,7 +17821,7 @@
       "id": "C001-TS-02016",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 448,
+      "line": 450,
       "title": "Headers of a helper credential compared with the reference",
       "content_hash": "sha256:5a4efac42038102c64660b7a0abda3fd7b1ecacc8f70d6fcbc6537531126fa30"
     },
@@ -17805,7 +17829,7 @@
       "id": "C001-TS-02017",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 460,
+      "line": 462,
       "title": "HTTP <status> with a helper credential is refreshed quietly",
       "content_hash": "sha256:e2b5b0ca24182fda56825b3a7c650bfc4f1e54c9308f5e1305fe450f3beecb8d"
     },
@@ -17813,7 +17837,7 @@
       "id": "C001-TS-02018",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 474,
+      "line": 476,
       "title": "Refresh stops after 2 resends",
       "content_hash": "sha256:c0e2f7dfa0c3cfc5e207b40ba059d71c4c183c72c62a85fc6a5aeb19434dfabe"
     },
@@ -17821,7 +17845,7 @@
       "id": "C001-TS-02019",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 482,
+      "line": 484,
       "title": "A 401 with an API-key option is not refreshed",
       "content_hash": "sha256:bdf613a27fdbf4307e8f2a3a2128e8f5c4ce2c0188d0516cc53e6e52dbc7205e"
     },
@@ -17829,7 +17853,7 @@
       "id": "C001-TS-02020",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 494,
+      "line": 496,
       "title": "Helper from <source> taking <seconds> s",
       "content_hash": "sha256:db362fcd34ad0cd3f0e6e12babcec90794449a54d0ae3d3e9d2be19e4fc50a39"
     },
@@ -17837,7 +17861,7 @@
       "id": "C001-TS-02021",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 513,
+      "line": 515,
       "title": "The helper <failure> on 3 attempts",
       "content_hash": "sha256:24673542925836d9d57e103c8181c147f2d2d676d0e1e14fac484b6de09ec6e0"
     },
@@ -17845,7 +17869,7 @@
       "id": "C001-TS-02022",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 527,
+      "line": 529,
       "title": "Two failures followed by a success",
       "content_hash": "sha256:2181429d1d67808feddbf3c434113a74f102b6a846b13a29821eaa7c4c90b0b7"
     },
@@ -17853,7 +17877,7 @@
       "id": "C001-TS-02023",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 539,
+      "line": 541,
       "title": "Every alias of the model table resolves",
       "content_hash": "sha256:d61160ae3f8c33ebf90787837a36770c39efd21532746e2d52fd0b6fcfbae887"
     },
@@ -17861,7 +17885,7 @@
       "id": "C001-TS-02024",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 546,
+      "line": 548,
       "title": "Non-alias value \"<value>\" passes unchanged",
       "content_hash": "sha256:cb59cc144ea24ca728c2b3b070f15720a70e06b1bf7399a61ce010a63c07d391"
     },
@@ -17869,7 +17893,7 @@
       "id": "C001-TS-02025",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 562,
+      "line": 564,
       "title": "No model set",
       "content_hash": "sha256:9365aa585ed8cccf7f9491866a88a84d6962d1834b29ed74e0cb8876c0bfa67c"
     },
@@ -17877,7 +17901,7 @@
       "id": "C001-TS-02026",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 573,
+      "line": 575,
       "title": "Model <model> with fallbacks <fallbacks>",
       "content_hash": "sha256:25c2cf5f4f22bf97113453f769857672c1f3f9092e3424101bb75647e013d5cb"
     },
@@ -17885,7 +17909,7 @@
       "id": "C001-TS-02027",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 585,
+      "line": 587,
       "title": "Distinct fallbacks are accepted",
       "content_hash": "sha256:818fb1ec08296a7ef0123255274860354a53f281a1cda81310ea5bf97d4eae1b"
     },
@@ -17893,7 +17917,7 @@
       "id": "C001-TS-02028",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 596,
+      "line": 598,
       "title": "Refusal on the primary model",
       "content_hash": "sha256:9375d96184b0b44a047aae98dfeefe4257a0e822ebd08d3923d5fe3d363308c0"
     },
@@ -17901,7 +17925,7 @@
       "id": "C001-TS-02029",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 605,
+      "line": 607,
       "title": "Successive refusals walk the fallback list",
       "content_hash": "sha256:914b502517d3a1cfe18b7337fbf9e2f43bb06d197afa574d7a5a58952d15c86e"
     },
@@ -17909,7 +17933,7 @@
       "id": "C001-TS-02030",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 618,
+      "line": 620,
       "title": "Persistent 529 on the primary model",
       "content_hash": "sha256:ecb9177b35d35f231b24d4771d135396d3ad1a2044c1adc936be44b120b66506"
     },
@@ -17917,7 +17941,7 @@
       "id": "C001-TS-02031",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 627,
+      "line": 629,
       "title": "Persistent 503 does not trigger a fallback",
       "content_hash": "sha256:d9f4f46999925c4a1dbf7f67becd3862f6f3b1f3938d1ae43f42127fbf3720c5"
     },
@@ -17925,7 +17949,7 @@
       "id": "C001-TS-02032",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 636,
+      "line": 638,
       "title": "Persistent 529 without a fallback",
       "content_hash": "sha256:53b03ec6428b5670ff3415eb5d18251b465b69ebd5e2ee4340f0e3bf49882351"
     },
@@ -17933,7 +17957,7 @@
       "id": "C001-TS-02033",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 649,
+      "line": 651,
       "title": "Thinking mode <mode>",
       "content_hash": "sha256:c19a43528f32e6af375d6acd29dbfb2a5c6094b1de700953f34ef644c22d792f"
     },
@@ -17941,7 +17965,7 @@
       "id": "C001-TS-02034",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 693,
+      "line": 695,
       "title": "No thinking option with <model>",
       "content_hash": "sha256:ef00cd03dbd0f56c75a744d08cfa6af3d2386466cf972a413a86c92f72b901d8"
     },
@@ -17949,7 +17973,7 @@
       "id": "C001-TS-02035",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 710,
+      "line": 712,
       "title": "Effort <level>",
       "content_hash": "sha256:22972f649dabd00c6385c7c18595b265a308844509734ccf0f8753151a8900b6"
     },
@@ -17957,7 +17981,7 @@
       "id": "C001-TS-02036",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 729,
+      "line": 731,
       "title": "Unsupported <parameter>",
       "content_hash": "sha256:428da532fe20659ab097c4342a8602b789a06c1b96126666d1384687369ae90c"
     },
@@ -17965,7 +17989,7 @@
       "id": "C001-TS-02037",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 769,
+      "line": 778,
       "title": "A model absent from the table gets the parameters unchanged",
       "content_hash": "sha256:a09dc837378b6802c8b5770dc29d4b49c69303f8fa49eaa5ecf0bd64ec963208"
     },
@@ -17973,7 +17997,7 @@
       "id": "C001-TS-02038",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 781,
+      "line": 790,
       "title": "Thinking block with signature after a tool round",
       "content_hash": "sha256:35077610f1546d04a78ef8aae99d2b6bab96ae30ff7ccbfe7a86f18bc3fc64bd"
     },
@@ -17981,7 +18005,7 @@
       "id": "C001-TS-02039",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 789,
+      "line": 798,
       "title": "Thinking blocks of two rounds are both returned",
       "content_hash": "sha256:19fc98d9698df33eef5efd9a31e599eb552cfd56183393765bcc62963af935eb"
     },
@@ -17989,7 +18013,7 @@
       "id": "C001-TS-02040",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 808,
+      "line": 817,
       "title": "<failure> is retried",
       "content_hash": "sha256:4ee730b7466638bfd77528f5c32197f95c55fbe0adb2731c54b9fed6215f6cff"
     },
@@ -17997,7 +18021,7 @@
       "id": "C001-TS-02041",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 825,
+      "line": 834,
       "title": "retry-after \"<value>\" sets the delay floor",
       "content_hash": "sha256:f4fba96676c13cb5c4ca12f43620504c9f2a3848d106837a74e15b013f3fc73a"
     },
@@ -18005,7 +18029,7 @@
       "id": "C001-TS-02042",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 840,
+      "line": 849,
       "title": "A non-retryable status is not retried",
       "content_hash": "sha256:592b239ee756957b202c84bf8d35f6cd4a350504ad56a923d0e37371419a86d9"
     },
@@ -18013,7 +18037,7 @@
       "id": "C001-TS-02043",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 847,
+      "line": 856,
       "title": "Headers arriving just inside the timeout are not retried",
       "content_hash": "sha256:e03066b23f0635829bc5a10d500012eeba45dd00d963dda55c19cab0332f594d"
     },
@@ -18021,7 +18045,7 @@
       "id": "C001-TS-02044",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 858,
+      "line": 867,
       "title": "One retry after HTTP 529",
       "content_hash": "sha256:4f497e7c99ce9217e00596b76df42c756b41ee5c422c26961ac259f9ecc6756f"
     },
@@ -18029,7 +18053,7 @@
       "id": "C001-TS-02045",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 866,
+      "line": 875,
       "title": "A connection failure retry has no HTTP status",
       "content_hash": "sha256:ae74675bd62e32bf02eeac213461a2c9006115fa0cc232ffc08612d0329c4599"
     },
@@ -18037,7 +18061,7 @@
       "id": "C001-TS-02046",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 877,
+      "line": 886,
       "title": "Default policy under persistent overload",
       "content_hash": "sha256:580b174faf41c3f637fda3da11c6ab0bdbc39d568c37bc4f7a9a4eec4790d358"
     },
@@ -18045,7 +18069,7 @@
       "id": "C001-TS-02047",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 885,
+      "line": 894,
       "title": "Default header timeout of 60 s",
       "content_hash": "sha256:1ac3e94e9dcd51083360f6c3d959216b0e4a100ab163f23b57ae5590a447d8cd"
     },
@@ -18053,7 +18077,7 @@
       "id": "C001-TS-02048",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 892,
+      "line": 901,
       "title": "Developer-set policy",
       "content_hash": "sha256:958670e7fabfbaf29912f06426640bc2e6028f7c7ecce5a630c52cffef4492df"
     },
@@ -18061,7 +18085,7 @@
       "id": "C001-TS-02049",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 924,
+      "line": 933,
       "title": "<failure> yields an assistant error message",
       "content_hash": "sha256:810ff193e1d84fc4a6477dd12299bbe56a5cb2480ed7563dbf0325b6eab90d6d"
     },
@@ -18069,7 +18093,7 @@
       "id": "C001-TS-02050",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 943,
+      "line": 952,
       "title": "HTTP 400 ends the turn",
       "content_hash": "sha256:b93cae05de8bc276d3f863771e5b5fa51b3ff22e100daab049168738b27f5daa"
     },
@@ -18077,7 +18101,7 @@
       "id": "C001-TS-02051",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 966,
+      "line": 975,
       "title": "A Client session goes on after an API failure",
       "content_hash": "sha256:90d484269549bd42b9cd080f2a2e9398075effa035dfd9e635e1eb2bb678d057"
     },
@@ -18085,7 +18109,7 @@
       "id": "C001-TS-02052",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 978,
+      "line": 987,
       "title": "Connection drop after the first complete block",
       "content_hash": "sha256:1383f0a26c08b7bf62e6376399be22db4f64cb913cdebf881e245a6338fee393"
     },
@@ -18093,7 +18117,7 @@
       "id": "C001-TS-02053",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 986,
+      "line": 995,
       "title": "Connection drop before any complete block is retried",
       "content_hash": "sha256:9291d3b64dad9fb020ed965d5d8aeec1ca275fd2876a52ef529d2af3abcef197"
     },
@@ -18101,7 +18125,7 @@
       "id": "C001-TS-02054",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1048,
+      "line": 1057,
       "title": "Three requests share one prefix",
       "content_hash": "sha256:f2a485ac6ec06dc495c55945b78343f55fd1308fcc84f6c74ad38b8083bd062f"
     },
@@ -18109,7 +18133,7 @@
       "id": "C001-TS-02055",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1056,
+      "line": 1065,
       "title": "The prefix holds across turns of a Client",
       "content_hash": "sha256:2d844530fa18f6012a79f0af543262bcba6ba0ee87acbf97b49279a4cc113655"
     },
@@ -18117,7 +18141,7 @@
       "id": "C001-TS-02056",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1067,
+      "line": 1076,
       "title": "Breakpoints of a three-request session",
       "content_hash": "sha256:86bcc62e736a7eb52e8c4d7f8aba0697da35c880dfe83d37ece00c6e859b85ef"
     },
@@ -18125,7 +18149,7 @@
       "id": "C001-TS-02057",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1075,
+      "line": 1084,
       "title": "A 40-message conversation stays within 4 markers",
       "content_hash": "sha256:a7aba5d9f2f37b93f5ec937829790432cd62485a2b1e5a20206849656974b407"
     },
@@ -18133,7 +18157,7 @@
       "id": "C001-TS-02058",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1086,
+      "line": 1095,
       "title": "No marker asks for a longer lifetime",
       "content_hash": "sha256:c3dc5edc577e51a189909efcb3efd7177de93f4f784945a04c89ac478bf9f04a"
     },
@@ -18141,7 +18165,7 @@
       "id": "C001-TS-02059",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1098,
+      "line": 1107,
       "title": "Usage of a two-request turn",
       "content_hash": "sha256:fe3f0f06364f29f9f44b1a93b5d26fd86dabda536f2f5dfc83e3cb50fc0b61fc"
     },
@@ -18149,7 +18173,7 @@
       "id": "C001-TS-02060",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1106,
+      "line": 1115,
       "title": "Turn 2 reports only its own requests",
       "content_hash": "sha256:b34c22b0a1e6b24bbe67d8653a65e52dc3f99bf60c8d7221909254d09c62de5d"
     },
@@ -18157,7 +18181,7 @@
       "id": "C001-TS-02061",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1118,
+      "line": 1127,
       "title": "Two models after a refusal fallback",
       "content_hash": "sha256:9a1b20bcb6ccf86efd940d011b38eebf1e39b771bd79b011e5b97eada1bf932b"
     },
@@ -18165,7 +18189,7 @@
       "id": "C001-TS-02062",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1126,
+      "line": 1135,
       "title": "Per-model usage accumulates across turns",
       "content_hash": "sha256:5a9486618f2320ecbcf07f6f4b73dfafb35ec4f7a48ca38b21d1b01609ae5739"
     },
@@ -18173,7 +18197,7 @@
       "id": "C001-TS-02063",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1138,
+      "line": 1147,
       "title": "Cost of one priced model",
       "content_hash": "sha256:351c30a45b0dabba5adf4b5311984dfc5094949b40e2757516feb79445c400c4"
     },
@@ -18181,7 +18205,7 @@
       "id": "C001-TS-02064",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1145,
+      "line": 1154,
       "title": "Total cost over two models is the sum of the per-model costs",
       "content_hash": "sha256:d10e93b8ef80faba00c64899551d275679e1051590a01dcd9c6ff8b590718916"
     },
@@ -18189,7 +18213,7 @@
       "id": "C001-TS-02065",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1196,
+      "line": 1205,
       "title": "Three assistant messages, one usage",
       "content_hash": "sha256:2b0a4618b6794dae038d363ab7bf142d43cdc919d3192fcd4d1c87fe47ea99a4"
     },
@@ -18197,7 +18221,7 @@
       "id": "C001-TS-02066",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1208,
+      "line": 1217,
       "title": "Gateway model without a price",
       "content_hash": "sha256:e59d5105488347f9720fc977dee80afd23991c43a74ec4548641df2424f50f56"
     },
@@ -18205,7 +18229,7 @@
       "id": "C001-TS-02067",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1216,
+      "line": 1225,
       "title": "A priced model and an unpriced fallback",
       "content_hash": "sha256:b957c4af3f24f0234065ad3a703fe6b19eb77e2b030d44ffa1d4d66f20219435"
     },
@@ -18213,7 +18237,7 @@
       "id": "C001-TS-02068",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 120,
+      "line": 122,
       "title": "An empty <empty> is skipped in favour of <winner>",
       "content_hash": "sha256:44a8a4fad20cc324a9decbfc9280e1a7098b8faa883a0d1808d33d4390a67066"
     },
@@ -18221,7 +18245,7 @@
       "id": "C001-TS-02069",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 404,
+      "line": 406,
       "title": "Every source set to the empty string counts as no credential",
       "content_hash": "sha256:28ff06ee2fd3fba70c9e6b6d62dc8bdb0b1228dc4bb69dda338835764090d060"
     },
@@ -18229,7 +18253,7 @@
       "id": "C001-TS-02070",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 796,
+      "line": 805,
       "title": "The real API accepts the returned thinking blocks",
       "content_hash": "sha256:aa93ef3ccfec2e333557fd4bd0ff0507c9e21dd1d08b78ae38df2c450c55b0b7"
     },
@@ -18237,7 +18261,7 @@
       "id": "C001-TS-02071",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 901,
+      "line": 910,
       "title": "A maximum of 0 retries turns retries off",
       "content_hash": "sha256:13cfb836b8937fbee57645f12fc305f663a055e98bcac623bd6cb6be6e8beb0e"
     },
@@ -18245,7 +18269,7 @@
       "id": "C001-TS-02072",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 951,
+      "line": 960,
       "title": "A failure without an error status leaves the HTTP status absent",
       "content_hash": "sha256:b9acfec6f4b1b5527c6b6b268f27033d946d8f27227bb975a20868844320f4a5"
     },
@@ -18253,7 +18277,7 @@
       "id": "C001-TS-02073",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1228,
+      "line": 1237,
       "title": "Retry policy with <defect> is rejected",
       "content_hash": "sha256:02f23c78dfda95bb028e173c968c45b8c42600eff9442760966d016970363076"
     },
@@ -18261,7 +18285,7 @@
       "id": "C001-TS-02074",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1241,
+      "line": 1250,
       "title": "Retry policy at the edge <edge> is accepted",
       "content_hash": "sha256:9b33e2335b9edfe710dec8a4a5088226984e1f69ae3314046256123252975e5f"
     },
@@ -18269,7 +18293,7 @@
       "id": "C001-TS-02075",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 165,
+      "line": 167,
       "title": "An empty <empty> counts as not set",
       "content_hash": "sha256:b2f910fd81710990f826b4eec4334fb938b2c13ed2e8c22384a4e6bb110c112b"
     },
@@ -18277,7 +18301,7 @@
       "id": "C001-TS-02076",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 181,
+      "line": 183,
       "title": "Base-URL option \"<url>\" is rejected",
       "content_hash": "sha256:f239285b016799f70395b2593694423634dc339ea7b8a992728c5399d63b4f65"
     },
@@ -18285,7 +18309,7 @@
       "id": "C001-TS-02077",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 196,
+      "line": 198,
       "title": "Base-URL option \"<url>\" is accepted",
       "content_hash": "sha256:6ef0765ad55afb6965792056c1e819b9ba1044ff0fddbdea05ff9eb463983c6b"
     },
@@ -18293,7 +18317,7 @@
       "id": "C001-TS-02078",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 213,
+      "line": 215,
       "title": "ANTHROPIC_BASE_URL \"<url>\" fails the <entry> start",
       "content_hash": "sha256:81013589a4d419dcaef3927ca9410623f2474d14743fe10a07bbe771dbdf3d98"
     },
@@ -18301,7 +18325,7 @@
       "id": "C001-TS-02079",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 226,
+      "line": 228,
       "title": "An invalid variable is not read when the option is set",
       "content_hash": "sha256:b5ef013037e986e49bff45da336d6ba15ed9a373cc5b44a4c67578d1df0b47fb"
     },
@@ -18309,7 +18333,7 @@
       "id": "C001-TS-02080",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 234,
+      "line": 236,
       "title": "An invalid value applied through the env settings key fails the start",
       "content_hash": "sha256:a1f09703974c9d268d7927bdfd158504d5dd10ab56769fbd58e9e5bd47006d7f"
     },
@@ -18317,7 +18341,7 @@
       "id": "C001-TS-02081",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 667,
+      "line": 669,
       "title": "Thinking budget <budget>",
       "content_hash": "sha256:993e18cc7f9624272dc48cef2d28f9b7168c722b23ed1141648dbfcbfc42d272"
     },
@@ -18325,7 +18349,7 @@
       "id": "C001-TS-02082",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 681,
+      "line": 683,
       "title": "A rejected budget is not sent to the API",
       "content_hash": "sha256:1fc970d8261522598bb3769d39aa7ad9bd2ed7cb63179ae1d6aea777eaf0a995"
     },
@@ -18333,7 +18357,7 @@
       "id": "C001-TS-02083",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 910,
+      "line": 919,
       "title": "Jitter never takes the delay above the 32 s maximum",
       "content_hash": "sha256:720b4b2f8b1bcff73dc0b856592555f37cd0543e9ce580b0514f5b21f616ef92"
     },
@@ -18341,7 +18365,7 @@
       "id": "C001-TS-02084",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 432,
+      "line": 434,
       "title": "The helper receives the effective env entries from <source>",
       "content_hash": "sha256:73ec77f8ed6beb051451e8fc7e6c83e278e5cfb33861e10f04ed491913e6d7b9"
     },
@@ -18349,7 +18373,7 @@
       "id": "C001-TS-02085",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 246,
+      "line": 248,
       "title": "<variable> holding a socks5 URL fails the start",
       "content_hash": "sha256:01a6ed6cbcb0aa55e90fb49747f3d5b36d45e1b80dc4483169cb379ce9781d68"
     },
@@ -18357,7 +18381,7 @@
       "id": "C001-TS-02086",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 264,
+      "line": 266,
       "title": "HTTPS_PROXY \"<value>\" fails the <entry> start",
       "content_hash": "sha256:faf6399590a21d0db4278d27aa5cb155c06e664c8c288d9e510561340d22cbf2"
     },
@@ -18365,7 +18389,7 @@
       "id": "C001-TS-02087",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 284,
+      "line": 286,
       "title": "With <set> the error names <named>",
       "content_hash": "sha256:f37461e254cf8b93ce89e08aef10fc76b9e66084584915256f38a7aa85aba747"
     },
@@ -18373,7 +18397,7 @@
       "id": "C001-TS-02088",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 306,
+      "line": 308,
       "title": "A proxy value applied through the env settings key fails the start",
       "content_hash": "sha256:1c855c6c5dd2a725ca28f95009fa9cd2e14d1af6dd35cc04b3b23a27983d35d9"
     },
@@ -18381,7 +18405,7 @@
       "id": "C001-TS-02089",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 314,
+      "line": 316,
       "title": "HTTPS_PROXY <value> passes the check",
       "content_hash": "sha256:a92d8aa626a150fb540a6daec6065c334e9bbb1edffe5a6443cf5b8646ac96ca"
     },
@@ -18389,7 +18413,7 @@
       "id": "C001-TS-02090",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 335,
+      "line": 337,
       "title": "A reload that introduces HTTP_PROXY <value> fails that turn",
       "content_hash": "sha256:f175e1aa98205358fb8032e1cb4243a07e7840ba6b324022df6f9c3f8c6467d1"
     },
@@ -18397,7 +18421,7 @@
       "id": "C001-TS-02091",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 354,
+      "line": 356,
       "title": "The session stays open and the next turn checks again",
       "content_hash": "sha256:51f493a396af24a01b027d6d2b556f504d0dbc73a2de913e6e51d534b40b7e86"
     },
@@ -18405,7 +18429,7 @@
       "id": "C001-TS-02092",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 997,
+      "line": 1006,
       "title": "HTTP <status> with a Location on another server is not followed",
       "content_hash": "sha256:8147c18e3e82160dd25ca02b2bf3b731fd7ba73a18796826aeb9005f48a998cf"
     },
@@ -18413,7 +18437,7 @@
       "id": "C001-TS-02093",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1022,
+      "line": 1031,
       "title": "A redirect to the same base URL is not followed either, and the bearer token stays with the first request",
       "content_hash": "sha256:0af6cda095eb164b827920ec32fa51a4904b1bfbbd49ee86960fe724b22b3bb5"
     },
@@ -18421,7 +18445,7 @@
       "id": "C001-TS-02094",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1033,
+      "line": 1042,
       "title": "A redirect answer to the WebFetch secondary request is not followed",
       "content_hash": "sha256:974331f74fd0a7c93048225fcf1b4c93b2ba28cdea83c6d29453f8550af73e80"
     },
@@ -18429,7 +18453,7 @@
       "id": "C001-TS-02095",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 742,
+      "line": 744,
       "title": "Disabled thinking on a model whose table entry says <rule>, effort <effort>",
       "content_hash": "sha256:b9c12ad329cc3a8b7e243b132a434a0ac31f2ed25540d55526f6b090cad86b58"
     },
@@ -18437,15 +18461,15 @@
       "id": "C001-TS-02096",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 760,
+      "line": 762,
       "title": "An effort level left out does not count against disabled thinking",
-      "content_hash": "sha256:1f4e127b720b0cc5b079c06520271fbcbc690a646d015d65de97d81e61bd033f"
+      "content_hash": "sha256:897da55e38419574bb43ddb51d0d58b26eb3d19da1e15c945aea706d89717929"
     },
     {
       "id": "C001-TS-02097",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1152,
+      "line": 1161,
       "title": "A request of <prompt> prompt tokens is priced at the <tier> prices",
       "content_hash": "sha256:3c47e8cda3421f35a6478a138c6559f9c56449b9329b24caaa683498f5aab7cd"
     },
@@ -18453,7 +18477,7 @@
       "id": "C001-TS-02098",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1168,
+      "line": 1177,
       "title": "Each request of a turn is priced at its own tier",
       "content_hash": "sha256:0e91fb3e11cb36123fde7b8eae68bc643bc5444e572cc22b6a5cc8cb95cc0130"
     },
@@ -18461,7 +18485,7 @@
       "id": "C001-TS-02099",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1176,
+      "line": 1185,
       "title": "A model table <case> is <verdict> by the model-table schema",
       "content_hash": "sha256:6b2e860da4e99ad24b82e98407174907b89bdc05819a80bd757a6b4b4b57cf13"
     },
@@ -19851,6 +19875,16 @@
     },
     {
       "from": "C001-AC-0123.1",
+      "to": "C001-IF-014",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0123.1",
+      "to": "C001-REQ-0125",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0123.1",
       "to": "C001-TS-01044",
       "relation": "scenario-of"
     },
@@ -19858,6 +19892,36 @@
       "from": "C001-AC-0123.1",
       "to": "C001-TS-01045",
       "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0123.1",
+      "to": "C001-TS-01112",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0123.1",
+      "to": "C001-TS-01113",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0123.1",
+      "to": "C001-TS-01114",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0123.1",
+      "to": "C001-TS-01114",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0123.1",
+      "to": "C001-TS-02040",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0123.1",
+      "to": "C001-TS-02072",
+      "relation": "references"
     },
     {
       "from": "C001-AC-0124.1",
@@ -20381,6 +20445,16 @@
     },
     {
       "from": "C001-AC-0219.1",
+      "to": "C001-REQ-0219",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0219.1",
+      "to": "C001-TS-02036",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0219.1",
       "to": "C001-TS-02036",
       "relation": "scenario-of"
     },
@@ -20392,7 +20466,17 @@
     {
       "from": "C001-AC-0219.1",
       "to": "C001-TS-02095",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0219.1",
+      "to": "C001-TS-02095",
       "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0219.1",
+      "to": "C001-TS-02096",
+      "relation": "references"
     },
     {
       "from": "C001-AC-0219.1",
@@ -34371,6 +34455,11 @@
     },
     {
       "from": "C001-M-04",
+      "to": "C001-TC-013",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-04",
       "to": "C001-TC-014",
       "relation": "references"
     },
@@ -34382,6 +34471,11 @@
     {
       "from": "C001-M-04",
       "to": "C001-TC-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-04",
+      "to": "C001-TC-022",
       "relation": "references"
     },
     {
@@ -36877,6 +36971,16 @@
     {
       "from": "C001-REQ-0123",
       "to": "C001-CAP-02",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0123",
+      "to": "C001-IF-014",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0123",
+      "to": "C001-REQ-0117",
       "relation": "references"
     },
     {
@@ -74286,6 +74390,11 @@
     },
     {
       "from": "C001-T-125",
+      "to": "C001-COMP-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
       "to": "C001-DOD-001",
       "relation": "covers"
     },
@@ -74306,6 +74415,16 @@
     },
     {
       "from": "C001-T-125",
+      "to": "C001-IF-014",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-M-02",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
       "to": "C001-REQ-0117",
       "relation": "implements"
     },
@@ -74313,6 +74432,16 @@
       "from": "C001-T-125",
       "to": "C001-REQ-0118",
       "relation": "implements"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-REQ-0123",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-REQ-0125",
+      "relation": "references"
     },
     {
       "from": "C001-T-125",
@@ -74341,6 +74470,21 @@
     },
     {
       "from": "C001-T-125",
+      "to": "C001-T-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-T-024",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-T-117",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
       "to": "C001-TC-002",
       "relation": "references"
     },
@@ -74351,6 +74495,16 @@
     },
     {
       "from": "C001-T-125",
+      "to": "C001-TC-013",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TC-022",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
       "to": "C001-TS-01033",
       "relation": "references"
     },
@@ -74358,6 +74512,11 @@
       "from": "C001-T-125",
       "to": "C001-TS-01033",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TS-01047",
+      "relation": "references"
     },
     {
       "from": "C001-T-125",
@@ -74377,6 +74536,36 @@
     {
       "from": "C001-T-125",
       "to": "C001-TS-01111",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TS-01112",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TS-01112",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TS-01113",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TS-01113",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TS-01114",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-TS-01114",
       "relation": "verified-by"
     },
     {
@@ -75831,6 +76020,16 @@
     },
     {
       "from": "C001-TC-012",
+      "to": "C001-COMP-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-012",
+      "to": "C001-IF-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-012",
       "to": "C001-M-04",
       "relation": "references"
     },
@@ -75926,6 +76125,16 @@
     },
     {
       "from": "C001-TC-013",
+      "to": "C001-M-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-013",
+      "to": "C001-REQ-0125",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-013",
       "to": "C001-T-015",
       "relation": "references"
     },
@@ -75936,7 +76145,22 @@
     },
     {
       "from": "C001-TC-013",
+      "to": "C001-T-125",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-013",
       "to": "C001-TC-025",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-013",
+      "to": "C001-TS-01047",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-013",
+      "to": "C001-TS-01114",
       "relation": "references"
     },
     {
@@ -76641,7 +76865,27 @@
     },
     {
       "from": "C001-TC-022",
+      "to": "C001-M-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-022",
+      "to": "C001-T-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-022",
       "to": "C001-T-024",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-022",
+      "to": "C001-T-125",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-022",
+      "to": "C001-TC-004",
       "relation": "references"
     },
     {
@@ -76677,6 +76921,16 @@
     {
       "from": "C001-TC-022",
       "to": "C001-TS-01048",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-022",
+      "to": "C001-TS-01112",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-022",
+      "to": "C001-TS-01113",
       "relation": "references"
     },
     {

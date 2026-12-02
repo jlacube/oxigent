@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:2ed9f29ef36e2056a07805ad1a20dc8397d92dfeb1576a5b45ca7536ea4c1abf", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:1fb89f0fd325efec1aec48d4e255cac942d7c31a5abffbcbf73ca73f676f350a", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:87e518f323dfa11d6bdb16ba57b5bfcd46edaa563db929d864b099ba6f66adc5", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:1fb89f0fd325efec1aec48d4e255cac942d7c31a5abffbcbf73ca73f676f350a", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -49,3 +49,5 @@ waivers: []
 | 2026-12-02 | G2 (spec) | **Revise** | "Fix open defects D-002, D-003, D-005 to D-011; ratify the decisions taken in code (hand-off §3); settle the spec questions of hand-off §4; apply the plan edits of §5" | none | unavailable |
 | 2026-12-02 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-02 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-02 | G2 (spec) | **Revise** | "D-014, D-015 (P-01 2026-12-02): D-014 add ping to the StreamEventMessage event.type enum of message.schema.json (C001-IF-003), copied into schemas/v1/ by a named task (probably C001-T-125, which runs C001-TS-01111 as written); D-015 C001-TS-02096 counts at module level (crates/oxigent-model/tests/request.rs), with C001-T-127 targets and the test plan updated to match" | none | unavailable |
+| 2026-12-02 | G2 (spec) | **Approved** | "Approve" | none | unavailable |

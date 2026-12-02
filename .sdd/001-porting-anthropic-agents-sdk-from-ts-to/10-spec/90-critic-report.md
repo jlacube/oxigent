@@ -4,9 +4,613 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-REQ-0117, C001-REQ-0118, C001-REQ-0144, C001-REQ-0209, C001-REQ-0219, C001-REQ-0232, C001-REQ-0506, C001-REQ-0627, C001-REQ-0635, C001-REQ-0717, C001-REQ-0720, C001-REQ-0749, C001-REQ-0764, C001-REQ-0768, C001-REQ-0119, C001-REQ-0134, C001-REQ-0138, C001-REQ-0205, C001-REQ-0227, C001-REQ-0230, C001-REQ-0617, C001-REQ-0618, C001-REQ-0620, C001-REQ-0621, C001-REQ-0624, C001-REQ-0625, C001-REQ-0629, C001-REQ-0712, C001-REQ-0715, C001-REQ-0719, C001-REQ-0725, C001-REQ-0738, C001-REQ-0757, C001-REQ-0763, C001-REQ-0767, C001-REQ-0834, C001-REQ-1004, C001-AC-0117.1, C001-AC-0118.1, C001-AC-0138.1, C001-AC-0144.1, C001-AC-0209.1, C001-AC-0219.1, C001-AC-0232.1, C001-AC-0506.1, C001-AC-0617.1, C001-AC-0620.1, C001-AC-0625.1, C001-AC-0627.1, C001-AC-0629.1, C001-AC-0635.1, C001-AC-0717.1, C001-AC-0720.1, C001-AC-0725.1, C001-AC-0749.1, C001-AC-0764.1, C001-AC-0767.1, C001-AC-0768.1, C001-TS-01033, C001-TS-01074, C001-TS-01087, C001-TS-01109, C001-TS-01110, C001-TS-01111, C001-TS-02020, C001-TS-02095, C001-TS-02096, C001-TS-02097, C001-TS-02098, C001-TS-02099, C001-TS-0511, C001-TS-0512, C001-TS-0687, C001-TS-0688, C001-TS-0689, C001-TS-0690, C001-TS-0691, C001-TS-0725, C001-TS-0729, C001-TS-0734, C001-TS-07503, C001-TS-07504, C001-TS-07505, C001-TS-0788, C001-TS-01065, C001-TS-02036, C001-TS-0643, C001-TS-0648, C001-TS-0686, C001-TS-0728, C001-TS-0789, C001-TS-0790, C001-US-0104, C001-US-0109, C001-US-0202, C001-US-0204, C001-US-0207, C001-US-0501, C001-US-0601, C001-US-0602, C001-US-0703, C001-US-0706, C001-US-0707, C001-NFR-003, C001-DOD-001, C001-DOD-002, C001-DOD-005, C001-DOD-006, C001-DOD-007, C001-DOD-016, C001-DOD-035, C001-IF-001, C001-IF-002, C001-IF-003, C001-IF-010, C001-IF-011, C001-IF-012, C001-IF-014, C001-IF-015, C001-COMP-003, C001-COMP-013, C001-CON-12, C001-CON-13, C001-REQ-0772, C001-AC-0772.1, C001-REQ-0729, C001-REQ-0732, C001-REQ-0736, C001-REQ-0741, C001-REQ-1224, C001-REQ-1235, C001-AC-1224.1, C001-AC-1235.1, C001-TS-0642, C001-TS-0692, C001-TS-0693, C001-TS-07507, C001-TS-0791, C001-TS-0793, C001-TS-1235, C001-TS-1282, C001-TS-1335, C001-US-1206, C001-US-1208, C001-DOD-012, C001-COMP-005, C001-IF-004]
+reviewed_ids: [C001-IF-003, C001-TS-02096, C001-TS-01111, C001-AC-0118.1, C001-REQ-0118, C001-REQ-0123, C001-AC-0123.1, C001-TS-01044, C001-TS-01045, C001-IF-002, C001-IF-014, C001-REQ-0219, C001-AC-0219.1, C001-TS-02036, C001-TS-02037, C001-TS-02095, C001-IF-015, C001-US-0104, C001-US-0105, C001-US-0204, C001-DOD-001, C001-DOD-002, C001-DOD-006, C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-TS-01112, C001-TS-01113, C001-REQ-0117, C001-REQ-0125, C001-REQ-0126, C001-TS-01047, C001-TS-02040, C001-TS-02072]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-014 and D-015 (2026-12-02)
+
+**Fix verification.** The same day's verification of the fixes for CR-56 to CR-58, and of the IDs
+added since, is the sub-section "Fix verification of CR-56 to CR-58 (2026-12-02)" at the end of
+this section. It resolves CR-56 to CR-58, adds the minors CR-59 and CR-60 and supersedes "G2
+readiness (D-014 and D-015)".
+
+**Scope.** This is a focused re-review of the 10-spec revision opened on 2026-12-02 for defects
+D-014 and D-015 (Gate log: "D-014, D-015 (P-01 2026-12-02): D-014 add ping to the
+StreamEventMessage event.type enum of message.schema.json (C001-IF-003), …"). It covers the two
+changes and the IDs linked to them, nothing else. The set is in the frontmatter; the set of the
+earlier 2026-12-02 review is reproduced at the end of this section. It comprises:
+- the changes:
+  - C001-IF-003: `ping` added to the `StreamEventMessage.event.type` enum
+    (`10-spec/50-interfaces/message.schema.json:512`);
+  - C001-TS-02096: now a module-level scenario on request assembly against a test model table,
+    without the `@mock-http` tag
+    (`10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md:759-764`);
+  - questions-log Round 25 (Q-pingevent-01, Q-ts02096level-01; `10-spec/questions-log.md:711-733`);
+- the linked IDs read for consistency:
+  - for D-014: C001-TS-01111 with C001-AC-0118.1 and C001-REQ-0118; C001-REQ-0123 with
+    C001-AC-0123.1 (C001-TS-01044, 01045); C001-IF-014 §1, §5 and §7; C001-IF-002 §1 and the
+    `StreamEventMessage` of §3; C001-US-0104 and 0105; C001-DOD-001; C001-COMP-001, 002 and 003;
+  - for D-015: C001-REQ-0219 with C001-AC-0219.1, C001-TS-02036, 02037 and 02095 and its
+    coverage row; C001-IF-015 (`thinking.disabled`, `effort`); C001-IF-014 §3; the glossary entry
+    "Model table" and domain model §2.13; C001-US-0204; C001-DOD-002, C001-DOD-006 and the 70-dod
+    preamble (the `@unit` convention).
+
+Not in the set:
+- 20-plan: C001-T-125 (the copy of the schema into `schemas/v1/`), C001-T-127 and
+  `60-test-plan.md`, which the G3 re-approval covers;
+- every earlier finding, which keeps its last recorded status.
+
+P-01's decisions in Round 25 (Q-pingevent-01, Q-ts02096level-01) are taken as final; only their
+consequences are reviewed.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC with scenarios, 16
+  NFR, 968 TS mapped, 133 tasks); "open items: 4". The revision adds and removes no ID, and the
+  index counts (`10-spec/00-index.md:104-107`) still equal the trace.
+- `git diff` of `10-spec/`.
+- Read as supporting evidence for as-built statements only:
+  `crates/oxigent-core/src/session/mod.rs` (stream-event forwarding),
+  `crates/oxigent-model/src/http.rs` (`to_item`) and `crates/oxigent-model/src/request.rs`
+  (`assemble`, `Assembled`, `UnsupportedParameter`).
+
+**Limitations.**
+- That the Messages API may add stream event types, and that clients should handle unknown ones,
+  is taken from the streaming documentation as the critic knows it; it was not re-checked online
+  (CR-57).
+- The JSON Schema was read, not validated by a tool.
+- `schemas/v1/message.schema.json` still ends the enum at `message_stop` (`:511`). Copying the
+  revised schema is C001-T-125's step (Q-pingevent-01), so this is not a spec finding.
+
+### Summary (this revision)
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 3 |
+
+- **Minor:**
+  - CR-56: the schema now accepts `ping`, but its descriptions still say that version 1 lists the
+    values the SDK produces and point to C001-REQ-0123 (architect).
+  - CR-57: C001-IF-014 §5 emits "every received event except `ping`", while the `error` event
+    becomes a failure and the closed enum rejects an event type that the API adds later
+    (architect; P-01 for Q-streamevent-01, not blocking).
+  - CR-58: C001-TS-02096 runs below the system boundary without the `@unit` tag, the note and the
+    coverage note that the CR-29 fix set as the convention, and its test table is not tied to
+    C001-IF-015 (test designer; spec writer for the DoD preamble).
+- D-014 and D-015 are resolved by the text. They stay open in `change.md` until G2 and G3 are
+  approved again (Round 25).
+
+After the fix verification of the same day, CR-56 to CR-58 are resolved and two new minors are
+open (CR-59, CR-60; "Fix verification of CR-56 to CR-58 — summary").
+
+### Brief-specific checks
+1. **D-014: a schema that accepts `ping` while the runtime never emits it.** Consistent in
+   substance; it needs a note (CR-56).
+   - What the runtime emits stays inside the enum: §5 emits every received event except `ping`
+     (`10-spec/50-interfaces/messages-api-usage.md:136-137`), C001-REQ-0123 lists six types, and
+     the enum holds those six and `ping` (`message.schema.json:505-513`).
+   - A schema is the validity contract of the JSON form, not the list of what one producer emits.
+     The form also carries messages that an application or a test builds and round-trips
+     (C001-REQ-0118; C001-TS-01111 builds this one by hand), so a value that the runtime never
+     produces harms no consumer.
+   - C001-TS-01111 now passes as written: the stream-event message requires `type`, `uuid`,
+     `session_id`, `event` and `parent_tool_use_id` (`message.schema.json:494`), allows only
+     `null` for the last (`:517`) and no other field (`:519`); `{"type":"ping"}` meets the enum.
+   - The same comparison shows two older gaps between §5 and the enum: the `error` event and the
+     event types that the API adds later (CR-57).
+2. **D-015: C001-TS-02096.**
+   - Testable: the inputs and the three outputs are fixed, and request assembly takes the table as
+     an input. As built, `assemble(table, parts)` returns the request and the left-out parameters,
+     whose code is "model.unsupported_parameter" (`crates/oxigent-model/src/request.rs:102,
+     136-141, 183`).
+   - Consistent with C001-REQ-0219: disabled thinking counts as unsupported only when "the request
+     carries the effort level `xhigh` or `max`", and the rationale says "An effort level that this
+     requirement leaves out is not carried by the request, so it does not count against disabled
+     thinking." (`10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md:216-217`).
+   - Consistent with C001-IF-015: `max` is not among the entry's effort levels, so the effort is
+     left out, and `up_to_effort_high` then sends disabled thinking: "left out with that warning
+     when the request carries the effort xhigh or max (the effort itself is sent), and sent
+     otherwise" (`10-spec/50-interfaces/model-table.schema.json:45`). The parenthesis describes a
+     supported effort level; it does not contradict the scenario.
+   - Coverage row: still right. TS-02096 sits in the boundary column of C001-REQ-0219, next to
+     TS-02037 and TS-02095, which run at the system boundary
+     (`10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md:1279`), so the row does
+     not rest on the module-level scenario. The column note that CAP-06 gives such a scenario is
+     missing: CR-58.
+   - As P-01 decided, no end-to-end run checks this combination any more. The emission of a
+     left-out parameter as a diagnostic stays shown at the boundary by TS-02036 and TS-02095.
+3. **Round 25 against the text.**
+   - Q-pingevent-01: `ping` is in the enum (`message.schema.json:512`); C001-TS-01111 is unchanged
+     (no diff in CAP-01 acceptance). P-01's "probably T-125" is recorded as "C001-T-125" in the
+     extracted instruction (`10-spec/questions-log.md:722`); the plan revision confirms it.
+   - Q-ts02096level-01: no `@mock-http` tag and no `query()` (`acceptance.md:759-764`). The task
+     and test-plan parts are 20-plan.
+4. **DoD.** C001-DOD-002 still covers TS-02096, which runs as "an automated test in CI on Linux,
+   macOS and Windows" (`10-spec/70-dod.md:50`). C001-DOD-001 covers C001-TS-01111.
+
+### CR-56 — The message schema now accepts the stream event `ping`, while its descriptions still say that version 1 lists the values the SDK produces
+- **Severity:** minor
+- **Refs:** C001-IF-003, C001-IF-014, C001-REQ-0123, C001-TS-01111
+- **Evidence:**
+  - "Version 1 lists the values the SDK produces in CHG-001; Rust consumers also tolerate unknown types, subtypes, fields and values (C001-REQ-0117)." — `10-spec/50-interfaces/message.schema.json:5`
+  - "Raw Messages API stream event, passed through unchanged (C001-REQ-0123)." — `10-spec/50-interfaces/message.schema.json:500`
+  - `"message_stop",` and `"ping"` — `10-spec/50-interfaces/message.schema.json:511-512`
+  - "with partial messages on, every received event except `ping` is emitted as a stream event in order (C001-REQ-0123)." — `10-spec/50-interfaces/messages-api-usage.md:136-137`
+  - C001-REQ-0123 emits "each raw Messages API stream event of a model response (`message_start`, `content_block_start`, `content_block_delta` with text, input-JSON and thinking deltas, `content_block_stop`, `message_delta`, `message_stop`)" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:199`
+  - "| stream-event  | parent_tool_use_id | the event {"type":"ping"}     | holds "event": {"type":"ping"}      |" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:464`
+  - As built (supporting evidence): `if self.spec.partial_messages && event.event != "ping" {` — `crates/oxigent-core/src/session/mod.rs:752`
+- **Why it matters:**
+  - The widening itself is sound (check 1): the runtime still emits only values that the enum
+    holds.
+  - The schema's two descriptions now say otherwise. The top-level sentence says that version 1
+    lists the values the SDK produces, and the event description cites C001-REQ-0123, which lists
+    six types. The schema is the published contract of the CLI JSON-lines and json formats and of
+    transcripts (`message.schema.json:5`), so a reader of the schema alone expects `ping` records
+    that no run writes, and nothing leads to §5 or to D-014.
+  - Minor: documentation only; no behaviour changes.
+- **Suggested fix:**
+  - Add to the `event` description: "`ping` is valid in the JSON form, so that a message built by
+    an application or a test validates (C001-TS-01111), but the runtime never emits it
+    (C001-IF-014 §5; Q-pingevent-01, D-014)."
+  - End the top-level sentence with "… the values the SDK produces in CHG-001, and the stream event
+    type `ping` (D-014)".
+- **Status:** resolved at the 2026-12-02 fix verification (table "Fix verification of CR-56 to CR-58 — status")
+
+### CR-57 — C001-IF-014 §5 emits "every received event except `ping`", while the `error` event becomes a failure and the closed enum rejects event types that the API adds later
+- **Severity:** minor
+- **Refs:** C001-IF-014, C001-IF-003, C001-REQ-0123, C001-REQ-0117, C001-AC-0123.1, C001-IF-002
+- **Evidence:**
+  - "- Events `message_start`, `content_block_start`, `content_block_delta` (`text_delta`, `input_json_delta`, `thinking_delta`, `signature_delta`), `content_block_stop`, `message_delta`, `message_stop`, `ping`, `error`." — `10-spec/50-interfaces/messages-api-usage.md:132-134`
+  - "every received event except `ping` is emitted as a stream event in order (C001-REQ-0123)" — `10-spec/50-interfaces/messages-api-usage.md:136-137`
+  - "| SSE `error` event before any assistant message of the response was emitted | yes, as its `error.type` (for example `overloaded_error` as 529) | |" — `10-spec/50-interfaces/messages-api-usage.md:164`
+  - The `event.type` enum holds the six types of C001-REQ-0123 and `ping`, and no `error` — `10-spec/50-interfaces/message.schema.json:505-513`
+  - For content blocks the same schema accepts later types: "A content block type the Messages API added after this schema version (ContentBlock::Unknown)." — `10-spec/50-interfaces/message.schema.json:274`
+  - "A message the runtime produces itself carries no unknown field, so it validates against C001-IF-003." — `10-spec/50-interfaces/oxigent-protocol-api.md:48-49`
+  - As built (supporting evidence): `to_item` turns an event named `error` into `ModelFailure::StreamError` and passes every other event on (`crates/oxigent-model/src/http.rs:381-398`); the session forwards every event except `ping` (`crates/oxigent-core/src/session/mod.rs:752-758`).
+- **Why it matters:**
+  - (a) Read literally, §5 emits the `error` event as a stream-event message, which the schema
+    rejects. §7, the list of C001-REQ-0123 and the code make it a failure instead. A tester who
+    works from §5 writes a scenario that a correct implementation fails.
+  - (b) An event type that the API adds later (the streaming documentation announces such
+    additions; not re-checked online) is forwarded by §5 and by the code, and the message then
+    fails the closed enum: against the statement that a message the runtime produces validates
+    against C001-IF-003, and unlike the schema's rule for content blocks. C001-REQ-0123 lists six
+    types, so another reading drops the event. The two readings differ at the boundary: a
+    stream-event message or none.
+  - D-014 makes the enum look complete, which hides (b).
+  - Minor: (a) is a wording fix that §7 settles for a careful reader; (b) shows only when the API
+    adds an event type.
+- **Suggested fix:**
+  - In §5, write "every received event except `ping` and `error` (§7)".
+  - For (b), put Q-streamevent-01 to P-01 (questions block of this review). With the recommended
+    answer, make `event.type` a string whose description names the seven known types, as
+    `StopReason` does (`message.schema.json:102-105`), and say in §5 and in the rationale of
+    C001-REQ-0123 that other event types are forwarded unchanged. With the other answer, say in §5
+    that they are dropped, and change the forwarding.
+- **Status:** resolved at the 2026-12-02 fix verification (table "Fix verification of CR-56 to CR-58 — status")
+
+### CR-58 — C001-TS-02096 now runs below the system boundary without the `@unit` tag, note and coverage note that the CR-29 fix set as the convention, and its test table is not tied to C001-IF-015
+- **Severity:** minor
+- **Refs:** C001-TS-02096, C001-AC-0219.1, C001-REQ-0219, C001-IF-015, C001-DOD-002, C001-TS-0682
+- **Evidence:**
+  - "Scenario: C001-TS-02096 — An effort level left out does not count against disabled thinking", "Given a test model table, not the release table, whose entry for the model in use has thinking.disabled "up_to_effort_high" and the effort levels ["low", "medium", "high"], the thinking mode disabled and the effort option "max"", "When the test assembles the request for that model against the test table" and "And request assembly reports one warning with the code "model.unsupported_parameter" naming the effort parameter and none naming the thinking parameter" — `10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md:759-764`. The scenario has no tag and no note.
+  - "**Test conventions** (apply to every scenario unless the scenario says otherwise):" — `10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md:14`. The conventions define `@mock-http`, `@mock-model`, `@oracle` and `@unix` (`:16-34`), and nothing for a scenario below the system boundary.
+  - "`@unit` = the scenario runs as a unit test of the internal function it names, because no end-to-end run reaches the behaviour (the note below the scenario says why)." — `10-spec/20-capabilities/CAP-06-web-tools/acceptance.md:44-45`; "Below the system boundary (critic CR-29): an end-to-end run cannot reach this path" — `:1185`; "TS-0682 (`@unit`) appears in the C001-REQ-0634 row as a check below the system boundary; the boundary outcome of that requirement is TS-0683." — `:1422-1423`
+  - "Scenarios tagged `@unit` (C001-CAP-06) count under their capability's item as unit tests." — `10-spec/70-dod.md:18-19`
+  - "Release data compiled into oxigent-model (RK-10)" — `10-spec/50-interfaces/model-table.schema.json:5`; glossary "Model table": "Release data compiled into `oxigent-model`" — `10-spec/40-domain/glossary-delta.md:69`
+  - "THEN THE SDK SHALL leave that parameter out of the request and emit a warning diagnostic that names it." — `10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md:216`
+- **Why it matters:**
+  - Like C001-TS-0682, the scenario exercises a function of an implementation crate because no
+    end-to-end run reaches the case (D-015). Unlike it, nothing marks it so. A reader cannot tell
+    from the scenario that it never runs through `query()`, nor that "warning" means the entry that
+    request assembly returns, not the diagnostic that C001-REQ-0219 emits.
+  - "A test model table" is defined nowhere: C001-IF-015 and the glossary know only the release
+    data. Whether the test table must be valid against C001-IF-015 (`version` 1, the three aliases,
+    the required fields of each entry) is left to the test, so a test can use an entry that the
+    release format could not hold.
+  - The coverage row stays right (check 2), but unlike CAP-06 the coverage table does not say that
+    one of the row's scenarios runs below the boundary.
+  - Minor: the scenario is testable and its outcome is consistent with C001-REQ-0219 and
+    C001-IF-015 (check 2); P-01 chose its level.
+- **Suggested fix:**
+  - Tag C001-TS-02096 `@unit` and name in its When the request assembly of C001-COMP-002; define
+    the tag in the CAP-02 test conventions as CAP-06 does, and widen the DoD preamble's "`@unit`
+    (C001-CAP-06)" to C001-CAP-02.
+  - Add a note below the scenario: no release model has this entry and `query()` takes no other
+    table (D-015, Q-ts02096level-01); the diagnostic emission of a left-out parameter is shown at
+    the boundary by TS-02036 and TS-02095.
+  - In the Given, write "a model table valid against C001-IF-015 that the test builds in place of
+    the release table".
+  - Add under the coverage table: "TS-02096 (`@unit`) appears in the C001-REQ-0219 row as a check
+    below the system boundary."
+- **Status:** resolved at the 2026-12-02 fix verification (table "Fix verification of CR-56 to CR-58 — status")
+
+### Rubric (D-014 and D-015 set)
+The rows apply to the reviewed set only. No story, requirement, NFR or DoD item changed; their rows
+apply to the linked IDs read for consistency. The plan and ideation-readiness rubrics do not apply
+to this phase.
+
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | n/a: no story changed in the revision |
+| stories | S2 Value / outcome stated | n/a: no story changed in the revision |
+| stories | S3 INVEST | n/a: no story changed in the revision |
+| stories | S4 Every story has ≥ 1 requirement | pass |
+| stories | S5 Out of scope stated where a neighbour exists | n/a: no story changed in the revision |
+| stories | S6 Traces to the ideation | n/a: no story changed in the revision |
+| requirements | R1 Singular outcome | pass |
+| requirements | R2 Testable | pass |
+| requirements | R3 Unambiguous | CR-57 |
+| requirements | R4 Correct EARS pattern | pass |
+| requirements | R5 Implementation-free | pass |
+| requirements | R6 Complete | CR-57 |
+| requirements | R7 Consistent | CR-57 |
+| requirements | R8 Feasible | pass |
+| requirements | R9 Necessary | pass |
+| requirements | R10 Measurable values carry units and limits | pass |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass |
+| NFRs | N1 ISO 25010 category | n/a: no NFR in the set |
+| NFRs | N2 Metric with unit | n/a: no NFR in the set |
+| NFRs | N3 Threshold set | n/a: no NFR in the set |
+| NFRs | N4 Feasible method and environment | n/a: no NFR in the set |
+| NFRs | N5 Covered by a DoD item | n/a: no NFR in the set |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass |
+| acceptance | A2 Scenarios observable and concrete | CR-58 |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases present | pass |
+| acceptance | A5 `n/a` cells justified | pass |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | pass |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | n/a: no lifecycle in the set |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-56, CR-57 |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | pass |
+| DoD and index | O1 Every REQ and NFR covered | pass |
+| DoD and index | O2 Evidence types fit the statements | pass |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | pass |
+
+Notes on the rows marked pass:
+- **S4:** TR-01 is at 100 %; C001-US-0104, 0105 and 0204 list C001-REQ-0118, 0123 and 0219
+  (`CAP-01-query-api-and-agent-loop/stories.md:52, 62`; `CAP-02-model-client-and-auth/stories.md:52`).
+- **R1, R4, R12:** C001-REQ-0118 (ubiquitous), 0123 (optional-feature) and 0219
+  (unwanted-behaviour) are unchanged, with one SHALL each and the priorities of their stories.
+- **R2:** C001-REQ-0219 stays observable at the boundary through TS-02036, TS-02037 and TS-02095;
+  TS-02096 adds the module-level case.
+- **R5, R8 to R10:** no statement changed; TS-02096 names its effort levels and its rule value.
+- **A1, A3, A5:** TR-02 and TR-03 are at 100 %; TS-02096 checks one rule; the `n/a` cells of the
+  C001-REQ-0219 row keep their reasons.
+- **A4:** the unsupported-parameter cases of C001-REQ-0219 are TS-02036 and TS-02095.
+- **D1:** domain model §2.13 holds the disabled-thinking rule and the effort levels that TS-02096
+  uses.
+- **D4:** C001-COMP-001 provides C001-IF-003 (`10-spec/50-interfaces/README.md:14`);
+  C001-COMP-002 realizes C001-REQ-0123 and C001-REQ-0219 (`10-spec/60-architecture/architecture.md:57`).
+- **D5:** Round 25 records both decisions with P-01's words, and the Gate log row of 2026-12-02
+  quotes them (`change.md:52`).
+- **O1 to O3, X1:** check 4; the index counts equal `sdd trace 001`.
+
+Spec dimensions of the findings of this revision:
+
+| Dimension | Findings |
+|---|---|
+| Completeness | CR-57 |
+| Consistency | CR-56, CR-57, CR-58 |
+| Ambiguity | CR-57 |
+| Testability | CR-58 |
+
+### G2 readiness (D-014 and D-015)
+**Ready for the re-approval as far as this revision goes.** No blocker and no major is open among
+CR-56 to CR-58. Superseded by "Fix verification of CR-56 to CR-58 — G2 readiness" below.
+
+- Before the re-approval: CR-56 to CR-58 are small edits for the same pass. Q-streamevent-01
+  (CR-57) is not blocking; part (a) of CR-57 can be fixed without it.
+- At the re-approval, P-01 sees:
+  - that the message schema accepts a stream event type that the runtime never emits (CR-56);
+  - that C001-TS-02096 is checked below the system boundary, so no end-to-end run checks disabled
+    thinking with an effort level that the model does not offer.
+- Earlier findings keep their last recorded status; this review did not re-check them.
+
+**Reviewed set of the implementer hand-off revision re-review and its fix verification
+(2026-12-02).** The frontmatter now holds this revision's set, so the earlier set is reproduced
+here. The sentences "The set is in the frontmatter" and "appended at the end of the frontmatter
+list" in the section below refer to this list: [C001-REQ-0117, C001-REQ-0118, C001-REQ-0144,
+C001-REQ-0209, C001-REQ-0219, C001-REQ-0232, C001-REQ-0506, C001-REQ-0627, C001-REQ-0635,
+C001-REQ-0717, C001-REQ-0720, C001-REQ-0749, C001-REQ-0764, C001-REQ-0768, C001-REQ-0119,
+C001-REQ-0134, C001-REQ-0138, C001-REQ-0205, C001-REQ-0227, C001-REQ-0230, C001-REQ-0617,
+C001-REQ-0618, C001-REQ-0620, C001-REQ-0621, C001-REQ-0624, C001-REQ-0625, C001-REQ-0629,
+C001-REQ-0712, C001-REQ-0715, C001-REQ-0719, C001-REQ-0725, C001-REQ-0738, C001-REQ-0757,
+C001-REQ-0763, C001-REQ-0767, C001-REQ-0834, C001-REQ-1004, C001-AC-0117.1, C001-AC-0118.1,
+C001-AC-0138.1, C001-AC-0144.1, C001-AC-0209.1, C001-AC-0219.1, C001-AC-0232.1, C001-AC-0506.1,
+C001-AC-0617.1, C001-AC-0620.1, C001-AC-0625.1, C001-AC-0627.1, C001-AC-0629.1, C001-AC-0635.1,
+C001-AC-0717.1, C001-AC-0720.1, C001-AC-0725.1, C001-AC-0749.1, C001-AC-0764.1, C001-AC-0767.1,
+C001-AC-0768.1, C001-TS-01033, C001-TS-01074, C001-TS-01087, C001-TS-01109, C001-TS-01110,
+C001-TS-01111, C001-TS-02020, C001-TS-02095, C001-TS-02096, C001-TS-02097, C001-TS-02098,
+C001-TS-02099, C001-TS-0511, C001-TS-0512, C001-TS-0687, C001-TS-0688, C001-TS-0689,
+C001-TS-0690, C001-TS-0691, C001-TS-0725, C001-TS-0729, C001-TS-0734, C001-TS-07503,
+C001-TS-07504, C001-TS-07505, C001-TS-0788, C001-TS-01065, C001-TS-02036, C001-TS-0643,
+C001-TS-0648, C001-TS-0686, C001-TS-0728, C001-TS-0789, C001-TS-0790, C001-US-0104,
+C001-US-0109, C001-US-0202, C001-US-0204, C001-US-0207, C001-US-0501, C001-US-0601,
+C001-US-0602, C001-US-0703, C001-US-0706, C001-US-0707, C001-NFR-003, C001-DOD-001,
+C001-DOD-002, C001-DOD-005, C001-DOD-006, C001-DOD-007, C001-DOD-016, C001-DOD-035, C001-IF-001,
+C001-IF-002, C001-IF-003, C001-IF-010, C001-IF-011, C001-IF-012, C001-IF-014, C001-IF-015,
+C001-COMP-003, C001-COMP-013, C001-CON-12, C001-CON-13, C001-REQ-0772, C001-AC-0772.1,
+C001-REQ-0729, C001-REQ-0732, C001-REQ-0736, C001-REQ-0741, C001-REQ-1224, C001-REQ-1235,
+C001-AC-1224.1, C001-AC-1235.1, C001-TS-0642, C001-TS-0692, C001-TS-0693, C001-TS-07507,
+C001-TS-0791, C001-TS-0793, C001-TS-1235, C001-TS-1282, C001-TS-1335, C001-US-1206,
+C001-US-1208, C001-DOD-012, C001-COMP-005, C001-IF-004]
+
+### Fix verification of CR-56 to CR-58 (2026-12-02)
+
+**Scope.** This sub-section verifies the fixes for CR-56 to CR-58 and reviews the IDs changed or
+added since the review above, with the IDs linked to them. The IDs added for this verification are
+appended at the end of the frontmatter list, from C001-TS-01112 on; the earlier IDs of the list are
+unchanged. The set comprises:
+- P-01's answer to Q-streamevent-01, "Forward + open the enum (Recommended)" (questions-log Round
+  26, `10-spec/questions-log.md:735-749`);
+- C001-IF-003: the top-level description, the `event` description and the open `event.type`
+  (`10-spec/50-interfaces/message.schema.json:5, 499-537`);
+- C001-IF-014 §5 (`10-spec/50-interfaces/messages-api-usage.md:135-140`), read with §7;
+- C001-REQ-0123 (statement and rationale), the heading of C001-AC-0123.1, the new C001-TS-01112
+  and C001-TS-01113, the note under them and the C001-REQ-0123 coverage row;
+- C001-TS-02096 with its note, the `@unit` convention of C001-CAP-02, the coverage note and the
+  70-dod preamble;
+- the linked IDs read for consistency: C001-REQ-0117, 0125 and 0126; C001-TS-01047; C001-TS-02040
+  and 02072, which the C001-REQ-0123 coverage row now cites; C001-IF-002 §1 and §3; C001-DOD-001,
+  002 and 006; C001-COMP-002; C001-US-0105; the index counts.
+
+Not in the set:
+- 20-plan: C001-T-125 and `60-test-plan.md` take the two new scenarios and the schema copy, and
+  the G3 re-approval covers them;
+- every finding other than CR-56 to CR-58, which keeps its last recorded status.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC with scenarios, 16
+  NFR, 970 TS mapped, 133 tasks); "open items: 4".
+- `git diff` of `10-spec/`.
+- Read as supporting evidence for as-built statements only:
+  `crates/oxigent-core/src/session/mod.rs` (forwarding, and the synthetic `message_stop` at a
+  retry) and `crates/oxigent-model/src/http.rs` (`to_item`).
+
+**Limitations.** The JSON Schema was read, not validated by a tool: the `anyOf` of `event.type` was
+checked by hand against the examples of C001-TS-01111 and C001-TS-01112.
+
+### Fix verification of CR-56 to CR-58 — status
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-56 | minor | resolved | Top-level description: "Version 1 lists the values the SDK produces in CHG-001, and the stream event type ping, which the runtime never emits (D-014)." (`10-spec/50-interfaces/message.schema.json:5`); `event` description: "ping is valid in the JSON form, so that a message built by an application or a test validates (C001-TS-01111), but the runtime never emits it (C001-IF-014 section 5; Q-pingevent-01, D-014)." (`:500`). Both are the suggested wording |
+| CR-57 | minor | resolved | (a) "every received event except `ping` and `error` (§7) is emitted as a stream event in order (C001-REQ-0123)" (`10-spec/50-interfaces/messages-api-usage.md:136-137`); C001-REQ-0123 emits each event "other than `ping` and `error`" (`10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:199`). (b) Q-streamevent-01: "Forward + open the enum (Recommended)" (`10-spec/questions-log.md:748`); `event.type` accepts the seven known types, and "Any other string except error is a type the Messages API added after this schema version" (`message.schema.json:505-534`); §5: "An event of a type that the API adds after this release is among them: it is forwarded unchanged, and C001-IF-003 accepts its type" (`messages-api-usage.md:137-139`); the rationale of C001-REQ-0123: "The list in the statement names the event types known in CHG-001 and is no closed set" (`requirements.md:200`); C001-TS-01112 checks the forwarding and the schema (`10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:572-587`), C001-TS-01113 the dropped `ping` (`:589-597`). New: CR-59 |
+| CR-58 | minor | resolved | `@unit` (`10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md:761`), defined in the CAP-02 conventions "as in C001-CAP-06" (`:35-36`); Given "a model table valid against C001-IF-015 that the test builds in place of the release table" (`:763`); When "the test calls the request assembly function of C001-COMP-002" (`:765`); the note "Below the system boundary (critic CR-58)" says that the left-out parameter "is the entry that request assembly returns, not the warning diagnostic of C001-REQ-0219" (`:770-775`); the coverage note (`:1314-1315`); the DoD preamble: "Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06)" (`10-spec/70-dod.md:18`) |
+
+### Fix verification of CR-56 to CR-58 — summary
+Open in the reviewed set after this verification:
+
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 2 |
+
+- CR-56 to CR-58 are resolved.
+- New, both minor: CR-59 (test designer) and CR-60 (spec writer).
+- Nothing for P-01 to decide.
+
+### Fix verification of CR-56 to CR-58 — brief-specific checks
+1. **Q-streamevent-01 against the text.** Consistent.
+   - The answer is applied where the option said: the schema accepts a later type
+     (`message.schema.json:518-533`), §5 forwards it (`messages-api-usage.md:137-139`), and the
+     rationale of C001-REQ-0123 makes its list open (`requirements.md:200`). The code already
+     forwards it (`crates/oxigent-core/src/session/mod.rs:752`).
+   - The cost that P-01 accepted, "the schema no longer catches a misspelt event type"
+     (`questions-log.md:743`), shows in the `type` description, which calls any other string
+     except `error` a later type (`message.schema.json:505`).
+   - The two branches of the `anyOf` are disjoint: the second excludes the seven known types and
+     `error` (`:521-531`). `{"type":"ping"}` of C001-TS-01111 meets the first; `future_event` and
+     `block_annotation` of C001-TS-01112 meet the second. The `event` object still requires `type`
+     and allows other fields (`:501-503`), so the examples' `data`, `index` and `label` validate.
+2. **The schema still rejects `error` as a stream event type.** This is consistent with
+   Q-streamevent-01 and C001-IF-014 §7, so it is not a finding.
+   - Q-streamevent-01 asked only about a type that is "not one of C001-REQ-0123's six types, nor
+     ping or error" (`questions-log.md:739`). Its answer opens the enum for those types and leaves
+     `error` as it was.
+   - §7 makes an `error` event a failure, retried "before any assistant message of the response
+     was emitted" and not after (`messages-api-usage.md:166-167`); §5 and C001-REQ-0123 exclude it
+     from the stream events. As built, the model client turns it into `ModelFailure::StreamError`
+     before the session sees it (`crates/oxigent-model/src/http.rs:383-395`). No message that the
+     runtime produces carries it, so "error never appears" (`message.schema.json:505`) holds, and
+     the schema keeps a check that an open string would lose.
+   - Unlike `ping`, which D-014 made valid for messages that an application or a test builds, an
+     application-built event of type `error` fails the schema. The Rust type holds any JSON
+     (`pub event: serde_json::Value`, `10-spec/50-interfaces/oxigent-protocol-api.md:250`),
+     including an event without `type`, which the schema also rejects (`message.schema.json:502`).
+     The schema promises validity for what the runtime produces ("A message the runtime produces
+     itself carries no unknown field, so it validates against C001-IF-003.",
+     `oxigent-protocol-api.md:48-49`), so this difference breaks no stated promise.
+   - No scenario checks the exclusion itself with partial messages on: CR-59.
+3. **C001-REQ-0123 as changed.** It keeps one SHALL and the optional-feature pattern, and it is
+   Should, like C001-US-0105. The statement says "each … other than `ping` and `error`" and lists
+   the six known types in parentheses. The rationale settles that the list is not closed, and
+   C001-TS-01112 pins that reading. The AC heading follows the statement (`acceptance.md:548`).
+4. **C001-TS-01112 and C001-TS-01113.**
+   - C001-TS-01112: the seven scripted events come out as seven stream-event messages in order
+     (`acceptance.md:575-577`). The later event keeps every field (`:578`), validates against
+     C001-IF-003 (`:579`) and leaves the turn successful (`:580`). The examples cover a nested
+     payload, a bare type, and an `index` before its block's `content_block_start`.
+   - C001-TS-01113: two `ping` events among six others give exactly six stream-event messages
+     (`:592-595`).
+   - Both run at the mock model client seam, like every CAP-01 scenario, and the session's filter
+     sits at that seam (`session/mod.rs:752`). Nothing exercises the path of a later type through
+     the HTTP client's server-sent-event parsing. As built, `to_item` passes on every event other
+     than `error` (`http.rs:381-398`). Not a finding for this set.
+5. **CR-58 and the DoD.** C001-DOD-002 keeps "test-report" evidence for CAP-02 (`70-dod.md:50`).
+   The preamble counts TS-02096 as a unit test under it, as C001-DOD-006 does for CAP-06 in its
+   own row (`:54`). C001-DOD-001 covers C001-TS-01112 and 01113 through C001-REQ-0101...0154
+   (`:49`).
+
+### CR-59 — The `error` exclusion of C001-REQ-0123 is checked by no scenario with partial messages on; its error cell cites two scenarios that run with partial messages off
+- **Severity:** minor
+- **Refs:** C001-REQ-0123, C001-AC-0123.1, C001-TS-02040, C001-TS-02072, C001-TS-01113, C001-REQ-0126
+- **Evidence:**
+  - "WHERE partial messages are enabled, THE SDK SHALL emit a stream-event message carrying each raw Messages API stream event of a model response other than `ping` and `error`" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:199`
+  - "| C001-REQ-0123 | TS-01044 | TS-01045, TS-01112 | TS-01045, TS-01112, TS-01113 | C001-TS-02040, C001-TS-02072 (an error event ends the response as a failure, C001-IF-014 §7; cut streams are C001-REQ-0125) |" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:1343`
+  - "An `error` event of the response stream is not emitted as a stream event: it ends the response as a failure (C001-IF-014 §7), which C001-TS-02040 (retried) and C001-TS-02072 (failure after the last retry) cover." — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:599-601`
+  - "Given the mock server answers request 1 with <failure> and request 2 with a successful response" with the example "HTTP 200 whose event stream holds message_start and then an error event of type "overloaded_error"" — `10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md:818, 830`; "Given a maximum of 0 retries, no fallback model and the mock server answers request 1 with <failure>" — `:961`. No scenario of the CAP-02 acceptance file enables partial messages.
+  - "WHERE partial messages are disabled, which is the default, THE SDK SHALL NOT emit stream-event messages." — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:223`
+  - For `ping` the exclusion has its scenario: "And no stream-event message holds an event of type "ping"" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:595`
+  - As built (supporting evidence): only the HTTP model client turns an `error` event into a failure (`crates/oxigent-model/src/http.rs:383-395`); the session drops only `ping` (`crates/oxigent-core/src/session/mod.rs:752`).
+- **Why it matters:**
+  - With partial messages off, no stream-event message is emitted at all (C001-REQ-0126). So
+    TS-02040 and TS-02072 pass whether or not an implementation emits the `error` event as a
+    stream-event message before it fails the response. They show the failure of §7, not the
+    exclusion that the statement now makes, so the error cell claims coverage that it does not
+    have.
+  - The exclusion happens in the HTTP model client, below the mock model client seam of every
+    CAP-01 scenario. A scenario modelled on C001-TS-01113 at that seam would script an `error`
+    event that the as-built session forwards. The check needs the mock HTTP server, which the
+    CAP-01 test conventions do not define (`acceptance.md:14-30`).
+  - Minor: the note states the rule, and the as-built client converts the event before the
+    session sees it.
+- **Suggested fix:**
+  - Add a scenario to C001-AC-0123.1 tagged `@mock-http`. Define the tag in the CAP-01
+    conventions by reference to CAP-02's, as CAP-02 refers to CAP-01 for `@mock-model`. The
+    scenario: partial messages enabled; request 1 answered with HTTP 200 whose event stream holds
+    `message_start` and then an `error` event of type "overloaded_error"; request 2 answered with
+    a successful response. Then no stream-event message holds an event of type "error", and the
+    result message has subtype "success".
+  - Limit the Then to those two outcomes, because the stream events of request 1 before the
+    failure also depend on C001-REQ-0125. As built, the session closes the open response with a
+    synthetic `message_stop` before the retry message (`session/mod.rs:761-764`).
+  - Cite the new scenario in the error cell; TS-02040 and TS-02072 can stay in the note.
+- **Status:** open
+
+### CR-60 — The index counts miss the two new scenarios
+- **Severity:** minor
+- **Refs:** C001-TS-01112, C001-TS-01113, C001-AC-0123.1, C001-CAP-01
+- **Evidence:**
+  - "C001-REQ-0101 to C001-REQ-0154 (54) | 54 | 111 |" — `10-spec/00-index.md:58`
+  - "| TS | 968 |" — `10-spec/00-index.md:107`
+  - "All counts date from the critic fixes of spec step 7 of the 2026-12-02 revision (Q-revscope-01)." — `10-spec/00-index.md:93`
+  - `sdd trace 001`: "TR-08 Every TS mapped to ≥ 1 TC: 970 / 970 (100%)". The CAP-01 acceptance file holds 113 `Scenario:` and `Scenario Outline:` headings; the counts of the other capabilities equal the index.
+- **Why it matters:**
+  - The index again disagrees with the trace, by the two scenarios of this fix pass. CR-51 closed
+    this gap for the last revision, and the checks of the review above found it closed.
+  - The note dates the counts from "the critic fixes of spec step 7 of the 2026-12-02 revision".
+    This revision's critic fixes have the same date, so the note no longer tells which text the
+    counts describe.
+  - Minor: the note sends a reader to `sdd trace 001` for live counts.
+- **Suggested fix:** Set the CAP-01 TS cell to 113 and the TS count to 970, and date the note from
+  the D-014 / D-015 revision (Q-streamevent-01).
+- **Status:** open
+
+### Fix verification of CR-56 to CR-58 — rubric
+The rows apply to the IDs of this verification only. The plan and ideation-readiness rubrics do
+not apply to this phase.
+
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | n/a: no story changed |
+| stories | S2 Value / outcome stated | n/a: no story changed |
+| stories | S3 INVEST | n/a: no story changed |
+| stories | S4 Every story has ≥ 1 requirement | pass |
+| stories | S5 Out of scope stated where a neighbour exists | n/a: no story changed |
+| stories | S6 Traces to the ideation | n/a: no story changed |
+| requirements | R1 Singular outcome | pass |
+| requirements | R2 Testable | pass |
+| requirements | R3 Unambiguous | pass |
+| requirements | R4 Correct EARS pattern | pass |
+| requirements | R5 Implementation-free | pass |
+| requirements | R6 Complete | pass |
+| requirements | R7 Consistent | pass |
+| requirements | R8 Feasible | pass |
+| requirements | R9 Necessary | pass |
+| requirements | R10 Measurable values carry units and limits | n/a: C001-REQ-0123 holds no measurable value |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass |
+| NFRs | N1 ISO 25010 category | n/a: no NFR in the set |
+| NFRs | N2 Metric with unit | n/a: no NFR in the set |
+| NFRs | N3 Threshold set | n/a: no NFR in the set |
+| NFRs | N4 Feasible method and environment | n/a: no NFR in the set |
+| NFRs | N5 Covered by a DoD item | n/a: no NFR in the set |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass |
+| acceptance | A2 Scenarios observable and concrete | pass |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases present | CR-59 |
+| acceptance | A5 `n/a` cells justified | pass |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | n/a: no entity in the set |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | n/a: no lifecycle in the set |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | pass |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | pass |
+| DoD and index | O1 Every REQ and NFR covered | pass |
+| DoD and index | O2 Evidence types fit the statements | pass |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | CR-60 |
+
+Notes on the rows marked pass:
+- **S4:** C001-US-0105 still lists C001-REQ-0123 (`CAP-01-query-api-and-agent-loop/stories.md:62`);
+  TR-01 is at 100 %.
+- **R1, R3, R4, R12:** check 3.
+- **R2:** C001-TS-01112 and C001-TS-01113 decide the later-type and `ping` parts at the boundary.
+  The `error` part is testable too; its missing scenario is CR-59.
+- **R5:** the statement names event types of the Messages API, the interface that the SDK
+  consumes, not a design.
+- **R6, R7:** the rationale states the `error` case with C001-IF-014 §7; §5, the schema, the
+  statement and Q-streamevent-01 agree (checks 1 and 2).
+- **R8:** as built, the session already forwards a later type and drops `ping`
+  (`session/mod.rs:752`).
+- **R9:** the change cites Q-streamevent-01 and C001-REQ-0117.
+- **A1, A3, A5:** TR-02 and TR-03 are at 100 %, and each new scenario checks one rule. The abuse
+  cell "n/a: events pass through unchanged" still holds for a later type, which the SDK forwards
+  without interpreting it.
+- **A2:** the new scenarios give event sequences, payloads and counts; TS-02096 gives its table,
+  inputs and outputs.
+- **D3:** C001-IF-003 says what `event.type` accepts and why `error` never appears; C001-IF-014 §5
+  names both exclusions.
+- **D4:** C001-COMP-002 owns request assembly (`10-spec/60-architecture/architecture.md:60`), which
+  TS-02096 now names.
+- **D5:** Round 26 records Q-streamevent-01 with three options, two rejected candidates and the
+  answer (`questions-log.md:739-749`).
+- **O1 to O3:** check 5; TR-05 is at 100 %.
+
+Spec dimensions of the findings of this verification:
+
+| Dimension | Findings |
+|---|---|
+| Testability | CR-59 |
+| Traceability | CR-60 |
+
+### Fix verification of CR-56 to CR-58 — why no further findings
+With two findings, each rubric section applied gets a paragraph.
+
+- **Stories.** No story text changed (`git diff`). C001-US-0105 still lists C001-REQ-0123, and
+  nothing else in the set touches a story.
+- **Requirements.** Only C001-REQ-0123 changed. Its exclusions match C001-IF-014 §5 and §7 and the
+  schema. Its rationale and C001-TS-01112 leave one reading: every event except `ping` and
+  `error`. C001-REQ-0117, 0125 and 0126 were read against it, and none contradicts the change:
+  - 0117 is the same forward-compatibility rule for messages, and the rationale cites it;
+  - 0125 still closes a cut stream;
+  - 0126 keeps stream events off by default.
+- **Acceptance.** The new scenarios are concrete and observable through the message stream and the
+  schema. TS-02096 now states its level, its table and its outcome (CR-58). The `n/a` cells of the
+  C001-REQ-0123 row keep credible reasons. The one gap is the `error` exclusion (CR-59).
+- **Domain, interfaces, architecture.** The schema change is consistent in itself (check 1), with
+  C001-IF-014 §5 and §7 (check 2), and with C001-IF-002 §3, whose `event` holds any JSON. No
+  entity, lifecycle or component changed.
+- **DoD and index.** The DoD preamble now names both `@unit` capabilities, and TR-05 is at 100 %.
+  The one gap is the index counts (CR-60).
+
+### Fix verification of CR-56 to CR-58 — G2 readiness
+**Ready for the re-approval as far as this revision goes.** No blocker and no major is open among
+CR-56 to CR-60. This supersedes "G2 readiness (D-014 and D-015)" above.
+
+- Before the re-approval: CR-59 (test designer) and CR-60 (spec writer) are small edits for the
+  same pass. Neither needs P-01.
+- At the re-approval, P-01 sees:
+  - the open `event.type` of C001-IF-003 (Q-streamevent-01): it accepts any type except `error`,
+    so the schema no longer catches a misspelt event type;
+  - `ping` valid in the schema but never emitted (D-014; CR-56);
+  - C001-TS-02096 checked below the system boundary (D-015; CR-58).
+- D-014 and D-015 stay open in `change.md` until G2 and G3 are approved again (Round 25).
+- Earlier findings other than CR-56 to CR-58 keep their last recorded status; this verification
+  did not re-check them.
 
 ## Revision re-review — implementer hand-off revision (2026-12-02)
 
