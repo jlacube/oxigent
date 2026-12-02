@@ -21,6 +21,7 @@ crate's tests (`tests/table.rs`).
 - **Thinking:** `adaptive` marks the models that offer adaptive thinking (C001-REQ-0217);
   `enabled` marks the models that still accept `{type: "enabled", budget_tokens}` (Opus 4.6,
   Sonnet 4.6, Haiku 4.5); `disabled` is `rejected` for the Fable models, Opus 5.5 and Sonnet 5.5
-  and `up_to_effort_high` for Opus 5 and Haiku 5.5, and absent (accepted) for the others.
+  and `up_to_effort_high` for Opus 5 and Haiku 5.5, `accepted` for Sonnet 5, and absent (which
+  also means accepted) for the others.
 - **Prior read:** `required` for Opus 4.6, Sonnet 4.6 and Haiku 4.5 (RC-12: "Opus 4.6, Haiku 4.5 and
   older models"); `relaxed` for the later models.

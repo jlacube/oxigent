@@ -224,6 +224,20 @@ pub fn assemble(table: &ModelTable, parts: &RequestParts<'_>) -> Assembled {
     body.insert("system".to_owned(), Value::Array(vec![system_block]));
     body.insert("messages".to_owned(), Value::Array(messages));
 
+    // The effort is decided first (C001-REQ-0219): a level the table does not offer is left out
+    // and does not count against disabled thinking (C001-TS-02096).
+    let mut effort_sent = None;
+    let mut effort_left_out = None;
+    if let Some(effort) = parts.effort {
+        if table.supports_effort(model, effort) {
+            effort_sent = Some(effort);
+        } else {
+            effort_left_out = Some(UnsupportedParameter {
+                parameter: format!("effort ({})", effort_text(effort)),
+                model: model.to_owned(),
+            });
+        }
+    }
     let thinking = match parts.thinking {
         Some(t) => Some(t),
         None if table.offers_adaptive_thinking(model) => Some(Thinking::Adaptive),
@@ -241,8 +255,13 @@ pub fn assemble(table: &ModelTable, parts: &RequestParts<'_>) -> Assembled {
                 table.supports_enabled_thinking(model),
                 "thinking (enabled)",
             ),
-            // The model-table format cannot mark disabled thinking as unsupported (defect D-002).
-            Thinking::Disabled => (json!({"type": "disabled"}), true, "thinking (disabled)"),
+            // The table's disabled-thinking rule with the effort the request carries
+            // (C001-IF-015 `thinking.disabled`; Q-modeltable-01, defect D-002).
+            Thinking::Disabled => (
+                json!({"type": "disabled"}),
+                table.sends_disabled_thinking(model, effort_sent),
+                "thinking (disabled)",
+            ),
         };
         if supported {
             body.insert("thinking".to_owned(), value);
@@ -253,19 +272,13 @@ pub fn assemble(table: &ModelTable, parts: &RequestParts<'_>) -> Assembled {
             });
         }
     }
-    if let Some(effort) = parts.effort {
-        if table.supports_effort(model, effort) {
-            body.insert(
-                "output_config".to_owned(),
-                json!({"effort": effort_text(effort)}),
-            );
-        } else {
-            left_out.push(UnsupportedParameter {
-                parameter: format!("effort ({})", effort_text(effort)),
-                model: model.to_owned(),
-            });
-        }
+    if let Some(effort) = effort_sent {
+        body.insert(
+            "output_config".to_owned(),
+            json!({"effort": effort_text(effort)}),
+        );
     }
+    left_out.extend(effort_left_out);
     Assembled {
         request: ModelRequest::new(Value::Object(body)),
         left_out,

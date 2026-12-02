@@ -226,7 +226,8 @@
       "max_output_tokens": 128000,
       "thinking": {
         "adaptive": true,
-        "enabled": false
+        "enabled": false,
+        "disabled": "accepted"
       },
       "effort": [
         "low",
