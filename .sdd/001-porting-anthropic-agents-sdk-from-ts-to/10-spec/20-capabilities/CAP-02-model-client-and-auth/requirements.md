@@ -15,8 +15,9 @@ crate `oxigent-model` (ideation §8, Q-names-02). Greenfield change: requirement
 difference from `@anthropic-ai/claude-agent-sdk` 0.3.332 (C001-DEC-007, C001-DEC-008, DOD-G-07).
 The *model table* (called the model capability table in C001-CAP-04 and C001-CAP-10) is release
 data: model aliases, the default model and, per model ID, the context window in tokens (used by
-C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04, and prices
-(RC-05, RC-06, RC-08, RK-10).
+C001-REQ-1002), thinking and effort support with the rule for disabled thinking (C001-REQ-0219),
+the prior-read rule of C001-CAP-04, and prices with optional price tiers (C001-REQ-0232) (RC-05,
+RC-06, RC-08, RK-10; format C001-IF-015, extended by Q-modeltable-01, defect D-002).
 
 ### C001-REQ-0201 — Send an API key in the x-api-key header
 - **Pattern:** optional-feature
@@ -120,8 +121,8 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 
 ### C001-REQ-0209 — Warn about a slow key helper
 - **Pattern:** event-driven
-- **Statement:** WHEN a key-helper run takes longer than 10 seconds, THE SDK SHALL emit a warning diagnostic (C001-REQ-0151) that names the slow helper without its output.
-- **Rationale:** RC-34 item 4 (warning when the helper is slower than 10 s).
+- **Statement:** WHEN a key-helper run takes longer than 10 seconds, THE SDK SHALL emit a warning diagnostic (C001-REQ-0151) that names the helper by its credential source (C001-REQ-0205) and contains neither the helper command nor its output.
+- **Rationale:** RC-34 item 4 (warning when the helper is slower than 10 s). Q-keyhelpertext-01 (10-spec questions-log Round 17, defect D-009): a command line can carry secrets (NFR-D-03), so the warning names the source, `option:key_helper` or `settings:apiKeyHelper` (C001-IF-003), never the command text; code ERR-DIAG-009 ([errors.md](../../50-interfaces/errors.md) §5).
 - **Stories:** C001-US-0202
 - **Priority:** Should
 - **Acceptance:** C001-AC-0209.1
@@ -212,8 +213,8 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 
 ### C001-REQ-0219 — Leave out unsupported thinking or effort
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF the model table marks the configured thinking mode or effort level as unsupported by the model in use, THEN THE SDK SHALL leave that parameter out of the request and emit a warning diagnostic that names it.
-- **Rationale:** Story C001-US-0204 leaves the response to an unsupported combination to requirements; RC-06. For a model ID absent from the model table the SDK sends the configured parameters unchanged, so a gateway model works without a table entry.
+- **Statement:** IF the model table marks the configured thinking mode or effort level as unsupported by the model in use, the disabled thinking mode counting as unsupported where the table records that the model rejects it, or that the model accepts it only up to effort level `high` and the request carries the effort level `xhigh` or `max`, THEN THE SDK SHALL leave that parameter out of the request and emit a warning diagnostic that names it.
+- **Rationale:** Story C001-US-0204 leaves the response to an unsupported combination to requirements; RC-06. For a model ID absent from the model table the SDK sends the configured parameters unchanged, so a gateway model works without a table entry. The per-model rule for disabled thinking (accepted, rejected, or accepted only up to effort level `high`) is a field of the model table: Q-modeltable-01 (10-spec questions-log Round 18, defect D-002; C001-IF-015). An effort level that this requirement leaves out is not carried by the request, so it does not count against disabled thinking.
 - **Stories:** C001-US-0204
 - **Priority:** Should
 - **Acceptance:** C001-AC-0219.1
@@ -326,8 +327,8 @@ C001-REQ-1002), thinking and effort support, the prior-read rule of C001-CAP-04,
 
 ### C001-REQ-0232 — Estimate the cost of a session
 - **Pattern:** ubiquitous
-- **Statement:** THE SDK SHALL compute the total estimated cost in USD of a session as the sum, over its model requests, of each token count and web-search request count multiplied by the price that the release's model table gives for that model.
-- **Rationale:** RC-05 (client-side estimate from a per-model price table, not the bill); F-29 (`total_cost_usd`). The budget compares this value (C001-REQ-0133).
+- **Statement:** THE SDK SHALL compute the total estimated cost in USD of a session as the sum, over its model requests, of each token count and web-search request count multiplied by the price that the release's model table gives for that model, the input and output prices taken from the price tier that the request's prompt tokens fall in where the table gives price tiers for that model, and the cache-read, cache-write and web-search prices always taken from the model's base prices.
+- **Rationale:** RC-05 (client-side estimate from a per-model price table, not the bill); F-29 (`total_cost_usd`). The budget compares this value (C001-REQ-0133). Price tiers by prompt length (for example Haiku 5.5): Q-modeltable-01 (10-spec questions-log Round 18, defect D-002), whose answer gives a tier input and output prices only; tier format C001-IF-015 (critic CR-45). Prompt tokens count cache reads and cache writes and no output tokens, as Anthropic's long-context pricing counts them (glossary, "Prompt tokens").
 - **Stories:** C001-US-0207
 - **Priority:** Must
 - **Acceptance:** C001-AC-0232.1

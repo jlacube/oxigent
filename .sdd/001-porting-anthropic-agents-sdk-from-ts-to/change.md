@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:136f3c98e0180b7b44debe7553966b04ed0dd23b9639590e9107be71ffa3a8ab", approved_at: 2026-11-29, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:d595090903ce2fce29e60c8ddf86eaafaee730d50455aa0ad7e20287db9c2cb7", approved_at: 2026-11-29, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:2ed9f29ef36e2056a07805ad1a20dc8397d92dfeb1576a5b45ca7536ea4c1abf", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:d595090903ce2fce29e60c8ddf86eaafaee730d50455aa0ad7e20287db9c2cb7", approved_at: 2026-11-29, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -24,6 +24,8 @@ defects:
   - { id: D-009, ref: C001-TS-02020, summary: "errors.md ERR-DIAG-009 words warning auth.key_helper_slow as 'key helper <command> took longer than 10 s', naming the command, but C001-TS-02020 uses the key-helper command 'sleep <seconds>; echo key-slow-9d1e' and requires that no diagnostic record contains 'key-slow-9d1e', which the command text holds; either the warning names the helper by its credential source (option:key_helper, settings:apiKeyHelper) or the scenario's canary must not appear in the command", reporter: "Jerome LACUBE", date: 2026-12-01, status: open, resolution: null, closed_at: null }
   - { id: D-010, ref: C001-TS-0512, summary: "C001-TS-0512 lists 'env FOO=1 diff file.txt other.txt' as a command whose exit status 1 is a valid result, but C001-IF-012 §9 decides the exit-code rule of C001-REQ-0506 on the first subcommand after the stripping of C001-IF-011 §4.3, which explicitly does not strip env, so the command name is env, which is not a listed command, and the result is an error; either §4.3 or §9 strips env (with its assignments) for the exit-code rule, or the row is dropped", reporter: "Jerome LACUBE", date: 2026-12-01, status: open, resolution: null, closed_at: null }
   - { id: D-011, ref: C001-TS-0790, summary: "C001-TS-0790 needs all 100 updates saved, but storage-layout §5 update locks (try_lock every 50 ms, 5 s timeout) let one writer starve the other: on slow Windows disks 50 back-to-back saves exceed 5 s and the waiting save times out (6 CI failures); needs a fair or blocking lock wait, a longer timeout, or a relaxed scenario", reporter: "Jerome LACUBE", date: 2026-12-02, status: open, resolution: null, closed_at: null }
+  - { id: D-012, ref: C001-REQ-0749, summary: "Bash calls that ask only because of a redirect or tee target (C001-IF-011 §4.6) get a suggestion that does not approve the call (make > /tmp/x gets Bash(make)) or none (echo hi > /tmp/x), against C001-REQ-0749; fix needs Edit/Read rules for the targets in the C001-IF-011 §9 Bash row plus code. Found by the architect in the 2026-12-02 revision; P-01 Q-bashredirsuggest-01: fix later", reporter: "Jerome LACUBE", date: 2026-12-02, status: open, resolution: null, closed_at: null }
+  - { id: D-013, ref: C001-REQ-0749, summary: "Bash calls with a subcommand starting with an assignment that no allow rule can match (C001-REQ-0732) get a suggestion that does not approve the call (FOO=bar make && cargo build gets only Bash(cargo build)), against the intent of C001-REQ-0749; critic CR-52, P-01 Q-bashassignsuggest-01: fold into D-012, fix together before C001-M-06 (Q-redirfix-01)", reporter: "Jerome LACUBE", date: 2026-12-02, status: open, resolution: null, closed_at: null }
 waivers: []
 ---
 # CHG-001 — Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be designed and implemented differently
@@ -42,3 +44,5 @@ waivers: []
 | 2026-11-29 | G2 (spec) | **Revise** | "C001-T-100: record the plan answers (Rounds 4-6), the ADR-derived constraints and the C001-T-003/004/005/103 outcomes; decide O-1 to O-3, the WSL alias and the 26 assumptions" | none | unavailable |
 | 2026-11-29 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
 | 2026-11-29 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-02 | G2 (spec) | **Revise** | "Fix open defects D-002, D-003, D-005 to D-011; ratify the decisions taken in code (hand-off §3); settle the spec questions of hand-off §4; apply the plan edits of §5" | none | unavailable |
+| 2026-12-02 | G2 (spec) | **Approved** | "Approve" | none | unavailable |

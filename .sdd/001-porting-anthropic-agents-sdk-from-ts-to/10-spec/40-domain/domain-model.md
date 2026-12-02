@@ -276,10 +276,12 @@ classDiagram
 
 ### 2.13 ModelTable and ModelEntry
 - **Owner:** C001-COMP-002. Release data, format C001-IF-015.
-- **Attributes:** `default_model`; `aliases: Map<String, ModelId>`; per model:
-  `context_window: u64`, `thinking` (adaptive and enabled support), `effort: Vec<Effort>`,
-  `prior_read: Required | Relaxed` (C001-REQ-0418, C001-REQ-0419), `prices` (USD per million
-  tokens per token kind; USD per web search).
+- **Attributes:** `default_model`; `aliases: Map<String, ModelId>`; the review date of the table;
+  per model: `context_window: u64`, `thinking` (adaptive and enabled support, and the rule for
+  disabled thinking: accepted, rejected, or accepted only up to effort level `high`,
+  C001-REQ-0219), `effort: Vec<Effort>`, `prior_read: Required | Relaxed` (C001-REQ-0418,
+  C001-REQ-0419), `prices` (USD per million tokens per token kind; USD per web search; optional
+  price tiers by prompt tokens, C001-REQ-0232). Field names: C001-IF-015 (Q-modeltable-01).
 
 ### 2.14 Usage, ModelUsage and SessionTotals
 - **Owner:** C001-COMP-002 (accounting), C001-COMP-003 (reporting).

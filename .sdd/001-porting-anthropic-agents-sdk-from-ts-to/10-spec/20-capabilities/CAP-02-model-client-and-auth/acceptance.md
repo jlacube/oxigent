@@ -491,16 +491,18 @@ Scenario: C001-TS-02019 — A 401 with an API-key option is not refreshed
 #### C001-AC-0209.1 — A helper run over 10 seconds gives a warning without the helper output
 ```gherkin
 @mock-http
-Scenario Outline: C001-TS-02020 — Helper taking <seconds> s
-  Given diagnostics are enabled and the key-helper option "sleep <seconds>; echo key-slow-9d1e"
+Scenario Outline: C001-TS-02020 — Helper from <source> taking <seconds> s
+  Given diagnostics are enabled and the credential comes only from <source> holding the helper command "sleep <seconds>; echo key-slow-9d1e"
   When the developer runs query() with the prompt "Hi"
-  Then the diagnostics receive <warnings> warning naming the slow key helper
-  And no diagnostic record contains "key-slow-9d1e"
+  Then the diagnostics receive <warnings> warning with the code "auth.key_helper_slow" (ERR-DIAG-009)
+  And <text>
+  And no diagnostic record contains "key-slow-9d1e" or "sleep <seconds>"
 
   Examples:
-    | seconds | warnings |
-    | 11      | 1        |
-    | 9       | 0        |
+    | source                        | seconds | warnings | text                                                                                     |
+    | the key-helper option         | 11      | 1        | that warning's text is "key helper option:key_helper took longer than 10 s"             |
+    | the key-helper option         | 9       | 0        | no diagnostic record names a key helper                                                  |
+    | the apiKeyHelper settings key | 11      | 1        | that warning's text is "key helper settings:apiKeyHelper took longer than 10 s"         |
 ```
 
 ## C001-REQ-0210 — End the turn after repeated helper failures
@@ -734,6 +736,33 @@ Scenario Outline: C001-TS-02036 — Unsupported <parameter>
     | setting                 | parameter |
     | the effort level "max"  | effort    |
     | adaptive thinking       | thinking  |
+```
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02095 — Disabled thinking on a model whose table entry says <rule>, effort <effort>
+  Given diagnostics are enabled, the thinking mode disabled, the effort option "<effort>" and a model whose model-table entry offers every effort level and has thinking.disabled <rule>
+  When the developer runs query() with the prompt "Hi"
+  Then the request carries <thinking>
+  And the request carries the effort level "<effort>"
+  And the diagnostics receive <warnings> warning with the code "model.unsupported_parameter" (ERR-DIAG-010) naming the thinking parameter
+
+  Examples:
+    | rule                 | effort | thinking                                  | warnings |
+    | "accepted"           | max    | the thinking parameter {"type": "disabled"} | 0        |
+    | absent               | max    | the thinking parameter {"type": "disabled"} | 0        |
+    | "rejected"           | low    | no thinking parameter                     | 1        |
+    | "up_to_effort_high"  | high   | the thinking parameter {"type": "disabled"} | 0        |
+    | "up_to_effort_high"  | xhigh  | no thinking parameter                     | 1        |
+    | "up_to_effort_high"  | max    | no thinking parameter                     | 1        |
+```
+```gherkin
+@mock-http
+Scenario: C001-TS-02096 — An effort level left out does not count against disabled thinking
+  Given diagnostics are enabled, the thinking mode disabled, the effort option "max" and a model whose model-table entry has thinking.disabled "up_to_effort_high" and the effort levels ["low", "medium", "high"]
+  When the developer runs query() with the prompt "Hi"
+  Then the request carries no effort parameter
+  And the request carries the thinking parameter {"type": "disabled"}
+  And the diagnostics receive one warning with the code "model.unsupported_parameter" naming the effort parameter and none naming the thinking parameter
 ```
 ```gherkin
 @mock-http
@@ -1118,6 +1147,46 @@ Scenario: C001-TS-02064 — Total cost over two models is the sum of the per-mod
   When the turn ends
   Then the total estimated cost equals the sum of the two per-model costs, within 1e-9 USD
 ```
+```gherkin
+@mock-model
+Scenario Outline: C001-TS-02097 — A request of <prompt> prompt tokens is priced at the <tier> prices
+  Given the model "claude-haiku-5-5", whose entry in the release's model table has base prices and one price tier above 100000 prompt tokens (C001-IF-015 "price_tiers")
+  And one response with usage input <input>, cache read <cache_read>, cache creation <cache_creation> and output 2000
+  When the developer runs query() with the prompt "Summarise"
+  Then the total estimated cost equals input <input> × the <tier> input price + output 2000 × the <tier> output price + cache read <cache_read> × the base cache_read price + cache creation <cache_creation> × the base cache_write_5m price, all per million tokens, within 1e-9 USD
+
+  Examples:
+    | prompt  | input  | cache_read | cache_creation | tier |
+    | 99 999  | 60000  | 20000      | 19999          | base |
+    | 100 000 | 60000  | 20000      | 20000          | base |
+    | 100 001 | 60000  | 20000      | 20001          | tier |
+    | 100 001 | 1000   | 99001      | 0              | tier |
+    | 99 000  | 99000  | 0          | 0              | base |
+```
+```gherkin
+@mock-model
+Scenario: C001-TS-02098 — Each request of a turn is priced at its own tier
+  Given the model "claude-haiku-5-5" with one price tier above 100000 prompt tokens in the release's model table
+  And response 1 a tool_use for the "echo" call with usage input 50000 and output 100, and response 2 a text with usage input 150000 and output 100
+  When the developer runs query() with the prompt "Read and answer"
+  Then the total estimated cost equals the cost of request 1 at the base input and output prices plus the cost of request 2 at the tier's input and output prices, within 1e-9 USD
+  And the per-model cost of "claude-haiku-5-5" equals that total
+```
+```gherkin
+Scenario Outline: C001-TS-02099 — A model table <case> is <verdict> by the model-table schema
+  Given the release's model table file with <change>
+  When the test validates it against C001-IF-015 "model-table.schema.json"
+  Then validation <outcome>
+
+  Examples:
+    | case                                         | change                                                                                     | verdict  | outcome  |
+    | as released                                  | no change                                                                                  | accepted | succeeds |
+    | with the review date                         | the top-level field "reviewed": "2026-12-02"                                                | accepted | succeeds |
+    | without the review date                      | the top-level field "reviewed" removed                                                      | accepted | succeeds |
+    | with a review date in another format         | the top-level field "reviewed": "02/12/2026"                                                | refused  | fails    |
+    | with price tiers but no base prices          | a model holding "price_tiers" and no "prices"                                               | refused  | fails    |
+    | with a disabled-thinking rule outside the set | a model holding "thinking": {"adaptive": true, "enabled": true, "disabled": "sometimes"}   | refused  | fails    |
+```
 
 ## C001-REQ-0233 — Count each model response once
 
@@ -1197,7 +1266,7 @@ Scenario Outline: C001-TS-02074 — Retry policy at the edge <edge> is accepted
 | C001-REQ-0206 | TS-02012 | TS-02013 | TS-02069 | TS-02012 | n/a | n/a: checked once at start | TS-02007 |
 | C001-REQ-0207 | TS-02014 | TS-02015, TS-02084 | TS-02014 | TS-02021 | TS-02005 | n/a: helper runs once per session | TS-02016 |
 | C001-REQ-0208 | TS-02017 | TS-02019 | TS-02018 | TS-02018 | n/a | n/a: sequential resends | n/a: helper output is a local command's |
-| C001-REQ-0209 | TS-02020 | n/a: one rule | TS-02020 | n/a: helper failure is C001-REQ-0210 | n/a | n/a: helper runs once per attempt | TS-02020 |
+| C001-REQ-0209 | TS-02020 | TS-02020 | TS-02020 | n/a: helper failure is C001-REQ-0210 | n/a | n/a: helper runs once per attempt | TS-02020 |
 | C001-REQ-0210 | TS-02021 | TS-02022 | TS-02022 | TS-02021 | n/a | n/a: sequential attempts | TS-02021 |
 | C001-REQ-0211 | TS-02023 | TS-02024 | TS-02024 | n/a: every value is accepted | n/a | n/a: pure mapping | n/a: model IDs are the developer's |
 | C001-REQ-0212 | TS-02025 | n/a: one rule | n/a: no limit value | n/a: no failure path | n/a | n/a: fixed per session | n/a: no external input |
@@ -1208,7 +1277,7 @@ Scenario Outline: C001-TS-02074 — Retry policy at the edge <edge> is accepted
 | C001-REQ-0238 | TS-02081 | TS-02082 | TS-02081 | TS-02081 | n/a | n/a: options are built once | n/a: settings are the developer's |
 | C001-REQ-0217 | TS-02034 | TS-02034 | TS-02034 | n/a: no failure path | n/a | n/a: per request | n/a: no external input |
 | C001-REQ-0218 | TS-02035 | n/a: one rule | TS-02035 | n/a: unsupported levels are C001-REQ-0219 | n/a | n/a: per request | n/a: typed option values |
-| C001-REQ-0219 | TS-02036 | TS-02037 | TS-02037 | TS-02036 | n/a | n/a: per request | n/a: no external input |
+| C001-REQ-0219 | TS-02036 | TS-02037, TS-02095 | TS-02037, TS-02095, TS-02096 | TS-02036, TS-02095 | n/a | n/a: per request | n/a: no external input |
 | C001-REQ-0220 | TS-02038 | TS-02039 | TS-02039 | TS-02070 | n/a | n/a: sequential requests | n/a: blocks pass through unchanged |
 | C001-REQ-0221 | TS-02040 | TS-02041 | TS-02041, TS-02043 | TS-02042 | n/a | n/a: sequential attempts | TS-02041 |
 | C001-REQ-0222 | TS-02044 | TS-02045 | TS-02045 | TS-02045 | n/a | n/a: one message per retry | n/a: no external input |
@@ -1222,7 +1291,7 @@ Scenario Outline: C001-TS-02074 — Retry policy at the edge <edge> is accepted
 | C001-REQ-0229 | TS-02058 | n/a: one rule | n/a: one value | n/a: no failure path | n/a | n/a: per request | n/a: no external input |
 | C001-REQ-0230 | TS-02059 | TS-02060 | TS-02060 | n/a: no failure path | n/a | n/a: one result per turn | n/a: usage comes from the API |
 | C001-REQ-0231 | TS-02061 | TS-02062 | TS-02062 | n/a: no failure path | n/a | n/a: one result per turn | n/a: usage comes from the API |
-| C001-REQ-0232 | TS-02063 | TS-02064 | TS-02064 | n/a: unpriced models are C001-REQ-0234 | n/a | n/a: one session | n/a: usage comes from the API |
+| C001-REQ-0232 | TS-02063 | TS-02064, TS-02098 | TS-02064, TS-02097 | TS-02099; unpriced models are C001-REQ-0234 | n/a | n/a: one session | n/a: usage comes from the API |
 | C001-REQ-0233 | TS-02065 | n/a: one rule | TS-02065 | n/a: no failure path | n/a | TS-02065 | n/a: usage comes from the API |
 | C001-REQ-0234 | TS-02066 | TS-02067 | TS-02067 | TS-02066 | n/a | n/a: one session | n/a: model IDs are the developer's |
 | C001-REQ-0235 | TS-02073 | TS-02074 | TS-02073, TS-02074 | TS-02073 | n/a | n/a: options are built once | n/a: settings are the developer's |

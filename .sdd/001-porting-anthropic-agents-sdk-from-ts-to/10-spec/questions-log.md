@@ -471,3 +471,239 @@ Question raised by the spec writer and the architect (marker in C001-IF-012 §9)
 - **Sources:** C001-REQ-0531, C001-REQ-0147, C001-IF-012 §9, Q-bashcwdgone-01 (merged: spec writer's question and the architect's marker)
 - **Answer:** Error, command not run (Recommended)
 - **Extracted instructions:** none
+
+## Round 17 — 2026-12-02
+
+Revision for the implementer hand-off `docs/handoffs/chg-001-spec-revision-handoff.md` (after C001-M-04). Scope asked first; then the defects that block tasks. Options and recommendations come from the hand-off §2.
+
+### Q-revscope-01 — What scope and reason should the revision record?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the reason goes verbatim into the Gate log; the scope decides whether hand-off §3, §4 and §5 are settled now.
+- **Options:**
+  1. Full hand-off (Recommended) — defects D-002, D-003, D-005 to D-011, §3 ratifications, §4 questions, §5 plan edits.
+  2. Defects only — §3, §4 and §5 stay open.
+- **Sources:** hand-off §1, §6
+- **Answer:** Full hand-off (Recommended)
+- **Extracted instructions:** none
+
+### Q-errscope-01 (D-003) — How should C001-TS-01087 be scoped?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 3 (hand-off §2 D-003)
+- **Why it matters:** blocks C001-T-018; C001-IF-002 declares `ProtocolError` and `RuleParseError` in `oxigent-protocol`, which cannot depend on `oxigent` (C001-CON-12).
+- **Options:**
+  1. oxigent only (Recommended) — scope to the `oxigent` crate's public functions; protocol errors convert into `oxigent::Error` with `From`.
+  2. Inherent fns only — still conflicts with `Message::from_json`.
+  3. Shared error crate — architecture change.
+- **Sources:** D-003, C001-TS-01087, C001-IF-002, C001-CON-12
+- **Answer:** oxigent only (Recommended)
+- **Extracted instructions:** none
+
+### Q-budgetrow-01 (D-005) — What happens to the spent-budget row of C001-TS-01074?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** blocks C001-T-030; the row contradicts C001-REQ-0134 / C001-TS-01065.
+- **Options:**
+  1. Drop the row (Recommended) — C001-TS-01065 covers the spent budget.
+  2. Observe elsewhere — result message or transcript.
+- **Sources:** D-005, C001-TS-01074, C001-TS-01065, C001-REQ-0134
+- **Answer:** Drop the row (Recommended)
+- **Extracted instructions:** none
+
+### Q-callbackrows-01 (D-006, D-007) — How should rows 2 and 4 of C001-TS-0788 be fixed?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** blocks C001-T-046; neither row reaches the permission callback (C001-REQ-0740, C001-REQ-0706, steps 3 and 5 of C001-REQ-0715).
+- **Options:**
+  1. Rewrite both (Recommended) — row 4 reads a path outside the working directories (e.g. `/work/other/a.txt`); row 2 becomes a call that reaches the callback (mode `default`, no matching rule).
+  2. Rewrite 4, drop 2.
+  3. Drop both.
+- **Sources:** D-006, D-007, C001-TS-0788 (merged: two defects on one scenario)
+- **Answer:** Rewrite both (Recommended)
+- **Extracted instructions:** none
+
+### Q-keyhelpertext-01 (D-009) — Does ERR-DIAG-009 or C001-TS-02020 change?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 2 (hand-off §2 D-009)
+- **Why it matters:** blocks C001-T-050; the warning text names the command, which holds the scenario's canary (and could hold a secret).
+- **Options:**
+  1. Name the source (Recommended) — the warning names the credential source (`option:key_helper`, `settings:apiKeyHelper`), never the command.
+  2. Change the canary — keep the command in the text.
+- **Sources:** D-009, `errors.md` ERR-DIAG-009, C001-TS-02020
+- **Answer:** Name the source (Recommended)
+- **Extracted instructions:** none
+
+## Round 18 — 2026-12-02
+
+### Q-envexit-01 (D-010) — How is `env FOO=1 diff …` treated by the exit-code rule?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 2 (hand-off §2 D-010)
+- **Why it matters:** blocks C001-T-051; C001-IF-012 §9 uses the command name after C001-IF-011 §4.3 stripping, which keeps `env`.
+- **Options:**
+  1. Strip env for §9 (Recommended) — C001-IF-012 §9 strips `env` and its `NAME=value` assignments (no `env` options) for the exit-code rule of C001-REQ-0506 only; C001-IF-011 §4.3 unchanged.
+  2. Drop the row.
+- **Sources:** D-010, C001-TS-0512, C001-IF-012 §9, C001-IF-011 §4.3
+- **Answer:** Strip env for §9 (Recommended)
+- **Extracted instructions:** none
+
+### Q-modeltable-01 (D-002) — How should C001-IF-015 change?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 3 (hand-off §2 D-002)
+- **Why it matters:** the schema cannot hold Haiku 5.5's prompt-length price tier, the thinking-disabled rule per model (C001-REQ-0219) or the review date; affects C001-T-014 and C001-T-016.
+- **Options:**
+  1. Optional fields (Recommended) — optional `price_tiers` (prompt-token threshold with input/output prices), a per-model thinking-disabled rule and a top-level `reviewed` date.
+  2. Code constants — facts in code with a note in IF-015.
+  3. Date only now.
+- **Sources:** D-002, C001-IF-015, C001-REQ-0219, C001-T-010
+- **Answer:** Optional fields (Recommended)
+- **Extracted instructions:** none
+
+### Q-suggestforms-01 (D-008) — How do suggested Read and Edit rules match a path whose lexical and resolved forms differ?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 3 (hand-off §2 D-008)
+- **Why it matters:** C001-REQ-0749 (accepting a suggestion approves the same call) fails for symbolic links, macOS `/var`, Windows 8.3 names under C001-IF-011 §8.
+- **Options:**
+  1. Suggest both forms (Recommended) — two rules in one update when the forms differ; §8 unchanged.
+  2. Lexical for suggested — weakens §8.
+  3. Known limitation.
+- **Sources:** D-008, C001-REQ-0749, C001-IF-011 §8, §9
+- **Answer:** Suggest both forms (Recommended)
+- **Extracted instructions:** none
+
+### Q-ratifycode-01 — Should the spec ratify the seven decisions taken in code (hand-off §3)?
+- **Blocking:** no · **Material:** yes
+- **Why it matters:** WebSearch version `web_search_20250305` (IF-014 §6, ADR-001 follow-up 2); media-type text wins over content coding (IF-012 §10, CR-42); secondary-request failure kinds (IF-012 §10/§11, `errors.md`); WebFetch proxy failure text (ERR-TOOL-020); allow-rule star check before the grammar (C001-REQ-0720, IF-011 §2); session ledger for secondary usage (C001-REQ-0627, COMP-004/COMP-013); deny filter after built-in registration (C001-REQ-0717, IF-012 §1).
+- **Options:**
+  1. Ratify all 7 (Recommended) — recorded as implemented; no code change.
+  2. Review one by one.
+- **Sources:** hand-off §3 (commits `c50e7b1`, `073ddd3`, `2a0797d`, `2836fa8`)
+- **Answer:** Ratify all 7 (Recommended)
+- **Extracted instructions:** none
+
+## Round 19 — 2026-12-02
+
+Spec questions raised during implementation (hand-off §4, `docs/dependencies.md`).
+
+### Q-serdeasbuilt-01 — Record hand-off §4 items 1, 2, 3 and 5 as implemented?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 2
+- **Why it matters:** C001-IF-002 §1 (unknown fields ignored, `None` omitted) and §7 disagree with the code and with C001-REQ-0118 / C001-IF-003.
+- **Options:**
+  1. Record as built (Recommended) — unknown fields round-trip on message-level structs only; required nullable fields written as `null`; unknown tool-result content item reads as `UserContentBlock::Unknown`; closed `DiagnosticCode` enum with a serde form for §7.
+  2. Full lossless trip — catch-all fields on every nested struct (code change).
+- **Sources:** hand-off §4 items 1, 2, 3, 5; C001-IF-002 §1, §7; C001-REQ-0118; C001-IF-003
+- **Answer:** Record as built (Recommended)
+- **Extracted instructions:** none
+
+### Q-modechangemsg-01 — How is a permission-mode change reported?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-T-007 names a "mode change" system message that C001-IF-002 §4 does not define; the code uses the `status` system message carrying the new mode.
+- **Options:**
+  1. Status message (Recommended) — IF-002 §4 says so; the C001-T-007 text is corrected.
+  2. New subtype.
+- **Sources:** hand-off §4 item 4; `crates/oxigent-protocol/src/system.rs`
+- **Answer:** Status message (Recommended)
+- **Extracted instructions:** none
+
+### Q-ruleparens-01 — How are parentheses inside a rule specifier handled?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 2
+- **Why it matters:** C001-IF-011 §2 is silent; C001-T-037 needs the answer.
+- **Options:**
+  1. Balanced, as built (Recommended) — the specifier runs from the first `(` to the `)` that balances it, which must be the last character; unbalanced is a parse error.
+  2. First ( to last ) — any text, parser change.
+- **Sources:** hand-off §4 item 6; `crates/oxigent-protocol/src/permission.rs`
+- **Answer:** Balanced, as built (Recommended)
+- **Extracted instructions:** none
+
+## Round 20 — 2026-12-02
+
+Raised by the test designer and the architect while applying Rounds 17–19.
+
+### Q-callbackrows-02 (D-006) — Row 4 of C001-TS-0788 cannot read outside the working directories: accept the ask-rule form?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** with `blockReadsOutsideWorkingDirectories` on, a Read outside the working directories is denied at step 1 (C001-REQ-0744) and never reaches the callback, so the Round 17 answer for row 4 cannot hold; amends Q-callbackrows-01 for row 4.
+- **Options:**
+  1. Use the ask rule (Recommended) — the Read stays on `/work/proj/a.txt` under the ask rule `Read(//work/proj/a.txt)` and reaches the callback at step 2 (hand-off's alternative fix).
+  2. Drop row 4.
+- **Sources:** test designer hand-back, D-006, C001-REQ-0744, C001-REQ-0715
+- **Answer:** Use the ask rule (Recommended)
+- **Extracted instructions:** none
+
+### Q-diagserde-01 — Does `DiagnosticCode` get a serde form?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the Round 19 question text (Q-serdeasbuilt-01) said "with a serde form", but the code has a text form only; the architect recorded it as built.
+- **Options:**
+  1. As built, no serde (Recommended) — matches the code; `Diagnostic.code` carries the text form.
+  2. Add a serde form — code change in `oxigent-protocol`.
+- **Sources:** architect hand-back, C001-IF-002 §7, Q-serdeasbuilt-01
+- **Answer:** As built, no serde (Recommended)
+- **Extracted instructions:** none
+
+## Round 21 — 2026-12-02
+
+Raised by the architect while checking the ADRs against the revision.
+
+### Q-clistarrule-01 — How should the CLI treat an `--allowed-tools` value whose tool-name part contains a star?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5
+- **Why it matters:** C001-IF-004 and C001-ADR-007 item 2 parse every rule flag with `PermissionRule::from_str`, so `--allowed-tools Web*` exits 2, while the SDK option it feeds (C001-REQ-1224) ignores the same allow rule with a warning (C001-REQ-0720, Q-ratifycode-01); C001-T-078 needs the rule.
+- **Options:**
+  1. Star check first (Recommended) — a value whose text before the first `(` has a `*` skips `from_str` and goes to the SDK, which ignores it with warning ERR-DIAG-005; one sentence in C001-IF-004 and an amendment to C001-ADR-007 item 2.
+  2. Usage error, documented — CLI stricter than the SDK.
+- **Rejected:** Every star allow rule is a usage error — widens the conflict with C001-REQ-0720 and C001-REQ-1224; Pass rule values unparsed to the SDK — breaks C001-REQ-1235 (usage error before any SDK call); Leave it to C001-T-078 — visible CLI behaviour belongs in the spec.
+- **Sources:** architect hand-back; C001-REQ-0720, C001-REQ-1224, C001-REQ-1235, C001-IF-004, C001-IF-011 §2, C001-ADR-007, C001-TS-0729
+- **Answer:** Star check first (Recommended)
+- **Extracted instructions:** none
+
+## Round 22 — 2026-12-02
+
+Critic finding CR-43 (revision section of `90-critic-report.md`).
+
+### Q-websearcherr-01 — Keep the received WebSearch results when the secondary response also holds an error block?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** as ratified in Q-ratifycode-01, the first error block (e.g. `max_uses_exceeded` after the cap of C001-REQ-0621, `too_many_requests`) fails the call as `server_tool_unavailable` and drops results already received, against C001-REQ-0620 and C001-REQ-0625; amends Q-ratifycode-01 item 3 for WebSearch.
+- **Options:**
+  1. Keep the results (Recommended) — return the results when at least one result block holds results and ignore error blocks; an error result naming the `error_code` only when no result arrived; code change in `web_search.rs`, C001-IF-012 §11, ERR-TOOL-025, a C001-TS-0690 row.
+  2. Fail the call, as built — restate REQ-0620/0625.
+- **Rejected:** Map each error code to its own error kind — adds kinds the model does not need, results still lost; Retry the secondary request on an error block — another paid request, same answer for `max_uses_exceeded` or `query_too_long`.
+- **Sources:** critic CR-43; C001-REQ-0620, C001-REQ-0621, C001-REQ-0625, C001-IF-012 §11, Q-ratifycode-01
+- **Answer:** Keep the results (Recommended)
+- **Extracted instructions:** none
+
+## Round 23 — 2026-12-02
+
+Raised by the architect while applying CR-46 (C001-IF-011 §9).
+
+### Q-askrulesuggest-01 — Does a call sent to the callback by an ask rule carry an allow-rule suggestion?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** as built, the CLI offers "allow always" for such a call and saves a rule that never takes effect while the ask rule exists, so the user is asked again (CR-46, C001-US-1204).
+- **Options:**
+  1. No suggestion (Recommended) — as for a protected path; one match arm in the engine's suggestions, a test, a sentence in C001-IF-011 §9; added to C001-T-130.
+  2. Keep as built.
+- **Sources:** architect hand-back; CR-46, C001-REQ-0749, C001-IF-011 §9, C001-US-1204, `crates/oxigent-core/src/permission/engine.rs`
+- **Answer:** No suggestion (Recommended)
+- **Extracted instructions:** none
+
+### Q-bashredirsuggest-01 — Fix suggestions for Bash calls that ask only because of a redirect or tee target in this revision?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 2
+- **Why it matters:** pre-existing gap against C001-REQ-0749: `make > /tmp/x` gets `Bash(make)`, which does not approve the call; `echo hi > /tmp/x` gets no suggestion.
+- **Options:**
+  1. Defect, fix later (Recommended) — record a defect on C001-REQ-0749 and exclude redirect-only asks from the promise for now.
+  2. Fix in this revision.
+- **Sources:** architect hand-back; C001-REQ-0749, C001-IF-011 §4.6, §9
+- **Answer:** Defect, fix later (Recommended)
+- **Extracted instructions:** none
+
+## Round 24 — 2026-12-02
+
+Critic findings CR-52 and CR-55 (fix verification of 2026-12-02, `90-critic-report.md`). The plan-side timing of D-012 was asked in the same round and is logged in `20-plan/questions-log.md` Round 7 (Q-redirfix-01: "Before M-06").
+
+### Q-bashassignsuggest-01 — What suggestion does a Bash call get when a subcommand starts with an assignment no allow rule can match?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-REQ-0749 excludes these calls but C001-IF-011 §9 does not say what they get; `FOO=bar make && cargo build` gets only `Bash(cargo build)`, which does not approve the call (CR-52).
+- **Options:**
+  1. Fold into D-012 (Recommended) — C001-IF-011 §9 records the as-built behaviour; D-012 is widened to cover this case and fixed with it before C001-M-06.
+  2. No suggestion now — code change in C001-T-130.
+- **Sources:** critic CR-52; C001-REQ-0749, C001-REQ-0732, C001-IF-011 §9, D-012
+- **Answer:** Fold into D-012 (Recommended)
+- **Extracted instructions:** none
+
+### Q-ts0790-01 — What should C001-TS-0790 require when a waiting save can time out?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-IF-010 §5 (D-011) bounds the lock wait at 5 s without fairness, so "all 100 saved" is not guaranteed (CR-55).
+- **Options:**
+  1. Allow timeout as error (Recommended) — a save may fail with the lock-timeout error; no update is lost silently: every update is saved or reported.
+  2. Keep as written — accept a rare flaky failure as a residual risk.
+- **Sources:** critic CR-55; C001-TS-0790, C001-IF-010 §5, D-011
+- **Answer:** Allow timeout as error (Recommended)
+- **Extracted instructions:** none

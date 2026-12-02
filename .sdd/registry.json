@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-01T23:57:59Z",
+  "generated_at": "2026-12-02T08:19:03Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -9,7 +9,7 @@
       "kind": "greenfield",
       "profile": "full",
       "status": "active",
-      "phase": "20-plan",
+      "phase": "10-spec",
       "phases": {
         "00-ideation": {
           "status": "approved",
@@ -19,12 +19,12 @@
         },
         "10-spec": {
           "status": "approved",
-          "approved_hash": "sha256:136f3c98e0180b7b44debe7553966b04ed0dd23b9639590e9107be71ffa3a8ab",
-          "approved_at": "2026-11-29",
+          "approved_hash": "sha256:2ed9f29ef36e2056a07805ad1a20dc8397d92dfeb1576a5b45ca7536ea4c1abf",
+          "approved_at": "2026-12-02",
           "approved_by": "Jerome LACUBE"
         },
         "20-plan": {
-          "status": "approved",
+          "status": "stale",
           "approved_hash": "sha256:d595090903ce2fce29e60c8ddf86eaafaee730d50455aa0ad7e20287db9c2cb7",
           "approved_at": "2026-11-29",
           "approved_by": "Jerome LACUBE"
@@ -33,7 +33,7 @@
       "implementation": {
         "status": "blocked",
         "tasks": {
-          "total": 124,
+          "total": 133,
           "done": 77,
           "blocked": 5,
           "in_progress": 0
@@ -145,6 +145,26 @@
           "id": "D-011",
           "ref": "C001-TS-0790",
           "summary": "C001-TS-0790 needs all 100 updates saved, but storage-layout §5 update locks (try_lock every 50 ms, 5 s timeout) let one writer starve the other: on slow Windows disks 50 back-to-back saves exceed 5 s and the waiting save times out (6 CI failures); needs a fair or blocking lock wait, a longer timeout, or a relaxed scenario",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-02",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-012",
+          "ref": "C001-REQ-0749",
+          "summary": "Bash calls that ask only because of a redirect or tee target (C001-IF-011 §4.6) get a suggestion that does not approve the call (make > /tmp/x gets Bash(make)) or none (echo hi > /tmp/x), against C001-REQ-0749; fix needs Edit/Read rules for the targets in the C001-IF-011 §9 Bash row plus code. Found by the architect in the 2026-12-02 revision; P-01 Q-bashredirsuggest-01: fix later",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-02",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-013",
+          "ref": "C001-REQ-0749",
+          "summary": "Bash calls with a subcommand starting with an assignment that no allow rule can match (C001-REQ-0732) get a suggestion that does not approve the call (FOO=bar make && cargo build gets only Bash(cargo build)), against the intent of C001-REQ-0749; critic CR-52, P-01 Q-bashassignsuggest-01: fold into D-012, fix together before C001-M-06 (Q-redirfix-01)",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
           "status": "open",

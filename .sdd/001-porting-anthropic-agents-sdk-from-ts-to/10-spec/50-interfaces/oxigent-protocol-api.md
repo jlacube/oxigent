@@ -23,12 +23,37 @@ kind: conventions
   permission modes keep the reference spelling (`acceptEdits`) because settings files share it.
   The other permission values of §6 are `snake_case` in their field names and in their enum
   values, where the reference uses camelCase (Q-permjson-01, defect D-001; table in §6).
-  `None` fields are omitted on write; absent fields read as `None`.
+- **`None` and `null`** (Q-serdeasbuilt-01, recorded as built by P-01 in Round 19 of the 10-spec
+  questions log). `None` fields are omitted on write, except the fields that C001-IF-003 requires
+  and allows to be `null`: `parent_tool_use_id` of assistant, user and stream-event messages and
+  `status` of the status message, written as `null` when `None`. Absent and `null` fields read as
+  `None`.
 - **Forward compatibility (C001-REQ-0117).** An unknown message `type` or system `subtype`
   deserialises to an `Unknown` variant holding the raw JSON; an unknown content block to
-  `ContentBlock::Unknown`; an unknown string value of an open enum to its `Other(String)` variant;
-  unknown fields are ignored. Deserialisation is hand-written (two-step parse of `type` and
+  `ContentBlock::Unknown` or `UserContentBlock::Unknown`; an unknown string value of an open enum
+  to its `Other(String)` variant. Deserialisation is hand-written (two-step parse of `type` and
   `subtype`), not `#[serde(other)]`, which would drop the payload (C001-R-002 §F).
+- **Unknown fields** (C001-REQ-0118; Q-serdeasbuilt-01, recorded as built):
+  - **Kept** on the message-level structs, every message struct of §3 to §5 (`AssistantMessage`,
+    `UserMessage`, `StreamEventMessage`, the six system messages of §4, `ResultMessage`) and the
+    API messages `ApiAssistantMessage` and `ApiUserMessage`: they are held in a private field and
+    written back unchanged, so they round-trip.
+  - **Dropped** on read inside content blocks of a known type and in `Usage`, `ModelUsage`, `ImageSource`,
+    `ToolResultBlock`, `CompactMetadata` and `PermissionDenial`, whose public shapes leave no room
+    for them.
+  - **Unknown content items.** `ToolResultContent` has no unknown variant: a `tool_result` block
+    holding a content item that is neither text nor a base64 image, and an `image` block whose
+    source type is not `base64`, read as `UserContentBlock::Unknown` holding the whole block, so
+    their JSON round-trips.
+  - A message the runtime produces itself carries no unknown field, so it validates against
+    C001-IF-003.
+- **Errors** (Q-errscope-01, answered by P-01 in Round 17 of the 10-spec questions log; defect
+  D-003). The fallible items of this crate return its own error types: `IdParseError` (§2),
+  `ProtocolError` (§3), `RuleParseError` (§6). They stay in `oxigent-protocol`, which cannot name
+  `oxigent::Error` because dependencies point from the facade to this crate (C001-CON-13,
+  C001-CON-12). `ProtocolError` and `RuleParseError` convert into `oxigent::Error` with `From`;
+  the one-error-enum rule of C001-REQ-0144 applies to the functions of `oxigent` (C001-IF-001
+  §13).
 - **Reference version.** `REFERENCE_SDK_VERSION` cites the ported TypeScript SDK (C001-CON-03).
 
 ## §2 Identifiers and versions
@@ -262,7 +287,11 @@ pub struct InitMessage {
     pub oxigent_version: String,
 }
 
-/// Status change (C001-REQ-0712, C001-REQ-1004). `status: None` clears "compacting".
+/// Status change (C001-REQ-1004): `status: Some(Compacting)` while compacting; `status: None`
+/// on a message without `permission_mode` clears "compacting".
+/// Permission-mode change (C001-REQ-0712; Q-modechangemsg-01): reported only by this message,
+/// with `permission_mode` holding the new mode and `status: None` (written as `null`); no other
+/// subtype reports a mode change.
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct StatusMessage {
@@ -566,14 +595,76 @@ pub struct Diagnostic {
     pub level: DiagnosticLevel,
     pub message: String,
     /// Stable dotted code, e.g. "settings.invalid_entry"; list in errors.md §5.
+    /// Text, so that a code a later version adds still reaches an older reader.
     pub code: Option<String>,
     pub session_id: Option<SessionId>,
 }
 
+impl Diagnostic {
+    /// A record without code and session.
+    pub fn new(level: DiagnosticLevel, message: impl Into<String>) -> Self { unimplemented!() }
+    /// Sets `code` to the dotted text of `code`.
+    pub fn with_code(self, code: DiagnosticCode) -> Self { unimplemented!() }
+    pub fn with_session_id(self, session_id: SessionId) -> Self { unimplemented!() }
+    /// `code` as a `DiagnosticCode`; None when absent or unknown to this version.
+    pub fn known_code(&self) -> Option<DiagnosticCode> { unimplemented!() }
+}
+
+/// From the most to the least severe; Display: "error", "warning", "info", "debug", "trace".
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
 pub enum DiagnosticLevel { Error, Warning, Info, Debug, Trace }
+
+impl std::fmt::Display for DiagnosticLevel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { unimplemented!() }
+}
+
+/// The diagnostic codes of errors.md §5, in catalogue order (Q-serdeasbuilt-01).
+/// Closed in this version; `#[non_exhaustive]`, so a minor release can add a code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum DiagnosticCode {
+    SettingsInvalidEntry,       // "settings.invalid_entry", ERR-DIAG-001
+    SettingsInvalidFile,        // "settings.invalid_file", ERR-DIAG-002
+    SettingsReloadFailed,       // "settings.reload_failed", ERR-DIAG-003
+    SettingsBypassIgnored,      // "settings.bypass_ignored", ERR-DIAG-004
+    PermissionsAllowGlobIgnored, // "permissions.allow_glob_ignored", ERR-DIAG-005
+    PermissionsRuleNeverMatches, // "permissions.rule_never_matches", ERR-DIAG-006
+    PermissionsSaveFailed,      // "permissions.save_failed", ERR-DIAG-007
+    TrustHandlerFailed,         // "trust.handler_failed", ERR-DIAG-008
+    AuthKeyHelperSlow,          // "auth.key_helper_slow", ERR-DIAG-009
+    ModelUnsupportedParameter,  // "model.unsupported_parameter", ERR-DIAG-010
+    ModelPriceMissing,          // "model.price_missing", ERR-DIAG-011
+    BashGitBashMissing,         // "bash.git_bash_missing", ERR-DIAG-012
+    ContextFileUnreadable,      // "context.file_unreadable", ERR-DIAG-013
+    SessionBypassNotRestored,   // "session.bypass_not_restored", ERR-DIAG-014
+    SessionCwdRestored,         // "session.cwd_restored", ERR-DIAG-015
+}
+
+impl DiagnosticCode {
+    /// Every code, in catalogue order.
+    pub const ALL: &'static [DiagnosticCode] = unimplemented!();
+    /// The dotted code, e.g. "settings.invalid_entry".
+    pub const fn as_str(self) -> &'static str { unimplemented!() }
+    /// The errors.md entry, e.g. "ERR-DIAG-001".
+    pub const fn catalogue_id(self) -> &'static str { unimplemented!() }
+    /// The code of a dotted text; None for a text this version does not know.
+    pub fn from_code(code: &str) -> Option<Self> { unimplemented!() }
+}
+
+/// The dotted code, as `as_str`.
+impl std::fmt::Display for DiagnosticCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { unimplemented!() }
+}
 ```
+
+**Text and serde form of the §7 values** (Q-serdeasbuilt-01, recorded as built). The §7 values
+implement no `serde` trait in schema version 1 (§8 covers §2 to §6): no message or record of
+C001-IF-003 or C001-IF-009 carries a diagnostic, which reaches the application in process through
+the `DiagnosticSink` (C001-IF-001 §12) and the CLI app's user as a `warning:` line (C001-IF-004).
+Their stable form is text: the `Display` names of `DiagnosticLevel` above, and for
+`DiagnosticCode` the dotted code of `as_str` and `Display`, read back with `from_code`.
+`Diagnostic::code` keeps that text, and `known_code()` maps it to the enum.
 
 ## §8 Trait implementations
 Every type of §2 to §6 implements `serde::Serialize` and `serde::Deserialize` in the JSON form of

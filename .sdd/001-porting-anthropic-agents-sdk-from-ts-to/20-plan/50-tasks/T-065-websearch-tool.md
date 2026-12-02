@@ -29,6 +29,7 @@ search; use the query's model; add every secondary request's usage and search co
 - **Note:** re-check the web search tool version of C001-IF-014 §6 against live documentation (C001-ADR-001 follow-up 2).
 - **Scope assumption check (C001-AS-04):** before C001-M-04 closes, one opt-in run through the `api-smoke` harness of C001-T-105 sends a WebSearch secondary request to the real API and records whether server-side search is available to the account. If it is not, the task is marked `blocked` and the outcome goes to P-01 as a defect against C001-AS-04 (its stated fallback: a client-side provider or a later change); the evaluation scenario ev10 depends on the answer.
 - **Oracle:** C001-TS-0650 runs in C001-T-096.
+- **Spec revision of 2026-12-02 (Q-ratifycode-01, 10-spec questions-log Round 18; Q-websearcherr-01, Round 22):** the server tool version `web_search_20250305`, the failure kinds of the search request (HTTP 400: `server_tool_unavailable`; other failures: `network_failure`) and the session ledger are ratified as built. Q-websearcherr-01 (critic CR-43) amended the error-block rule: results are kept beside error blocks, and an error block without any search result is `network_failure` naming the first `error_code` (C001-IF-012 §11). That code change in `web_search.rs` and the scenarios C001-TS-0689 to C001-TS-0692 are C001-T-131's. The task stays done.
 - **DoD:** C001-DOD-006.
 
 ## Targets
@@ -36,8 +37,9 @@ search; use the query's model; add every secondary request's usage and search co
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-tools/src/web_search.rs` › WebSearch tool | Definition, description, secondary request |
-| modify | `crates/oxigent-core/src/session/result.rs` › usage from secondary requests | Web-tool usage added to the run |
-| add | `crates/oxigent-tools/tests/web_search.rs` › tests with the mocked model client | Every scenario |
+| add | `crates/oxigent-core/src/session/ledger.rs` › session-level usage ledger | Usage and search counts of secondary requests carried into the result of the turn in which the call ran; turn numbering for the per-turn search cap (as built, `c50e7b1`; ratified by Q-ratifycode-01) |
+| add | `crates/oxigent-tools/tests/web_search.rs` › tests with the mocked model client | Every scenario observed on the tool result |
+| add | `crates/oxigent-it/tests/web_search.rs` › query-level tests | The rows that observe the query: C001-TS-0601, C001-TS-0602, the result subtype of C001-TS-0648, C001-TS-0651 |
 | modify | `crates/oxigent-it/tests/real_api_smoke.rs` › `real_api_web_search` (ignored) | One secondary request with the server-side search tool against the real API |
 
 ## Preconditions
@@ -56,6 +58,7 @@ search; use the query's model; add every secondary request's usage and search co
 ## Verification
 
 - `cargo test -p oxigent-tools --test web_search`
+- `cargo test -p oxigent-it --test web_search`
 - Manual dispatch of the `api-smoke` workflow with `real_api_web_search`
 
 ## Done when

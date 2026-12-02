@@ -69,7 +69,7 @@ Scope of the capability: [scope.md §1](../../10-context/scope.md#1-in-scope), r
 - **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-07
 - **Context & notes:** F-12 `canUseTool` contract (called only when nothing earlier resolved the call; context with suggestions, blocked path, decision reason and tool-use ID; allow and deny results). The TypeScript SDK has no prompt timeout (F-12); the Rust behaviour is set in requirements. A changed input is validated and checked against deny rules again (C001-REQ-0751, C001-REQ-0767). Suggested updates are the narrowest that approve the call; a file read gets a path rule, never a new working directory (C001-REQ-0749, C001-REQ-0768). Callback style per C001-OA-002, relying on C001-AS-03; shape in C001-IF-001 §8. The CLI app's terminal prompt is built on this callback (C001-US-1204).
 - **Out of scope:** routing of `AskUserQuestion` through the callback (RC-23, later).
-- **Requirements:** C001-REQ-0703, C001-REQ-0748, C001-REQ-0749, C001-REQ-0750, C001-REQ-0751, C001-REQ-0752, C001-REQ-0753, C001-REQ-0754, C001-REQ-0755, C001-REQ-0756, C001-REQ-0767, C001-REQ-0768
+- **Requirements:** C001-REQ-0703, C001-REQ-0748, C001-REQ-0749, C001-REQ-0750, C001-REQ-0751, C001-REQ-0752, C001-REQ-0753, C001-REQ-0754, C001-REQ-0755, C001-REQ-0756, C001-REQ-0767, C001-REQ-0768, C001-REQ-0772
 - **Traces to:** C001-GOAL-01; F-12; RC-24; C001-DEC-002
 
 ### C001-US-0707 — Save approved permission updates for later sessions

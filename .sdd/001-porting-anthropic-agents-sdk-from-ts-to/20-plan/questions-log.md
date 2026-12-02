@@ -234,3 +234,17 @@ Questions from the plan review (90-critic-report.md CR-2, CR-4).
 - **Sources:** C001-RISK-002, C001-M-01, C001-T-100
 - **Answer:** One implementer (Recommended)
 - **Extracted instructions:** none
+
+## Round 7 — 2026-12-02
+
+Plan critic finding CR-23 (revision of 2026-12-02, `90-critic-report.md`).
+
+### Q-redirfix-01 — When should defect D-012 be fixed within CHG-001?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the plan has no task, risk or estimate for D-012 (C001-REQ-0749, Bash redirection or `tee` targets), but C001-T-101 and the definition of change done require no open defect; from C001-M-06 the CLI's "allow always" (C001-T-085) would save a rule that never approves such a call.
+- **Options:**
+  1. Before M-06 (Recommended) — a small spec revision and one task at the end of C001-M-05; about one person-day and one more revision gate.
+  2. In M-07 — `v0.1.0-alpha.6` ships the CLI with the gap.
+- **Sources:** plan critic CR-23; D-012, Q-bashredirsuggest-01, C001-REQ-0749, C001-T-101, C001-T-085
+- **Answer:** Before M-06 (Recommended)
+- **Extracted instructions:** none

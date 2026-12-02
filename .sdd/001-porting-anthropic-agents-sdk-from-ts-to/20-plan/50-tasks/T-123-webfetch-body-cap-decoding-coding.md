@@ -41,7 +41,8 @@ of a secondary request, so this task follows the tool.
 | modify | `crates/oxigent-tools/src/web_fetch/headers.rs` › response header checks (created by C001-T-064) | Order status, media type with content coding, `Content-Length` (C001-IF-012 §10); a coded body refused as `unsupported_media_type` naming the coding (C001-REQ-0635) |
 | modify | `crates/oxigent-tools/src/web_fetch/body.rs` › bounded body reader and decoder (created by C001-T-064) | 10 MiB cap with the `too_large` error result on the direct and the proxy path; decode order byte-order mark, header label, UTF-8 with `encoding_rs` (C001-IF-012 §10) |
 | modify | `crates/oxigent-tools/src/web_fetch/direct.rs`, `crates/oxigent-tools/src/web_fetch/proxy.rs` › page request headers | No `Accept-Encoding` on either path |
-| modify | `crates/oxigent-tools/tests/web_fetch_tool.rs` › tests (created by C001-T-064) | The scenarios of C001-TC-065 in `verified_by` |
+| modify | `crates/oxigent-tools/tests/web_fetch_tool.rs` › tests (created by C001-T-064) | The scenarios of C001-TC-065 in `verified_by`, except the proxy rows below |
+| modify | `crates/oxigent-it/tests/web_fetch_proxy_paths.rs` › tests (created by C001-T-064) | The proxy rows C001-TS-0673 and C001-TS-0686, through `query()` with the forwarding proxy (C001-TC-108; hand-off §5, as built) |
 
 ## Preconditions
 
@@ -58,6 +59,7 @@ of a secondary request, so this task follows the tool.
 ## Verification
 
 - `cargo test -p oxigent-tools --test web_fetch_tool --features oxigent-model/test-connector`
+- `cargo test -p oxigent-it --test web_fetch_proxy_paths`
 
 ## Done when
 

@@ -729,6 +729,23 @@ Scenario: C001-TS-0634 — A failed secondary request
   And the query ends with a result message of subtype success
 ```
 
+```gherkin
+Scenario Outline: C001-TS-0688 — A secondary request that fails by <failure> is a network_failure
+  Given the page server serves "http://docs.example.test/faq.txt" as text/plain with "The answer is 42."
+  And the mock server answers the secondary request with <answer>
+  When the model calls WebFetch with url "http://docs.example.test/faq.txt" and prompt "What is the answer?"
+  Then the tool result is an error result of kind network_failure (ERR-TOOL-020) whose text starts with "<text>"
+  And the tool result is not of kind http_status
+
+  Examples:
+    | failure            | answer                                                                          | text                                                  |
+    | HTTP 400           | status 400 and an invalid_request_error                                         | The secondary request for the page failed (HTTP 400): |
+    | HTTP 500           | status 500 on every attempt                                                     | The secondary request for the page failed (HTTP 500): |
+    | a reset connection | a connection reset before any response header, on every attempt                 | The secondary request for the page failed:            |
+```
+The kind of a secondary-request failure is `network_failure` in every case, ratified as built
+(Q-ratifycode-01; C001-IF-012 §10); `http_status` is reserved for the page request (TS-0632).
+
 ## C001-REQ-0618
 
 #### C001-AC-0618.1 — Content that is not text, or has no Content-Type and fails the text test, is refused with its media type or the statement that none was given
@@ -827,6 +844,17 @@ Scenario Outline: C001-TS-0684 — A page body with the Content-Encoding "<codin
 The value is compared without regard to letter case and surrounding white space; the error names
 the coding as the server sent it (errors.md ERR-TOOL-022). A coded body could expand past the body
 cap once decompressed; refusing it keeps the cap on the bytes received (C001-REQ-0630).
+
+```gherkin
+Scenario: C001-TS-0687 — A response refused for both its media type and its content coding gets the media-type text
+  Given the page server answers "http://docs.example.test/logo" with status 200, the media type "image/png", the header "Content-Encoding: gzip" and a body of 2 048 bytes, and holds that body back until the client closes the connection
+  When the model calls WebFetch with url "http://docs.example.test/logo" and prompt "Describe"
+  Then the tool result is an error result of kind unsupported_media_type (ERR-TOOL-022) with the text "Content type image/png is not supported."
+  And the tool result does not contain "Content coding"
+  And the mock server records no secondary request
+```
+The media type is checked before the content coding, so it decides the text (C001-IF-012 §10,
+order of the checks; Q-ratifycode-01, settles critic CR-42).
 
 ```gherkin
 Scenario Outline: C001-TS-0685 — A Content-Encoding header <value> is not a content coding
@@ -1102,6 +1130,26 @@ Scenario: C001-TS-0667 — Through the proxy a host name is not resolved by the 
 The weaker check of TS-0667 is the documented consequence of the opt-in (C001-REQ-0629 rationale,
 C001-IF-001); the resolved-address check holds only on a direct connection (TS-0662, TS-0665).
 
+```gherkin
+Scenario Outline: C001-TS-0693 — A proxy that <failure> gives the proxy failure text without its credentials
+  Given the application gives the WebFetch proxy opt-in
+  And <variable> holds an "http" URL with the user name "u-canary", the password "s3cret", the host 127.0.0.1 and the port of <proxy>
+  And the mock server ends the turn with a text reply after the tool result
+  When the model calls WebFetch with url "<scheme>://docs.example.test/page" and prompt "Summarise"
+  Then the tool result is an error result of kind network_failure (ERR-TOOL-020) whose text starts with "Fetch failed: proxy 127.0.0.1: "
+  And neither the tool result, nor any item of the query stream, nor any request recorded by the mock server contains "s3cret" or "u-canary"
+  And the page server records no request and the mock server records no secondary request
+
+  Examples:
+    | failure                         | variable    | proxy                                                      | scheme |
+    | refuses the connection          | HTTP_PROXY  | a closed port where nothing listens                        | http   |
+    | answers CONNECT with status 407 | HTTPS_PROXY | a test proxy that answers every CONNECT with status 407    | https  |
+```
+Each URL passes the proxy value check of C001-IF-014 §2, so the failure is the proxy's, not
+ERR-CFG-021. `<cause>` is free text; the scenario checks the ratified prefix of ERR-TOOL-020
+(`<host>` without port or user information; Q-ratifycode-01) and that the proxy credentials reach
+neither the model nor the application (C001-NFR-003; critic CR-50).
+
 ## C001-REQ-0634
 
 #### C001-AC-0634.1 — With the WebFetch proxy opt-in, no page request and no connection reaches a proxy whose variable holds a value that is not an http or https URL
@@ -1163,6 +1211,34 @@ Scenario: C001-TS-0642 — Search with no results
   And the tool result is not an error result
 ```
 
+```gherkin
+Scenario Outline: C001-TS-0689 — A search request that fails by <failure> is a network_failure
+  Given the mock server answers the secondary search request with <answer>
+  And the mock server ends the turn with a text reply after the tool result
+  When the model calls WebSearch with query "rust async runtime"
+  Then the tool result is an error result of kind network_failure (ERR-TOOL-020) whose text starts with "<text>"
+  And the query ends with a result message of subtype success
+
+  Examples:
+    | failure            | answer                                                          | text                                    |
+    | HTTP 500           | status 500 on every attempt                                     | The search request failed (HTTP 500):   |
+    | HTTP 403           | status 403 and a permission_error                               | The search request failed (HTTP 403):   |
+    | a reset connection | a connection reset before any response header, on every attempt | The search request failed:              |
+```
+Only an HTTP 400 answer is an API rejection of the tool (`server_tool_unavailable`, C001-REQ-0625,
+TS-0690); every other failure of the search request is `network_failure`, ratified as built
+(Q-ratifycode-01; C001-IF-012 §11), and so is a response whose error blocks come without any search
+result (TS-0690; Q-websearcherr-01).
+
+```gherkin
+Scenario: C001-TS-0692 — The search request declares the pinned web search tool version
+  When the model calls WebSearch with query "rust async runtime"
+  Then the secondary request recorded by the mock server declares exactly one server-side tool
+  And that tool's type is "web_search_20250305" and its name is "web_search"
+```
+The tool version is pinned (Q-ratifycode-01; C001-IF-014 §6, C001-IF-012 §11): a change of the
+declared type fails TS-0692 (critic CR-50).
+
 ## C001-REQ-0621
 
 #### C001-AC-0621.1 — The server-side search is limited to 8 searches per call
@@ -1217,7 +1293,7 @@ Scenario: C001-TS-0647 — The cap starts again in the next turn
 
 ## C001-REQ-0625
 
-#### C001-AC-0625.1 — An API rejection of the server-side search gives an error result with the stated cause
+#### C001-AC-0625.1 — An API rejection of the server-side search, or a web search error without any search result, gives an error result with the stated cause
 ```gherkin
 Scenario Outline: C001-TS-0648 — Server-side search unavailable
   Given the mock server answers the secondary search request with status 400 and the error message "<message>"
@@ -1231,6 +1307,29 @@ Scenario Outline: C001-TS-0648 — Server-side search unavailable
     | web search is not enabled for this organization      |
     | this model does not support the web search tool      |
 ```
+
+```gherkin
+Scenario Outline: C001-TS-0690 — A search answer with <case> gives <outcome kind>
+  Given the mock server answers the secondary search request with <answer>
+  When the model calls WebSearch with query "rust async runtime"
+  Then the tool result <outcome>
+
+  Examples:
+    | case                                   | answer                                                                                                                                                                                                  | outcome kind      | outcome                                                                                                                                              |
+    | HTTP 400                               | status 400 and the error message "web search is not enabled for this organization"                                                                                                                     | an API rejection  | is an error result of kind server_tool_unavailable (ERR-TOOL-025) with the text "Web search is unavailable: web search is not enabled for this organization" |
+    | an error block only                    | status 200 and one web_search_tool_result block holding an error with the error_code "unavailable"                                                                                                     | a search failure  | is an error result of kind network_failure (ERR-TOOL-020) with the text "The search failed: unavailable" and is not of kind server_tool_unavailable |
+    | an empty result block and two error blocks | status 200, a web_search_tool_result block holding no result, then a web_search_tool_result block holding an error with the error_code "too_many_requests", then one holding an error with the error_code "max_uses_exceeded" | a search failure  | is an error result of kind network_failure (ERR-TOOL-020) with the text "The search failed: too_many_requests" and is not of kind server_tool_unavailable |
+    | results, then an error block           | status 200, a web_search_tool_result block holding "Tokio" at "https://tokio.rs/" and "async-std" at "https://async.rs/", then a web_search_tool_result block holding an error with the error_code "max_uses_exceeded" | the results       | is not an error result, lists "Tokio" with "https://tokio.rs/" and "async-std" with "https://async.rs/", and does not contain "max_uses_exceeded"     |
+    | an error block, then results           | status 200, a web_search_tool_result block holding an error with the error_code "too_many_requests", then a web_search_tool_result block holding "Tokio" at "https://tokio.rs/"                       | the results       | is not an error result, lists "Tokio" with "https://tokio.rs/", and does not contain "too_many_requests"                                            |
+```
+Q-websearcherr-01 (Round 22 of the 10-spec questions log; critic CR-43) amends Q-ratifycode-01 for
+WebSearch: when at least one result block of the response holds a result, the results are returned
+and the error blocks are ignored, in either order (rows 4 and 5); an error result naming the
+`error_code` of the first error block comes only when no search result arrived (rows 2 and 3).
+`max_uses_exceeded` is reachable by design after the 8 searches of C001-REQ-0621. Kinds and texts:
+C001-IF-012 §11 "Error blocks" and "Failures of the request"; `server_tool_unavailable`
+(ERR-TOOL-025) is the HTTP 400 rejection only (row 1), an error block without any search result is
+`network_failure` (ERR-TOOL-020).
 
 ## C001-REQ-0626
 
@@ -1265,6 +1364,16 @@ Scenario: C001-TS-0651 — Usage of a turn with one WebFetch and one WebSearch
   And the cost estimate includes the cost of the H tokens and of the 3 web search requests
 ```
 
+```gherkin
+Scenario: C001-TS-0691 — Secondary usage counts in the result of the turn in which the call ran
+  Given a Client session on model M whose turn 1 ended after one agent-loop request with 1000 input and 100 output tokens and no web call, its result reporting 1000 input tokens, 100 output tokens and no web search request
+  And the mock server scripts for turn 2 two agent-loop requests with 1000 input and 100 output tokens each, on model M, the first calling WebSearch, and a secondary search request reporting 300 input and 40 output tokens and 2 web search requests, on model M
+  When the developer sends the user message "Search"
+  Then the turn 2 result reports 2300 input tokens, 240 output tokens and 2 web search requests
+```
+The session records the usage of each secondary request and reports it in the result of the turn
+in which the call ran, ratified as built (Q-ratifycode-01; C001-REQ-0627 rationale).
+
 ## Coverage table
 
 | REQ | happy | alternate | boundary | error | authorization | concurrency/idempotency | abuse |
@@ -1287,23 +1396,23 @@ Scenario: C001-TS-0651 — Usage of a turn with one WebFetch and one WebSearch
 | C001-REQ-0614 | TS-0628 | TS-0628 | TS-0655 | TS-0656 | n/a | n/a | TS-0656 |
 | C001-REQ-0615 | TS-0629 | TS-0629 | TS-0629 | n/a: the report is the outcome, not an error | TS-0630 | n/a | TS-0629 |
 | C001-REQ-0616 | TS-0631 | n/a: one deadline | n/a: a second 5-minute run near the deadline adds CI time without a new behaviour | TS-0631 | n/a | n/a | TS-0631 |
-| C001-REQ-0617 | TS-0632 | TS-0633, TS-0657 | TS-0632, TS-0657 | TS-0632, TS-0633, TS-0634 | n/a | n/a | TS-0658 |
+| C001-REQ-0617 | TS-0632 | TS-0633, TS-0657, TS-0688 | TS-0632, TS-0657 | TS-0632, TS-0633, TS-0634, TS-0688 | n/a | n/a | TS-0658 |
 | C001-REQ-0618 | TS-0635 | TS-0636, TS-0637, TS-0659 | TS-0636, TS-0660 | TS-0635, TS-0660 | n/a | n/a | TS-0635, TS-0660 |
-| C001-REQ-0635 | TS-0684 | TS-0685, TS-0686 | TS-0675, TS-0685 | TS-0684, TS-0675 | n/a | n/a | TS-0684 |
+| C001-REQ-0635 | TS-0684 | TS-0685, TS-0686 | TS-0675, TS-0685, TS-0687 | TS-0684, TS-0675, TS-0687 | n/a | n/a | TS-0684 |
 | C001-REQ-0632 | TS-0677 | TS-0678, TS-0679 | TS-0678, TS-0679 | n/a: decoding never fails; invalid sequences are C001-REQ-0633 | n/a | n/a | TS-0680 |
 | C001-REQ-0633 | TS-0681 | TS-0678, TS-0680 | TS-0681 | n/a: the requirement turns invalid bytes into U+FFFD instead of a failure | n/a | n/a | TS-0681 |
 | C001-REQ-0619 | TS-0638 | TS-0639 | TS-0639 | n/a: the cache states no failure | TS-0640 | TS-0638 | TS-0640 |
 | C001-REQ-0628 | TS-0661 | TS-0663 | TS-0661 | TS-0662 | n/a | n/a | TS-0662 |
-| C001-REQ-0629 | TS-0664 | TS-0665 | TS-0664, TS-0665 | TS-0666, TS-0683 | n/a | n/a | TS-0666, TS-0667 |
+| C001-REQ-0629 | TS-0664 | TS-0665 | TS-0664, TS-0665 | TS-0666, TS-0683, TS-0693 | n/a | n/a | TS-0666, TS-0667, TS-0693 |
 | C001-REQ-0634 | TS-0683 | n/a: one observable outcome; a value that a turn-start reload introduces is C001-REQ-0240 (TS-02090) | TS-0682 | TS-0683, TS-0682 | n/a | n/a | TS-0683, TS-0682 |
-| C001-REQ-0620 | TS-0641 | n/a: one result form | TS-0642 | n/a: failures are C001-REQ-0623 and C001-REQ-0625 | TS-0604 | n/a | TS-0641 |
+| C001-REQ-0620 | TS-0641, TS-0692 | TS-0690 (results kept beside an error block) | TS-0642, TS-0690 | TS-0689; refusals are C001-REQ-0623 and C001-REQ-0625 | TS-0604 | n/a | TS-0641 |
 | C001-REQ-0621 | TS-0643 | n/a: one limit | TS-0643 | n/a: the limit cannot fail | n/a | n/a | TS-0643 |
 | C001-REQ-0622 | TS-0644 | TS-0644 | TS-0644 | n/a: both lists together are C001-REQ-0623 | n/a | n/a | n/a: the filter narrows results only |
 | C001-REQ-0623 | TS-0645 | n/a: one refusal form | n/a: no limit | TS-0645 | n/a | n/a | TS-0645 |
 | C001-REQ-0624 | TS-0646 | TS-0647 | TS-0646 | TS-0646 | n/a | TS-0646 | TS-0646 |
-| C001-REQ-0625 | TS-0648 | TS-0648 | n/a: no limit | TS-0648 | n/a | n/a | n/a: the error reports the API's cause only |
+| C001-REQ-0625 | TS-0648 | TS-0648, TS-0690 | TS-0690 (an empty result block or results beside the error block) | TS-0648, TS-0690 | n/a | n/a | n/a: the error reports the API's cause only |
 | C001-REQ-0626 | TS-0649 | TS-0650 | n/a: no limit | n/a: an unsupported model is C001-REQ-0625 | n/a | n/a | n/a: no input |
-| C001-REQ-0627 | TS-0651 | n/a: one accounting rule | n/a: no limit | n/a: the accounting cannot fail | n/a | n/a | n/a: usage figures come from the API responses |
+| C001-REQ-0627 | TS-0651 | TS-0691 | n/a: no limit | n/a: the accounting cannot fail | n/a | n/a | n/a: usage figures come from the API responses |
 
 Column notes:
 

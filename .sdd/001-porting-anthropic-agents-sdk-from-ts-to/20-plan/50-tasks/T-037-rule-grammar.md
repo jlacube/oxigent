@@ -27,6 +27,7 @@ and fail the query on invalid rules in options.
 
 - **Interfaces:** C001-IF-011 §1 to §3; C001-IF-002 §6; C001-IF-001 §8.
 - **Scenarios run elsewhere (ordering gap found by the test designer; `60-test-plan.md` §8):** the rule scenarios read rules from settings files and the programmatic layer and end in a permission outcome, or fail the query through the options builder; the settings tasks, the engine (C001-T-043) and the callback (C001-T-045) all come after this task. C001-TS-0722, C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-0733 and C001-TS-0734 therefore run as written in C001-T-119 (permission scenarios, batch 1). This task owns the module-level part of C001-TC-035: the grammar table, the layered rule set and the property test.
+- **Spec revision of 2026-12-02:** the spec records two points as built: balanced parentheses in a specifier (Q-ruleparens-01, C001-IF-011 §2 "Parentheses") and the allow-rule star check before the grammar (Q-ratifycode-01, C001-REQ-0720). The revised rows of C001-TS-0729 and C001-TS-0734 and the new C001-TS-07503 run in C001-T-129; `From<RuleParseError> for oxigent::Error` (C001-IF-001 §13) is added by C001-T-132. The task stays done.
 - **DoD:** C001-DOD-007.
 
 ## Targets

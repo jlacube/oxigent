@@ -38,11 +38,23 @@ Environment:
 ```
 
 Flag values are case-sensitive. `--continue` and `--resume` exclude each other (usage error).
-A rule value follows C001-IF-011 §2; the app parses it with `PermissionRule::from_str` before any
-model request, so an invalid rule is a usage error (C001-REQ-1235). `<SESSION_ID>` is passed to the
-SDK unchanged; a value that is not a UUID or names no session gives exit code 3 (C001-REQ-1229).
-`PROMPT` that is empty or white space only is a usage error (C001-REQ-1235). The usage checks of
-"Exit codes" code 2 all run before any SDK call.
+`<SESSION_ID>` is passed to the SDK unchanged; a value that is not a UUID or names no session gives
+exit code 3 (C001-REQ-1229). `PROMPT` that is empty or white space only is a usage error
+(C001-REQ-1235). The usage checks of "Exit codes" code 2 all run before any SDK call.
+
+**Rule values** follow C001-IF-011 §2. The app checks each one before any SDK call and passes it
+unchanged to the option of its flag (C001-REQ-1224, C001-REQ-1235; Q-clistarrule-01, answered by
+P-01 in Round 21 of the 10-spec questions log):
+
+| Flag | Value | Outcome |
+|---|---|---|
+| `--allowed-tools` | the tool-name part (the text before the first `(`, or the whole value without one) contains `*` | not parsed; passed to `allowed_tools`, where the SDK ignores the allow rule and emits warning ERR-DIAG-005 (C001-REQ-0720, C001-IF-011 §2 "Star check before the grammar"); the app writes it as `warning: <message>` and the run goes on; the warning does not change the exit code. So `*`, `Web*` and `Web*(x` give that warning, never a usage error |
+| `--allowed-tools` | any other value | parsed with `PermissionRule::from_str`; a value that does not parse is a usage error (ERR-CLI-001) |
+| `--disallowed-tools` | every value | parsed with `PermissionRule::from_str`, because deny rules have no star check; a value that does not parse is a usage error (ERR-CLI-001). `*` parses and denies every tool (C001-REQ-0719); `Web*` is a usage error |
+
+The app's star test is the test of C001-IF-011 §2 applied to the same text, and every other value
+meets the same grammar before the SDK sees it, so the SDK never refuses a rule flag's value with
+ERR-CFG-011 (exit code 3).
 
 ## Commands
 | Command | Arguments / options | Effect | Requirements |
@@ -56,7 +68,7 @@ SDK unchanged; a value that is not a UUID or names no session gives exit code 3 
 | any form with `-i` while stdin is not a terminal | — | Usage error | C001-REQ-1235 |
 | any form | `-m` | `OptionsBuilder::model` | C001-REQ-1221 |
 | any form | `--permission-mode`, `--allow-bypass-permissions` | `permission_mode`, `allow_bypass_permissions`; `bypassPermissions` without the opt-in flag is a usage error | C001-REQ-1222, C001-REQ-1223 |
-| any form | `--allowed-tools`, `--disallowed-tools` | `allowed_tools`, `disallowed_tools` | C001-REQ-1224 |
+| any form | `--allowed-tools`, `--disallowed-tools` | `allowed_tools`, `disallowed_tools`; value checks under "Rule values" (Synopsis) | C001-REQ-1224, C001-REQ-0720 |
 | any form | `--max-turns` | `max_turns` | C001-REQ-1225 |
 | any form | `-C` | `cwd` | C001-REQ-1226 |
 | any form | `-c` | `continue_session(true)` and `require_existing_session(true)` | C001-REQ-1227, C001-REQ-1229 |
@@ -273,7 +285,7 @@ SIGTERM on Linux and macOS, Ctrl+Break on Windows: cancel the running query, the
 |---|---|
 | 0 | Success: single-turn run ended with a result whose `is_error` is false; line-based conversation ended by end of input, `exit` or Ctrl+C at the prompt; `--help`, `--version` |
 | 1 | Failed run: the single-turn run ended with a result whose `is_error` is true (C001-REQ-1231) |
-| 2 | Usage error, before any model request: unknown flag, invalid flag value or rule, `--continue` with `--resume`, `bypassPermissions` without `--allow-bypass-permissions` (ERR-CLI-001, ERR-CLI-002); `PROMPT` empty or white space only; no `PROMPT` while standard input is not a terminal and holds only white space or nothing; `-i` while standard input is not a terminal (ERR-CLI-005) (C001-REQ-1223, C001-REQ-1235) |
+| 2 | Usage error, before any model request: unknown flag, invalid flag value, a rule value that does not parse (an `--allowed-tools` value with `*` in its tool-name part is passed on instead, see "Rule values"), `--continue` with `--resume`, `bypassPermissions` without `--allow-bypass-permissions` (ERR-CLI-001, ERR-CLI-002); `PROMPT` empty or white space only; no `PROMPT` while standard input is not a terminal and holds only white space or nothing; `-i` while standard input is not a terminal (ERR-CLI-005) (C001-REQ-1223, C001-REQ-1235) |
 | 3 | The app ended because of an SDK error before or during a run: missing credential, no session to continue or resume, session in use, invalid configuration, storage failure, piped input above 10 MiB (C001-REQ-1205, C001-REQ-1229, C001-REQ-1238) |
 | 130 | Single-turn run interrupted with Ctrl+C; the interrupted turn's result is recorded (C001-REQ-1239) |
 | 143 | Termination signal: SIGTERM, or Ctrl+Break on Windows (C001-REQ-1234) |

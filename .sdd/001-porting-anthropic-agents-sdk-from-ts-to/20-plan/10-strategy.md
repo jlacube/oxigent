@@ -53,8 +53,9 @@ acceptance scenario becomes an automated test as soon as its requirement is impl
   that builds a rule keeps module-level checks of it; the scenario as written runs in the first task
   whose `depends_on` closure has every part its steps need. Where that task would exceed the L cap,
   the scenarios move to a scenario task that depends on it (C001-T-113 to C001-T-118 in C001-M-02,
-  C001-T-119 to C001-T-121 in C001-M-03, C001-T-122 to C001-T-124 in C001-M-04 and C001-M-05). No
-  task depends on a task of a later milestone.
+  C001-T-119 to C001-T-121 in C001-M-03, C001-T-122 to C001-T-124 in C001-M-04 and C001-M-05, and
+  C001-T-125 to C001-T-132 in C001-M-04 for the spec revision of 2026-12-02, §4.4). No task depends
+  on a task of a later milestone.
 - **Oracle and evaluation stay opt-in.** `@oracle` scenarios (C001-T-096, C001-T-107, C001-T-108)
   and the C001-NFR-016 evaluation (C001-T-097, C001-T-109 to C001-T-112) run only in manual jobs with
   secrets; each functional task leaves its `@oracle` scenario to them. C001-T-112 is a time-boxed
@@ -77,6 +78,8 @@ acceptance scenario becomes an automated test as soon as its requirement is impl
 | Sessions, compaction and prompts after the tools | Compaction re-injects recent files from Read and Write; project context loads on Read's directory touch | C001-REQ-1008, C001-REQ-1110 |
 | CLI app last among features | The app uses only the public crates and exercises them end to end | C001-DEC-004, C001-NFR-013 |
 | Prompt-level CLI scenarios in the tasks that build the prompts | Escaping and terminal-state scenarios need the prompts; C001-T-082 and C001-T-083 verify at module level | Critic CR-3 |
+| Unattended CLI flag runs in C001-T-087, after C001-T-085 | C001-TS-1253, C001-TS-1257 and C001-TS-1335 run the binary without a terminal and observe the no-terminal denial (C001-T-085), the SDK warning on standard error and the exit status (C001-T-087); the edge C001-T-085 → C001-T-087 gives one task both, off the critical path | Q-clistarrule-01; `60-test-plan.md` §11 item 67 |
+| Fix of defects D-012 and D-013 (C001-T-133) as the last task of the sessions milestone, after its own spec revision | In the CLI milestone the app saves the suggested updates on "allow always" (C001-T-085). A suggestion that does not approve the call would then save a rule that never takes effect. The revision runs while the sessions milestone is built, so its gates overlap that work; the edge C001-T-133 → C001-T-085 keeps the CLI prompts after the fix | Q-redirfix-01 (20-plan questions-log Round 7); Q-bashassignsuggest-01 (10-spec Round 24); plan critic CR-23 |
 | NFR evidence, oracle and evaluation in the last milestone | Their methods need the full runtime and the binary | `30-nfr/nfr.md` |
 
 ## 3. Milestones
@@ -93,9 +96,9 @@ milestone's exit. If this table and §8 disagree, §8 wins and the planner corre
 | C001-M-01 | Foundation | A building, gated workspace with protocol types, settled dependencies and a revised spec | CI is green on Linux, macOS, Windows and the Windows job without Git Bash with every pull-request gate of C001-T-002, and the jobs of C001-T-102 pass with their skip notices; C001-TC-001 to C001-TC-006 pass, C001-TC-003, C001-TC-005 and C001-TC-006 with their module-level checks (C001-TC-001 on `linux` for the message enum); C001-TC-105 passes on the three platforms (D-001); `docs/dependencies.md` records an outcome for every ADR check, every pseudo-terminal candidate, both spikes and the gate, each failed check with its §5 outcome rule applied; C001-T-100 is done (G2 and G3 approved again, C001-ADR-011 accepted) | C001-T-001, C001-T-002, C001-T-102, C001-T-003, C001-T-004, C001-T-005, C001-T-103, C001-T-100, C001-T-006, C001-T-007, C001-T-008 |
 | C001-M-02 | Model client and agent loop | `query()` and `Client` run multi-step custom-tool loops against the mocked model client and the mock Messages API server | C001-TC-007 to C001-TC-028, C001-TC-103 and C001-TC-107 pass in CI on the three platforms, each with its extensions of this milestone (C001-T-023, C001-T-024, C001-T-029, C001-T-030 and C001-T-113 to C001-T-118); the `bench` report of C001-T-104 names the p95 of scenarios (a) and (b) (information only); the `api-smoke` run of C001-T-105 passed once against the real API | C001-T-009, C001-T-010, C001-T-011, C001-T-012, C001-T-013, C001-T-014, C001-T-015, C001-T-016, C001-T-017, C001-T-018, C001-T-019, C001-T-020, C001-T-021, C001-T-022, C001-T-023, C001-T-113, C001-T-024, C001-T-025, C001-T-026, C001-T-027, C001-T-114, C001-T-028, C001-T-115, C001-T-116, C001-T-029, C001-T-117, C001-T-118, C001-T-030, C001-T-104, C001-T-105 |
 | C001-M-03 | Permissions, settings and workspace trust | The permission engine decides every call in the order of C001-REQ-0715; settings layers and trust apply; updates save atomically | C001-TC-029 to C001-TC-045 pass on the three platforms with their extensions of this milestone (C001-T-036 and C001-T-046 for C001-TC-029, with C001-TS-0809 and C001-TS-0837; C001-T-035 and C001-T-036 for C001-TC-030 and C001-TC-031; C001-T-036 for C001-TC-032 and C001-TC-033; C001-T-047 for C001-TC-034, with C001-TS-0831 and without the key-helper parts, which count in C001-M-04, and for C001-TC-044, with C001-TS-0798; C001-T-119 to C001-T-121 for C001-TC-035 to C001-TC-042, C001-T-119 with C001-TS-0608 and C001-TS-0609 for C001-TC-042; C001-T-046 for C001-TC-043, with C001-TS-0764, C001-TS-0788 and C001-TS-0794), and the C001-T-120 extension of C001-TC-005 passes; the `@case-insensitive-fs` blocks on Windows and macOS and the `@case-sensitive-fs` blocks on Linux, C001-TS-0714 and the root row of C001-TS-0721 in `test-linux-root`; built-in tools of the permission scenarios as stand-ins (`60-test-plan.md` §8 rule 3); the interim gate is removed | C001-T-031, C001-T-037, C001-T-038, C001-T-039, C001-T-040, C001-T-041, C001-T-042, C001-T-043, C001-T-045, C001-T-044, C001-T-032, C001-T-033, C001-T-034, C001-T-035, C001-T-036, C001-T-046, C001-T-119, C001-T-120, C001-T-121, C001-T-047 |
-| C001-M-04 | Built-in tools | The eight built-in tools are offered by default with their C001-IF-013 schemas | C001-TC-046 to C001-TC-067, C001-TC-102, C001-TC-104 and C001-TC-108 pass on the three platforms (C001-TS-0762 in C001-TC-059 included), each with its extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065); the C001-T-053 extension of C001-TC-045 (C001-TS-0856 and C001-TS-0857 with their Bash-output steps), the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 (the key-helper parts of C001-TS-0830, C001-TS-0832 and C001-TS-0848, with a real script helper) pass; C001-TC-047 and the shell-not-found runs pass in the job without Git Bash; C001-TC-051 and C001-TC-064 pass in the latest `slow-tests` run; the real-API WebSearch run of C001-T-065 is recorded or its defect raised | C001-T-048, C001-T-049, C001-T-050, C001-T-051, C001-T-053, C001-T-052, C001-T-122, C001-T-054, C001-T-055, C001-T-056, C001-T-057, C001-T-058, C001-T-059, C001-T-060, C001-T-061, C001-T-062, C001-T-063, C001-T-064, C001-T-123, C001-T-065, C001-T-066 |
-| C001-M-05 | Sessions, compaction and prompts | Sessions persist and resume; compaction works end to end; system prompt and project context are built | C001-TC-068 to C001-TC-077 pass in CI on the three platforms with their extensions of this milestone (C001-T-124 for C001-TC-074), and the C001-T-124 extension of C001-TC-024 passes | C001-T-067, C001-T-068, C001-T-069, C001-T-070, C001-T-071, C001-T-072, C001-T-073, C001-T-074, C001-T-124, C001-T-075, C001-T-076 |
-| C001-M-06 | CLI app | The `oxigent` binary meets C001-IF-004 on the public crates only | C001-TC-078 to C001-TC-090 pass against the binary through the PTY harness on the three platforms (C001-TS-0811 in C001-TC-080 and C001-TS-0823 in C001-TC-088 included; C001-TC-084 and C001-TC-085 with every extending task done), the Windows leg of the `test` job starting `cargo test` from PowerShell (C001-ADR-011 rule 5), C001-TC-081 in the job without Git Bash; 100 % of the `json` and JSON-lines records validate (C001-DOD-026); the metadata check passes (C001-DOD-028) | C001-T-077, C001-T-078, C001-T-079, C001-T-080, C001-T-081, C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-106, C001-T-086, C001-T-087, C001-T-088 |
+| C001-M-04 | Built-in tools | The eight built-in tools are offered by default with their C001-IF-013 schemas | C001-TC-046 to C001-TC-067, C001-TC-102, C001-TC-104 and C001-TC-108 pass on the three platforms (C001-TS-0762 in C001-TC-059 included), each with its extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108); the C001-T-125 to C001-T-132 extensions of C001-TC-002 and C001-TC-004 (C001-T-125), C001-TC-008 (C001-T-126), C001-TC-012 (C001-T-127), C001-TC-014 (C001-T-128), C001-TC-016 (C001-T-132, C001-TS-01087 on Linux in the `doc` job) and C001-TC-035 (C001-T-129) pass; the C001-T-053 extension of C001-TC-045 (C001-TS-0856 and C001-TS-0857 with their Bash-output steps), the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 (the key-helper parts of C001-TS-0830, C001-TS-0832 and C001-TS-0848, with a real script helper) pass; C001-TC-047 and the shell-not-found runs pass in the job without Git Bash; C001-TC-051 and C001-TC-064 pass in the latest `slow-tests` run; the real-API WebSearch run of C001-T-065 is recorded or its defect raised; after the spec revision of 2026-12-02 (§4.4), before C001-M-05 starts: C001-T-018, C001-T-030, C001-T-046, C001-T-050 and C001-T-051 are done against the revised text, C001-T-125 to C001-T-132 are done with their scenarios passing on the three platforms (C001-TS-01087 on Linux), the `metadata` job's schema check passes with the revised `model-table.schema.json` copied by C001-T-126, and the pre-release `v0.1.0-alpha.4.1` is tagged (`75-rollout.md`) | C001-T-048, C001-T-049, C001-T-050, C001-T-051, C001-T-053, C001-T-052, C001-T-122, C001-T-054, C001-T-055, C001-T-056, C001-T-057, C001-T-058, C001-T-059, C001-T-060, C001-T-061, C001-T-062, C001-T-063, C001-T-064, C001-T-123, C001-T-065, C001-T-066, C001-T-125, C001-T-126, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132 |
+| C001-M-05 | Sessions, compaction and prompts | Sessions persist and resume; compaction works end to end; system prompt and project context are built | C001-TC-068 to C001-TC-077 pass in CI on the three platforms with their extensions of this milestone (C001-T-124 for C001-TC-074), and the C001-T-124 extension of C001-TC-024 passes. Before C001-M-06 starts, the D-012/D-013 work is complete: the spec revision for the two defects is done with G2 and G3 approved again; C001-T-133 is done; the scenarios of that revision pass on the three platforms as its extension of C001-TC-043; C001-TS-0764, C001-TS-07504, C001-TS-07505 and C001-TS-07507 still pass; and the conductor has closed D-012 and D-013 (Q-redirfix-01) | C001-T-067, C001-T-068, C001-T-069, C001-T-070, C001-T-071, C001-T-072, C001-T-073, C001-T-074, C001-T-124, C001-T-075, C001-T-076, C001-T-133 |
+| C001-M-06 | CLI app | The `oxigent` binary meets C001-IF-004 on the public crates only | C001-TC-078 to C001-TC-090 pass against the binary through the PTY harness on the three platforms (C001-TS-0811 in C001-TC-080 and C001-TS-0823 in C001-TC-088 included; C001-TC-079, C001-TC-084 and C001-TC-085 with every extending task done, C001-TC-079 extended by C001-T-079, C001-T-081 and C001-T-087), the Windows leg of the `test` job starting `cargo test` from PowerShell (C001-ADR-011 rule 5), C001-TC-081 in the job without Git Bash; 100 % of the `json` and JSON-lines records validate (C001-DOD-026); the metadata check passes (C001-DOD-028) | C001-T-077, C001-T-078, C001-T-079, C001-T-080, C001-T-081, C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-106, C001-T-086, C001-T-087, C001-T-088 |
 | C001-M-07 | Hardening, NFR evidence and release readiness | Every NFR and DoD item has its evidence | C001-TC-091 to C001-TC-101 have recorded evidence, C001-TC-092 with the Windows CLI variants run from PowerShell in ConPTY mode (C001-T-090); the C001-T-095 extension of C001-TC-003 (C001-TS-01055) passes; C001-DOD-013 to C001-DOD-036 each have recorded evidence; every library crate has ≥ 80 % line coverage; `sdd trace 001` shows every requirement traced to a passing test; the change is archived (C001-T-101) | C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-095, C001-T-096, C001-T-107, C001-T-108, C001-T-097, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-098, C001-T-099, C001-T-101 |
 
 ## 4. Spec-revision items (recorded by C001-T-100)
@@ -166,6 +169,59 @@ that added a requirement without a P-01 question (CR-30, CR-31).
 Revising the approved spec put 20-plan in the stale state; C001-T-100 includes this plan update and
 the G3 re-approval (risk C001-RISK-014).
 
+### 4.4 Spec revision of 2026-12-02 (after C001-M-04)
+After the C001-M-04 tag P-01 paused before C001-M-05 for one more spec revision, from the
+implementer hand-off `docs/handoffs/chg-001-spec-revision-handoff.md` (10-spec questions-log
+Rounds 17 to 20, then Round 21 from the architect's ADR check, Round 22 with the critic findings
+CR-43 to CR-51 of `10-spec/90-critic-report.md`, Round 23, raised by the architect while
+applying CR-46, and Round 24 with the critic findings CR-52 and CR-55; the plan-side timing of
+defect D-012 is 20-plan questions-log Round 7). The tasks below carry it. Rule: a blocked task resumes against the revised
+text; where the owning task is done, the change and the new or changed scenarios go to a new task
+in C001-M-04 that depends on it, and the changed scenario leaves the done task's `verified_by`, so
+each scenario runs once, in a task whose dependency closure has every part (§1). All of them run
+before C001-M-05 (§3, exit of C001-M-04), except the fix of defects D-012 and D-013. That fix needs
+one more spec revision and runs as C001-T-133, the last task of C001-M-05, before C001-M-06
+(Q-redirfix-01).
+
+| Decision | Spec reference | Code change | Task |
+|---|---|---|---|
+| D-003: one error enum over the items defined in `oxigent`; protocol errors convert with `From` (Q-errscope-01) | C001-IF-001 §13, `errors.md` ERR-INP-002; C001-TS-01087, C001-TS-01109 | `Error::Protocol`, `From<ProtocolError>`; `From<RuleParseError>` | C001-T-018 (resumes, keeps C001-TS-01086); C001-T-132 (both scenarios, after the facade and the grammar) |
+| D-005: spent-budget row of C001-TS-01074 dropped (Q-budgetrow-01); D-004 plan edit | C001-TS-01074, C001-TS-01026 | none | C001-T-030 (resumes; C001-TS-01026 moved in from C001-T-028) |
+| D-006, D-007: rows 2 and 4 of C001-TS-0788 reach the callback (Q-callbackrows-01, Q-callbackrows-02) | C001-TS-0788 | none | C001-T-046 (resumes) |
+| D-009: slow key-helper warning names the credential source (Q-keyhelpertext-01) | `errors.md` ERR-DIAG-009; C001-TS-02020 | warning text | C001-T-050 (resumes) |
+| D-010: `env` stripped for the exit-code rule only (Q-envexit-01) | C001-IF-012 §9; C001-TS-0511, C001-TS-0512 | exit-code classification | C001-T-051 (resumes) |
+| D-002: price tiers, disabled-thinking rule and review date in the model table (Q-modeltable-01) | C001-IF-015; C001-REQ-0219, C001-REQ-0232; C001-TS-02095 to C001-TS-02099 | table data and types; request assembly; per-request pricing; the copy of the revised schema in `schemas/v1/model-table.schema.json`, byte-identical for the `metadata` job (plan critic CR-22) | C001-T-126 (the copy first, ahead of the resumed tasks), C001-T-127, C001-T-128 |
+| D-008: a suggestion holds one rule per path form (Q-suggestforms-01) | C001-IF-011 §9 "Both forms"; C001-TS-07504, C001-TS-07505 | `permission/suggest.rs` | C001-T-130 |
+| Ratified as built (Q-ratifycode-01): media-type text first, secondary-request failure kinds, session ledger, deny filter after registration, allow-star check before the grammar, WebSearch tool version | C001-IF-012 §1, §10, §11; C001-IF-011 §2; C001-TS-0687 to C001-TS-0691, C001-TS-0725, C001-TS-0729 | none | C001-T-131; C001-T-129 (C001-TS-0729) |
+| Recorded as built (Q-serdeasbuilt-01, Q-diagserde-01, Q-ruleparens-01, Q-modechangemsg-01) | C001-IF-002 §1, §4, §7; C001-IF-011 §2; C001-TS-01033, C001-TS-01110, C001-TS-01111, C001-TS-0734, C001-TS-07503 | none | C001-T-125; C001-T-129; C001-T-007 text |
+| D-011: update locks wait in the OS lock queue (fixed in `f254486`); critic CR-48: no fairness claim, order of waiters not specified | storage layout §5 "Guarantee", "Decision", C001-IF-010 §5; C001-TS-0790 revised per Q-ts0790-01 (row below) | comment of `lock_with_retry` in `store/atomic.rs` only | C001-T-031 (done), C001-T-046 (runs C001-TS-0790, rewords the comment) |
+| Q-clistarrule-01 (Round 21): the CLI's star check on `--allowed-tools` before the rule grammar; C001-ADR-007 rule 2 amended | C001-IF-004 "Rule values", C001-IF-011 §2; C001-REQ-1224, C001-REQ-1235; C001-TS-1282 (two rows), C001-TS-1335 | parse step of `oxigent-cli` (not built yet) | C001-T-078 (star check, unit test of the parse step, C001-TS-1282 rows); C001-T-087 (C001-TS-1335, with C001-TS-1253 and C001-TS-1257, after C001-T-085) |
+| Q-websearcherr-01 (Round 22, critic CR-43): results kept beside error blocks; an error block without any result is `network_failure` naming the first `error_code`; `server_tool_unavailable` for HTTP 400 only | C001-IF-012 §11, ERR-TOOL-020, ERR-TOOL-025; C001-REQ-0620, C001-REQ-0625, C001-REQ-0627; C001-TS-0690 (three new rows, one changed) | `oxigent-tools/src/web_search.rs` (response reading) | C001-T-131 (code change and scenarios; C001-T-065 stays done) |
+| Critic CR-50: the WebFetch proxy failure text and the pinned web search tool version get scenarios | ERR-TOOL-020, C001-IF-014 §6; C001-REQ-0629, C001-REQ-0620; C001-TS-0692, C001-TS-0693 | none | C001-T-131 |
+| Critic CR-46, CR-47: no approving suggestion promised for a call an ask rule sent to the callback; text of both path forms, rule texts compared under the case rule, anchors of relative patterns | C001-REQ-0749, C001-IF-011 §8 "Text of the forms", "Absolute patterns", "Anchors of relative patterns", §9 | `permission/suggest.rs` (with D-008) | C001-T-130 |
+| Q-askrulesuggest-01 (Round 23, critic CR-46): a call whose decision reason is `AskRule` carries no suggestion, as for `ProtectedPath` | C001-IF-011 §9 "Ask rules and protected paths"; C001-REQ-0772, C001-REQ-0749; C001-TS-07507 | `permission/engine.rs` › `Inner::suggestions` (one more variant in the early return) | C001-T-130 |
+| Q-bashredirsuggest-01 (Round 23): Bash calls that ask only because of a redirection or `tee` target keep their as-built suggestion for now (defect D-012) | C001-IF-011 §9 (exclusion until D-012 is fixed); C001-REQ-0749 | none in C001-M-04 | C001-T-130 leaves these calls as built; C001-T-133 fixes them (rows below) |
+| Q-bashassignsuggest-01 (Round 24, critic CR-52): a subcommand with a leading assignment that no allow rule can match (C001-REQ-0732) gets a suggestion that does not approve the call; folded into D-012 as defect D-013 | C001-IF-011 §9 (as-built behaviour recorded); C001-REQ-0749, C001-REQ-0732 | none in C001-M-04 | C001-T-133 (with D-012) |
+| Q-redirfix-01 (20-plan Round 7, plan critic CR-23): D-012 and D-013 are fixed before the CLI milestone, after a small spec revision | C001-REQ-0749, C001-IF-011 §9 and C001-IF-001 §8, as that revision will state; new scenarios under C001-AC-0749.1 | Bash branch of `permission/engine.rs` › `Inner::suggestions`; doc comment of `PermissionRequest::suggestions` | C001-T-133 (C001-M-05, last task; edge C001-T-133 → C001-T-085; C001-RISK-029) |
+| Q-ts0790-01 (Round 24, critic CR-55): a save may end with the lock-timeout warning; no update is lost silently | C001-TS-0790; C001-IF-010 §5, ERR-DIAG-007 | none (test only) | C001-T-046 (resumes; asserts saved rules plus warnings count 100) |
+| Critic CR-44: `From` only from `ProtocolError` and `RuleParseError`, not `IdParseError` | C001-REQ-0144, C001-IF-001 §13 | none beyond D-003 | C001-T-018, C001-T-132 |
+| Critic CR-45, CR-49, CR-51: price-tier wording, bare deny rules added after the start, index counts and one citation | C001-REQ-0232, C001-REQ-0717, C001-REQ-0834; `00-index.md`; note under C001-TS-0788 | none | C001-T-128, C001-T-131 (C001-TS-0725), C001-T-046: no task change |
+
+The hand-off §5 file and target corrections (C001-T-064, C001-T-065, C001-T-066, C001-T-123) are
+recorded in those task files; they change no scope. The test locations of `60-test-plan.md` §11
+item 65 are in the Targets of C001-T-125 (`schema_messages.rs`) and C001-T-132 (the `doc` job
+check). C001-TS-0673 and the proxy row of C001-TS-0686 stay with C001-T-123, which ran them in
+`web_fetch_proxy_paths.rs` as built.
+
+The follow-up of Round 23 also placed the flag scenarios of C001-T-078 that need a real run, as was
+done for C001-TS-1253, C001-TS-1257 and C001-TS-1335: each now runs in the first task whose
+`depends_on` closure has every part, in `crates/oxigent-it/tests/cli_args.rs` as an extension of
+C001-TC-079. C001-TS-1250, C001-TS-1251, C001-TS-1256 and C001-TS-1261 run in C001-T-079 (new edge
+C001-T-029 → C001-T-079 for the max-turns limit); C001-TS-1259 in C001-T-081; C001-TS-1252,
+C001-TS-1258, C001-TS-1260 and C001-TS-1263 in C001-T-087 (new edge C001-T-073 → C001-T-087 for
+project context). C001-T-078 keeps the usage-error scenarios and the parse-step unit tests of every
+moved flag. No scenario changes; only the task that runs it.
+
 ## 5. Outcome rules for the "to verify" items
 Every to-verify item of C001-ADR-001 to C001-ADR-010 and of the pseudo-terminal spike has a row. A
 check that fails applies its rule; a failed check without a row stops the task (`blocked`) and goes
@@ -188,6 +244,11 @@ P-01"): (1) the `MIT-0` licence is allowed (permissive, OSI-approved; needed by 
 under `jsonschema`), so C001-ADR-004 stands and `deny.toml` lists it; (2) a crate that declares no
 `rust-version` passes the MSRV check when it builds on the MSRV toolchain, which job `msrv` checks
 on every pull request. Both apply to every later crate addition.
+
+**Crates added after C001-T-003** (recorded in `docs/dependencies.md`): `rcgen` 0.14.10 with the
+ring backend, a dev-dependency of `oxigent-it` for the TLS page server, added by C001-T-064. The
+architect's 2026-12-02 note under C001-ADR-009 (test root certificate) records this choice, so it
+is an ADR choice like the others (plan critic CR-27). It passed the checks of the rows below.
 
 | Check | Outcome rule | Kind | P-01 decision needed | Affects |
 |---|---|---|---|---|
@@ -229,13 +290,15 @@ on every pull request. Both apply to every later crate addition.
 | Windows CTRL_BREAK_EVENT delivery without `unsafe` in the workspace | Win32-input-mode encoding of Ctrl+Break, or a safe crate API; if neither, stop (a test-only helper outside the workspace with a reviewed `unsafe` call needs a C001-CON-16 decision; otherwise the Windows termination scenarios run manually with a recorded result). **Outcome:** the win32-input-mode encoding works (first mechanism; no stop) | fallback; stop: P-01 | only if neither works | C001-T-077, C001-T-088, C001-T-090 |
 
 ## 6. Effort and calendar
-124 tasks: 11 S, 52 M, 61 L, about 179.5 person-days at S = ½ day, M = 1 day, L = 2 days. Under
+133 tasks: 17 S, 55 M, 61 L, about 185.5 person-days at S = ½ day, M = 1 day, L = 2 days. Under
 Q-staffing-01 one implementer builds the milestones strictly in sequence, so the calendar is the sum
-of the estimates: about 177.5 working days (C001-T-100's 2 days are spec-writer and planner effort;
+of the estimates: about 183.5 working days (C001-T-100's 2 days are spec-writer and planner effort;
 C001-T-112's 2 days are used only when the evaluation falls short). C001-T-100 has a calendar
 allowance of up to 5 working days for the spec critic review and the G2 and G3 re-approvals, of
 which C001-T-006 to C001-T-008 overlap 4; a longer wait adds directly to the calendar
-(C001-RISK-014).
+(C001-RISK-014). The spec revision for defects D-012 and D-013 runs while C001-M-05 is built. Only
+a wait for its re-approvals beyond the last other C001-M-05 task adds to the calendar
+(C001-RISK-029).
 
 **Sizing rule.** A task with up to 12 scenarios and ordinary implementation is at most M; 13 to 24
 scenarios, or a large implementation, is L; a task above 24 scenarios, or above 2 days for another
@@ -247,11 +310,11 @@ task, because the hand-off writes every scenario as a test first.
 | Foundation | 11 | 1 | 6 | 4 | 14.5 |
 | Model client and agent loop | 30 | 4 | 11 | 15 | 43 |
 | Permissions, settings and workspace trust | 20 | 2 | 8 | 10 | 29 |
-| Built-in tools | 21 | 0 | 7 | 14 | 35 |
-| Sessions, compaction and prompts | 11 | 1 | 4 | 6 | 16.5 |
-| CLI app | 13 | 2 | 4 | 7 | 19 |
+| Built-in tools | 29 | 6 | 8 | 15 | 41 |
+| Sessions, compaction and prompts | 12 | 1 | 5 | 6 | 17.5 |
+| CLI app | 13 | 2 | 5 | 6 | 18 |
 | Hardening, NFR evidence and release readiness | 18 | 1 | 12 | 5 | 22.5 |
-| Total | 124 | 11 | 52 | 61 | 179.5 |
+| Total | 133 | 17 | 55 | 61 | 185.5 |
 
 **History.** The first re-estimation after the plan review raised the figure from about 121 to
 151.5 person-days: tasks with more than 12 scenarios moved from M to L, C001-T-002, C001-T-096 and
@@ -272,6 +335,29 @@ person-days, from 177 to 179.5:
   fallback (the nine trust scenarios to C001-T-047) is not used;
 - C001-T-056 and C001-T-081 raised from M to L, because each lists 13 scenarios (sizing rule above).
   Net +2.
+
+The spec revision of 2026-12-02 (§4.4) added 5 person-days, from 179.5 to 184.5: C001-T-125 to
+C001-T-129 and C001-T-132 at S, C001-T-130 and C001-T-131 at M, all in C001-M-04. The resumed
+tasks keep their estimates; C001-T-030 reaches 24 scenarios, the top of L.
+
+Its Rounds 21 and 22 and critic CR-43 to CR-51 (§4.4) added 1 person-day, from 184.5 to 185.5:
+C001-T-131 rose from M to L (eight scenarios, but the WebSearch error-block change of
+Q-websearcherr-01, a new test proxy for the `CONNECT` 407 row of C001-TS-0693 and tests in five
+files of three crates: "a large implementation"). C001-TS-1253 and C001-TS-1257 moved from
+C001-T-078 to C001-T-087; C001-T-046 gains a comment-only step.
+
+Its Round 23 follow-up (§4.4) saved 1 person-day, from 185.5 to 184.5: C001-T-078 fell from L to M
+(6 scenarios and the parse-step unit tests left after its run scenarios moved); C001-T-079 keeps L
+at 24 scenarios, the top of L; C001-T-081 keeps L with 14 and C001-T-087 with 23; C001-T-130 keeps
+M with three scenarios, the two-form builder and the one-variant ask-rule change in the engine.
+
+Its Round 24 and the 20-plan Round 7 (Q-redirfix-01, plan critic CR-23) added 1 person-day, from
+184.5 to 185.5: C001-T-133 at M in C001-M-05 fixes defects D-012 and D-013 after their spec
+revision. Its scenarios are defined by that revision; one person-day is the estimate of the option
+P-01 chose in Q-redirfix-01. If the revision defines more than 12 scenarios, the sizing rule above raises the task
+to L. Q-ts0790-01 changes one assertion of C001-TS-0790 in C001-T-046, which keeps L. The plan
+critic fixes CR-22, CR-24 and CR-25 add a schema copy to C001-T-126, file paths to C001-T-050, a
+precondition to C001-T-051 and the edge C001-T-030 → C001-T-132, with no change to any estimate.
 
 The critical path of `40-work-breakdown.md` (39.5 days) shows the dependency chain only. Risks are
 in `70-risks.md`, pre-releases and rollback in `75-rollout.md`.

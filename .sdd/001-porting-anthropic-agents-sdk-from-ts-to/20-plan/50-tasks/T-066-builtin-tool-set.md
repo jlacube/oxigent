@@ -29,15 +29,17 @@ version identifier (texts written from scratch, C001-CON-07).
 - **Oracle:** C001-TS-03035 runs in C001-T-096.
 - **Scenario from C001-T-019 (`60-test-plan.md` §8, critic CR-12):** C001-TS-01036 checks the init message of a one-shot query with the default tool set and the custom tool "echo", so it runs here (C001-TC-067).
 - **WebFetch complete:** the set depends on C001-T-123 as well as C001-T-064, so the WebFetch tool it offers has the body cap, the decoding and the content-coding check.
+- **Spec revision of 2026-12-02:** the deny filter after built-in registration and the init tool list are ratified as built (Q-ratifycode-01, C001-REQ-0717, C001-IF-012 §1); C001-TS-0725, which gained the init-message step, runs in C001-T-131. The task stays done.
 - **DoD:** C001-DOD-001, C001-DOD-003, C001-DOD-004, C001-DOD-036 (feeds).
 
 ## Targets
 
 | Kind | Target | Change |
 |---|---|---|
-| add | `crates/oxigent/src/tools.rs` › built-in registration and selection | Wires `oxigent-tools` into the facade |
-| add | `crates/oxigent-tools/src/descriptions/` › versioned description texts | One file per tool with a version header |
-| add | `crates/oxigent/tests/tool_set.rs` › tests | Every scenario; IF-013 schemas compiled once; C001-TS-01036 with the mocked model client |
+| add | `crates/oxigent/src/start.rs` › built-in registration and selection | Wires `oxigent-tools` into the facade: every built-in registered in the reference order, then custom tools, then the bare-deny filter; the init message lists the offered tools (as built, `2836fa8`; ratified by Q-ratifycode-01) |
+| add | `crates/oxigent-tools/src/descriptions/*.txt` › versioned description texts | One file per tool whose first line is a `version:` header |
+| add | `crates/oxigent/tests/tool_set.rs` › tests | Every scenario except C001-TS-03034; IF-013 schemas compiled once; C001-TS-01036 with the mocked model client |
+| add | `crates/oxigent-tools/tests/tool_classes.rs` › tests | C001-TS-03034 through the dispatcher |
 
 ## Preconditions
 
@@ -55,6 +57,7 @@ version identifier (texts written from scratch, C001-CON-07).
 ## Verification
 
 - `cargo test -p oxigent --test tool_set`
+- `cargo test -p oxigent-tools --test tool_classes`
 
 ## Done when
 

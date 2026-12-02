@@ -160,8 +160,8 @@ greenfield, so requirements carry no Delta.
 
 ### C001-REQ-0717 — A bare deny rule removes the tool
 - **Pattern:** optional-feature
-- **Statement:** WHERE a deny rule names a tool without a specifier, THE runtime SHALL omit that tool from the tool definitions sent to the model.
-- **Rationale:** RC-24 (a bare tool name in deny removes the tool from the model's context; a scoped rule leaves it); F-13.
+- **Statement:** WHERE a deny rule in force when the query or `Client` session starts names a tool without a specifier, THE runtime SHALL omit that tool from the tool definitions sent to the model.
+- **Rationale:** RC-24 (a bare tool name in deny removes the tool from the model's context; a scoped rule leaves it); F-13. The rule applies once every built-in tool is registered, so the init message lists only the tools still offered (C001-REQ-0119); order of the definitions: C001-IF-012 §1. Ratified as built (Q-ratifycode-01, 10-spec questions-log Round 18). The definitions are filtered once (C001-IF-012 §1): a bare deny rule added later, by the reload at turn start (C001-REQ-0834) or by a permission update (C001-REQ-0757), leaves the tool definitions unchanged and denies the tool's calls at step 1 of C001-REQ-0715, which keeps the stable prefix of C001-REQ-0227 byte-identical (critic CR-49).
 - **Stories:** C001-US-0703
 - **Priority:** Must
 - **Acceptance:** C001-AC-0717.1
@@ -184,8 +184,8 @@ greenfield, so requirements carry no Delta.
 
 ### C001-REQ-0720 — No tool-name glob in allow rules
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF the tool name of an allow rule contains `*`, THEN THE permission engine SHALL ignore the rule and emit a diagnostics warning.
-- **Rationale:** F-12 and RC-24 (allow globs only after a literal `mcp__<server>__`); MCP tools are later (RC-37), so no allow glob is valid in CHG-001.
+- **Statement:** IF the tool-name part of an allow rule, the rule text before its first `(`, contains `*`, THEN THE permission engine SHALL ignore the rule and emit a diagnostics warning instead of reporting a parse error.
+- **Rationale:** F-12 and RC-24 (allow globs only after a literal `mcp__<server>__`); MCP tools are later (RC-37), so no allow glob is valid in CHG-001. The check runs on the rule text before the rule grammar of C001-IF-011 §2, so an allow rule `Web*` is ignored with this warning, while a deny or ask rule `Web*` is a parse error (C001-REQ-0725, C001-REQ-0817): `*` alone is the only tool name with a star (C001-REQ-0719). Ratified as built (Q-ratifycode-01, 10-spec questions-log Round 18).
 - **Stories:** C001-US-0703
 - **Priority:** Should
 - **Acceptance:** C001-AC-0720.1
@@ -422,15 +422,32 @@ greenfield, so requirements carry no Delta.
 
 ### C001-REQ-0749 — Suggest an update that would approve the call
 - **Pattern:** event-driven
-- **Statement:** WHEN the permission engine calls the permission callback for a call that does not target a protected path, THE permission engine SHALL include at least one suggested permission update that would approve the same call if applied.
-- **Rationale:** F-12 (`suggestions` in the callback context); used by the CLI app's "don't ask again" choice (C001-US-1204), which saves the suggestions for later sessions (C001-REQ-1216). Protected paths are not approvable by rule (C001-REQ-0741). The suggestion for a file read is a rule, not a directory (C001-REQ-0768); the suggestion per tool is listed in C001-IF-011 §9.
+- **Statement:** WHEN the permission engine calls the permission callback for a call whose decision reason (C001-IF-001 §8) is neither `AskRule` nor `ProtectedPath` and that is not a Bash command that cannot be parsed, has no subcommand, has a subcommand whose leading variable assignment makes it match no allow rule (C001-REQ-0732), or has a redirection or `tee` target whose own check (C001-REQ-0736) reaches the ask outcome, THE permission engine SHALL include at least one suggested permission update that would approve the same call if applied, which for a Read, Write, Edit, Glob or Grep call holds an allow rule for the lexical form of its target path or search path and, where the rule for the resolved form differs from that rule under the case rule of C001-IF-011 §6, an allow rule for the resolved form.
+- **Rationale:** F-12 (`suggestions` in the callback context); used by the CLI app's "don't ask again" choice (C001-US-1204), which saves the suggestions for later sessions (C001-REQ-1216). The suggestion for a file read is a rule, not a directory (C001-REQ-0768); the suggestion per tool is listed in C001-IF-011 §9. Exclusions, each a call that no update C001-IF-011 §9 may suggest would approve:
+  - **Ask rule (decision reason `AskRule`):** the ask rule decides at step 2 of C001-REQ-0715, before the permission mode (step 3) and any allow rule (step 4). Such a call carries no suggestion (C001-REQ-0772; Q-askrulesuggest-01, 10-spec questions-log Round 23; critic CR-46).
+  - **Protected path (decision reason `ProtectedPath`):** a call that a protected path sent to the ask outcome is not approvable by rule (C001-REQ-0741) and carries no suggestion either (C001-REQ-0772). The decision reason decides, not the target (C001-IF-011 §9 "Ask rules and protected paths"; critic CR-53): protected paths restrict writes only, so a Read of `/home/u/.bashrc` outside the working directories reaches the callback with another decision reason and gets its Read rule.
+  - **Bash commands no allow rule approves:** an unparseable command reaches the ask outcome whatever the allow rules (C001-REQ-0729); a command with no subcommand gives the Bash row of C001-IF-011 §9 nothing to name; a subcommand with a leading assignment that C001-REQ-0732 does not ignore (C001-IF-011 §4.3) matches no allow rule, a bare `Bash` rule included. Only a mode change could approve these, and C001-IF-011 §9 never suggests `SetMode`. What a compound command with such a subcommand carries is defect D-013 in `change.md` (critic CR-52): as built, the rules for its other subcommands, which do not approve the call (`FOO=bar make && cargo build` gets `Bash(cargo build)` only). P-01 chose to fold it into D-012 (Q-bashassignsuggest-01, 10-spec questions-log Round 24).
+  - **Redirection and `tee` targets (interim, defect D-012 in `change.md`):** a target is decided as a Read or Edit call (C001-REQ-0736), but the Bash row of C001-IF-011 §9 names subcommands only, so `make > /tmp/x` gets `Bash(make)`, which does not approve the call, and `echo hi > /tmp/x` gets no suggestion. P-01 chose to fix this later (Q-bashredirsuggest-01, 10-spec questions-log Round 23); the exclusion ends when D-012 is fixed.
+
+  D-012 and D-013 are fixed together before C001-M-06 (Q-redirfix-01, 20-plan questions-log Round 7; Q-bashassignsuggest-01).
+
+  Both forms: Q-suggestforms-01 (10-spec questions-log Round 18, defect D-008). The stricter-outcome rule of C001-REQ-0738 (C001-IF-011 §8, unchanged) approves a call only when both forms match an allow rule, so a rule for the lexical form alone would not approve a call through a symbolic link, macOS `/var` (resolved to `/private/var`) or a Windows 8.3 short name. The two rules are compared under the case rule of C001-IF-011 §6 (C001-IF-011 §9 "Both forms"; critic CR-47, CR-53): on Windows, a path whose forms differ only in letter case gets one rule, which matches both forms there.
 - **Stories:** C001-US-0706
 - **Priority:** Should
 - **Acceptance:** C001-AC-0749.1
+- **Open items:** The redirection and `tee` exclusion is interim and is removed with the fix of D-012; the same fix covers D-013, both before C001-M-06 (Q-redirfix-01). A target that contains an unquoted expansion cannot be resolved and reaches the ask outcome (C001-IF-011 §4.6), so no Read or Edit rule approves it; the fix of D-012 needs to keep that case excluded.
+
+### C001-REQ-0772 — No suggestion when an ask rule or a protected path asks
+- **Pattern:** event-driven
+- **Statement:** WHEN the permission engine calls the permission callback with a decision reason that names an ask rule or a protected path, THE permission engine SHALL pass an empty list of suggested permission updates in the callback context.
+- **Rationale:** Q-askrulesuggest-01 (10-spec questions-log Round 23, "No suggestion"); critic CR-46. No suggested allow rule would approve such a call: an ask rule decides at step 2 of C001-REQ-0715, before the permission mode and any allow rule, and no allow rule approves a protected path (C001-REQ-0741). A suggestion would mislead: in the CLI app, allow always would save a rule that never takes effect while the ask rule exists, and the next such call would prompt again (C001-US-1204, C001-REQ-1216). The decision reason alone decides, whatever the tool; decision reasons are C001-IF-001 §8, the effect on suggestions C001-IF-011 §9. Both calls are outside the promise of C001-REQ-0749.
+- **Stories:** C001-US-0706
+- **Priority:** Should
+- **Acceptance:** C001-AC-0772.1
 
 ### C001-REQ-0768 — Suggest a path rule, not a directory, for file reads
 - **Pattern:** event-driven
-- **Statement:** WHEN the permission engine suggests permission updates for a Read, Glob or Grep call, THE permission engine SHALL limit the suggestion to an allow rule for the call's target path, the search path for Glob and Grep, without adding a working directory.
+- **Statement:** WHEN the permission engine suggests permission updates for a Read, Glob or Grep call, THE permission engine SHALL limit the suggestion to one update with an allow rule for the call's target path, the search path for Glob and Grep, and a second allow rule for that path's resolved form only where that rule differs, under the case rule of C001-IF-011 §6, from the rule for the lexical form (C001-REQ-0749), without adding a working directory.
 - **Rationale:** Critic CR-3. An added directory widens far more than the call on screen, for every later session once the CLI app saves it (C001-REQ-1216): reads there run without a prompt (C001-REQ-0740), read-only Bash commands with path operands there are approved (C001-REQ-0734), the Bash working directory carries over there (C001-REQ-0510), and in `acceptEdits` writes there are approved (C001-REQ-0704). Answering allow always for `~/notes.txt` would otherwise add the whole home directory. For a Read call, a rule such as `Read(//<absolute path>)` approves reads of that file only; for a Glob or Grep call the rule names the search directory and therefore also approves reads of every path below it (C001-REQ-0737, C001-REQ-0746), still without the Bash, carry-over and `acceptEdits` effects of a working directory. The CLI app shows the rule before the user chooses allow always (C001-REQ-1246). Rule form per tool: C001-IF-011 §9.
 - **Parity:** F-12 does not document the suggestion contents of the reference; CHG-001 suggests the narrowest rule. Not checked against the oracle in CHG-001.
 - **Stories:** C001-US-0706
@@ -562,7 +579,7 @@ greenfield, so requirements carry no Delta.
 ### C001-REQ-0764 — Replace saved files atomically
 - **Pattern:** ubiquitous
 - **Statement:** THE runtime SHALL replace the saved-permission file and the user settings file atomically, so that a concurrent reader sees either the previous or the new content.
-- **Rationale:** Two sessions of one project can save at the same time; a half-written file would be skipped as invalid (C001-REQ-0818) and drop its deny rules. Realized by C001-COMP-006 through the write-then-rename procedure of C001-IF-010 §6. Lost updates between two processes that save at the same moment are prevented by the update lock of C001-IF-010 §5 (lock file, retried for up to 5 s); when the lock cannot be taken, the update stays applied to the session and a warning is emitted (C001-REQ-0763).
+- **Rationale:** Two sessions of one project can save at the same time; a half-written file would be skipped as invalid (C001-REQ-0818) and drop its deny rules. Realized by C001-COMP-006 through the write-then-rename procedure of C001-IF-010 §6. Lost updates between two processes that save at the same moment are prevented by the update lock of C001-IF-010 §5 ([storage-layout.md](../../50-interfaces/storage-layout.md) §5, "Update locks"; defect D-011): a writer that finds the lock held waits in the operating system's lock queue, with no busy retry, for up to 5 s. The order in which waiting writers obtain the lock is not specified, so the lock bounds the wait but does not make writers take turns (critic CR-48); when the lock cannot be taken within 5 s, the update stays applied to the session and a warning is emitted (C001-REQ-0763).
 - **Stories:** C001-US-0707
 - **Priority:** Should
 - **Acceptance:** C001-AC-0764.1
@@ -630,7 +647,8 @@ Reference: `@anthropic-ai/claude-agent-sdk` 0.3.332 and Claude Code 2.1.332 (C00
 | C001-REQ-0767 | Whether an `updatedInput` is checked again against deny rules is not documented (F-12) | Deny rules and block-outside settings checked again; nothing else | Possibly stricter than the reference (Q-updatedinput-01) |
 | C001-REQ-0756 | Behaviour of a rejected `canUseTool` promise not documented | Deny with the error text | Rust-specific (Principle 5) |
 | C001-REQ-0757 | Destinations also include `cliArg` (F-12) | `session`, `project`, `local`, `user` | Difference: no `cliArg` (no CLI child process) |
-| C001-REQ-0768 | Suggestion contents not documented (F-12) | A path rule for file reads, never a directory | Rust-specific; not checked against the oracle in CHG-001 |
+| C001-REQ-0768 | Suggestion contents not documented (F-12) | A path rule for file reads (one per path form where the two rules differ under the case rule of C001-IF-011 §6), never a directory | Rust-specific; not checked against the oracle in CHG-001 |
+| C001-REQ-0772 | Suggestions for a call sent to the callback by an ask rule or a protected path not documented (F-12) | No suggestion | Rust-specific; not checked against the oracle in CHG-001 |
 | C001-REQ-0769, C001-REQ-0770, C001-REQ-0771 | `localSettings` and `projectSettings` updates edit the `.claude` files, so a remove update can drop their rules (F-12, RC-24); the rule set a `session` update acts on is not documented | Each update acts on its destination's own layer; rules of the options and the `.claude` files are never removed; session changes survive the turn-start reload | Difference by C001-DEC-009 (Q-permupdate-01) |
 | C001-REQ-0759 | `project` updates go to the shared `.claude/settings.json`, `local` updates to `.claude/settings.local.json` (F-12, RC-24) | Both saved to the own per-project file under `~/.oxigent` | Difference by C001-DEC-009: saved rules are not shared with teammates or with Claude Code |
 | C001-REQ-0760 | `user` updates go to `~/.claude/settings.json` | Saved to the user settings file under `~/.oxigent` | Difference by C001-DEC-009 |

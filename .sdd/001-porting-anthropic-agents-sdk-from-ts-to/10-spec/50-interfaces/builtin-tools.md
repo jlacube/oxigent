@@ -18,6 +18,13 @@ requirement ID); other result texts are indicative and may change in a minor rel
 - Every available tool is sent as `{name, description, input_schema}` in the request's `tools`
   array, built-in tools first in the order of C001-REQ-0317, then custom tools in registration
   order, byte-identical across the requests of a session (C001-REQ-0227).
+- **Bare deny rules** (C001-REQ-0717; Q-ratifycode-01, ratified by P-01 in Round 18 of the 10-spec
+  questions log, code `2836fa8`). The definitions are filtered once, after every selected
+  built-in tool and every custom tool is registered: a tool that a bare deny rule names, or every
+  tool under a bare deny `*`, is left out, built-in and custom alike. The remaining definitions go
+  in the order above. The tool stays registered, so a call of it is denied by its deny rule
+  (ERR-TOOL-004), not answered as unavailable. The init message's `tools` lists the names of the
+  offered definitions, in the same order (C001-REQ-0119).
 - Scheduling class (C001-REQ-0319, C001-REQ-0320): read-only = Read, Glob, Grep, WebFetch,
   WebSearch, custom tools declared read-only; mutating = Write, Edit, Bash, other custom tools.
   No cap on concurrent read-only calls is set in the spec; 20-plan may set one.
@@ -332,6 +339,14 @@ Matching compares Unicode scalar values exactly, on the content on disk at the t
   standard error; then, for a non-zero exit, a line `[exit code <n>]`. Error flag per
   C001-REQ-0506 (exit 1 is success only for `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`,
   `[`, `git diff`, `git grep`, decided on the first subcommand after §4.3 of C001-IF-011).
+- **`env` for the exit-code rule** (Q-envexit-01, answered by P-01 in Round 18 of the 10-spec
+  questions log; defect D-010). For the exit-code rule of C001-REQ-0506 only, after the stripping
+  of C001-IF-011 §4.3, a leading `env` without options is also stripped together with the
+  `NAME=value` operands that follow it; the command name is the first word after them. An `env`
+  followed by an option (a word starting with `-`, for example `env -i`) is not stripped, so its
+  command name stays `env`. `env FOO=1 diff file.txt other.txt` is therefore decided as `diff`
+  (C001-TS-0512). The permission analysis of C001-IF-011 §4.3 is unchanged: there `env` is not
+  stripped.
 - **Size** (C001-REQ-0322, C001-REQ-0323): limit L = 30 000 characters (success) or 10 000
   (failure). Above L the full output goes to a spill file (truncated at 64 MiB with the line
   `[spill file truncated at 64 MiB]`) and the model receives the head and tail of the output with
@@ -441,8 +456,9 @@ Matching compares Unicode scalar values exactly, on the content on disk at the t
 - **Content coding** (C001-REQ-0635; critic CR-30): page requests send no `Accept-Encoding` (C001-ADR-009
   point 3) and WebFetch decodes no content coding. A response whose `Content-Encoding` header is
   present, non-empty and other than `identity` (letter case and surrounding white space ignored)
-  is refused at the media-type check: error kind `unsupported_media_type` (ERR-TOOL-022) naming the
-  coding, before any body byte is read. Parity: the reference accepts and decodes gzip, deflate and
+  is refused at the media-type check, after the media type itself (step 3 of "Order of the checks"
+  below): error kind `unsupported_media_type` (ERR-TOOL-022) naming the coding, before any body
+  byte is read. Parity: the reference accepts and decodes gzip, deflate and
   brotli.
 - **Body cap** (C001-REQ-0630, C001-REQ-0631; Q-webfetchbody-01, answered by P-01 in Round 4 of
   the 20-plan questions log; C001-ADR-005, C001-ADR-009; critic CR-30): 10 MiB, 10 485 760 bytes,
@@ -457,8 +473,11 @@ Matching compares Unicode scalar values exactly, on the content on disk at the t
   - **Order of the checks on the response headers**, the first failing check deciding the result:
     1. a redirect status (C001-REQ-0614, C001-REQ-0615; "Redirects" above);
     2. a status of 400 or above: `http_status` (C001-REQ-0617);
-    3. the media type and the content coding: `unsupported_media_type` (C001-REQ-0618,
-       C001-REQ-0635); a
+    3. the media type, then the content coding: `unsupported_media_type` (C001-REQ-0618,
+       C001-REQ-0635). A response refused for both, for example `image/png` with
+       `Content-Encoding: gzip`, gets the media-type text `Content type <type> is not supported.`
+       (Q-ratifycode-01, ratified by P-01 in Round 18 of the 10-spec questions log, code
+       `073ddd3`; settles critic CR-42). A
        response without `Content-Type` passes this check on the headers, and its UTF-8 and NUL
        check runs on the body once it is read within the cap;
     4. a `Content-Length` above 10 485 760: `too_large`, before any body byte is read
@@ -497,15 +516,46 @@ Matching compares Unicode scalar values exactly, on the content on disk at the t
 - Secondary request: model alias `haiku` resolved through the model table (C001-REQ-0607), no tools,
   `max_tokens` 4 096, instructions written from scratch, user content = the call's `prompt` and the
   page content; its text answer is the tool result (C001-REQ-0606). No option selects another model
-  in CHG-001 (C001-REQ-0607). Its usage counts in the run (C001-REQ-0627).
+  in CHG-001 (C001-REQ-0607). Its usage counts in the run (C001-REQ-0627) through the session's
+  secondary-request ledger (architecture C001-COMP-003). A secondary request that fails in any
+  way, an HTTP error status, a transport failure or a failed stream, gives an error result with
+  kind `network_failure` (ERR-TOOL-020) whose text names the HTTP status when the API answered one
+  (C001-REQ-0617; Q-ratifycode-01, code `2a0797d`).
 
 ## §11 WebSearch
 - Both `allowed_domains` and `blocked_domains`: error without request (C001-REQ-0623). 200 calls of
-  the turn already sent a request: error kind `limit_reached` (C001-REQ-0624).
+  the turn already sent a request: error kind `limit_reached` (C001-REQ-0624); the count starts
+  again with each turn, numbered by the session's secondary-request ledger (architecture
+  C001-COMP-003).
 - Secondary request: the query's current model (C001-REQ-0626), the user content asking to search
   for `query`, and the server-side web search tool with `max_uses: 8` and the domain list
-  (C001-REQ-0620 to C001-REQ-0622); tool version string per C001-IF-014 §6.
+  (C001-REQ-0620 to C001-REQ-0622); tool version `web_search_20250305` (C001-IF-014 §6).
 - Result: one line per search result, `- <title> — <url>`, de-duplicated by URL, in the order the
-  API returned them (C001-REQ-0620). API rejection of the tool: error kind
-  `server_tool_unavailable` with the API's cause (C001-REQ-0625). Usage and the server-side
-  search count add to the run (C001-REQ-0627).
+  API returned them (C001-REQ-0620). A search result is an item of a `web_search_tool_result`
+  block's result list that has a title and a URL. The whole response is read, so the results of
+  blocks after an error block count too. A response with no search result and no error block
+  gives the result `No results found.`, which is not an error result. Usage and the server-side
+  search count add to the run through the ledger (C001-REQ-0627).
+- **Error blocks** (Q-websearcherr-01, answered by P-01 in Round 22 of the 10-spec questions log;
+  it amends Q-ratifycode-01 for WebSearch; critic CR-43). In a response with HTTP 200, the API
+  reports a failed search as a `web_search_tool_result` block whose content is an error with an
+  `error_code` instead of a result list, for example `max_uses_exceeded` once the 8 searches of
+  C001-REQ-0621 are spent, `too_many_requests` or `query_too_long`:
+  - at least one search result in the response: the tool result lists the search results as
+    above and the error blocks are ignored. It is not an error result, and its text names no
+    `error_code`;
+  - no search result in the response: an error result of kind `network_failure` (ERR-TOOL-020)
+    with the text `The search failed: <error_code>`, naming the `error_code` of the first error
+    block (`unknown` when that block has none).
+
+  The kind is `network_failure`, the kind of every WebSearch request failure other than HTTP 400,
+  whatever the `error_code`: Q-websearcherr-01 rejected a kind per code. `server_tool_unavailable`
+  stays for the rejection of the tool for the account or the model, which the API answers with
+  HTTP 400 (below).
+- **Failures of the request** (Q-ratifycode-01, ratified by P-01 in Round 18 of the 10-spec
+  questions log, code `c50e7b1`):
+  - HTTP 400, the API's rejection of the tool for the account or the model: error kind
+    `server_tool_unavailable` (ERR-TOOL-025, C001-REQ-0625), the text holding the API's message;
+  - every other failure of the request (another HTTP error status, a transport failure, a failed
+    stream): error kind `network_failure` (ERR-TOOL-020), the text naming the HTTP status when
+    there is one.
