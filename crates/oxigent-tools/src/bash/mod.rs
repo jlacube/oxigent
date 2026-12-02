@@ -46,6 +46,17 @@ pub const DEFAULT_TIMEOUT_MS: u64 = 120_000;
 /// The largest timeout a call can request, in milliseconds.
 pub const MAX_TIMEOUT_MS: u64 = 600_000;
 
+/// Whether `word` is an `env` operand `NAME=value`: a name of letters, digits and underscores
+/// not starting with a digit, then `=`.
+fn is_name_value(word: &str) -> bool {
+    word.split_once('=').is_some_and(|(name, _)| {
+        name.chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+    })
+}
+
 /// Commands whose exit status 1 is a valid result (C001-REQ-0506).
 const EXIT_1_OK: [&str; 8] = ["grep", "rg", "egrep", "fgrep", "find", "diff", "test", "["];
 
@@ -359,18 +370,28 @@ impl BashTool {
 }
 
 /// Whether exit status 1 of `command` is a valid result: its first subcommand, after
-/// assignments and wrappers, is a listed command (C001-REQ-0506).
+/// assignments and wrappers (C001-IF-011 §4.3) and then a leading `env` without options with its
+/// `NAME=value` operands (C001-IF-012 §9, Q-envexit-01), is a listed command (C001-REQ-0506).
+/// The `env` step belongs to this rule only, never to the permission analysis.
 #[must_use]
 pub fn exit_1_is_valid(command: &str) -> bool {
     let Analysis::Parsed(subcommands) = analyse(command) else {
         return false;
     };
-    let Some(words) = subcommands
+    let Some(mut words) = subcommands
         .first()
         .and_then(|first| first.stripped(Purpose::Restriction))
     else {
         return false;
     };
+    if words.first().is_some_and(|w| w.text == "env")
+        && !words.get(1).is_some_and(|w| w.text.starts_with('-'))
+    {
+        words = &words[1..];
+        while words.first().is_some_and(|w| is_name_value(&w.text)) {
+            words = &words[1..];
+        }
+    }
     match words.first().map(|w| w.text.as_str()) {
         Some("git") => matches!(words.get(1).map(|w| w.text.as_str()), Some("diff" | "grep")),
         Some(name) => EXIT_1_OK.contains(&name),
