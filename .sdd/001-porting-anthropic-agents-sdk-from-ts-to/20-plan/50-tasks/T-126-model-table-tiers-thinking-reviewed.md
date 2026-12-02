@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-008, C001-T-010]
 implements: [C001-REQ-0219, C001-REQ-0232]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02099]
 components: [C001-COMP-002]
 risk_refs: [C001-RISK-009]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 03144ce, completed_at: 2026-12-02, notes: "Table reviewed 2026-12-02: Haiku 5.5 tier, disabled-thinking rules, reviewed field; TS-02099 and lookups for T-127/T-128; schema copy already in place" }
 ---
 
 # C001-T-126 — Model table: price tiers, disabled-thinking rule and review date
