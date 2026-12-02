@@ -132,6 +132,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         turn_start: None,
         spill: None,
         secondary: None,
+        transcript: None,
     }
 }
 

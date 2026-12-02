@@ -50,6 +50,7 @@ fn spec() -> SessionSpec {
         turn_start: None,
         spill: None,
         secondary: None,
+        transcript: None,
     }
 }
 

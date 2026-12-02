@@ -52,6 +52,7 @@ pub fn scrubbed_with(name: &str, env: &[(&str, &str)]) -> OptionsBuilder {
         vars.insert((*k).to_owned(), json!(v));
     }
     Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
         .cwd(temp_dir(name))
         .settings_json(json!({"env": vars}).to_string())
 }

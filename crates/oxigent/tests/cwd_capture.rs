@@ -25,6 +25,7 @@ async fn ts_01092_the_working_directory_is_captured_when_the_options_are_built()
     let original = std::env::current_dir().expect("cwd");
     std::env::set_current_dir(&a).expect("into a");
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
         .api_key("sk-ant-test")
         .base_url(api.base_url())
         .env("NO_PROXY", "*")

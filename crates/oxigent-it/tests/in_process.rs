@@ -148,6 +148,7 @@ async fn ts_01004_the_real_model_client_talks_http_in_process() {
     let dir = std::env::temp_dir().join(format!("oxigent-in-process-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
         .cwd(&dir)
         .api_key("sk-ant-test")
         .base_url(api.base_url())

@@ -6,7 +6,9 @@
 use oxigent::{ConfigErrorKind, Error, Options, OptionsBuilder};
 
 fn builder() -> OptionsBuilder {
-    Options::builder().cwd(std::env::temp_dir())
+    Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .cwd(std::env::temp_dir())
 }
 
 fn config(error: Error) -> oxigent::ConfigError {

@@ -66,11 +66,9 @@ impl SpillDir {
         }
         let canonical = crate::store::key::canonical_path(&self.cwd)?;
         let project = crate::store::key::project_dir_blocking(&self.storage, &canonical)?;
-        let spill = project.join("spill");
-        let dir = spill.join(self.session_id.to_string());
-        std::fs::create_dir_all(&dir)?;
-        owner_only_dir(&spill)?;
-        owner_only_dir(&dir)?;
+        let dir = project.join("spill").join(self.session_id.to_string());
+        // Modes set at creation, never by a later chmod (C001-IF-010 §2, C001-REQ-0907).
+        crate::store::dir::create_private_dir(&dir)?;
         let dir = self.created.get_or_init(|| dir).clone();
         if let Some(hook) = self
             .on_create
@@ -90,13 +88,8 @@ impl SpillDir {
     /// The I/O error of the write.
     pub fn write(&self, name: &str, bytes: &[u8]) -> io::Result<PathBuf> {
         let path = self.dir()?.join(sanitise(name));
-        let mut options = std::fs::OpenOptions::new();
+        let mut options = crate::store::dir::private_file_options();
         options.write(true).create(true).truncate(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            options.mode(0o600);
-        }
         io::Write::write_all(&mut options.open(&path)?, bytes)?;
         Ok(path)
     }
@@ -122,15 +115,4 @@ pub fn sanitise(name: &str) -> String {
     } else {
         trimmed.to_owned()
     }
-}
-
-#[cfg(unix)]
-fn owner_only_dir(dir: &Path) -> io::Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))
-}
-
-#[cfg(not(unix))]
-fn owner_only_dir(_dir: &Path) -> io::Result<()> {
-    Ok(())
 }

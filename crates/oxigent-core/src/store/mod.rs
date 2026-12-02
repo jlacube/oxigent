@@ -10,4 +10,6 @@ pub mod atomic;
 pub mod dir;
 pub mod key;
 pub mod lock;
+pub mod record;
 pub mod spill;
+pub mod transcript;

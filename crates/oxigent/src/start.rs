@@ -32,6 +32,7 @@ use oxigent_core::settings::sources::files;
 use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
 use oxigent_core::store::spill::SpillDir;
+use oxigent_core::store::transcript::Transcript;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
 use oxigent_model::auth::Credential as ModelCredential;
@@ -667,6 +668,23 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             start_env,
         })))
     };
+    // C001-T-067: the transcript of a persisted session, created at the first turn's setup
+    // (D-017); a storage directory that cannot be resolved fails the start (ERR-STO-001).
+    let transcript = if o.persist_session {
+        let storage =
+            store::dir::resolve(o.storage_dir.as_deref()).map_err(|source| Error::Storage {
+                path: o
+                    .storage_dir
+                    .clone()
+                    .unwrap_or_else(|| std::path::PathBuf::from("~/.oxigent")),
+                source,
+            })?;
+        Some(Arc::new(
+            Transcript::new(&storage, &o.cwd, session_id).with_mode(Arc::clone(&mode)),
+        ))
+    } else {
+        None
+    };
     let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
         None
     } else {
@@ -703,6 +721,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         turn_start,
         spill: spill.clone(),
         secondary: Some(Arc::clone(&ledger)),
+        transcript,
     };
     Ok(Prepared { spec, client, mode })
 }

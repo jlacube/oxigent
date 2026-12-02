@@ -20,6 +20,7 @@ async fn settings_validate_invalid_programmatic_settings_ts_0827() {
         let api = MockApi::start().await.unwrap();
         api.push(Response::sse(fixtures::TEXT));
         let built = Options::builder()
+            .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
             .cwd(std::env::temp_dir())
             .api_key("sk-ant-test")
             .base_url(api.base_url())
@@ -36,6 +37,7 @@ async fn settings_validate_valid_programmatic_settings_start_the_query() {
     let api = MockApi::start().await.unwrap();
     api.push(Response::sse(fixtures::TEXT));
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
         .cwd(std::env::temp_dir())
         .api_key("sk-ant-test")
         .base_url(api.base_url())
@@ -49,7 +51,11 @@ async fn settings_validate_valid_programmatic_settings_start_the_query() {
 
 #[test]
 fn settings_validate_programmatic_rules_and_modes() {
-    let b = || Options::builder().cwd(std::env::temp_dir());
+    let b = || {
+        Options::builder()
+            .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .cwd(std::env::temp_dir())
+    };
     // A rule that does not parse is the invalid-rule error (C001-REQ-0725, C001-TS-0734 row 3).
     let error = b()
         .settings_json(r#"{"permissions":{"deny":["Read(//a)(//b)"]}}"#)

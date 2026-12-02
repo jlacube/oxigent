@@ -45,6 +45,8 @@ use tokio_util::sync::CancellationToken;
 
 use crate::diagnostics::Diagnostics;
 use crate::permission::gate::PermissionGate;
+use crate::store::record::{self, Origin, ResponseFacts, TurnEndFacts};
+use crate::store::transcript::Transcript;
 use crate::tools::dispatch::{DispatchTool, Dispatcher};
 use assemble::Assembler;
 use fallback::Fallbacks;
@@ -98,6 +100,9 @@ pub struct SessionSpec {
     /// The ledger of secondary requests (WebFetch, WebSearch): drained into the run's usage
     /// and numbered by turn (C001-REQ-0627).
     pub secondary: Option<Arc<ledger::SecondaryLedger>>,
+    /// The session transcript of a persisted session (C001-T-067); `None` when persistence is
+    /// off.
+    pub transcript: Option<Arc<Transcript>>,
 }
 
 /// Work done at the start of every turn, before its first request: the key helper (C001-REQ-0207,
@@ -330,6 +335,9 @@ struct Session {
     pending: Option<Arc<Pending>>,
     /// Turns started so far.
     turns_started: u32,
+    /// Transcript records not yet written: written before the next model request and at the
+    /// end of the turn (C001-REQ-0903).
+    unsaved: Vec<Value>,
 }
 
 /// What a `Client` session task reads its inputs from.
@@ -375,6 +383,7 @@ async fn run(
         cancel,
         spec,
         turns_started: 0,
+        unsaved: Vec::new(),
     };
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
@@ -467,6 +476,11 @@ impl Session {
             Some(hook) => hook.turn_start(self.turns_started == 1).await,
             _ => Ok(()),
         };
+        // The transcript is created at the first turn's setup (C001-REQ-0901; D-017).
+        let setup = match (setup, &self.spec.transcript) {
+            (Ok(()), Some(transcript)) => transcript.open().await.map_err(|e| e.to_string()),
+            (setup, _) => setup,
+        };
         let outcome = match self
             .step(TurnEvent::Start)
             .and(setup)
@@ -490,6 +504,9 @@ impl Session {
                 }
             }
             Ok(()) => {
+                if let Some(first) = stats.user_message_uuids.first().copied() {
+                    self.save(first, Origin::Prompt, &content, None);
+                }
                 self.conversation
                     .push(json!({"role": "user", "content": content}));
                 let turn_cancel = self.cancel.child_token();
@@ -500,9 +517,17 @@ impl Session {
             }
         };
         if self.cancel.is_cancelled() {
-            // A cancelled session yields no result message (C001-REQ-0140).
+            // A cancelled session yields no result message (C001-REQ-0140); the completed
+            // messages are still written.
+            let _ = self.flush_records().await;
             self.end_turn();
             return Err(StreamDropped);
+        }
+        // The completed messages are written before the turn ends (C001-REQ-0903); a failure
+        // ends the turn as an error (C001-REQ-0145).
+        let mut outcome = outcome;
+        if let Err(text) = self.flush_records().await {
+            outcome = write_failure(text, stats.num_turns);
         }
         stats.duration = started.elapsed();
         self.drain_secondary();
@@ -513,7 +538,15 @@ impl Session {
             // Reach Ending from wherever the turn stopped (setup failure included).
             self.state = TurnState::Ending;
         }
-        let result = build_result(self.spec.session_id, &outcome, &stats);
+        let mut result = build_result(self.spec.session_id, &outcome, &stats);
+        // The session metadata of the turn (C001-REQ-0904).
+        if let Err(text) = self.save_turn_end(&result, &stats).await {
+            result = build_result(
+                self.spec.session_id,
+                &write_failure(text, stats.num_turns),
+                &stats,
+            );
+        }
         let emitted = self.emit(Message::Result(result)).await;
         self.end_turn();
         emitted?;
@@ -547,13 +580,18 @@ impl Session {
             dispatcher = dispatcher.with_spill(Arc::clone(spill));
         }
         loop {
+            // Every completed message is on disk before the next request (C001-REQ-0903).
+            if let Err(text) = self.flush_records().await {
+                return Ok(write_failure(text, stats.num_turns));
+            }
             let (assembler, failure) = self.one_request(stats, &turn_cancel).await?;
             if turn_cancel.is_cancelled() {
                 // Interrupted while the response streamed (C001-REQ-0137): its complete blocks
                 // stay in the history, its calls get the interrupted result (C001-REQ-0138).
                 self.append_response(&assembler);
                 let calls = turn::tool_calls(assembler.raw_blocks());
-                self.answer(&turn::unanswered(&calls), true).await?;
+                self.answer(&turn::unanswered(&calls), true, Origin::Interrupted)
+                    .await?;
                 let _ = self.step(TurnEvent::Interrupt);
                 return Ok(TurnOutcome {
                     terminal_reason: Some(TerminalReason::AbortedStreaming),
@@ -593,8 +631,12 @@ impl Session {
                 } else {
                     "The tool call was not run: the session's budget is exhausted."
                 };
-                self.answer(&turn::unanswered_with(&calls, why), true)
-                    .await?;
+                self.answer(
+                    &turn::unanswered_with(&calls, why),
+                    true,
+                    Origin::ToolResults,
+                )
+                .await?;
                 let _ = self.step(TurnEvent::RequestEnded);
                 return Ok(TurnOutcome {
                     terminal_reason: Some(reached.reason),
@@ -632,7 +674,8 @@ impl Session {
                     stats
                         .permission_denials
                         .extend(dispatched.denials.iter().cloned());
-                    self.answer(&dispatched.results, false).await?;
+                    self.answer(&dispatched.results, false, Origin::ToolResults)
+                        .await?;
                     if dispatched.interrupted || turn_cancel.is_cancelled() {
                         // Queued inputs stay queued and start the next turn.
                         let _ = self.step(TurnEvent::Interrupt);
@@ -664,7 +707,7 @@ impl Session {
                     } else {
                         turn::unanswered(&calls)
                     };
-                    self.answer(&unanswered, true).await?;
+                    self.answer(&unanswered, true, Origin::ToolResults).await?;
                     let _ = self.step(TurnEvent::RequestEnded);
                     return Ok(TurnOutcome {
                         terminal_reason: Some(TerminalReason::Completed),
@@ -674,7 +717,8 @@ impl Session {
                     });
                 }
                 Next::Fail(text) => {
-                    self.answer(&turn::unanswered(&calls), true).await?;
+                    self.answer(&turn::unanswered(&calls), true, Origin::ToolResults)
+                        .await?;
                     let _ = self.step(TurnEvent::RequestEnded);
                     return Ok(TurnOutcome {
                         terminal_reason: None,
@@ -796,7 +840,9 @@ impl Session {
             return;
         }
         stats.user_message_uuids.extend(inputs.iter().map(|i| i.id));
+        let first = inputs[0].id;
         let mut content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
+        self.save(first, Origin::Prompt, &content, None);
         if let Some(last) = self.conversation.last_mut()
             && last["role"] == "user"
             && let Some(blocks) = last["content"].as_array_mut()
@@ -812,9 +858,81 @@ impl Session {
     /// (C001-REQ-0220, C001-REQ-0108).
     fn append_response(&mut self, assembler: &Assembler) {
         if !assembler.raw_blocks().is_empty() {
+            let usage = assembler.usage();
+            let facts = ResponseFacts {
+                api_message_id: usage.id.clone().unwrap_or_default(),
+                model: usage.model.clone().unwrap_or_else(|| self.model.clone()),
+                stop_reason: assembler.stop_reason().cloned(),
+                usage: usage.usage,
+            };
+            self.save(
+                MessageId::new_random(),
+                Origin::Response,
+                assembler.raw_blocks(),
+                Some(&facts),
+            );
             self.conversation
                 .push(json!({"role": "assistant", "content": assembler.raw_blocks()}));
         }
+    }
+
+    /// Queues the transcript record of a completed message (C001-REQ-0903).
+    fn save(
+        &mut self,
+        uuid: MessageId,
+        origin: Origin,
+        content: &[Value],
+        response: Option<&ResponseFacts>,
+    ) {
+        if self.spec.transcript.is_some() && !content.is_empty() {
+            self.unsaved.push(record::message(
+                self.spec.session_id,
+                uuid,
+                origin,
+                content,
+                response,
+            ));
+        }
+    }
+
+    /// Writes the queued records; the error text names the transcript.
+    async fn flush_records(&mut self) -> Result<(), String> {
+        let records = std::mem::take(&mut self.unsaved);
+        match &self.spec.transcript {
+            // Not created: the turn's setup already failed on it.
+            Some(transcript) if transcript.path().is_some() => {
+                transcript.append(records).await.map_err(|e| e.to_string())
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// Writes the `turn_end` record of `result` (C001-REQ-0904).
+    async fn save_turn_end(
+        &mut self,
+        result: &oxigent_protocol::ResultMessage,
+        stats: &TurnStats,
+    ) -> Result<(), String> {
+        let Some(transcript) = self.spec.transcript.clone() else {
+            return Ok(());
+        };
+        let Some(cwd) = transcript.canonical_cwd() else {
+            return Ok(());
+        };
+        let facts = TurnEndFacts {
+            result_uuid: result.uuid,
+            subtype: result.subtype.clone(),
+            terminal_reason: result.terminal_reason.clone(),
+            cwd: cwd.to_owned(),
+            model: self.model.clone(),
+            permission_mode: transcript.mode_or(&self.spec.init.permission_mode),
+            model_usage: stats.model_usage.clone(),
+            total_cost_usd: stats.total_cost_usd,
+        };
+        transcript
+            .append(vec![record::turn_end(self.spec.session_id, &facts)])
+            .await
+            .map_err(|e| e.to_string())
     }
 
     /// Moves the session to its next untried fallback model; false when none is left.
@@ -845,11 +963,14 @@ impl Session {
         &mut self,
         results: &[ToolResultBlock],
         synthetic: bool,
+        origin: Origin,
     ) -> Result<(), StreamDropped> {
         if results.is_empty() {
             return Ok(());
         }
         let content: Vec<Value> = results.iter().map(turn::tool_result_json).collect();
+        let id = MessageId::new_random();
+        self.save(id, origin, &content, None);
         self.conversation
             .push(json!({"role": "user", "content": content}));
         let blocks = results
@@ -857,11 +978,7 @@ impl Session {
             .cloned()
             .map(UserContentBlock::ToolResult)
             .collect();
-        let mut message = UserMessage::new(
-            MessageId::new_random(),
-            self.spec.session_id,
-            ApiUserMessage::new(blocks),
-        );
+        let mut message = UserMessage::new(id, self.spec.session_id, ApiUserMessage::new(blocks));
         message.is_synthetic = synthetic;
         self.emit(Message::User(message)).await
     }
@@ -917,5 +1034,16 @@ impl Session {
                 format!("no price for {model}; its cost counts as 0 USD"),
             );
         }
+    }
+}
+
+/// The outcome of a turn ended by a failed transcript write (C001-REQ-0145): terminal reason
+/// `turn_setup_failed` before the turn's first model request, none after it.
+fn write_failure(text: String, requests: u32) -> TurnOutcome {
+    TurnOutcome {
+        terminal_reason: (requests == 0).then_some(TerminalReason::TurnSetupFailed),
+        text,
+        stop_reason: None,
+        api_error_status: None,
     }
 }
