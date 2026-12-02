@@ -362,5 +362,9 @@ to L. Q-ts0790-01 changes one assertion of C001-TS-0790 in C001-T-046, which kee
 critic fixes CR-22, CR-24 and CR-25 add a schema copy to C001-T-126, file paths to C001-T-050, a
 precondition to C001-T-051 and the edge C001-T-030 → C001-T-132, with no change to any estimate.
 
+The re-mapping for defects D-014 and D-015 (Rounds 25 and 26) adds C001-TS-01112 to C001-TS-01114
+and the schema copy to C001-T-125 and moves C001-TS-02096 within C001-T-127 to module level, with no
+estimate change: three of the six C001-T-125 scenarios already pass, and no production code remains.
+
 The critical path of `40-work-breakdown.md` (39.5 days) shows the dependency chain only. Risks are
 in `70-risks.md`, pre-releases and rollback in `75-rollout.md`.

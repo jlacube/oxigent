@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-02T16:54:12.567Z",
+  "generated_at": "2026-12-02T17:19:43.174Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -5248,7 +5248,7 @@
       "id": "C001-RB-001",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 97,
+      "line": 99,
       "title": "A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed)",
       "content_hash": "sha256:ab1f26d6a9b58f2160a07e993523ebd1c60ae21e2df2659d73f0ebf9b4e230c1"
     },
@@ -5256,7 +5256,7 @@
       "id": "C001-RB-002",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 98,
+      "line": 100,
       "title": "A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned",
       "content_hash": "sha256:afe9168ed01d526bcd2bb050719efb41ea00d4bb49a72fc17b2012e85d583531"
     },
@@ -5264,7 +5264,7 @@
       "id": "C001-RB-003",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 99,
+      "line": 101,
       "title": "P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100)",
       "content_hash": "sha256:4515919212357e4f856ebea63e5b06b6c61b8515ea3461112ab5264d133be6d1"
     },
@@ -5272,7 +5272,7 @@
       "id": "C001-RB-004",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 100,
+      "line": 102,
       "title": "A RustSec advisory or licence problem appears on a pinned crate after a pre-release",
       "content_hash": "sha256:8a8d899137671226c39cf4d78e090b0ab33bb28cffdb14225d2cde388032fe0b"
     },
@@ -5280,7 +5280,7 @@
       "id": "C001-RB-005",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 101,
+      "line": 103,
       "title": "A crate is published to crates.io by mistake (the guard was bypassed)",
       "content_hash": "sha256:db698a1fdc1ae44014160e1b74afba77133c17723ed4fda2ead0b07f93602cab"
     },
@@ -9010,7 +9010,7 @@
       "file": "20-plan/70-risks.md",
       "line": 28,
       "title": "RK-10: model-dependent behaviour (thinking and effort support, aliases, context windows) changes with model releases while the SDK is pinned",
-      "content_hash": "sha256:11820fd5abcf7b7e122599caefa70d5ff94f88a8c739225e5be58b7eee4d48c7"
+      "content_hash": "sha256:c11f2a572460580b7eb32f2a28a6030d3b75a96ae89d1c380f57ee57a35c1715"
     },
     {
       "id": "C001-RISK-010",
@@ -10350,7 +10350,7 @@
       "file": "20-plan/50-tasks/T-125-protocol-json-rows-as-built.md",
       "line": 1,
       "title": "Protocol JSON scenarios recorded as built: unknown fields, null fields and unknown tool-result items",
-      "content_hash": "sha256:938469d628d98ccfb6d9d695f8e6e5fc0400dfbd02a6c5f9dba1071e8ad04f75",
+      "content_hash": "sha256:111235d9800c481263d53978f6e749e6744cf773cbb6f3449f78bc198d10aa22",
       "status": "blocked"
     },
     {
@@ -10368,7 +10368,7 @@
       "file": "20-plan/50-tasks/T-127-disabled-thinking-rule.md",
       "line": 1,
       "title": "Leave out disabled thinking by the model table's rule",
-      "content_hash": "sha256:f623f4d55d20f695504fb2aa3627213cf8bd19d0239b5a866e894c680c84ef49",
+      "content_hash": "sha256:f9bc7f99e26c1973cc04b557eac7d2a32392781b144b7d9946ac9ade38a01f8d",
       "status": "blocked"
     },
     {
@@ -10519,7 +10519,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 104,
       "title": "C001-TS-02033",
-      "content_hash": "sha256:e8939133353c0de26481bf60032a18911ae88660e886f203165db4dcd37412b9"
+      "content_hash": "sha256:0ef16ed2926ee95c58af681a12b1311c1f8394f68cff556afca76633a1ecf5a3"
     },
     {
       "id": "C001-TC-013",
@@ -47164,6 +47164,11 @@
       "relation": "references"
     },
     {
+      "from": "C001-RISK-009",
+      "to": "C001-TS-02095",
+      "relation": "references"
+    },
+    {
       "from": "C001-RISK-010",
       "to": "C001-ADR-001",
       "relation": "references"
@@ -74390,6 +74395,11 @@
     },
     {
       "from": "C001-T-125",
+      "to": "C001-COMP-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
       "to": "C001-COMP-003",
       "relation": "references"
     },
@@ -74466,6 +74476,11 @@
     {
       "from": "C001-T-125",
       "to": "C001-T-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-125",
+      "to": "C001-T-013",
       "relation": "references"
     },
     {
@@ -74697,6 +74712,11 @@
       "from": "C001-T-127",
       "to": "C001-RISK-009",
       "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-127",
+      "to": "C001-RISK-009",
+      "relation": "references"
     },
     {
       "from": "C001-T-127",

@@ -4,9 +4,332 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-125, C001-T-126, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132, C001-T-006, C001-T-007, C001-T-010, C001-T-014, C001-T-016, C001-T-018, C001-T-028, C001-T-030, C001-T-037, C001-T-043, C001-T-045, C001-T-046, C001-T-050, C001-T-051, C001-T-064, C001-T-065, C001-T-066, C001-T-078, C001-T-079, C001-T-081, C001-T-085, C001-T-087, C001-T-101, C001-T-119, C001-T-123, C001-T-008, C001-T-027, C001-T-029, C001-T-031, C001-T-073, C001-T-116, C001-T-118, C001-T-032, C001-T-033, C001-T-035, C001-T-036, C001-T-044, C001-T-056, C001-ADR-001, C001-ADR-007, C001-ADR-009, C001-RISK-002, C001-RISK-009, C001-RISK-011, C001-RISK-024, C001-RISK-025, C001-M-04, C001-M-05, C001-M-06, C001-M-07, C001-RB-001, C001-RB-003, C001-TC-002, C001-TC-004, C001-TC-008, C001-TC-012, C001-TC-014, C001-TC-015, C001-TC-016, C001-TC-028, C001-TC-035, C001-TC-043, C001-TC-049, C001-TC-050, C001-TC-065, C001-TC-066, C001-TC-067, C001-TC-079, C001-TC-108, C001-TS-01026, C001-TS-01033, C001-TS-01074, C001-TS-01087, C001-TS-01109, C001-TS-01110, C001-TS-01111, C001-TS-02020, C001-TS-02095, C001-TS-02096, C001-TS-02097, C001-TS-02098, C001-TS-02099, C001-TS-0511, C001-TS-0512, C001-TS-0687, C001-TS-0688, C001-TS-0689, C001-TS-0690, C001-TS-0691, C001-TS-0692, C001-TS-0693, C001-TS-0725, C001-TS-0729, C001-TS-0734, C001-TS-0788, C001-TS-07503, C001-TS-07504, C001-TS-07505, C001-TS-07507, C001-TS-1250, C001-TS-1251, C001-TS-1252, C001-TS-1253, C001-TS-1256, C001-TS-1257, C001-TS-1258, C001-TS-1259, C001-TS-1260, C001-TS-1261, C001-TS-1263, C001-TS-1282, C001-TS-1335, C001-REQ-0117, C001-REQ-0118, C001-REQ-0144, C001-REQ-0209, C001-REQ-0219, C001-REQ-0232, C001-REQ-0506, C001-REQ-0620, C001-REQ-0625, C001-REQ-0627, C001-REQ-0629, C001-REQ-0717, C001-REQ-0720, C001-REQ-0725, C001-REQ-0749, C001-REQ-0768, C001-REQ-0772, C001-REQ-1216, C001-REQ-1224, C001-REQ-1235, C001-DOD-001]
+reviewed_ids: [C001-T-125, C001-T-127, C001-T-006, C001-T-008, C001-T-013, C001-T-015, C001-T-024, C001-T-116, C001-T-117, C001-T-126, C001-TC-002, C001-TC-004, C001-TC-012, C001-TC-013, C001-TC-022, C001-TS-01033, C001-TS-01110, C001-TS-01111, C001-TS-01112, C001-TS-01113, C001-TS-01114, C001-TS-02036, C001-TS-02095, C001-TS-02096, C001-REQ-0117, C001-REQ-0118, C001-REQ-0123, C001-REQ-0219, C001-AC-0123.1, C001-AC-0219.1, C001-IF-003, C001-IF-014, C001-IF-015, C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-M-02, C001-M-04, C001-M-07, C001-DOD-001, C001-DOD-002, C001-RISK-002, C001-RISK-009]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — plan re-mapping for defects D-014 and D-015 (10-spec Rounds 25 and 26)
+
+### Scope and checks
+
+**Scope.** This is a focused re-review of the 20-plan edits that re-map the plan to the D-014 / D-015
+spec revision (10-spec questions-log Rounds 25 and 26; 10-spec critic CR-57 to CR-59). The edits
+were committed with the G2 approval in 5c9a817 (Gate log: "D-014, D-015 (P-01 2026-12-02): re-map
+after the 10-spec revision; …"). The review also covers the IDs linked to those edits. The full set
+is in the frontmatter:
+- the changed tasks C001-T-125 (schema copy; C001-TS-01111 as written; C001-TS-01112 to
+  C001-TS-01114) and C001-T-127 (C001-TS-02096 at module level);
+- the tasks they name for parts, defects and order: C001-T-006, 008, 013, 015, 024, 116, 117 and
+  126;
+- the test cases C001-TC-002, 004, 012, 013 and 022;
+- `60-test-plan.md` §1, §5 (`@unit`), §8 (the "ten more test cases" paragraph, the rows of
+  C001-T-013, 014 and 024, and the C001-M-04 and C001-M-07 entries), §11 item 70 and §12;
+- `10-strategy.md` §3 (C001-M-04), §4.4 (the lead and the D-014 and D-015 rows) and §6;
+- `handoff.md` ("Schema copies", the rule for the 2026-12-02 revision, the C001-M-04 gate) and
+  `75-rollout.md` "C001-M-04 revision pre-release";
+- the spec items they verify: C001-REQ-0117, 0118, 0123 and 0219; C001-AC-0123.1 and
+  C001-AC-0219.1; C001-TS-01111 to 01114, C001-TS-02036, 02095 and 02096; C001-IF-003, 014 and 015;
+  C001-DOD-001 and 002.
+
+The set of the earlier 2026-12-02 review (Rounds 17 to 23) is the frontmatter at commit 5c9a817
+(`git show 5c9a817:.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/90-critic-report.md`).
+Nothing outside the set is judged again. P-01's decisions in Rounds 25 and 26 are taken as final.
+
+**Checks run.**
+- `sdd lint 001 --phase 20-plan --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 16 NFR, 133 tasks, 971 of
+  971 TS mapped); 4 open items.
+- `git show --stat 5c9a817` and `git diff 5c9a817~1 -- 20-plan`:
+  - the plan files changed are `10-strategy.md`, C001-T-125, C001-T-127, `60-test-plan.md`,
+    `handoff.md` and the generated `80-traceability.md`;
+  - no plan file is changed in the working tree.
+- `git diff --no-index --stat` of `schemas/v1/message.schema.json` against the 10-spec file:
+  - result "31 insertions(+), 9 deletions(-)", which is exactly the revision's change to the spec
+    file in 5c9a817;
+  - no other schema file changed in 5c9a817.
+- Read in full: C001-T-125, C001-T-127 and `handoff.md:40-139`. Read in part: the rows of
+  C001-TC-004, 012, 013 and 022, the §8 rows of C001-T-013, 014 and 024, §11 item 70, §12 and
+  `10-strategy.md` §6.
+- Spec text (data):
+  - CAP-01 acceptance `:456-470` and `:550-617`; CAP-02 acceptance `:726-783`;
+  - `message.schema.json:492-530`;
+  - questions-log Rounds 25 and 26;
+  - `change.md` (D-014, D-015 and the Gate log).
+- Code and history (data), read only as evidence for the "no code change expected" statements:
+  - stream-event forwarding: `crates/oxigent-core/src/session/mod.rs:743-787` (blame c4fd0df,
+    "C001-T-024: Partial messages and raw stream events");
+  - the `error` event: `crates/oxigent-model/src/http.rs:381-398` (blame 5bb5926, "C001-T-013:
+    HTTPS transport, authentication headers, base URL validation and the SSE parser");
+  - the mocked model client accepts any `RawEvent`: `crates/oxigent-model/src/seam.rs:83-88`,
+    `mock.rs:118`;
+  - the schema helper is included by path in `crates/oxigent-core/tests/trust.rs:9`, and
+    `jsonschema` is a dependency in `crates/oxigent-core/Cargo.toml:19` and
+    `crates/oxigent-model/Cargo.toml:39`;
+  - `git show --stat a978dcb`;
+  - the test names in `crates/oxigent-model/tests/request.rs:359`, `:397` and the models in
+    `crates/oxigent-it/tests/request_shape.rs:206-229`.
+- **Not verifiable here:** whether a pull request of the branch has run the `metadata` job since
+  5c9a817. That job fails until C001-T-125 step 1 copies the schema.
+
+### Status of the earlier findings
+
+| Finding | Severity | Status | Evidence |
+|---|---|---|---|
+| CR-1 to CR-21 | 10 major, 11 minor | resolved, as recorded in the section below | This revision changes none of the fixes |
+| CR-22 to CR-27 | 2 major, 4 minor | resolved before the G3 approval of 2026-12-02 (re-checked by presence only) | CR-22: "The plan critic fixes CR-22, CR-24 and CR-25 add a schema copy to C001-T-126" (`10-strategy.md:361-363`). CR-23: C001-T-133 and the rule "Defects D-012 and D-013 (before C001-M-06)" (`handoff.md:100-109`). CR-24: "the CR-24 revision of the two task files now holds them" (`60-test-plan.md:1274-1275`). CR-25: "depends_on: [C001-T-018, C001-T-027, C001-T-030, C001-T-037]" (`50-tasks/T-132-error-scope-and-protocol-conversions.md:9`). CR-26: "C001-T-001 to C001-T-133" (`00-index.md:22`), "Rounds 17 to 24" (`75-rollout.md:68`), "items 65 to 69 are marked "(Applied.)"" (`60-test-plan.md:1416`). CR-27: "is recorded by the architect's 2026-12-02 note under C001-ADR-009" (`handoff.md:54`) |
+
+### Summary
+
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 3 |
+
+| Finding | Severity | Owner |
+|---|---|---|
+| CR-28 | minor | planner; test designer |
+| CR-29 | minor | planner; test designer |
+| CR-30 | minor | planner; test designer |
+
+### CR-28 — The "No code change expected" text of C001-T-125 names the wrong owner for the `error` event and omits the task's own production change
+- **Severity:** minor
+- **Refs:** C001-T-125, C001-TS-01114, C001-TS-01111, C001-T-013, C001-T-024, C001-COMP-002, C001-REQ-0123
+- **Evidence:**
+  - **The plan credits the session task.**
+    - "For C001-TS-01114 the session task drops the `error` event as built and ends the response
+      as a failure (C001-IF-014 §7); a failure is a defect of C001-T-024, or of C001-T-015 when the
+      retry does not happen, fixed there." — `20-plan/50-tasks/T-125-protocol-json-rows-as-built.md:34`
+    - "\"No code change expected\" still holds: the session task drops the `error` event as built
+      (it ends the response as a failure, C001-IF-014 §7); a failure is a defect of C001-T-024" —
+      `20-plan/60-test-plan.md:1394-1396`
+    - "C001-TS-01114 (critic CR-59) is the same drop rule for an `error` event" appears in the §8
+      row of C001-T-024 (`60-test-plan.md:389`). The row of C001-T-013 (`:378`) does not name
+      C001-TS-01114.
+  - **In the code (data), the HTTP transport of C001-T-013 does it.**
+    - "if raw.event == \"error\" {" and "return Err(ModelFailure::StreamError {" —
+      `crates/oxigent-model/src/http.rs:383`, `:392`, from commit 5bb5926 ("C001-T-013: HTTPS
+      transport, …").
+    - The session task of C001-T-024 drops only `ping`: "if self.spec.partial_messages &&
+      event.event != \"ping\" {" — `crates/oxigent-core/src/session/mod.rs:752` (commit c4fd0df).
+    - The session task therefore never receives an `error` event. It receives a retry notice or a
+      failure instead.
+  - **The task has already changed production code.**
+    - The task says: "The schema copy is the only non-test change." — `T-125-protocol-json-rows-as-built.md:34`
+    - Its report says: "all other rows pass; is_synthetic now always written" (`:16`).
+    - Its commit a978dcb changed "crates/oxigent-protocol/src/message.rs | 18 ++++---" (`git show
+      --stat a978dcb`).
+    - No Targets row names that file (`:39-45`).
+- **Why it matters:**
+  - If C001-TS-01114 fails, the hand-off sends the fix to "the module of the task that built the
+    rule, with its module-level test extended" (`handoff.md:46-47`). The plan points to the
+    session module of C001-T-024. The rule actually lives in `oxigent-model` › `http.rs` ›
+    `to_item` (C001-T-013, C001-COMP-002), and that module's tests are where the regression check
+    belongs.
+  - A reviewer of C001-T-125 reads "the only non-test change" and then finds a change to
+    `message.rs` in the task's own commit that no target, step or done item covers.
+- **Suggested fix:**
+  - In `T-125-protocol-json-rows-as-built.md:34` and in §11 item 70 (`60-test-plan.md:1394-1397`),
+    write: "For C001-TS-01114 the HTTP transport of C001-T-013 turns the `error` event into a
+    failure as built (`oxigent-model` › `http.rs`, C001-IF-014 §7), so no stream event reaches the
+    session task; a failure is a defect of C001-T-013, or of C001-T-015 when the retry does not
+    happen, fixed there."
+  - In the §8 table, name C001-TS-01114 in the row of C001-T-013 (`60-test-plan.md:378`), or say in
+    the row of C001-T-024 (`:389`) that C001-T-013 owns the conversion of the `error` event.
+  - Replace "The schema copy is the only non-test change." with "Besides the schema copy, the only
+    non-test change is the one already made in a978dcb: `is_synthetic` always written in
+    `crates/oxigent-protocol/src/message.rs` (C001-TS-01111, user row), a fix in the protocol
+    module."
+  - Add that file to the Targets as a row marked done in a978dcb. Optionally add C001-COMP-002 to
+    `components`.
+- **Owner:** planner (C001-T-125, `60-test-plan.md` §8); test designer (§11 item 70)
+- **Status:** open
+
+### CR-29 — C001-T-127 and C001-TC-012 describe the C001-TS-02095 rows as "test model entries", while D-015 rests on `query()` taking no other table and the rows run on release-table models
+- **Severity:** minor
+- **Refs:** C001-T-127, C001-TS-02095, C001-TS-02096, C001-TC-012, C001-REQ-0219, C001-RISK-009
+- **Evidence:**
+  - **What the plan says.**
+    - "C001-TS-02095 only, against `mock-api` with the recording diagnostics sink and a test model
+      entry per row, provided the way the existing unsupported-parameter tests (C001-TS-02036)
+      provide theirs" — `20-plan/50-tasks/T-127-disabled-thinking-rule.md:41`
+    - "For C001-TS-02095: test model-table entries with each `thinking.disabled` rule, offering
+      every effort level, the thinking mode disabled" — `20-plan/60-test-plan.md:104`
+  - **The same task gives the reason for D-015.**
+    - "because no release model has the table entry it needs and `query()` takes no other table
+      (D-015, Q-ts02096level-01)" — `T-127-disabled-thinking-rule.md:32`
+    - "No release model has that entry, and `query()` takes no other table" — `10-spec/questions-log.md:726`
+  - **The tests (data) use release models.**
+    - "/// C001-TS-02095 through `query()`: each row on a release-table model with the row's" —
+      `crates/oxigent-it/tests/request_shape.rs:206`.
+    - The rows use "claude-sonnet-5" ("accepted"), "claude-opus-4-8" ("absent"),
+      "claude-opus-5-5" ("rejected") and "claude-haiku-5-5" ("up_to_effort_high") (`:211-229`).
+    - C001-TS-02036 also names release model IDs (`:21-25`).
+- **Why it matters:**
+  - The two statements cannot both hold. Read literally, the T-127 row and the C001-TC-012 data
+    ask for a way to give `query()` a test entry, which D-015 says does not exist. An implementer
+    or reviewer may look for one, or build one.
+  - The plan does not show that C001-TS-02095 is tied to four entries of the release table.
+    C001-RISK-009 says thinking support "changes with model releases" (`70-risks.md:28`). A table
+    review that changes one of those entries would break C001-TS-02095, and no plan text tells the
+    reviewer to pick a new model for that row.
+- **Suggested fix:**
+  - `T-127-disabled-thinking-rule.md:41`: "C001-TS-02095 only, against `mock-api` with the
+    recording diagnostics sink, each row on a release-table model whose entry has the row's
+    `thinking.disabled` rule and every effort level, as C001-TS-02036 uses release models".
+  - `60-test-plan.md:104`: "For C001-TS-02095: one release-table model per `thinking.disabled`
+    rule whose entry offers every effort level, …".
+  - Add to C001-RISK-009 that a changed entry of one of these models means picking a new model for
+    that row of C001-TS-02095.
+- **Owner:** planner (C001-T-127, C001-RISK-009); test designer (C001-TC-012)
+- **Status:** open
+
+### CR-30 — Records lag the re-mapping: item 70 is not marked applied, and the rollout, the hand-off revision rule and the effort history stop at Round 24
+- **Severity:** minor
+- **Refs:** C001-M-04, C001-T-125, C001-T-127, C001-RISK-002
+- **Evidence:**
+  - **§11 and §12 of the test plan.**
+    - "70. The D-014 / D-015 revision (10-spec `questions-log.md` Rounds 25 and 26, §12). Both
+      tasks are" — `20-plan/60-test-plan.md:1366`. The item has no "(Applied.)", although its
+      changes are already in the task files (`50-tasks/T-125-protocol-json-rows-as-built.md:10-13`,
+      `:41-45`, `:49-50`; `50-tasks/T-127-disabled-thinking-rule.md:32`, `:40-41`).
+    - §12 still reads "Item 64 needs no change; items 65 to 69 are marked "(Applied.)" once they
+      are in the task files." (`:1416-1417`).
+  - **The rollout.**
+    - "The milestone report of step 5 names the revision decisions (10-spec questions-log Rounds
+      17 to 24)" — `20-plan/75-rollout.md:67-68`.
+    - The C001-M-04 exit that this tag closes now requires "the revised `message.schema.json`
+      copied by C001-T-125 (D-014), D-014 and D-015 are closed" (`10-strategy.md:99`).
+    - The copy changes the published schema: it accepts `ping` and event types added after this
+      release, but not `error`.
+  - **The hand-off revision rule.**
+    - "P-01 revised the spec once more after the C001-M-04 tag (10-spec questions-log Rounds 17 to
+      24 and the critic findings CR-43 to CR-55;" — `20-plan/handoff.md:76-77`.
+    - Its step 3, "then do C001-T-125 and C001-T-127 to C001-T-132" (`:86`), now also governs the
+      resumption for Rounds 25 and 26.
+  - **The effort history.**
+    - `10-strategy.md` §6 "History" ends with the CR-22, CR-24 and CR-25 fixes, "with no change to
+      any estimate" (`:361-363`). It has no entry for this revision.
+    - Yet C001-T-125 grows from three to six scenarios in four test files of three crates, plus the
+      schema copy, and keeps "estimate: S" (`T-125-protocol-json-rows-as-built.md:12`, `:15`,
+      `:39-45`).
+    - For C001-T-131 the same section counts "tests in five files of three crates: "a large
+      implementation"" (`:348-349`).
+- **Why it matters:**
+  - The "(Applied.)" marks are how a reader of §11 tells open task changes from done ones. CR-26
+    fixed the same drift for items 66 and 69.
+  - A `v0.1.0-alpha.4.1` milestone report and CHANGELOG written from the rollout text would leave
+    out the schema change that consumers of `schemas/v1/message.schema.json` see.
+  - Without a History entry, a reader cannot tell whether the S of C001-T-125 was judged again.
+    S is defensible: three of the six scenarios already pass according to the task's report, and
+    no production code remains. The plan does not say so.
+- **Suggested fix:**
+  - Mark item 70 "(Applied.)" and write "items 65 to 70" in §12 (`60-test-plan.md:1416`).
+  - `75-rollout.md:68`: write "Rounds 17 to 26", and name the schema change of D-014 and
+    Q-streamevent-01 in the CHANGELOG of step 3.
+  - `handoff.md:77`: write "Rounds 17 to 26 and the critic findings CR-43 to CR-59".
+  - Add to `10-strategy.md` §6 History one line saying that the D-014 / D-015 re-mapping adds
+    C001-TS-01112 to C001-TS-01114 and the schema copy to C001-T-125, and moves C001-TS-02096 within
+    C001-T-127, with no change to any estimate, and why.
+- **Owner:** planner (`10-strategy.md`, `75-rollout.md`, `handoff.md`); test designer
+  (`60-test-plan.md` §11, §12)
+- **Status:** open
+
+### Brief-specific checks
+
+1. **Every new or moved scenario has a runner and a task.**
+
+   | Scenario | Test case | File | Task | Parts in the closure | Result |
+   |---|---|---|---|---|---|
+   | C001-TS-01111 (stream-event row as written) | C001-TC-004 | `crates/oxigent-protocol/tests/schema_messages.rs` | C001-T-125 | Protocol types and harness through C001-T-008 (`T-125-protocol-json-rows-as-built.md:9`); the revised copy of step 1 | pass |
+   | C001-TS-01112 | C001-TC-022 | `crates/oxigent-core/tests/partial_messages.rs` | C001-T-125 | Partial messages (C001-T-024, milestone entry); the mocked model client accepts any `RawEvent`; the schema helper by path with `jsonschema` in `oxigent-core`; the revised copy | pass |
+   | C001-TS-01113 | C001-TC-022 | same file | C001-T-125 | `ping` dropped as built by C001-T-024 (`session/mod.rs:752`) | pass |
+   | C001-TS-01114 | C001-TC-013 | `crates/oxigent-it/tests/retry_http.rs` | C001-T-125 | `mock-api`, `query()` and the retry loop through C001-T-117 (C001-T-029), and C001-T-024, by the milestone entry | pass; the owner of the `error` conversion is in CR-28 |
+   | C001-TS-02096 (`@unit`) | C001-TC-012, module level | `crates/oxigent-model/tests/request.rs` | C001-T-127 | Request assembly (C001-T-014), table types and schema (C001-T-126), `jsonschema` in `oxigent-model` | pass. Its test name `request_golden_an_effort_left_out_does_not_count_ts_02096` (`request.rs:397`) matches the filter of `cargo test -p oxigent-model request` |
+   | C001-TS-02095 | C001-TC-012 | `crates/oxigent-it/tests/request_shape.rs` | C001-T-127 | unchanged | pass; its description is in CR-29 |
+
+   - §5 lists C001-TS-02096 under `@unit` (`60-test-plan.md:224`). §1 says it adds no test case
+     (`:28`).
+   - The data match the spec. For C001-TS-01112, the three example events, and for C001-TS-01113,
+     the two `ping` positions (`60-test-plan.md:115` against CAP-01 acceptance `:586-600`). For
+     C001-TS-01114, the two Then steps (`:105` against `:609-610`).
+2. **Preconditions and milestone order: pass.**
+   - C001-T-024 and C001-T-117 are C001-M-02 tasks with "status: done"
+     (`T-024-partial-messages.md:8`, `T-117-retry-and-diagnostics-scenarios.md:8`). C001-T-125 is
+     a C001-M-04 task, and rule 2 of §8 gives a later-milestone task "every task of earlier
+     milestones done (the milestone entry)" (`60-test-plan.md:353-354`).
+   - C001-T-008 stays in `depends_on`. The preconditions name both tasks and the G2 and G3
+     re-approvals (`T-125-protocol-json-rows-as-built.md:49-50`).
+   - Unlike the CR-25 fix, no edge is added. That is acceptable because both tasks are done, so the
+     graph cannot start C001-T-125 against unfinished work. The new scenarios add no edge, so the
+     critical path is unchanged.
+   - C001-T-127 depends on C001-T-116 and C001-T-126, both done. The hand-off resumes C001-T-125
+     before it (`handoff.md:60`).
+3. **The schema-copy rule of `handoff.md`: satisfied.**
+   - The rule asks the plan to name the copying task (`handoff.md:57-58`). C001-T-125 is named,
+     with the copy as its first commit (`:59-60`).
+   - The task carries the copy as its first Targets row, step 1, the Verification
+     `python3 scripts/ci/check_schemas.py` and the first done item
+     (`T-125-protocol-json-rows-as-built.md:41`, `:54`, `:64`, `:72`).
+   - C001-TS-01111 and C001-TS-01112 validate against `schemas/v1/`, so the copy must come first,
+     as `60-test-plan.md:90` and `:115` state.
+   - The copy is still pending. The published file differs from the 10-spec file only by the
+     revision (Checks run).
+   - The C001-M-04 exit includes the copy (`10-strategy.md:99`, `handoff.md:153`).
+4. **Counts and exits: consistent.**
+   - The revision adds three scenarios (C001-TS-01112, 01113, 01114): 968 + 3 = 971. These places
+     agree with `sdd trace`: `60-test-plan.md:10`, `:34` ("971 of 971 … 954 scenarios run in the
+     default CI; the 17 `@oracle`", and 971 − 17 = 954), `:468` (C001-M-07 exit) and
+     `10-spec/00-index.md:107`.
+   - Moving C001-TS-02096 changes no level count (unit 7, integration 85).
+   - "ten more test cases" (`60-test-plan.md:321`): C001-TC-002, 004, 013, 022, 008, 012, 014, 016,
+     035 and 043 are ten.
+   - The C001-M-04 exits name the same C001-T-125 extensions (C001-TC-002, 004, 013, 022) in
+     `10-strategy.md:99`, `handoff.md:153` and both columns of `60-test-plan.md:465`.
+   - The §12 preamble (`:1419-1424`) matches its four rows (`:1446-1449`).
+   - The §4.4 rows for D-014 and D-015 (`10-strategy.md:208-209`) name the same tasks, scenarios
+     and code change as the task files.
+5. **"No code change expected", checked against the code.**
+   - C001-TS-01112 and C001-TS-01113: it holds. The session task forwards every event other than
+     `ping` with its data unchanged (`session/mod.rs:752-758`).
+   - C001-TS-01114: it holds, but through C001-T-013, not C001-T-024 (CR-28).
+   - C001-TS-01111: a production change was already made (CR-28).
+6. **Round 25 and 26 instructions: carried out.**
+   - Q-pingevent-01: C001-T-125 is named as the copying task.
+   - Q-ts02096level-01:
+     - C001-T-127 dropped its `request_shape.rs` row for C001-TS-02096
+       (`T-127-disabled-thinking-rule.md:41`);
+     - the test plan places the scenario in `request.rs` (`60-test-plan.md:104`, `:379`, `:1448`);
+     - "D-014 and D-015 close after G2 and G3 are approved again" is part of the C001-M-04 exit.
+   - Q-streamevent-01 gives the plan no instruction; C001-TS-01112 runs it.
+
+### Rubric
+
+The rows apply to the revision set in the frontmatter.
+
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 Every requirement covered by a task | pass: TR-06 457 / 457; C001-REQ-0123 is now also in `implements` of C001-T-125 (`T-125-protocol-json-rows-as-built.md:10`) |
+| plan | P2 Each task has targets, verification and done-checks | CR-28 (the no-code-change paragraph of C001-T-125), CR-29 (the C001-TS-02095 data of C001-T-127). Otherwise every new or moved scenario has a target, a command and a done item |
+| plan | P3 Dependency graph acyclic, milestones coherent | pass: TR-11 acyclic; C001-T-024 and C001-T-117 come through the milestone entry, both done; no new edge; critical path unchanged |
+| plan | P4 Every scenario maps to a planned test | pass: TR-08 971 / 971; brief-specific check 1 |
+| plan | P5 Risks cover the hotspots touched | pass with CR-29: C001-RISK-009 covers the table-bound rows of C001-TS-02095 but does not name them |
+| plan | P6 Rollout and rollback stated | CR-30: the `v0.1.0-alpha.4.1` report names Rounds 17 to 24 only; C001-RB-001 unchanged and still applies |
+| plan | P7 ADRs for every remaining technical decision | n/a: the re-mapping takes no technical decision; the schema changes are P-01's spec decisions (Q-pingevent-01, Q-streamevent-01) and need no new crate |
+| brief | New or moved scenarios have a runner and a task | pass |
+| brief | Preconditions and milestone order (C001-T-024 and C001-T-117 before C001-T-125) | pass |
+| brief | The schema-copy rule of `handoff.md` | pass |
+| brief | Counts and exits | pass; CR-30 for the records outside the counts |
+| brief | "No code change expected" against the code | CR-28 |
+
+The ideation, stories, requirements, NFR, acceptance, domain, DoD and index rubrics apply to the
+earlier phases, not to this plan re-review. The 10-spec critic reviewed the spec side of Rounds 25
+and 26.
+
+### G3 readiness
+
+- **Blockers:** none. **Majors:** none.
+- **Minors:** CR-28 to CR-30 are plan-text edits only; none of them changes a task's scope, an edge
+  or an estimate. Fix CR-28 first, because C001-T-125 is the next task to resume, and its first
+  commit is the schema copy.
 
 ## Revision re-review — plan update for the spec revision of 2026-12-02 (10-spec Rounds 17 to 23)
 

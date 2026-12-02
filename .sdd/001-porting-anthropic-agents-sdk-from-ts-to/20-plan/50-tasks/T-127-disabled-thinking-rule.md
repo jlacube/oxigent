@@ -38,7 +38,7 @@ thinking. C001-T-014 is done, so the change is a new task.
 |---|---|---|
 | modify | `crates/oxigent-model/src/request.rs` › thinking and effort mapping (created by C001-T-014) | Decide effort first, then disabled thinking by the table rule and the effort actually sent |
 | modify | `crates/oxigent-model/tests/request.rs` › golden bodies (created by C001-T-014) | One golden body per rule and effort of C001-TS-02095; C001-TS-02096 (`@unit`) as written, against a model table built by the test in the C001-IF-015 form, checking the assembled body and the left-out parameters that request assembly returns |
-| modify | `crates/oxigent-it/tests/request_shape.rs` › tests (created by C001-T-116) | C001-TS-02095 only, against `mock-api` with the recording diagnostics sink and a test model entry per row, provided the way the existing unsupported-parameter tests (C001-TS-02036) provide theirs |
+| modify | `crates/oxigent-it/tests/request_shape.rs` › tests (created by C001-T-116) | C001-TS-02095 only, against `mock-api` with the recording diagnostics sink. Each row runs on a model of the release table whose entry has the row's `thinking.disabled` rule and offers every effort level, the same way the existing unsupported-parameter tests (C001-TS-02036) use release models; these are not test entries (`query()` takes no other table, D-015). When such an entry changes, C001-RISK-009 applies |
 
 ## Preconditions
 

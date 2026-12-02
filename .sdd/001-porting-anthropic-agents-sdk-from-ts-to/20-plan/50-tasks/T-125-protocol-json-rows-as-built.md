@@ -10,7 +10,7 @@ depends_on: [C001-T-006, C001-T-008]
 implements: [C001-REQ-0117, C001-REQ-0118, C001-REQ-0123]
 satisfies_ac: []
 verified_by: [C001-TS-01033, C001-TS-01110, C001-TS-01111, C001-TS-01112, C001-TS-01113, C001-TS-01114]
-components: [C001-COMP-001, C001-COMP-003]
+components: [C001-COMP-001, C001-COMP-002, C001-COMP-003]
 risk_refs: []
 estimate: S
 report: { commit: a978dcb, completed_at: null, notes: "all other rows pass; is_synthetic now always written; blocked: D-014 on C001-TS-01111 (ping event not in the message schema)" }
@@ -31,7 +31,7 @@ existing code. C001-T-006 is done, so the changed C001-TS-01033 moves here from 
 
 - **Interfaces:** C001-IF-002 §1 (unknown fields, `None` fields), §3, §7; C001-IF-003; C001-IF-014 §5.
 - **Scenarios:** C001-TS-01033 (new row "a new tool-result content item"), C001-TS-01110 (kept on the message object and the inner `message` object, dropped on a content block and `usage`), C001-TS-01111 (four `None` fields written as `null`, valid against the message schema; the stream-event row with `{"type":"ping"}` as written), C001-TS-01112 (a later stream event type emitted unchanged, valid against the schema) and C001-TS-01113 (no `ping` emitted), the last two with partial messages on; C001-TS-01114 (critic CR-59: no `error` event emitted with partial messages on, and the retry succeeds).
-- **No code change expected.** The schema copy is the only non-test change. A failing row is a defect in the protocol module of C001-T-006 or C001-T-007, or, for C001-TS-01112 and C001-TS-01113, in the session task of C001-T-024 (which forwards a later event type and drops `ping` as built), fixed there with its module-level test extended (`handoff.md` "A scenario runs where all its parts exist"). For C001-TS-01114 the session task drops the `error` event as built and ends the response as a failure (C001-IF-014 §7); a failure is a defect of C001-T-024, or of C001-T-015 when the retry does not happen, fixed there.
+- **No further code change expected.** Besides the schema copy, the only other non-test change was already made in a978dcb: `is_synthetic` is always written (`crates/oxigent-protocol/src/message.rs`, C001-TS-01111, the user row). A failing row is a defect in the protocol module of C001-T-006 or C001-T-007, or, for C001-TS-01112 and C001-TS-01113, in the session task of C001-T-024 (which forwards a later event type and drops `ping` as built), fixed there with its module-level test extended (`handoff.md` "A scenario runs where all its parts exist"). For C001-TS-01114 the HTTP transport of C001-T-013 (`oxigent-model` › `http.rs`, C001-COMP-002) turns the `error` event into a failure as built, so no stream event of it reaches the session (C001-IF-014 §7); a failure is a defect of C001-T-013, or of C001-T-015 when the retry does not happen, fixed there.
 - **DoD:** C001-DOD-001.
 
 ## Targets
@@ -39,6 +39,7 @@ existing code. C001-T-006 is done, so the changed C001-TS-01033 moves here from 
 | Kind | Target | Change |
 |---|---|---|
 | modify | `schemas/v1/message.schema.json` › copy of C001-IF-003 (created by C001-T-008) | Byte-identical to `10-spec/50-interfaces/message.schema.json` as revised (`ping` among the known stream event types, D-014; any later type except `error`, Q-streamevent-01), checked by C001-T-008 in the `metadata` job (`handoff.md` "Schema copies"); done before the scenario rows |
+| modify | `crates/oxigent-protocol/src/message.rs` › `UserMessage` serialisation of `is_synthetic` (created by C001-T-006) | Done in a978dcb: `is_synthetic` is always written, also when `false`, for the user row of C001-TS-01111 |
 | modify | `crates/oxigent-protocol/tests/round_trip.rs` › tests (created by C001-T-006) | The new row of C001-TS-01033 and every row of C001-TS-01110 |
 | modify | `crates/oxigent-protocol/tests/schema_messages.rs` › tests (created by C001-T-008) | C001-TS-01111 as the C001-T-125 extension of C001-TC-004, in the file that already holds the schema harness (`60-test-plan.md` §4, not a new `null_fields.rs`): each row serialised with `Message::to_json`, checked for the top-level `null` field and the other field on the JSON value, validated against the message schema and read back equal; the stream-event row runs as written with `{"type":"ping"}`, with no substitute event |
 | modify | `crates/oxigent-core/tests/partial_messages.rs` › tests (created by C001-T-024) | C001-TS-01112 and C001-TS-01113 as the C001-T-125 extension of C001-TC-022, with the data of `60-test-plan.md` §4 and the schema helper of C001-T-008 included by path |

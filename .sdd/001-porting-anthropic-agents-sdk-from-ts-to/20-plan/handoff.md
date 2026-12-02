@@ -74,7 +74,7 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   C001-ADR-011 accepted); build it from the revised spec text, never from older wording in an ADR.
   Under serial milestones no C001-M-02 task starts before then either.
 - **The spec revision of 2026-12-02 (before C001-M-05).** P-01 revised the spec once more after
-  the C001-M-04 tag (10-spec questions-log Rounds 17 to 24 and the critic findings CR-43 to CR-55;
+  the C001-M-04 tag (10-spec questions-log Rounds 17 to 26 and the critic findings CR-43 to CR-60;
   `10-strategy.md` §4.4 maps each decision to its task). Before any C001-M-05 task starts:
   1. do C001-T-126 first. Its first commit copies the revised `model-table.schema.json` into
      `schemas/v1/` (rule "Schema copies"), so its pull request is the first after the revised spec
