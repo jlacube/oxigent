@@ -391,14 +391,24 @@ async fn request_golden_disabled_thinking_by_the_table_rule_ts_02095() {
     }
 }
 
-/// C001-TS-02096 (module level): an effort level the table does not offer is left out first and
-/// does not count against disabled thinking.
+/// C001-TS-02096 (`@unit`, D-015, Q-ts02096level-01): against a model table the test builds in
+/// the C001-IF-015 form, an effort level the table does not offer is left out first and does not
+/// count against disabled thinking.
 #[tokio::test]
 async fn request_golden_an_effort_left_out_does_not_count_ts_02096() {
     let table = rule_table(&["low", "medium", "high"]);
     let (body, left_out) = disabled_with(&table, "up_to_effort_high", Effort::Max).await;
     assert!(body.get("output_config").is_none(), "{body}");
     assert_eq!(body["thinking"], json!({"type": "disabled"}), "{body}");
+    // Every entry request assembly returns carries the one code `model.unsupported_parameter`.
+    assert_eq!(
+        oxigent_model::request::UnsupportedParameter::CODE,
+        "model.unsupported_parameter"
+    );
     assert_eq!(left_out.len(), 1, "{left_out:?}");
-    assert!(left_out[0].contains("effort"), "{left_out:?}");
+    assert!(left_out[0].starts_with("effort"), "{left_out:?}");
+    assert!(
+        left_out.iter().all(|p| !p.contains("thinking")),
+        "{left_out:?}"
+    );
 }
