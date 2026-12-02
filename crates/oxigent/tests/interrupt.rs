@@ -398,12 +398,8 @@ async fn ts_01074_a_call_left_open_is_closed_with_its_reason() {
             Box::new(|b| b.max_turns(1)),
             vec!["max-turns limit"],
         ),
-        (
-            // 3000 input tokens on claude-opus-5-5: 0.012 USD, plus the output tokens.
-            Response::sse(&call().replace("\"input_tokens\":10", "\"input_tokens\":3000")),
-            Box::new(|b| b.max_budget_usd(0.01)),
-            vec!["budget", "exhausted"],
-        ),
+        // The spent-budget row was removed by the spec revision of 2026-12-02 (defect D-005,
+        // Q-budgetrow-01): a turn refused once the budget is spent is C001-TS-01065.
     ];
     for (first, configure, words) in rows {
         let api = MockApi::start().await.unwrap();
@@ -428,18 +424,7 @@ async fn ts_01074_a_call_left_open_is_closed_with_its_reason() {
             assert!(synthetic.contains(word), "{synthetic}");
         }
         client.send("Continue").await.unwrap();
-        let second = next_result(&mut stream).await;
-        if words == ["budget", "exhausted"] {
-            // D-005: C001-TS-01065 refuses turn 2 without a request once the budget is spent, so
-            // the "next request" of this row is never sent; the synthetic result was checked on
-            // the stream above.
-            assert_eq!(
-                second.terminal_reason,
-                Some(TerminalReason::BudgetExhausted)
-            );
-            assert_eq!(api.requests().len(), 1);
-            continue;
-        }
+        next_result(&mut stream).await;
         let results = tool_results(&api.requests()[1]);
         let (_, is_error, text) = results
             .iter()
