@@ -40,6 +40,9 @@ C001-M-04 Built-in tools pre-release. No crate is published (`publish = false`).
 
 - A bare deny rule now removes a built-in tool from the model's tool definitions, as it does a
   custom tool (C001-REQ-0717).
+- An update of `settings.json`, `permissions.json` or `trust.json` waiting for its lock now waits
+  in the operating system's lock queue instead of polling every 50 ms, so a writer that saves
+  back to back no longer starves another past the 5 s timeout (D-011, C001-TS-0790 on Windows).
 
 ### Known issues
 

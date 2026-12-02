@@ -1,7 +1,7 @@
 //! Atomic replace under an update lock (C001-IF-010 §5 update locks, §6; C001-REQ-0764).
 //!
 //! Every write of `settings.json`, `permissions.json`, `trust.json` and `project.json`: take the
-//! exclusive lock of `<name>.lock` (retrying every 50 ms for up to 5 s), read the current file,
+//! exclusive lock of `<name>.lock` (waiting for it for up to 5 s), read the current file,
 //! compute the new content, write it to `<name>.tmp-<16 random hex>` in the same directory with
 //! mode 0600, `sync_all`, rename it over the target and release the lock. A reader sees the old or
 //! the new content, never a mix; two writers never lose each other's update.
@@ -11,14 +11,12 @@ use std::fs::{File, TryLockError};
 use std::hash::{BuildHasher, RandomState};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::dir::{create_private_dir, open_lock_file, private_file_options};
 
 /// How long an update waits for its lock before it gives up (C001-IF-010 §5).
 pub const UPDATE_LOCK_TIMEOUT: Duration = Duration::from_secs(5);
-/// The interval between two attempts to take an update lock.
-pub const UPDATE_LOCK_RETRY: Duration = Duration::from_millis(50);
 
 /// Replaces `target` with the content `change` computes from its current content (`None` when the
 /// file does not exist), under its update lock. The parent directory is created (mode 0700) when
@@ -93,24 +91,34 @@ fn replace(target: &Path, content: &[u8]) -> io::Result<()> {
     written
 }
 
-/// Takes the exclusive lock of `path`, retrying every 50 ms until `timeout`.
+/// Takes the exclusive lock of `path`, waiting for it until `timeout`.
+///
+/// D-011 (P-01, 2026-12-02: "make waiting writers take turns fairly, or use a blocking lock
+/// wait"): a held lock is waited for with the operating system's blocking lock on a helper
+/// thread, not by polling `try_lock`. The waiter is then queued by the operating system and is
+/// served when the holder releases, instead of losing every race to a writer that releases and
+/// immediately locks again (which starved the waiter past 5 s on slow disks). When the deadline
+/// passes first, the helper's lock, once taken, is dropped at once, so nothing stays locked.
 fn lock_with_retry(path: &Path, timeout: Duration) -> io::Result<File> {
     let file = open_lock_file(path)?;
-    let deadline = Instant::now() + timeout;
-    loop {
-        match file.try_lock() {
-            Ok(()) => return Ok(file),
-            Err(TryLockError::WouldBlock) if Instant::now() < deadline => {
-                std::thread::sleep(UPDATE_LOCK_RETRY);
-            }
-            Err(TryLockError::WouldBlock) => {
-                return Err(io::Error::new(
-                    io::ErrorKind::TimedOut,
-                    format!("{} stayed locked", path.display()),
-                ));
-            }
-            Err(TryLockError::Error(e)) => return Err(e),
-        }
+    match file.try_lock() {
+        Ok(()) => return Ok(file),
+        Err(TryLockError::WouldBlock) => {}
+        Err(TryLockError::Error(e)) => return Err(e),
+    }
+    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
+    std::thread::spawn(move || {
+        let locked = file.lock().map(|()| file);
+        // After a timeout the receiver is gone: the send fails and drops the file, which
+        // releases the lock.
+        let _ = sender.send(locked);
+    });
+    match receiver.recv_timeout(timeout) {
+        Ok(locked) => locked,
+        Err(_) => Err(io::Error::new(
+            io::ErrorKind::TimedOut,
+            format!("{} stayed locked", path.display()),
+        )),
     }
 }
 
