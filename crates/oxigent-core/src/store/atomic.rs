@@ -95,10 +95,12 @@ fn replace(target: &Path, content: &[u8]) -> io::Result<()> {
 ///
 /// D-011 (P-01, 2026-12-02: "make waiting writers take turns fairly, or use a blocking lock
 /// wait"): a held lock is waited for with the operating system's blocking lock on a helper
-/// thread, not by polling `try_lock`. The waiter is then queued by the operating system and is
-/// served when the holder releases, instead of losing every race to a writer that releases and
-/// immediately locks again (which starved the waiter past 5 s on slow disks). When the deadline
-/// passes first, the helper's lock, once taken, is dropped at once, so nothing stays locked.
+/// thread, not by polling `try_lock`. The waiter sleeps in the operating system's lock queue and
+/// is woken when the lock is released (C001-IF-010 storage layout §5 "Guarantee"). The order in
+/// which waiting writers get the lock is the operating system's and is not specified: on Linux
+/// and macOS `flock` wakes the waiters, which compete with a writer that locks again. The wait is
+/// bounded by `timeout` (5 s for updates). When the deadline passes first, the helper's lock,
+/// once taken, is dropped at once, so nothing stays locked.
 fn lock_with_retry(path: &Path, timeout: Duration) -> io::Result<File> {
     let file = open_lock_file(path)?;
     match file.try_lock() {

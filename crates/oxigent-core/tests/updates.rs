@@ -24,8 +24,8 @@ use oxigent_core::settings::sources::Source;
 use oxigent_core::store::key::canonical_path;
 use oxigent_model::mock::MockModelClient;
 use oxigent_protocol::{
-    PermissionMode, PermissionRule, PermissionUpdate, PermissionUpdateKind, RuleBehavior,
-    ToolResultContent, UpdateDestination,
+    Diagnostic, PermissionMode, PermissionRule, PermissionUpdate, PermissionUpdateKind,
+    RuleBehavior, ToolResultContent, UpdateDestination,
 };
 use serde_json::{Value, json};
 
@@ -615,34 +615,135 @@ fn updates_a_killed_process_leaves_a_valid_file_ts_0781() {
     }
 }
 
+/// Child mode of C001-TS-0790: opens a permission engine on the shared project, saves 50 project
+/// updates one after another and reports, per save, its rule, the `permissions.save_failed`
+/// warnings it emitted (all, and those naming the saved-permission file) and its duration.
+#[test]
+fn updates_child_saving_50_project_updates() {
+    let (Ok(cwd), Ok(storage), Ok(prefix)) = (
+        std::env::var("OXIGENT_TS0790_CWD"),
+        std::env::var("OXIGENT_TS0790_STORAGE"),
+        std::env::var("OXIGENT_TS0790_PREFIX"),
+    ) else {
+        return;
+    };
+    let p = Project {
+        cwd: PathBuf::from(cwd),
+        storage: PathBuf::from(storage),
+    };
+    let started = p.start(&p.cwd, &[], false, None, None);
+    let log = Arc::clone(&started.log);
+    let mut out = String::new();
+    for i in 1..=50 {
+        let rule = format!("Bash({prefix}-{i})");
+        let before = log.lock().unwrap().len();
+        let begun = Instant::now();
+        started.engine.apply_updates(&[add(
+            RuleBehavior::Allow,
+            &[&rule],
+            UpdateDestination::Project,
+        )]);
+        let millis = begun.elapsed().as_millis();
+        let emitted: Vec<Diagnostic> = log.lock().unwrap()[before..].to_vec();
+        let failed = emitted
+            .iter()
+            .filter(|d| d.code.as_deref() == Some("permissions.save_failed"))
+            .count();
+        let naming = emitted
+            .iter()
+            .filter(|d| {
+                d.code.as_deref() == Some("permissions.save_failed")
+                    && d.message.contains("permissions.json")
+            })
+            .count();
+        out.push_str(&format!(
+            "save {rule} {} {failed} {naming} {millis}\n",
+            emitted.len()
+        ));
+    }
+    use std::io::Write;
+    let mut stderr = std::io::stderr();
+    let _ = stderr.write_all(out.as_bytes());
+    let _ = stderr.flush();
+}
+
+/// C001-TS-0790 as revised by Q-ts0790-01 (critic CR-55; defect D-011): the update lock bounds the
+/// wait at 5 s and does not make writers take turns, so a save may end with the lock-timeout
+/// warning; no update is lost silently.
 #[test]
 fn updates_two_writers_lose_no_update_ts_0790() {
     let p = Project::new("ts0790");
     let target = saved_file(&p);
-    let writer = |prefix: &'static str| {
-        let target = target.clone();
-        std::thread::spawn(move || {
-            for i in 1..=50 {
-                save(
-                    &target,
-                    &add(
-                        RuleBehavior::Allow,
-                        &[&format!("Bash({prefix}-{i})")],
-                        UpdateDestination::Project,
-                    ),
-                )
-                .unwrap();
-            }
-        })
+    let exe = std::env::current_exe().unwrap();
+    let spawn = |prefix: &str| {
+        std::process::Command::new(&exe)
+            .args([
+                "--exact",
+                "updates_child_saving_50_project_updates",
+                "--nocapture",
+                "--test-threads=1",
+            ])
+            .env("OXIGENT_TS0790_CWD", &p.cwd)
+            .env("OXIGENT_TS0790_STORAGE", &p.storage)
+            .env("OXIGENT_TS0790_PREFIX", prefix)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap()
     };
-    let (a, b) = (writer("a"), writer("b"));
-    a.join().unwrap();
-    b.join().unwrap();
-    let allow = read_json(&target)["permissions"]["allow"]
+    let (a, b) = (spawn("a"), spawn("b"));
+    let mut saves = Vec::new();
+    for child in [a, b] {
+        let output = child.wait_with_output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        for line in String::from_utf8_lossy(&output.stderr).lines() {
+            let Some(rest) = line.strip_prefix("save ") else {
+                continue;
+            };
+            let fields: Vec<&str> = rest.split(' ').collect();
+            assert_eq!(fields.len(), 5, "{line}");
+            let number = |i: usize| fields[i].parse::<u128>().unwrap();
+            saves.push((
+                fields[0].to_owned(),
+                number(1),
+                number(2),
+                number(3),
+                number(4),
+            ));
+        }
+    }
+    assert_eq!(saves.len(), 100, "every save reported");
+    let value = read_json(&target);
+    let allow: Vec<&str> = value["permissions"]["allow"]
         .as_array()
         .unwrap()
-        .len();
-    assert_eq!(allow, 100);
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    let mut warned = 0;
+    for (rule, emitted, failed, naming, millis) in &saves {
+        if *emitted == 0 {
+            assert!(
+                allow.contains(&rule.as_str()),
+                "{rule} saved without a warning"
+            );
+        } else {
+            assert_eq!(
+                (*emitted, *failed, *naming),
+                (1, 1, 1),
+                "{rule}: one warning naming the file"
+            );
+            assert!(!allow.contains(&rule.as_str()), "{rule} warned but saved");
+            assert!(*millis >= 5_000, "{rule} warned after {millis} ms");
+            warned += 1;
+        }
+    }
+    assert_eq!(
+        allow.len() + warned,
+        100,
+        "{} saved, {warned} warned",
+        allow.len()
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -810,14 +810,25 @@ async fn callback_applying_the_suggestion_approves_the_repeated_call_ts_0764() {
 
 #[tokio::test]
 async fn callback_changed_input_caught_by_each_guard_ts_0788() {
+    // The four rows as revised on 2026-12-02 (defects D-006 and D-007; Q-callbackrows-01 and
+    // Q-callbackrows-02): every row reaches the callback before the changed input is checked.
     let p = project("ts0788");
     let outside_write = std::env::temp_dir().join("oxigent-cron").join("job");
     let ssh = std::env::temp_dir()
         .join("oxigent-home-u")
         .join(".ssh")
         .join("id_ed25519");
+    // `Tool(//<absolute path>)`, the path in slash form with its pattern characters escaped.
+    let absolute_rule = |tool: &str, path: &Path, tail: &str| {
+        let absolute = slash_text(path);
+        let escaped = oxigent_core::permission::suggest::escape_pattern(
+            absolute.strip_prefix('/').unwrap_or(&absolute),
+        );
+        format!("{tool}(//{escaped}{tail})")
+    };
+    let a_txt = p.join("a.txt");
     type Row = (
-        Vec<(RuleBehavior, &'static str)>,
+        Vec<(RuleBehavior, String)>,
         PermissionMode,
         OutsideBlocks,
         &'static str,
@@ -825,14 +836,28 @@ async fn callback_changed_input_caught_by_each_guard_ts_0788() {
         Value,
     );
     let rows: Vec<Row> = vec![
+        // 1. A deny rule.
         (
-            vec![(RuleBehavior::Deny, "Bash(rm *)")],
+            vec![(RuleBehavior::Deny, "Bash(rm *)".to_owned())],
             PermissionMode::Default,
             OutsideBlocks::default(),
             "Bash",
             json!({"command": "make test"}),
             json!({"command": "rm -rf build"}),
         ),
+        // 2. A path deny rule on the folder the changed input targets.
+        (
+            vec![(
+                RuleBehavior::Deny,
+                absolute_rule("Edit", &p.join("secrets"), "/**"),
+            )],
+            PermissionMode::Default,
+            OutsideBlocks::default(),
+            "Write",
+            json!({"file_path": a_txt.to_string_lossy(), "content": "x"}),
+            json!({"file_path": p.join("secrets").join("key.txt").to_string_lossy(), "content": "x"}),
+        ),
+        // 3. blockWritesOutsideWorkingDirectories.
         (
             vec![],
             PermissionMode::Default,
@@ -841,61 +866,26 @@ async fn callback_changed_input_caught_by_each_guard_ts_0788() {
                 writes: true,
             },
             "Write",
-            json!({"file_path": p.join("a.txt").to_string_lossy()}),
+            json!({"file_path": a_txt.to_string_lossy(), "content": "x"}),
             json!({"file_path": outside_write.to_string_lossy(), "content": "x"}),
         ),
+        // 4. blockReadsOutsideWorkingDirectories, reaching the callback through an ask rule.
+        (
+            vec![(RuleBehavior::Ask, absolute_rule("Read", &a_txt, ""))],
+            PermissionMode::Default,
+            OutsideBlocks {
+                reads: true,
+                writes: false,
+            },
+            "Read",
+            json!({"file_path": a_txt.to_string_lossy()}),
+            json!({"file_path": ssh.to_string_lossy()}),
+        ),
     ];
-    // Row 2 (a deny rule in bypassPermissions) cannot reach the callback as written: the mode
-    // approves "make test" first (defect D-007). Its guard, the deny rule on the changed input of
-    // an answer given in that mode, is checked on the engine here.
-    let recording = Recording::answering(allow_with(json!({"command": "rm -rf build"})));
-    let e = engine_with(
-        &p,
-        &[(RuleBehavior::Deny, "Bash(rm *)")],
-        PermissionMode::BypassPermissions,
-        OutsideBlocks::default(),
-        Some(recording.callback()),
-    );
-    let asked = oxigent_core::permission::gate::AskContext {
-        reason: AskReason::NoMatchingRule,
-        message: "asked".into(),
-        blocked_path: None,
-        suggestions: Vec::new(),
-    };
-    let answer = e
-        .answer(request("Bash", json!({"command": "make test"})), asked)
-        .await;
-    assert!(
-        matches!(answer.decision, GateDecision::Deny { ref message, .. } if message.contains("Bash(rm *)"))
-    );
-    // Row 4 (blockReadsOutsideWorkingDirectories) cannot reach the callback as written: a Read
-    // inside the working directories is approved by the built-in read approval first (defect
-    // D-006). Its guard, a changed input caught by the block, is checked on the engine here.
-    let blocks = OutsideBlocks {
-        reads: true,
-        writes: false,
-    };
-    let recording = Recording::answering(allow_with(json!({"file_path": ssh.to_string_lossy()})));
-    let e = engine_with(
-        &p,
-        &[],
-        PermissionMode::Default,
-        blocks,
-        Some(recording.callback()),
-    );
-    let context = oxigent_core::permission::gate::AskContext {
-        reason: AskReason::NoMatchingRule,
-        message: "asked".into(),
-        blocked_path: None,
-        suggestions: Vec::new(),
-    };
-    let read = json!({"file_path": p.join("a.txt").to_string_lossy()});
-    let answer = e.answer(request("Read", read), context).await;
-    assert!(
-        matches!(answer.decision, GateDecision::Deny { ref message, .. } if message.contains("blockReadsOutsideWorkingDirectories"))
-    );
     for (rules, mode, blocks, tool_name, input, changed) in rows {
         let recording = Recording::answering(allow_with(changed.clone()));
+        let rules: Vec<(RuleBehavior, &str)> =
+            rules.iter().map(|(b, r)| (*b, r.as_str())).collect();
         let gate = engine_with(&p, &rules, mode.clone(), blocks, Some(recording.callback()));
         let stub = Echo::new(match tool_name {
             "Bash" => "Bash",
@@ -921,7 +911,11 @@ async fn callback_changed_input_caught_by_each_guard_ts_0788() {
                 .iter()
                 .any(|m| matches!(m, Message::System(SystemMessage::PermissionDenied(_))))
         );
-        assert_eq!(recording.requests().len(), 1, "called exactly once");
+        assert_eq!(
+            recording.requests().len(),
+            1,
+            "{tool_name}: called exactly once"
+        );
     }
 }
 
