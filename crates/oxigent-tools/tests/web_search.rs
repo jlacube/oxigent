@@ -220,3 +220,126 @@ async fn web_search_uses_the_query_model_and_reports_usage_ts_0649() {
     assert_eq!(usage[1].usage.input_tokens, 300);
     assert_eq!(usage[1].usage.output_tokens, 40);
 }
+
+// ---- C001-T-131: error blocks and the pinned tool version (Q-websearcherr-01, Q-ratifycode-01) --
+
+/// A search response holding one `web_search_tool_result` block per item of `contents`, in order.
+fn answer_blocks(contents: &[Value], searches: u64) -> Turn {
+    let ev = |name: &str, data: Value| RawEvent::new(name, data);
+    let mut turn = Turn::stream()
+        .event(ev("message_start", json!({"type": "message_start", "message": {"id": format!("msg_b{}", rand_id()), "type": "message", "role": "assistant", "model": "claude-start-model", "content": [], "usage": {"input_tokens": 300, "output_tokens": 1}}})));
+    for (i, content) in contents.iter().enumerate() {
+        turn = turn
+            .event(ev("content_block_start", json!({"type": "content_block_start", "index": i, "content_block": {"type": "web_search_tool_result", "tool_use_id": format!("srvtoolu_{i}"), "content": content}})))
+            .event(ev("content_block_stop", json!({"type": "content_block_stop", "index": i})));
+    }
+    turn.event(ev("message_delta", json!({"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 40, "server_tool_use": {"web_search_requests": searches}}})))
+        .event(ev("message_stop", json!({"type": "message_stop"})))
+}
+
+fn error_block(code: &str) -> Value {
+    json!({"type": "web_search_tool_result_error", "error_code": code})
+}
+
+fn result(title: &str, url: &str) -> Value {
+    json!({"type": "web_search_result", "title": title, "url": url, "encrypted_content": "ENC"})
+}
+
+#[tokio::test]
+async fn web_search_answers_with_errors_and_results_ts_0690() {
+    // Row 1: HTTP 400.
+    let w = world();
+    w.model.push(Turn::failure(ModelFailure::Status {
+        status: 400,
+        retry_after: None,
+        error_type: Some("invalid_request_error".into()),
+        message: "web search is not enabled for this organization".into(),
+    }));
+    let out = call(&w, json!({"query": "rust async runtime"})).await;
+    assert_eq!(out.error_kind, Some(ToolErrorKind::ServerToolUnavailable));
+    assert_eq!(
+        text(&out),
+        "Web search is unavailable: web search is not enabled for this organization"
+    );
+    // Rows 2 and 3: no result, so the first error code is a network failure.
+    for (blocks, expected) in [
+        (
+            vec![error_block("unavailable")],
+            "The search failed: unavailable",
+        ),
+        (
+            vec![
+                json!([]),
+                error_block("too_many_requests"),
+                error_block("max_uses_exceeded"),
+            ],
+            "The search failed: too_many_requests",
+        ),
+    ] {
+        let w = world();
+        w.model.push(answer_blocks(&blocks, 1));
+        let out = call(&w, json!({"query": "rust async runtime"})).await;
+        assert!(out.is_error, "{expected}");
+        assert_eq!(
+            out.error_kind,
+            Some(ToolErrorKind::NetworkFailure),
+            "{expected}"
+        );
+        assert_eq!(text(&out), expected);
+    }
+    // Rows 4 and 5: results in either order with an error block are kept.
+    for (blocks, expected, absent) in [
+        (
+            vec![
+                json!([
+                    result("Tokio", "https://tokio.rs/"),
+                    result("async-std", "https://async.rs/")
+                ]),
+                error_block("max_uses_exceeded"),
+            ],
+            "- Tokio — https://tokio.rs/\n- async-std — https://async.rs/",
+            "max_uses_exceeded",
+        ),
+        (
+            vec![
+                error_block("too_many_requests"),
+                json!([result("Tokio", "https://tokio.rs/")]),
+            ],
+            "- Tokio — https://tokio.rs/",
+            "too_many_requests",
+        ),
+    ] {
+        let w = world();
+        w.model.push(answer_blocks(&blocks, 2));
+        let out = call(&w, json!({"query": "rust async runtime"})).await;
+        assert!(!out.is_error, "{}", text(&out));
+        assert_eq!(text(&out), expected);
+        assert!(!text(&out).contains(absent));
+    }
+}
+
+#[tokio::test]
+async fn web_search_counts_the_whole_response_after_an_error_block() {
+    // C001-REQ-0627 (module level): the usage after an error block reaches the ledger.
+    let w = world();
+    w.model
+        .push(answer_blocks(&[error_block("unavailable")], 2));
+    call(&w, json!({"query": "rust async runtime"})).await;
+    let usage = w.ledger.drain();
+    assert_eq!(usage.len(), 1);
+    assert_eq!(usage[0].usage.input_tokens, 300);
+    assert_eq!(usage[0].usage.output_tokens, 40);
+    assert_eq!(usage[0].usage.web_search_requests, 2);
+}
+
+#[tokio::test]
+async fn web_search_declares_the_pinned_tool_version_ts_0692() {
+    let w = world();
+    w.model.push(answer(two_results(), 1));
+    call(&w, json!({"query": "rust async runtime"})).await;
+    let tools = w.model.requests()[0].body["tools"].clone();
+    let tools = tools.as_array().expect("tools");
+    assert_eq!(tools.len(), 1, "exactly one server-side tool");
+    assert_eq!(tools[0]["type"], "web_search_20250305");
+    assert_eq!(tools[0]["name"], "web_search");
+}

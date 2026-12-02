@@ -8,7 +8,6 @@
 //! `standalone.rs` runs the same server as a process for CLI tests (C001-T-077).
 
 use std::collections::VecDeque;
-use std::convert::Infallible;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -96,9 +95,19 @@ pub struct Response {
     body: Body,
     cut_after: Option<usize>,
     pause_after: Option<(usize, Duration)>,
+    reset: bool,
 }
 
 impl Response {
+    /// No answer: the connection is closed before any response header (a reset connection).
+    #[must_use]
+    pub fn reset() -> Self {
+        Self {
+            reset: true,
+            ..Self::raw(500, b"")
+        }
+    }
+
     /// HTTP 200 with `content-type: text/event-stream` and the events of `sse`.
     #[must_use]
     pub fn sse(sse: &str) -> Self {
@@ -110,6 +119,7 @@ impl Response {
             body: Body::Events(split_events(sse)),
             cut_after: None,
             pause_after: None,
+            reset: false,
         }
     }
 
@@ -124,6 +134,7 @@ impl Response {
             body: Body::Bytes(body.to_string().into_bytes()),
             cut_after: None,
             pause_after: None,
+            reset: false,
         }
     }
 
@@ -147,6 +158,7 @@ impl Response {
             body: Body::Bytes(body.to_vec()),
             cut_after: None,
             pause_after: None,
+            reset: false,
         }
     }
 
@@ -356,7 +368,7 @@ type ResponseBody = http_body_util::combinators::BoxBody<Bytes, std::io::Error>;
 async fn handle(
     state: Shared,
     request: Request<Incoming>,
-) -> Result<hyper::Response<ResponseBody>, Infallible> {
+) -> Result<hyper::Response<ResponseBody>, std::io::Error> {
     let method = request.method().to_string();
     let path = request
         .uri()
@@ -412,6 +424,13 @@ async fn handle(
         ended: false,
     };
     tokio::time::sleep(response.header_delay).await;
+    if response.reset {
+        // An error from the service makes hyper close the connection without a response.
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::ConnectionReset,
+            "mock api: reset",
+        ));
+    }
     Ok(build(response, watch))
 }
 

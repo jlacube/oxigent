@@ -364,3 +364,152 @@ async fn ts_0651_usage_of_a_turn_with_one_web_fetch_and_one_web_search() {
     );
     assert!(hu.cost_usd > 0.0);
 }
+
+// ---- C001-T-131: ratified rules (Q-ratifycode-01) --------------------------------------------
+
+/// A response from `model` with one WebSearch call, reporting these token counts.
+fn search_call(id: &str, model: &str, input: u64, output: u64) -> String {
+    sse(&[
+        json!({"type": "message_start", "message": {"id": id, "type": "message",
+            "role": "assistant", "model": model, "content": [], "stop_reason": null,
+            "stop_sequence": null, "usage": {"input_tokens": input, "output_tokens": 1}}}),
+        json!({"type": "content_block_start", "index": 0, "content_block":
+            {"type": "tool_use", "id": "toolu_s", "name": "WebSearch", "input": {}}}),
+        json!({"type": "content_block_delta", "index": 0, "delta": {"type": "input_json_delta",
+            "partial_json": json!({"query": "rust async runtime"}).to_string()}}),
+        json!({"type": "content_block_stop", "index": 0}),
+        json!({"type": "message_delta", "delta": {"stop_reason": "tool_use", "stop_sequence": null},
+            "usage": {"output_tokens": output}}),
+        json!({"type": "message_stop"}),
+    ])
+}
+
+/// The text of the tool result for "toolu_s" in a recorded request.
+fn search_result(request: &RecordedRequest) -> (bool, String) {
+    let result = request.body["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .find_map(|m| {
+            m["content"]
+                .as_array()?
+                .iter()
+                .find(|c| c["type"] == "tool_result" && c["tool_use_id"] == "toolu_s")
+                .cloned()
+        })
+        .expect("a tool result");
+    let text = match &result["content"] {
+        Value::String(text) => text.clone(),
+        Value::Array(items) => items
+            .iter()
+            .filter_map(|i| i["text"].as_str())
+            .collect::<String>(),
+        other => other.to_string(),
+    };
+    (result["is_error"] == true, text)
+}
+
+#[tokio::test]
+async fn ts_0689_a_failed_search_request_is_a_network_failure() {
+    let _serial = SERIAL.lock().await;
+    let rows = [
+        (
+            Response::error(500, "api_error", "internal"),
+            "The search request failed (HTTP 500):",
+        ),
+        (
+            Response::error(403, "permission_error", "forbidden"),
+            "The search request failed (HTTP 403):",
+        ),
+        (Response::reset(), "The search request failed:"),
+    ];
+    for (answer, prefix) in rows {
+        let api = MockApi::start().await.unwrap();
+        api.push(Response::sse(&tool_calls(
+            "msg_1",
+            &[(
+                "toolu_s",
+                "WebSearch",
+                json!({"query": "rust async runtime"}),
+            )],
+            "tool_use",
+        )));
+        // No retry, so the one scripted failure is the answer to every attempt.
+        api.push(answer);
+        api.push(Response::sse(&text_response("msg_3", "done")));
+        let _installed =
+            Installed::new(RecordingConnector::new().route(api.address(), api.address()));
+        let options = scrubbed_with("0689", &[("NO_PROXY", "127.0.0.1")])
+            .api_key("sk-test-0001")
+            .base_url(api.base_url())
+            .retry_policy({
+                let mut policy = oxigent::RetryPolicy::default();
+                policy.max_retries = 0;
+                policy
+            })
+            .tools(["WebSearch"])
+            .allowed_tools(["WebSearch"])
+            .build()
+            .unwrap();
+        let messages = run("Search", options).await;
+        let end = result_of(&messages);
+        assert!(!end.is_error, "{prefix}: {end:?}");
+        assert_eq!(end.subtype, oxigent::ResultSubtype::Success, "{prefix}");
+        let requests = api.requests();
+        assert_eq!(requests.len(), 3, "{prefix}");
+        let (is_error, text) = search_result(&requests[2]);
+        assert!(is_error, "{prefix}");
+        assert!(text.starts_with(prefix), "{prefix}: {text}");
+    }
+}
+
+#[tokio::test]
+async fn ts_0691_secondary_usage_counts_in_the_turn_of_the_call() {
+    use futures_util::StreamExt;
+    let _serial = SERIAL.lock().await;
+    let table = ModelTable::release().unwrap();
+    let m = table.default_model().to_owned();
+    let api = MockApi::start().await.unwrap();
+    api.push(Response::sse(&reply("msg_t1", &m, "hello", 1000, 100, 0)));
+    api.push(Response::sse(&search_call("msg_t2a", &m, 1000, 100)));
+    api.push(Response::sse(&reply(
+        "msg_search",
+        &m,
+        "- Tokio — https://tokio.rs/",
+        300,
+        40,
+        2,
+    )));
+    api.push(Response::sse(&reply("msg_t2b", &m, "done", 1000, 100, 0)));
+    let _installed = Installed::new(RecordingConnector::new().route(api.address(), api.address()));
+    let options = scrubbed_with("0691", &[("NO_PROXY", "127.0.0.1")])
+        .api_key("sk-test-0001")
+        .base_url(api.base_url())
+        .tools(["WebSearch"])
+        .allowed_tools(["WebSearch"])
+        .build()
+        .unwrap();
+    let (client, mut stream) = oxigent::Client::connect(options).await.unwrap();
+    let mut results = Vec::new();
+    for prompt in ["Hello", "Search"] {
+        client.send(prompt).await.unwrap();
+        loop {
+            let message = tokio::time::timeout(Duration::from_secs(20), stream.next())
+                .await
+                .expect("in time")
+                .expect("open")
+                .expect("ok");
+            if let oxigent::Message::Result(result) = message {
+                results.push(result);
+                break;
+            }
+        }
+    }
+    let usage = |i: usize| {
+        let u = &results[i].usage;
+        (u.input_tokens, u.output_tokens, u.web_search_requests)
+    };
+    assert_eq!(usage(0), (1000, 100, 0), "turn 1");
+    assert_eq!(usage(1), (2300, 240, 2), "turn 2");
+}
