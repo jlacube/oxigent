@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-066]
 implements: [C001-REQ-0617, C001-REQ-0620, C001-REQ-0625, C001-REQ-0627, C001-REQ-0629, C001-REQ-0635, C001-REQ-0717]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0687, C001-TS-0688, C001-TS-0689, C001-TS-0690, C001-TS-06
 components: [C001-COMP-013, C001-COMP-003, C001-COMP-004]
 risk_refs: [C001-RISK-024, C001-RISK-025]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 9f8ff24, completed_at: 2026-12-02, notes: "WebSearch error-block rule (Q-websearcherr-01); TS-0687..0693 and TS-0725 pass; mock-api reset response" }
 ---
 
 # C001-T-131 — Web-tool failure kinds, secondary usage per turn and the init tool list, as ratified
