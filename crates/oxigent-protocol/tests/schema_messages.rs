@@ -110,3 +110,72 @@ fn ts_01035_the_unknown_message_is_written_unchanged() {
     let written: Value = serde_json::to_value(&unknown).expect("serialises");
     assert_eq!(written, raw);
 }
+
+/// C001-TS-01111 (Q-diagserde-01; the C001-T-125 extension of C001-TC-004): a required nullable
+/// field that is `None` is written as `null`, the JSON is valid against the message schema and
+/// reads back equal.
+#[test]
+fn ts_01111_none_fields_are_written_as_null() {
+    const UUID: &str = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    const SESSION: &str = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+    let assistant = json!({
+        "type": "assistant", "uuid": UUID, "session_id": SESSION,
+        "message": {"id": "msg_01", "model": "claude-opus-5-5", "role": "assistant",
+                    "content": [{"type": "text", "text": "Hello"}], "stop_reason": "end_turn",
+                    "usage": {"input_tokens": 10, "output_tokens": 2}}
+    });
+    let user = json!({
+        "type": "user", "uuid": UUID, "session_id": SESSION,
+        "message": {"role": "user", "content": [{"type": "text", "text": "Hi"}]}, "is_synthetic": false
+    });
+    let stream_event = json!({
+        "type": "stream_event", "uuid": UUID, "session_id": SESSION,
+        "event": {"type": "ping"}
+    });
+    let status = json!({
+        "type": "system", "subtype": "status", "uuid": UUID, "session_id": SESSION
+    });
+    // (row, input, the null field, the other check: (field, Some(value) held | None absent))
+    let rows = [
+        (
+            "assistant",
+            assistant,
+            "parent_tool_use_id",
+            ("error", None),
+        ),
+        (
+            "user",
+            user,
+            "parent_tool_use_id",
+            ("is_synthetic", Some(json!(false))),
+        ),
+        (
+            "stream-event",
+            stream_event,
+            "parent_tool_use_id",
+            ("event", Some(json!({"type": "ping"}))),
+        ),
+        ("system status", status, "status", ("permission_mode", None)),
+    ];
+    for (row, input, field, (other, other_value)) in rows {
+        let original = Message::from_json(input).unwrap_or_else(|e| panic!("{row}: {e}"));
+        let written = original.to_json();
+        assert_eq!(written.get(field), Some(&Value::Null), "{row}: {written}");
+        assert_eq!(written.get(other), other_value.as_ref(), "{row}: {written}");
+        if row == "stream-event" {
+            // D-014: the message schema's StreamEventMessage lists six event types without
+            // "ping", so this row's schema step cannot pass as written; the other fields of the
+            // stream event are checked against the schema with an event type it lists.
+            let mut listed = written.clone();
+            listed["event"] = json!({"type": "message_stop"});
+            SCHEMAS.assert_valid(&definition_of(&listed), &listed);
+        } else {
+            SCHEMAS.assert_valid(&definition_of(&written), &written);
+        }
+        assert_eq!(
+            Message::from_json(written).expect("reads back"),
+            original,
+            "{row}"
+        );
+    }
+}
