@@ -51,10 +51,10 @@ use super::gate::{
 };
 use super::mode::{AskResolution, ModeCall, ModeState, ask_resolution, mode_approves};
 use super::path::{PathForms, forms, from_git_bash, slash_text};
-use super::pattern::{PathMatcher, PatternBase};
+use super::pattern::{PathMatcher, PatternBase, approved_by};
 use super::protected::is_protected;
 use super::rules::{Layer, RuleSet, param_matches};
-use super::suggest::{add_rules, path_specifier};
+use super::suggest::{add_rules, form_specifiers};
 use super::update;
 use super::web::{domain_matches, url_host};
 use crate::diagnostics::Diagnostics;
@@ -787,9 +787,8 @@ impl Inner {
         } else {
             &read[allow]
         };
-        if bare.allow
-            || Self::path_rule(allow_rules, |m| m.matches_for_approval(&forms, case)).is_some()
-        {
+        let matchers: Vec<&PathMatcher> = allow_rules.iter().map(|r| &r.matcher).collect();
+        if bare.allow || approved_by(&matchers, &forms, case) {
             return Outcome::Allow;
         }
         // (5) Built-in approval: reads inside the working directories.
@@ -1015,24 +1014,35 @@ impl Inner {
         ask(reason, format!("{tool} needs approval"), None)
     }
 
-    /// The narrowest updates that would approve the call (C001-IF-011 §9); none for a protected
-    /// path.
+    /// The narrowest updates that would approve the call (C001-IF-011 §9), with a rule for each
+    /// form of a path whose forms differ (§9 "Both forms"); none when the decision reason is
+    /// `AskRule` or `ProtectedPath` (§9 "Ask rules and protected paths", C001-REQ-0772).
     fn suggestions(
         &self,
         tool: &str,
         input: &Value,
         context: &AskContext,
     ) -> Vec<PermissionUpdate> {
-        if matches!(context.reason, AskReason::ProtectedPath { .. }) {
+        // C001-IF-011 §9 "Ask rules and protected paths" (C001-REQ-0772; Q-askrulesuggest-01):
+        // the decision reason alone decides; no allow rule approves such a call.
+        if matches!(
+            context.reason,
+            AskReason::ProtectedPath { .. } | AskReason::AskRule { .. }
+        ) {
             return Vec::new();
         }
-        let cwd = slash_text(&super::path::lexical(&self.config.cwd, &self.config.cwd));
         let file_rule =
             |rule_tool: &'static str, kind: FileKind| -> Vec<(&'static str, Option<String>)> {
                 self.target(kind, input)
                     .map(|path| {
-                        let lexical: PathForms = forms(&path, &self.config.cwd);
-                        vec![(rule_tool, Some(path_specifier(lexical.lexical(), &cwd)))]
+                        // §9 "Both forms" (Q-suggestforms-01, defect D-008): the same path
+                        // resolution as the §8 decision.
+                        let path_forms: PathForms = forms(&path, &self.config.cwd);
+                        let cwd_forms = forms(&self.config.cwd, &self.config.cwd);
+                        form_specifiers(&path_forms, &cwd_forms, case_rule_at(&path))
+                            .into_iter()
+                            .map(|spec| (rule_tool, Some(spec)))
+                            .collect()
                     })
                     .unwrap_or_default()
             };
@@ -1100,5 +1110,82 @@ impl PermissionGate for PermissionEngine {
                 Outcome::Ask(context) => engine.answer(request, context).await.decision,
             }
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::panic)] // test code (C001-T-018)
+
+    use super::*;
+    use crate::permission::dirs::DirForms;
+
+    fn engine(cwd: &Path, rules: &[(RuleBehavior, &str)]) -> PermissionEngine {
+        let mut set = RuleSet::new();
+        for (behavior, text) in rules {
+            set.add_text(Layer::Options, *behavior, text, &Diagnostics::disabled())
+                .unwrap();
+        }
+        PermissionEngine::new(EngineConfig {
+            rules: set,
+            dirs: WorkingDirs::new(DirForms::of(cwd, cwd)),
+            blocks: OutsideBlocks::default(),
+            mode: Arc::new(ModeState::new(PermissionMode::Default, true)),
+            cwd: cwd.to_path_buf(),
+            home: None,
+            callback: None,
+            diagnostics: Diagnostics::disabled(),
+        })
+    }
+
+    fn project(name: &str) -> PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("oxigent-engine-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::canonicalize(dir).unwrap()
+    }
+
+    fn absolute_rule(tool: &str, path: &Path) -> String {
+        let text = slash_text(path);
+        let escaped =
+            super::super::suggest::escape_pattern(text.strip_prefix('/').unwrap_or(&text));
+        format!("{tool}(//{escaped})")
+    }
+
+    #[test]
+    fn ask_rules_and_protected_paths_get_no_suggestion() {
+        // C001-IF-011 §9 "Ask rules and protected paths" (CR-46, Q-askrulesuggest-01).
+        let cwd = project("ask-rule");
+        let a_txt = cwd.join("a.txt");
+        let rule = absolute_rule("Read", &a_txt);
+        let e = engine(&cwd, &[(RuleBehavior::Ask, &rule)]);
+        let read = serde_json::json!({"file_path": a_txt.to_string_lossy()});
+        let Outcome::Ask(context) = e.decide("Read", &read) else {
+            panic!("ask")
+        };
+        assert!(matches!(&context.reason, AskReason::AskRule { rule: r } if r.to_string() == rule));
+        assert!(context.suggestions.is_empty(), "{:?}", context.suggestions);
+        assert!(context.blocked_path.is_none());
+
+        let e = engine(&cwd, &[]);
+        let write = serde_json::json!({"file_path": cwd.join(".git").join("config").to_string_lossy(),
+                                       "content": "x"});
+        let Outcome::Ask(context) = e.decide("Write", &write) else {
+            panic!("ask")
+        };
+        assert!(matches!(context.reason, AskReason::ProtectedPath { .. }));
+        assert!(context.suggestions.is_empty());
+
+        // A Read outside the working directories with no rule still gets its suggestion.
+        let outside = std::env::temp_dir().join("oxigent-engine-elsewhere.txt");
+        let read = serde_json::json!({"file_path": outside.to_string_lossy()});
+        let Outcome::Ask(context) = e.decide("Read", &read) else {
+            panic!("ask")
+        };
+        assert!(matches!(
+            context.reason,
+            AskReason::OutsideWorkingDirectories { .. }
+        ));
+        assert_eq!(context.suggestions.len(), 1);
     }
 }

@@ -185,6 +185,23 @@ impl PathMatcher {
     }
 }
 
+/// For allow rules (C001-IF-011 §8): whether each form of the path, under every comparison of
+/// `case`, is matched by at least one of `matchers`. The rules are evaluated on each form and the
+/// stricter outcome applies, so the lexical form may be approved by one rule and the resolved
+/// form by another, as the two-rule suggestion of §9 "Both forms" relies on (Q-suggestforms-01,
+/// defect D-008). A path without a resolved form is never approved.
+#[must_use]
+pub fn approved_by(matchers: &[&PathMatcher], forms: &PathForms, case: CaseRule) -> bool {
+    let Some(resolved) = forms.resolved() else {
+        return false;
+    };
+    [forms.lexical(), resolved].into_iter().all(|text| {
+        case.comparisons()
+            .iter()
+            .all(|lower| matchers.iter().any(|m| m.is_match(text, *lower)))
+    })
+}
+
 impl PathMatcher {
     /// For deny and ask rules on the search path of a Glob or Grep call (C001-REQ-0746): whether
     /// the directory or an ancestor matches, or a rule for the directory's content matches an
@@ -241,7 +258,44 @@ fn ancestors(path: &str) -> impl Iterator<Item = &str> {
 
 #[cfg(test)]
 mod tests {
-    use super::ancestors;
+    use super::{PathMatcher, PatternBase, ancestors, approved_by};
+    use crate::permission::case_rule::CaseRule;
+    use crate::permission::path::PathForms;
+
+    #[test]
+    fn each_form_may_be_approved_by_its_own_rule() {
+        let base = PatternBase::new(vec!["/work/proj".into()], Vec::new());
+        let lexical = PathMatcher::new(&["//home/u/link/notes.txt".to_owned()], &base);
+        let resolved = PathMatcher::new(&["//data/real/notes.txt".to_owned()], &base);
+        let forms = PathForms::from_text(
+            "/home/u/link/notes.txt".into(),
+            Some("/data/real/notes.txt".into()),
+        );
+        assert!(approved_by(
+            &[&lexical, &resolved],
+            &forms,
+            CaseRule::Sensitive
+        ));
+        assert!(approved_by(
+            &[&resolved, &lexical],
+            &forms,
+            CaseRule::Unknown
+        ));
+        assert!(
+            !approved_by(&[&lexical], &forms, CaseRule::Sensitive),
+            "one form only"
+        );
+        assert!(
+            !approved_by(&[&resolved], &forms, CaseRule::Sensitive),
+            "one form only"
+        );
+        let unresolved = PathForms::from_text("/home/u/link/notes.txt".into(), None);
+        assert!(!approved_by(
+            &[&lexical, &resolved],
+            &unresolved,
+            CaseRule::Sensitive
+        ));
+    }
 
     #[test]
     fn pattern_ancestors_walk_up_to_the_root() {
