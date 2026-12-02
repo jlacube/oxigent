@@ -89,9 +89,24 @@ and `DirBuilder` mode), not by a later `chmod`, so the umask cannot widen them.
   `Error::SessionInUse` (ERR-SES-002, C001-REQ-0919). Locks are per open file, so two queries of one
   process also exclude each other.
 - **Update locks.** Read-modify-write of `settings.json`, `permissions.json` and `trust.json`
-  takes an exclusive lock on the matching `.lock` file, retrying `try_lock` every 50 ms for up to
-  5 s; on timeout the update is not saved and a warning is emitted (C001-REQ-0763). This prevents
-  lost updates between processes (C001-REQ-0764).
+  takes an exclusive lock on the matching `.lock` file. It tries once (`try_lock`); when the lock
+  is held, it waits for the exclusive lock with the operating system's blocking lock call
+  (`std::fs::File::lock`: `flock` on Unix, `LockFileEx` on Windows) for up to 5 s.
+  - **Guarantee.** The waiting writer sleeps in the operating system's lock queue and is woken
+    when the lock is released: no busy retry, no polling interval between attempts. The order in
+    which waiting writers then obtain the lock is the operating system's and is not specified.
+    On Linux and macOS, `flock` wakes the waiters, which compete for the lock with any process
+    that locks it again, so a writer saving back to back can still win; the 5 s deadline bounds
+    the wait on every platform (critic CR-48).
+  - **Decision.** Defect D-011, P-01 on 2026-12-02: "make waiting writers take turns fairly, or
+    use a blocking lock wait" (recorded in `docs/handoffs/chg-001-spec-revision-handoff.md` §2
+    D-011). This section takes the second alternative, the blocking lock wait (code `f254486`);
+    it does not claim the first.
+  - The blocking wait runs off the session task
+    ([architecture.md](../60-architecture/architecture.md) §6, "Performance"). When the 5 s pass
+    first, the update is not saved, a warning is emitted (C001-REQ-0763), and a lock obtained
+    after the deadline is released at once, so it never stays held. Taking the lock for the
+    whole read-modify-write prevents lost updates between processes (C001-REQ-0764).
 
 ## §6 Atomic replace
 Every write of `settings.json`, `permissions.json`, `trust.json` and `project.json`

@@ -26,6 +26,7 @@ totals in result messages (C001-T-019) and the budget limit reads them (C001-T-0
 
 - **Interfaces:** C001-IF-002 §3 (`Usage`, `ModelUsage`); C001-IF-015.
 - **Scenarios (`60-test-plan.md` §8, critic CR-12):** C001-TS-02059 to C001-TS-02067 observe usage and cost in the messages of a running turn, so they run in the C001-T-118 extension of C001-TC-014 (`usage_cost.rs`); this task owns the module-level part of C001-TC-014.
+- **Spec revision of 2026-12-02 (Q-modeltable-01, defect D-002):** a model's `price_tiers` (C001-IF-015) price each request by its prompt tokens (C001-REQ-0232); the per-request pricing and C001-TS-02097, C001-TS-02098 are C001-T-128. The task stays done.
 - **DoD:** C001-DOD-002.
 
 ## Targets

@@ -300,7 +300,7 @@ requirements carry no Delta.
 ### C001-REQ-0834 — Reload permission settings at each turn
 - **Pattern:** event-driven
 - **Statement:** WHEN a turn starts, THE runtime SHALL apply the permission rules and additional directories of the loaded settings files as these files are on disk at that moment.
-- **Rationale:** RC-29 (files are watched and reloaded during a session). Reading at turn start gives a defined point at which changes apply. The default mode, `apiKeyHelper`, `model`, `autoCompactWindow` and the `env` key stay as loaded at query start, except the proxy variables of `env`, which C001-REQ-0836 re-applies; the two reloads were split by critic CR-31 so that each can be verified on its own. Trust rules apply to reloaded content (C001-REQ-0822, C001-REQ-0823). Rules and directories that permission updates set in the session layer, and updates whose save failed, stay in effect (C001-REQ-0771).
+- **Rationale:** RC-29 (files are watched and reloaded during a session). Reading at turn start gives a defined point at which changes apply. The default mode, `apiKeyHelper`, `model`, `autoCompactWindow` and the `env` key stay as loaded at query start, except the proxy variables of `env`, which C001-REQ-0836 re-applies; the two reloads were split by critic CR-31 so that each can be verified on its own. Trust rules apply to reloaded content (C001-REQ-0822, C001-REQ-0823). Rules and directories that permission updates set in the session layer, and updates whose save failed, stay in effect (C001-REQ-0771). A bare deny rule that the reload adds denies the tool's calls without changing the tool definitions (C001-REQ-0717).
 - **Stories:** C001-US-0807
 - **Priority:** Could
 - **Acceptance:** C001-AC-0834.1

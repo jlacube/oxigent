@@ -37,7 +37,8 @@ Test setup shared by every scenario of this file:
   `@windows-no-gitbash` = the Windows CI jobs with and without Git for Windows (C001-NFR-015);
   `@unix` = Linux and macOS jobs only. Answers applied: Q-trustno-01 (C001-TS-1299),
   Q-typeahead-02 (C001-TS-1294, C001-TS-1295, C001-TS-1310 to C001-TS-1314, C001-TS-1324),
-  Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323), Q-resumecwd-01
+  Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323), Q-clistarrule-01
+  (C001-TS-1335, the last two rows of C001-TS-1282), Q-resumecwd-01
   (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
@@ -1078,6 +1079,21 @@ Scenario: C001-TS-1259 — A disallowed-tools flag overrides an allow rule from 
   Then the Bash call is denied and the result lists one permission denial for "Bash"
 ```
 
+```gherkin
+Scenario: C001-TS-1335 — An allowed-tools value with a star in its tool name is ignored with one warning
+  Given no settings file under "<home>" holds a permission rule and the permission mode is "default"
+  And the mock answers with a WebFetch call for "https://docs.example.test/page" and then with the end_turn text "Could not fetch."
+  When the user runs oxigent "Fetch the page" with the allowed-tools flag "Web*" without a terminal
+  Then standard error holds exactly one line that starts with "warning: ", and that line contains "Web*"
+  And the WebFetch call is denied with a message that no terminal is available for approval, and the result lists one permission denial for "WebFetch"
+  And the process exits with status 0, which is not <U>
+```
+The star check runs before the rule grammar (C001-IF-004 "Rule values"; Q-clistarrule-01, Round 21
+of the 10-spec questions log): the value reaches the SDK unparsed, which ignores the allow rule with
+warning ERR-DIAG-005 (C001-REQ-0720), so the call takes the ask outcome and is denied for want of a
+terminal (C001-REQ-1233). The same value under the disallowed-tools flag, and an allowed-tools value
+that fails the grammar, are usage errors (TS-1282).
+
 ## C001-REQ-1225
 
 #### C001-AC-1225.1 — The max-turns flag limits the turn
@@ -1468,7 +1484,13 @@ Scenario Outline: C001-TS-1282 — Usage errors end before any request
     | "Say hello" with the unknown flag "--frobnicate"   |
     | "Say hello" with the output-format flag "xml"      |
     | "Say hello" with the model flag and no value after it |
+    | "Say hello" with the disallowed-tools flag "Web*"  |
+    | "Say hello" with the allowed-tools flag "Bash(echo ))" |
 ```
+The last two rows follow C001-IF-004 "Rule values" (Q-clistarrule-01): a disallowed-tools value is
+always parsed, and `Web*` does not parse (C001-REQ-0725); an allowed-tools value without a star in
+its tool-name part is parsed, and `Bash(echo ))` has text after the closing `)` (C001-IF-011 §2).
+Standard error names `--disallowed-tools` and `--allowed-tools` respectively.
 
 ```gherkin
 Scenario Outline: C001-TS-1309 — <case> is a usage error
@@ -1609,7 +1631,7 @@ Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
 | C001-REQ-1221 | TS-1250 | TS-1251 | n/a: no limit in the requirement | TS-1252 | n/a | n/a | n/a: the model ID is passed to the API |
 | C001-REQ-1222 | TS-1253 | TS-1236 | n/a: no limit in the requirement | TS-1254 | TS-1253 | n/a | TS-1255 |
 | C001-REQ-1223 | TS-1255 | TS-1256 | n/a: no limit in the requirement | TS-1255 | TS-1255 | n/a | TS-1255 |
-| C001-REQ-1224 | TS-1257 | TS-1258 | n/a: no limit in the requirement | n/a: rule syntax errors are C001-CAP-07 | TS-1259 | n/a | TS-1259 |
+| C001-REQ-1224 | TS-1257 | TS-1258 | TS-1335 | TS-1282, TS-1335 | TS-1259 | n/a | TS-1259 |
 | C001-REQ-1225 | TS-1260 | TS-1261 | TS-1261 | TS-1262 | n/a | n/a | TS-1262 |
 | C001-REQ-1226 | TS-1263 | TS-1266 | n/a: no limit in the requirement | TS-1264 | n/a | n/a | n/a: the flag names a directory the user chose |
 | C001-REQ-1241 | TS-1305 | TS-1307 | TS-1307 | TS-1306 | n/a | n/a | n/a: the variable is set by the user who runs the app |

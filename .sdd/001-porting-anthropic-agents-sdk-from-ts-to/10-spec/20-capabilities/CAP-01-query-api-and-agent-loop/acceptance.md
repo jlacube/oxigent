@@ -416,6 +416,7 @@ Scenario Outline: C001-TS-01033 — JSON with <unknown> deserialises without an 
     | a new type      | {"type":"future_type","uuid":"u1","session_id":"s1","x":1}               | the unknown-message variant holding JSON equal to the fixture  |
     | a new subtype   | {"type":"system","subtype":"future_subtype","uuid":"u1","session_id":"s1"} | the unknown-message variant holding JSON equal to the fixture  |
     | a new field     | a valid assistant message JSON with the added field "future_field": true | the assistant variant whose known fields equal the fixture's   |
+    | a new tool-result content item | a valid user message JSON whose content holds the block {"type":"tool_result","tool_use_id":"toolu_1","content":[{"type":"future_item","x":1}]} | the user variant whose content holds UserContentBlock::Unknown holding JSON equal to that whole tool_result block |
 ```
 
 ## C001-REQ-0118 — Round-trip messages through JSON
@@ -432,6 +433,36 @@ Scenario: C001-TS-01035 — Unknown variants and non-ASCII text round-trip
   Given an unknown-message value holding {"type":"future_type","n":1} and an assistant message with the text "Grüße 👋" and an empty text block
   When the test serialises each value to JSON and deserialises it again
   Then each deserialised value equals its original
+```
+```gherkin
+Scenario Outline: C001-TS-01110 — An unknown field on <place> is <outcome> on the JSON round trip
+  Given a valid assistant message JSON with the added field "future_field": true on <place>
+  When the test deserialises it into the public message enum and serialises the value to JSON again
+  Then the written JSON <written>
+  And every known field of the written JSON equals the fixture's
+
+  Examples:
+    | place                                         | outcome | written                                                      |
+    | the message object                            | kept    | holds "future_field": true on the message object             |
+    | the inner API message object "message"        | kept    | holds "future_field": true on the "message" object           |
+    | its text content block                        | dropped | has no "future_field" in the text content block              |
+    | its "usage" object                            | dropped | has no "future_field" in the "usage" object                  |
+```
+```gherkin
+Scenario Outline: C001-TS-01111 — The <type> message writes <field> as null when it is None
+  Given a <type> message whose <field> is None, built with <other_none>
+  When the test serialises it with Message::to_json
+  Then the top-level JSON object holds the field "<field>" with the value null
+  And the JSON <other_json>
+  And the JSON is valid against the message schema of C001-IF-003
+  And deserialising the JSON returns a message equal to the original
+
+  Examples:
+    | type          | field              | other_none                    | other_json                          |
+    | assistant     | parent_tool_use_id | error None                    | has no field "error"                |
+    | user          | parent_tool_use_id | is_synthetic false            | holds "is_synthetic": false         |
+    | stream-event  | parent_tool_use_id | the event {"type":"ping"}     | holds "event": {"type":"ping"}      |
+    | system status | status             | permission_mode None          | has no field "permission_mode"      |
 ```
 
 ## C001-REQ-0119 — Start every session with an init message
@@ -897,7 +928,6 @@ Scenario Outline: C001-TS-01074 — A call left open by <cause> is closed
     | cause                                             | reason                    |
     | a response with stop reason "max_tokens"          | the truncated response    |
     | the max-turns limit of 1                          | the max-turns limit       |
-    | a budget of 0.01 USD spent at 0.012 USD           | the exhausted budget      |
 ```
 
 ## C001-REQ-0139 — Accept an interrupt while idle
@@ -1022,10 +1052,24 @@ Scenario: C001-TS-01086 — The error enum has the required traits
   Then compilation succeeds
 ```
 ```gherkin
-Scenario: C001-TS-01087 — Every fallible public item returns the one error enum
-  Given the rustdoc JSON of the crates "oxigent" and "oxigent-protocol"
-  When the test lists every public function returning Result and the item type of every public stream
-  Then every error type in the list is the public error enum
+Scenario: C001-TS-01087 — Every fallible public item of oxigent returns the one error enum
+  Given the rustdoc JSON of the crate "oxigent"
+  When the test lists every public function and method defined in "oxigent" that returns Result, and the item type of every public stream of "oxigent", leaving out the items "oxigent" re-exports from "oxigent-protocol"
+  Then every error type in the list is the public error enum "oxigent::Error"
+  And the list holds at least "Client::connect", "Client::send", "Client::interrupt", "OptionsBuilder::build" and the item type of the stream returned by "query"
+```
+```gherkin
+Scenario Outline: C001-TS-01109 — A <protocol_error> of oxigent-protocol converts into the one error enum
+  Given an application function returning Result<(), oxigent::Error> that calls <call> and applies the "?" operator to its result
+  When the application function runs
+  Then it returns <variant>
+  And the error's code() is "<code>"
+  And its text is "<text>"
+
+  Examples:
+    | protocol_error | call                                          | variant                                                                                      | code        | text                                                              |
+    | ProtocolError  | Message::from_json on the JSON value [1, 2]   | Error::Protocol                                                                              | ERR-INP-002 | invalid message JSON: <the ProtocolError's reason>                |
+    | RuleParseError | "Bash(" parsed with FromStr for PermissionRule | Error::Config with option "permission_rule" and kind InvalidRule holding the rule "Bash(" and the RuleParseError's reason | ERR-CFG-011 | invalid permission rule Bash(: <the RuleParseError's reason>      |
 ```
 
 ## C001-REQ-0145 — Report other turn failures in the result
@@ -1260,7 +1304,7 @@ Scenario: C001-TS-01108 — Two clones close a running session at the same time
 | C001-REQ-0115 | TS-01030 | TS-01030 | TS-01101 | TS-01101 | n/a | n/a: single message | n/a: invalid image data is C001-REQ-0153 |
 | C001-REQ-0116 | TS-01031 | TS-01032 | TS-01032 | n/a: unknown input is C001-REQ-0117 | n/a | n/a: type property | n/a: type property |
 | C001-REQ-0117 | TS-01033 | TS-01033 | TS-01033 | n/a: malformed JSON is C001-REQ-0146 and C001-NFR-009 | n/a | n/a: pure function | TS-01033 |
-| C001-REQ-0118 | TS-01034 | TS-01035 | TS-01035 | n/a: pure function, no failure path | n/a | n/a: pure function | TS-01034 |
+| C001-REQ-0118 | TS-01034 | TS-01035, TS-01110 | TS-01035, TS-01110, TS-01111 | n/a: pure function, no failure path | n/a | n/a: pure function | TS-01034 |
 | C001-REQ-0119 | TS-01036 | TS-01037 | n/a: no limit value | n/a: start failures are C001-REQ-0206 and C001-REQ-0147 | n/a | n/a: one init per session | n/a: no external input |
 | C001-REQ-0120 | TS-01038 | n/a: one rule | TS-01038 | n/a: no failure path | n/a | TS-01039 | n/a: IDs are SDK-assigned |
 | C001-REQ-0121 | TS-01040 | n/a: one rule | TS-01041 | n/a: no failure path | n/a | n/a: single response | n/a: no external input |
@@ -1286,7 +1330,7 @@ Scenario: C001-TS-01108 — Two clones close a running session at the same time
 | C001-REQ-0141 | TS-01080 | TS-01081 | n/a: timing limit is C001-NFR-002 | n/a: drop is the stop path | n/a | n/a: drop happens once | n/a: no external input |
 | C001-REQ-0142 | TS-01082 | TS-01084 | TS-01083 | n/a: use after close is C001-REQ-0143 | n/a | TS-01083 | n/a: no external input |
 | C001-REQ-0143 | TS-01085 | TS-01085 | n/a: no limit value | TS-01085 | n/a | TS-01085 | n/a: no external input |
-| C001-REQ-0144 | TS-01086 | TS-01087 | n/a: type property | TS-01087 | n/a | TS-01086 | n/a: secrets in errors are C001-NFR-003 |
+| C001-REQ-0144 | TS-01086 | TS-01087, TS-01109 | n/a: type property | TS-01087, TS-01109 | n/a | TS-01086 | n/a: secrets in errors are C001-NFR-003 |
 | C001-REQ-0145 | TS-01088 | TS-01089 | TS-01088 | TS-01089 | n/a | n/a: one failure per turn | n/a: fault injection is the scenario |
 | C001-REQ-0146 | TS-01090 | TS-01090 | TS-01090 | TS-01090 | n/a | TS-01090 | TS-01090 |
 | C001-REQ-0147 | TS-01091 | TS-01091 | TS-01091 | TS-01091 | n/a | n/a: options are built once | n/a: paths are the developer's |

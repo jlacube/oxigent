@@ -244,3 +244,32 @@ The decision text above is unchanged. The notes below take precedence where they
 - **Unchanged:** `network_failure` (ERR-TOOL-020) for a `CONNECT` status other than 2xx, and the
   rest of point 4.
 - **Tasks:** C001-T-011 (the check), C001-T-063 (the WebFetch opt-in path).
+
+### 2026-12-02 — Point 6, generator of the test certificates (plan critic CR-27)
+
+- **Concerns:** point 6, "Activation", which names "a test root certificate" but no way to make
+  one. The decision is unchanged; this note brings a library choice taken in code inside the
+  ADRs, as the hand-off rule (`20-plan/handoff.md`, "no library choice outside the ADRs") and
+  C001-RISK-011 require.
+- **Recorded choice:** `rcgen` 0.14.10, default features off, features `ring`, `pem` and `crypto`
+  (MIT OR Apache-2.0). It is a dev-dependency of the unpublished test crate `oxigent-it` (the
+  "Test crate" of point 6), added by C001-T-064 and recorded in `docs/dependencies.md`. It
+  generates, per test run, the test root and the leaf certificate of the TLS page server that
+  C001-TC-108 needs; no key material is committed.
+- **Why it fits this decision:**
+  - The ring backend is the provider of C001-ADR-001 point 2, so the cargo-deny ban of
+    `aws-lc-sys` (C001-ADR-001 point 8, C001-NFR-004) still holds.
+  - The root still reaches the connector as PEM text, parsed with `rustls-pki-types`
+    (`CertificateDer::from_pem_slice` in `crates/oxigent-model/src/net/test_connector.rs` ›
+    `root_certificate_pem`), as point 6 states.
+  - As a dev-dependency of a crate that is never published, it is in no published crate and in
+    no release build of the binary.
+- **Alternatives:**
+  - Certificates kept as fixtures, created once and committed: no new crate, but committed key
+    material, a fixed expiry date that later breaks the tests, and a manual step to renew them.
+  - Generating them at test time with the `openssl` command: an external tool on every runner,
+    and the OpenSSL stack that C001-NFR-004 keeps out of the build.
+- **Components:** C001-COMP-013 (the TLS page server tests of WebFetch), C001-COMP-002 (the test
+  connector that takes the root). **Constraints:** C001-CON-14 and C001-CON-16 are unaffected;
+  no workspace code is `unsafe`.
+- **Tasks:** C001-T-064 (done).

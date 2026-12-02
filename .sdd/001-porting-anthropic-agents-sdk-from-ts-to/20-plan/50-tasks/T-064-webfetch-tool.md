@@ -34,7 +34,8 @@ body as UTF-8 with replacement through one reader function that C001-T-123 repla
 - **Converter (C001-REQ-0608 as revised; C001-T-005 outcome, `docs/dependencies.md` "C001-ADR-005 robustness gate"):** htmd failed the gate; the converter is the runtime's own `html_to_markdown` on the `html5ever` tokenizer, without a document tree or recursion, already in `crates/oxigent-tools/src/web_fetch/markdown.rs` with its fixtures and gate tests (C001-TC-006). This task integrates it and keeps the gate green; it does not replace it. C001-TS-0618 and C001-TS-0619 run here as the extension of C001-TC-006, because they observe the secondary request (`60-test-plan.md` §8).
 - **Redirect of the secondary request (C001-REQ-0241; Q-apiredirect-01, 10-spec Round 14):** the secondary request goes through the model client, which follows no redirect (C001-T-011, C001-T-013); a 3xx answer is ERR-API-009, not retried, and the call reports the failed secondary request (C001-TS-02094).
 - **Proxy paths as written (`60-test-plan.md` §8, critic CR-12):** C001-TS-0661, C001-TS-0664 and C001-TS-0665 (from C001-T-062 and C001-T-063) assert the secondary request, the query stream and the tool result, so they run here in C001-TC-108; their fetch-layer checks stay in C001-TC-062 and C001-TC-063.
-- **Header-check order (`10-spec/90-critic-report.md` CR-42, open spec minor; plan critic CR-17):** this task checks the HTTP status, then the media type (C001-REQ-0618); C001-T-123 adds the content coding next to the media type in the order of C001-IF-012 §10. Which error text wins for a response refused for both its media type and its coding is not stated in the spec; neither task decides it, and the conductor schedules the spec edit.
+- **Header-check order (`10-spec/90-critic-report.md` CR-42; plan critic CR-17):** this task checks the HTTP status, then the media type (C001-REQ-0618); C001-T-123 adds the content coding next to the media type in the order of C001-IF-012 §10. The spec revision of 2026-12-02 settled the open point as built: a response refused for both gets the media-type text (Q-ratifycode-01); its scenario C001-TS-0687 runs in C001-T-131, with C001-TS-0688 for the `network_failure` kind of a failed secondary request.
+- **Files as built (hand-off §5):** the rows that observe the query (C001-TS-0634 result subtype, C001-TS-0640, C001-TS-02094) run in `crates/oxigent-it/tests/web_fetch_query.rs`, because `oxigent-tools` tests cannot reach the facade; the TLS page server uses `rcgen` 0.14.10 (ring backend), a dev-dependency of `oxigent-it` added by this task and recorded in `docs/dependencies.md`. The architect's 2026-12-02 note under C001-ADR-009 (test root certificate) records that choice (plan critic CR-27).
 - **Oracle:** C001-TS-0637 runs in C001-T-096.
 - **DoD:** C001-DOD-006.
 
@@ -49,6 +50,8 @@ body as UTF-8 with replacement through one reader function that C001-T-123 repla
 | add | `crates/oxigent-tools/src/web_fetch/cache.rs` › 15-minute cache | Process memory, tokio clock (`@test-clock` cases) |
 | add | `crates/oxigent-tools/src/web_fetch/secondary.rs` › secondary request | Through the model client with retry; usage reported |
 | add | `crates/oxigent-tools/tests/web_fetch_tool.rs` › tests | Every scenario of C001-TC-065 in `verified_by`; the extension of C001-TC-006 (C001-TS-0618, C001-TS-0619) |
+| add | `crates/oxigent-it/tests/web_fetch_query.rs` › tests through `query()` | The query-level rows of C001-TC-065: C001-TS-0634 (result subtype), C001-TS-0640, C001-TS-02094 |
+| modify | `crates/oxigent-it/Cargo.toml` › `[dev-dependencies]` | `rcgen` 0.14.10 with the ring backend, for the TLS page server; recorded in `docs/dependencies.md` and in the 2026-12-02 note under C001-ADR-009 |
 | add | `crates/oxigent-it/tests/web_fetch_proxy_paths.rs` › tests through `query()` | C001-TC-108: C001-TS-0661, C001-TS-0664, C001-TS-0665 with the recording connector, the recording and forwarding proxies and `mock-api` |
 
 ## Preconditions
@@ -69,6 +72,7 @@ body as UTF-8 with replacement through one reader function that C001-T-123 repla
 ## Verification
 
 - `cargo test -p oxigent-tools --test web_fetch_tool --features oxigent-model/test-connector`
+- `cargo test -p oxigent-it --test web_fetch_query`
 - `cargo test -p oxigent-it --test web_fetch_proxy_paths`
 - `cargo test --release -p oxigent-tools --test markdown_gate`
 

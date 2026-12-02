@@ -424,6 +424,7 @@ Scenario Outline: C001-TS-0725 — Tool definitions under bare and scoped deny r
   Given the deny rule "<rule>" is set
   When the application starts the query
   Then the tool definitions of the first model request <presence> a tool named "<tool>"
+  And the tools listed by the init message <presence> "<tool>"
 
   Examples:
     | rule                          | tool      | presence       |
@@ -476,10 +477,13 @@ Scenario Outline: C001-TS-0729 — Allow globs approve nothing
   And the diagnostics channel holds 1 warning naming the rule "<rule>"
 
   Examples:
-    | rule  |
-    | *     |
-    | Web*  |
+    | rule   |
+    | *      |
+    | Web*   |
+    | Web*(x |
 ```
+The star check runs on the rule text before the grammar, so `Web*(x`, which the grammar would
+refuse, is ignored with the warning and fails nothing (C001-IF-011 §2, Q-ratifycode-01).
 
 ## C001-REQ-0721
 
@@ -569,7 +573,26 @@ Scenario Outline: C001-TS-0734 — Invalid rule in options or programmatic setti
     | the allowed-tools option                     | Bash(make      |
     | the disallowed-tools option                  | (rm *)         |
     | the programmatic settings "permissions.deny" | Read(//a)(//b) |
+    | the disallowed-tools option                  | Bash(echo ( )  |
+    | the allowed-tools option                     | Bash(echo ))   |
+    | the disallowed-tools option                  | Web*           |
+    | the programmatic settings "permissions.ask"  | Web*           |
 ```
+`Bash(echo ( )` leaves a `(` unbalanced and `Bash(echo ))` has text after the `)` that closes the
+specifier (C001-IF-011 §2 "Parentheses", Q-ruleparens-01). A deny or ask rule `Web*` reaches the
+grammar, where only `*` alone is a tool name; the same text as an allow rule is ignored with a
+warning instead (C001-TS-0729; C001-REQ-0720, Q-ratifycode-01).
+```gherkin
+Scenario: C001-TS-07503 — A specifier with balanced parentheses parses
+  Given the disallowed-tools option holds the rule text "Bash(echo (x))"
+  And a recording permission callback is registered
+  When the model requests a Bash call "echo (x)"
+  Then the query started without an error and the mocked model client received the first model request
+  And the call is denied
+```
+The specifier is `echo (x)`. The command does not parse as Bash, so only a deny rule that matches
+its whole text decides it (C001-REQ-0729); the call is denied because that rule's specifier is
+the whole text.
 
 ## C001-REQ-0726
 
@@ -1190,6 +1213,55 @@ Scenario: C001-TS-0764 — Applying the suggestion approves the repeated call
   Then the callback is called once
   And the second "make release" runs without a callback call
 ```
+```gherkin
+Scenario Outline: C001-TS-07505 — Accepting a two-rule suggestion approves the same <tool> call through a symbolic link
+  Given the directory "<link>" is a symbolic link (a directory junction on Windows) to the existing directory "<target>"
+  And a permission callback that answers the first call with allow and its suggested updates, destination changed to "session", and answers deny for every later call
+  And the model requested <call> in turn 1, the callback was asked once and the call ran
+  When the model requests <call> again in turn 2
+  Then the permission engine approves the turn 2 call without a callback call, and the stream holds no permission-denied message for it
+  And the update the callback returned in turn 1 held the rules "<lexical_rule>" and "<resolved_rule>"
+
+  Examples:
+    | tool  | link              | target       | call                                                   | lexical_rule                   | resolved_rule                  |
+    | Read  | /home/u/link      | /data/real   | a Read call on "/home/u/link/notes.txt"                | Read(//home/u/link/notes.txt)  | Read(//data/real/notes.txt)    |
+    | Write | /work/proj/out    | /data/out    | a Write call on "/work/proj/out/r.txt" with content "x" | Edit(/out/r.txt)              | Edit(//data/out/r.txt)         |
+```
+A suggestion holding only the lexical rule would not approve the call: the stricter-outcome rule
+of C001-IF-011 §8 needs both forms of the path to match an allow rule (defect D-008,
+Q-suggestforms-01; C001-IF-011 §9 "Both forms").
+
+## C001-REQ-0772
+
+#### C001-AC-0772.1 — A call that an ask rule or a protected path sent to the callback carries an empty suggestion list
+```gherkin
+Scenario Outline: C001-TS-07507 — A call that <sender> sent to the callback carries no suggestion
+  Given the primary working directory is "/work/proj"
+  And the permission mode is "<mode>"
+  And <rules>
+  And a recording permission callback is registered
+  When the model requests <call>
+  Then the callback is asked once, with the decision reason <reason>
+  And the list of suggested updates in the callback context is empty
+
+  Examples:
+    | sender                          | mode        | rules                                     | call                                                    | reason                                         |
+    | an ask rule                     | default     | the ask rule "Read(//work/proj/a.txt)" is set | a Read call on "/work/proj/a.txt"                   | ask rule "Read(//work/proj/a.txt)"             |
+    | an ask rule                     | acceptEdits | the ask rule "Edit(/out/r.txt)" is set    | a Write call on "/work/proj/out/r.txt" with content "x" | ask rule "Edit(/out/r.txt)"                    |
+    | an ask rule                     | default     | the ask rule "Bash(make deploy*)" is set  | a Bash call "make deploy"                               | ask rule "Bash(make deploy*)"                  |
+    | an ask rule on a protected path | default     | the ask rule "Edit(/.git/**)" is set      | a Write call on "/work/proj/.git/config" with content "x" | ask rule "Edit(/.git/**)"                    |
+    | a protected path                | acceptEdits | no permission rule is set                 | a Write call on "/work/proj/.git/config" with content "x" | protected path "/work/proj/.git/config"      |
+```
+An ask rule decides at step 2 of C001-REQ-0715, before the permission mode (step 3) and any allow
+rule (step 4), so no update that C001-IF-011 §9 may suggest would approve the call; a protected
+path is not approvable by rule (C001-REQ-0741). In the CLI app the prompt then withholds allow
+always (C001-TS-1235). Rows 1 and 2 would be approved without the ask rule (the built-in read
+approval of a Read inside the working directories, and mode `acceptEdits` for a Write there); row
+4 reaches the ask rule before the protected-path check. Decision: Q-askrulesuggest-01 (10-spec
+questions-log Round 23, critic CR-46). Bash calls that ask only because of a redirect or `tee`
+target are left out until defect D-012 is fixed (Q-bashredirsuggest-01). In the coverage table,
+row 4 (ask rule and protected path on the same call) is the boundary case and row 5 (a model
+Write into `.git` that must not yield a rule to save) the abuse case.
 
 ## C001-REQ-0768
 
@@ -1209,6 +1281,23 @@ Scenario Outline: C001-TS-0793 — Suggested update for <call>
     | a Grep call for "TODO" on "/home/u"                   | Read(//home/u)                        |
     | a Read call on "/home/u/a*b/[x].txt"                  | Read(//home/u/a\*b/\[x\].txt)         |
 ```
+```gherkin
+Scenario Outline: C001-TS-07504 — The suggestion for a <tool> call through a symbolic link holds a rule for each form
+  Given the directory "/home/u/link" is a symbolic link (a directory junction on Windows) to the existing directory "/data/real"
+  And a recording permission callback is registered
+  When the model requests <call>
+  Then the callback is asked with exactly one suggested update: an add-rules update with behaviour allow and the rules "<lexical_rule>" and "<resolved_rule>", in that order
+  And the suggestions hold no add-directories update
+
+  Examples:
+    | tool | call                                          | lexical_rule                    | resolved_rule                 |
+    | Read | a Read call on "/home/u/link/notes.txt"       | Read(//home/u/link/notes.txt)   | Read(//data/real/notes.txt)   |
+    | Glob | a Glob call "*.md" on "/home/u/link"          | Read(//home/u/link)             | Read(//data/real)             |
+    | Grep | a Grep call for "TODO" on "/home/u/link/docs" | Read(//home/u/link/docs)        | Read(//data/real/docs)        |
+```
+The rows of C001-TS-0793 have paths whose two forms are equal, so their update holds one rule
+(C001-IF-011 §9 "Both forms"). The file "/data/real/notes.txt" and the directory
+"/data/real/docs" exist.
 ```gherkin
 Scenario: C001-TS-0794 — Accepting the suggestion approves that file and widens nothing else
   Given a permission callback that answers the first call with allow and its suggested updates, destination changed to "session", and answers deny for every later call
@@ -1262,10 +1351,17 @@ Scenario Outline: C001-TS-0788 — Changed input caught by <guard>
   Examples:
     | guard                                   | setup                                                                       | call                                     | changed                                              |
     | a deny rule                             | the deny rule "Bash(rm *)" is set                                           | a Bash call "make test"                  | {"command":"rm -rf build"}                           |
-    | a deny rule in bypassPermissions        | the bypass opt-in is given, the mode is "bypassPermissions" and the deny rule "Bash(rm *)" is set | a Bash call "make test" | {"command":"rm -rf build"}                    |
+    | a path deny rule                        | the mode is "default" and the deny rule "Edit(//work/proj/secrets/**)" is set | a Write call on "/work/proj/a.txt" with content "x" | {"file_path":"/work/proj/secrets/key.txt","content":"x"} |
     | blockWritesOutsideWorkingDirectories    | the applied setting "permissions.blockWritesOutsideWorkingDirectories" is true | a Write call on "/work/proj/a.txt"    | {"file_path":"/etc/cron.d/job","content":"x"}        |
-    | blockReadsOutsideWorkingDirectories     | the applied setting "permissions.blockReadsOutsideWorkingDirectories" is true  | a Read call on "/work/proj/a.txt"     | {"file_path":"/home/u/.ssh/id_ed25519"}              |
+    | blockReadsOutsideWorkingDirectories     | the applied setting "permissions.blockReadsOutsideWorkingDirectories" is true and the ask rule "Read(//work/proj/a.txt)" is set | a Read call on "/work/proj/a.txt" | {"file_path":"/home/u/.ssh/id_ed25519"} |
 ```
+Every row reaches the permission callback before the changed input is checked (C001-REQ-0715,
+defects D-006 and D-007, Q-callbackrows-01): rows 1 to 3 in mode `default` with no deny, ask or
+allow rule matching the original call and no built-in approval for it (a Bash call that is not
+read-only, a Write call), so step 6 gives the ask outcome; row 4 through its ask rule at step 2
+(Q-callbackrows-02, which amends Q-callbackrows-01 for this row), because the built-in read
+approval (step 5) would approve a Read inside the working directories and the block-outside
+setting (step 1) would deny a Read outside them before the callback.
 ```gherkin
 Scenario: C001-TS-0789 — Ask rules, protected paths and allow rules are not evaluated again
   Given the ask rule "Bash(make deploy*)" is set
@@ -1500,12 +1596,19 @@ Scenario: C001-TS-0780 — A concurrent reader never sees partial content
   And every read equals the file content before or after one of the saves
 ```
 ```gherkin
-Scenario: C001-TS-0790 — Two processes saving at the same moment lose no update
+Scenario: C001-TS-0790 — Two processes saving at the same moment lose no update silently
   Given two child processes, each opened on "/work/proj" with the same saved-permission file
-  When both save 50 project updates at the same time, process A adding the allow rules "Bash(a-1)" to "Bash(a-50)" and process B "Bash(b-1)" to "Bash(b-50)"
+  And each process records, for each of its saves, the diagnostics warnings the save emitted and the time the save took
+  When both save 50 project updates at the same time, one after another, process A adding the allow rules "Bash(a-1)" to "Bash(a-50)" and process B "Bash(b-1)" to "Bash(b-50)"
   Then the saved-permission file parses as valid JSON
-  And it holds all 100 allow rules
+  And each of the 100 saves either emitted no warning and its allow rule is in the file, or emitted exactly one warning of code "permissions.save_failed" (ERR-DIAG-007) naming the saved-permission file and its allow rule is not in the file
+  And the number of allow rules in the file plus the number of "permissions.save_failed" warnings of both processes is 100
+  And every save that emitted the warning took at least 5 s
 ```
+A save may end with the lock-timeout warning, because the update lock of C001-IF-010 §5 bounds the
+wait at 5 s and does not make writers take turns (Q-ts0790-01, 10-spec Round 24; critic CR-55;
+defect D-011). The scenario therefore requires that no update is lost silently, not that all 100
+are saved; the timeout itself is C001-TS-0791.
 ```gherkin
 Scenario: C001-TS-0791 — An update lock held longer than 5 s keeps the update in the session only
   Given another process holds the update lock of the saved-permission file of "/work/proj" for 10 s
@@ -1644,12 +1747,12 @@ Scenario: C001-TS-0783 — Denials listed per turn
 | C001-REQ-0717 | TS-0725 | TS-0725 | n/a | n/a | n/a | n/a | TS-0726 |
 | C001-REQ-0718 | TS-0727 | n/a | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0719 | TS-0728 | TS-0728 | n/a | n/a | n/a | n/a | n/a |
-| C001-REQ-0720 | TS-0729 | n/a | n/a | TS-0729 | TS-0729 | n/a | TS-0729 |
+| C001-REQ-0720 | TS-0729 | TS-0734 | TS-0729 | TS-0729 | TS-0729 | n/a | TS-0729 |
 | C001-REQ-0721 | TS-0730 | TS-0730 | n/a | n/a | TS-0730 | n/a | n/a |
 | C001-REQ-0722 | TS-0731 | TS-0731 | n/a | n/a | TS-0731 | n/a | n/a |
 | C001-REQ-0723 | TS-0732 | TS-0732 | n/a | TS-0732 | TS-0732 | n/a | n/a |
 | C001-REQ-0724 | TS-0733 | TS-0733 | TS-0733 | n/a | n/a | n/a | TS-0733 |
-| C001-REQ-0725 | TS-0734 | TS-0734 | n/a | TS-0734 | n/a | n/a | n/a |
+| C001-REQ-0725 | TS-0734 | TS-0734, TS-07503 | TS-0734, TS-07503 | TS-0734 | n/a | n/a | n/a |
 | C001-REQ-0726 | TS-0735 | TS-0735 | TS-0735 | n/a | n/a | n/a | n/a |
 | C001-REQ-0727 | TS-0737 | TS-0736 | n/a | n/a | TS-0736 | n/a | TS-0736 |
 | C001-REQ-0728 | TS-0738 | n/a | n/a | n/a | TS-0738 | n/a | TS-0738 |
@@ -1673,8 +1776,9 @@ Scenario: C001-TS-0783 — Denials listed per turn
 | C001-REQ-0746 | TS-0761 | TS-0761 | n/a | n/a | TS-0761 | n/a | n/a |
 | C001-REQ-0747 | TS-0762 | TS-0762 | n/a | n/a | n/a | n/a | TS-0762 |
 | C001-REQ-0748 | TS-0763 | TS-0763 | n/a | n/a | n/a | n/a | n/a |
-| C001-REQ-0749 | TS-0764 | TS-0793 | n/a | n/a | n/a | TS-0764 | n/a |
-| C001-REQ-0768 | TS-0793 | TS-0793 | TS-0794 | n/a | TS-0794 | n/a | TS-0793, TS-0794 |
+| C001-REQ-0749 | TS-0764 | TS-0793, TS-07505 | TS-07505 | n/a | TS-0764, TS-07505 | TS-0764 | n/a |
+| C001-REQ-0772 | TS-07507 | TS-07507 | TS-07507 | n/a | TS-07507 | n/a | TS-07507 |
+| C001-REQ-0768 | TS-0793 | TS-0793, TS-07504 | TS-0794, TS-07504 | n/a | TS-0794 | n/a | TS-0793, TS-0794 |
 | C001-REQ-0750 | TS-0765 | TS-0765 | n/a | TS-0766, TS-0788 | n/a | n/a | n/a |
 | C001-REQ-0751 | TS-0766 | n/a | n/a | TS-0766 | n/a | n/a | n/a |
 | C001-REQ-0767 | TS-0788 | TS-0789 | n/a | TS-0788 | TS-0788, TS-0789 | n/a | TS-0788 |
@@ -1690,7 +1794,7 @@ Scenario: C001-TS-0783 — Denials listed per turn
 | C001-REQ-0761 | TS-0777 | n/a | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0762 | TS-0778 | TS-0778 | TS-0778 | TS-0778 | n/a | n/a | TS-0778 |
 | C001-REQ-0763 | TS-0779 | n/a | n/a | TS-0779 | n/a | n/a | n/a |
-| C001-REQ-0764 | TS-0780 | TS-0790 | TS-0791 | TS-0781, TS-0791 | n/a | TS-0780, TS-0790 | TS-0781 |
+| C001-REQ-0764 | TS-0780 | TS-0790 | TS-0791 | TS-0781, TS-0790, TS-0791 | n/a | TS-0780, TS-0790 | TS-0781 |
 | C001-REQ-0769 | TS-0795 | TS-0795 | TS-0795 | n/a | TS-0796 | n/a | TS-0796 |
 | C001-REQ-0770 | TS-0796 | TS-0797 | TS-0797 | n/a | TS-0796, TS-0797 | n/a | TS-0796 |
 | C001-REQ-0771 | TS-0798 | TS-0798 | TS-0798 | TS-0798 | n/a | TS-0798 | n/a |

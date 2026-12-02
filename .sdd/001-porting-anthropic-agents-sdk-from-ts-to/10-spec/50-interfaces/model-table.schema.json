@@ -2,11 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.oxigent.invalid/v1/model-table.schema.json",
   "title": "C001-IF-015 model table, format version 1",
-  "description": "Release data compiled into oxigent-model (RK-10): model aliases, the default model, and per model ID the context window, output limit, thinking and effort support, prior-read policy and prices. Values are chosen and reviewed per release (20-plan); a model ID not in the table passes through unchanged (C001-REQ-0211) with these fallbacks: context window 200000 (C001-REQ-1002), max_output_tokens 32000, thinking and effort sent as configured (C001-REQ-0219), prior read required (C001-REQ-0418), no price (C001-REQ-0234).",
+  "description": "Release data compiled into oxigent-model (RK-10): model aliases, the default model, the review date, and per model ID the context window, output limit, thinking and effort support, prior-read policy and prices. Values are chosen and reviewed per release (20-plan); a model ID not in the table passes through unchanged (C001-REQ-0211) with these fallbacks: context window 200000 (C001-REQ-1002), max_output_tokens 32000, thinking (disabled included) and effort sent as configured (C001-REQ-0219), prior read required (C001-REQ-0418), no price (C001-REQ-0234). The optional fields reviewed, price_tiers and thinking.disabled were added by Q-modeltable-01 (defect D-002, 10-spec questions log Round 18); a table without them keeps its meaning.",
   "type": "object",
   "required": ["version", "default_model", "aliases", "models"],
   "properties": {
     "version": { "const": 1 },
+    "reviewed": {
+      "description": "Date (YYYY-MM-DD) on which the table's values were last checked against Anthropic's pricing page and models overview (C001-T-010 step 1, C001-DOD-035). Optional; data only, the runtime does not read it.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
     "default_model": { "description": "C001-REQ-0212; must be a key of models.", "type": "string" },
     "aliases": {
       "description": "C001-REQ-0211; at least opus, sonnet and haiku (haiku is used by WebFetch, C001-REQ-0607). Targets must be keys of models.",
@@ -34,7 +40,11 @@
           "required": ["adaptive", "enabled"],
           "properties": {
             "adaptive": { "description": "Default thinking mode when the developer sets none (C001-REQ-0217).", "type": "boolean" },
-            "enabled": { "type": "boolean" }
+            "enabled": { "type": "boolean" },
+            "disabled": {
+              "description": "Whether the model takes thinking {\"type\": \"disabled\"} (C001-REQ-0219). accepted: always sent. rejected: never sent; the thinking parameter is left out with warning model.unsupported_parameter (ERR-DIAG-010). up_to_effort_high: accepted up to effort high, so left out with that warning when the request carries the effort xhigh or max (the effort itself is sent), and sent otherwise. Absent: accepted.",
+              "enum": ["accepted", "rejected", "up_to_effort_high"]
+            }
           },
           "additionalProperties": false
         },
@@ -49,7 +59,7 @@
           "enum": ["required", "relaxed"]
         },
         "prices": {
-          "description": "Absent: cost counted as 0 USD with a warning (C001-REQ-0234), and a budget cannot be combined with the model (C001-REQ-0136).",
+          "description": "Base prices. Absent: cost counted as 0 USD with a warning (C001-REQ-0234), and a budget cannot be combined with the model (C001-REQ-0136).",
           "type": "object",
           "required": ["input", "output", "cache_read", "cache_write_5m", "web_search_per_1000"],
           "properties": {
@@ -60,7 +70,23 @@
             "web_search_per_1000": { "description": "USD per 1000 server-side web searches.", "type": "number", "minimum": 0 }
           },
           "additionalProperties": false
+        },
+        "price_tiers": {
+          "description": "Prompt-length price tiers (C001-REQ-0232), for example Claude Haiku 5.5: 0.10 / 0.50 USD per million input / output tokens up to 100000 prompt tokens, 0.50 / 2.50 above. The prompt tokens of a request are its input_tokens + cache_read_input_tokens + cache_creation_input_tokens. A request whose prompt tokens exceed a tier's above_prompt_tokens is priced, for all its input and output tokens, at the input and output prices of the tier with the highest such threshold; cache and web-search prices stay those of prices. Thresholds are unique and listed in ascending order. Absent or empty: the base prices apply to every request.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/PriceTier" }
         }
+      },
+      "dependentRequired": { "price_tiers": ["prices"] },
+      "additionalProperties": false
+    },
+    "PriceTier": {
+      "type": "object",
+      "required": ["above_prompt_tokens", "input", "output"],
+      "properties": {
+        "above_prompt_tokens": { "description": "The tier applies to a request with more prompt tokens than this.", "type": "integer", "minimum": 1 },
+        "input": { "$ref": "#/$defs/UsdPerMillion" },
+        "output": { "$ref": "#/$defs/UsdPerMillion" }
       },
       "additionalProperties": false
     }

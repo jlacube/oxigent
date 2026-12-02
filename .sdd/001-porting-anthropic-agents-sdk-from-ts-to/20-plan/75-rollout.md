@@ -41,6 +41,43 @@ implementer:
 6. After C001-M-07, C001-T-101 archives the change; `0.1.0` (without a pre-release suffix) is only
    tagged by a later publish decision after the RK-1 review.
 
+### C001-M-04 revision pre-release (`v0.1.0-alpha.4.1`)
+
+`v0.1.0-alpha.4` was tagged on 2026-12-02 (merge `bd3ed79`), before the spec revision of that day
+(`10-strategy.md` §4.4). The revision re-opened the C001-M-04 exit: the resumed tasks C001-T-018,
+C001-T-030, C001-T-046, C001-T-050 and C001-T-051 and the new tasks C001-T-125 to C001-T-132 must be
+done before C001-M-05 starts.
+
+**Decision (planner, 2026-12-02):** they ship in their own pre-release, `v0.1.0-alpha.4.1`, not with
+C001-M-05. Reasons:
+
+- they change shipped behaviour of the C001-M-04 crates (the `oxigent::Error` conversions, the
+  WebSearch error-block rule, the two-form suggestions, the model-table tiers and disabled-thinking
+  rule, the exit-code rule after `env`, the key-helper warning text), so the C001-M-04 exit as
+  revised needs a tag of its own that P-01 can check and that C001-RB-001 can withdraw on its own;
+- the serial-milestone rule (Migration steps, first paragraph) starts a milestone only after the
+  previous one is tagged; a C001-M-05 tag that also carried the revision would mix two exits and
+  hide a regression of one in the other;
+- `0.1.0-alpha.4.1` sorts after `0.1.0-alpha.4` and before `0.1.0-alpha.5` under semver
+  pre-release ordering, so `0.1.0-alpha.5` stays the C001-M-05 pre-release and the numbering of
+  step 2 is unchanged.
+
+Procedure: steps 1 to 5 above, with the revised C001-M-04 exit of `10-strategy.md` §3 in step 1,
+the workspace version `0.1.0-alpha.4.1` in step 2, the CHANGELOG section of that version and the parity notes of the revised requirements in step 3,
+and the tag `v0.1.0-alpha.4.1` in step 4. The milestone report of step 5 names the revision
+decisions (10-spec questions-log Rounds 17 to 24) and the `bench` p95 values. It also states that
+defects D-012 and D-013 remain open in this tag and are fixed in C001-M-05 (C001-T-133;
+Q-redirfix-01, 20-plan questions-log Round 7). C001-RB-001 applies to this tag as to any other.
+
+### Fix of D-012 and D-013 in `v0.1.0-alpha.5`
+
+The C001-M-05 exit of `10-strategy.md` §3 includes the spec revision for defects D-012 and D-013,
+C001-T-133 and the closure of both defects. So the C001-M-05 pre-release `v0.1.0-alpha.5` is the
+first tag whose suggestions approve Bash calls with redirection or `tee` targets and with leading
+assignments. Its CHANGELOG section and milestone report name the fix and the revision. The CLI of
+C001-M-06 is built on it. No separate tag is needed: the fix changes no behaviour of a C001-M-05
+feature, and C001-RB-001 can withdraw `v0.1.0-alpha.5` as a whole.
+
 ## Feature flags
 
 Cargo features and runtime options that change shipped behaviour; their defaults are fixed by the
@@ -57,7 +94,7 @@ spec and the ADRs.
 
 | ID | Trigger | Steps | Linked to |
 |---|---|---|---|
-| C001-RB-001 | A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed) | Never move or delete the tag. Record the tag as withdrawn in the CHANGELOG with the reason; revert the faulty task commits on the main branch or fix forward; tag the next pre-release number once the exit criterion holds again | C001-M-01, C001-M-02, C001-M-03, C001-M-04, C001-M-05, C001-M-06, C001-M-07 |
+| C001-RB-001 | A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed) | Never move or delete the tag. Record the tag as withdrawn in the CHANGELOG with the reason; revert the faulty task commits on the main branch or fix forward; tag the next pre-release number once the exit criterion holds again (for C001-M-04 after `v0.1.0-alpha.4.1`: `v0.1.0-alpha.4.2`) | C001-M-01, C001-M-02, C001-M-03, C001-M-04, C001-M-05, C001-M-06, C001-M-07 |
 | C001-RB-002 | A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned | Revert the pin commit; apply the outcome rule of its `10-strategy.md` §5 row (fallback, or stop and raise to P-01); the architect writes the superseding ADR or C001-ADR-011; C001-T-100 words the affected items for the fallback | C001-T-003, C001-T-004, C001-T-005, C001-T-103, C001-T-100 |
 | C001-RB-003 | P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100) | Keep the approved wording for the rejected items; mark the dependent tasks (C001-T-011, C001-T-020, C001-T-034, C001-T-039, C001-T-047, C001-T-048, C001-T-052, C001-T-060, C001-T-063, C001-T-064, C001-T-083, C001-T-084, C001-T-087, and the scenario tasks C001-T-115, C001-T-116, C001-T-122 and C001-T-123, as far as they build or test a rejected item) `blocked` with the reason; the planner re-plans those tasks with P-01. C001-T-052 cannot follow the old fd-3 wording without `unsafe` code (C001-CON-16), so it stays blocked until P-01 decides. Under serial milestones C001-M-02 does not start until the rejection is resolved | C001-T-100, C001-T-052 |
 | C001-RB-004 | A RustSec advisory or licence problem appears on a pinned crate after a pre-release | Update to a fixed version, or apply the ADR fallback (ring to aws-lc-rs per C001-ADR-001, crossterm_winapi per `10-strategy.md` §5 with a P-01 constraint decision); the weekly audit job (C001-T-102) shows the fix; tag the next pre-release | C001-T-102, C001-T-003 |

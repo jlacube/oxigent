@@ -147,16 +147,16 @@ difference from `@anthropic-ai/claude-agent-sdk` 0.3.332 (C001-DEC-007, C001-DEC
 
 ### C001-REQ-0117 — Tolerate unknown message kinds and fields
 - **Pattern:** event-driven
-- **Statement:** WHEN the SDK deserialises a message from JSON that has an unknown type, subtype or field, THE SDK SHALL return a message value instead of an error, using the unknown-message variant that holds the raw JSON for an unknown type or subtype.
-- **Rationale:** F-06 forward-compatibility rules (unknown values and fields are tolerated); explicit unknown-variant fallback (ideation §8, C001-R-002).
+- **Statement:** WHEN the SDK deserialises a message from JSON that has an unknown type, subtype or field, THE SDK SHALL return a message value instead of an error, using the unknown-message variant that holds the raw JSON for an unknown message type or subtype, and the unknown user content block that holds the raw JSON of the tool-result block for a tool-result content item of unknown type.
+- **Rationale:** F-06 forward-compatibility rules (unknown values and fields are tolerated); explicit unknown-variant fallback (ideation §8, C001-R-002). A tool-result content item has no unknown variant of its own, so the whole tool-result block is kept as the unknown user content block: recorded as built in Q-serdeasbuilt-01 (10-spec questions-log Round 19, hand-off §4 item 3; C001-IF-002 §1). Which unknown fields a message keeps: C001-REQ-0118.
 - **Stories:** C001-US-0104
 - **Priority:** Must
 - **Acceptance:** C001-AC-0117.1
 
 ### C001-REQ-0118 — Round-trip messages through JSON
 - **Pattern:** ubiquitous
-- **Statement:** THE SDK SHALL serialise every message to JSON such that deserialising that JSON returns an equal message.
-- **Rationale:** The CLI app's JSON-lines stream carries the protocol types (C001-DEC-010); it is no wire-format promise towards Claude Code (C001-CON-09, C001-NG-02).
+- **Statement:** THE SDK SHALL serialise every message to JSON such that deserialising that JSON returns an equal message, where a message deserialised from JSON keeps the unknown fields of its message-level objects (C001-IF-002 §1) and drops the unknown fields of its nested content blocks and `Usage`, `ModelUsage`, `ImageSource`, `ToolResultBlock`, `CompactMetadata` and `PermissionDenial` values.
+- **Rationale:** The CLI app's JSON-lines stream carries the protocol types (C001-DEC-010); it is no wire-format promise towards Claude Code (C001-CON-09, C001-NG-02). Scope recorded as built in Q-serdeasbuilt-01 (10-spec questions-log Round 19, hand-off §4 item 1): a lossless trip of nested values would need catch-all fields on every nested type (the rejected option). Values held as raw JSON (the unknown-message variant, unknown content blocks, a tool-result block with an unknown content item, C001-REQ-0117) round-trip unchanged.
 - **Stories:** C001-US-0104
 - **Priority:** Must
 - **Acceptance:** C001-AC-0118.1
@@ -372,8 +372,8 @@ difference from `@anthropic-ai/claude-agent-sdk` 0.3.332 (C001-DEC-007, C001-DEC
 
 ### C001-REQ-0144 — Report errors as one typed enum
 - **Pattern:** ubiquitous
-- **Statement:** THE SDK SHALL report every error of its public API, including error items of the message stream, as a variant of one public error enum that implements `std::error::Error` and is `Send`, `Sync` and `'static`.
-- **Rationale:** F-14 replaced by a native typed error set (C001-DEC-005); constitution Principle 5 (`thiserror`). Variants: `oxigent::Error` (C001-IF-001 §13); codes: [errors.md](../../50-interfaces/errors.md) §1. No secrets in error text (NFR-D-03).
+- **Statement:** THE SDK SHALL report every error of the public functions and streams that the `oxigent` crate defines, including error items of the message stream, as a variant of one public error enum that implements `std::error::Error`, is `Send`, `Sync` and `'static`, and converts with `From` from the `ProtocolError` and `RuleParseError` types of `oxigent-protocol`.
+- **Rationale:** F-14 replaced by a native typed error set (C001-DEC-005); constitution Principle 5 (`thiserror`). Variants: `oxigent::Error` (C001-IF-001 §13); codes: [errors.md](../../50-interfaces/errors.md) §1. No secrets in error text (NFR-D-03). Scope: Q-errscope-01 (10-spec questions-log Round 17, defect D-003). `oxigent-protocol` cannot depend on `oxigent` (C001-CON-12), so its own fallible items keep the error types that C001-IF-002 declares, also where `oxigent` re-exports them. Its third public error type, `IdParseError`, has no conversion: the facade takes session IDs as text and reports an ID that is not a UUID as `Error::SessionNotFound` (C001-IF-001 §13; critic CR-44).
 - **Parity note:** The reference has one error class, `AbortError`, and reports every other failure as a plain `Error` with a message (F-14); its process-exit and CLI-launch errors have no counterpart.
 - **Stories:** C001-US-0109
 - **Priority:** Must

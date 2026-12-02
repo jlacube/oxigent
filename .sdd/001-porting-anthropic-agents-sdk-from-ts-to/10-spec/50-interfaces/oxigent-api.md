@@ -454,7 +454,9 @@ pub struct PermissionRequest {
     pub tool_name: String,
     pub input: serde_json::Value,
     pub tool_use_id: String,
-    /// At least one update that would approve the call, unless the target is protected (C001-REQ-0749).
+    /// At least one update that would approve the call (C001-REQ-0749, C001-IF-011 §9), except for the calls that
+    /// requirement excludes: empty when `decision_reason` is `AskRule` or `ProtectedPath` (C001-REQ-0772), and for
+    /// the excluded Bash calls as C001-IF-011 §9 "Excluded Bash calls" states.
     pub suggestions: Vec<PermissionUpdate>,
     pub blocked_path: Option<PathBuf>,
     pub decision_reason: DecisionReason,
@@ -688,6 +690,9 @@ pub enum Error {
     Storage { path: PathBuf, source: std::io::Error },
     Cancelled,
     RuntimeUnavailable,
+    /// A `ProtocolError` converted with `From` (ERR-INP-002); no function of `oxigent`
+    /// returns it itself.
+    Protocol(ProtocolError),
 }
 
 impl Error {
@@ -698,6 +703,16 @@ impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { unimplemented!() }
 }
 impl std::error::Error for Error {}
+
+/// `Error::Protocol` (ERR-INP-002).
+impl From<ProtocolError> for Error {
+    fn from(e: ProtocolError) -> Self { unimplemented!() }
+}
+/// `Error::Config` with `option` "permission_rule" and `ConfigErrorKind::InvalidRule`
+/// holding the error's `rule` and `reason` (ERR-CFG-011).
+impl From<RuleParseError> for Error {
+    fn from(e: RuleParseError) -> Self { unimplemented!() }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
@@ -746,6 +761,18 @@ pub enum InvalidInputKind {
 ```
 Error text names options, models, tools, paths and session IDs, never secret values
 (C001-NFR-003).
+
+**Scope of the one error enum** (C001-REQ-0144; Q-errscope-01, answered by P-01 in Round 17 of
+the 10-spec questions log; defect D-003). Every public function and method defined in the
+`oxigent` crate that returns `Result` returns `Result<_, oxigent::Error>`, and every public stream
+of it yields `Result<Message, oxigent::Error>`. The items `oxigent` re-exports from
+`oxigent-protocol` (§1) keep the error types that crate defines (C001-IF-002 §1 "Errors"):
+`ProtocolError` (`Message::from_json`), `RuleParseError` (`FromStr for PermissionRule`) and
+`IdParseError` (`FromStr for SessionId` and `MessageId`), because `oxigent-protocol` cannot depend
+on `oxigent` (C001-CON-13, C001-CON-12). `ProtocolError` and `RuleParseError` convert into
+`oxigent::Error` with the `From` implementations above, so `?` carries them in an application
+function that returns `oxigent::Error`. `IdParseError` has no conversion: the facade takes session
+IDs as text (`resume`, §3), and an ID that is not a UUID is `Error::SessionNotFound` (ERR-SES-001).
 
 ## §14 Interrupt, cancel, close and drop
 | Action | Running request and tools | Result message | Stream end | Session after |

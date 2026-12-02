@@ -26,6 +26,7 @@ Alias resolution and the default model come from this table only.
 
 - **Interfaces:** C001-IF-015 (`model-table.schema.json`).
 - **Scenarios (`60-test-plan.md` §8, critic CR-12):** C001-TS-02023 to C001-TS-02025 are `@mock-http` queries, so they run in the C001-T-115 extension of C001-TC-008 (`model_selection.rs`); this task owns the module-level part of C001-TC-008.
+- **Spec revision of 2026-12-02 (defect D-002, raised by this task; Q-modeltable-01, 10-spec questions-log Round 18):** C001-IF-015 gained the optional `reviewed`, `price_tiers` and `thinking.disabled` fields, so the date of step 1 now goes into `reviewed`. Filling them and C001-TS-02099 are C001-T-126; the request and cost code that reads them is C001-T-127 and C001-T-128. The task stays done.
 - **DoD:** C001-DOD-002, C001-DOD-035 (review of the table against Anthropic's published pages on the release date).
 
 ## Targets

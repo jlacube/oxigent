@@ -42,14 +42,23 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
 - **A scenario runs where all its parts exist.** A task that builds a rule writes module-level tests
   of it, named in its "Done when"; the scenario as written runs in the task whose `depends_on`
   closure first has every part its steps need (`60-test-plan.md` §8, `10-strategy.md` §1). The
-  scenario tasks C001-T-113 to C001-T-124 exist for that reason. A failure they reveal is fixed in
+  scenario tasks C001-T-113 to C001-T-124 exist for that reason, and so do C001-T-125, C001-T-129,
+  C001-T-131 and C001-T-132 of the 2026-12-02 revision. A failure they reveal is fixed in
   the module of the task that built the rule, with its module-level test extended.
 - **One task, one commit series, one review.** Put the task ID in every commit message; every pull
   request has a reviewer (constitution quality bar); all pull-request jobs of C001-T-002 must be
   green.
 - **No `unsafe` code** (C001-CON-16) and no library choice outside the ADRs. When a crate does not
   behave as its ADR says, apply the outcome rule of its `10-strategy.md` §5 row and tell the
-  architect.
+  architect. The one crate added after C001-T-003, `rcgen` (a test-only dev-dependency of
+  `oxigent-it`, C001-T-064), is recorded by the architect's 2026-12-02 note under C001-ADR-009. Any
+  further crate, even test-only, needs such a note before it is added.
+- **Schema copies.** `schemas/v1/` holds byte-identical copies of the `*.schema.json` files of
+  `10-spec/50-interfaces/`, and the `metadata` job checks them (C001-T-008). When a spec revision
+  changes a schema file, the plan names the task that copies it. For the revision of 2026-12-02 that
+  is C001-T-126, which runs first (next rule). For the D-012/D-013 revision it is C001-T-133, if that
+  revision changes a schema. The copy lands in the first pull request after the revised spec is
+  committed, because the `metadata` job of every pull request fails until it does.
 - **Confirmed assumptions.** P-01 confirmed all 26 former `[ASSUMPTION: …]` markers as written
   (Q-assumptions-01, 10-spec questions-log Round 12). Implement each exactly as the spec states. If a
   test, an `@oracle` run or the code shows that one cannot hold, raise a defect against the
@@ -63,6 +72,49 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   C001-T-122, C001-T-123), does not start before C001-T-100 is done (G2 and G3 approved again,
   C001-ADR-011 accepted); build it from the revised spec text, never from older wording in an ADR.
   Under serial milestones no C001-M-02 task starts before then either.
+- **The spec revision of 2026-12-02 (before C001-M-05).** P-01 revised the spec once more after
+  the C001-M-04 tag (10-spec questions-log Rounds 17 to 24 and the critic findings CR-43 to CR-55;
+  `10-strategy.md` §4.4 maps each decision to its task). Before any C001-M-05 task starts:
+  1. do C001-T-126 first. Its first commit copies the revised `model-table.schema.json` into
+     `schemas/v1/` (rule "Schema copies"), so its pull request is the first after the revised spec
+     is committed;
+  2. resume C001-T-018, C001-T-030, C001-T-046, C001-T-050 and C001-T-051 (each `blocked` on a
+     defect the revision answered) against the revised text, finish the code change their files
+     now name (C001-T-046 also rewords a comment of `store/atomic.rs` and runs C001-TS-0790 as
+     revised by Q-ts0790-01), and report each `done`;
+  3. then do C001-T-125 and C001-T-127 to C001-T-132 in the order of the list below. Each takes the
+     new or changed scenarios of a done task (moved out of that task's `verified_by`), and
+     C001-T-127, C001-T-128, C001-T-130 (both path forms, and no suggestion under an ask rule per
+     Q-askrulesuggest-01), C001-T-131 (the WebSearch error-block rule of Q-websearcherr-01) and
+     C001-T-132 also carry the code changes the decisions imply. Bash calls with a redirection or
+     `tee` target, or with a leading assignment no allow rule can match, stay as built in
+     C001-M-04: defects D-012 and D-013 are fixed by C001-T-133 at the end of C001-M-05 (rule
+     "Defects D-012 and D-013");
+  4. close the C001-M-04 gate again (`10-strategy.md` §3) and tag `v0.1.0-alpha.4.1` as
+     `75-rollout.md` "C001-M-04 revision pre-release" states, then start C001-M-05 on a new branch
+     from `main`.
+  Code that the revision ratified or recorded as built is not changed; a scenario of C001-T-125,
+  C001-T-129 or C001-T-131 that fails is a defect in the module of the task that built it, except
+  the rows of C001-TS-0690 that the WebSearch change of C001-T-131 itself makes pass.
+- **Defects D-012 and D-013 (before C001-M-06).** P-01 chose to fix both before the CLI milestone
+  (Q-redirfix-01, 20-plan questions-log Round 7; Q-bashassignsuggest-01, 10-spec Round 24). A spec
+  revision for the two defects comes first. It revises C001-REQ-0749, the Bash row of
+  C001-IF-011 §9 and C001-IF-001 §8, and it defines the scenarios. The conductor runs it with P-01
+  while C001-M-05 is built, and it ends with G2 and G3 approved again. The planner then writes the
+  scenario IDs into the `verified_by` of C001-T-133, and the test designer maps them in
+  `60-test-plan.md`. C001-T-133 is the last task of C001-M-05. It does not start before that
+  revision is approved, and it builds only what the revised text states. C001-M-06 starts only when
+  C001-T-133 is done and the conductor has closed D-012 and D-013 (`10-strategy.md` §3, exit of
+  C001-M-05; C001-RISK-029). C001-T-085, which saves suggestions on "allow always", depends on it.
+- **The CLI rule flags (Q-clistarrule-01, Round 21).** C001-T-078 builds the star check of
+  C001-IF-004 "Rule values" (C001-ADR-007 rule 2 as amended); the unattended runs C001-TS-1253,
+  C001-TS-1257 and C001-TS-1335 run in C001-T-087, which depends on C001-T-085.
+- **CLI flag scenarios that need a real run.** C001-T-078 runs only the usage errors and unit-tests
+  the parse step of every flag. The flag scenarios that need a run are written into
+  `crates/oxigent-it/tests/cli_args.rs` by the task that first has every part: C001-T-079
+  (C001-TS-1250, C001-TS-1251, C001-TS-1256, C001-TS-1261), C001-T-081 (C001-TS-1259) and
+  C001-T-087 (C001-TS-1252, C001-TS-1258, C001-TS-1260, C001-TS-1263). C001-TC-079 counts at the
+  C001-M-06 gate only with those three tasks done.
 - **Open spec minors.** The spec critic left minors CR-36 (scenario part) and CR-37 to CR-42 open
   (`10-spec/90-critic-report.md`). C001-T-052, C001-T-122, C001-T-064 and C001-T-123 state the
   reading of C001-IF-012 §9 and §10 they implement; none of them decides a point the spec leaves
@@ -97,9 +149,9 @@ extending tasks of that milestone done.
 | C001-M-01 Foundation | CI green on every platform job; C001-TC-001 to C001-TC-006 (module-level parts) and C001-TC-105 pass; `docs/dependencies.md` complete with every §5 outcome rule applied; spikes and gate decided; C001-T-100 done (G2 and G3 approved again, C001-ADR-011 accepted) |
 | C001-M-02 Model client and agent loop | C001-TC-007 to C001-TC-028 with their extensions of this milestone (C001-T-023, C001-T-024, C001-T-029, C001-T-030 and C001-T-113 to C001-T-118), C001-TC-103 and C001-TC-107 pass on the three platforms; early benchmark report and one real-API smoke run recorded |
 | C001-M-03 Permissions, settings and trust | C001-TC-029 to C001-TC-045 with their extensions of this milestone (C001-T-036 and C001-T-046 for C001-TC-029, C001-T-035 and C001-T-036 for C001-TC-030 and C001-TC-031, C001-T-036 for C001-TC-032 and C001-TC-033, C001-T-047 for C001-TC-034 and C001-TC-044, C001-T-119 to C001-T-121 for C001-TC-035 to C001-TC-042, C001-T-046 for C001-TC-043; C001-TC-034 without its key-helper parts, which count in C001-M-04) and the C001-T-120 extension of C001-TC-005 pass; C001-TS-0714 and the root row of C001-TS-0721 pass in `test-linux-root`; the interim permission gate is removed |
-| C001-M-04 Built-in tools | C001-TC-046 to C001-TC-067 with their extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065), C001-TC-102, C001-TC-104 and C001-TC-108 pass, `@windows-no-gitbash` included; the C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 pass; real-API WebSearch check recorded |
-| C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass |
-| C001-M-06 CLI app | C001-TC-078 to C001-TC-090 pass through the PTY harness, the Windows leg of the `test` job started from PowerShell; JSON records validate |
+| C001-M-04 Built-in tools | C001-TC-046 to C001-TC-067 with their extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108), C001-TC-102, C001-TC-104 and C001-TC-108 pass, `@windows-no-gitbash` included; the C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 pass; real-API WebSearch check recorded; after the spec revision of 2026-12-02: C001-T-018, C001-T-030, C001-T-046, C001-T-050, C001-T-051 and C001-T-125 to C001-T-132 done, the C001-T-125 to C001-T-132 extensions of C001-TC-002, C001-TC-004, C001-TC-008, C001-TC-012, C001-TC-014, C001-TC-016 and C001-TC-035 passing on the three platforms (C001-TS-01087 on Linux in the `doc` job), the `metadata` job's schema check passing with the revised `model-table.schema.json` (C001-T-126), and `v0.1.0-alpha.4.1` tagged |
+| C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass; the spec revision for D-012 and D-013 is approved (G2 and G3), C001-T-133 is done with its extension of C001-TC-043 passing on the three platforms, and D-012 and D-013 are closed; `v0.1.0-alpha.5` is tagged |
+| C001-M-06 CLI app | C001-TC-078 to C001-TC-090 pass through the PTY harness (C001-TC-079 with its C001-T-079, C001-T-081 and C001-T-087 extensions), the Windows leg of the `test` job started from PowerShell; JSON records validate |
 | C001-M-07 Hardening and release readiness | C001-TC-091 to C001-TC-101 and the C001-T-095 extension of C001-TC-003 have recorded evidence; every DoD item has evidence; coverage at least 80 % per library crate; C001-T-101 archives the change |
 
 ## Ordered task list
@@ -188,48 +240,57 @@ Every task once, in dependency order (no task before a task it depends on).
 80. C001-T-123 — WebFetch page body: size cap, character decoding and content coding — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-123-webfetch-body-cap-decoding-coding.md`
 81. C001-T-065 — WebSearch tool and web-tool usage accounting — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-065-websearch-tool.md`
 82. C001-T-066 — Built-in tool set — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-066-builtin-tool-set.md`
-83. C001-T-067 — Session transcripts: creation, append and session metadata — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-067-transcript-writing.md`
-84. C001-T-068 — Session lookup, continue and session locks — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-068-session-lookup-and-locks.md`
-85. C001-T-069 — Resume — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-069-resume.md`
-86. C001-T-070 — Fork sessions — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-070-fork-sessions.md`
-87. C001-T-071 — Persistence off and per-query temporary spill directories — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-071-persistence-off.md`
-88. C001-T-072 — System prompt — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-072-system-prompt.md`
-89. C001-T-073 — Project context — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-073-project-context.md`
-90. C001-T-074 — Client-side compaction — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-074-compaction.md`
-91. C001-T-124 — Context-threshold scenarios through compaction and project-context scenarios of earlier tasks — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-124-context-threshold-and-project-context-scenarios.md`
-92. C001-T-075 — Rebuild after compaction — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-075-post-compaction-rebuild.md`
-93. C001-T-076 — Compaction failure bounds — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-076-compaction-failure-bounds.md`
-94. C001-T-077 — PTY-based CLI test harness — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-077-pty-cli-harness.md`
-95. C001-T-078 — CLI argument parsing, option flags and usage errors — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-078-cli-argument-parsing.md`
-96. C001-T-079 — CLI single-turn run, text output, settings layers and environment variables — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-079-cli-single-turn.md`
-97. C001-T-080 — CLI piped input as the prompt — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-080-cli-piped-input.md`
-98. C001-T-081 — CLI json and JSON-lines output formats — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-081-cli-json-output.md`
-99. C001-T-082 — Escape untrusted text written to standard error — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-082-cli-stderr-escaping.md`
-100. C001-T-083 — Terminal module: discard typed-ahead input and restore terminal state — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-083-cli-terminal-module.md`
-101. C001-T-084 — CLI line-based conversation and the type-ahead queue — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-084-cli-line-conversation.md`
-102. C001-T-085 — CLI permission prompts at the terminal — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-085-cli-permission-prompts.md`
-103. C001-T-106 — Approval prompts end to end: escaping, typed-ahead discard and restore sequence — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-106-cli-approval-prompt-terminal-checks.md`
-104. C001-T-086 — CLI trust prompts at the terminal — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-086-cli-trust-prompts.md`
-105. C001-T-087 — CLI session flags, exit codes and standard-error reporting — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-087-cli-sessions-exit-codes.md`
-106. C001-T-088 — CLI Ctrl+C, termination signals and return to input — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-088-cli-signals.md`
-107. C001-T-089 — NFR-001 benchmark: SDK overhead per agent step — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-089-nfr001-benchmark.md`
-108. C001-T-090 — NFR-002 interrupt and cancel latency test for the SDK and the CLI — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-090-nfr002-latency.md`
-109. C001-T-091 — NFR-003 canary secret test across every output — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-091-nfr003-canary.md`
-110. C001-T-092 — NFR-006 network isolation test and the release-build feature check — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-092-nfr006-network-isolation.md`
-111. C001-T-093 — NFR-007 file-mode test and NFR-008 kill-injection test — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-093-nfr007-nfr008-files.md`
-112. C001-T-094 — NFR-009 property tests on every malformed-input kind — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-094-nfr009-property-tests.md`
-113. C001-T-095 — Coverage gate, MSRV and semver-check evidence — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-095-coverage-msrv-semver.md`
-114. C001-T-096 — Opt-in Claude Code oracle harness, workflow and the Grep golden run — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-096-oracle-harness.md`
-115. C001-T-107 — Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-107-oracle-drivers-cap01-cap04.md`
-116. C001-T-108 — Oracle drivers, batch 2: the @oracle scenarios of CAP-05 to CAP-11 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-108-oracle-drivers-cap05-cap11.md`
-117. C001-T-097 — NFR-016 evaluation harness and scenario format — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-097-evaluation-harness.md`
-118. C001-T-109 — Evaluation scenario repositories and checks ev01 to ev10 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-109-eval-scenarios-ev01-ev10.md`
-119. C001-T-110 — Evaluation scenario repositories and checks ev11 to ev20 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-110-eval-scenarios-ev11-ev20.md`
-120. C001-T-111 — NFR-016 evaluation run and report — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-111-evaluation-run-and-report.md`
-121. C001-T-112 — Time-boxed prompt and description rework after the evaluation — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-112-prompt-rework-time-box.md`
-122. C001-T-098 — Crate documentation and published schemas — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-098-docs-and-schemas.md`
-123. C001-T-099 — Release review records, CHANGELOG and parity notes — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-099-release-reviews.md`
-124. C001-T-101 — Archive CHG-001 into the living specs (archive task) — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-101-archive-change.md`
+83. C001-T-132 — Scope of the one error enum over the facade and the conversion of protocol errors — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-132-error-scope-and-protocol-conversions.md`
+84. C001-T-125 — Protocol JSON scenarios recorded as built: unknown fields, null fields and unknown tool-result items — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-125-protocol-json-rows-as-built.md`
+85. C001-T-126 — Model table: price tiers, disabled-thinking rule and review date — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-126-model-table-tiers-thinking-reviewed.md`
+86. C001-T-127 — Leave out disabled thinking by the model table's rule — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-127-disabled-thinking-rule.md`
+87. C001-T-128 — Price each request at its prompt-length tier — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-128-price-tiers-per-request.md`
+88. C001-T-129 — Rule grammar scenarios after the revision: balanced parentheses and the allow-star check — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-129-rule-grammar-revised-rows.md`
+89. C001-T-130 — Suggested Read and Edit rules for both forms of a path — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-130-suggestion-both-path-forms.md`
+90. C001-T-131 — Web-tool failure kinds, secondary usage per turn and the init tool list, as ratified — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-131-ratified-web-and-tool-set-rows.md`
+91. C001-T-067 — Session transcripts: creation, append and session metadata — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-067-transcript-writing.md`
+92. C001-T-068 — Session lookup, continue and session locks — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-068-session-lookup-and-locks.md`
+93. C001-T-069 — Resume — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-069-resume.md`
+94. C001-T-070 — Fork sessions — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-070-fork-sessions.md`
+95. C001-T-071 — Persistence off and per-query temporary spill directories — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-071-persistence-off.md`
+96. C001-T-072 — System prompt — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-072-system-prompt.md`
+97. C001-T-073 — Project context — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-073-project-context.md`
+98. C001-T-074 — Client-side compaction — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-074-compaction.md`
+99. C001-T-124 — Context-threshold scenarios through compaction and project-context scenarios of earlier tasks — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-124-context-threshold-and-project-context-scenarios.md`
+100. C001-T-075 — Rebuild after compaction — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-075-post-compaction-rebuild.md`
+101. C001-T-076 — Compaction failure bounds — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-076-compaction-failure-bounds.md`
+102. C001-T-133 — Approving suggestions for Bash calls with redirection or tee targets and leading assignments — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-133-bash-suggestions-redirects-assignments.md`
+103. C001-T-077 — PTY-based CLI test harness — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-077-pty-cli-harness.md`
+104. C001-T-078 — CLI argument parsing, option flags and usage errors — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-078-cli-argument-parsing.md`
+105. C001-T-079 — CLI single-turn run, text output, settings layers and environment variables — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-079-cli-single-turn.md`
+106. C001-T-080 — CLI piped input as the prompt — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-080-cli-piped-input.md`
+107. C001-T-081 — CLI json and JSON-lines output formats — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-081-cli-json-output.md`
+108. C001-T-082 — Escape untrusted text written to standard error — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-082-cli-stderr-escaping.md`
+109. C001-T-083 — Terminal module: discard typed-ahead input and restore terminal state — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-083-cli-terminal-module.md`
+110. C001-T-084 — CLI line-based conversation and the type-ahead queue — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-084-cli-line-conversation.md`
+111. C001-T-085 — CLI permission prompts at the terminal — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-085-cli-permission-prompts.md`
+112. C001-T-106 — Approval prompts end to end: escaping, typed-ahead discard and restore sequence — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-106-cli-approval-prompt-terminal-checks.md`
+113. C001-T-086 — CLI trust prompts at the terminal — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-086-cli-trust-prompts.md`
+114. C001-T-087 — CLI session flags, exit codes and standard-error reporting — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-087-cli-sessions-exit-codes.md`
+115. C001-T-088 — CLI Ctrl+C, termination signals and return to input — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-088-cli-signals.md`
+116. C001-T-089 — NFR-001 benchmark: SDK overhead per agent step — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-089-nfr001-benchmark.md`
+117. C001-T-090 — NFR-002 interrupt and cancel latency test for the SDK and the CLI — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-090-nfr002-latency.md`
+118. C001-T-091 — NFR-003 canary secret test across every output — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-091-nfr003-canary.md`
+119. C001-T-092 — NFR-006 network isolation test and the release-build feature check — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-092-nfr006-network-isolation.md`
+120. C001-T-093 — NFR-007 file-mode test and NFR-008 kill-injection test — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-093-nfr007-nfr008-files.md`
+121. C001-T-094 — NFR-009 property tests on every malformed-input kind — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-094-nfr009-property-tests.md`
+122. C001-T-095 — Coverage gate, MSRV and semver-check evidence — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-095-coverage-msrv-semver.md`
+123. C001-T-096 — Opt-in Claude Code oracle harness, workflow and the Grep golden run — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-096-oracle-harness.md`
+124. C001-T-107 — Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-107-oracle-drivers-cap01-cap04.md`
+125. C001-T-108 — Oracle drivers, batch 2: the @oracle scenarios of CAP-05 to CAP-11 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-108-oracle-drivers-cap05-cap11.md`
+126. C001-T-097 — NFR-016 evaluation harness and scenario format — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-097-evaluation-harness.md`
+127. C001-T-109 — Evaluation scenario repositories and checks ev01 to ev10 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-109-eval-scenarios-ev01-ev10.md`
+128. C001-T-110 — Evaluation scenario repositories and checks ev11 to ev20 — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-110-eval-scenarios-ev11-ev20.md`
+129. C001-T-111 — NFR-016 evaluation run and report — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-111-evaluation-run-and-report.md`
+130. C001-T-112 — Time-boxed prompt and description rework after the evaluation — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-112-prompt-rework-time-box.md`
+131. C001-T-098 — Crate documentation and published schemas — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-098-docs-and-schemas.md`
+132. C001-T-099 — Release review records, CHANGELOG and parity notes — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-099-release-reviews.md`
+133. C001-T-101 — Archive CHG-001 into the living specs (archive task) — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-101-archive-change.md`
 
 ## Reporting protocol
 
@@ -248,7 +309,7 @@ and fill `report.commit`, `report.completed_at` and `report.notes`.
 
 ## Definition of change done
 
-- Every task C001-T-001 to C001-T-100 and C001-T-102 to C001-T-124 is `done` (C001-T-101, the
+- Every task C001-T-001 to C001-T-100 and C001-T-102 to C001-T-133 is `done` (C001-T-101, the
   archive task, runs last).
 - Every DoD item of `10-spec/70-dod.md` and the global DoD has its evidence recorded, collected as
   `78-observability.md` describes; `sdd trace 001` shows every requirement traced to a passing test

@@ -9,7 +9,7 @@ status: done
 depends_on: [C001-T-036, C001-T-044, C001-T-046]
 implements: [C001-REQ-0714, C001-REQ-0715, C001-REQ-0719, C001-REQ-0720, C001-REQ-0721, C001-REQ-0723, C001-REQ-0724, C001-REQ-0725, C001-REQ-0737, C001-REQ-0738]
 satisfies_ac: []
-verified_by: [C001-TS-0722, C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-0733, C001-TS-0734, C001-TS-0748, C001-TS-0749, C001-TS-0750, C001-TS-0751, C001-TS-0784, C001-TS-0785, C001-TS-0799, C001-TS-0723, C001-TS-0730, C001-TS-0608, C001-TS-0609]
+verified_by: [C001-TS-0722, C001-TS-0728, C001-TS-0732, C001-TS-0733, C001-TS-0748, C001-TS-0749, C001-TS-0750, C001-TS-0751, C001-TS-0784, C001-TS-0785, C001-TS-0799, C001-TS-0723, C001-TS-0730, C001-TS-0608, C001-TS-0609]
 components: [C001-COMP-005, C001-COMP-006]
 risk_refs: [C001-RISK-018]
 estimate: L
@@ -32,13 +32,13 @@ C001-M-03, so the scenarios move here, the first point where every part exists (
 by the test designer; `60-test-plan.md` §8 reading rules, critic CR-19). The building tasks keep
 their module-level checks.
 
-- **C001-TC-035 (`rule_grammar.rs`):** C001-TS-0722, C001-TS-0728, C001-TS-0729, C001-TS-0732, C001-TS-0733, C001-TS-0734.
+- **C001-TC-035 (`rule_grammar.rs`):** C001-TS-0722, C001-TS-0728, C001-TS-0732, C001-TS-0733. C001-TS-0729 and C001-TS-0734 gained rows in the spec revision of 2026-12-02 (Q-ruleparens-01, Q-ratifycode-01); they run, with the new C001-TS-07503, in C001-T-129, which depends on this task. The task stays done.
 - **C001-TC-036 (`path_patterns.rs`):** C001-TS-0748 to C001-TS-0751, C001-TS-0784, C001-TS-0785, C001-TS-0799; the `@case-insensitive-fs` rows on Windows and macOS, the `@case-sensitive-fs` rows on Linux and the macOS case-sensitive volume.
 - **C001-TC-041 (`decision_order.rs`):** C001-TS-0723 and C001-TS-0730.
 - **C001-TC-042 (`web_rules.rs`):** C001-TS-0608 and C001-TS-0609, with the stub web tool and the recording connector of C001-T-044; C001-T-044 is in this task's closure only through the edge C001-T-119 → C001-T-044 (`60-test-plan.md` §11 item 50).
 - Built-in tools are stub tools under their names with their C001-IF-013 input schemas (`60-test-plan.md` §8 rule 3); the custom tool "deploy" of C001-TS-0732 and C001-TS-0733 is a test tool.
 - **Interfaces:** C001-IF-011 §1 to §3, §6, §8; C001-IF-001 §8, §9; C001-IF-007.
-- **Size:** L (17 scenarios).
+- **Size:** L (15 scenarios after the revision moved two to C001-T-129).
 - **DoD:** C001-DOD-006, C001-DOD-007.
 
 ## Targets

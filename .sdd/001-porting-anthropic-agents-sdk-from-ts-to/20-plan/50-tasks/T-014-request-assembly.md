@@ -28,6 +28,7 @@ thinking and effort left out where the model table says they are unsupported.
 - **Interfaces:** C001-IF-014 §3, §4; C001-IF-001 §4; C001-IF-015.
 - **Note:** re-check the C001-IF-014 "verify" items (effort field placement) against live documentation (C001-ADR-001 follow-up 2).
 - **Scenarios (`60-test-plan.md` §8, critic CR-12):** the multi-request and `Client` scenarios run in the C001-T-116 extension of C001-TC-012 (`request_shape.rs`), C001-TS-02081 in C001-TC-025 (C001-T-114) and C001-TS-02054 in C001-TC-074 (C001-T-073); this task owns the golden bodies of C001-TC-012.
+- **Spec revision of 2026-12-02 (Q-modeltable-01, defect D-002):** disabled thinking now follows the per-model `thinking.disabled` rule of C001-IF-015 (C001-REQ-0219); the change and C001-TS-02095, C001-TS-02096 are C001-T-127. The task stays done.
 - **DoD:** C001-DOD-002.
 
 ## Targets

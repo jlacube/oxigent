@@ -15,7 +15,7 @@ as user configuration (workspace trust) belongs to C001-US-0805. Parity notes (D
 **Parity** line below against `@anthropic-ai/claude-agent-sdk` 0.3.332 and Claude Code 2.1.332
 (C001-DEC-007, C001-DEC-008). Terms used below (WebFetch tool, WebSearch tool, secondary request,
 page request, agent-loop request, server-side web search tool, server-side web fetch tool,
-link-local address, WebFetch proxy opt-in) belong in `40-domain/glossary-delta.md`; ask outcome is
+web search error, link-local address, WebFetch proxy opt-in) belong in `40-domain/glossary-delta.md`; ask outcome is
 defined with C001-CAP-07. The **WebFetch proxy opt-in** is the explicit application option that
 lets page requests use the proxy variables `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`
 (C001-REQ-0629; option shape in C001-IF-001); a **link-local address** is one of 169.254.0.0/16 or
@@ -207,8 +207,8 @@ Principle 6).
 
 ### C001-REQ-0635 — Refuse a page body with a content coding
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF the response to a page request has a `Content-Encoding` header whose value, compared without regard to letter case and surrounding white space, is non-empty and other than `identity`, THEN THE WebFetch tool SHALL return an error result of kind `unsupported_media_type` that names the content coding, without sending the secondary request.
-- **Rationale:** C001-IF-012 §10, "Content coding" (critic CR-30): page requests send no `Accept-Encoding` header (C001-ADR-009), and WebFetch decodes no content coding. A server that still applies one sends bytes that are not the page text, so they are refused instead of being decoded as text. This keeps the body cap of C001-REQ-0630 on the bytes received, with no decompression step that could expand a small body past the cap. The coding is checked with the media type, after the HTTP status and before the `Content-Length` (C001-IF-012 §10). Kind `unsupported_media_type` (ERR-TOOL-022), as for C001-REQ-0618. Stated here so that P-01 sees at the G2 re-approval the rule that the interface introduced.
+- **Statement:** IF the response to a page request, not already refused for its HTTP status (C001-REQ-0617) or its `Content-Type` header (C001-REQ-0618), has a `Content-Encoding` header whose value, compared without regard to letter case and surrounding white space, is non-empty and other than `identity`, THEN THE WebFetch tool SHALL return an error result of kind `unsupported_media_type` that names the content coding, without sending the secondary request.
+- **Rationale:** C001-IF-012 §10, "Content coding" (critic CR-30): page requests send no `Accept-Encoding` header (C001-ADR-009), and WebFetch decodes no content coding. A server that still applies one sends bytes that are not the page text, so they are refused instead of being decoded as text. This keeps the body cap of C001-REQ-0630 on the bytes received, with no decompression step that could expand a small body past the cap. The coding is checked after the HTTP status and the media type and before the `Content-Length` (C001-IF-012 §10), so a response refused for both its media type and its content coding gets the media-type error of C001-REQ-0618: ratified as built (Q-ratifycode-01, 10-spec questions-log Round 18; critic CR-42). Kind `unsupported_media_type` (ERR-TOOL-022), as for C001-REQ-0618. Stated here so that P-01 sees at the G2 re-approval the rule that the interface introduced.
 - **Parity:** C001-IF-012 §10 records that the reference accepts and decodes gzip, deflate and brotli; the WebFetch tool refuses a coded body. Accepting content codings with a cap on the decoded bytes is additive in a later release (constitution Principle 6).
 - **Stories:** C001-US-0601
 - **Priority:** Should
@@ -268,8 +268,8 @@ Principle 6).
 
 ### C001-REQ-0620 — Return result titles and URLs for a query
 - **Pattern:** event-driven
-- **Statement:** WHEN the permission engine allows a WebSearch call, THE WebSearch tool SHALL return the title and URL of each result of a secondary Messages API request that carries the call's `query` and the server-side web search tool.
-- **Rationale:** RC-19 (Anthropic's web search backend through the Messages API; titles and URLs only); C001-AS-04; design note at the top of this file.
+- **Statement:** WHEN the permission engine allows a WebSearch call, THE WebSearch tool SHALL return the title and URL of each result of a secondary Messages API request that carries the call's `query` and the server-side web search tool, ignoring every web search error of that request's response when the response holds at least one search result.
+- **Rationale:** RC-19 (Anthropic's web search backend through the Messages API; titles and URLs only); C001-AS-04; design note at the top of this file. Results and web search errors in one response: Q-websearcherr-01 (10-spec questions-log Round 22, critic CR-43), so a model that tries a ninth search after the limit of C001-REQ-0621 keeps the results of the first eight; a web search error without any search result is C001-REQ-0625.
 - **Stories:** C001-US-0602
 - **Priority:** Must
 - **Acceptance:** C001-AC-0620.1
@@ -307,10 +307,10 @@ Principle 6).
 - **Priority:** Should
 - **Acceptance:** C001-AC-0624.1
 
-### C001-REQ-0625 — Report unavailable server-side search
+### C001-REQ-0625 — Report a rejected or failed server-side search
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF the Messages API rejects the server-side web search tool for the account or the model, THEN THE WebSearch tool SHALL return an error result that states the cause the API reported.
-- **Rationale:** C001-AS-04 (server-side search may be unavailable to an account); RC-19 (not available on every provider and model). No client-side search provider is part of CHG-001.
+- **Statement:** IF the Messages API rejects the server-side web search tool for the account or the model, or the response of the WebSearch tool's secondary request holds a web search error and no search result, THEN THE WebSearch tool SHALL return an error result that states the cause the API reported, which for a web search error is its `error_code`.
+- **Rationale:** C001-AS-04 (server-side search may be unavailable to an account); RC-19 (not available on every provider and model). No client-side search provider is part of CHG-001. A web search error gives an error result only when no search result arrived (Q-websearcherr-01, 10-spec questions-log Round 22, critic CR-43; otherwise C001-REQ-0620). Error kinds and texts of the two causes: C001-IF-012 §11.
 - **Stories:** C001-US-0602
 - **Priority:** Must
 - **Acceptance:** C001-AC-0625.1
@@ -329,7 +329,7 @@ Principle 6).
 ### C001-REQ-0627 — Count web-tool requests in the run's usage
 - **Pattern:** ubiquitous
 - **Statement:** THE runtime SHALL add the token usage of every secondary Messages API request of the WebFetch and WebSearch tools, and the number of server-side web searches they ran, to the usage and cost reported for the run.
-- **Rationale:** C001-US-0207 (usage includes web-search requests; per-model breakdown); RC-05.
+- **Rationale:** C001-US-0207 (usage includes web-search requests; per-model breakdown); RC-05. Ratified as built (Q-ratifycode-01, 10-spec questions-log Round 18): the session records the usage of each secondary request and reports it in the result of the turn in which the call ran (C001-REQ-0230 to C001-REQ-0232); the same session-level record numbers the turns that scope the search cap of C001-REQ-0624.
 - **Stories:** C001-US-0601, C001-US-0602
 - **Priority:** Must
 - **Acceptance:** C001-AC-0627.1

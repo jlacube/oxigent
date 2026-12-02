@@ -35,7 +35,7 @@ and destinations) and the diagnostic values.
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-protocol/src/result.rs` › `ResultMessage`, `ResultSubtype`, `TerminalReason` | Subtype paired with each terminal reason (C001-IF-002 §5) |
-| add | `crates/oxigent-protocol/src/system.rs` › system message variants | Init, status, compact boundary, mode change, permission denied, retry |
+| add | `crates/oxigent-protocol/src/system.rs` › system message variants | Init, status, compact boundary, permission denied, retry; a permission-mode change is reported by the status system message carrying the new mode, with no subtype of its own (Q-modechangemsg-01, 10-spec questions-log Round 19; C001-IF-002 §4) |
 | add | `crates/oxigent-protocol/src/permission.rs` › `PermissionMode`, `PermissionRule`, `PermissionUpdate`, `UpdateDestination` | Types and serde form; the rule grammar parser is C001-T-037 |
 | add | `crates/oxigent-protocol/src/diagnostic.rs` › `Diagnostic`, `DiagnosticLevel`, `DiagnosticCode` | Codes of errors.md §5 |
 | add | `crates/oxigent-protocol/tests/permission_json.rs` › permission JSON tests | C001-TC-105: serde round trip of one update per kind and destination compared as parsed JSON values (C001-TS-07501) and rejection of the texts of C001-TS-07502; C001-T-008 adds the schema-validity assertions |

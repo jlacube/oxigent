@@ -111,8 +111,9 @@ reaches through the model-client seam of §1. Facts about the API are from the s
   `max_output_tokens`, or 32 000 for a model absent from the table.
 - **Thinking** (C001-REQ-0216, C001-REQ-0217, C001-REQ-0219): `"thinking": {"type": "adaptive"}`,
   `{"type": "enabled", "budget_tokens": N}` or `{"type": "disabled"}`; left out when the model table
-  marks the mode unsupported (warning `model.unsupported_parameter`); sent unchanged for a model
-  absent from the table. `N` is at least 1024, checked by `build()` whatever the model
+  marks the mode unsupported (warning `model.unsupported_parameter`), for `disabled` by the model's
+  `thinking.disabled` rule, which can depend on the effort (C001-IF-015; Q-modeltable-01); sent
+  unchanged for a model absent from the table. `N` is at least 1024, checked by `build()` whatever the model
   (ERR-CFG-019, C001-REQ-0238); a budget at or above `max_tokens` is left to the API
   (C001-REQ-0224).
 - **Effort** (C001-REQ-0218, C001-REQ-0219): `"output_config": {"effort": "<level>"}`, same
@@ -141,10 +142,18 @@ reaches through the model-client seam of §1. Facts about the API are from the s
 
 ## §6 Server-side web search tool
 Used only in the WebSearch tool's secondary request (C001-REQ-0620):
-`{"type": "web_search_<version>", "name": "web_search", "max_uses": 8}` plus `allowed_domains` or
-`blocked_domains`. Version: `web_search_20250305` is the version known at this step; 20-plan pins
-the newest generally available version (**verify**). Results come as `web_search_tool_result`
-blocks with `title` and `url` per result.
+`{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}` plus `allowed_domains` or
+`blocked_domains`. Results come as `web_search_tool_result` blocks with `title` and `url` per
+result.
+
+**Version pinned: `web_search_20250305`** (Q-ratifycode-01, ratified by P-01 in Round 18 of the
+10-spec questions log; code `c50e7b1`). The pin closes this section's earlier **verify** item and
+the web-search item of C001-ADR-001 follow-up 2, not the follow-up as a whole: its other item, the
+effort field placement, stays **verify** in §3. Checked against the live documentation on 2026-12-01: the newer
+`web_search_20260209` adds dynamic filtering, which runs code on the server, and exists only on
+some models. The secondary request goes to whatever model the query uses (C001-REQ-0626), so the
+runtime pins the basic version, which every model with web search accepts. A later version is
+adopted only by a spec revision.
 
 ## §7 Retry and failure classification
 | Condition | Retry (C001-REQ-0221) | Notes |

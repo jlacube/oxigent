@@ -102,6 +102,14 @@ flowchart TB
     C001_T_123["T-123 WebFetch body cap, decoding, coding (L)"]
     C001_T_065["T-065 WebSearch tool (M)"]
     C001_T_066["T-066 Built-in tool set (M)"]
+    C001_T_125["T-125 Protocol JSON rows as built (S)"]
+    C001_T_126["T-126 Model table tiers, thinking, reviewed (S)"]
+    C001_T_127["T-127 Disabled-thinking rule (S)"]
+    C001_T_128["T-128 Price tiers per request (S)"]
+    C001_T_129["T-129 Rule grammar revised rows (S)"]
+    C001_T_130["T-130 Suggestions for both path forms (M)"]
+    C001_T_131["T-131 Ratified web and tool-set rows (L)"]
+    C001_T_132["T-132 Error scope and protocol conversions (S)"]
   end
   subgraph C001_M_05["C001-M-05 Sessions, compaction and prompts"]
     C001_T_067["T-067 Transcripts (L)"]
@@ -115,10 +123,11 @@ flowchart TB
     C001_T_075["T-075 Post-compaction rebuild (L)"]
     C001_T_076["T-076 Compaction failure bounds (M)"]
     C001_T_124["T-124 Threshold and project-context scenarios (L)"]
+    C001_T_133["T-133 Bash suggestions: redirects, assignments (M)"]
   end
   subgraph C001_M_06["C001-M-06 CLI app"]
     C001_T_077["T-077 PTY CLI harness (M)"]
-    C001_T_078["T-078 Argument parsing (L)"]
+    C001_T_078["T-078 Argument parsing (M)"]
     C001_T_079["T-079 Single-turn run (L)"]
     C001_T_080["T-080 Piped input (S)"]
     C001_T_081["T-081 json and JSON-lines (L)"]
@@ -324,6 +333,23 @@ flowchart TB
   C001_T_064 --> C001_T_066
   C001_T_065 --> C001_T_066
   C001_T_123 --> C001_T_066
+  C001_T_006 --> C001_T_125
+  C001_T_008 --> C001_T_125
+  C001_T_008 --> C001_T_126
+  C001_T_010 --> C001_T_126
+  C001_T_116 --> C001_T_127
+  C001_T_126 --> C001_T_127
+  C001_T_065 --> C001_T_128
+  C001_T_118 --> C001_T_128
+  C001_T_126 --> C001_T_128
+  C001_T_119 --> C001_T_129
+  C001_T_046 --> C001_T_130
+  C001_T_066 --> C001_T_131
+  C001_T_018 --> C001_T_132
+  C001_T_027 --> C001_T_132
+  C001_T_030 --> C001_T_132
+  C001_T_037 --> C001_T_132
+  C001_T_130 --> C001_T_133
   C001_T_008 --> C001_T_067
   C001_T_019 --> C001_T_067
   C001_T_031 --> C001_T_067
@@ -358,6 +384,7 @@ flowchart TB
   C001_T_103 --> C001_T_077
   C001_T_037 --> C001_T_078
   C001_T_077 --> C001_T_078
+  C001_T_029 --> C001_T_079
   C001_T_036 --> C001_T_079
   C001_T_066 --> C001_T_079
   C001_T_072 --> C001_T_079
@@ -378,14 +405,17 @@ flowchart TB
   C001_T_045 --> C001_T_085
   C001_T_046 --> C001_T_085
   C001_T_084 --> C001_T_085
+  C001_T_133 --> C001_T_085
   C001_T_085 --> C001_T_106
   C001_T_035 --> C001_T_086
   C001_T_084 --> C001_T_086
   C001_T_085 --> C001_T_086
   C001_T_069 --> C001_T_087
+  C001_T_073 --> C001_T_087
   C001_T_079 --> C001_T_087
   C001_T_081 --> C001_T_087
   C001_T_082 --> C001_T_087
+  C001_T_085 --> C001_T_087
   C001_T_030 --> C001_T_088
   C001_T_049 --> C001_T_088
   C001_T_081 --> C001_T_088
@@ -466,6 +496,13 @@ flowchart TB
   C001_T_121 --> C001_T_101
   C001_T_122 --> C001_T_101
   C001_T_124 --> C001_T_101
+  C001_T_125 --> C001_T_101
+  C001_T_127 --> C001_T_101
+  C001_T_128 --> C001_T_101
+  C001_T_129 --> C001_T_101
+  C001_T_130 --> C001_T_101
+  C001_T_131 --> C001_T_101
+  C001_T_132 --> C001_T_101
 ```
 
 ## Tasks
@@ -553,6 +590,14 @@ flowchart TB
 | C001-M-04 | C001-T-123 | WebFetch page body: size cap, character decoding and content coding | L | C001-T-064 |
 | C001-M-04 | C001-T-065 | WebSearch tool and web-tool usage accounting | M | C001-T-014, C001-T-015, C001-T-016, C001-T-044, C001-T-105 |
 | C001-M-04 | C001-T-066 | Built-in tool set | M | C001-T-043, C001-T-051, C001-T-053, C001-T-054, C001-T-056, C001-T-058, C001-T-061, C001-T-064, C001-T-065, C001-T-123 |
+| C001-M-04 | C001-T-125 | Protocol JSON scenarios recorded as built: unknown fields, null fields and unknown tool-result items | S | C001-T-006, C001-T-008 |
+| C001-M-04 | C001-T-126 | Model table: price tiers, disabled-thinking rule and review date | S | C001-T-008, C001-T-010 |
+| C001-M-04 | C001-T-127 | Leave out disabled thinking by the model table's rule | S | C001-T-116, C001-T-126 |
+| C001-M-04 | C001-T-128 | Price each request at its prompt-length tier | S | C001-T-065, C001-T-118, C001-T-126 |
+| C001-M-04 | C001-T-129 | Rule grammar scenarios after the revision: balanced parentheses and the allow-star check | S | C001-T-119 |
+| C001-M-04 | C001-T-130 | Suggested Read and Edit rules for both forms of a path | M | C001-T-046 |
+| C001-M-04 | C001-T-131 | Web-tool failure kinds, secondary usage per turn and the init tool list, as ratified | L | C001-T-066 |
+| C001-M-04 | C001-T-132 | Scope of the one error enum over the facade and the conversion of protocol errors | S | C001-T-018, C001-T-027, C001-T-030, C001-T-037 |
 | C001-M-05 | C001-T-067 | Session transcripts: creation, append and session metadata | L | C001-T-008, C001-T-019, C001-T-031 |
 | C001-M-05 | C001-T-068 | Session lookup, continue and session locks | M | C001-T-027, C001-T-067 |
 | C001-M-05 | C001-T-069 | Resume | L | C001-T-016, C001-T-034, C001-T-042, C001-T-068 |
@@ -564,18 +609,19 @@ flowchart TB
 | C001-M-05 | C001-T-075 | Rebuild after compaction | L | C001-T-057, C001-T-073, C001-T-074 |
 | C001-M-05 | C001-T-076 | Compaction failure bounds | M | C001-T-074 |
 | C001-M-05 | C001-T-124 | Context-threshold scenarios through compaction and project-context scenarios of earlier tasks | L | C001-T-073, C001-T-074 |
+| C001-M-05 | C001-T-133 | Approving suggestions for Bash calls with redirection or tee targets and leading assignments | M | C001-T-130 |
 | C001-M-06 | C001-T-077 | PTY-based CLI test harness | M | C001-T-001, C001-T-011, C001-T-012, C001-T-103 |
-| C001-M-06 | C001-T-078 | CLI argument parsing, option flags and usage errors | L | C001-T-037, C001-T-077 |
-| C001-M-06 | C001-T-079 | CLI single-turn run, text output, settings layers and environment variables | L | C001-T-036, C001-T-066, C001-T-072, C001-T-077, C001-T-078 |
+| C001-M-06 | C001-T-078 | CLI argument parsing, option flags and usage errors | M | C001-T-037, C001-T-077 |
+| C001-M-06 | C001-T-079 | CLI single-turn run, text output, settings layers and environment variables | L | C001-T-029, C001-T-036, C001-T-066, C001-T-072, C001-T-077, C001-T-078 |
 | C001-M-06 | C001-T-080 | CLI piped input as the prompt | S | C001-T-079 |
 | C001-M-06 | C001-T-081 | CLI json and JSON-lines output formats | L | C001-T-008, C001-T-079 |
 | C001-M-06 | C001-T-082 | Escape untrusted text written to standard error | S | C001-T-078 |
 | C001-M-06 | C001-T-083 | Terminal module: discard typed-ahead input and restore terminal state | M | C001-T-003, C001-T-077, C001-T-079, C001-T-082, C001-T-100 |
 | C001-M-06 | C001-T-084 | CLI line-based conversation and the type-ahead queue | L | C001-T-028, C001-T-079, C001-T-083 |
-| C001-M-06 | C001-T-085 | CLI permission prompts at the terminal | L | C001-T-045, C001-T-046, C001-T-084 |
+| C001-M-06 | C001-T-085 | CLI permission prompts at the terminal | L | C001-T-045, C001-T-046, C001-T-084, C001-T-133 |
 | C001-M-06 | C001-T-106 | Approval prompts end to end: escaping, typed-ahead discard and restore sequence | M | C001-T-085 |
 | C001-M-06 | C001-T-086 | CLI trust prompts at the terminal | L | C001-T-035, C001-T-084, C001-T-085 |
-| C001-M-06 | C001-T-087 | CLI session flags, exit codes and standard-error reporting | L | C001-T-069, C001-T-079, C001-T-081, C001-T-082 |
+| C001-M-06 | C001-T-087 | CLI session flags, exit codes and standard-error reporting | L | C001-T-069, C001-T-073, C001-T-079, C001-T-081, C001-T-082, C001-T-085 |
 | C001-M-06 | C001-T-088 | CLI Ctrl+C, termination signals and return to input | M | C001-T-030, C001-T-049, C001-T-081, C001-T-084 |
 | C001-M-07 | C001-T-089 | NFR-001 benchmark: SDK overhead per agent step | M | C001-T-043, C001-T-047, C001-T-066, C001-T-069, C001-T-074, C001-T-102, C001-T-104 |
 | C001-M-07 | C001-T-090 | NFR-002 interrupt and cancel latency test for the SDK and the CLI | M | C001-T-051, C001-T-088, C001-T-102 |
@@ -594,10 +640,21 @@ flowchart TB
 | C001-M-07 | C001-T-112 | Time-boxed prompt and description rework after the evaluation | L | C001-T-111 |
 | C001-M-07 | C001-T-098 | Crate documentation and published schemas | M | C001-T-081, C001-T-088 |
 | C001-M-07 | C001-T-099 | Release review records, CHANGELOG and parity notes | M | C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117 |
-| C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124 |
+| C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132 |
 
-Totals: 124 tasks, 11 S, 52 M, 61 L, about 179.5 person-days; with one implementer and serial
-milestones about 177.5 working days of calendar (`10-strategy.md` §6). The plan re-review (critic
+Totals: 133 tasks, 17 S, 55 M, 61 L, about 185.5 person-days; with one implementer and serial
+milestones about 183.5 working days of calendar (`10-strategy.md` §6). Q-redirfix-01 (20-plan
+questions-log Round 7, plan critic CR-23) added C001-T-133 to C001-M-05 at M (+1), with the edges
+C001-T-130 → C001-T-133 and C001-T-133 → C001-T-085. Plan critic CR-25 added the edge C001-T-030 →
+C001-T-132. The Round 23 follow-up
+(`10-strategy.md` §4.4) moved the flag scenarios of C001-T-078 that need a real run to C001-T-079,
+C001-T-081 and C001-T-087, lowered C001-T-078 from L to M (−1) and added the edges C001-T-029 →
+C001-T-079 and C001-T-073 → C001-T-087; C001-T-130 keeps M with the ask-rule change. The spec revision of
+2026-12-02 (`10-strategy.md` §4.4) added C001-T-125 to C001-T-132 to C001-M-04 (5 person-days);
+its Rounds 21 and 22 and critic CR-43 to CR-51 raised C001-T-131 from M to L (+1: the WebSearch
+error-block change of Q-websearcherr-01 and C001-TS-0692, C001-TS-0693) and added the edge
+C001-T-085 → C001-T-087 (C001-TS-1253, C001-TS-1257 and C001-TS-1335 moved from C001-T-078 to
+C001-T-087). The plan re-review (critic
 CR-12 and CR-14) added C001-T-113 to C001-T-124 and re-estimated C001-T-029, C001-T-042, C001-T-047,
 C001-T-050, C001-T-067, C001-T-071 and C001-T-095. The fix verification (critic CR-19 and CR-20)
 re-estimated C001-T-032 and C001-T-033 (M to S), C001-T-036 (S to L), C001-T-056 and C001-T-081 (M
@@ -658,6 +715,32 @@ so neither re-estimate touches the chain. The other added edges and tasks are of
   C001-TS-02025 and C001-TS-01099 of its `verified_by`). These two cross-milestone edges point
   forward (C001-M-02 to C001-M-07); the longest chain through them reaches C001-T-099 after 18 days,
   against 38 days on the chain above, so the critical path does not change.
+
+The spec revision of 2026-12-02 does not move the chain. Its tasks are leaves before C001-T-101;
+on the same day count the latest ends on day 27.5 (C001-T-129 after C001-T-119), then C001-T-131
+on day 27 (after C001-T-066, at L since Rounds 21 and 22), C001-T-130 on day 26 (after
+C001-T-046), C001-T-128 on day 21.5 (after C001-T-065), C001-T-132 on day 18.5 (after C001-T-030,
+which ends on day 18; plan critic CR-25), C001-T-127 on day 18.5, and C001-T-125 and C001-T-126
+earlier, against 39 days before C001-T-101 on the chain above. The resumed tasks keep their estimates; C001-T-046 gains a comment-only step
+(critic CR-48). Under serial milestones the calendar still grows by their 6 days, because they
+run before C001-M-05.
+
+The edge C001-T-085 → C001-T-087 (Q-clistarrule-01: the unattended CLI runs) is off the chain:
+C001-T-085 ends on day 32 (after C001-T-084 on day 30), so C001-T-087 starts on day 32 instead of
+day 29 and ends on day 34, a leaf before C001-T-101 (day 39). C001-T-085 comes before C001-T-087
+in the hand-off list already.
+
+The Round 23 follow-up does not move the chain either. C001-T-029 ends on day 16.5 and C001-T-073 on
+day 23, so the edge C001-T-029 → C001-T-079 (C001-T-079 starts on day 25) and the edge C001-T-073 →
+C001-T-087 (C001-T-087 starts on day 32) add no wait. C001-T-078 at M ends on day 10 instead of 11,
+before C001-T-079 starts. Both new dependencies lie in earlier milestones and come earlier in the
+hand-off list.
+
+C001-T-133 (Q-redirfix-01) does not move the chain. It starts after C001-T-130 on day 26 and ends
+on day 27. C001-T-085 waits for C001-T-084 until day 30, so the edge C001-T-133 → C001-T-085 adds no
+wait. In the hand-off list C001-T-133 is the last task of C001-M-05, after C001-T-076 and before
+C001-T-077. Under serial milestones its 1 day adds to the calendar. A wait for the re-approval of
+its spec revision past the end of C001-T-076 also adds to the calendar (C001-RISK-029).
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to

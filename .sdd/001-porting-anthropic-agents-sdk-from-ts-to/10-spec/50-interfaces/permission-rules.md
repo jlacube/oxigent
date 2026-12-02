@@ -27,17 +27,31 @@ C001-SPEC-STATES §3).
 
 ## §2 Rule grammar
 ```text
-rule        = tool-name [ "(" specifier ")" ]
+rule        = tool-name [ "(" specifier ")" ]        ; when present, ")" is the rule's last character
 tool-name   = "*" / 1*64( ALPHA / DIGIT / "_" / "-" )
-specifier   = 1*( any character except end of text )   ; the rule's last character is ")"
+specifier   = 1*( balanced / other-char )
+balanced    = "(" *( balanced / other-char ) ")"
+other-char  = any character except "(" and ")"
 ```
 - Leading and trailing white space of the whole rule is removed; nothing else is normalised.
+- **Parentheses** (Q-ruleparens-01, answered by P-01 in Round 19 of the 10-spec questions log, as
+  built). The tool name is the text before the rule's first `(`. The specifier runs from that `(`
+  to the `)` that balances it, which must be the rule's last character; parentheses inside the
+  specifier must therefore balance, quoted or not. `Bash(echo (a))` has the specifier
+  `echo (a)`; `Bash(echo ( )` (unbalanced) and `Bash(echo ))`, `Read(//a)(//b)` (text after the
+  closing `)`) do not parse.
 - `Tool()` (empty specifier), an unbalanced `(`, text after the closing `)`, or a tool name that
   does not match is a parse error: a typed error for options and programmatic settings
   (ERR-CFG-011, C001-REQ-0725), a skipped entry with a warning for files (C001-REQ-0817).
 - Tool names are compared exactly (case-sensitive). `*` matches every tool in deny and ask rules
-  (C001-REQ-0719); an allow rule with `*` in its tool name is ignored with warning
-  `permissions.allow_glob_ignored` (C001-REQ-0720).
+  (C001-REQ-0719).
+- **Star check before the grammar** (C001-REQ-0720; Q-ratifycode-01, ratified by P-01 in Round 18,
+  as built in C001-M-03). It runs on the trimmed rule text before the grammar: when the tool-name
+  part (the text before the first `(`, or the whole text without one) contains `*`, an allow rule
+  is ignored with warning `permissions.allow_glob_ignored` (ERR-DIAG-005), whatever the rest of
+  the text, so `*`, `Web*` and `Web*(x` in an allow rule all give that warning and no parse error.
+  Deny and ask rules go on to the grammar, where only `*` alone is a tool name: deny or ask `*`
+  matches every tool, deny or ask `Web*` is a parse error.
 - A bare tool name matches every call of that tool; in a deny rule it also removes the tool from
   the model's tool definitions (C001-REQ-0717).
 
@@ -45,7 +59,7 @@ specifier   = 1*( any character except end of text )   ; the rule's last charact
 | Tool | Specifier | Matches | Requirement |
 |---|---|---|---|
 | Bash | command pattern; `*` matches any characters including none; a trailing ` *` or `:*` also matches the command without arguments | the matching text of §4.4 of each subcommand | C001-REQ-0726 |
-| Read, Edit | gitignore-style path pattern: `//p` absolute; `/p` relative to the primary working directory; `~/p` relative to the home directory; any other pattern relative to the primary working directory with gitignore semantics (a pattern without `/` matches a name at any depth) | the two normalised forms of the target path (§8), compared under the case rule of §6 (without regard to case on a case-insensitive file system); a pattern that matches a directory also matches every path below it (see "Directory patterns"); `Edit(...)` also matches Write calls; a Read deny also matches Edit and Write targets | C001-REQ-0721, C001-REQ-0722, C001-REQ-0737 |
+| Read, Edit | gitignore-style path pattern: `//p` absolute; `/p` relative to the primary working directory, anchored at both of its forms (§8 "Anchors of relative patterns"); `~/p` relative to the home directory; any other pattern relative to the primary working directory with gitignore semantics (a pattern without `/` matches a name at any depth) | the two normalised forms of the target path (§8), compared under the case rule of §6 (without regard to case on a case-insensitive file system); a pattern that matches a directory also matches every path below it (see "Directory patterns"); `Edit(...)` also matches Write calls; a Read deny also matches Edit and Write targets | C001-REQ-0721, C001-REQ-0722, C001-REQ-0737 |
 | Read (Glob, Grep) | as Read | the search path of Glob and Grep calls (the primary working directory when absent), and as for Read a rule naming a directory also matches a search path below it | C001-REQ-0746 |
 
 **Directory patterns** (C001-REQ-0737; critic CR-22). As in gitignore, a pattern that matches a
@@ -202,31 +216,164 @@ none, and these `git` forms are excluded explicitly: `fetch`, `pull`, `push`, `c
      permission), the resolved form counts as outside every working directory and matches no
      allow rule, so the stricter-outcome rule never approves such a path through membership or
      an allow rule; deny and ask rules still match its lexical form.
+- **Text of the forms** (critic CR-47). Both forms are held, matched and written into rules as
+  text with `/` as separator. On Linux and macOS that text is the path as the operating system
+  gives it. On Windows:
+  - every `\` becomes `/`;
+  - the verbatim prefix `\\?\` that `std::fs::canonicalize` returns is removed when the
+    remainder is a drive path: `\\?\C:\Work\a.txt` has the resolved form `C:/Work/a.txt`. A path
+    with another prefix keeps it, written with `/`: a UNC path `\\srv\share\a` has the lexical
+    form `//srv/share/a` and the resolved form `//?/UNC/srv/share/a`, so its two forms always
+    differ;
+  - the drive letter is upper case in both forms;
+  - every other letter keeps its case: in the lexical form as the path was given (after the Git
+    Bash mapping above), in the resolved form as `std::fs::canonicalize` returns it, which on
+    NTFS is the case stored on disk. The two forms of a path can therefore differ in letter case
+    alone, and Windows compares them without regard to case (§6).
+
+  This is the prefix and drive-letter rule of the canonical path of C001-IF-010 §3, with `/` as
+  separator. A path that is not valid Unicode is converted with `to_string_lossy`.
 - Components compare under the case rule of §6; where the case sensitivity is unknown, each form
   is evaluated both case-sensitively and without regard to case and the stricter outcome applies.
+- **Absolute patterns** (critic CR-47). A `//p` pattern names the path `/p`: the text after `//`,
+  with one `/` put back in front (`//home/u/a.txt` names `/home/u/a.txt`). On Windows, when the
+  text after `//` starts with a drive, the pattern names that drive path instead:
+  `//C:/Work/a.txt`, `//c:/Work/a.txt` and the Git Bash form `//c/Work/a.txt` all name
+  `C:/Work/a.txt`, the drive letter compared upper case. A `//p` pattern has no anchor.
+- **Anchors of relative patterns** (critic CR-47). A Read or Edit pattern relative to the primary
+  working directory (`/p` and the other relative patterns of §3) is anchored at both forms of
+  that directory, its lexical form and its resolved form (only the lexical form when the
+  directory cannot be canonicalised). A `~/p` pattern is anchored the same way at both forms of
+  the home directory. Each form of the target path matches such a pattern when it matches it
+  under either anchor; approval still needs both forms of the path to match (above). Example:
+  under a primary working directory `/var/folders/x/proj`, whose resolved form is
+  `/private/var/folders/x/proj` (macOS), the rule `Read(/a.txt)` matches the lexical form
+  `/var/folders/x/proj/a.txt` under the lexical anchor and the resolved form
+  `/private/var/folders/x/proj/a.txt` under the resolved anchor, and approves the Read.
+  Working-directory membership (next bullet) compares each form with the same form of the
+  working directories instead.
 - Working directories: the primary working directory, the additional-directories option, the
   applied `permissions.additionalDirectories` and directories added by permission updates
   (C001-REQ-0739). Each is held in both forms (lexical and canonical). A path is inside when, in
   the same form, it equals one of them or has it as an ancestor, compared under the case rule.
 
 ## §9 Suggested updates
-For a call that reaches the callback and does not target a protected path, the request carries at
-least one suggestion with destination `Session` that would approve the same call (C001-REQ-0749).
+For a call that reaches the callback, the request carries at least one suggestion with
+destination `Session` that would approve the same call (C001-REQ-0749), except for the calls that
+requirement excludes, which no update of this section would approve:
+
+- a call whose decision reason (C001-IF-001 §8) is `AskRule` or `ProtectedPath`, that is a call
+  that an ask rule or a protected path sent to the ask outcome (C001-REQ-0741, C001-REQ-0772); it
+  carries no suggestion ("Ask rules and protected paths" below);
+- a Bash command that cannot be parsed (§4.1, C001-REQ-0729) or has no subcommand (§4.2);
+- a Bash command with a subcommand whose leading variable assignment is not removed for allow
+  rules (§4.3, C001-REQ-0732);
+- until defect D-012 is fixed, a Bash command with a redirection or `tee` target whose own check
+  (§4.6, C001-REQ-0736) reaches the ask outcome (Bash row of the table below).
+
+What the excluded Bash calls carry is stated in "Excluded Bash calls" below.
+
 Each suggestion is the narrowest rule that approves the call: an `AddRules` update with behavior
 allow that names the call's own target (C001-REQ-0768 for Read, Glob and Grep).
 
 | Call | Suggestion |
 |---|---|
-| Bash | `AddRules { Allow, [Bash(<matching text>)] }` for each subcommand not yet approved |
+| Bash | One `AddRules { Allow, [Bash(<matching text>), …] }` update with one rule for each subcommand not yet approved, each text once; the matching text is the one for allow rules (§4.3, §4.4), so a subcommand that has none gets no rule ("Excluded Bash calls" below). Known gap, defect D-012 (Q-bashredirsuggest-01, answered by P-01 in Round 23 of the 10-spec questions log: fix later): the update names subcommands only, never a Read or Edit rule for a redirection or `tee` target (§4.6), so when such a target gives the ask outcome the update does not approve the call (`make > /tmp/x` gets `Bash(make)`), or there is no suggestion when every subcommand is approved (`echo hi > /tmp/x`). These calls are left out of the promise of C001-REQ-0749 until D-012 is fixed |
 | Write, Edit | `AddRules { Allow, [Edit(/<path relative to the primary working directory>)] }`, or `[Edit(//<absolute path>)]` outside it |
-| Read outside the working directories | `AddRules { Allow, [Read(//<absolute path of the file>)] }` |
-| Glob, Grep outside the working directories | `AddRules { Allow, [Read(//<absolute search path>)] }` (Read rules match the search path, §3, C001-REQ-0746); for a search directory the rule also approves Reads of every path below it (§3, "Directory patterns") |
+| Read | `AddRules { Allow, [Read(/<path relative to the primary working directory>)] }` for a file below that directory, or `[Read(//<absolute path of the file>)]` otherwise |
+| Glob, Grep | `AddRules { Allow, [Read(/<search path relative to the primary working directory>)] }` for a search path below that directory, or `[Read(//<absolute search path>)]` otherwise, the primary working directory itself included (Read rules match the search path, §3, C001-REQ-0746); for a search directory the rule also approves Reads of every path below it (§3, "Directory patterns") |
 | WebFetch | `AddRules { Allow, [WebFetch(domain:<host>)] }` |
 | WebSearch, custom tools | `AddRules { Allow, [<tool name>] }` |
 
-- **Paths in suggested rules** are the lexical form of §8, written with `/` as separator. The
-  pattern characters `*`, `?`, `[`, `]` and `\` in the path are escaped with `\`, so the rule names
-  that path only.
+- **Paths in suggested rules** are the lexical form of §8, in the text of §8 "Text of the forms"
+  (`/` as separator; on Windows an upper-case drive letter and no `\\?\` prefix). `/<path
+  relative to the primary working directory>` is `/` followed by the path's text below that
+  directory; it is used when the path's text starts with the text of that directory's lexical
+  form followed by `/`, compared exactly, so on Windows a path written in another letter case
+  than the directory gets the `//` form, which approves the same call (§8 "Absolute patterns",
+  compared under the case rule of §6). `//<absolute path>` is `//` followed by the path's text
+  without its first `/`, the inverse of §8 "Absolute patterns": `Read(//home/u/.ssh/known_hosts)`,
+  on Windows `Read(//C:/Users/u/notes.txt)`. The pattern characters `*`, `?`, `[`, `]` and `\` in
+  the path are escaped with `\`, so the rule names that path only.
+- **Both forms** (Q-suggestforms-01, answered by P-01 in Round 18 of the 10-spec questions log;
+  defect D-008; critic CR-47, CR-53). §8 approves a Read, Edit, Write, Glob or Grep call only
+  when both forms of its path match an allow rule. The suggested update therefore holds the rule
+  of the table above for the lexical form and, where it differs from that rule, the rule the same
+  table gives for the resolved form (a symbolic link, macOS `/var` and `/private/var`, a Windows
+  8.3 short name). For the resolved form, a path relative to the primary working directory is
+  taken relative to the resolved form of that directory; both rules are written and escaped as
+  above, the resolved form in the text of §8 "Text of the forms". Whether the two rules differ is
+  decided on their texts, compared under the case rule of §6 at the path; differing path forms
+  alone do not add a rule:
+  - on Windows the texts are compared without regard to case, so a path whose two forms differ
+    only in letter case gets one rule: a Read outside the working directories of
+    `C:\Users\u\NOTES.txt`, stored on disk as `notes.txt`, gets `Read(//C:/Users/u/NOTES.txt)`
+    only;
+  - on Linux they are compared exactly;
+  - on macOS, where the case rule is unknown and an approval needs both comparisons, also
+    exactly.
+
+  One rule is enough when the texts are equal: under that comparison a `//` pattern matches both
+  forms, and a `/` pattern matches each form under the anchor of the same form (§8 "Anchors of
+  relative patterns"). The rules form one `AddRules` update, so accepting the suggestion approves
+  the same call (C001-REQ-0749); the approval rule of §8 is unchanged.
+- **Ask rules and protected paths** (C001-REQ-0772; critic CR-46, CR-53; Q-askrulesuggest-01,
+  answered by P-01 in Round 23 of the 10-spec questions log). The request carries no suggestion,
+  an empty `suggestions` list, when the decision reason of the ask outcome (C001-IF-001 §8,
+  `DecisionReason`) is one of these two; the reason alone decides it, whatever the tool and
+  whatever the name of the path:
+  - `AskRule { rule }`: an ask rule sent the call to the ask outcome at step 2 of C001-REQ-0715,
+    before the permission mode (step 3) and the allow rules (step 4), so no allow rule approves
+    the call while that ask rule is in effect, and C001-REQ-0749 excludes it. A suggestion would
+    mislead: in the CLI app, "allow always" would save a rule that never takes effect while the
+    ask rule exists, and the next such call would prompt again (C001-US-1204). The request also
+    carries no blocked path. This holds for a Read inside the working directories, for a Write
+    or Edit call on a protected path, because the ask rule decides before the protected-path
+    check, and for a Bash call that a `Bash` ask rule sent there. Example: under the ask rule
+    `Read(//work/proj/a.txt)`, with the primary working directory `/work/proj`, a Read of
+    `/work/proj/a.txt` reaches the callback with decision reason `AskRule` naming that rule and
+    no suggestion.
+  - `ProtectedPath { path }` (C001-REQ-0741): a write to a protected path that no ask rule sent
+    to the ask outcome first; no allow rule approves it.
+
+  The protected-path check restricts writes only: Write and Edit calls and Bash output
+  redirections (C001-REQ-0741). A Read, Glob or Grep call on a path with a protected name (§6)
+  never gets the decision reason `ProtectedPath`, so the name alone removes no suggestion.
+  Example: with the primary working directory `/work/proj`, the mode `default` and no permission
+  rule set, a Read of `/home/u/.bashrc`, whose two forms are equal, reaches the callback with the
+  decision reason `OutsideWorkingDirectories` and the suggestion
+  `AddRules { Allow, [Read(//home/u/.bashrc)] }`.
+
+  Code change for C001-T-130: as built (`crates/oxigent-core/src/permission/engine.rs` ›
+  `Inner::suggestions`), the early return without suggestions covers `ProtectedPath` only, and
+  an `AskRule` call gets the update of the table above. The change adds `AskRule` to that early
+  return (one match arm, and the function's doc comment), with a test that a call sent by an ask
+  rule carries an empty `suggestions` list.
+- **Excluded Bash calls** (critic CR-52; Q-bashassignsuggest-01, answered by P-01 in Round 24 of
+  the 10-spec questions log: "Fold into D-012"). The Bash calls that C001-REQ-0749 excludes carry
+  what the Bash row of the table gives them. As built (`crates/oxigent-core/src/permission/engine.rs`
+  › `Inner::suggestions`; `crates/oxigent-core/src/permission/bash/model.rs` ›
+  `SubCommand::matching_text`):
+  - a command that cannot be parsed (§4.1), or that has no subcommand (§4.2), carries an empty
+    `suggestions` list;
+  - a subcommand whose leading assignment §4.3 does not remove for allow rules has no matching
+    text for allow rules, so the update names no rule for it and names the other subcommands not
+    yet approved. `FOO=bar make` carries an empty list. `FOO=bar make && cargo build`, with
+    neither subcommand approved, carries `AddRules { Allow, [Bash(cargo build)] }`, which does
+    not approve the call: in the CLI app, "allow always" saves that rule, and the next such call
+    is asked again;
+  - a command with a redirection or `tee` target: the known gap of the Bash row (D-012).
+
+  The empty lists are correct: no update of this section would approve those calls, and the CLI
+  app then withholds "allow always" (C001-TS-1235).
+
+  **Known gap:** a list that names other subcommands of a call with an excluded subcommand, as for
+  `FOO=bar make && cargo build`, is defect D-013 in `change.md`. P-01 folded it into D-012; both
+  are fixed before C001-M-06 (Q-redirfix-01, answered by P-01 in Round 7 of the 20-plan questions
+  log), with a revision of this section and of C001-REQ-0749. Until then a test expects the lists
+  above. Because §4.3 lets no allow rule match the excluded subcommand, that revision can either
+  give such a call an empty list or change §4.3 (C001-REQ-0732); no `AddRules` update approves it
+  under the present §4.3.
 - **Never suggested:** `AddDirectories`, `RemoveDirectories`, `ReplaceRules`, `RemoveRules` and
   `SetMode`. Accepting a suggestion therefore never adds a working directory. For example, a Read
   of `~/.ssh/known_hosts` suggests `Read(//home/<user>/.ssh/known_hosts)`, not the directory

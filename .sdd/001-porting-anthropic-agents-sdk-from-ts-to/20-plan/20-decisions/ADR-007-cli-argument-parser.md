@@ -82,3 +82,36 @@ Rules fixed by this decision:
   - `rust-version` at or below the C001-NFR-010 toolchain;
   - grouped short flags, `-Cdir`, `--flag=value` and `--` in the pinned version;
   - a Windows test with an argument that is not valid UTF-8 (C001-NFR-015).
+
+## Amendments
+
+The decision text above is unchanged. The notes below take precedence where they differ from it.
+
+### 2026-12-02 — Rule 2, star allow rules skip `from_str` (Q-clistarrule-01)
+
+- **Amends:** rule 2 (parse step), the bullet "rule values are parsed with
+  `PermissionRule::from_str` inside this step", and the matching value-rules bullet of "Context and
+  problem". The choice of `lexopt` and the rest of rules 1 to 4 stand.
+- **Decider:** P-01, Q-clistarrule-01, Round 21 of the
+  [10-spec questions log](../../10-spec/questions-log.md), answer (verbatim) "Star check first
+  (Recommended)".
+- **Why:** under the bullet as written, `--allowed-tools Web*` gave exit code 2, while the
+  `allowed_tools` option that the flag feeds (C001-REQ-1224) ignores the same allow rule with
+  warning ERR-DIAG-005 (C001-REQ-0720, ratified under Q-ratifycode-01).
+- **Amended rule:** inside the parse step, still pure and before any SDK call:
+  - an `--allowed-tools` value whose tool-name part (the text before its first `(`, or the whole
+    value without one) contains `*` is kept as given, is not parsed and raises no `UsageError`. It
+    goes to `allowed_tools`, where the SDK ignores it and emits ERR-DIAG-005; the diagnostic sink
+    writes that as a `warning:` line, and the exit code stays that of the run;
+  - every other `--allowed-tools` value, and every `--disallowed-tools` value, is parsed with
+    `PermissionRule::from_str` as before; a value that does not parse is a `UsageError` with
+    ERR-CLI-001 and exit code 2 (C001-REQ-1235). Deny rules have no star check, so
+    `--disallowed-tools Web*` stays a usage error (C001-IF-011 §2).
+- **Where the test lives:** own code in the parse step of the cli crate, the same text test as
+  C001-IF-011 §2 "Star check before the grammar". The cli crate uses only the public API
+  (C001-NFR-013), which has no function for this test, and this note adds none.
+- **Consequences:** the CLI and the SDK option agree on every allow rule. The SDK never refuses a
+  rule flag's value with ERR-CFG-011 (exit code 3). The parse step gains one branch and its tests.
+- **Contract:** C001-IF-004 "Synopsis", "Rule values" (spec revision of 2026-12-02).
+- **Components:** C001-COMP-015.
+- **Tasks:** C001-T-078.

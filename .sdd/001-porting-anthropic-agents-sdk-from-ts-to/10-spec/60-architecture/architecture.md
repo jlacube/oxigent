@@ -62,11 +62,11 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-003 — Agent runtime
 - **Name:** Agent runtime (crate `oxigent-core`, session and turn engine)
 - **Status:** new
-- **Responsibility:** runs one session per tokio task: the turn state machine (C001-SPEC-STATES §1), message production and ordering, pending inputs, max-turns and budget limits, refusal fallback, interrupt, cancellation and drop, result messages, permission-denied messages and diagnostics dispatch; composes the other core components.
+- **Responsibility:** runs one session per tokio task: the turn state machine (C001-SPEC-STATES §1), message production and ordering, pending inputs, max-turns and budget limits, refusal fallback, interrupt, cancellation and drop, result messages, permission-denied messages and diagnostics dispatch; composes the other core components. Holds the session's secondary-request ledger (module `oxigent_core::session::ledger`), shared with the web tools of C001-COMP-013: it drains the usage they push into the run's usage and cost after each tool batch and at the end of the turn, numbers the turns so that a per-turn limit starts again in each turn, and records the model of the latest agent-loop request (C001-REQ-0627, C001-REQ-0624, C001-REQ-0626; Q-ratifycode-01, code `c50e7b1`).
 - **Realizes:** C001-REQ-0101, C001-REQ-0102, C001-REQ-0103, C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0107, C001-REQ-0108, C001-REQ-0109, C001-REQ-0110, C001-REQ-0111, C001-REQ-0112, C001-REQ-0113, C001-REQ-0114, C001-REQ-0115, C001-REQ-0119, C001-REQ-0120, C001-REQ-0121, C001-REQ-0124, C001-REQ-0125, C001-REQ-0126, C001-REQ-0127, C001-REQ-0128, C001-REQ-0131, C001-REQ-0132, C001-REQ-0133, C001-REQ-0134, C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0145, C001-REQ-0146, C001-REQ-0151, C001-REQ-0152, C001-REQ-0214, C001-REQ-0220, C001-REQ-0225, C001-REQ-0524, C001-REQ-0627, C001-REQ-0712, C001-REQ-0716, C001-REQ-0753, C001-REQ-0765, C001-REQ-0766, C001-REQ-0902, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-009
 - **Interfaces:** C001-IF-003 (produces); C001-IF-001 through C001-COMP-014
 - **Depends on:** C001-COMP-001, C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-006, C001-COMP-007, C001-COMP-008, C001-COMP-009, C001-COMP-010
-- **Owned data:** Session runtime state, Turn, pending inputs, conversation, session totals
+- **Owned data:** Session runtime state, Turn, pending inputs, conversation, session totals, secondary-request ledger
 
 ### C001-COMP-004 — Tool framework
 - **Name:** Tool framework (crate `oxigent-core`)
@@ -81,7 +81,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 - **Name:** Permission engine (crate `oxigent-core`)
 - **Status:** new
 - **Responsibility:** decides every tool call in the order of C001-REQ-0715: rules, modes, protected paths, working directories, Bash command analysis, built-in approvals, the permission callback and permission updates; keeps rules and directories per layer, suggests only the narrowest rule naming the call's target, and applies each permission update to the target layer of its destination only, keeping the session layer and failed saves in effect across reloads (C001-IF-011 §9, §10); evaluates paths in lexical and resolved form under the file system's case rule; re-checks a callback-changed input against deny rules; enforces the bypass conditions. Bash commands are analysed through an adapter module that turns the syntax tree of the third-party parser (`brush-parser` in bash mode, `ParserOptions { posix_mode: false, sh_mode: false }`, adopted by the C001-T-004 spike) into the engine's own command model of C001-IF-011 §4; third-party parser types stay inside that adapter, and the engine, the Bash tool and every signature outside the adapter work on the command model only (C001-ADR-002, recorded under Q-specrev-01; C001-CON-12).
-- **Realizes:** C001-REQ-0324, C001-REQ-0603, C001-REQ-0604, C001-REQ-0605, C001-REQ-0701, C001-REQ-0702, C001-REQ-0703, C001-REQ-0704, C001-REQ-0705, C001-REQ-0706, C001-REQ-0707, C001-REQ-0708, C001-REQ-0709, C001-REQ-0710, C001-REQ-0711, C001-REQ-0713, C001-REQ-0714, C001-REQ-0715, C001-REQ-0719, C001-REQ-0720, C001-REQ-0721, C001-REQ-0722, C001-REQ-0723, C001-REQ-0724, C001-REQ-0725, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0731, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0737, C001-REQ-0738, C001-REQ-0739, C001-REQ-0740, C001-REQ-0741, C001-REQ-0742, C001-REQ-0744, C001-REQ-0745, C001-REQ-0746, C001-REQ-0747, C001-REQ-0748, C001-REQ-0749, C001-REQ-0752, C001-REQ-0754, C001-REQ-0755, C001-REQ-0756, C001-REQ-0757, C001-REQ-0758, C001-REQ-0762, C001-REQ-0767, C001-REQ-0768, C001-REQ-0769, C001-REQ-0770, C001-REQ-0771, C001-REQ-0914
+- **Realizes:** C001-REQ-0324, C001-REQ-0603, C001-REQ-0604, C001-REQ-0605, C001-REQ-0701, C001-REQ-0702, C001-REQ-0703, C001-REQ-0704, C001-REQ-0705, C001-REQ-0706, C001-REQ-0707, C001-REQ-0708, C001-REQ-0709, C001-REQ-0710, C001-REQ-0711, C001-REQ-0713, C001-REQ-0714, C001-REQ-0715, C001-REQ-0719, C001-REQ-0720, C001-REQ-0721, C001-REQ-0722, C001-REQ-0723, C001-REQ-0724, C001-REQ-0725, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0731, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0737, C001-REQ-0738, C001-REQ-0739, C001-REQ-0740, C001-REQ-0741, C001-REQ-0742, C001-REQ-0744, C001-REQ-0745, C001-REQ-0746, C001-REQ-0747, C001-REQ-0748, C001-REQ-0749, C001-REQ-0752, C001-REQ-0754, C001-REQ-0755, C001-REQ-0756, C001-REQ-0757, C001-REQ-0758, C001-REQ-0762, C001-REQ-0767, C001-REQ-0768, C001-REQ-0769, C001-REQ-0770, C001-REQ-0771, C001-REQ-0772, C001-REQ-0914
 - **Interfaces:** C001-IF-011, C001-IF-001 (§8)
 - **Depends on:** C001-COMP-001, C001-COMP-006
 - **Owned data:** PermissionContext (mode, rules, working directories, bypass opt-in), session permission updates, denial list of the turn, Bash command model
@@ -152,11 +152,11 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-013 — Web tools
 - **Name:** Web tools (crate `oxigent-tools`: WebFetch, WebSearch)
 - **Status:** new
-- **Responsibility:** fetches approved pages from the user's machine and answers through a secondary request; refuses loopback, unspecified and link-local hosts and the two cloud metadata addresses outside the link-local ranges, literally and after resolution, whatever approved the call; connects directly to the checked, pinned addresses by default, and through a proxy only with the application's opt-in (literal checks only); routes every lookup and connection through the connection seam used by C001-NFR-006 tests (C001-IF-012 §10); refuses a content-coded body and caps the page body at 10 MiB after the status and media-type checks, decodes the declared charset with `encoding_rs` and converts HTML with an own converter on the html5ever tokenizer (C001-T-005 outcome, `docs/dependencies.md`); searches through a secondary request with the server-side web search tool; adds their usage to the run.
+- **Responsibility:** fetches approved pages from the user's machine and answers through a secondary request; refuses loopback, unspecified and link-local hosts and the two cloud metadata addresses outside the link-local ranges, literally and after resolution, whatever approved the call; connects directly to the checked, pinned addresses by default, and through a proxy only with the application's opt-in (literal checks only); routes every lookup and connection through the connection seam used by C001-NFR-006 tests (C001-IF-012 §10); refuses a content-coded body and caps the page body at 10 MiB after the status and media-type checks, decodes the declared charset with `encoding_rs` and converts HTML with an own converter on the html5ever tokenizer (C001-T-005 outcome, `docs/dependencies.md`); searches through a secondary request with the server-side web search tool (`web_search_20250305`, C001-IF-014 §6); pushes the usage of every secondary response to the session's secondary-request ledger of C001-COMP-003, which carries it into the run, and counts WebSearch calls per turn by the ledger's turn number (C001-REQ-0627, C001-REQ-0624; Q-ratifycode-01, code `c50e7b1`).
 - **Realizes:** C001-REQ-0601, C001-REQ-0602, C001-REQ-0606, C001-REQ-0607, C001-REQ-0608, C001-REQ-0609, C001-REQ-0610, C001-REQ-0611, C001-REQ-0612, C001-REQ-0613, C001-REQ-0614, C001-REQ-0615, C001-REQ-0616, C001-REQ-0617, C001-REQ-0618, C001-REQ-0619, C001-REQ-0620, C001-REQ-0621, C001-REQ-0622, C001-REQ-0623, C001-REQ-0624, C001-REQ-0625, C001-REQ-0626, C001-REQ-0627, C001-REQ-0628, C001-REQ-0629, C001-REQ-0630, C001-REQ-0631, C001-REQ-0632, C001-REQ-0633, C001-REQ-0634, C001-REQ-0635, C001-NFR-006
 - **Interfaces:** C001-IF-012, C001-IF-013, C001-IF-014
-- **Depends on:** C001-COMP-002, C001-COMP-004
-- **Owned data:** WebFetch content cache (process memory, 15 minutes), per-turn search counter
+- **Depends on:** C001-COMP-002, C001-COMP-003 (secondary-request ledger only), C001-COMP-004
+- **Owned data:** WebFetch content cache (process memory, 15 minutes), per-turn search counter (keyed by the ledger's turn number)
 
 ### C001-COMP-014 — SDK facade
 - **Name:** SDK facade (crate `oxigent`)
@@ -208,6 +208,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 | Model table | C001-COMP-002 | Compiled into `oxigent-model` (C001-IF-015) | Per release |
 | Credentials | C001-COMP-010 | Memory only, `Secret` type | Session lifetime |
 | WebFetch cache | C001-COMP-013 | Process memory | 15 minutes per URL |
+| Secondary-request ledger (usage of WebFetch and WebSearch secondary responses not yet drained, turn number, model of the latest agent-loop request) | C001-COMP-003; filled by C001-COMP-013 | Process memory | Session lifetime; usage drained after each tool batch and at turn end |
 | Context account, system prompt snapshot, project context | C001-COMP-008, C001-COMP-009 | Memory; prompt snapshot also in the transcript | Session lifetime |
 
 ## 5. Deployment view
@@ -353,6 +354,66 @@ bad reports (critic CR-25); the epilogue runs under `set +eu` with its redirecti
 cap comes after the redirect, status and media-type checks, counts the bytes received, and page
 requests decode no content coding and refuse a content-coded body (CR-30, C001-REQ-0635).
 
+Settled in the revision for the implementer hand-off after C001-M-04
+(`docs/handoffs/chg-001-spec-revision-handoff.md`), applying P-01's answers of Rounds 17 to 20 of
+the 10-spec questions log and P-01's decision on defect D-011, which is recorded in that hand-off
+(§2 D-011), not in the questions log:
+
+- one error enum for the functions of `oxigent`; the protocol crate's errors convert with `From`,
+  `ProtocolError` into the new `Error::Protocol` (ERR-INP-002) (Q-errscope-01, D-003; C001-IF-001
+  §13, C001-IF-002 §1);
+- optional `reviewed`, `price_tiers` and `thinking.disabled` in the model table (Q-modeltable-01,
+  D-002; C001-IF-015);
+- suggested Read and Edit updates holding one rule per path form (Q-suggestforms-01, D-008;
+  C001-IF-011 §9); `env` stripped for the Bash exit-code rule only (Q-envexit-01, D-010;
+  C001-IF-012 §9); the key-helper warning naming the credential source (Q-keyhelpertext-01,
+  D-009; `errors.md` ERR-DIAG-009);
+- update locks that wait for up to 5 s with the operating system's blocking lock call, with no
+  polling interval (D-011; C001-IF-010 §5). P-01 on 2026-12-02: "make waiting writers take turns
+  fairly, or use a blocking lock wait" (`docs/handoffs/chg-001-spec-revision-handoff.md` §2
+  D-011). The revision takes the second alternative, the blocking lock wait (code `f254486`), and
+  does not claim the first: the order in which waiting writers get the lock is the operating
+  system's, and the 5 s deadline bounds the wait on every platform (C001-IF-010 §5, critic CR-48);
+- recorded as built (Q-serdeasbuilt-01, Q-diagserde-01, Q-modechangemsg-01, Q-ruleparens-01;
+  C001-IF-002 §1, §4, §7, C001-IF-011 §2): unknown fields kept on message-level structs only,
+  required nullable fields written as `null`, the closed `DiagnosticCode` enum with a text form
+  and no serde form, the permission-mode change reported by the `status` message, balanced
+  parentheses in rule specifiers;
+- the seven decisions taken in code, ratified (Q-ratifycode-01): the pinned WebSearch tool
+  version (C001-IF-014 §6, settling C001-ADR-001 follow-up 2), the media-type text for a response
+  refused for both media type and coding (C001-IF-012 §10, CR-42), the failure kinds of secondary
+  requests and the WebFetch proxy failure text (C001-IF-012 §10, §11; `errors.md`), the star
+  check before the rule grammar (C001-IF-011 §2), the session's secondary-request ledger
+  (C001-COMP-003, C001-COMP-013) and the bare-deny filter after tool registration (C001-IF-012
+  §1).
+
+Settled in the same revision, applying P-01's answers of Rounds 21 to 23 of the 10-spec questions
+log:
+
+- an `--allowed-tools` value whose tool-name part contains `*` is not parsed by the CLI app and
+  goes to the SDK, which ignores the allow rule with warning ERR-DIAG-005, so it is no usage error
+  (Q-clistarrule-01; C001-IF-004 "Rule values", amendment of C001-ADR-007 rule 2);
+- WebSearch keeps the results received when the secondary response also holds error blocks; an
+  error result of kind `network_failure` (ERR-TOOL-020) naming the `error_code` only when no
+  search result arrived (Q-websearcherr-01, critic CR-43, amending Q-ratifycode-01 for WebSearch;
+  C001-IF-012 §11);
+- no suggested update for a call that an ask rule sent to the permission callback, as for a write
+  that a protected path sent there; the decision reason (`AskRule`, `ProtectedPath`) decides, not
+  the name of the path (Q-askrulesuggest-01, critic CR-46, CR-53; C001-IF-011 §9, C001-IF-001 §8),
+  with a code change in C001-T-130;
+- suggestions for Bash calls whose redirection or `tee` target gives the ask outcome stay a known
+  gap, recorded as defect D-012 on C001-REQ-0749 and fixed later (Q-bashredirsuggest-01;
+  C001-IF-011 §9, Bash row), before C001-M-06 (Q-redirfix-01, Round 7 of the 20-plan questions
+  log).
+
+Settled in the same revision, applying P-01's answer in Round 24 of the 10-spec questions log:
+
+- a Bash call with a subcommand whose leading assignment no allow rule can match carries the
+  suggestions as built: an empty list, or rules for its other subcommands, which do not approve
+  the call (`FOO=bar make && cargo build` gets `Bash(cargo build)`). The partial list is defect
+  D-013, folded into D-012 and fixed with it (Q-bashassignsuggest-01, critic CR-52; C001-IF-011 §9
+  "Excluded Bash calls").
+
 ## 7. Constraints
 See [constraints.md](constraints.md).
 
@@ -404,6 +465,7 @@ flowchart LR
   C001_COMP_012 --> C001_COMP_004
   C001_COMP_012 --> C001_COMP_016
   C001_COMP_013 --> C001_COMP_002
+  C001_COMP_013 --> C001_COMP_003
   C001_COMP_013 --> C001_COMP_004
   C001_COMP_003 --> C001_COMP_001
   C001_COMP_003 --> C001_COMP_002

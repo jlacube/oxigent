@@ -136,18 +136,23 @@ Scenario: C001-TS-0510 — Timeout after partial output
 #### C001-AC-0506.1 — A non-zero exit marks the result as an error, except exit code 1 of the listed commands
 ```gherkin
 Scenario Outline: C001-TS-0511 — Non-zero exit codes that mark an error
-  Given the file "W/file.txt" contains "alpha\n"
+  Given the file "W/file.txt" contains "alpha\n" and the file "W/other.txt" contains "gamma\n"
   When the model calls Bash with command "<command>"
   Then the tool result is an error result of kind command_failed that holds the exit code <code>
 
   Examples:
-    | command                     | code |
-    | exit 2                      | 2    |
-    | false                       | 1    |
-    | grep zzz missing.txt        | 2    |
-    | true; grep zzz file.txt     | 1    |
-    | cat file.txt \| grep zzz    | 1    |
+    | command                            | code |
+    | exit 2                             | 2    |
+    | false                              | 1    |
+    | grep zzz missing.txt               | 2    |
+    | true; grep zzz file.txt            | 1    |
+    | cat file.txt \| grep zzz           | 1    |
+    | env -u FOO diff file.txt other.txt | 1    |
 ```
+The row `env -u FOO diff file.txt other.txt` is a leading `env` followed by an option: it is not
+stripped for the exit-code rule (C001-IF-012 §9, Q-envexit-01), so the command name stays `env`.
+The option `-u` stands for any `env` option; it is used instead of `-i` because it keeps `PATH`,
+so `diff` is found and exits with 1 on every CI platform.
 
 ```gherkin
 Scenario Outline: C001-TS-0512 — Exit code 1 of a listed command is a valid result
@@ -172,8 +177,11 @@ Scenario Outline: C001-TS-0512 — Exit code 1 of a listed command is a valid re
     | LC_ALL=C grep zzz file.txt       |
     | timeout 5 grep zzz file.txt      |
     | env FOO=1 diff file.txt other.txt |
+    | env FOO=1 BAR=2 diff file.txt other.txt |
 ```
-The `rg` row runs where `rg` is installed on the CI image; the `find` row needs a `find` that
+The `env` rows hold because a leading `env` without options is stripped together with its
+`NAME=value` operands for the exit-code rule only (C001-IF-012 §9, Q-envexit-01); an `env` with
+an option keeps `env` as the command name (C001-TS-0511). The `rg` row runs where `rg` is installed on the CI image; the `find` row needs a `find` that
 exits with 1 for a missing start directory (GNU find and BSD find both do).
 
 ## C001-REQ-0507

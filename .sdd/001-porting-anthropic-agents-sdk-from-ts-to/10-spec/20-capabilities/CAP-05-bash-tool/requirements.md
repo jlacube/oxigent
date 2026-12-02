@@ -64,8 +64,8 @@ effective `env` entries, empty base environment, shell-not-found error kind) bel
 
 ### C001-REQ-0506 — Mark a failing command as an error
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF a command exits with a non-zero exit code, THEN THE Bash tool SHALL mark the tool result as an error, except when the exit code is 1 and the first command word of the command, after leading variable assignments and wrapper commands are removed per C001-IF-011 §4.3, is `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test` or `[`, or is `git` followed by the argument `diff` or `grep`.
-- **Rationale:** RC-16 (exit code 1 counts as a valid result only for the listed commands). "Starts with" is decided on the first subcommand (C001-IF-011 §4.2) as C001-IF-012 §9 states, so `cat f | grep x` is decided on `cat` and `timeout 5 grep x f` on `grep`. Error kind `command_failed` (ERR-TOOL-019).
+- **Statement:** IF a command exits with a non-zero exit code, THEN THE Bash tool SHALL mark the tool result as an error, except when the exit code is 1 and the first command word of the command, after leading variable assignments and wrapper commands are removed per C001-IF-011 §4.3 and a leading `env` without options is removed together with its `NAME=value` assignments, is `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test` or `[`, or is `git` followed by the argument `diff` or `grep`.
+- **Rationale:** RC-16 (exit code 1 counts as a valid result only for the listed commands). "Starts with" is decided on the first subcommand (C001-IF-011 §4.2) as C001-IF-012 §9 states, so `cat f | grep x` is decided on `cat` and `timeout 5 grep x f` on `grep`. Error kind `command_failed` (ERR-TOOL-019). The `env` removal: Q-envexit-01 (10-spec questions-log Round 18, defect D-010), so `env FOO=1 diff a b` is decided on `diff`, while `env -i diff a b` keeps `env` as its command word. It applies to this exit-code rule only; the permission analysis keeps `env` as the command name (C001-IF-011 §4.3 unchanged; procedure in C001-IF-012 §9).
 - **Stories:** C001-US-0501
 - **Priority:** Must
 - **Acceptance:** C001-AC-0506.1
