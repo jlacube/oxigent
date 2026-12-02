@@ -235,12 +235,15 @@ async fn bash_run_timeout_after_partial_output_ts_0510() {
 async fn bash_run_non_zero_exit_codes_that_mark_an_error_ts_0511() {
     let cwd = workdir("ts0511");
     std::fs::write(cwd.join("file.txt"), "alpha\n").unwrap();
+    std::fs::write(cwd.join("other.txt"), "gamma\n").unwrap();
     for (command, code) in [
         ("exit 2", 2),
         ("false", 1),
         ("grep zzz missing.txt", 2),
         ("true; grep zzz file.txt", 1),
         ("cat file.txt | grep zzz", 1),
+        // An `env` followed by an option keeps `env` as the command name (Q-envexit-01).
+        ("env -u FOO diff file.txt other.txt", 1),
     ] {
         let block = bash(&cwd, json!({"command": command})).await;
         assert!(block.is_error, "{command}");
@@ -298,6 +301,10 @@ async fn bash_run_exit_1_of_a_listed_command_is_valid_ts_0512() {
         "find missing-dir -name x",
         "LC_ALL=C grep zzz file.txt",
         "timeout 5 grep zzz file.txt",
+        // A leading `env` without options is stripped with its operands for the exit-code rule
+        // only (C001-IF-012 §9, Q-envexit-01; defect D-010).
+        "env FOO=1 diff file.txt other.txt",
+        "env FOO=1 BAR=2 diff file.txt other.txt",
     ] {
         if command.starts_with("rg ") && !rg {
             eprintln!("rg is not installed on this runner; row skipped");
@@ -315,18 +322,6 @@ async fn bash_run_exit_1_of_a_listed_command_is_valid_ts_0512() {
         );
         assert!(!block.is_error, "{command}: {}", text(&block));
     }
-    // The row "env FOO=1 diff file.txt other.txt" conflicts with C001-IF-011 §4.3, which does not
-    // strip env (defect D-010): by the interface its exit 1 is an error result.
-    let block = bash(
-        &cwd,
-        json!({"command": "env FOO=1 diff file.txt other.txt"}),
-    )
-    .await;
-    assert_eq!(
-        block.error_kind,
-        Some(ToolErrorKind::CommandFailed),
-        "D-010 row"
-    );
 }
 
 fn which(name: &str) -> bool {

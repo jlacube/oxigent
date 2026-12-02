@@ -164,7 +164,12 @@ impl WebSearchTool {
         }
     }
 
-    /// Sends the request and collects (title, url) of the search results.
+    /// Sends the request, reads every event of the response (so its whole usage reaches the
+    /// ledger, C001-REQ-0627) and collects (title, url) of the search results of every
+    /// `web_search_tool_result` block. Error blocks are ignored when any result arrived; with no
+    /// result, the first error block's code ends the call as a `network_failure`
+    /// (C001-IF-012 §11 "Error blocks", Q-websearcherr-01). `server_tool_unavailable` is the HTTP
+    /// 400 answer only.
     async fn search(
         &self,
         body: Value,
@@ -195,6 +200,7 @@ impl WebSearchTool {
             .await
             .map_err(|e| failed(&e))?;
         let mut results: Vec<(String, String)> = Vec::new();
+        let mut first_error: Option<String> = None;
         while let Some(event) = stream.next().await {
             let event = event.map_err(|e| failed(&e))?;
             usage.observe(&event);
@@ -218,15 +224,19 @@ impl WebSearchTool {
                     }
                 }
                 error => {
-                    let code = error["error_code"].as_str().unwrap_or("unknown");
-                    return Err(output(
-                        format!("Web search is unavailable: {code}"),
-                        Some(ToolErrorKind::ServerToolUnavailable),
-                    ));
+                    first_error.get_or_insert_with(|| {
+                        error["error_code"].as_str().unwrap_or("unknown").to_owned()
+                    });
                 }
             }
         }
-        Ok(results)
+        match first_error {
+            Some(code) if results.is_empty() => Err(output(
+                format!("The search failed: {code}"),
+                Some(ToolErrorKind::NetworkFailure),
+            )),
+            _ => Ok(results),
+        }
     }
 }
 

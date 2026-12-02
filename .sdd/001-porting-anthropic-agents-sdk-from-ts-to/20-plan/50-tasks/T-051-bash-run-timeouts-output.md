@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: blocked
+status: done
 depends_on: [C001-T-022, C001-T-039, C001-T-043, C001-T-049]
 implements: [C001-REQ-0501, C001-REQ-0503, C001-REQ-0504, C001-REQ-0505, C001-REQ-0506, C001-REQ-0322, C001-REQ-0323]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0501, C001-TS-0502, C001-TS-0503, C001-TS-0504, C001-TS-05
 components: [C001-COMP-012]
 risk_refs: []
 estimate: L
-report: { commit: c289ef9, completed_at: null, notes: "blocked: Spec defect D-010: the env row of C001-TS-0512 conflicts with C001-IF-011 §4.3 (env is not stripped); all other scenarios green in CI (991a0e5)" }
+report: { commit: b9ef9a6, completed_at: 2026-12-02, notes: "env without options stripped for the exit-code rule only (D-010); TS-0511/0512 revised rows; rest green since 991a0e5" }
 ---
 
 # C001-T-051 — Bash tool: run, timeouts, exit-code classification and bounded output

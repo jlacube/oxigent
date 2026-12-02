@@ -32,6 +32,8 @@ Requirements: [requirements.md](requirements.md). TS IDs of this capability use 
   doubled base reaches 32000 ms is therefore exactly 32000 ms.
 - `@unix` — the examples run on the Linux and macOS jobs only: they set an upper-case and a
   lower-case environment variable of the same name, which Windows cannot hold at once.
+- `@unit` — the scenario runs as a unit test of the internal function it names, because no
+  end-to-end run reaches the behaviour (the note below the scenario says why), as in C001-CAP-06.
 - Proxy-value scenarios (C001-REQ-0239, C001-REQ-0240): unless a scenario says otherwise, the four
   proxy variables `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY` and `http_proxy` and `NO_PROXY` are
   unset, and the base URL is the mock server's `http://127.0.0.1:<port>` URL. A TCP listener on
@@ -756,14 +758,21 @@ Scenario Outline: C001-TS-02095 — Disabled thinking on a model whose table ent
     | "up_to_effort_high"  | max    | no thinking parameter                     | 1        |
 ```
 ```gherkin
-@mock-http
+@unit
 Scenario: C001-TS-02096 — An effort level left out does not count against disabled thinking
-  Given diagnostics are enabled, the thinking mode disabled, the effort option "max" and a model whose model-table entry has thinking.disabled "up_to_effort_high" and the effort levels ["low", "medium", "high"]
-  When the developer runs query() with the prompt "Hi"
-  Then the request carries no effort parameter
-  And the request carries the thinking parameter {"type": "disabled"}
-  And the diagnostics receive one warning with the code "model.unsupported_parameter" naming the effort parameter and none naming the thinking parameter
+  Given a model table valid against C001-IF-015 that the test builds in place of the release table, whose entry for the model in use has thinking.disabled "up_to_effort_high" and the effort levels ["low", "medium", "high"]
+  And the thinking mode disabled and the effort option "max"
+  When the test calls the request assembly function of C001-COMP-002 for that model with that table
+  Then the assembled request carries no effort parameter
+  And the assembled request carries the thinking parameter {"type": "disabled"}
+  And request assembly returns one left-out parameter with the code "model.unsupported_parameter" naming the effort parameter, and none naming the thinking parameter
 ```
+Below the system boundary (critic CR-58): an end-to-end run cannot reach this case, because no
+model of the release table has this entry and `query()` takes no other table (D-015,
+Q-ts02096level-01). The left-out parameter in the last step is the entry that request assembly
+returns, not the warning diagnostic of C001-REQ-0219; the emission of a left-out parameter as a
+warning diagnostic is shown at the boundary by TS-02036 and TS-02095. A refactoring that keeps the
+outcome may rename the function TS-02096 names.
 ```gherkin
 @mock-http
 Scenario: C001-TS-02037 — A model absent from the table gets the parameters unchanged
@@ -1301,3 +1310,6 @@ or caller identities; credential selection from untrusted project files (workspa
 C001-DEC-009) is the one authorization concern and is covered for C001-REQ-0203 and
 C001-REQ-0207. The credential that a redirect could carry to another host is the abuse case of
 C001-REQ-0241 (TS-02092, TS-02093).
+
+TS-02096 (`@unit`) appears in the C001-REQ-0219 row as a check below the system boundary; the
+boundary outcomes of that requirement are TS-02036, TS-02037 and TS-02095.

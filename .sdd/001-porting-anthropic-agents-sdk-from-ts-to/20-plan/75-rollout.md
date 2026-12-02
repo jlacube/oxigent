@@ -64,8 +64,10 @@ C001-M-05. Reasons:
 
 Procedure: steps 1 to 5 above, with the revised C001-M-04 exit of `10-strategy.md` §3 in step 1,
 the workspace version `0.1.0-alpha.4.1` in step 2, the CHANGELOG section of that version and the parity notes of the revised requirements in step 3,
-and the tag `v0.1.0-alpha.4.1` in step 4. The milestone report of step 5 names the revision
-decisions (10-spec questions-log Rounds 17 to 24) and the `bench` p95 values. It also states that
+and the tag `v0.1.0-alpha.4.1` in step 4. That CHANGELOG section names the schema change of D-014
+(Q-streamevent-01): `message.schema.json` accepts `ping` and later stream event types, but not
+`error`. The milestone report of step 5 names the revision decisions (10-spec questions-log
+Rounds 17 to 26) and the `bench` p95 values. It also states that
 defects D-012 and D-013 remain open in this tag and are fixed in C001-M-05 (C001-T-133;
 Q-redirfix-01, 20-plan questions-log Round 7). C001-RB-001 applies to this tag as to any other.
 

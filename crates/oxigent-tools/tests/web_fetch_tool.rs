@@ -960,3 +960,74 @@ async fn web_fetch_tool_no_accept_encoding_on_a_direct_request_ts_0686() {
     assert!(head.starts_with("get /faq.txt "), "{head}");
     assert!(!head.contains("accept-encoding"), "{head}");
 }
+
+// ---- C001-T-131: ratified rules (Q-ratifycode-01) -------------------------------------------
+
+#[tokio::test]
+async fn web_fetch_tool_media_type_text_wins_over_content_coding_ts_0687() {
+    let (page, stats) = framed(
+        200,
+        &[("Content-Type", "image/png"), ("Content-Encoding", "gzip")],
+        Framing::HoldBack(2048),
+    )
+    .await;
+    let w = world_at(page);
+    let out = call_soon(&w, "http://docs.example.test/logo").await;
+    assert_eq!(out.error_kind, Some(ToolErrorKind::UnsupportedMediaType));
+    assert_eq!(text(&out), "Content type image/png is not supported.");
+    assert!(!text(&out).contains("Content coding"));
+    assert!(w.model.requests().is_empty(), "no secondary request");
+    assert_eq!(
+        stats.written.load(std::sync::atomic::Ordering::SeqCst),
+        0,
+        "no body byte was sent before the refusal"
+    );
+}
+
+#[tokio::test]
+async fn web_fetch_tool_secondary_failures_are_network_failures_ts_0688() {
+    let rows = [
+        (
+            ModelFailure::Status {
+                status: 400,
+                retry_after: None,
+                error_type: Some("invalid_request_error".into()),
+                message: "bad request".into(),
+            },
+            "The secondary request for the page failed (HTTP 400):",
+        ),
+        (
+            ModelFailure::Status {
+                status: 500,
+                retry_after: None,
+                error_type: Some("api_error".into()),
+                message: "internal".into(),
+            },
+            "The secondary request for the page failed (HTTP 500):",
+        ),
+        (
+            ModelFailure::Connection {
+                message: "connection reset by peer".into(),
+            },
+            "The secondary request for the page failed:",
+        ),
+    ];
+    for (failure, prefix) in rows {
+        let w = world(faq()).await;
+        w.model.push(Turn::failure(failure));
+        let out = call(
+            &w,
+            "http://docs.example.test/faq.txt",
+            "What is the answer?",
+        )
+        .await;
+        assert!(out.is_error, "{prefix}");
+        assert_eq!(
+            out.error_kind,
+            Some(ToolErrorKind::NetworkFailure),
+            "{prefix}"
+        );
+        assert_ne!(out.error_kind, Some(ToolErrorKind::HttpStatus));
+        assert!(text(&out).starts_with(prefix), "{}", text(&out));
+    }
+}

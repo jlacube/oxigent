@@ -18,6 +18,10 @@ Requirements: [requirements.md](requirements.md). TS IDs of this capability use 
   optional raw stream events and delays) and records every model request it receives, including
   whether the request was dropped before it completed. Raw stream events use the Messages API
   event names.
+- `@mock-http` — the session runs against the local mock Messages API server, as described in the
+  CAP-02 acceptance conventions (scripted HTTP responses with server-sent-event bodies, recorded
+  requests, tokio's paused test clock). In such a scenario, "request n" means the n-th request
+  that the mock server received.
 - `@oracle` — opt-in differential scenario against Claude Code CLI 2.1.332 (C001-DEC-003); it
   needs an API key, runs outside the default CI run, and its outcome is recorded as a match or as
   a parity note (DOD-G-07).
@@ -545,7 +549,7 @@ Scenario: C001-TS-01043 — An exhaustive downstream match without a wildcard is
 
 ## C001-REQ-0123 — Emit raw stream events when partial messages are on
 
-#### C001-AC-0123.1 — With partial messages on, each raw stream event is emitted in received order
+#### C001-AC-0123.1 — With partial messages on, each raw stream event other than ping and error is emitted in received order
 ```gherkin
 @mock-model
 Scenario: C001-TS-01044 — A text response yields its seven event kinds in order
@@ -568,6 +572,49 @@ Scenario Outline: C001-TS-01045 — A <delta> delta is passed on unchanged
     | input_json_delta |
     | thinking_delta   |
 ```
+```gherkin
+@mock-model
+Scenario Outline: C001-TS-01112 — An event of the later type "<type>" is emitted unchanged in its place
+  Given partial messages are enabled
+  And the mock model client streams response 1 as message_start, the event <event>, content_block_start, content_block_delta "Hi", content_block_stop, message_delta, message_stop
+  When the developer runs query() with the prompt "Hi"
+  Then the stream-event messages carry exactly those 7 events in that order
+  And the second stream-event message holds "event": <event> with every field and value unchanged
+  And the JSON of that message is valid against the message schema of C001-IF-003
+  And the result message has subtype "success" and is_error false
+
+  Examples:
+    | type             | event                                                   |
+    | future_event     | {"type":"future_event","data":{"n":1,"note":"later"}}   |
+    | future_event     | {"type":"future_event"}                                 |
+    | block_annotation | {"type":"block_annotation","index":0,"label":"cite"}    |
+```
+```gherkin
+@mock-model
+Scenario: C001-TS-01113 — A ping event is not emitted
+  Given partial messages are enabled
+  And the mock model client streams response 1 as message_start, ping, content_block_start, content_block_delta "Hi", ping, content_block_stop, message_delta, message_stop
+  When the developer runs query() with the prompt "Hi"
+  Then the stream-event messages carry exactly message_start, content_block_start, content_block_delta "Hi", content_block_stop, message_delta and message_stop in that order
+  And no stream-event message holds an event of type "ping"
+  And the result message has subtype "success" and is_error false
+```
+```gherkin
+@mock-http
+Scenario: C001-TS-01114 — An error event of the response stream is not emitted
+  Given partial messages are enabled
+  And the mock server answers request 1 with HTTP 200 whose event stream holds message_start and then an error event of type "overloaded_error"
+  And the mock server answers request 2 with a successful response
+  When the developer runs query() with the prompt "Hi"
+  Then no stream-event message holds an event of type "error"
+  And the result message has subtype "success"
+```
+
+An `error` event of the response stream is not emitted as a stream event: it ends the response as a
+failure (C001-IF-014 §7). C001-TS-01114 checks this with partial messages on; C001-TS-02040
+(retried) and C001-TS-02072 (failure after the last retry) cover the failure itself with partial
+messages off. The stream events of request 1 before the failure are not checked here: the closing
+of a cut stream belongs to C001-REQ-0125.
 
 ## C001-REQ-0124 — Keep complete assistant messages when partial messages are on
 
@@ -1309,7 +1356,7 @@ Scenario: C001-TS-01108 — Two clones close a running session at the same time
 | C001-REQ-0120 | TS-01038 | n/a: one rule | TS-01038 | n/a: no failure path | n/a | TS-01039 | n/a: IDs are SDK-assigned |
 | C001-REQ-0121 | TS-01040 | n/a: one rule | TS-01041 | n/a: no failure path | n/a | n/a: single response | n/a: no external input |
 | C001-REQ-0122 | TS-01042 | TS-01043 | n/a: no limit value | TS-01043 | n/a | n/a: compile-time property | n/a: compile-time property |
-| C001-REQ-0123 | TS-01044 | TS-01045 | TS-01045 | n/a: cut streams are C001-REQ-0125 | n/a | n/a: single response | n/a: events pass through unchanged |
+| C001-REQ-0123 | TS-01044 | TS-01045, TS-01112 | TS-01045, TS-01112, TS-01113 | TS-01114 | n/a | n/a: single response | n/a: events pass through unchanged |
 | C001-REQ-0124 | TS-01046 | n/a: one rule | TS-01046 | n/a: no failure path | n/a | n/a: single response | n/a: no external input |
 | C001-REQ-0125 | TS-01047 | TS-01047 | TS-01047 | TS-01047 | n/a | n/a: single response | n/a: no external input |
 | C001-REQ-0126 | TS-01048 | n/a: one rule | n/a: switch has two values | n/a: no failure path | n/a | n/a: single response | n/a: no external input |

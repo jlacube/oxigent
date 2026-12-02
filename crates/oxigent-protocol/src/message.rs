@@ -400,8 +400,9 @@ impl ApiAssistantMessage {
 
 /// Tool results and synthetic user content produced by the runtime.
 ///
-/// JSON: `{"type": "user", "uuid", "session_id", "message": {…}, "parent_tool_use_id"}`;
-/// `is_synthetic` is written only when true.
+/// JSON: `{"type": "user", "uuid", "session_id", "message": {…}, "parent_tool_use_id",
+/// "is_synthetic"}`; `is_synthetic` is always written (C001-TS-01111) and reads as `false` when
+/// absent.
 ///
 /// # Examples
 ///
@@ -414,6 +415,11 @@ impl ApiAssistantMessage {
 ///     SessionId::new_random(),
 ///     ApiUserMessage::new(vec![UserContentBlock::ToolResult(result)]),
 /// );
+/// // Written also when false (C001-TS-01111); an absent field reads as false.
+/// let mut json = serde_json::to_value(&user)?;
+/// assert_eq!(json["is_synthetic"], false);
+/// json.as_object_mut().map(|o| o.remove("is_synthetic"));
+/// assert_eq!(serde_json::from_value::<UserMessage>(json)?, user);
 /// user.is_synthetic = true;
 /// let json = serde_json::to_value(&user)?;
 /// assert_eq!(json["is_synthetic"], true);
@@ -713,12 +719,8 @@ impl ToJson for UserMessage {
             .put("uuid", &self.uuid)
             .put("session_id", &self.session_id)
             .put("message", &self.message)
-            .put("parent_tool_use_id", &Nullable(&self.parent_tool_use_id));
-        let writer = if self.is_synthetic {
-            writer.put("is_synthetic", &true)
-        } else {
-            writer
-        };
+            .put("parent_tool_use_id", &Nullable(&self.parent_tool_use_id))
+            .put("is_synthetic", &self.is_synthetic);
         writer.finish(&self.extra)
     }
 }

@@ -134,7 +134,9 @@ reaches through the model-client seam of §1. Facts about the API are from the s
   `message_stop`, `ping`, `error`.
 - On `content_block_stop` the runtime emits the complete assistant message of that block before the
   stream event of the stop (C001-REQ-0121, C001-REQ-0124); with partial messages on, every received
-  event except `ping` is emitted as a stream event in order (C001-REQ-0123). A cut stream gets a
+  event except `ping` and `error` (§7) is emitted as a stream event in order (C001-REQ-0123). An
+  event of a type that the API adds after this release is among them: it is forwarded unchanged,
+  and C001-IF-003 accepts its type (Q-streamevent-01, C001-REQ-0117). A cut stream gets a
   synthetic `message_stop` (C001-REQ-0125).
 - Usage: `message_start.message.usage` and the cumulative `message_delta.usage`; fields
   `input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`,

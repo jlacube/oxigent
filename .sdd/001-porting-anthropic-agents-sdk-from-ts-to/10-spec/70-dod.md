@@ -15,8 +15,8 @@ items. Thresholds of C001-NFR-002 (1 s) and C001-NFR-016 (80 % of the oracle) ar
 questions-log Round 3; the retry defaults checked through C001-CAP-02's scenarios are the answer of
 Round 5. The fatigue-guard choices, the evaluation sample of C001-DOD-031 (20 scenarios, 3 runs,
 majority) included, were confirmed by P-01 in Q-assumptions-01 (questions-log Round 12), so no
-scenario and no item rests on an assumption. Scenarios tagged `@unit` (C001-CAP-06) count under
-their capability's item as unit tests. The Covers cell of C001-DOD-013 lists every requirement that
+scenario and no item rests on an assumption. Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06)
+count under their capability's item as unit tests. The Covers cell of C001-DOD-013 lists every requirement that
 has at least one `@oracle` scenario.
 
 ## 1. Global DoD

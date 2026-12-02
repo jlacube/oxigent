@@ -306,3 +306,109 @@ async fn request_two_consecutive_requests_share_their_prefix() {
         assert_eq!(first[key], second[key], "{key}");
     }
 }
+
+/// A table with one model per disabled-thinking rule of C001-IF-015, each offering `efforts`.
+fn rule_table(efforts: &[&str]) -> ModelTable {
+    let model = |rule: Option<&str>| {
+        let mut thinking = json!({"adaptive": true, "enabled": false});
+        if let Some(rule) = rule {
+            thinking["disabled"] = json!(rule);
+        }
+        json!({"context_window": 1000, "max_output_tokens": 100, "thinking": thinking,
+               "effort": efforts, "prior_read": "relaxed"})
+    };
+    let text = json!({
+        "version": 1, "default_model": "absent",
+        "aliases": {"opus": "absent", "sonnet": "absent", "haiku": "absent"},
+        "models": {
+            "accepted": model(Some("accepted")),
+            "absent": model(None),
+            "rejected": model(Some("rejected")),
+            "up_to_effort_high": model(Some("up_to_effort_high")),
+        }
+    })
+    .to_string();
+    ModelTable::parse(&text).expect("valid")
+}
+
+/// Assembles a request with thinking disabled and `effort` on `model` of `table`.
+async fn disabled_with(table: &ModelTable, model: &str, effort: Effort) -> (Value, Vec<String>) {
+    let assembled = assemble(
+        table,
+        &RequestParts {
+            model,
+            system: "S",
+            project_context: None,
+            tools: &[],
+            messages: &hello(),
+            thinking: Some(Thinking::Disabled),
+            effort: Some(effort),
+        },
+    );
+    let left_out = assembled
+        .left_out
+        .iter()
+        .map(|u| u.parameter.clone())
+        .collect();
+    (sent(assembled.request).await, left_out)
+}
+
+/// C001-TS-02095 (module level, golden bodies): the disabled-thinking rule of the model table
+/// decides with the effort the request carries (Q-modeltable-01, defect D-002).
+#[tokio::test]
+async fn request_golden_disabled_thinking_by_the_table_rule_ts_02095() {
+    let table = rule_table(&["low", "medium", "high", "xhigh", "max"]);
+    let rows = [
+        ("accepted", Effort::Max, true),
+        ("absent", Effort::Max, true),
+        ("rejected", Effort::Low, false),
+        ("up_to_effort_high", Effort::High, true),
+        ("up_to_effort_high", Effort::Xhigh, false),
+        ("up_to_effort_high", Effort::Max, false),
+    ];
+    for (rule, effort, sent_disabled) in rows {
+        let (body, left_out) = disabled_with(&table, rule, effort).await;
+        let row = format!("{rule} {effort:?}");
+        if sent_disabled {
+            assert_eq!(body["thinking"], json!({"type": "disabled"}), "{row}");
+            assert!(left_out.is_empty(), "{row}: {left_out:?}");
+        } else {
+            assert!(body.get("thinking").is_none(), "{row}: {body}");
+            assert_eq!(left_out.len(), 1, "{row}: {left_out:?}");
+            assert!(left_out[0].contains("thinking"), "{row}: {left_out:?}");
+        }
+        let text = match effort {
+            Effort::Low => "low",
+            Effort::Medium => "medium",
+            Effort::High => "high",
+            Effort::Xhigh => "xhigh",
+            Effort::Max => "max",
+        };
+        assert_eq!(
+            body["output_config"]["effort"], text,
+            "{row}: the effort is sent"
+        );
+    }
+}
+
+/// C001-TS-02096 (`@unit`, D-015, Q-ts02096level-01): against a model table the test builds in
+/// the C001-IF-015 form, an effort level the table does not offer is left out first and does not
+/// count against disabled thinking.
+#[tokio::test]
+async fn request_golden_an_effort_left_out_does_not_count_ts_02096() {
+    let table = rule_table(&["low", "medium", "high"]);
+    let (body, left_out) = disabled_with(&table, "up_to_effort_high", Effort::Max).await;
+    assert!(body.get("output_config").is_none(), "{body}");
+    assert_eq!(body["thinking"], json!({"type": "disabled"}), "{body}");
+    // Every entry request assembly returns carries the one code `model.unsupported_parameter`.
+    assert_eq!(
+        oxigent_model::request::UnsupportedParameter::CODE,
+        "model.unsupported_parameter"
+    );
+    assert_eq!(left_out.len(), 1, "{left_out:?}");
+    assert!(left_out[0].starts_with("effort"), "{left_out:?}");
+    assert!(
+        left_out.iter().all(|p| !p.contains("thinking")),
+        "{left_out:?}"
+    );
+}

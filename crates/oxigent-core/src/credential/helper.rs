@@ -5,7 +5,8 @@
 //! standard output, trimmed, is the API key: a [`Secret`] that no error text or diagnostic
 //! repeats. A run that exits with a non-zero status or prints nothing fails; [`KeyHelper::obtain`]
 //! tries [`ATTEMPTS`] times before a turn's first request. A run that takes longer than [`SLOW`]
-//! emits warning `auth.key_helper_slow` naming the command.
+//! emits warning `auth.key_helper_slow` naming the helper by its credential source
+//! (`option:key_helper` or `settings:apiKeyHelper`), never by its command (D-009).
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -124,7 +125,7 @@ impl KeyHelper {
                 self.diagnostics.emit(
                     DiagnosticLevel::Warning,
                     Some(DiagnosticCode::AuthKeyHelperSlow),
-                    format!("key helper {} took longer than 10 s", self.command),
+                    format!("key helper {} took longer than 10 s", self.source),
                 );
                 running.await
             }

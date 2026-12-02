@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-119]
 implements: [C001-REQ-0720, C001-REQ-0725]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0729, C001-TS-0734, C001-TS-07503]
 components: [C001-COMP-005, C001-COMP-001]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: ba7e3d9, completed_at: 2026-12-02, notes: "TS-0729, TS-0734 revised rows and TS-07503 pass as built; module grammar table extended" }
 ---
 
 # C001-T-129 — Rule grammar scenarios after the revision

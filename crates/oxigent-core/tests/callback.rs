@@ -485,7 +485,14 @@ async fn callback_changed_input_skips_ask_and_allow_steps_ts_0789() {
 #[test]
 fn callback_suggested_update_per_call_ts_0793() {
     let p = project("ts0793");
-    let home = std::env::temp_dir().join("oxigent-home-u");
+    // The canonical form of the temporary root (C001-T-130 step 6): macOS keeps it under the link
+    // /var and a Windows runner under an 8.3 short name, whose resolved forms differ, and a path
+    // whose forms differ gets a rule for each (§9 "Both forms"). This scenario's paths have one.
+    let home = {
+        let home = std::env::temp_dir().join("oxigent-home-u");
+        std::fs::create_dir_all(&home).unwrap();
+        PathBuf::from(slash_text(&std::fs::canonicalize(&home).unwrap()))
+    };
     let rows: [(&str, Value, PathBuf); 5] = [
         (
             "Read",
@@ -810,14 +817,25 @@ async fn callback_applying_the_suggestion_approves_the_repeated_call_ts_0764() {
 
 #[tokio::test]
 async fn callback_changed_input_caught_by_each_guard_ts_0788() {
+    // The four rows as revised on 2026-12-02 (defects D-006 and D-007; Q-callbackrows-01 and
+    // Q-callbackrows-02): every row reaches the callback before the changed input is checked.
     let p = project("ts0788");
     let outside_write = std::env::temp_dir().join("oxigent-cron").join("job");
     let ssh = std::env::temp_dir()
         .join("oxigent-home-u")
         .join(".ssh")
         .join("id_ed25519");
+    // `Tool(//<absolute path>)`, the path in slash form with its pattern characters escaped.
+    let absolute_rule = |tool: &str, path: &Path, tail: &str| {
+        let absolute = slash_text(path);
+        let escaped = oxigent_core::permission::suggest::escape_pattern(
+            absolute.strip_prefix('/').unwrap_or(&absolute),
+        );
+        format!("{tool}(//{escaped}{tail})")
+    };
+    let a_txt = p.join("a.txt");
     type Row = (
-        Vec<(RuleBehavior, &'static str)>,
+        Vec<(RuleBehavior, String)>,
         PermissionMode,
         OutsideBlocks,
         &'static str,
@@ -825,14 +843,28 @@ async fn callback_changed_input_caught_by_each_guard_ts_0788() {
         Value,
     );
     let rows: Vec<Row> = vec![
+        // 1. A deny rule.
         (
-            vec![(RuleBehavior::Deny, "Bash(rm *)")],
+            vec![(RuleBehavior::Deny, "Bash(rm *)".to_owned())],
             PermissionMode::Default,
             OutsideBlocks::default(),
             "Bash",
             json!({"command": "make test"}),
             json!({"command": "rm -rf build"}),
         ),
+        // 2. A path deny rule on the folder the changed input targets.
+        (
+            vec![(
+                RuleBehavior::Deny,
+                absolute_rule("Edit", &p.join("secrets"), "/**"),
+            )],
+            PermissionMode::Default,
+            OutsideBlocks::default(),
+            "Write",
+            json!({"file_path": a_txt.to_string_lossy(), "content": "x"}),
+            json!({"file_path": p.join("secrets").join("key.txt").to_string_lossy(), "content": "x"}),
+        ),
+        // 3. blockWritesOutsideWorkingDirectories.
         (
             vec![],
             PermissionMode::Default,
@@ -841,61 +873,26 @@ async fn callback_changed_input_caught_by_each_guard_ts_0788() {
                 writes: true,
             },
             "Write",
-            json!({"file_path": p.join("a.txt").to_string_lossy()}),
+            json!({"file_path": a_txt.to_string_lossy(), "content": "x"}),
             json!({"file_path": outside_write.to_string_lossy(), "content": "x"}),
         ),
+        // 4. blockReadsOutsideWorkingDirectories, reaching the callback through an ask rule.
+        (
+            vec![(RuleBehavior::Ask, absolute_rule("Read", &a_txt, ""))],
+            PermissionMode::Default,
+            OutsideBlocks {
+                reads: true,
+                writes: false,
+            },
+            "Read",
+            json!({"file_path": a_txt.to_string_lossy()}),
+            json!({"file_path": ssh.to_string_lossy()}),
+        ),
     ];
-    // Row 2 (a deny rule in bypassPermissions) cannot reach the callback as written: the mode
-    // approves "make test" first (defect D-007). Its guard, the deny rule on the changed input of
-    // an answer given in that mode, is checked on the engine here.
-    let recording = Recording::answering(allow_with(json!({"command": "rm -rf build"})));
-    let e = engine_with(
-        &p,
-        &[(RuleBehavior::Deny, "Bash(rm *)")],
-        PermissionMode::BypassPermissions,
-        OutsideBlocks::default(),
-        Some(recording.callback()),
-    );
-    let asked = oxigent_core::permission::gate::AskContext {
-        reason: AskReason::NoMatchingRule,
-        message: "asked".into(),
-        blocked_path: None,
-        suggestions: Vec::new(),
-    };
-    let answer = e
-        .answer(request("Bash", json!({"command": "make test"})), asked)
-        .await;
-    assert!(
-        matches!(answer.decision, GateDecision::Deny { ref message, .. } if message.contains("Bash(rm *)"))
-    );
-    // Row 4 (blockReadsOutsideWorkingDirectories) cannot reach the callback as written: a Read
-    // inside the working directories is approved by the built-in read approval first (defect
-    // D-006). Its guard, a changed input caught by the block, is checked on the engine here.
-    let blocks = OutsideBlocks {
-        reads: true,
-        writes: false,
-    };
-    let recording = Recording::answering(allow_with(json!({"file_path": ssh.to_string_lossy()})));
-    let e = engine_with(
-        &p,
-        &[],
-        PermissionMode::Default,
-        blocks,
-        Some(recording.callback()),
-    );
-    let context = oxigent_core::permission::gate::AskContext {
-        reason: AskReason::NoMatchingRule,
-        message: "asked".into(),
-        blocked_path: None,
-        suggestions: Vec::new(),
-    };
-    let read = json!({"file_path": p.join("a.txt").to_string_lossy()});
-    let answer = e.answer(request("Read", read), context).await;
-    assert!(
-        matches!(answer.decision, GateDecision::Deny { ref message, .. } if message.contains("blockReadsOutsideWorkingDirectories"))
-    );
     for (rules, mode, blocks, tool_name, input, changed) in rows {
         let recording = Recording::answering(allow_with(changed.clone()));
+        let rules: Vec<(RuleBehavior, &str)> =
+            rules.iter().map(|(b, r)| (*b, r.as_str())).collect();
         let gate = engine_with(&p, &rules, mode.clone(), blocks, Some(recording.callback()));
         let stub = Echo::new(match tool_name {
             "Bash" => "Bash",
@@ -921,7 +918,11 @@ async fn callback_changed_input_caught_by_each_guard_ts_0788() {
                 .iter()
                 .any(|m| matches!(m, Message::System(SystemMessage::PermissionDenied(_))))
         );
-        assert_eq!(recording.requests().len(), 1, "called exactly once");
+        assert_eq!(
+            recording.requests().len(),
+            1,
+            "{tool_name}: called exactly once"
+        );
     }
 }
 
@@ -998,4 +999,265 @@ async fn callback_accepting_the_suggestion_widens_nothing_else_ts_0794() {
     let outcome = engine.decide("Write", &file("authorized_keys"));
     assert!(matches!(outcome, Outcome::Ask(_)), "{outcome:?}");
     assert!(!ssh.join("authorized_keys").exists());
+}
+
+// ---- C001-T-130: suggestions for both forms of a path, none under an ask rule ----------------
+
+/// A directory link at `link` to the existing directory `target`: a symbolic link on Unix, a
+/// directory junction on Windows (no elevated rights needed).
+fn link_dir(target: &Path, link: &Path) {
+    std::fs::create_dir_all(target).unwrap();
+    std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, link).unwrap();
+    #[cfg(windows)]
+    {
+        let out = std::process::Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .arg(link)
+            .arg(target)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "mklink /J: {out:?}");
+    }
+}
+
+/// `Tool(//<path>)`: the path in slash text, its pattern characters escaped.
+fn absolute_rule(tool: &str, path: &Path) -> String {
+    let absolute = slash_text(path);
+    let escaped = oxigent_core::permission::suggest::escape_pattern(
+        absolute.strip_prefix('/').unwrap_or(&absolute),
+    );
+    format!("{tool}(//{escaped})")
+}
+
+/// The rule texts of the only suggested update, which must be an allow add-rules update.
+fn suggested_rules(request: &CallbackRequest) -> Vec<String> {
+    assert_eq!(request.context.suggestions.len(), 1, "one update");
+    let PermissionUpdateKind::AddRules { behavior, rules } = &request.context.suggestions[0].kind
+    else {
+        panic!("an add-rules update: {:?}", request.context.suggestions)
+    };
+    assert_eq!(*behavior, RuleBehavior::Allow);
+    rules.iter().map(ToString::to_string).collect()
+}
+
+#[tokio::test]
+async fn callback_suggestion_through_a_link_holds_a_rule_per_form_ts_07504() {
+    let root = project("ts07504");
+    let cwd = root.join("work").join("proj");
+    std::fs::create_dir_all(&cwd).unwrap();
+    let real = root.join("data").join("real");
+    let link = root.join("home").join("u").join("link");
+    link_dir(&real, &link);
+    std::fs::create_dir_all(real.join("docs")).unwrap();
+    std::fs::write(real.join("notes.txt"), "n").unwrap();
+    let rows: [(&'static str, Value, PathBuf, PathBuf); 3] = [
+        (
+            "Read",
+            json!({"file_path": link.join("notes.txt").to_string_lossy()}),
+            link.join("notes.txt"),
+            real.join("notes.txt"),
+        ),
+        (
+            "Glob",
+            json!({"pattern": "*.md", "path": link.to_string_lossy()}),
+            link.clone(),
+            real.clone(),
+        ),
+        (
+            "Grep",
+            json!({"pattern": "TODO", "path": link.join("docs").to_string_lossy()}),
+            link.join("docs"),
+            real.join("docs"),
+        ),
+    ];
+    for (tool, input, lexical_path, resolved_path) in rows {
+        let recording = Recording::answering(allow());
+        let gate = engine_with(
+            &cwd,
+            &[],
+            PermissionMode::Default,
+            OutsideBlocks::default(),
+            Some(recording.callback()),
+        );
+        let stub = Echo::new(tool);
+        collect(start_query(
+            with_gate(spec_with(std::slice::from_ref(&stub)), gate),
+            mock_calling(&[call("t1", tool, input)]),
+            prompt("Go"),
+        ))
+        .await;
+        let asked = recording.requests();
+        assert_eq!(asked.len(), 1, "{tool}: asked once");
+        assert_eq!(
+            suggested_rules(&asked[0]),
+            [
+                absolute_rule("Read", &lexical_path),
+                absolute_rule("Read", &resolved_path)
+            ],
+            "{tool}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn callback_accepting_a_two_rule_suggestion_approves_the_call_ts_07505() {
+    let root = project("ts07505");
+    let cwd = root.join("work").join("proj");
+    std::fs::create_dir_all(&cwd).unwrap();
+    let read_link = root.join("home").join("u").join("link");
+    let read_real = root.join("data").join("real");
+    link_dir(&read_real, &read_link);
+    std::fs::write(read_real.join("notes.txt"), "n").unwrap();
+    let out_link = cwd.join("out");
+    let out_real = root.join("data").join("out");
+    link_dir(&out_real, &out_link);
+    let rows: [(&'static str, Value, [String; 2]); 2] = [
+        (
+            "Read",
+            json!({"file_path": read_link.join("notes.txt").to_string_lossy()}),
+            [
+                absolute_rule("Read", &read_link.join("notes.txt")),
+                absolute_rule("Read", &read_real.join("notes.txt")),
+            ],
+        ),
+        (
+            "Write",
+            json!({"file_path": out_link.join("r.txt").to_string_lossy(), "content": "x"}),
+            [
+                "Edit(/out/r.txt)".to_owned(),
+                absolute_rule("Edit", &out_real.join("r.txt")),
+            ],
+        ),
+    ];
+    for (tool, input, expected) in rows {
+        let (callback, asked) = applies_first_suggestion();
+        let gate = engine_with(
+            &cwd,
+            &[],
+            PermissionMode::Default,
+            OutsideBlocks::default(),
+            Some(callback),
+        );
+        let stub = Echo::new(tool);
+        let mock = MockModelClient::new();
+        mock.push(response(
+            "msg_1",
+            &[call("t1", tool, input.clone())],
+            "tool_use",
+        ));
+        mock.push(response("msg_2", &[text("turn 1")], "end_turn"));
+        mock.push(response("msg_3", &[call("t2", tool, input)], "tool_use"));
+        mock.push(response("msg_4", &[text("turn 2")], "end_turn"));
+        let (handle, mut stream) = start_client(
+            with_gate(spec_with(std::slice::from_ref(&stub)), gate),
+            Arc::new(mock),
+        );
+        let mut denied = 0;
+        for turn in ["one", "two"] {
+            handle.send(turn).await.unwrap();
+            while let Some(m) = stream.next().await {
+                match m {
+                    Message::Result(_) => break,
+                    Message::System(SystemMessage::PermissionDenied(_)) => denied += 1,
+                    _ => {}
+                }
+            }
+        }
+        handle.close().await;
+        let asked = asked.lock().unwrap().clone();
+        assert_eq!(
+            asked.len(),
+            1,
+            "{tool}: turn 2 approved without a callback call"
+        );
+        assert_eq!(stub.calls(), 2, "{tool}: both calls ran");
+        assert_eq!(denied, 0, "{tool}: no permission-denied message");
+        assert_eq!(suggested_rules(&asked[0]), expected, "{tool}");
+    }
+}
+
+#[tokio::test]
+async fn callback_calls_sent_by_an_ask_rule_or_a_protected_path_carry_no_suggestion_ts_07507() {
+    let p = project("ts07507");
+    std::fs::write(p.join("a.txt"), "a").unwrap();
+    let a_txt = absolute_rule("Read", &p.join("a.txt"));
+    // (rules, mode, tool, input, expected reason: the ask rule's text, or None for a protected path)
+    type Row = (
+        Vec<(RuleBehavior, String)>,
+        PermissionMode,
+        &'static str,
+        Value,
+        Option<String>,
+    );
+    let rows: Vec<Row> = vec![
+        (
+            vec![(RuleBehavior::Ask, a_txt.clone())],
+            PermissionMode::Default,
+            "Read",
+            json!({"file_path": p.join("a.txt").to_string_lossy()}),
+            Some(a_txt),
+        ),
+        (
+            vec![(RuleBehavior::Ask, "Edit(/out/r.txt)".to_owned())],
+            PermissionMode::AcceptEdits,
+            "Write",
+            json!({"file_path": p.join("out").join("r.txt").to_string_lossy(), "content": "x"}),
+            Some("Edit(/out/r.txt)".to_owned()),
+        ),
+        (
+            vec![(RuleBehavior::Ask, "Bash(make deploy*)".to_owned())],
+            PermissionMode::Default,
+            "Bash",
+            json!({"command": "make deploy"}),
+            Some("Bash(make deploy*)".to_owned()),
+        ),
+        (
+            vec![(RuleBehavior::Ask, "Edit(/.git/**)".to_owned())],
+            PermissionMode::Default,
+            "Write",
+            json!({"file_path": p.join(".git").join("config").to_string_lossy(), "content": "x"}),
+            Some("Edit(/.git/**)".to_owned()),
+        ),
+        (
+            vec![],
+            PermissionMode::AcceptEdits,
+            "Write",
+            json!({"file_path": p.join(".git").join("config").to_string_lossy(), "content": "x"}),
+            None,
+        ),
+    ];
+    for (rules, mode, tool, input, reason) in rows {
+        let recording = Recording::answering(allow());
+        let rules: Vec<(RuleBehavior, &str)> =
+            rules.iter().map(|(b, r)| (*b, r.as_str())).collect();
+        let gate = engine_with(
+            &p,
+            &rules,
+            mode,
+            OutsideBlocks::default(),
+            Some(recording.callback()),
+        );
+        let stub = Echo::new(tool);
+        collect(start_query(
+            with_gate(spec_with(std::slice::from_ref(&stub)), gate),
+            mock_calling(&[call("t1", tool, input)]),
+            prompt("Go"),
+        ))
+        .await;
+        let asked = recording.requests();
+        let row = format!("{tool} {reason:?}");
+        assert_eq!(asked.len(), 1, "{row}: asked once");
+        match (&asked[0].context.reason, &reason) {
+            (AskReason::AskRule { rule }, Some(text)) => assert_eq!(&rule.to_string(), text),
+            (AskReason::ProtectedPath { .. }, None) => {}
+            (other, _) => panic!("{row}: reason {other:?}"),
+        }
+        assert!(
+            asked[0].context.suggestions.is_empty(),
+            "{row}: {:?}",
+            asked[0].context.suggestions
+        );
+    }
 }

@@ -707,3 +707,43 @@ Critic findings CR-52 and CR-55 (fix verification of 2026-12-02, `90-critic-repo
 - **Sources:** critic CR-55; C001-TS-0790, C001-IF-010 §5, D-011
 - **Answer:** Allow timeout as error (Recommended)
 - **Extracted instructions:** none
+
+## Round 25 — 2026-12-02
+
+Defects D-014 and D-015, which the implementer raised in C001-T-125 and C001-T-127. P-01 decided both in the revision request. No options were presented. The answers are P-01's words from that request.
+
+### Q-pingevent-01 — How should C001-TS-01111's stream-event row pass, given that the message schema has no ping event (D-014)?
+- **Blocking:** yes · **Material:** yes (an interface: C001-IF-003)
+- **Why it matters:** the row serialises the event `{"type":"ping"}` and must be valid against the C001-IF-003 message schema. That schema's `StreamEventMessage.event.type` enum lists six types and leaves out `ping`.
+- **Sources:** D-014; C001-TS-01111, C001-IF-003, C001-T-125
+- **Answer:** D-014: add "ping" to the StreamEventMessage event.type enum in message.schema.json (C001-IF-003). Say which task copies the schema into schemas/v1/, probably T-125, which runs TS-01111 as written.
+- **Extracted instructions:**
+  - Add `ping` to the enum in `10-spec/50-interfaces/message.schema.json`. C001-TS-01111 stays unchanged.
+  - The plan names the task that copies the revised schema into `schemas/v1/message.schema.json`: C001-T-125.
+
+### Q-ts02096level-01 — Where does C001-TS-02096 run, given that no release model has the entry it needs (D-015)?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the scenario needs a model whose entry is `up_to_effort_high` with the effort levels `[low, medium, high]`. No release model has that entry, and `query()` takes no other table, so the scenario cannot run through `query()` over `mock-api`.
+- **Sources:** D-015; C001-TS-02096, C001-IF-015, C001-T-127
+- **Answer:** D-015: TS-02096 counts at module level (crates/oxigent-model/tests/request.rs). Update T-127's targets and the test plan to match.
+- **Extracted instructions:**
+  - C001-TS-02096 is a module-level scenario on request assembly against a test table, with no `@mock-http` tag and no `query()`.
+  - C001-T-127 drops its `request_shape.rs` row for C001-TS-02096.
+  - `60-test-plan.md` places C001-TS-02096 in `crates/oxigent-model/tests/request.rs`.
+  - D-014 and D-015 close after G2 and G3 are approved again.
+
+## Round 26 — 2026-12-02
+
+Critic CR-57 (focused re-review of the D-014 / D-015 revision, `90-critic-report.md`).
+
+### Q-streamevent-01 — With partial messages on, what should the SDK do with a stream event whose type the Messages API adds after this release (not one of C001-REQ-0123's six types, nor ping or error)?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5 (critic CR-57)
+- **Why it matters:** C001-IF-014 §5 and the code forward such an event as a stream-event message, but the closed `event.type` enum of C001-IF-003 then rejects that message, so output read against the published schema fails.
+- **Options:**
+  1. Forward + open the enum (Recommended) — matches the code and the forward-compatibility rule of C001-REQ-0117, as the schema already does for new content blocks; the schema no longer catches a misspelt event type.
+  2. Drop it, keep enum closed — every emitted message stays valid against the closed schema; needs a code change and hides new events until a release lists them.
+  3. Keep as is, record gap — no change now; a new API event type yields stream-event messages that fail C001-IF-003 until a spec revision adds it.
+- **Rejected:** Bump the schema version for each new API event type — a release per API change, invalid messages meanwhile; Wrap unknown events in another message type — changes the message model and breaks the pass-through promise of C001-REQ-0123.
+- **Sources:** CR-57; C001-REQ-0123, C001-IF-003, C001-IF-014, D-014
+- **Answer:** Forward + open the enum (Recommended)
+- **Extracted instructions:** none

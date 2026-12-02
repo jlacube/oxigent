@@ -1,6 +1,5 @@
 # Signature-sheet items not implemented yet (C001-T-008). One <crate>::<item> per line.
 # Later tasks remove their lines; the checker fails on a line whose item exists.
-oxigent::Error::Protocol
 oxigent::F: DiagnosticSink
 oxigent::F: PermissionHandler
 oxigent::F: TrustHandler

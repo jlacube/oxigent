@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-116, C001-T-126]
 implements: [C001-REQ-0219]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02095, C001-TS-02096]
 components: [C001-COMP-002]
 risk_refs: [C001-RISK-009]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: "5768e89", completed_at: 2026-12-02, notes: "rule in bfe2645; TS-02096 @unit in oxigent-model request.rs checks code, effort left out, thinking not; TS-02095 through query() on release models" }
 ---
 
 # C001-T-127 — Leave out disabled thinking by the model table's rule
@@ -29,7 +29,7 @@ effort level that the table does not offer is left out first and does not count 
 thinking. C001-T-014 is done, so the change is a new task.
 
 - **Interfaces:** C001-IF-014 §3; C001-IF-015 `thinking.disabled`; `errors.md` ERR-DIAG-010.
-- **Scenarios:** C001-TS-02095 and C001-TS-02096 are `@mock-http` queries, so they run with the request-shape scenarios of C001-T-116 (C001-TC-012, `request_shape.rs`); this task depends on it for that file and its harness.
+- **Scenarios:** C001-TS-02095 is a `@mock-http` query, so it runs with the request-shape scenarios of C001-T-116 (C001-TC-012, `request_shape.rs`); this task depends on it for that file and its harness. C001-TS-02096 is a module-level (`@unit`) scenario in `crates/oxigent-model/tests/request.rs`, because no release model has the table entry it needs and `query()` takes no other table (D-015, Q-ts02096level-01).
 - **DoD:** C001-DOD-002.
 
 ## Targets
@@ -37,19 +37,20 @@ thinking. C001-T-014 is done, so the change is a new task.
 | Kind | Target | Change |
 |---|---|---|
 | modify | `crates/oxigent-model/src/request.rs` › thinking and effort mapping (created by C001-T-014) | Decide effort first, then disabled thinking by the table rule and the effort actually sent |
-| modify | `crates/oxigent-model/tests/request.rs` › golden bodies (created by C001-T-014) | One golden body per rule and effort of C001-TS-02095 and for C001-TS-02096 (module level) |
-| modify | `crates/oxigent-it/tests/request_shape.rs` › tests (created by C001-T-116) | C001-TS-02095 and C001-TS-02096 against `mock-api` with the recording diagnostics sink and a test model entry per row, provided the way the existing unsupported-parameter tests (C001-TS-02036) provide theirs |
+| modify | `crates/oxigent-model/tests/request.rs` › golden bodies (created by C001-T-014) | One golden body per rule and effort of C001-TS-02095; C001-TS-02096 (`@unit`) as written, against a model table built by the test in the C001-IF-015 form, checking the assembled body and the left-out parameters that request assembly returns |
+| modify | `crates/oxigent-it/tests/request_shape.rs` › tests (created by C001-T-116) | C001-TS-02095 only, against `mock-api` with the recording diagnostics sink. Each row runs on a model of the release table whose entry has the row's `thinking.disabled` rule and offers every effort level, the same way the existing unsupported-parameter tests (C001-TS-02036) use release models; these are not test entries (`query()` takes no other table, D-015). When such an entry changes, C001-RISK-009 applies |
 
 ## Preconditions
 
 - C001-T-116 and C001-T-126 done.
+- 10-spec G2 and G3 approved again after Rounds 25 and 26 (D-015).
 
 ## Step outline (no production code)
 
 1. Order the mapping: resolve the effort level against the table (left out with its warning when unsupported, C001-REQ-0219), then decide disabled thinking with the effort that remains.
 2. Leave out `{"type": "disabled"}` for `rejected`, and for `up_to_effort_high` with effort `xhigh` or `max`; emit one ERR-DIAG-010 warning naming the thinking parameter; keep the effort in the request.
 3. Keep the behaviour for a model absent from the table unchanged (C001-TS-02037).
-4. Write the golden bodies and the two scenarios.
+4. Write the golden bodies and C001-TS-02096 in `crates/oxigent-model/tests/request.rs`, and C001-TS-02095 in `request_shape.rs`.
 
 ## Verification
 

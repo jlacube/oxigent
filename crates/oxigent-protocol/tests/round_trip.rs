@@ -161,6 +161,73 @@ fn ts_01033_a_new_field_leaves_the_known_fields_unchanged() {
     assert_eq!(message.to_json(), fixture, "the new field is written back");
 }
 
+#[test]
+fn ts_01033_a_new_tool_result_content_item_reads_as_an_unknown_user_block() {
+    // The row added by the spec revision of 2026-12-02 (Q-serdeasbuilt-01).
+    let block = json!({"type": "tool_result", "tool_use_id": "toolu_1",
+                       "content": [{"type": "future_item", "x": 1}]});
+    let fixture = json!({
+        "type": "user",
+        "uuid": UUID,
+        "session_id": SESSION,
+        "message": {"role": "user", "content": [block.clone()]},
+        "parent_tool_use_id": null
+    });
+    let message = Message::from_json(fixture).expect("no error");
+    let Message::User(user) = &message else {
+        panic!("{message:?}")
+    };
+    let content = format!("{:?}", user.message);
+    assert!(content.contains("Unknown"), "{content}");
+    let written = message.to_json();
+    assert_eq!(
+        written["message"]["content"][0], block,
+        "the whole block is kept"
+    );
+    let reread = Message::from_json(written).expect("reads back");
+    assert_eq!(reread, message);
+}
+
+// ---------------------------------------------------------------------------------------------
+// C001-TS-01110 (Q-serdeasbuilt-01): unknown fields kept on message-level structs only
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn ts_01110_unknown_fields_are_kept_on_message_level_structs_only() {
+    let known = assistant_fixture();
+    // (place, the JSON pointer of the object, kept)
+    let rows = [
+        ("the message object", "", true),
+        ("the inner API message object", "/message", true),
+        ("its text content block", "/message/content/0", false),
+        ("its usage object", "/message/usage", false),
+    ];
+    for (place, pointer, kept) in rows {
+        let mut fixture = known.clone();
+        fixture
+            .pointer_mut(pointer)
+            .and_then(Value::as_object_mut)
+            .unwrap_or_else(|| panic!("{place}"))
+            .insert("future_field".into(), json!(true));
+        let written = Message::from_json(fixture).expect("reads").to_json();
+        let object = written
+            .pointer(pointer)
+            .and_then(Value::as_object)
+            .unwrap_or_else(|| panic!("{place}: {written}"));
+        assert_eq!(
+            object.get("future_field"),
+            kept.then_some(&json!(true)),
+            "{place}: {written}"
+        );
+        // Every known field of the written JSON equals the fixture's.
+        let mut without = written.clone();
+        if let Some(o) = without.pointer_mut(pointer).and_then(Value::as_object_mut) {
+            o.remove("future_field");
+        }
+        assert_eq!(without, known, "{place}");
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // C001-TS-01035
 // ---------------------------------------------------------------------------------------------

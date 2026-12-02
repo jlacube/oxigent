@@ -284,3 +284,31 @@ async fn ts_01036_the_init_message_of_a_one_shot_query() {
     };
     assert_eq!(init.session_id, result.session_id);
 }
+
+/// C001-TS-0725 (moved here from C001-T-043 by C001-T-131, with the init-message step): a bare
+/// deny rule removes the tool from the definitions and the init list; a scoped one does not.
+#[tokio::test]
+async fn ts_0725_tool_definitions_under_bare_and_scoped_deny_rules() {
+    for (rule, tool, present) in [
+        ("WebSearch", "WebSearch", false),
+        ("WebFetch(domain:example.com)", "WebFetch", true),
+    ] {
+        let api = MockApi::start().await.unwrap();
+        api.push(Response::sse(fixtures::TEXT));
+        let options = builder(&api, "0725")
+            .disallowed_tools([rule])
+            .build()
+            .unwrap();
+        let messages = run("Hi", options).await;
+        assert_eq!(
+            declared(&api, 0).contains(&tool.to_owned()),
+            present,
+            "{rule}: tool definitions"
+        );
+        assert_eq!(
+            init_tools(&messages).contains(&tool.to_owned()),
+            present,
+            "{rule}: init message"
+        );
+    }
+}

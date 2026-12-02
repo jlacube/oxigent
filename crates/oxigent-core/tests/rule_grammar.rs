@@ -196,10 +196,32 @@ fn rule_grammar_invalid_option_rules_are_typed_errors() {
         (RuleBehavior::Allow, "Bash(make"),
         (RuleBehavior::Deny, "(rm *)"),
         (RuleBehavior::Deny, "Read(//a)(//b)"),
+        // Q-ruleparens-01: the specifier runs to the `)` that balances the first `(`, which must
+        // be the last character.
+        (RuleBehavior::Deny, "Bash(echo ( )"),
+        (RuleBehavior::Allow, "Bash(echo ))"),
+        // Q-ratifycode-01: the star check runs before the grammar; for deny and ask, "Web*" is no
+        // tool name.
+        (RuleBehavior::Deny, "Web*"),
+        (RuleBehavior::Ask, "Web*"),
     ] {
         let error = parse_rule(behavior, text).unwrap_err();
         assert_eq!(error.rule, text);
     }
+    // Balanced parentheses inside the specifier parse.
+    match parse_rule(RuleBehavior::Deny, "Bash(echo (x))").unwrap() {
+        Parsed::Rule(r) => {
+            assert_eq!(r.tool_name(), "Bash");
+            assert_eq!(r.specifier(), Some("echo (x)"));
+        }
+        other => panic!("{other:?}"),
+    }
+    // An allow rule with a star in its text is ignored before the grammar runs, even when the
+    // rest would not parse (C001-TS-0729 row "Web*(x").
+    assert!(matches!(
+        parse_rule(RuleBehavior::Allow, "Web*(x").unwrap(),
+        Parsed::Ignored { .. }
+    ));
 }
 
 // ---- §1 layered rule set --------------------------------------------------------------------
@@ -508,7 +530,7 @@ async fn rule_grammar_star_rules_match_every_tool_ts_0728() {
 
 #[tokio::test]
 async fn rule_grammar_allow_globs_approve_nothing_ts_0729() {
-    for rule in ["*", "Web*"] {
+    for rule in ["*", "Web*", "Web*(x"] {
         let p = Project::new("ts0729");
         let (callback, asked) = recording_deny();
         // The programmatic layer: its rules reach the rule set, which warns once per ignored rule.
@@ -648,14 +670,46 @@ fn rule_grammar_invalid_rules_in_options_or_programmatic_settings_ts_0734() {
     // The typed error of the options builder (ERR-CFG-011) runs in the facade's tests
     // (facade.rs, settings_validate.rs); here the same texts are refused by the parser and by the
     // strict validation of the programmatic layer, before any request.
+    // The allowed-tools (allow) and disallowed-tools (deny) options.
     for (behavior, text) in [
         (RuleBehavior::Allow, "Bash(make"),
         (RuleBehavior::Deny, "(rm *)"),
+        (RuleBehavior::Deny, "Bash(echo ( )"),
+        (RuleBehavior::Allow, "Bash(echo ))"),
+        (RuleBehavior::Deny, "Web*"),
     ] {
         assert_eq!(parse_rule(behavior, text).unwrap_err().rule, text);
     }
-    let (_, errors) = oxigent_core::settings::validate::validate(
-        &json!({"permissions": {"deny": ["Read(//a)(//b)"]}}),
+    // The programmatic settings.
+    for (key, text) in [("deny", "Read(//a)(//b)"), ("ask", "Web*")] {
+        let (_, errors) =
+            oxigent_core::settings::validate::validate(&json!({"permissions": {key: [text]}}));
+        assert_eq!(errors.len(), 1, "{key} {text}: {errors:?}");
+        assert_eq!(errors[0].rule.as_deref(), Some(text), "{key}");
+    }
+}
+
+#[tokio::test]
+async fn rule_grammar_a_specifier_with_balanced_parentheses_parses_ts_07503() {
+    // Q-ruleparens-01: the deny rule's specifier is the whole text "echo (x)"; the Bash call
+    // "echo (x)" does not parse as Bash, and the rule that matches its whole text denies it
+    // (C001-REQ-0729).
+    let p = Project::new("ts07503");
+    let (callback, asked) = recording_deny();
+    let s = p.start_with(
+        &p.cwd,
+        &[],
+        false,
+        None,
+        Some(callback),
+        &Opts {
+            rules: vec![(RuleBehavior::Deny, "Bash(echo (x))".to_owned())],
+            ..Opts::default()
+        },
     );
-    assert_eq!(errors[0].rule.as_deref(), Some("Read(//a)(//b)"));
+    // observe() sends the first model request, whose tool call the engine decides.
+    assert_eq!(
+        observe(s.engine, &asked, "Bash", json!({"command": "echo (x)"})).await,
+        Seen::Denied
+    );
 }

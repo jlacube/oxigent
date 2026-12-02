@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-065, C001-T-118, C001-T-126]
 implements: [C001-REQ-0232]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02097, C001-TS-02098]
 components: [C001-COMP-002]
 risk_refs: [C001-RISK-009]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: b0a7b2f, completed_at: 2026-12-02, notes: "Per-request tier pricing via request_cost_usd; TS-02097 and TS-02098 pass" }
 ---
 
 # C001-T-128 — Price each request at its prompt-length tier

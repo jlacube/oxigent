@@ -48,9 +48,10 @@ pub struct PermissionRequest {
     pub input: Value,
     /// The `tool_use` block being decided.
     pub tool_use_id: String,
-    /// At least one update that would approve the call, unless the target is protected
-    /// (C001-REQ-0749); each the narrowest allow rule for the call's own target, destination
-    /// `Session` (C001-IF-011 §9).
+    /// At least one update that would approve the call (C001-REQ-0749); each the narrowest allow
+    /// rule for the call's own target, destination `Session`, with a rule for each form of a path
+    /// whose forms differ (C001-IF-011 §9). Empty when the target is protected or an ask rule
+    /// sent the call (C001-REQ-0772).
     pub suggestions: Vec<PermissionUpdate>,
     /// The path that blocked the call: a protected path or one outside the working directories.
     pub blocked_path: Option<PathBuf>,

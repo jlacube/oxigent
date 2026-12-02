@@ -590,3 +590,107 @@ async fn ts_0686_no_accept_encoding_through_the_proxy() {
         heads[0]
     );
 }
+
+// ---- C001-T-131: the proxy failure text without its credentials (Q-ratifycode-01) ------------
+
+/// A test proxy that answers every request, `CONNECT` included, with status 407.
+async fn proxy_407() -> SocketAddr {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            tokio::spawn(async move {
+                let mut buf = Vec::new();
+                let mut chunk = [0u8; 1024];
+                while !buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match socket.read(&mut chunk).await {
+                        Ok(0) | Err(_) => return,
+                        Ok(n) => buf.extend_from_slice(&chunk[..n]),
+                    }
+                }
+                let _ = socket
+                    .write_all(
+                        b"HTTP/1.1 407 Proxy Authentication Required\r\n\
+                          Proxy-Authenticate: Basic realm=\"test\"\r\n\
+                          Content-Length: 0\r\nConnection: close\r\n\r\n",
+                    )
+                    .await;
+                let _ = socket.shutdown().await;
+            });
+        }
+    });
+    addr
+}
+
+/// A loopback address where nothing listens.
+async fn closed_port() -> SocketAddr {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    drop(listener);
+    addr
+}
+
+#[tokio::test]
+async fn ts_0693_a_failing_proxy_gives_the_proxy_text_without_its_credentials() {
+    let _serial = SERIAL.lock().await;
+    // The canaries are written in this test code only.
+    let (user, password) = ("u-canary", "s3cret");
+    let rows = [
+        ("HTTP_PROXY", closed_port().await, "http"),
+        ("HTTPS_PROXY", proxy_407().await, "https"),
+    ];
+    for (variable, proxy, scheme) in rows {
+        let url = format!("{scheme}://docs.example.test/page");
+        let api = MockApi::start().await.unwrap();
+        api.push(Response::sse(&tool_call(
+            "msg_1",
+            "toolu_wf",
+            "WebFetch",
+            &json!({"url": url, "prompt": "Summarise"}),
+        )));
+        api.push(Response::sse(&text_response("msg_2", "done")));
+        let connector = RecordingConnector::new().host("docs.example.test", &[ip(DOCS)]);
+        let connector = loopback_route(loopback_route(connector, api.address()), proxy);
+        let installed = Installed::new(connector);
+        let value = format!("http://{user}:{password}@127.0.0.1:{}/", proxy.port());
+        let env = [(variable, value.as_str()), ("NO_PROXY", "127.0.0.1")];
+        let messages = fetch_query(&api, &format!("0693-{scheme}"), &env, true).await;
+        let requests = api.requests();
+        assert_eq!(requests.len(), 2, "{variable}: no secondary request");
+        let result = tool_result(&requests);
+        assert_eq!(result["is_error"], true, "{variable}: {result}");
+        let text = match &result["content"] {
+            Value::String(t) => t.clone(),
+            Value::Array(items) => items.iter().filter_map(|i| i["text"].as_str()).collect(),
+            other => other.to_string(),
+        };
+        assert!(
+            text.starts_with("Fetch failed: proxy 127.0.0.1: "),
+            "{variable}: {text}"
+        );
+        let stream = format!("{messages:?}");
+        assert!(
+            stream.contains("NetworkFailure"),
+            "{variable}: the kind is network_failure"
+        );
+        let recorded = format!("{requests:?}");
+        for canary in [user, password] {
+            assert!(
+                !text.contains(canary),
+                "{variable}: tool result holds {canary}"
+            );
+            assert!(
+                !stream.contains(canary),
+                "{variable}: stream holds {canary}"
+            );
+            assert!(
+                !recorded.contains(canary),
+                "{variable}: a request holds {canary}"
+            );
+        }
+        assert!(
+            installed.connects("docs.example.test").is_empty(),
+            "{variable}: the page server records no request"
+        );
+    }
+}

@@ -1,5 +1,5 @@
 //! C001-T-043: the permission engine in the decision order of C001-REQ-0715. Scenarios
-//! C001-TS-0724, C001-TS-0725, C001-TS-0726, C001-TS-0727, C001-TS-0731, C001-TS-0782,
+//! C001-TS-0724, C001-TS-0726, C001-TS-0727, C001-TS-0731, C001-TS-0782,
 //! C001-TS-0783, C001-TS-03028, C001-TS-01008 and C001-TS-03011, with stub tools under the
 //! built-in names (`60-test-plan.md` §8 rule 3); module level: the stage order per example row of
 //! C001-TS-0723 and C001-TS-0730 with the ask outcome as a value (C001-T-119 runs those two as
@@ -319,12 +319,9 @@ const BUILT_IN: [&str; 8] = [
 ];
 
 #[test]
-fn decision_order_tool_definitions_under_deny_rules_ts_0725_ts_0727_ts_03028() {
-    assert!(!visible(&BUILT_IN, &[(DENY, "WebSearch")]).contains(&"WebSearch".to_owned()));
-    assert!(
-        visible(&BUILT_IN, &[(DENY, "WebFetch(domain:example.com)")])
-            .contains(&"WebFetch".to_owned())
-    );
+fn decision_order_tool_definitions_under_deny_rules_ts_0727_ts_03028() {
+    // C001-TS-0725 runs in crates/oxigent/tests/tool_set.rs with its init-message step
+    // (C001-T-131).
     assert_eq!(
         visible(&BUILT_IN, &[(ALLOW, "Bash(make release)")]),
         BUILT_IN,

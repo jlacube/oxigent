@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: blocked
+status: done
 depends_on: [C001-T-007]
 implements: [C001-REQ-0144, C001-REQ-0145, C001-REQ-0146, C001-REQ-0151, C001-REQ-0152, C001-NFR-009]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01086]
 components: [C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: M
-report: { commit: a3e8bd5, completed_at: null, notes: "blocked: Spec defect D-003 on C001-TS-01087; all other Done-when items met in a3e8bd5" }
+report: { commit: c3ebf74, completed_at: 2026-12-02, notes: "Error::Protocol (ERR-INP-002) and From<ProtocolError> per revised IF-001 §13; TS-01087/01109 move to T-132" }
 ---
 
 # C001-T-018 — Error enum, no-panic policy and the diagnostics sink

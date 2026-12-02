@@ -203,6 +203,81 @@ async fn ts_02036_an_unsupported_parameter_is_left_out_with_a_warning() {
     }
 }
 
+/// C001-TS-02095 through `query()`: each row on a release-table model with the row's
+/// disabled-thinking rule and every effort level (checked 2026-12-02, C001-T-126).
+#[tokio::test]
+async fn ts_02095_disabled_thinking_by_the_table_rule() {
+    let rows = [
+        ("claude-sonnet-5", "accepted", Effort::Max, "max", true),
+        ("claude-opus-4-8", "absent", Effort::Max, "max", true),
+        ("claude-opus-5-5", "rejected", Effort::Low, "low", false),
+        (
+            "claude-haiku-5-5",
+            "up_to_effort_high",
+            Effort::High,
+            "high",
+            true,
+        ),
+        (
+            "claude-haiku-5-5",
+            "up_to_effort_high",
+            Effort::XHigh,
+            "xhigh",
+            false,
+        ),
+        (
+            "claude-haiku-5-5",
+            "up_to_effort_high",
+            Effort::Max,
+            "max",
+            false,
+        ),
+    ];
+    for (model, rule, effort, effort_text, sent) in rows {
+        let api = MockApi::start().await.unwrap();
+        api.push(Response::sse(&text_response("msg_1", "Ok")));
+        let (records, sink) = recording_sink();
+        let options = against(&api.base_url(), "02095")
+            .model(model)
+            .thinking(Thinking::Disabled)
+            .effort(effort)
+            .diagnostics(sink)
+            .build()
+            .unwrap();
+        run("Hi", options).await;
+        let body = &api.requests()[0].body;
+        let row = format!("{rule} {effort_text}");
+        if sent {
+            assert_eq!(
+                body["thinking"],
+                json!({"type": "disabled"}),
+                "{row}: {body}"
+            );
+        } else {
+            assert!(body.get("thinking").is_none(), "{row}: {body}");
+        }
+        assert_eq!(
+            body["output_config"]["effort"], effort_text,
+            "{row}: {body}"
+        );
+        let thinking_warnings = records
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|d| {
+                d.code.as_deref() == Some("model.unsupported_parameter")
+                    && d.message.contains("thinking")
+            })
+            .count();
+        assert_eq!(
+            thinking_warnings,
+            usize::from(!sent),
+            "{row}: {:?}",
+            warnings(&records)
+        );
+    }
+}
+
 #[tokio::test]
 async fn ts_02037_a_model_absent_from_the_table_gets_the_parameters_unchanged() {
     let api = MockApi::start().await.unwrap();

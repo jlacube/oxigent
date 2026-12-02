@@ -7,8 +7,8 @@ status: active
 phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:2ed9f29ef36e2056a07805ad1a20dc8397d92dfeb1576a5b45ca7536ea4c1abf", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:1fb89f0fd325efec1aec48d4e255cac942d7c31a5abffbcbf73ca73f676f350a", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:87e518f323dfa11d6bdb16ba57b5bfcd46edaa563db929d864b099ba6f66adc5", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:0de1d93636eb80e248f1dc3b26787ed23b6f5024a321946a9fcabc0215bc8d04", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -26,6 +26,8 @@ defects:
   - { id: D-011, ref: C001-TS-0790, summary: "C001-TS-0790 needs all 100 updates saved, but storage-layout §5 update locks (try_lock every 50 ms, 5 s timeout) let one writer starve the other: on slow Windows disks 50 back-to-back saves exceed 5 s and the waiting save times out (6 CI failures); needs a fair or blocking lock wait, a longer timeout, or a relaxed scenario", reporter: "Jerome LACUBE", date: 2026-12-02, status: closed, resolution: "Fixed in code f254486 (P-01 2026-12-02: blocking lock wait); spec revision 2026-12-02: storage-layout §5 / C001-IF-010 §5 state a blocking wait in the OS lock queue for up to 5 s, no fairness claim (CR-48); C001-TS-0790 accepts a reported save failure (Q-ts0790-01, Round 24); task C001-T-046; G2 re-approved 2026-12-02", closed_at: 2026-12-02 }
   - { id: D-012, ref: C001-REQ-0749, summary: "Bash calls that ask only because of a redirect or tee target (C001-IF-011 §4.6) get a suggestion that does not approve the call (make > /tmp/x gets Bash(make)) or none (echo hi > /tmp/x), against C001-REQ-0749; fix needs Edit/Read rules for the targets in the C001-IF-011 §9 Bash row plus code. Found by the architect in the 2026-12-02 revision; P-01 Q-bashredirsuggest-01: fix later", reporter: "Jerome LACUBE", date: 2026-12-02, status: open, resolution: null, closed_at: null }
   - { id: D-013, ref: C001-REQ-0749, summary: "Bash calls with a subcommand starting with an assignment that no allow rule can match (C001-REQ-0732) get a suggestion that does not approve the call (FOO=bar make && cargo build gets only Bash(cargo build)), against the intent of C001-REQ-0749; critic CR-52, P-01 Q-bashassignsuggest-01: fold into D-012, fix together before C001-M-06 (Q-redirfix-01)", reporter: "Jerome LACUBE", date: 2026-12-02, status: open, resolution: null, closed_at: null }
+  - { id: D-014, ref: C001-TS-01111, summary: "Stream-event row uses the event {\"type\": \"ping\"} and requires the JSON valid against the C001-IF-003 message schema, whose StreamEventMessage.event.type enum lists six types without ping; the row cannot pass as written (blocks C001-T-125)", reporter: "Jerome LACUBE", date: 2026-12-02, status: closed, resolution: "C001-IF-003 message.schema.json accepts ping (and, per Q-streamevent-01, later event types except error); C001-TS-01111 runs as written; C001-T-125 copies the schema into schemas/v1/ as its first commit (G2 5c9a817, G3 def4a03)", closed_at: 2026-12-02 }
+  - { id: D-015, ref: C001-TS-02096, summary: "The @mock-http scenario needs a model whose table entry is up_to_effort_high with efforts [low, medium, high]; no release model has that entry and query() takes no other table (C001-IF-015 is compiled in), so it cannot run through query() as the T-127 target asks; it passes at module level against a test table", reporter: "Jerome LACUBE", date: 2026-12-02, status: closed, resolution: "C001-TS-02096 is @unit at module level in crates/oxigent-model/tests/request.rs against a test-built C001-IF-015 table (Q-ts02096level-01); C001-T-127 targets and 60-test-plan updated (G2 5c9a817, G3 def4a03)", closed_at: 2026-12-02 }
 waivers: []
 ---
 # CHG-001 — Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be designed and implemented differently
@@ -46,4 +48,8 @@ waivers: []
 | 2026-11-29 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-02 | G2 (spec) | **Revise** | "Fix open defects D-002, D-003, D-005 to D-011; ratify the decisions taken in code (hand-off §3); settle the spec questions of hand-off §4; apply the plan edits of §5" | none | unavailable |
 | 2026-12-02 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-02 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-02 | G2 (spec) | **Revise** | "D-014, D-015 (P-01 2026-12-02): D-014 add ping to the StreamEventMessage event.type enum of message.schema.json (C001-IF-003), copied into schemas/v1/ by a named task (probably C001-T-125, which runs C001-TS-01111 as written); D-015 C001-TS-02096 counts at module level (crates/oxigent-model/tests/request.rs), with C001-T-127 targets and the test plan updated to match" | none | unavailable |
+| 2026-12-02 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-02 | G3 (plan) | **Revise** | "D-014, D-015 (P-01 2026-12-02): re-map after the 10-spec revision; C001-T-125 copies message.schema.json into schemas/v1/ and runs C001-TS-01111 as written plus C001-TS-01112..01114; C001-TS-02096 at module level in C001-T-127 (request.rs); 60-test-plan, 10-strategy and handoff updated" | none | unavailable |
 | 2026-12-02 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
