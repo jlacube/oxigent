@@ -485,7 +485,14 @@ async fn callback_changed_input_skips_ask_and_allow_steps_ts_0789() {
 #[test]
 fn callback_suggested_update_per_call_ts_0793() {
     let p = project("ts0793");
-    let home = std::env::temp_dir().join("oxigent-home-u");
+    // The canonical form of the temporary root (C001-T-130 step 6): macOS keeps it under the link
+    // /var and a Windows runner under an 8.3 short name, whose resolved forms differ, and a path
+    // whose forms differ gets a rule for each (§9 "Both forms"). This scenario's paths have one.
+    let home = {
+        let home = std::env::temp_dir().join("oxigent-home-u");
+        std::fs::create_dir_all(&home).unwrap();
+        PathBuf::from(slash_text(&std::fs::canonicalize(&home).unwrap()))
+    };
     let rows: [(&str, Value, PathBuf); 5] = [
         (
             "Read",
