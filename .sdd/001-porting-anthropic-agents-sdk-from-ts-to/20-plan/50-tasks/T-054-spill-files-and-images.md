@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-022, C001-T-031, C001-T-041]
 implements: [C001-REQ-0309, C001-REQ-0321, C001-REQ-0324]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-03019, C001-TS-03021, C001-TS-03037, C001-TS-03041, C001-T
 components: [C001-COMP-004, C001-COMP-007]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 9b6ab5e, completed_at: 2026-12-01, notes: "Spill files, saved images and the step 1a read grant; TS-03047 green in grep.rs; CI green on cb66691" }
 ---
 
 # C001-T-054 — Spill files and saved images

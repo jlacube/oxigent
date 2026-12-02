@@ -67,9 +67,11 @@ async fn ts_02093_a_redirect_to_the_same_server_is_not_followed_either() {
     let options = Options::builder()
         .cwd(temp_dir("02093"))
         .base_url(api.base_url())
-        .env("ANTHROPIC_API_KEY", "")
-        .env("ANTHROPIC_AUTH_TOKEN", "tok-test-0002")
-        .env("NO_PROXY", "*")
+        // The runtime reads its credential variables from the host or the env settings key, not
+        // from the env option (C001-IF-001 §11).
+        .settings_json(
+            r#"{"env": {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "tok-test-0002", "NO_PROXY": "*"}}"#,
+        )
         .build()
         .expect("built");
     let messages: Vec<Message> = query("Hi", options)

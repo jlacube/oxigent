@@ -56,6 +56,9 @@ impl DirForms {
 pub struct WorkingDirs {
     primary: DirForms,
     layers: Vec<(Layer, Vec<DirForms>)>,
+    /// The session's spill directory: not a working directory, only the read grant of step 1a
+    /// (C001-REQ-0324).
+    spill: Option<DirForms>,
 }
 
 impl WorkingDirs {
@@ -65,7 +68,37 @@ impl WorkingDirs {
         Self {
             primary,
             layers: Vec::new(),
+            spill: None,
         }
+    }
+
+    /// Sets the session's spill directory (C001-REQ-0324).
+    pub fn set_spill(&mut self, dir: DirForms) {
+        self.spill = Some(dir);
+    }
+
+    /// The session's spill directory.
+    #[must_use]
+    pub fn spill(&self) -> Option<&DirForms> {
+        self.spill.as_ref()
+    }
+
+    /// Whether the path lies inside the session's spill directory in both its forms (step 1a).
+    #[must_use]
+    pub fn in_spill(&self, forms: &PathForms, case: CaseRule) -> bool {
+        let Some(spill) = &self.spill else {
+            return false;
+        };
+        let Some(resolved) = forms.resolved() else {
+            return false;
+        };
+        case.comparisons().iter().all(|lower| {
+            within(forms.lexical(), &spill.lexical, *lower)
+                && spill
+                    .canonical
+                    .as_deref()
+                    .is_some_and(|c| within(resolved, c, *lower))
+        })
     }
 
     /// Adds `dir` to `layer` unless that layer already holds an equal directory.
@@ -128,6 +161,24 @@ impl WorkingDirs {
                         .as_deref()
                         .is_some_and(|c| within(resolved, c, *lower))
                 })
+        })
+    }
+
+    /// Whether the path's physical (resolved) form lies inside the physical form of a working
+    /// directory: the rule of the Bash tool's directory carry-over, "compared on physical paths
+    /// under the case rule" (C001-IF-012 §9 step 6), where a working directory given through a
+    /// link still holds its physical subdirectories.
+    #[must_use]
+    pub fn contains_physical(&self, forms: &PathForms, case: CaseRule) -> bool {
+        let Some(resolved) = forms.resolved() else {
+            return false;
+        };
+        case.comparisons().iter().all(|lower| {
+            self.all().any(|d| {
+                d.canonical
+                    .as_deref()
+                    .is_some_and(|c| within(resolved, c, *lower))
+            })
         })
     }
 }

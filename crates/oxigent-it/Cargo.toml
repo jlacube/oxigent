@@ -43,6 +43,11 @@ oxigent-core.workspace = true
 oxigent = { workspace = true, features = ["tracing"] }
 tracing.workspace = true
 tokio-util.workspace = true
+# The TLS page server of the WebFetch proxy-path tests C001-TC-108 (C001-T-064): a test root and a
+# leaf certificate for "docs.example.test", generated per run with the ring backend.
+rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem", "crypto"] }
+rustls.workspace = true
+tokio-rustls.workspace = true
 
 [lints]
 workspace = true

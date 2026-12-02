@@ -16,6 +16,34 @@ oxigent-model.workspace = true
 oxigent-core.workspace = true
 # C001-ADR-005 candidate B: own converter on the html5ever tokenizer (C001-T-005 gate outcome).
 html5ever.workspace = true
+serde_json.workspace = true
+# C001-ADR-006: the Glob walk and patterns.
+ignore.workspace = true
+globset.workspace = true
+# C001-ADR-006 item 3: in-process search.
+grep-regex.workspace = true
+grep-searcher.workspace = true
+# C001-ADR-009 candidate A (C001-T-062): the WebFetch request path.
+url.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+http-body-util.workspace = true
+tokio-rustls.workspace = true
+futures-util.workspace = true
+encoding_rs.workspace = true
+rustls.workspace = true
+# Read, Write and Edit read files off the session task (spawn_blocking).
+tokio = { workspace = true, features = ["rt", "time", "io-util"] }
+
+# C001-T-052: the report file is read with O_NOFOLLOW and O_NONBLOCK.
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true }
+
+[dev-dependencies]
+oxigent-model = { workspace = true, features = ["mock", "test-connector"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "time", "net", "io-util", "test-util"] }
+tokio-util.workspace = true
+futures-util.workspace = true
 
 [lints]
 workspace = true

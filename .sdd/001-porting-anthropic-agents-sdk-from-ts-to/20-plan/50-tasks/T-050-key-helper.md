@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: blocked
 depends_on: [C001-T-015, C001-T-017, C001-T-034, C001-T-049]
 implements: [C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02014, C001-TS-02015, C001-TS-02017, C001-TS-02018, C001-T
 components: [C001-COMP-010, C001-COMP-016]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 4f4cb87, completed_at: null, notes: "blocked: Spec defect D-009: the canary step of C001-TS-02020 conflicts with the ERR-DIAG-009 warning text that names the command; all other scenarios green in CI (ef24c6d)" }
 ---
 
 # C001-T-050 — Key helper

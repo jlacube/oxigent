@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-060]
 implements: [C001-REQ-0439, C001-REQ-0440, C001-REQ-0441, C001-REQ-0442, C001-REQ-0447, C001-REQ-0448]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0482, C001-TS-0483, C001-TS-0484, C001-TS-0485, C001-TS-04
 components: [C001-COMP-011]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 209a0f4, completed_at: 2026-12-01, notes: "Grep output modes and paging; CI green on cb66691" }
 ---
 
 # C001-T-061 — Grep tool: output modes and paging

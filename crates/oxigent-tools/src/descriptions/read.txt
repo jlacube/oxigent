@@ -1,0 +1,2 @@
+version: 1
+Reads a text file and returns its lines numbered from 1 as `<n>\t<line>`. Relative paths resolve against the working directory. Use offset and limit to read part of a long file. Directories and binary files are refused; use Glob, or Bash with ls, file or xxd, for those.

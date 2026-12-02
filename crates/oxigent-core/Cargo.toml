@@ -23,7 +23,9 @@ url.workspace = true
 globset.workspace = true
 serde_json.workspace = true
 # The session task (C001-T-019).
-tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros", "process", "io-util"] }
+# C001-ADR-003 (C001-T-049): process groups and Job Objects for Bash process trees.
+process-wrap.workspace = true
 tokio-util.workspace = true
 futures-core.workspace = true
 futures-util.workspace = true

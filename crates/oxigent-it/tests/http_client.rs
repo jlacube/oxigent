@@ -58,7 +58,7 @@ async fn ts_02079_an_invalid_variable_is_not_read_when_the_option_is_set() {
     let options = scrubbed("02079")
         .api_key("sk-test-0001")
         .base_url(api.base_url())
-        .env("ANTHROPIC_BASE_URL", "not a url")
+        .settings_json(r#"{"env": {"ANTHROPIC_BASE_URL": "not a url"}}"#)
         .build()
         .unwrap();
     let messages = run("Hi", options).await;

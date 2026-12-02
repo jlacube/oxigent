@@ -7,8 +7,10 @@
 //! spec.
 
 use std::collections::BTreeMap;
+use std::ffi::OsString;
 use std::sync::{Arc, Mutex};
 
+use oxigent_core::credential::helper::KeyHelper;
 use oxigent_core::credential::{self, Credential, CredentialInputs};
 use oxigent_core::diagnostics::Diagnostics;
 use oxigent_core::permission::case_rule::case_rule_at;
@@ -17,6 +19,7 @@ use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
 use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackRequest, GateCallback};
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
+use oxigent_core::process::shell::{HostEnv, SessionShell};
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::TurnStart;
@@ -28,6 +31,7 @@ use oxigent_core::settings::reload::{PROXY_VARIABLES, Reloader};
 use oxigent_core::settings::sources::files;
 use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
+use oxigent_core::store::spill::SpillDir;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
 use oxigent_model::auth::Credential as ModelCredential;
@@ -64,20 +68,40 @@ fn config(option: &str, kind: ConfigErrorKind) -> Error {
     Error::Config(ConfigError::new(option, kind))
 }
 
-/// The session environment (C001-REQ-0815, C001-REQ-0816): the host environment read at session
-/// start, overlaid by the merged `env` settings key, then by the `env` option, which wins as a
-/// dedicated option (C001-REQ-0812). The host process environment is never modified.
-fn session_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(String, RuntimeSecret)> {
+/// The environment the runtime reads for its own configuration (C001-REQ-0815; C001-IF-001 §11):
+/// the host environment read at session start, overlaid by the merged `env` settings key. The
+/// `env` option does not reach it: the credential, base-URL and proxy variables come from the
+/// host and the settings key only. The host process environment is never modified.
+fn runtime_env(effective: &EffectiveSettings) -> Vec<(String, RuntimeSecret)> {
     let mut env = settings_env::host();
     settings_env::overlay(&mut env, &effective.env);
-    // The option's variables come last, so they win wherever the environment is looked up.
-    env.extend(
-        options
-            .env
-            .iter()
-            .map(|(name, value)| (name.clone(), value.runtime().clone())),
-    );
     env
+}
+
+/// The environment of tool subprocesses and the key helper (C001-REQ-0514 to C001-REQ-0517;
+/// C001-IF-001 §11): the host environment (none with `empty_base_env`), overlaid by the merged
+/// `env` settings key, then by the `env` option; `env_unset` names are removed.
+fn tool_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(OsString, OsString)> {
+    let mut env = if options.empty_base_env {
+        Vec::new()
+    } else {
+        settings_env::host()
+    };
+    settings_env::overlay(&mut env, &effective.env);
+    let option: BTreeMap<String, String> = options
+        .env
+        .iter()
+        .map(|(k, v)| (k.clone(), v.runtime().expose().to_owned()))
+        .collect();
+    settings_env::overlay(&mut env, &option);
+    for name in &options.env_unset {
+        let unset = BTreeMap::from([(name.clone(), String::new())]);
+        settings_env::overlay(&mut env, &unset);
+        env.retain(|(k, _)| k != name);
+    }
+    env.into_iter()
+        .map(|(k, v)| (OsString::from(k), OsString::from(v.expose())))
+        .collect()
 }
 
 /// A diagnostics dispatcher that keeps every record, to replay once the session's own exists.
@@ -114,6 +138,23 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     // C001-T-032 to C001-T-034: the settings layers, validated and merged. Their warnings wait
     // in a buffer until the session's diagnostics exist, which scrub the session's secrets.
     let (buffer, buffered) = buffered_diagnostics();
+    // C001-REQ-0524: on Windows, a missing Git Bash is reported before the first request when the
+    // Bash tool is offered.
+    if cfg!(windows)
+        && o.tools
+            .as_ref()
+            .is_none_or(|tools| tools.contains(&crate::tool::BuiltinTool::Bash))
+        && let Err(missing) = oxigent_core::process::shell::locate(
+            o.git_bash_path.as_deref(),
+            &oxigent_core::process::shell::HostEnv::from_process(),
+        )
+    {
+        buffer.emit(
+            DiagnosticLevel::Warning,
+            Some(DiagnosticCode::BashGitBashMissing),
+            missing.warning(),
+        );
+    }
     let mut layers: Vec<(Layer, LayerSettings)> = settings_layers(o)
         .iter()
         .map(|layer| {
@@ -141,7 +182,13 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     // ask rules, model, blocks and window; their sensitive keys are withheld (C001-REQ-0823).
     let trusted = decide_trust(o, &layers, &buffer);
     let effective = merge(&layers, trusted, o.allow_bypass_permissions, &buffer);
-    let env = session_env(o, &effective);
+    let env = runtime_env(&effective);
+    let subprocess_env = tool_env(o, &effective);
+    // The shell of the Bash tool and the key helper, discovered once per session (C001-T-048).
+    let shell = Arc::new(SessionShell::new(
+        o.git_bash_path.clone(),
+        HostEnv::from_process(),
+    ));
     let resolved = credential::resolve(&CredentialInputs {
         bearer_token: o.bearer_token.as_ref().map(|s| s.runtime()),
         api_key: o.api_key.as_ref().map(|s| s.runtime()),
@@ -159,27 +206,38 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             ModelCredential::BearerToken(token.expose().to_owned()),
             token.clone(),
         ),
-        // Running a key helper arrives with C001-T-050.
-        Credential::KeyHelper(_) => {
-            return Err(config(
-                "key_helper",
-                ConfigErrorKind::InvalidSettings {
-                    reason: "key helper credentials are not available in this version".to_owned(),
-                },
-            ));
-        }
+        // C001-T-050: the helper runs before the first turn's first request (turn-start hook);
+        // until then the client holds no key.
+        Credential::KeyHelper(_) => (
+            ModelCredential::ApiKey(String::new()),
+            RuntimeSecret::from(String::new()),
+        ),
     };
-    let pairs: Vec<(&str, &str)> = env.iter().map(|(k, v)| (k.as_str(), v.expose())).collect();
-    let mut settings =
-        HttpSettings::from_environment(o.base_url.as_deref(), &pairs, model_credential.clone())
-            .map_err(build_error)?;
-    settings.header_timeout = o.retry_policy.header_timeout;
-    // Swappable: a turn-start reload that changes the proxy variables rebuilds it (C001-T-047).
-    let client = Arc::new(SwappableClient::new(Arc::new(
-        HttpModelClient::new(settings).map_err(build_error)?,
-    )));
+    let helper_command = match &resolved.credential {
+        Credential::KeyHelper(command) => Some(command.clone()),
+        _ => None,
+    };
+    let start_pairs: Vec<(String, String)> = env
+        .iter()
+        .map(|(k, v)| (k.clone(), v.expose().to_owned()))
+        .collect();
+    // Swappable: a turn-start reload that changes the proxy variables (C001-T-047) and a key
+    // helper run (C001-T-050) rebuild it.
+    let client = Arc::new(
+        SwappableClient::new(ClientInputs {
+            base_url: o.base_url.clone(),
+            pairs: start_pairs.clone(),
+            credential: model_credential,
+            header_timeout: o.retry_policy.header_timeout,
+        })
+        .map_err(build_error)?,
+    );
 
     let session_id = SessionId::new_random();
+    // C001-T-054: the session's spill directory, created on the first spill.
+    let spill = store::dir::resolve(o.storage_dir.as_deref())
+        .ok()
+        .map(|storage| Arc::new(SpillDir::persistent(&storage, &o.cwd, session_id)));
     // C001-REQ-0812: the model option wins over the `model` settings key.
     let settings_model = effective
         .model
@@ -215,7 +273,11 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         None => Diagnostics::disabled(),
     }
     .for_session(session_id)
-    .with_secrets(vec![secret]);
+    .with_secrets(if secret.is_empty() {
+        Vec::new()
+    } else {
+        vec![secret]
+    });
     let kept: Vec<Diagnostic> = std::mem::take(
         &mut *buffered
             .lock()
@@ -268,24 +330,317 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // C001-T-066: the eight built-in tools by default, or those the tool selection names
+    // (C001-REQ-0312, C001-REQ-0313); the file tools share one read state per session.
+    let read_state = Arc::new(oxigent_tools::read_state::ReadState::default());
+    let selected =
+        |tool: crate::tool::BuiltinTool| o.tools.as_ref().is_none_or(|t| t.contains(&tool));
+    if selected(crate::tool::BuiltinTool::Read) {
+        let schema = oxigent_tools::read::input_schema();
+        tools.push(DispatchTool {
+            // allow_large reads are sized against the model's compaction threshold until the
+            // session feeds the context account of C001-T-026 (compaction, C001-T-074).
+            handler: Arc::new(
+                oxigent_tools::read::ReadTool::new(Arc::clone(&read_state)).with_remaining({
+                    let threshold =
+                        oxigent_core::context::account::ContextAccount::new(table, &model, None)
+                            .threshold();
+                    Arc::new(move || threshold)
+                }),
+            ),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Read".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Read",
+            "description": oxigent_tools::read::description(),
+            "input_schema": schema,
+        }));
+    }
+    if selected(crate::tool::BuiltinTool::Write) {
+        // C001-REQ-0418, C001-REQ-0419: the table's rule for the session's model; the relaxed
+        // rule's dry run is the engine's decision on a Read call, without the callback.
+        let dry = gate_engine.clone();
+        let prior = oxigent_tools::write::PriorReadRule {
+            rule: table.prior_read(&model),
+            read_approved: Some(Arc::new(move |p: &std::path::Path| {
+                dry.decide("Read", &json!({"file_path": p.to_string_lossy()}))
+                    == oxigent_core::permission::engine::Outcome::Allow
+            })),
+        };
+        let schema = oxigent_tools::write::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::write::WriteTool::new(
+                Arc::clone(&read_state),
+                prior,
+            )),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Write".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Write",
+            "description": oxigent_tools::write::description(),
+            "input_schema": schema,
+        }));
+    }
+    if selected(crate::tool::BuiltinTool::Edit) {
+        // C001-REQ-0429, C001-REQ-0430: the Write tool's rule.
+        let dry = gate_engine.clone();
+        let prior = oxigent_tools::write::PriorReadRule {
+            rule: table.prior_read(&model),
+            read_approved: Some(Arc::new(move |p: &std::path::Path| {
+                dry.decide("Read", &json!({"file_path": p.to_string_lossy()}))
+                    == oxigent_core::permission::engine::Outcome::Allow
+            })),
+        };
+        let schema = oxigent_tools::edit::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::edit::EditTool::new(
+                Arc::clone(&read_state),
+                prior,
+            )),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Edit".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Edit",
+            "description": oxigent_tools::edit::description(),
+            "input_schema": schema,
+        }));
+    }
+    // C001-REQ-0747: Glob and Grep leave out files a Read deny rule matches.
+    let read_denied: oxigent_tools::glob::ReadDenied = {
+        let engine = gate_engine.clone();
+        Arc::new(move |p: &std::path::Path| {
+            engine
+                .deny_reason("Read", &json!({"file_path": p.to_string_lossy()}))
+                .is_some()
+        })
+    };
+    if selected(crate::tool::BuiltinTool::Glob) {
+        let schema = oxigent_tools::glob::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::glob::GlobTool::new(Some(Arc::clone(
+                &read_denied,
+            )))),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Glob".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Glob",
+            "description": oxigent_tools::glob::description(),
+            "input_schema": schema,
+        }));
+    }
+    if selected(crate::tool::BuiltinTool::Grep) {
+        let schema = oxigent_tools::grep::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::grep::GrepTool::new(Some(Arc::clone(
+                &read_denied,
+            )))),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "Grep".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "Grep",
+            "description": oxigent_tools::grep::description(),
+            "input_schema": schema,
+        }));
+    }
+    // C001-REQ-0627: the usage of WebFetch and WebSearch secondary requests counts in the run.
+    let ledger = Arc::new(oxigent_core::session::ledger::SecondaryLedger::new());
+    if selected(crate::tool::BuiltinTool::WebFetch) {
+        // C001-T-064: page requests through the connection seam with the shared TLS roots; the
+        // proxy variables only with the opt-in (C001-REQ-0628); the secondary request through
+        // the session's model client with the `haiku` alias (C001-REQ-0607).
+        let tls = oxigent_model::tls::client_config(oxigent_model::http::test_roots())
+            .map_err(|e| build_error(BuildError::Tls(e)))?;
+        let mut fetch = oxigent_tools::web_fetch::fetch::FetchConfig::direct(
+            oxigent_model::net::connector(),
+            tls,
+            &format!("oxigent/{}", env!("CARGO_PKG_VERSION")),
+        );
+        if o.web_fetch_via_proxy {
+            fetch = fetch
+                .with_proxy_env(start_pairs.iter().map(|(k, v)| (k.as_str(), v.as_str())))
+                .map_err(|e| build_error(BuildError::Proxy(e)))?;
+        }
+        let secondary: Arc<dyn ModelClient> = client.clone();
+        let schema = oxigent_tools::web_fetch::tool::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(
+                oxigent_tools::web_fetch::tool::WebFetchTool::new(
+                    fetch,
+                    secondary,
+                    table.resolve("haiku").to_owned(),
+                )
+                .with_ledger(Arc::clone(&ledger)),
+            ),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "WebFetch".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "WebFetch",
+            "description": oxigent_tools::web_fetch::tool::description(),
+            "input_schema": schema,
+        }));
+    }
+    if selected(crate::tool::BuiltinTool::WebSearch) {
+        // C001-T-065: one secondary request per call to the query's current model, declaring the
+        // server-side web search tool; its usage counts in the run through the ledger.
+        let schema = oxigent_tools::web_search::input_schema();
+        tools.push(DispatchTool {
+            handler: Arc::new(oxigent_tools::web_search::WebSearchTool::new(
+                client.clone(),
+                Arc::clone(&ledger),
+                table.model_or_default(o.model.as_deref()).to_owned(),
+            )),
+            schema: Arc::new(compile(&schema).map_err(|e| {
+                config(
+                    "tools",
+                    ConfigErrorKind::InvalidInputSchema {
+                        tool: "WebSearch".to_owned(),
+                        reason: e.reason,
+                    },
+                )
+            })?),
+        });
+        definitions.push(json!({
+            "name": "WebSearch",
+            "description": oxigent_tools::web_search::description(),
+            "input_schema": schema,
+        }));
+    }
+    // C001-REQ-0324: the engine grants Read on the spill directory once it exists.
+    if let Some(spill) = &spill {
+        let engine = gate_engine.clone();
+        spill.on_create(Box::new(move |dir| engine.set_spill_dir(dir)));
+    }
+    // The Bash tool (C001-T-051, C001-T-053), offered like the other built-ins.
+    if selected(crate::tool::BuiltinTool::Bash) {
+        let schema = oxigent_tools::bash::input_schema();
+        let compiled = compile(&schema).map_err(|e| {
+            config(
+                "tools",
+                ConfigErrorKind::InvalidInputSchema {
+                    tool: "Bash".to_owned(),
+                    reason: e.reason,
+                },
+            )
+        })?;
+        tools.push(DispatchTool {
+            handler: Arc::new(
+                oxigent_tools::bash::BashTool::new(Arc::clone(&shell))
+                    .with_env(subprocess_env.clone())
+                    .with_spill(spill.clone())
+                    .with_read_state(Arc::clone(&read_state))
+                    .with_working_dirs({
+                        let engine = gate_engine.clone();
+                        Arc::new(move |dir: &std::path::Path| engine.inside_working_dirs(dir))
+                    }),
+            ),
+            schema: Arc::new(compiled),
+        });
+        definitions.push(json!({
+            "name": "Bash",
+            "description": oxigent_tools::bash::description(),
+            "input_schema": schema,
+        }));
+    }
+    // C001-REQ-0717: a bare deny rule removes a built-in from the definitions as it does a custom
+    // tool; the dispatcher keeps it, so a call of it is denied by the engine. The definitions go
+    // in the reference order of the built-ins, then the custom tools in their given order.
+    definitions.retain(|d| {
+        !d["name"]
+            .as_str()
+            .is_some_and(|name| rules.removes_tool(name))
+    });
+    let rank = |d: &Value| {
+        let name = d["name"].as_str().unwrap_or_default();
+        oxigent_tools::descriptions::all()
+            .iter()
+            .position(|b| b.tool == name)
+            .unwrap_or(usize::MAX)
+    };
+    definitions.sort_by_key(rank);
+    let offered: Vec<String> = definitions
+        .iter()
+        .filter_map(|d| d["name"].as_str().map(str::to_owned))
+        .collect();
+    // C001-T-050: the key helper, run with the environment of the Bash tool's commands.
+    let helper = helper_command.map(|command| {
+        let helper = Arc::new(KeyHelper::new(
+            command,
+            match resolved.source {
+                oxigent_protocol::CredentialSource::SettingsApiKeyHelper => "settings:apiKeyHelper",
+                _ => "option:key_helper",
+            },
+            Arc::clone(&shell),
+            Some(subprocess_env.clone()),
+            o.cwd.clone(),
+            diagnostics.clone(),
+        ));
+        client.set_helper(Arc::clone(&helper));
+        HelperHook {
+            helper,
+            client: Arc::clone(&client),
+            obtained: std::sync::atomic::AtomicBool::new(false),
+        }
+    });
     // C001-T-047: the turn-start reload, when settings files are read.
-    let turn_start: Option<Arc<dyn TurnStart>> = if o.setting_sources.is_empty() {
+    let reload = if o.setting_sources.is_empty() {
         None
     } else {
-        let start_env: Vec<(String, String)> = env
-            .iter()
-            .map(|(k, v)| (k.clone(), v.expose().to_owned()))
-            .collect();
+        let start_env = start_pairs.clone();
         let host_proxy = proxy_vars(
             settings_env::host()
                 .iter()
                 .map(|(k, v)| (k.as_str(), v.expose())),
         );
-        let option_proxy = proxy_vars(
-            o.env
-                .iter()
-                .map(|(k, v)| (k.as_str(), v.runtime().expose())),
-        );
+        // The `env` option does not reach the runtime's proxy variables (C001-IF-001 §11).
+        let option_proxy = BTreeMap::new();
         let file_proxy = proxy_vars(effective.env.iter().map(|(k, v)| (k.as_str(), v.as_str())));
         let option_rules = [
             (RuleBehavior::Allow, &o.allowed_tools),
@@ -294,7 +649,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         .into_iter()
         .flat_map(|(b, texts)| texts.iter().map(move |t| (b, t.clone())))
         .collect();
-        Some(Arc::new(ReloadHook(Arc::new(Reload {
+        Some(ReloadHook(Arc::new(Reload {
             reloader: Reloader::new(
                 settings_files(o),
                 trusted,
@@ -310,10 +665,15 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             host_proxy,
             option_proxy,
             start_env,
-            base_url: o.base_url.clone(),
-            credential: model_credential,
-            header_timeout: o.retry_policy.header_timeout,
-        }))))
+        })))
+    };
+    let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
+        None
+    } else {
+        Some(Arc::new(TurnHooks {
+            helper: helper.map(Arc::new),
+            reload,
+        }))
     };
     let spec = SessionSpec {
         session_id,
@@ -321,12 +681,7 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             cwd: o.cwd.clone(),
             model,
             permission_mode: initial_mode,
-            tools: o
-                .custom_tools
-                .iter()
-                .map(|t| t.name().to_owned())
-                .filter(|name| !rules.removes_tool(name))
-                .collect(),
+            tools: offered,
             credential_source: resolved.source,
             withheld_keys: withheld_keys(&effective),
         },
@@ -346,6 +701,8 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             max_budget_usd: o.max_budget_usd,
         },
         turn_start,
+        spill: spill.clone(),
+        secondary: Some(Arc::clone(&ledger)),
     };
     Ok(Prepared { spec, client, mode })
 }
@@ -400,6 +757,7 @@ impl ToolHandler for ToolAdapter {
             Ok(CallOutput {
                 content,
                 is_error: output.is_error,
+                error_kind: None,
             })
         })
     }
@@ -648,16 +1006,54 @@ fn withheld_keys(effective: &EffectiveSettings) -> Vec<String> {
         .collect()
 }
 
-/// A model client that a turn-start reload can replace (C001-T-047, C001-ADR-001 point 4).
+/// What the HTTP model client is built from.
+#[derive(Clone)]
+struct ClientInputs {
+    base_url: Option<String>,
+    pairs: Vec<(String, String)>,
+    credential: ModelCredential,
+    header_timeout: std::time::Duration,
+}
+
+impl ClientInputs {
+    fn build(&self) -> Result<HttpModelClient, BuildError> {
+        let pairs: Vec<(&str, &str)> = self
+            .pairs
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        let mut settings = HttpSettings::from_environment(
+            self.base_url.as_deref(),
+            &pairs,
+            self.credential.clone(),
+        )?;
+        settings.header_timeout = self.header_timeout;
+        HttpModelClient::new(settings)
+    }
+}
+
+/// A model client that a turn-start reload or a key-helper run replaces (C001-T-047,
+/// C001-T-050, C001-ADR-001 point 4). With a key helper, a request answered with HTTP 401 or 403
+/// reruns the helper and is resent with the new key, at most twice, without a retry message
+/// (C001-REQ-0208); a failed rerun leaves the failure in place.
 struct SwappableClient {
     current: std::sync::RwLock<Arc<dyn ModelClient>>,
+    inputs: Mutex<ClientInputs>,
+    helper: std::sync::OnceLock<Arc<KeyHelper>>,
 }
 
 impl SwappableClient {
-    fn new(client: Arc<dyn ModelClient>) -> Self {
-        Self {
-            current: std::sync::RwLock::new(client),
-        }
+    fn new(inputs: ClientInputs) -> Result<Self, BuildError> {
+        let client = inputs.build()?;
+        Ok(Self {
+            current: std::sync::RwLock::new(Arc::new(client)),
+            inputs: Mutex::new(inputs),
+            helper: std::sync::OnceLock::new(),
+        })
+    }
+
+    fn set_helper(&self, helper: Arc<KeyHelper>) {
+        let _ = self.helper.set(helper);
     }
 
     fn get(&self) -> Arc<dyn ModelClient> {
@@ -669,11 +1065,26 @@ impl SwappableClient {
         )
     }
 
-    fn replace(&self, client: Arc<dyn ModelClient>) {
+    /// Rebuilds the client from its inputs changed by `change`; on an error nothing changes.
+    fn rebuild(&self, change: impl FnOnce(&mut ClientInputs)) -> Result<(), BuildError> {
+        let mut inputs = self
+            .inputs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut next = inputs.clone();
+        change(&mut next);
+        let client = next.build()?;
+        *inputs = next;
         *self
             .current
             .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = client;
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Arc::new(client);
+        Ok(())
+    }
+
+    fn use_key(&self, key: &RuntimeSecret) -> Result<(), String> {
+        self.rebuild(|inputs| inputs.credential = ModelCredential::ApiKey(key.expose().to_owned()))
+            .map_err(|e| e.to_string())
     }
 }
 
@@ -684,7 +1095,75 @@ impl ModelClient for SwappableClient {
         cancel: tokio_util::sync::CancellationToken,
     ) -> BoxFuture<'_, Result<oxigent_model::seam::EventStream, oxigent_model::seam::ModelFailure>>
     {
-        Box::pin(async move { self.get().send(request, cancel).await })
+        Box::pin(async move {
+            let mut refreshes = 0;
+            loop {
+                let result = self.get().send(request.clone(), cancel.clone()).await;
+                let rejected = matches!(
+                    &result,
+                    Err(failure) if failure.class() == oxigent_model::seam::FailureClass::CredentialRejected
+                );
+                let Some(helper) = self.helper.get() else {
+                    return result;
+                };
+                if !rejected || refreshes >= oxigent_core::credential::helper::REFRESHES {
+                    return result;
+                }
+                refreshes += 1;
+                match helper.run_once(&cancel).await {
+                    Ok(key) if self.use_key(&key).is_ok() => {}
+                    _ => return result,
+                }
+            }
+        })
+    }
+}
+
+/// The key helper at a turn's start: run until it gives a key, [`ATTEMPTS`] tries per turn
+/// (C001-REQ-0207, C001-REQ-0210).
+///
+/// [`ATTEMPTS`]: oxigent_core::credential::helper::ATTEMPTS
+struct HelperHook {
+    helper: Arc<KeyHelper>,
+    client: Arc<SwappableClient>,
+    obtained: std::sync::atomic::AtomicBool,
+}
+
+impl HelperHook {
+    async fn run(&self) -> Result<(), String> {
+        if self.obtained.load(std::sync::atomic::Ordering::SeqCst) {
+            return Ok(());
+        }
+        let key = self
+            .helper
+            .obtain(&tokio_util::sync::CancellationToken::new())
+            .await?;
+        self.client.use_key(&key)?;
+        self.obtained
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+/// The turn-start work of a session: the key helper, then the settings reload.
+struct TurnHooks {
+    helper: Option<Arc<HelperHook>>,
+    reload: Option<ReloadHook>,
+}
+
+impl TurnStart for TurnHooks {
+    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>> {
+        let helper = self.helper.clone();
+        let reload = self.reload.as_ref().map(|r| r.turn_start(first));
+        Box::pin(async move {
+            if let Some(helper) = helper {
+                helper.run().await?;
+            }
+            match reload {
+                Some(reload) => reload.await,
+                None => Ok(()),
+            }
+        })
     }
 }
 
@@ -718,9 +1197,6 @@ struct Reload {
     option_proxy: BTreeMap<String, String>,
     last: Mutex<BTreeMap<String, String>>,
     start_env: Vec<(String, String)>,
-    base_url: Option<String>,
-    credential: ModelCredential,
-    header_timeout: std::time::Duration,
 }
 
 impl Reload {
@@ -742,18 +1218,12 @@ impl Reload {
             .cloned()
             .collect();
         pairs.extend(merged.iter().map(|(k, v)| (k.clone(), v.clone())));
-        let mut settings = HttpSettings::from_environment(
-            self.base_url.as_deref(),
-            &pairs,
-            self.credential.clone(),
-        )
-        .map_err(|e| match e {
-            BuildError::Proxy(proxy) => proxy.to_string(),
-            other => other.to_string(),
-        })?;
-        settings.header_timeout = self.header_timeout;
-        let client = HttpModelClient::new(settings).map_err(|e| e.to_string())?;
-        self.client.replace(Arc::new(client));
+        self.client
+            .rebuild(|inputs| inputs.pairs = pairs)
+            .map_err(|e| match e {
+                BuildError::Proxy(proxy) => proxy.to_string(),
+                other => other.to_string(),
+            })?;
         *last = merged;
         Ok(())
     }
@@ -763,7 +1233,11 @@ impl Reload {
 struct ReloadHook(Arc<Reload>);
 
 impl TurnStart for ReloadHook {
-    fn turn_start(&self) -> BoxFuture<'static, Result<(), String>> {
+    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>> {
+        if first {
+            // The query start read the files just now.
+            return Box::pin(std::future::ready(Ok(())));
+        }
         let reload = Arc::clone(&self.0);
         // The reload reads files: on a blocking thread.
         Box::pin(async move {

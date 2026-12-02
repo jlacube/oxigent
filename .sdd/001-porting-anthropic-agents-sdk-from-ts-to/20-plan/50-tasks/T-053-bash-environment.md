@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-034, C001-T-051]
 implements: [C001-REQ-0514, C001-REQ-0515, C001-REQ-0516, C001-REQ-0517, C001-REQ-0526]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0525, C001-TS-0526, C001-TS-0527, C001-TS-0528, C001-TS-05
 components: [C001-COMP-012, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 2d33f8c, completed_at: 2026-12-01, notes: "Per-command env overlay, env inputs routed per IF-001 §11, Bash tool in facade when selected; green in CI on Linux, macOS, Windows" }
 ---
 
 # C001-T-053 — Bash tool: environment overlay and env-entry validation

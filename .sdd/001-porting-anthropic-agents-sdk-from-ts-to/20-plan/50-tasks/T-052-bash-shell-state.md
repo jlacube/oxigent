@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-041, C001-T-051, C001-T-053, C001-T-100]
 implements: [C001-REQ-0508, C001-REQ-0509, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0525, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0514, C001-TS-0515, C001-TS-0516, C001-TS-0517, C001-TS-05
 components: [C001-COMP-012, C001-COMP-016]
 risk_refs: [C001-RISK-005, C001-RISK-023]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 9c8af4e, completed_at: 2026-12-01, notes: "Prelude, report-file epilogue, carry-over table and path forms; 21 scenarios green on Linux, macOS, Windows (fix 65fae57)" }
 ---
 
 # C001-T-052 — Bash tool: start-up files, working-directory carry-over and path forms

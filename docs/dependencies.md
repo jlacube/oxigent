@@ -590,6 +590,8 @@ advisories are checked by `cargo deny check` on every pull request.
 | `url` 2.5.9 (C001-ADR-009 pin, already a dependency of `oxigent-model`) | C001-T-044 | `oxigent-core` | The host of a WebFetch URL for `domain:` rules (C001-REQ-0604, C001-REQ-0605), with WHATWG parsing of user information, ports and case; the task names `url` until the web tool's parser of C001-T-062. No new third-party crate |
 | `oxigent-core` (path), `oxigent` feature `tracing`, `tracing` 0.1 | C001-T-028, C001-T-117 | dev-dependencies of `oxigent-it` | The shared session-test helpers and the session task for C001-TC-007, and a minimal recording `tracing` subscriber for C001-TS-01103. No new third-party crate |
 
+| `rcgen` 0.14.10 (no default features, `ring`, `pem`, `crypto`; MIT OR Apache-2.0) | C001-T-064 | dev-dependency of `oxigent-it` | Generates, per test run, the test root and the leaf certificate of the TLS page server that C001-TC-108 needs ("over TLS with a certificate the test trusts"); no key material is committed. The ring backend keeps `aws-lc-sys` out (C001-NFR-004 check (b)) |
+
 ## Spec questions raised during implementation (for C001-T-100)
 
 - **C001-IF-002 §1 vs C001-REQ-0118 (unknown fields).** §1 says unknown fields "are ignored";

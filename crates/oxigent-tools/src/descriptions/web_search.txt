@@ -1,0 +1,2 @@
+version: 1
+Searches the web and returns the title and URL of each result. Optionally limit the search to allowed_domains or exclude blocked_domains (not both). Fetch a result's page with WebFetch to read it.

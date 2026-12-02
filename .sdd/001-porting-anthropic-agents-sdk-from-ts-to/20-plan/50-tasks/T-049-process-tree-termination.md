@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-003, C001-T-048]
 implements: [C001-REQ-0502, C001-REQ-0518, C001-NFR-002, C001-NFR-015]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0505, C001-TS-0534, C001-TS-0535, C001-TS-0551]
 components: [C001-COMP-016]
 risk_refs: [C001-RISK-005, C001-RISK-020]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 94d995a, completed_at: 2026-12-01, notes: "process-wrap runner with group/job stop, 500 ms grace and group probe; process-tree scenarios green on Linux, macOS, Windows" }
 ---
 
 # C001-T-049 — Process groups, Job Objects and process-tree termination

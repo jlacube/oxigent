@@ -196,8 +196,7 @@ async fn facade_start_errors_are_the_first_and_only_item_and_send_nothing() {
     let no_credential = Options::builder()
         .cwd(&tmp)
         .base_url(api.base_url())
-        .env("ANTHROPIC_API_KEY", "")
-        .env("ANTHROPIC_AUTH_TOKEN", "")
+        .settings_json(r#"{"env": {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": ""}}"#)
         .build()
         .expect("built");
     let items: Vec<_> = query("Hi", no_credential).collect().await;
@@ -205,7 +204,7 @@ async fn facade_start_errors_are_the_first_and_only_item_and_send_nothing() {
     assert!(matches!(items[0], Err(Error::MissingCredential)));
 
     let bad_proxy = base(&api, &tmp)
-        .env("HTTPS_PROXY", "socks5://127.0.0.1:1080")
+        .settings_json(r#"{"env": {"HTTPS_PROXY": "socks5://127.0.0.1:1080"}}"#)
         .build()
         .expect("built");
     let error = Client::connect(bad_proxy).await.expect_err("proxy value");
@@ -342,9 +341,11 @@ fn no_credentials(api: &MockApi, cwd: &Path) -> OptionsBuilder {
     Options::builder()
         .cwd(cwd)
         .base_url(api.base_url())
-        .env("ANTHROPIC_API_KEY", "")
-        .env("ANTHROPIC_AUTH_TOKEN", "")
-        .env("NO_PROXY", "*")
+        // Empty credential variables in the env settings key, which the runtime reads (the env
+        // option does not reach it, C001-IF-001 §11): a host value cannot give a credential.
+        .settings_json(
+            r#"{"env": {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "NO_PROXY": "*"}}"#,
+        )
 }
 
 fn option_of(error: &Error) -> &str {
@@ -490,7 +491,9 @@ async fn ts_02078_an_invalid_anthropic_base_url_fails_the_start() {
         Options::builder()
             .cwd(&tmp)
             .api_key("sk-ant-test")
-            .env("ANTHROPIC_BASE_URL", url)
+            // The runtime reads ANTHROPIC_BASE_URL from the host or the env settings key, not
+            // from the env option (C001-IF-001 §11).
+            .settings_json(serde_json::json!({"env": {"ANTHROPIC_BASE_URL": url}}).to_string())
             .build()
             .expect("built")
     };
@@ -538,7 +541,9 @@ async fn ts_02007_claude_code_credentials_are_not_a_source() {
     let api = MockApi::start().await.expect("mock api");
     let tmp = temp_dir("02007");
     let options = no_credentials(&api, &tmp)
-        .env("CLAUDE_CODE_OAUTH_TOKEN", "oauth-1")
+        .settings_json(
+            r#"{"env": {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": "", "CLAUDE_CODE_OAUTH_TOKEN": "oauth-1"}}"#,
+        )
         .build()
         .expect("built");
     let items: Vec<_> = query("Hi", options).collect().await;

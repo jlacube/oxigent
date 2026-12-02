@@ -140,3 +140,5 @@ pub fn resolve(inputs: &CredentialInputs<'_>) -> Result<Resolved, MissingCredent
         })
         .ok_or(MissingCredential)
 }
+
+pub mod helper;

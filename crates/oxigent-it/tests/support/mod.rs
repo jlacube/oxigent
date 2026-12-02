@@ -18,19 +18,49 @@ pub fn temp_dir(name: &str) -> PathBuf {
     dir
 }
 
+/// The host variables a test's query must not read: credential, base-URL and proxy variables.
+const SCRUBBED: [&str; 8] = [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "HTTPS_PROXY",
+    "https_proxy",
+    "HTTP_PROXY",
+    "http_proxy",
+    "NO_PROXY",
+];
+
 /// Options with the host's credential, base-URL and proxy variables emptied (an empty value
-/// counts as not set), so the host environment cannot interfere.
+/// counts as not set), so the host environment cannot interfere. The empty values go in the
+/// `env` key of the programmatic settings, which the runtime reads for its own configuration;
+/// the `env` option does not reach it (C001-IF-001 §11).
 pub fn scrubbed(name: &str) -> OptionsBuilder {
+    scrubbed_with(name, &[])
+}
+
+/// [`scrubbed`] with the variables `env` set as the process environment would set them (through
+/// the `env` settings key); a set name replaces the scrubbed entries of the same name in any
+/// letter case.
+pub fn scrubbed_with(name: &str, env: &[(&str, &str)]) -> OptionsBuilder {
+    let mut vars = serde_json::Map::new();
+    for var in SCRUBBED {
+        if !env.iter().any(|(k, _)| k.eq_ignore_ascii_case(var)) {
+            vars.insert(var.to_owned(), json!(""));
+        }
+    }
+    for (k, v) in env {
+        vars.insert((*k).to_owned(), json!(v));
+    }
     Options::builder()
         .cwd(temp_dir(name))
-        .env("ANTHROPIC_API_KEY", "")
-        .env("ANTHROPIC_AUTH_TOKEN", "")
-        .env("ANTHROPIC_BASE_URL", "")
-        .env("HTTPS_PROXY", "")
-        .env("https_proxy", "")
-        .env("HTTP_PROXY", "")
-        .env("http_proxy", "")
-        .env("NO_PROXY", "")
+        .settings_json(json!({"env": vars}).to_string())
+}
+
+/// [`against`] with the variables `env` (see [`scrubbed_with`]).
+pub fn against_with(base_url: &str, name: &str, env: &[(&str, &str)]) -> OptionsBuilder {
+    scrubbed_with(name, env)
+        .api_key("sk-test-0001")
+        .base_url(base_url)
 }
 
 /// [`scrubbed`] with an API key and the base-URL option set to `base_url`.

@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-04"
-status: todo
+status: done
 depends_on: [C001-T-059, C001-T-100]
 implements: [C001-REQ-0438, C001-REQ-0443, C001-REQ-0444, C001-REQ-0445, C001-REQ-0446, C001-REQ-0449, C001-REQ-0450, C001-REQ-0451, C001-REQ-0454]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0479, C001-TS-0480, C001-TS-0481, C001-TS-0487, C001-TS-04
 components: [C001-COMP-011]
 risk_refs: [C001-RISK-003]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 809491e, completed_at: 2026-12-01, notes: "Grep search core, ignore sources and filters; CI green on cb66691" }
 ---
 
 # C001-T-060 — Grep tool: search core, ignore sources and filters

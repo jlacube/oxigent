@@ -45,16 +45,37 @@ outcome of an `@oracle` run. Status is `match` or `parity note`.
 
 | ID | Reference behaviour | oxigent behaviour | Status | Source |
 |---|---|---|---|---|
+| C001-REQ-0401 | Tool descriptions ask for absolute paths (F-13) | Relative paths accepted too, resolved against the working directory | parity note | CAP-04 requirements: a superset |
+| C001-REQ-0404 | Token count with Claude Code's tokenizer (RC-11) | Estimated count; the 25 000-token boundary can fall at another line | parity note | CAP-04 requirements; C001-T-056 |
+| C001-REQ-0411 | Read returns images and PDFs (RC-20) | Refused until RC-20; `.ipynb` read as plain JSON text | parity note | CAP-04 requirements |
+| C001-REQ-0435 | `CLAUDE_CODE_GLOB_NO_IGNORE` switch | Not read | parity note | CAP-04 requirements |
+| C001-REQ-0449 | ripgrep applies `.gitignore` only inside a git repository | Applied outside a git repository too | parity note | C001-ADR-006; C001-T-060 |
+| C001-REQ-0452 | Claude Code 2.1.332 leaves Glob and Grep out of the default set on macOS, Linux and WSL; the TypeScript SDK lists both (F-13) | Offered on every platform | parity note | CAP-04 requirements; C001-T-066 |
+| C001-REQ-0425, C001-REQ-0453 | Empty `old_string` handling and the outcome of C001-REQ-0453 not stated (RC-13) | As specified | parity note | Oracle pending (C001-DEC-003, C001-T-096) |
 
 ## C001-CAP-05 — Bash tool
 
 | ID | Reference behaviour | oxigent behaviour | Status | Source |
 |---|---|---|---|---|
+| C001-REQ-0503, C001-REQ-0504 | `BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS` overrides | Not read; a timeout above the maximum is checked by the oracle | parity note | CAP-05 requirements |
+| C001-REQ-0505 | A timed-out foreground command moves to the background unless it starts with `sleep` (RC-16) | The command is terminated (process tree) | parity note | CAP-05 requirements; additive once RC-17 lands |
+| C001-REQ-0514 | Persistence through `CLAUDE_ENV_FILE` or a SessionStart hook | Not ported (hooks are RC-36) | parity note | CAP-05 requirements |
+| C001-REQ-0515 | The TypeScript SDK replaces the child environment with `env` (F-09) | Merged, as the Python SDK does; replacement through `empty_base_env` (C001-REQ-0517); `env` reaches tool subprocesses and the key helper, not the runtime's own configuration | parity note | CAP-05 requirements; C001-IF-001 §11 |
+| C001-REQ-0519 | A PowerShell tool, automatic on Windows without Git Bash (RC-16) | No PowerShell tool; a warning names the missing Git Bash | parity note | Q-winshell-01; later change |
 
 ## C001-CAP-06 — Web tools
 
 | ID | Reference behaviour | oxigent behaviour | Status | Source |
 |---|---|---|---|---|
+| C001-REQ-0603 | WebFetch reaches a preapproved documentation-domain list without a prompt (RC-18) | No such list | parity note | CAP-06 requirements |
+| C001-REQ-0607 | Haiku by default for the WebFetch secondary request (RC-18) | The model table's `haiku` alias; no option to choose another model | parity note | C001-IF-012 §10; additive later |
+| C001-REQ-0611 | `User-Agent` starts with `Claude-User` (RC-18) | `oxigent/<version>` | parity note | CAP-06 requirements |
+| C001-REQ-0612 | Refuses `localhost` and dotless hosts (RC-18) | Also refuses loopback, unspecified, link-local and cloud metadata addresses in every spelling and, on a direct connection, names resolving to them | parity note | CAP-06 requirements; C001-T-062 |
+| C001-REQ-0628 | Proxy use of WebFetch not stated (RC-18) | Direct unless the application opts in | parity note | Not checked against the oracle in CHG-001 |
+| C001-REQ-0632 | Decoding not stated (RC-18); browsers read `<meta charset>` | Byte-order mark, header label or UTF-8; `<meta>` not read | parity note | Q-webfetchcharset-02; C001-T-123 |
+| C001-REQ-0635 | Accepts and decodes gzip, deflate and brotli | A coded body is refused before it is read | parity note | C001-IF-012 §10; additive later |
+| C001-REQ-0624 | Interactive per-session search cap with hourly refill (RC-19) | 200 search calls per turn | parity note | CAP-06 requirements |
+| C001-REQ-0620 | Server-side web search tool version not stated for the SDK | `web_search_20250305`, which every model with web search accepts; `web_search_20260209` (dynamic filtering) only some models | parity note | C001-IF-014 §6 verify item, checked 2026-12-01; C001-T-065 |
 
 ## C001-CAP-07 — Permissions
 

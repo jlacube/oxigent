@@ -1,0 +1,2 @@
+version: 1
+Creates a file or replaces a whole file with the given content, creating missing parent directories. An existing file must be read with the Read tool first. Use the Edit tool to change part of a file.

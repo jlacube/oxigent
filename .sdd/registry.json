@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-01T01:41:06Z",
+  "generated_at": "2026-12-01T23:57:59Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -34,11 +34,11 @@
         "status": "blocked",
         "tasks": {
           "total": 124,
-          "done": 58,
-          "blocked": 3,
+          "done": 77,
+          "blocked": 5,
           "in_progress": 0
         },
-        "last_report": "2026-12-01T00:00:00Z"
+        "last_report": "2026-12-02T00:00:00Z"
       },
       "defects": [
         {
@@ -117,6 +117,36 @@
           "summary": "C001-IF-011 §9 names the lexical form of the path in suggested Read and Edit rules, but §8 approves a call only when both the lexical and the resolved form match an allow rule (stricter outcome): for a path whose forms differ (a symbolic link, macOS /var -> /private/var, Windows 8.3 short names) the suggestion does not approve the same call, against C001-REQ-0749; suggest both forms, or let §8 approve on the lexical form for suggested rules",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-01",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-009",
+          "ref": "C001-TS-02020",
+          "summary": "errors.md ERR-DIAG-009 words warning auth.key_helper_slow as 'key helper <command> took longer than 10 s', naming the command, but C001-TS-02020 uses the key-helper command 'sleep <seconds>; echo key-slow-9d1e' and requires that no diagnostic record contains 'key-slow-9d1e', which the command text holds; either the warning names the helper by its credential source (option:key_helper, settings:apiKeyHelper) or the scenario's canary must not appear in the command",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-01",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-010",
+          "ref": "C001-TS-0512",
+          "summary": "C001-TS-0512 lists 'env FOO=1 diff file.txt other.txt' as a command whose exit status 1 is a valid result, but C001-IF-012 §9 decides the exit-code rule of C001-REQ-0506 on the first subcommand after the stripping of C001-IF-011 §4.3, which explicitly does not strip env, so the command name is env, which is not a listed command, and the result is an error; either §4.3 or §9 strips env (with its assignments) for the exit-code rule, or the row is dropped",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-01",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-011",
+          "ref": "C001-TS-0790",
+          "summary": "C001-TS-0790 needs all 100 updates saved, but storage-layout §5 update locks (try_lock every 50 ms, 5 s timeout) let one writer starve the other: on slow Windows disks 50 back-to-back saves exceed 5 s and the waiting save times out (6 CI failures); needs a fair or blocking lock wait, a longer timeout, or a relaxed scenario",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-02",
           "status": "open",
           "resolution": null,
           "closed_at": null

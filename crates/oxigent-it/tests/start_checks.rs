@@ -15,7 +15,7 @@ use futures_util::StreamExt;
 use oxigent::{Client, Error, Options, ResultSubtype, RetryPolicy, query};
 use oxigent_it::mock_api::{MockApi, Response};
 use oxigent_it::recording_proxy::RecordingProxy;
-use support::{against, has_retry, result_of, run, scrubbed, text_response};
+use support::{against, against_with, has_retry, result_of, run, scrubbed_with, text_response};
 
 /// The canary proxy URL of the CAP-02 background: scheme socks5, host 127.0.0.1, port 1080, user
 /// `user`, password `s3cret`. Written out only here.
@@ -65,28 +65,32 @@ async fn ts_02008_the_base_url_from_the_option_the_variable_or_both() {
     assert_eq!((one.requests().len(), two.requests().len()), (1, 0));
     // The variable.
     two.push(ok());
-    let options = scrubbed("02008b")
+    let options = scrubbed_with("02008b", &[("ANTHROPIC_BASE_URL", &two.base_url())])
         .api_key("sk-test-0001")
-        .env("ANTHROPIC_BASE_URL", two.base_url())
         .build()
         .unwrap();
     run("Hi", options).await;
     assert_eq!((one.requests().len(), two.requests().len()), (1, 1));
     // Both: the option wins.
     one.push(ok());
-    let options = against(&one.base_url(), "02008c")
-        .env("ANTHROPIC_BASE_URL", two.base_url())
-        .build()
-        .unwrap();
+    let options = against_with(
+        &one.base_url(),
+        "02008c",
+        &[("ANTHROPIC_BASE_URL", &two.base_url())],
+    )
+    .build()
+    .unwrap();
     run("Hi", options).await;
     assert_eq!((one.requests().len(), two.requests().len()), (2, 1));
 }
 
 /// A query with no base URL through a refusing proxy, with no retry so it ends at once.
-async fn default_host_through(proxy: &RecordingProxy, builder: oxigent::OptionsBuilder) {
-    let options = builder
+async fn default_host_through(proxy: &RecordingProxy, name: &str, env: &[(&str, &str)]) {
+    let url = proxy.url();
+    let mut env = env.to_vec();
+    env.push(("HTTPS_PROXY", &url));
+    let options = scrubbed_with(name, &env)
         .api_key("sk-test-0001")
-        .env("HTTPS_PROXY", proxy.url())
         .retry_policy(RetryPolicy::default().with_max_retries(0))
         .build()
         .unwrap();
@@ -101,7 +105,7 @@ async fn default_host_through(proxy: &RecordingProxy, builder: oxigent::OptionsB
 #[tokio::test]
 async fn ts_02009_without_a_base_url_the_default_host_is_used() {
     let proxy = RecordingProxy::start().unwrap();
-    default_host_through(&proxy, scrubbed("02009")).await;
+    default_host_through(&proxy, "02009", &[]).await;
 }
 
 #[tokio::test]
@@ -118,17 +122,16 @@ async fn ts_02075_an_empty_value_counts_as_not_set() {
     // An empty option: the variable is used.
     let two = MockApi::start().await.unwrap();
     two.push(ok());
-    let options = scrubbed("02075a")
+    let options = scrubbed_with("02075a", &[("ANTHROPIC_BASE_URL", &two.base_url())])
         .api_key("sk-test-0001")
         .base_url("")
-        .env("ANTHROPIC_BASE_URL", two.base_url())
         .build()
         .unwrap();
     run("Hi", options).await;
     assert_eq!(two.requests().len(), 1);
     // An empty variable and no option: the default host, through the proxy.
     let proxy = RecordingProxy::start().unwrap();
-    default_host_through(&proxy, scrubbed("02075b").env("ANTHROPIC_BASE_URL", "")).await;
+    default_host_through(&proxy, "02075b", &[("ANTHROPIC_BASE_URL", "")]).await;
 }
 
 #[tokio::test]
@@ -139,8 +142,7 @@ async fn ts_02085_a_socks5_url_in_any_proxy_variable_fails_the_start() {
     listener.set_nonblocking(true).unwrap();
     let connections = Arc::new(AtomicUsize::new(0));
     for variable in ["HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"] {
-        let options = against(&api.base_url(), "02085")
-            .env(variable, canary())
+        let options = against_with(&api.base_url(), "02085", &[(variable, &canary())])
             .build()
             .unwrap();
         let error = start_error(options).await;
@@ -169,8 +171,7 @@ async fn ts_02086_an_https_proxy_value_that_is_no_http_url_fails_the_start() {
         ("not a url", false),
     ];
     for (value, client) in rows {
-        let options = against(&api.base_url(), "02086")
-            .env("HTTPS_PROXY", value)
+        let options = against_with(&api.base_url(), "02086", &[("HTTPS_PROXY", value)])
             .build()
             .unwrap();
         let error = if client {
@@ -217,10 +218,7 @@ async fn ts_02087_the_error_names_the_variable_that_is_checked_first() {
         ));
     }
     for (set, named) in rows {
-        let mut builder = against(&api.base_url(), "02087");
-        for (name, value) in &set {
-            builder = builder.env(*name, *value);
-        }
+        let builder = against_with(&api.base_url(), "02087", &set);
         let error = start_error(builder.build().unwrap()).await;
         assert_eq!(error.code(), "ERR-CFG-021");
         match &error {
@@ -242,8 +240,7 @@ async fn ts_02089_an_http_proxy_value_passes_the_check() {
     ] {
         let api = MockApi::start().await.unwrap();
         api.push(ok());
-        let options = against(&api.base_url(), "02089")
-            .env("HTTPS_PROXY", value)
+        let options = against_with(&api.base_url(), "02089", &[("HTTPS_PROXY", value)])
             .build()
             .unwrap();
         let messages = run("Hi", options).await;

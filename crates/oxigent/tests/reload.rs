@@ -16,7 +16,7 @@ use oxigent::{
 };
 use oxigent_core::store::key::canonical_path;
 use oxigent_core::trust::remember;
-use oxigent_it::mock_api::{MockApi, Response, fixtures};
+use oxigent_it::mock_api::{MockApi, Response, bash_call, fixtures};
 use oxigent_it::recording_proxy::RecordingProxy;
 use serde_json::{Value, json};
 
@@ -79,6 +79,8 @@ impl Session {
                 .api_key("sk-ant-test")
                 .base_url(api.base_url())
                 .setting_sources(sources.to_vec())
+                .tools(["Bash"])
+                .allowed_tools(["Bash"])
                 .build()
                 .unwrap(),
         )
@@ -133,6 +135,7 @@ async fn reload_a_reloaded_base_url_does_not_redirect_ts_0856() {
     let api = MockApi::start().await.unwrap();
     let evil = MockApi::start().await.unwrap();
     api.push(Response::sse(fixtures::TEXT));
+    api.push(Response::sse(&bash_call(r#"echo "[$MARKER]""#, None)));
     api.push(Response::sse(fixtures::TEXT));
     let (client, mut stream) = s.connect(&api, &[SettingSource::Local]).await;
     turn(&client, &mut stream, "one").await;
@@ -142,8 +145,14 @@ async fn reload_a_reloaded_base_url_does_not_redirect_ts_0856() {
     );
     let (result, _) = turn(&client, &mut stream, "two").await;
     assert!(!result.is_error, "{result:?}");
-    assert_eq!(api.requests().len(), 2, "turn 2 reaches the mock server");
+    assert_eq!(
+        api.requests().len(),
+        3,
+        "every request of turn 2 reaches the mock server"
+    );
     assert_eq!(evil.requests().len(), 0);
+    // C001-T-053: the Bash environment keeps the query-start value.
+    assert_eq!(tool_result(&api, 2).trim_end(), "[v1]");
     client.close().await.unwrap();
 }
 
@@ -158,6 +167,7 @@ async fn reload_a_proxy_variable_added_between_turns_ts_0857() {
     let api = MockApi::start().await.unwrap();
     let proxy = RecordingProxy::forwarding().unwrap();
     api.push(Response::sse(fixtures::TEXT));
+    api.push(Response::sse(&bash_call(r#"echo "[$HTTP_PROXY]""#, None)));
     api.push(Response::sse(fixtures::TEXT));
     let (client, mut stream) = s.connect(&api, &[SettingSource::Local]).await;
     turn(&client, &mut stream, "one").await;
@@ -166,12 +176,13 @@ async fn reload_a_proxy_variable_added_between_turns_ts_0857() {
     let (result, _) = turn(&client, &mut stream, "two").await;
     assert!(!result.is_error, "{result:?}");
     let recorded = proxy.requests();
-    assert_eq!(recorded.len(), 1, "{recorded:?}");
-    assert_eq!(
-        recorded[0].target,
-        format!("{}/v1/messages", api.base_url())
-    );
-    assert_eq!(api.requests().len(), 2, "forwarded to the mock server");
+    assert_eq!(recorded.len(), 2, "{recorded:?}");
+    for r in &recorded {
+        assert_eq!(r.target, format!("{}/v1/messages", api.base_url()));
+    }
+    assert_eq!(api.requests().len(), 3, "forwarded to the mock server");
+    // C001-T-053: the added proxy variable does not reach the Bash environment.
+    assert_eq!(tool_result(&api, 2).trim_end(), "[]");
     client.close().await.unwrap();
 }
 
@@ -282,4 +293,18 @@ async fn reload_a_rejected_proxy_value_fails_that_turn_only_ts_02090_ts_02091() 
         assert_eq!(api.requests().len(), 2, "the turn 3 request is received");
         client.close().await.unwrap();
     }
+}
+
+/// The text of the tool result in request `n` of `api`.
+fn tool_result(api: &MockApi, n: usize) -> String {
+    let body = &api.requests()[n].body;
+    let last = body["messages"].as_array().unwrap().last().unwrap();
+    last["content"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|b| b["type"] == "tool_result")
+        .flat_map(|b| b["content"].as_array().cloned().unwrap_or_default())
+        .filter_map(|c| c["text"].as_str().map(str::to_owned))
+        .collect()
 }

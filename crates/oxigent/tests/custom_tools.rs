@@ -218,8 +218,13 @@ async fn ts_03044_a_tool_declared_with_the_closure_constructor() {
         .unwrap();
     run("Add 2 and 3", options).await;
     let requests = api.requests();
-    let definition = &requests[0].body["tools"][0];
-    assert_eq!(definition["name"], "add");
+    // The default built-in tools come first (C001-T-066); the custom tool follows them.
+    let definition = requests[0].body["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["name"] == "add")
+        .expect("the add definition");
     assert_eq!(definition["description"], "Adds two numbers");
     assert_eq!(definition["input_schema"], schema);
     let last = requests[1].body["messages"]
