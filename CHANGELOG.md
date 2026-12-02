@@ -8,6 +8,53 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the `o
 
 ## [Unreleased]
 
+## [0.1.0-alpha.4.1] - 2026-12-02
+
+C001-M-04 revision pre-release: the spec revision of 2026-12-02 (10-spec questions-log Rounds 17
+to 26), on top of 0.1.0-alpha.4. No crate is published (`publish = false`).
+
+### Added
+
+- `oxigent::Error::Protocol` (ERR-INP-002) and `From` conversions of the `ProtocolError` and
+  `RuleParseError` re-exported from `oxigent-protocol`, so `?` works on them in application code;
+  the `doc` job checks that every fallible public item of `oxigent` reports `oxigent::Error`
+  (C001-T-018, C001-T-132; D-003).
+- Model table: a review date, the disabled-thinking rule per model (`accepted`, `rejected`,
+  `up_to_effort_high`) and price tiers by prompt length (Haiku 5.5 above 100 000 prompt tokens);
+  the cost estimate takes the input and output prices from the tier of each request
+  (C001-T-126 to C001-T-128; D-002).
+
+### Changed
+
+- Disabled thinking is left out of the request, with a `model.unsupported_parameter` warning,
+  for a model that rejects it or accepts it only up to effort `high` while the request carries
+  `xhigh` or `max`; an effort level the table does not offer is left out first and does not
+  count (C001-T-127).
+- `message.schema.json` (schema version 1) accepts the stream event type `ping` and any stream
+  event type the Messages API adds later, but not `error` (D-014, Q-streamevent-01). The runtime
+  still drops `ping`, forwards a later type unchanged and turns `error` into a failure.
+- A user message always writes `is_synthetic`, also when `false` (C001-TS-01111).
+- Suggested permission updates for a file path name the lexical form and, where it differs, the
+  resolved form; a call is approved when each form is matched by some allow rule, not
+  necessarily the same one. A call sent to the callback by an ask rule or a protected path gets
+  no suggestion (C001-T-130; D-008, Q-askrulesuggest-01).
+- WebSearch keeps the results of a response that also holds web search errors; only a response
+  with errors and no result is a `network_failure` naming the first `error_code` (C001-T-131,
+  Q-websearcherr-01).
+- Bash exit code 1 counts as a result for `env NAME=value grep …` and the other listed commands
+  behind an option-less `env` (C001-T-051; D-010).
+- The key-helper warning names the credential source, never the command (C001-T-050; D-009).
+
+### Known issues
+
+- D-012 and D-013 stay open in this tag: a Bash call that asks only because of a redirection or
+  `tee` target, or because of a leading assignment no allow rule can match, gets a suggestion
+  that does not approve it (or none). Fixed in C001-M-05 (C001-T-133, Q-redirfix-01).
+- Haiku 5.5 cache-read and cache-write prices stay at the base rate above 100 000 prompt tokens
+  (C001-REQ-0232 as specified), so the cost estimate is low for those requests.
+- WebFetch refuses a response that is refused for both its media type and its content coding
+  with the media-type text; the spec leaves the winning text open (CR-42).
+
 ## [0.1.0-alpha.4] - 2026-12-02
 
 C001-M-04 Built-in tools pre-release. No crate is published (`publish = false`).
