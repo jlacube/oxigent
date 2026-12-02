@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-02"
-status: blocked
+status: done
 depends_on: [C001-T-024, C001-T-028]
 implements: [C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0143, C001-REQ-0154, C001-NFR-002]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01070, C001-TS-01071, C001-TS-01072, C001-TS-01073, C001-T
 components: [C001-COMP-003, C001-COMP-014]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: "blocked: D-005: the budget row of C001-TS-01074 contradicts C001-TS-01065 (no next request); everything else done in 9923caf" }
+report: { commit: 20d5be9, completed_at: 2026-12-02, notes: "TS-01074 reduced to its two revised rows (D-005); rest done in 9923caf; interrupt suite 21/21" }
 ---
 
 # C001-T-030 — Interrupt, cancel, close and drop
