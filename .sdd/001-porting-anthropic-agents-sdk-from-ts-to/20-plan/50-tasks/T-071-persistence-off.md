@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: done
 depends_on: [C001-T-054, C001-T-067]
 implements: [C001-REQ-0925, C001-REQ-0926, C001-REQ-0927]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0932, C001-TS-0933, C001-TS-0934, C001-TS-0935, C001-TS-03
 components: [C001-COMP-007]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 19fe7e2, completed_at: 2026-12-04, notes: "SpillDir::temporary: oxigent-spill-<16 hex> under the system temp dir, owner-only, created on first spill, removed by a guard at session end (before the stream closes; also on cancel, close and drop) and on drop; persistence off already wrote no transcript (verified by TS-0932 snapshot); TS-03020/03038 and module checks in oxigent-core/tests/persistence_off.rs, TS-0932..0935 in oxigent-it/tests/persistence_off.rs (facade options and Bash/Read needed); TS-0933 reads the spill back in a second turn since the path is random; workspace 1273 passed, clippy clean" }
 ---
 
 # C001-T-071 — Persistence off and per-query temporary spill directories
