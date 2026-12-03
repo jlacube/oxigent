@@ -80,6 +80,22 @@ assignments. Its CHANGELOG section and milestone report name the fix and the rev
 C001-M-06 is built on it. No separate tag is needed: the fix changes no behaviour of a C001-M-05
 feature, and C001-RB-001 can withdraw `v0.1.0-alpha.5` as a whole.
 
+### Revision for D-016 to D-018 in `v0.1.0-alpha.5`
+
+Defects D-016 to D-018 (10-spec questions-log Rounds 27 and 28) were raised and answered inside
+C001-M-05, before any C001-M-05 tag. So `v0.1.0-alpha.5` is the first tag with sessions, and no
+separate tag is needed. Its CHANGELOG section and milestone report name these points:
+- the files of a new session (`project.json`, `sessions/`, the session lock and the transcript)
+  are created at the first turn's setup. A failure there ends that turn with `turn_setup_failed`,
+  and the next turn tries again;
+- a session closed or killed before then leaves no transcript and cannot be resumed or forked;
+- `Error::Storage` at start covers a storage directory that cannot be resolved and the start
+  storage failures of a resumed or continued session (ERR-STO-001; Q-resumestorage-01);
+- the revised description of `transcript-record.schema.json` (C001-T-067);
+- the kill-injection method of C001-NFR-008 starts after the first reported record.
+
+The milestone report also states whether D-016, D-017 and D-018 are closed.
+
 ## Feature flags
 
 Cargo features and runtime options that change shipped behaviour; their defaults are fixed by the

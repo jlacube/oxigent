@@ -4,9 +4,254 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-125, C001-T-127, C001-T-006, C001-T-008, C001-T-013, C001-T-015, C001-T-024, C001-T-116, C001-T-117, C001-T-126, C001-TC-002, C001-TC-004, C001-TC-012, C001-TC-013, C001-TC-022, C001-TS-01033, C001-TS-01110, C001-TS-01111, C001-TS-01112, C001-TS-01113, C001-TS-01114, C001-TS-02036, C001-TS-02095, C001-TS-02096, C001-REQ-0117, C001-REQ-0118, C001-REQ-0123, C001-REQ-0219, C001-AC-0123.1, C001-AC-0219.1, C001-IF-003, C001-IF-014, C001-IF-015, C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-M-02, C001-M-04, C001-M-07, C001-DOD-001, C001-DOD-002, C001-RISK-002, C001-RISK-009]
+reviewed_ids: [C001-T-067, C001-T-068, C001-T-069, C001-T-070, C001-T-074, C001-T-093, C001-T-031, C001-T-071, C001-T-117, C001-T-101, C001-TC-068, C001-TC-069, C001-TC-070, C001-TC-075, C001-TC-096, C001-TC-016, C001-TS-0906, C001-TS-0908, C001-TS-0909, C001-TS-0946, C001-TS-0947, C001-TS-0948, C001-TS-0530, C001-TS-01088, C001-TS-01099, C001-TS-0922, C001-AC-0901.1, C001-AC-0903.1, C001-AC-0905.1, C001-AC-0911.1, C001-REQ-0901, C001-REQ-0145, C001-REQ-0903, C001-REQ-0905, C001-REQ-0911, C001-REQ-0917, C001-REQ-0919, C001-REQ-0921, C001-REQ-0925, C001-NFR-008, C001-DOD-023, C001-IF-009, C001-IF-010, C001-COMP-007, C001-M-05, C001-RISK-002, C001-RISK-030]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — plan re-mapping for defects D-016 to D-018 (10-spec Rounds 27 and 28)
+
+### Scope and checks
+
+**Scope.** This is a focused re-review of the 20-plan edits that re-map the plan to the D-016 to
+D-018 spec revision (10-spec questions-log Rounds 27 and 28; 10-spec critic CR-61 to CR-75; G2
+approved again in c8a7969). The edits are the uncommitted working tree of `20-plan/` and the
+`60-test-plan.md` edits committed with c8a7969 (§1, §4.5, §8 exits, §12). The review also covers
+the IDs linked to them. The set is in the frontmatter:
+- the changed tasks C001-T-067, 068, 069, 070, 074 and 093; the linked tasks C001-T-031 (session
+  lock), C001-T-071 (C001-REQ-0925), C001-T-117 (C001-TS-01099) and C001-T-101 (only dependant of
+  C001-T-070);
+- the test cases C001-TC-068, 069, 070, 075, 096 and 016;
+- the scenarios C001-TS-0906, 0908, 0909, 0946, 0947, 0948, 0530, 01088, 01099 and 0922, with
+  C001-AC-0901.1, 0903.1, 0905.1 and 0911.1;
+- C001-REQ-0901, 0145, 0903, 0905, 0911, 0917, 0919, 0921 and 0925; C001-NFR-008, C001-DOD-023,
+  C001-IF-009, C001-IF-010, C001-COMP-007, C001-M-05, C001-RISK-002 and C001-RISK-030;
+- the records: `10-strategy.md` §3 (C001-M-05), §4.4 and §6; `40-work-breakdown.md`; `handoff.md`
+  ("Schema copies", the D-016 to D-018 rule, the C001-M-05 gate); `70-risks.md`; `75-rollout.md`;
+  `78-observability.md`; `60-test-plan.md` §1, §2, §4.5, §5, §6, §7, §8, §11 item 71 and §12.
+
+The set of the D-014 / D-015 re-review is the frontmatter at commit def4a03. Nothing outside the
+set is judged again; CR-28 to CR-30 keep their recorded status. P-01's answers in Rounds 27 and 28
+are taken as final.
+
+**Checks run.**
+- `sdd lint 001 --phase 20-plan --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 16 NFR, 133 tasks, 974 of
+  974 TS mapped); 4 open items.
+- `git diff --stat -- 20-plan`: 14 files, 261 insertions, 77 deletions. `git show c8a7969 --
+  20-plan/60-test-plan.md`.
+- `git diff --no-index --stat` of `schemas/v1/transcript-record.schema.json` against the 10-spec
+  file: "1 insertion(+), 1 deletion(-)", which is the description that c8a7969 changed. The copy is
+  still pending.
+- Estimates counted from the task frontmatter: 16 S and 61 L, so 56 M of 133 tasks.
+- Read in full: C001-T-067 to C001-T-070, C001-T-031 and C001-T-071; the diffs of C001-T-074 and
+  C001-T-093; `handoff.md:56-124`. Read in part: the sections of `60-test-plan.md` named above.
+- Spec text (data): C001-IF-010 §1, §4, §5 (`storage-layout.md:15-176`); `architecture.md:431-492`;
+  CAP-09 acceptance `:49-124`, `:142-155`, `:287-304`; `nfr.md:102-110`; `70-dod.md:71`;
+  questions-log Rounds 27 and 28; 10-spec critic `:576-600`, `:963-996`, `:1145-1167`; `change.md`.
+- Code and history (data), read as evidence only: `crates/oxigent/tests/bash_env.rs:398-442`;
+  `crates/oxigent-core/tests/transcript.rs:1-21`, `:85-89`; `crates/oxigent-it/tests/support/mod.rs:54-55`;
+  `crates/oxigent/src/start.rs:671-687`; `crates/oxigent-core/src/session/mod.rs:105`;
+  `crates/oxigent-core/src/store/lock.rs:49-80`; `crates/oxigent/src/options.rs:515`;
+  `crates/oxigent-core/Cargo.toml:39`; `git show --stat 6b9b7b8`.
+- **Not verifiable here:** whether a pull request has run the `metadata` job since c8a7969. That
+  job fails until step 0 of C001-T-067 copies the schema.
+
+### Summary
+
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 5 |
+
+| Finding | Severity | Owner |
+|---|---|---|
+| CR-31 | minor | planner; test designer |
+| CR-32 | minor | test designer; planner |
+| CR-33 | minor | test designer |
+| CR-34 | minor | planner |
+| CR-35 | minor | planner |
+
+### CR-31 — Check (c) of C001-TC-068, the prompt record before the history, has no Targets row in C001-T-067 and needs a writer seam that no target builds
+- **Severity:** minor
+- **Refs:** C001-T-067, C001-TC-068, C001-REQ-0145, C001-REQ-0903, C001-IF-010
+- **Evidence:**
+  - The tests row names three checks: "Module-level checks of the replaced file, the kept lock and the cut line" — `20-plan/50-tasks/T-067-transcript-writing.md:55`. Step 7 adds a fourth: "a failed prompt append leaves the prompt out of the history." — `:81`.
+  - Check (c) relies on "a transcript writer that the test injects returns an `io::Error` on the append of turn 2's prompt record" — `20-plan/60-test-plan.md:184`.
+  - The session holds a concrete writer: "pub transcript: Option<Arc<Transcript>>," (`crates/oxigent-core/src/session/mod.rs:105`, data). No Targets row (`T-067-transcript-writing.md:45-57`) adds a way to inject one.
+- **Why it matters:** Check (c) is the only planned check of the CR-70 rule for a failed prompt append, because C001-TS-0947 fails on a file before the append. The implementer must either add an unplanned seam to production code or drop (c). A reviewer who compares Targets with the diff cannot tell which one was intended.
+- **Suggested fix:** Add "the prompt record before the history" to the tests row at `:55`. Then do one of two things:
+  - add a Targets row for the seam; or
+  - change the data of (c) to a file fault that needs no seam. The transcript is made read-only after turn 1 (the read-only attribute on Windows, mode 0400 on Linux and macOS, test not run as root, as C001-TS-0946 does) and writable again before turn 3.
+- **Status:** open
+
+### CR-32 — The kill loop of C001-TS-0906 does not keep its random kill point inside the child's run, and its 200 runs per platform run in every pull-request job that runs the tests
+- **Severity:** minor
+- **Refs:** C001-TS-0906, C001-TC-070, C001-T-069, C001-NFR-008, C001-DOD-023, C001-TC-096, C001-T-093
+- **Evidence:**
+  - **Where the kill point starts.**
+    - "kills a child process at a seeded random point. The point falls after the child has reported its first completed record" — `T-069-resume.md:31`.
+    - "wait for its first reported record; kill at a seeded random delay after it" — `T-093-nfr007-nfr008-files.md:47`.
+    - The C001-TC-070 row has the same start and "200 runs per platform" (`60-test-plan.md:186`).
+    - No text sets the end of the window, and none requires that the child is still running at the kill.
+  - **What the kill must hit.** The NFR covers a kill "while a session runs" (`10-spec/30-nfr/nfr.md:104`). The child runs "against the mocked model client" (`T-069-resume.md:31`), whose delays are optional ("delays on the tokio clock", `60-test-plan.md:43`).
+  - **Where the loop runs.**
+    - §1 puts "NFR loops in the `nfr` job" (`60-test-plan.md:29`), and C001-TC-096 runs the method there (`:220`, `:282`).
+    - The C001-TC-070 loop is in `resume.rs`. On each pull request it runs in the `test` job on three platforms (`:275`), in `msrv` (`:278`) and in `coverage` (`:265`, `:280`).
+- **Why it matters:**
+  - A scripted 5-turn session without model delays ends within milliseconds. A delay drawn past that end kills a child that has already exited, and the run passes without testing a kill.
+  - So 200 of 200 runs can pass with few real kills. This holds for C001-TC-070 and for the C001-DOD-023 evidence of C001-TC-096, which draws its kill points the same way.
+  - Five jobs per pull request start the debug test binary 200 times each. This goes against §1, and the plan states no time bound.
+- **Suggested fix:**
+  - In the C001-TC-070 and C001-TC-096 rows, in C001-T-069 step 6 and in C001-T-093 step 2:
+    - the child's mocked model answers with delays;
+    - the kill point is drawn between the first report and the child's expected end;
+    - each run records whether the child was still running (its exit status) and draws again when it was not;
+    - the report counts the kills that fell inside the run.
+  - In §1 and the C001-TC-070 row, say which job runs the 200-run loop and its expected time. Otherwise mark the loop `#[ignore]` for the `slow-tests` or `nfr` job, and name that run in the C001-M-05 exit.
+- **Status:** open
+
+### CR-33 — Three test-plan records disagree with the revision: the harness location in §2, the `@unit` row in §5 and one sentence in §12
+- **Severity:** minor
+- **Refs:** C001-T-067, C001-TC-068, C001-TS-0947, C001-TS-0948
+- **Evidence:**
+  - **§2.** "(in `crates/oxigent-it/src/` and in the `oxigent-core` test helpers) therefore sets persistence off" — `60-test-plan.md:62-63`.
+    - C001-T-067 targets instead "`crates/oxigent-it/tests/support/mod.rs` and the option builders of `crates/oxigent/tests/*.rs`" — `T-067-transcript-writing.md:54`.
+    - In the code (data), the shared builder is "Options::builder()" in `crates/oxigent-it/tests/support/mod.rs:54`. `crates/oxigent-it/src/` has no `Options` builder.
+  - **§5.** "| `@unit` | C001-TS-0682 (C001-TC-102); C001-TS-02096 (C001-TC-012, C001-T-127 extension) |" — `60-test-plan.md:232`. C001-TS-0948 is tagged `@unit` (`CAP-09-sessions/acceptance.md:65`), and §1 already names it (`60-test-plan.md:28`).
+  - **§12.** "no task lists them in `verified_by` yet" — `60-test-plan.md:1464-1465`. The sentence is about C001-TS-0947 and C001-TS-0948, which `T-067-transcript-writing.md:12` now lists.
+- **Why it matters:**
+  - An implementer who follows §2 for step 6 looks in the wrong places. They can miss the facade tests in `crates/oxigent/tests/`, where persistence is on by default.
+  - §5 is the list a reader uses to find the scenarios that run below the system boundary.
+  - The §12 sentence contradicts the task file.
+- **Suggested fix:**
+  - §2: name the two places listed at `T-067-transcript-writing.md:54`.
+  - §5: add "C001-TS-0948 (C001-TC-068, module level in the start code, C001-T-067)", with the reason given in the note under the scenario.
+  - §12: replace the sentence with "C001-T-067 lists them (§11 item 71)".
+- **Status:** open
+
+### CR-34 — §4.4 says the other tasks of the D-016 to D-018 rows are not started, but its D-018 row keeps the changed C001-TS-01099 in the done C001-T-117 without stating the exception
+- **Severity:** minor
+- **Refs:** C001-T-117, C001-TS-01099, C001-T-067, C001-TC-016
+- **Evidence:**
+  - The rule: "where the owning task is done, the change and the new or changed scenarios go to a new task in C001-M-04 that depends on it, and the changed scenario leaves the done task's `verified_by`" — `10-strategy.md:182-183`.
+  - The lead sentence: "The other tasks of those rows are not started yet and take their changes as they are built." — `:189-190`.
+  - The D-018 row: "`crates/oxigent-it/tests/diagnostics.rs` sets persistence off (applied in `6b9b7b8`); … | C001-T-067 (C001-T-117 stays done)" — `:221`.
+  - C001-T-117 has "status: done" and C001-TS-01099 in `verified_by` (`T-117-retry-and-diagnostics-scenarios.md:8`, `:12`). The C001-T-067 commit 6b9b7b8 changed `crates/oxigent-it/tests/diagnostics.rs` (`git show --stat 6b9b7b8`).
+- **Why it matters:** The rule, the lead sentence and the row disagree, so a reader cannot tell whether the exception is deliberate. No done-check names C001-TS-01099 after its Given changed. Only the `cargo test --workspace` line of C001-T-067 runs it (`T-067-transcript-writing.md:88`).
+- **Suggested fix:**
+  - At `10-strategy.md:189-190`, write "The other tasks of those rows, except C001-T-117 (done), are not started yet".
+  - In the D-018 row, give the reason for the exception: the Then is unchanged, the new Given is the CAP-01 convention, and the test changed under C001-T-067 in 6b9b7b8.
+  - Add to the C001-T-067 done-check at `:96` that C001-TS-01099 passes.
+- **Status:** open
+
+### CR-35 — No task plans the persistence-off case of a resumed or continued start: the lock is planned, the skipped interrupted-call append is not
+- **Severity:** minor
+- **Refs:** C001-T-069, C001-T-068, C001-T-071, C001-REQ-0925, C001-REQ-0917, C001-IF-010
+- **Evidence:**
+  - The spec: "after the lookup of §4, the session lock of §5, persistence on or off, and the transcript append of the interrupted-call result (C001-REQ-0917; none with persistence off, C001-REQ-0925) run at start" — `10-spec/50-interfaces/storage-layout.md:57-60`. The clause came with c8a7969 (`git log -S"none with persistence off"`).
+  - C001-T-068 plans the lock "whether persistence is on or off" (`T-068-session-lookup-and-locks.md:56`) and checks it (`:68`).
+  - C001-T-069 appends with no condition: "Interrupted-call result appended at start through the transcript append of C001-T-067" — `T-069-resume.md:41`. Its step 3 (`:53-55`) and its done-checks (`:66-67`) have no persistence-off case.
+  - C001-T-071 owns C001-REQ-0925 ("Skip transcript creation and appends when persistence is off" — `T-071-persistence-off.md:44`). Its dependency closure has no resume: "depends_on: [C001-T-054, C001-T-067]" (`:9`).
+- **Why it matters:**
+  - Take a resume or continue with persistence off, of a session whose transcript ends with an unanswered call. The start could append the interrupted-call result, against C001-REQ-0925 ("SHALL NOT create or append to any transcript file", `CAP-09-sessions/requirements.md:248`).
+  - With a read-only transcript, the same start could fail with `Error::Storage`.
+  - No scenario combines resume and persistence off, so no planned check would catch either case.
+- **Suggested fix:**
+  - In C001-T-069 step 3, add: "With persistence off no interrupted-call result is appended (C001-REQ-0925; C001-IF-010 §1), so this step cannot fail the start".
+  - Add a module-level done-check: a resume and a continue with persistence off, of a session whose read-only transcript ends with an unanswered call, start without error, leave the transcript byte-identical and take the lock.
+- **Status:** open
+
+### Brief-specific checks
+
+1. **D-016 moves and `verified_by` (pass).**
+
+   | Scenario | Task, test case, file | Parts in the `depends_on` closure | Result |
+   |---|---|---|---|
+   | C001-TS-0906 | C001-T-069, C001-TC-070, `resume.rs` | resume (C001-T-069); transcript append with the cut line (C001-T-067 through C001-T-068, `T-069-resume.md:9`); the child is the test binary | pass; kill window in CR-32 |
+   | C001-TS-0909 | C001-T-069, C001-TC-070 | resume; the cut line is removed at the first append (`T-069-resume.md:54`) | pass |
+   | C001-TS-0908 without the summary | C001-T-067, C001-TC-068, `transcript.rs` | as built (`transcript.rs:404`) | pass |
+   | C001-TS-0908, summary part | C001-T-074, C001-TC-075, `compaction.rs` | compaction; C001-T-067 in `depends_on` (`T-074-compaction.md:9`), which brings the tool calls and the denied call | pass |
+
+   - The lists match. C001-T-067 and C001-TC-068 hold 14 scenarios each; C001-T-069 and C001-TC-070 hold 16 each; C001-T-074 and C001-TC-075 hold 16 each (`60-test-plan.md:184`, `:186`, `:191`).
+   - C001-TS-0908 counts once both parts pass (`:421`). Rule 4 speaks of outline rows, but C001-TS-0856 was split by steps the same way, and Q-sessionscenarios-01 orders this split (`10-spec/questions-log.md:762`). Not raised.
+2. **C001-TS-0946, 0947 and 0948 (pass).**
+   - C001-TS-0946 runs in C001-T-069. Its parts are all in that closure: the lock and the continue lookup (C001-T-068 step 5) and the interrupted-call append (C001-T-069 step 3).
+   - C001-TS-0947 runs in C001-T-067. Its parts: the Client session of `oxigent-core` (`start_client`, `transcript.rs:21`), `turn_setup_failed` (C001-T-018 through C001-T-019), the project key (C001-T-031) and the retry of step 3.
+   - C001-TS-0948 runs in C001-T-067, all three rows:
+     - step 2 resolves the storage directory before any resume step, so the resume row fails before any lookup exists (`T-067-transcript-writing.md:36`);
+     - the `resume` option already exists (`crates/oxigent/src/options.rs:515`);
+     - C001-T-068 keeps the scenario passing (`T-068-session-lookup-and-locks.md:31`, `:69`).
+3. **Code changes: target, step, check and spec section.**
+
+   | Change of C001-T-067 | Target | Step | Check | Spec cited | Result |
+   |---|---|---|---|---|---|
+   | (a) prompt record before the history | `:48` | 1 | (c) | C001-IF-010 §1; §6.2 (`architecture.md:466`) | CR-31 |
+   | (b) storage directory first, home-resolver seam | `:49-50` | 2 | C001-TS-0948 | C001-IF-010 §1; ERR-STO-001; §6.2 (`:446`) | pass |
+   | (c) a new session's files and lock at setup, retried | `:53` | 3 | C001-TS-0947, (d) | C001-IF-010 §1, §5 | pass |
+   | (d) a file that is no transcript replaced | `:51` | 4 | (a) | C001-IF-010 §1, §4; §6.2 (`:479`) | pass |
+   | (e) cut line removed before each append | `:52` | 5 | (b); C001-TS-0909 | C001-IF-009; §6.2 (`:488`) | pass |
+   | (f) CAP-01 harness default | `:54` | 6 | `:96`; `cargo test --workspace` | CAP-01 conventions (CR-68) | pass; location in CR-33 |
+
+   - C001-T-068: steps 1, 4 and 5 have targets (`:40`, `:42`), done-checks (`:68`) and check (e). Pass.
+   - C001-T-069: steps 3 and 6 have targets (`:41-43`) and checks (C001-TS-0946, 0909 and 0906; `:67`). Pass, except CR-35.
+   - C001-T-070: steps 1 to 3 have targets (`:38-39`) and the done-check at `:61`. Pass.
+   - **Lock ownership is consistent.**
+     - C001-T-031 built `SessionLock` (`T-031-storage-directory.md:39`; `store/lock.rs:49-80`).
+     - C001-T-067 takes a new session's lock at setup (`T-067-transcript-writing.md:38`).
+     - C001-T-068 takes the start lock of a resumed or continued session (`T-068-session-lookup-and-locks.md:30`).
+     - A fork's new session gets its lock through the setup of C001-T-067 (`T-070-fork-sessions.md:29`).
+     - §4.4 (`10-strategy.md:216-218`), §11 item 71 and `40-work-breakdown.md:645-648` say the same. The 10-spec G2 readiness allowed either task (`10-spec/90-critic-report.md:1165`).
+4. **Schema copy (pass).** The copy is the first Targets row, step 0 and a done-check of C001-T-067 (`:45`, `:66`, `:94`). The "Schema copies" rule names the task (`handoff.md:61-62`), and the CHANGELOG names the change (`75-rollout.md:94`). The published file differs from the spec file only by this revision (Checks run).
+5. **C001-TS-0906 against C001-NFR-008, C001-DOD-023 and C001-TC-096.**
+   - The C001-TC-070 row follows the Method of C001-NFR-008 (`nfr.md:107`): a child process, a kill after the first reported record, a resume, the comparison, and 200 runs per platform.
+   - C001-TC-096 stays the evidence of C001-DOD-023 (`60-test-plan.md:220`, `:261`; `78-observability.md:43`). C001-T-093 depends on C001-T-069 (`T-093-nfr007-nfr008-files.md:9`).
+   - The seeded random kill point needs no new crate: `proptest` is already a dev-dependency of `oxigent-core` (`crates/oxigent-core/Cargo.toml:39`).
+   - Not raised, as an implementation detail: the child reports from inside a libtest test and is killed before the test ends, so it must write its reports past the test output capture.
+   - The kill window and the job placement are CR-32.
+6. **Consistency of the records.**
+   - The C001-M-05 exits agree: `10-strategy.md:100`, `handoff.md:179` and `60-test-plan.md:475`. C001-TS-0946 is covered by "C001-TC-068 to C001-TC-077" in the hand-off gate.
+   - The counts agree: 16 S, 56 M, 61 L, 186 person-days and about 184 working days (`10-strategy.md:308`, `:329`, `:332`; `40-work-breakdown.md:118`, `:604`, `:645`; `70-risks.md:21`). The History entry (`10-strategy.md:381-389`) and the critical-path note (`40-work-breakdown.md:748-751`) hold.
+   - These records are consistent with each other: the hand-off rule (`handoff.md:102-124`), C001-RISK-030 (`70-risks.md:49`), the rollout section (`75-rollout.md:83-97`), the observability row (`78-observability.md:43`) and §11 item 71 (`60-test-plan.md:1416-1434`).
+   - Two disagreements are findings: §4.4 (CR-34) and the test-plan records (CR-33).
+   - Not raised: "states whether D-016, D-017 and D-018 are closed" (`75-rollout.md:97`) sits beside an exit that requires the closure. The report then simply states it.
+7. **C001-TS-0530 (pass).** The test is `bash_env_values_stay_out_of_diagnostics_and_transcripts_ts_0530`, with `.persist_session(true)` (`crates/oxigent/tests/bash_env.rs:425`, `:442`). The C001-TC-068 location (`60-test-plan.md:184`), the C001-T-067 target and verification (`:56`, `:86`) and the header of `transcript.rs:5-6` all agree.
+
+### Rubric
+
+The rows apply to the revision set in the frontmatter.
+
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 Every requirement covered by a task | pass: TR-06 457 / 457; the requirements of the set stay in `implements` of C001-T-067 to C001-T-071 |
+| plan | P2 Each task has targets, verification and done-checks | CR-31, CR-35; otherwise every change has a target, a step and a check (check 3) |
+| plan | P3 Dependency graph acyclic, milestones coherent | pass: TR-11; no new edge; every moved scenario runs in a closure that has its parts (checks 1 and 2) |
+| plan | P4 Every scenario maps to a planned test | pass: TR-08 974 / 974; CR-32 for the kill window of C001-TS-0906; CR-33 for the records |
+| plan | P5 Risks cover the hotspots touched | pass: C001-RISK-030 covers the setup order, the leftover file, the narrowed kill method, the partial fork and a CAP-01 regression |
+| plan | P6 Rollout and rollback stated | pass: `75-rollout.md:83-97`; C001-RB-001 withdraws `v0.1.0-alpha.5` as a whole |
+| plan | P7 ADRs for every remaining technical decision | n/a: the decisions are the architect's §6.2 entries and P-01's answers; the child mode and the home seam are test design and add no crate |
+| brief | 1 D-016 moves | pass |
+| brief | 2 C001-TS-0946 to 0948 | pass |
+| brief | 3 Code changes and lock ownership | CR-31, CR-35; lock ownership pass |
+| brief | 4 Schema copy | pass |
+| brief | 5 C001-TS-0906 | CR-32 |
+| brief | 6 Records | CR-33, CR-34 |
+| brief | 7 C001-TS-0530 | pass |
+
+The ideation, stories, requirements, NFR, acceptance, domain, DoD and index rubrics apply to the
+earlier phases, not to this plan re-review. The 10-spec critic reviewed the spec side of Rounds 27
+and 28.
+
+### G3 readiness
+
+- **Blockers:** none. **Majors:** none.
+- **Minors:** CR-31 to CR-35 are plan-text edits. None changes an edge or an estimate.
+  - Fix CR-31 and CR-33 before C001-T-067 resumes, since it is the first task to resume.
+  - Fix CR-32 and CR-35 before C001-T-069 starts.
+- **At the approval, P-01 sees:**
+  - C001-T-070 rises from S to M. That adds 0.5 person-day, for 186 in total and about 184 working days.
+  - A point that is new since G2. A fork whose session ends before a later setup completes a partial copy keeps a transcript that lacks some of the original's records, and C001-IF-010 §1 does not cover this case. The plan builds nothing for it and raises a defect only if a test or a review needs one (`T-070-fork-sessions.md:31`; C001-RISK-030). P-01 may prefer to raise the defect now.
+  - C001-T-067 resumes with six changes to code built at 6b9b7b8 and keeps its L estimate.
+  - The 200 kill runs of C001-TS-0906 run on every pull request, in addition to C001-TC-096 in the `nfr` job (CR-32).
+  - D-016 to D-018 close as part of the C001-M-05 exit (`handoff.md:123-124`).
 
 ## Revision re-review — plan re-mapping for defects D-014 and D-015 (10-spec Rounds 25 and 26)
 

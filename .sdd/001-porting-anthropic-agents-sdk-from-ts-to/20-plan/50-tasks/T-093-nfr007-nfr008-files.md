@@ -11,7 +11,7 @@ implements: [C001-NFR-007, C001-NFR-008, C001-REQ-0828, C001-REQ-0907, C001-REQ-
 satisfies_ac: []
 verified_by: [C001-TS-0837, C001-TS-0911, C001-TS-0922]
 components: [C001-COMP-006, C001-COMP-007]
-risk_refs: [C001-RISK-021]
+risk_refs: [C001-RISK-021, C001-RISK-030]
 estimate: M
 report: { commit: null, completed_at: null, notes: null }
 ---
@@ -26,6 +26,7 @@ multi-turn session at a random point (SIGKILL, `TerminateProcess`), resume it, a
 restored history with the records the child reported complete, 200 runs per platform.
 
 - **NFRs:** C001-NFR-007, C001-NFR-008.
+- **Kill points of C001-TC-096 (C001-NFR-008 Method; critic CR-62):** the seeded random kill point falls after the child has reported its first completed transcript record. A new session creates its transcript only at the first turn's setup (C001-IF-010 §1, D-017), so a kill before that leaves nothing to resume. That window is outside the method (C001-RISK-030). The child reports its `session_start` record like every other record. The loop draws each kill delay from the time of that first report on.
 - **DoD:** C001-DOD-022, C001-DOD-023.
 
 ## Targets
@@ -43,13 +44,13 @@ restored history with the records the child reported complete, 200 runs per plat
 ## Step outline (no production code)
 
 1. Run a session touching every own file kind under umask 0022; walk the storage directory and assert modes.
-2. Spawn the child helper; kill at a random delay; resume in the parent; compare histories; repeat 200 times. The `nfr` job of C001-T-102 runs the `nfr008_kill` target in release builds on all three platforms once the file exists.
+2. Spawn the child helper, whose mocked model client answers with delays; wait for its first reported record; kill at a seeded random point between that report and the child's expected end; record from the child's exit status whether it was still running, and draw again when it was not; resume in the parent; compare histories; repeat 200 times. The report counts the kills that fell inside the run (critic CR-32; the method of C001-T-069 step 6). The 200-run loop is `#[ignore]` in the default test jobs; the `nfr` job of C001-T-102 runs the `nfr008_kill` target in release builds on all three platforms once the file exists.
 3. Archive both reports.
 
 ## Verification
 
 - `cargo test -p oxigent-it --test nfr007_modes`
-- `cargo test -p oxigent-it --test nfr008_kill --release`
+- `cargo test -p oxigent-it --test nfr008_kill --release -- --ignored`
 
 ## Done when
 

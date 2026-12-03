@@ -58,6 +58,8 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   changes a schema file, the plan names the task that copies it. For the revision of 2026-12-02 that
   is C001-T-126, which runs first (next rule). For the D-014 revision (`message.schema.json`,
   Q-pingevent-01) it is C001-T-125: its first commit is the copy, and it resumes before C001-T-127.
+  For the D-016 to D-018 revision (`transcript-record.schema.json`, whose description changed) it is
+  C001-T-067: its first commit after it resumes is the copy.
   For the D-012/D-013 revision it is C001-T-133, if that revision changes a schema. The copy lands in the first pull request after the revised spec is
   committed, because the `metadata` job of every pull request fails until it does.
 - **Confirmed assumptions.** P-01 confirmed all 26 former `[ASSUMPTION: …]` markers as written
@@ -97,6 +99,29 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   Code that the revision ratified or recorded as built is not changed; a scenario of C001-T-125,
   C001-T-129 or C001-T-131 that fails is a defect in the module of the task that built it, except
   the rows of C001-TS-0690 that the WebSearch change of C001-T-131 itself makes pass.
+- **Defects D-016, D-017 and D-018 (inside C001-M-05).** C001-T-067 raised them. P-01 answered
+  them in 10-spec questions-log Rounds 27 and 28, the critic re-review added CR-61 to CR-75, and
+  G2 was approved again on 2026-12-03. `10-strategy.md` §4.4 maps each decision to its task.
+  1. Resume C001-T-067 first. Its first commit copies the revised `transcript-record.schema.json`
+     (rule "Schema copies"). Then it makes the code changes its file lists in steps 1 to 6:
+     - the prompt record before the history;
+     - the storage directory resolved first, with a home-resolver seam;
+     - a new session's files and lock at the first turn's setup, retried step by step;
+     - a file that is no transcript replaced;
+     - a cut final line removed before each append;
+     - persistence off by default in the CAP-01 test harness (critic CR-68).
+
+     It runs C001-TS-0908 without its compaction part and the new C001-TS-0947 and C001-TS-0948.
+     Report it `done`.
+  2. Then follow the list below. C001-T-068 builds the lookup and lock rules of the revision.
+     C001-T-069 runs C001-TS-0906 (a smoke run in `test`, the 200-run loop in `nfr`), C001-TS-0909 and C001-TS-0946. C001-T-070 writes a fork's copy
+     at the setup. C001-T-074 runs the compaction-summary part of C001-TS-0908.
+  3. C001-T-070 leaves one point open: a fork that ends before a partial copy is completed. If a
+     test or review needs a behaviour for it, raise a defect against C001-IF-010 §1
+     (C001-RISK-030).
+
+  D-016 to D-018 close after G2 and G3 are approved again; their closure is part of the C001-M-05
+  exit.
 - **Defects D-012 and D-013 (before C001-M-06).** P-01 chose to fix both before the CLI milestone
   (Q-redirfix-01, 20-plan questions-log Round 7; Q-bashassignsuggest-01, 10-spec Round 24). A spec
   revision for the two defects comes first. It revises C001-REQ-0749, the Bash row of
@@ -151,7 +176,7 @@ extending tasks of that milestone done.
 | C001-M-02 Model client and agent loop | C001-TC-007 to C001-TC-028 with their extensions of this milestone (C001-T-023, C001-T-024, C001-T-029, C001-T-030 and C001-T-113 to C001-T-118), C001-TC-103 and C001-TC-107 pass on the three platforms; early benchmark report and one real-API smoke run recorded |
 | C001-M-03 Permissions, settings and trust | C001-TC-029 to C001-TC-045 with their extensions of this milestone (C001-T-036 and C001-T-046 for C001-TC-029, C001-T-035 and C001-T-036 for C001-TC-030 and C001-TC-031, C001-T-036 for C001-TC-032 and C001-TC-033, C001-T-047 for C001-TC-034 and C001-TC-044, C001-T-119 to C001-T-121 for C001-TC-035 to C001-TC-042, C001-T-046 for C001-TC-043; C001-TC-034 without its key-helper parts, which count in C001-M-04) and the C001-T-120 extension of C001-TC-005 pass; C001-TS-0714 and the root row of C001-TS-0721 pass in `test-linux-root`; the interim permission gate is removed |
 | C001-M-04 Built-in tools | C001-TC-046 to C001-TC-067 with their extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108), C001-TC-102, C001-TC-104 and C001-TC-108 pass, `@windows-no-gitbash` included; the C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 pass; real-API WebSearch check recorded; after the spec revision of 2026-12-02: C001-T-018, C001-T-030, C001-T-046, C001-T-050, C001-T-051 and C001-T-125 to C001-T-132 done, the C001-T-125 to C001-T-132 extensions of C001-TC-002, C001-TC-004, C001-TC-008, C001-TC-012, C001-TC-013, C001-TC-014, C001-TC-016, C001-TC-022 and C001-TC-035 passing on the three platforms (C001-TS-01087 on Linux in the `doc` job), the `metadata` job's schema check passing with the revised `model-table.schema.json` (C001-T-126) and `message.schema.json` (C001-T-125, D-014), D-014 and D-015 closed, and `v0.1.0-alpha.4.1` tagged |
-| C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass; the spec revision for D-012 and D-013 is approved (G2 and G3), C001-T-133 is done with its extension of C001-TC-043 passing on the three platforms, and D-012 and D-013 are closed; `v0.1.0-alpha.5` is tagged |
+| C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass; the spec revision for D-012 and D-013 is approved (G2 and G3), C001-T-133 is done with its extension of C001-TC-043 passing on the three platforms, and D-012 and D-013 are closed; C001-T-067 is done against the revision of 10-spec Rounds 27 and 28, the moved scenarios pass in C001-T-069 and C001-T-074, C001-TS-0906 with its 200 runs per platform in the latest `nfr` run, and D-016, D-017 and D-018 are closed; `v0.1.0-alpha.5` is tagged |
 | C001-M-06 CLI app | C001-TC-078 to C001-TC-090 pass through the PTY harness (C001-TC-079 with its C001-T-079, C001-T-081 and C001-T-087 extensions), the Windows leg of the `test` job started from PowerShell; JSON records validate |
 | C001-M-07 Hardening and release readiness | C001-TC-091 to C001-TC-101 and the C001-T-095 extension of C001-TC-003 have recorded evidence; every DoD item has evidence; coverage at least 80 % per library crate; C001-T-101 archives the change |
 

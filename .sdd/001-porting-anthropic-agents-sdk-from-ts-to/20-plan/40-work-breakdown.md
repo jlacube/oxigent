@@ -115,7 +115,7 @@ flowchart TB
     C001_T_067["T-067 Transcripts (L)"]
     C001_T_068["T-068 Lookup and locks (M)"]
     C001_T_069["T-069 Resume (L)"]
-    C001_T_070["T-070 Fork (S)"]
+    C001_T_070["T-070 Fork (M)"]
     C001_T_071["T-071 Persistence off (M)"]
     C001_T_072["T-072 System prompt (M)"]
     C001_T_073["T-073 Project context (L)"]
@@ -601,7 +601,7 @@ flowchart TB
 | C001-M-05 | C001-T-067 | Session transcripts: creation, append and session metadata | L | C001-T-008, C001-T-019, C001-T-031 |
 | C001-M-05 | C001-T-068 | Session lookup, continue and session locks | M | C001-T-027, C001-T-067 |
 | C001-M-05 | C001-T-069 | Resume | L | C001-T-016, C001-T-034, C001-T-042, C001-T-068 |
-| C001-M-05 | C001-T-070 | Fork sessions | S | C001-T-068 |
+| C001-M-05 | C001-T-070 | Fork sessions | M | C001-T-068 |
 | C001-M-05 | C001-T-071 | Persistence off and per-query temporary spill directories | M | C001-T-054, C001-T-067 |
 | C001-M-05 | C001-T-072 | System prompt | M | C001-T-027, C001-T-048, C001-T-067 |
 | C001-M-05 | C001-T-073 | Project context | L | C001-T-034, C001-T-055, C001-T-072 |
@@ -642,8 +642,11 @@ flowchart TB
 | C001-M-07 | C001-T-099 | Release review records, CHANGELOG and parity notes | M | C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117 |
 | C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132 |
 
-Totals: 133 tasks, 17 S, 55 M, 61 L, about 185.5 person-days; with one implementer and serial
-milestones about 183.5 working days of calendar (`10-strategy.md` §6). Q-redirfix-01 (20-plan
+Totals: 133 tasks, 16 S, 56 M, 61 L, about 186 person-days; with one implementer and serial
+milestones about 184 working days of calendar (`10-strategy.md` §6). The D-016 to D-018 revision
+(10-spec Rounds 27 and 28) raised C001-T-070 from S to M (+0.5) and added no edge: the new
+session's lock is taken in C001-T-067 with the lock of C001-T-031, which it already depends on.
+Q-redirfix-01 (20-plan
 questions-log Round 7, plan critic CR-23) added C001-T-133 to C001-M-05 at M (+1), with the edges
 C001-T-130 → C001-T-133 and C001-T-133 → C001-T-085. Plan critic CR-25 added the edge C001-T-030 →
 C001-T-132. The Round 23 follow-up
@@ -741,6 +744,11 @@ on day 27. C001-T-085 waits for C001-T-084 until day 30, so the edge C001-T-133 
 wait. In the hand-off list C001-T-133 is the last task of C001-M-05, after C001-T-076 and before
 C001-T-077. Under serial milestones its 1 day adds to the calendar. A wait for the re-approval of
 its spec revision past the end of C001-T-076 also adds to the calendar (C001-RISK-029).
+
+The D-016 to D-018 revision does not move the chain. C001-T-070 at M ends half a day later.
+Its only dependant is C001-T-101, which starts on day 39, and C001-T-070 ends long before:
+C001-T-068, its only dependency, follows C001-T-027 (day 14) and C001-T-067. The scenario moves
+change no edge. C001-T-069, C001-T-074 and C001-T-067 keep their estimates.
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to

@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-03T00:10:55.376Z",
+  "generated_at": "2026-12-03T00:59:43.226Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4898,7 +4898,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 100,
       "title": "Sessions, compaction and prompts",
-      "content_hash": "sha256:0a007782ef3dabf2e8416df12af8a14c0b19ab6ecb774fac7f685ded0a365d14"
+      "content_hash": "sha256:67c0799cd1940336f8191ef3a331eedb1e006a1c93e12d96e6cd418de77900d3"
     },
     {
       "id": "C001-M-06",
@@ -5248,7 +5248,7 @@
       "id": "C001-RB-001",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 99,
+      "line": 115,
       "title": "A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed)",
       "content_hash": "sha256:ab1f26d6a9b58f2160a07e993523ebd1c60ae21e2df2659d73f0ebf9b4e230c1"
     },
@@ -5256,7 +5256,7 @@
       "id": "C001-RB-002",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 100,
+      "line": 116,
       "title": "A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned",
       "content_hash": "sha256:afe9168ed01d526bcd2bb050719efb41ea00d4bb49a72fc17b2012e85d583531"
     },
@@ -5264,7 +5264,7 @@
       "id": "C001-RB-003",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 101,
+      "line": 117,
       "title": "P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100)",
       "content_hash": "sha256:4515919212357e4f856ebea63e5b06b6c61b8515ea3461112ab5264d133be6d1"
     },
@@ -5272,7 +5272,7 @@
       "id": "C001-RB-004",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 102,
+      "line": 118,
       "title": "A RustSec advisory or licence problem appears on a pinned crate after a pre-release",
       "content_hash": "sha256:8a8d899137671226c39cf4d78e090b0ab33bb28cffdb14225d2cde388032fe0b"
     },
@@ -5280,7 +5280,7 @@
       "id": "C001-RB-005",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 103,
+      "line": 119,
       "title": "A crate is published to crates.io by mistake (the guard was bypassed)",
       "content_hash": "sha256:db698a1fdc1ae44014160e1b74afba77133c17723ed4fda2ead0b07f93602cab"
     },
@@ -8953,8 +8953,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 21,
-      "title": "RK-2: the slice is large (133 tasks, about 185.5 person-days, about 183.5 working days for the one implementer of Q-staffing-01, `10-strategy.md` §6) and may stall before a usable increment exists",
-      "content_hash": "sha256:323f9e0972636f99f605043302b94e2972d23672a383cb9b5c371acafbfe8aa8"
+      "title": "RK-2: the slice is large (133 tasks, about 186 person-days, about 184 working days for the one implementer of Q-staffing-01, `10-strategy.md` §6) and may stall before a usable increment exists",
+      "content_hash": "sha256:46a039dc628624128d19adc80ce3bc659d0d0ed6bfe6342381e48dc20b353d35"
     },
     {
       "id": "C001-RISK-003",
@@ -9171,6 +9171,14 @@
       "line": 48,
       "title": "Defects D-012 and D-013 on C001-REQ-0749 stay open into the CLI milestone. For a Bash call with a redirection or `tee` target, or with a leading assignment that no allow rule can match, the suggested update does not approve the call. \"Allow always\" in the CLI (C001-T-085, C001-REQ-1216) would then save a rule that never takes effect, and the user is asked again. An open defect also blocks the archive (C001-T-101)",
       "content_hash": "sha256:4cd3f89b8188de5874b08f5dc857e1b7316c45c36da0e4d124a476526cdbfd1e"
+    },
+    {
+      "id": "C001-RISK-030",
+      "type": "RISK",
+      "file": "20-plan/70-risks.md",
+      "line": 49,
+      "title": "A new session creates its files only at the first turn's setup (D-017; C001-IF-010 §1). A session closed, cancelled or killed before then leaves no transcript, so it cannot be resumed or forked. A setup that fails or is killed while it creates the transcript can leave a file that is no transcript, which nothing removes once its session has ended (C001-IF-010 §4, §9). The C001-NFR-008 evidence covers only kills after the first reported record (critic CR-62). A fork whose session ends before a later setup completes a partial copy keeps a transcript without some of the original's records, which the spec leaves unspecified (C001-T-070). Code built at `6b9b7b8` changes its setup order (C001-T-067 steps 1 to 5), and a CAP-01 suite can regress in that change",
+      "content_hash": "sha256:aff2eb858b2b7d3a95931cdfb809fbab66d3c5c5c6f6d19a56ca6556d967f698"
     },
     {
       "id": "C001-SC-01",
@@ -9828,7 +9836,7 @@
       "file": "20-plan/50-tasks/T-067-transcript-writing.md",
       "line": 1,
       "title": "Session transcripts: creation, append and session metadata",
-      "content_hash": "sha256:ae9219c0b0022c1294a8cc87cff2f183ebc4cc2298f3fc94e4845d07bd97eb2d",
+      "content_hash": "sha256:04bb542db9bc1f8e2dd59d4f88e4f716849750a5c8485952dff1de9c88612bd5",
       "status": "blocked"
     },
     {
@@ -9837,7 +9845,7 @@
       "file": "20-plan/50-tasks/T-068-session-lookup-and-locks.md",
       "line": 1,
       "title": "Session lookup, continue and session locks",
-      "content_hash": "sha256:60b5c321013e002a39a888b5a66362fabe81f2c5b6b5247be5ab6c130b4bfcc5",
+      "content_hash": "sha256:f68c31274d8d2cd5723a9065a5471734054da95306e02946a1644f4da1222fca",
       "status": "todo"
     },
     {
@@ -9846,7 +9854,7 @@
       "file": "20-plan/50-tasks/T-069-resume.md",
       "line": 1,
       "title": "Resume: restore conversation, mode, totals and the recorded working directory",
-      "content_hash": "sha256:c871c8ff87145204fb2d655b3c9c5a60089b2881817c00f361d434d13bfa78a9",
+      "content_hash": "sha256:db56e6ce1f47b07094d5e07ebed5cb31be6a94e4b706ad0e4153bc43ff581a64",
       "status": "todo"
     },
     {
@@ -9855,7 +9863,7 @@
       "file": "20-plan/50-tasks/T-070-fork-sessions.md",
       "line": 1,
       "title": "Fork sessions",
-      "content_hash": "sha256:5f14e3860d832e8b49e30f5c532dc44a57e2c7c173c72bff6dac2562c1c559f8",
+      "content_hash": "sha256:970ad7f5d37c75db95304ab3a60fc23895f9d7e707fa1a2ad6421a0c2589c7b9",
       "status": "todo"
     },
     {
@@ -9891,7 +9899,7 @@
       "file": "20-plan/50-tasks/T-074-compaction.md",
       "line": 1,
       "title": "Client-side compaction: summary request, status, boundary and transcript record",
-      "content_hash": "sha256:ca01563e4f7c874041050dfe7cd16b75cae8a67a66514e0977f3c4dab16d786b",
+      "content_hash": "sha256:37386dde6279fc9f7a4dc8679de768383de78efa03c9e6bf187c64de6d21fcca",
       "status": "todo"
     },
     {
@@ -10062,7 +10070,7 @@
       "file": "20-plan/50-tasks/T-093-nfr007-nfr008-files.md",
       "line": 1,
       "title": "NFR-007 file-mode test and NFR-008 kill-injection test",
-      "content_hash": "sha256:549ca60644fe19e66a7c18654bbc6d7720b20c07bd6b377dc707ff786e8fe575",
+      "content_hash": "sha256:23c5aec692a259b351e4fe2af9f374828518dac89cd22caf232fa002469aa33a",
       "status": "todo"
     },
     {
@@ -10429,7 +10437,7 @@
       "id": "C001-TC-001",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 87,
+      "line": 103,
       "title": "C001-TS-01042",
       "content_hash": "sha256:059d9ee5d25af8341492e58222ba51683cdb2611aa74fac62868d707f9379d21"
     },
@@ -10437,7 +10445,7 @@
       "id": "C001-TC-002",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 88,
+      "line": 104,
       "title": "C001-TS-01032",
       "content_hash": "sha256:689db023c5779963c8b9997f4e1584743397453cf9f6c8b033b0982faf8213c4"
     },
@@ -10445,7 +10453,7 @@
       "id": "C001-TC-003",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 89,
+      "line": 105,
       "title": "C001-TS-01055",
       "content_hash": "sha256:95841df2e7154c9010a9ed6c92a75635253b59dff19d8922f1f153d525c7cbec"
     },
@@ -10453,7 +10461,7 @@
       "id": "C001-TC-004",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 90,
+      "line": 106,
       "title": "C001-TS-01034",
       "content_hash": "sha256:9c7fed7ce00f6fca23e50df8d0b1879a196fd7a91406f83bdd4a7387b68ef9f6"
     },
@@ -10461,7 +10469,7 @@
       "id": "C001-TC-005",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 91,
+      "line": 107,
       "title": "C001-TS-0736",
       "content_hash": "sha256:483d05cf0aeb6b4e26cc1749240de1ab129185e54d31ee0a5340d574414739aa"
     },
@@ -10469,7 +10477,7 @@
       "id": "C001-TC-006",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 92,
+      "line": 108,
       "title": "C001-TS-0618",
       "content_hash": "sha256:ce10356682084b91cc0b5c6c9ca9510ba700eb433ca6036d63f660e35f44f7d7"
     },
@@ -10477,7 +10485,7 @@
       "id": "C001-TC-007",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 98,
+      "line": 114,
       "title": "C001-TS-01003",
       "content_hash": "sha256:46ee008603231dc382f974f6c8216ca237951efd73898d7c4de0d17ba9e4d91a"
     },
@@ -10485,7 +10493,7 @@
       "id": "C001-TC-008",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 99,
+      "line": 115,
       "title": "C001-TS-02023",
       "content_hash": "sha256:354377bce4b9d915ea41d569e85d09bf25cbb01d61a98d4b90ddfc52c76e00cf"
     },
@@ -10493,7 +10501,7 @@
       "id": "C001-TC-009",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 100,
+      "line": 116,
       "title": "C001-TS-02008",
       "content_hash": "sha256:6eb6f73fd2cf8c0cf1630ca0cc9a0a7191f9c4f7fbdc97d7b5786fcc6b08ba71"
     },
@@ -10501,7 +10509,7 @@
       "id": "C001-TC-010",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 102,
+      "line": 118,
       "title": "C001-TS-01044",
       "content_hash": "sha256:cc161b920c4b04efb268861d45d9950bf7a953cc88198bd1d35ff2c6b4c3127b"
     },
@@ -10509,7 +10517,7 @@
       "id": "C001-TC-011",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 103,
+      "line": 119,
       "title": "C001-TS-02001",
       "content_hash": "sha256:6973424fdee4efac1f23a1bd85c9c4dfac8956c8eaf31c955671f76a25f64559"
     },
@@ -10517,7 +10525,7 @@
       "id": "C001-TC-012",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 104,
+      "line": 120,
       "title": "C001-TS-02033",
       "content_hash": "sha256:0ef16ed2926ee95c58af681a12b1311c1f8394f68cff556afca76633a1ecf5a3"
     },
@@ -10525,7 +10533,7 @@
       "id": "C001-TC-013",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 105,
+      "line": 121,
       "title": "C001-TS-02040",
       "content_hash": "sha256:a834e55b88b348fb2c8b64b687731ae6eca7e060bca4f8215cc54972f9e5bc55"
     },
@@ -10533,7 +10541,7 @@
       "id": "C001-TC-014",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 106,
+      "line": 122,
       "title": "C001-TS-02059",
       "content_hash": "sha256:1085f94a7f478e97430a2bad9f709513804c8fb64269ff697416f47eef4ba311"
     },
@@ -10541,7 +10549,7 @@
       "id": "C001-TC-015",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 107,
+      "line": 123,
       "title": "C001-TS-02004",
       "content_hash": "sha256:064d563a8b9d6a2d3a400932e222ba2508a1d5acbd36ab6ce051a67d6a48c1ae"
     },
@@ -10549,7 +10557,7 @@
       "id": "C001-TC-016",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 108,
+      "line": 124,
       "title": "C001-TS-01086",
       "content_hash": "sha256:377b96cbddd9edb1eab6ad75391036385bdc7bf1ac09895218361f98304cc65b"
     },
@@ -10557,7 +10565,7 @@
       "id": "C001-TC-017",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 109,
+      "line": 125,
       "title": "C001-TS-01001",
       "content_hash": "sha256:af84f1a33976801e6f9482b4638f1a6127d261ecd750461d921d4fd01f3e33af"
     },
@@ -10565,7 +10573,7 @@
       "id": "C001-TC-018",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 110,
+      "line": 126,
       "title": "C001-TS-03001",
       "content_hash": "sha256:3782d6539f1d8a0a3d36f34fd5a9788c68583a550031409d3b0911f6b4630419"
     },
@@ -10573,7 +10581,7 @@
       "id": "C001-TC-019",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 112,
+      "line": 128,
       "title": "C001-TS-03024",
       "content_hash": "sha256:73ce0572e7807c34d83dcc310ae80266670e0506c50f8b05423f52d4e552a89d"
     },
@@ -10581,7 +10589,7 @@
       "id": "C001-TC-020",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 113,
+      "line": 129,
       "title": "C001-TS-03010",
       "content_hash": "sha256:23dacb0098a823918619cd3466197fd1734d5a113d422b4c56bfb3c53e44a26a"
     },
@@ -10589,7 +10597,7 @@
       "id": "C001-TC-021",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 114,
+      "line": 130,
       "title": "C001-TS-01006",
       "content_hash": "sha256:68b04971f70b677ad69d0c4c24e80d517ba0b204cf226bb878b93781f2b44d12"
     },
@@ -10597,7 +10605,7 @@
       "id": "C001-TC-022",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 115,
+      "line": 131,
       "title": "C001-TS-01031",
       "content_hash": "sha256:b2b1f6b4a765ce6991901224b4699e638d4e09761df84caa5c75554efc918b2b"
     },
@@ -10605,7 +10613,7 @@
       "id": "C001-TC-023",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 116,
+      "line": 132,
       "title": "C001-TS-02026",
       "content_hash": "sha256:0698394c66576e7eb676d4a0cfd7c55991f35a8c1ef2c29bbdd4bf1ad1b16012"
     },
@@ -10613,7 +10621,7 @@
       "id": "C001-TC-024",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 117,
+      "line": 133,
       "title": "C001-TS-1005",
       "content_hash": "sha256:a3468dfced6563a005f36abef7579e651a84345f7cca1efed696ca9946d32ce8"
     },
@@ -10621,7 +10629,7 @@
       "id": "C001-TC-025",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 118,
+      "line": 134,
       "title": "C001-TS-01091",
       "content_hash": "sha256:3fb06a1fed5bd53ba683b83d587d0e872d94c448867a4da733319069bf2414fe"
     },
@@ -10629,7 +10637,7 @@
       "id": "C001-TC-026",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 119,
+      "line": 135,
       "title": "C001-TS-01021",
       "content_hash": "sha256:1653bd3fcce553ba3b604964f803bb9b5df08849ed23459addc9f74f8f9261ab"
     },
@@ -10637,7 +10645,7 @@
       "id": "C001-TC-027",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 120,
+      "line": 136,
       "title": "C001-TS-01057",
       "content_hash": "sha256:42b1739df4ece2d8708fc70ecd3dd02fe29494daba7e89012a91e87e5d4ff2e3"
     },
@@ -10645,7 +10653,7 @@
       "id": "C001-TC-028",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 121,
+      "line": 137,
       "title": "C001-TS-01070",
       "content_hash": "sha256:a6de5cc4b77f46d098698bf9803ba0aa8edaabc57331c388b1cd839ab8b24c89"
     },
@@ -10653,7 +10661,7 @@
       "id": "C001-TC-029",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 126,
+      "line": 142,
       "title": "C001-TS-0809",
       "content_hash": "sha256:f22f9f717bbe8859f6c8ef8a1a64c33c4d6f8f30e5a1f1aebdbaba2d7618be1e"
     },
@@ -10661,7 +10669,7 @@
       "id": "C001-TC-030",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 127,
+      "line": 143,
       "title": "C001-TS-0801",
       "content_hash": "sha256:9b5020c5c67e72cac09f9b7913a983529c6c62de108ab76ff039380dcf26c145"
     },
@@ -10669,7 +10677,7 @@
       "id": "C001-TC-031",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 128,
+      "line": 144,
       "title": "C001-TS-0821",
       "content_hash": "sha256:04580fa9fee242e5cda56abd7d357ca9129e10686faeb4f00e654fde2853250e"
     },
@@ -10677,7 +10685,7 @@
       "id": "C001-TC-032",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 129,
+      "line": 145,
       "title": "C001-TS-0812",
       "content_hash": "sha256:5f1e62e74263c8e1ba662f54bec4aa8082aad20c81a6e3545b41dcf8dda9420a"
     },
@@ -10685,7 +10693,7 @@
       "id": "C001-TC-033",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 130,
+      "line": 146,
       "title": "C001-TS-0833",
       "content_hash": "sha256:7936019c8519055c57972bf68f95101bdb777343fd2ef3a2626412f4084803be"
     },
@@ -10693,7 +10701,7 @@
       "id": "C001-TC-034",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 131,
+      "line": 147,
       "title": "C001-TS-0829",
       "content_hash": "sha256:260c5a692daacadd176e931c257187431254bf310302faace7b48f5dca51c0d5"
     },
@@ -10701,7 +10709,7 @@
       "id": "C001-TC-035",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 132,
+      "line": 148,
       "title": "C001-TS-0722",
       "content_hash": "sha256:cfc803c6df5fd6d2392b6f46bbe328d9c3df4f072f4ee2acbd17823ce854a632"
     },
@@ -10709,7 +10717,7 @@
       "id": "C001-TC-036",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 133,
+      "line": 149,
       "title": "C001-TS-0748",
       "content_hash": "sha256:9179355c51f1001cdfd8ad9ec2f8d79e518a8bb5684157f07cdba40c703c106f"
     },
@@ -10717,7 +10725,7 @@
       "id": "C001-TC-037",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 134,
+      "line": 150,
       "title": "C001-TS-0735",
       "content_hash": "sha256:fe79e8802fa66f49031750f845ad2c134d7ddf1195fbba8acec4bb10566ca570"
     },
@@ -10725,7 +10733,7 @@
       "id": "C001-TC-038",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 135,
+      "line": 151,
       "title": "C001-TS-0744",
       "content_hash": "sha256:39bbdf3e63aafeffda3e68e53f4d256f2fa2c095a63bb70a5e8e7fc1dbc2dd08"
     },
@@ -10733,7 +10741,7 @@
       "id": "C001-TC-039",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 136,
+      "line": 152,
       "title": "C001-TS-0752",
       "content_hash": "sha256:fe030f250ccf77d5cd0788f86d36409b9e52c0b8978eba7891c76cbf374925cd"
     },
@@ -10741,7 +10749,7 @@
       "id": "C001-TC-040",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 137,
+      "line": 153,
       "title": "C001-TS-0701",
       "content_hash": "sha256:fa2c5d7c25a5b265ce37aea0c323be88620fe1a523b8e32e55b0bc5060898fb4"
     },
@@ -10749,7 +10757,7 @@
       "id": "C001-TC-041",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 138,
+      "line": 154,
       "title": "C001-TS-0723",
       "content_hash": "sha256:e92c968ab4a162e4c7387c4bb658195161fab89ea30a2060d449d338193fbd56"
     },
@@ -10757,7 +10765,7 @@
       "id": "C001-TC-042",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 139,
+      "line": 155,
       "title": "C001-TS-0603",
       "content_hash": "sha256:9398007cf80477c73949a0cf55368d810ae9f8cb3ae406b2f58eca31f7bb34fd"
     },
@@ -10765,7 +10773,7 @@
       "id": "C001-TC-043",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 140,
+      "line": 156,
       "title": "C001-TS-0763",
       "content_hash": "sha256:dc09019640b17d91136d33c608309349540249e96fe7ecc90f0137f929d0f654"
     },
@@ -10773,7 +10781,7 @@
       "id": "C001-TC-044",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 141,
+      "line": 157,
       "title": "C001-TS-0772",
       "content_hash": "sha256:4bf5482071f9a501e909bea76957fbd4d6d7723bcceb3c87ad07bc1eb3a9371c"
     },
@@ -10781,7 +10789,7 @@
       "id": "C001-TC-045",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 142,
+      "line": 158,
       "title": "C001-TS-0844",
       "content_hash": "sha256:e0fe7af76356ecddcd1e512143db1b9118a3220f435aee32015a31d6115540eb"
     },
@@ -10789,7 +10797,7 @@
       "id": "C001-TC-046",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 147,
+      "line": 163,
       "title": "C001-TS-0513",
       "content_hash": "sha256:e1a541d0933909972cc5b17a58ee90f4aba7b955dcef2d79a087a161cb6d43a4"
     },
@@ -10797,7 +10805,7 @@
       "id": "C001-TC-047",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 148,
+      "line": 164,
       "title": "C001-TS-0538",
       "content_hash": "sha256:debfd62309525a3098f6f33dab3b8dacf6f72c5056267b53cb80e64e17c8d8eb"
     },
@@ -10805,7 +10813,7 @@
       "id": "C001-TC-048",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 149,
+      "line": 165,
       "title": "C001-TS-0505",
       "content_hash": "sha256:8f616f322dd3ead07a3ea75a6d068e669b1e7f3883cf61800c8b7ed990b7ef64"
     },
@@ -10813,7 +10821,7 @@
       "id": "C001-TC-049",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 150,
+      "line": 166,
       "title": "C001-TS-02014",
       "content_hash": "sha256:fc72b1bd98a256db22109958b7cd5b7893e78256d0db6006f581a6004b226a6b"
     },
@@ -10821,7 +10829,7 @@
       "id": "C001-TC-050",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 151,
+      "line": 167,
       "title": "C001-TS-0501",
       "content_hash": "sha256:8476172e11c987a5b4c84092493ae50a05be8cf0044626814ca10afeac00c959"
     },
@@ -10829,7 +10837,7 @@
       "id": "C001-TC-051",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 152,
+      "line": 168,
       "title": "C001-TS-0506",
       "content_hash": "sha256:41ddefdd7e2be3049136e0e3ec5debc36ab28ffbbe7391a0eff938c397bf9947"
     },
@@ -10837,7 +10845,7 @@
       "id": "C001-TC-052",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 153,
+      "line": 169,
       "title": "C001-TS-0514",
       "content_hash": "sha256:a4810034e8e411de572b5a2a63875c65f46a858c484717dceb4dce21affb9a34"
     },
@@ -10845,7 +10853,7 @@
       "id": "C001-TC-053",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 155,
+      "line": 171,
       "title": "C001-TS-0525",
       "content_hash": "sha256:4a08f536c382db854a136f2f49d9a123a7fbf0e512a51060cd33daf5d67d6947"
     },
@@ -10853,7 +10861,7 @@
       "id": "C001-TC-054",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 156,
+      "line": 172,
       "title": "C001-TS-03019",
       "content_hash": "sha256:fbbe2be48d77697528372236bab6254a68f590bf0998748b76d64744e2500648"
     },
@@ -10861,7 +10869,7 @@
       "id": "C001-TC-055",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 157,
+      "line": 173,
       "title": "C001-TS-0401",
       "content_hash": "sha256:6039e0af0d1afcc3aa2466e40199f92638638b5469d1537ae81c473ad91ddc8b"
     },
@@ -10869,7 +10877,7 @@
       "id": "C001-TC-056",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 158,
+      "line": 174,
       "title": "C001-TS-0410",
       "content_hash": "sha256:ecf691d897703a8ecba1b4a2ef50eb2fffd7ea06a27be2377e6703948ef47773"
     },
@@ -10877,7 +10885,7 @@
       "id": "C001-TC-057",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 159,
+      "line": 175,
       "title": "C001-TS-0430",
       "content_hash": "sha256:4d5d2fc7cd394d17298ff6e72a9e1b9af0007635214229e1c2f4e8860b9959d1"
     },
@@ -10885,7 +10893,7 @@
       "id": "C001-TC-058",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 160,
+      "line": 176,
       "title": "C001-TS-0449",
       "content_hash": "sha256:302e0ad5cec4fe027a74fd16b71438f8c819c199c08797b890581bc6840ff490"
     },
@@ -10893,7 +10901,7 @@
       "id": "C001-TC-059",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 161,
+      "line": 177,
       "title": "C001-TS-0470",
       "content_hash": "sha256:d89fb383d2906bab70b72572312ca0abf48311558c6fed91f35353cd573cf757"
     },
@@ -10901,7 +10909,7 @@
       "id": "C001-TC-060",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 162,
+      "line": 178,
       "title": "C001-TS-0479",
       "content_hash": "sha256:9bbc126533b8ea3f5750246a1732025a783ca6965ebcc2c05b824432883cffc0"
     },
@@ -10909,7 +10917,7 @@
       "id": "C001-TC-061",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 163,
+      "line": 179,
       "title": "C001-TS-0482",
       "content_hash": "sha256:b75608a6d6c44b7436864b3359f387650ee83fc088795604c711019c7ca7a154"
     },
@@ -10917,7 +10925,7 @@
       "id": "C001-TC-062",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 164,
+      "line": 180,
       "title": "C001-TS-0623",
       "content_hash": "sha256:3c6fccc87e7ef3095052ca1e93934833caef8943c60f4fb4a6ec6804d153e7e4"
     },
@@ -10925,7 +10933,7 @@
       "id": "C001-TC-063",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 165,
+      "line": 181,
       "title": "C001-TS-0628",
       "content_hash": "sha256:b33f9242a08252c3956b4b76f59f077e67ee26f7962a64626b9d1ac823bd3e65"
     },
@@ -10933,7 +10941,7 @@
       "id": "C001-TC-064",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 166,
+      "line": 182,
       "title": "C001-TS-0631",
       "content_hash": "sha256:a667cba856316f93aca017ecc733df690f5b73dda712c2a8348610959681177c"
     },
@@ -10941,7 +10949,7 @@
       "id": "C001-TC-065",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 167,
+      "line": 183,
       "title": "C001-TS-0616",
       "content_hash": "sha256:12959c513e37c1119f1d71b188e187bc543e09a07bc0eccff7e26304399e5eea"
     },
@@ -10949,7 +10957,7 @@
       "id": "C001-TC-066",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 168,
+      "line": 184,
       "title": "C001-TS-0601",
       "content_hash": "sha256:87f7827ac969e4f85297bb4df4d3b5c1b54289bfaeb73bfb33ee7c912b24a973"
     },
@@ -10957,7 +10965,7 @@
       "id": "C001-TC-067",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 169,
+      "line": 185,
       "title": "C001-TS-03025",
       "content_hash": "sha256:6a59b8c2980ef0ae6843d267ae64405f50642bb91c43244f94bd34cd057c14b9"
     },
@@ -10965,31 +10973,31 @@
       "id": "C001-TC-068",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 176,
+      "line": 192,
       "title": "C001-TS-0901",
-      "content_hash": "sha256:8b27015da9b4ef0290ed39d9c11616f2217759997dcc95a3f2500de8cea270d4"
+      "content_hash": "sha256:99b14be357e15987704828b06b7a1dd43c50e7f698f374e5c4da12be273ad092"
     },
     {
       "id": "C001-TC-069",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 177,
+      "line": 193,
       "title": "C001-TS-0912",
-      "content_hash": "sha256:84f56d9e95c749e1f7f2cd83534439c2700de42a95f5558a1c9577e0cfb9d833"
+      "content_hash": "sha256:fac34e4f090039e7286eee2f31db306251637ebc34897e59ae1becb62652066d"
     },
     {
       "id": "C001-TC-070",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 178,
+      "line": 194,
       "title": "C001-TS-0916",
-      "content_hash": "sha256:0e7d9360d813ed99281d37f1bf6784c88c06cc0b0c02cb227d1f26746d2a1ed5"
+      "content_hash": "sha256:7cbc7e004035de3b7e049957889008f6968fd1fd39632c66ee7a8f02d47c7fd8"
     },
     {
       "id": "C001-TC-071",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 179,
+      "line": 195,
       "title": "C001-TS-0928",
       "content_hash": "sha256:0e336a9bbc1ccbbcb0cfba939dc2262873efc5121404d0bcea2b2f314564de7e"
     },
@@ -10997,7 +11005,7 @@
       "id": "C001-TC-072",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 180,
+      "line": 196,
       "title": "C001-TS-0932",
       "content_hash": "sha256:20474ac5b493785c0515b716024fde04957b4d8c28c494d7fa926c404c0c4404"
     },
@@ -11005,7 +11013,7 @@
       "id": "C001-TC-073",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 181,
+      "line": 197,
       "title": "C001-TS-1101",
       "content_hash": "sha256:8c6d97341ca0cadaf15456106d457aef93b1a35f719763ae4cc57fdcea4da365"
     },
@@ -11013,7 +11021,7 @@
       "id": "C001-TC-074",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 182,
+      "line": 198,
       "title": "C001-TS-1112",
       "content_hash": "sha256:d40b61f14248894a7cf30ed0966d72b8a7beb3d24728af93add63f122d84bad5"
     },
@@ -11021,15 +11029,15 @@
       "id": "C001-TC-075",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 183,
+      "line": 199,
       "title": "C001-TS-1001",
-      "content_hash": "sha256:cf8e5208f4dc628d1cedce50be14f807b9b7e11e80255a3d84376a3ff76dc50b"
+      "content_hash": "sha256:ff04a5373207206e164dc7defedbb3fb8e76935eca5696987c29a68f2ce203a0"
     },
     {
       "id": "C001-TC-076",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 184,
+      "line": 200,
       "title": "C001-TS-1017",
       "content_hash": "sha256:959ab7e7119a68e09666da428c4b04591c9c7bb7fab973986ab6c5a515cacd42"
     },
@@ -11037,7 +11045,7 @@
       "id": "C001-TC-077",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 185,
+      "line": 201,
       "title": "C001-TS-1036",
       "content_hash": "sha256:7369d3b76d869543b2037d03c6abaaac01244a54fb041b55bbd80994d1bcf6c5"
     },
@@ -11045,7 +11053,7 @@
       "id": "C001-TC-078",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 190,
+      "line": 206,
       "title": "C001-TS-1201",
       "content_hash": "sha256:d32bf3480279f9e34e1f6e14cff2a52a6133950704444955c933bdd9cb84493d"
     },
@@ -11053,7 +11061,7 @@
       "id": "C001-TC-079",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 191,
+      "line": 207,
       "title": "C001-TS-1254",
       "content_hash": "sha256:d0c1a69fb138be1b622b437071a2526ff90e0e0c0a76cce765d2d99423c97692"
     },
@@ -11061,7 +11069,7 @@
       "id": "C001-TC-080",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 192,
+      "line": 208,
       "title": "C001-TS-1201",
       "content_hash": "sha256:20a7bed046023edbd0c23f1b9dc0742da2ab97b3beb27a443755a95f032b7671"
     },
@@ -11069,7 +11077,7 @@
       "id": "C001-TC-081",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 193,
+      "line": 209,
       "title": "C001-TS-1306",
       "content_hash": "sha256:d446ea541dff8ecc9b634464315bdc5d8500a998052ae1b1e62ae3e4046e121a"
     },
@@ -11077,7 +11085,7 @@
       "id": "C001-TC-082",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 194,
+      "line": 210,
       "title": "C001-TS-1283",
       "content_hash": "sha256:693474d4f0b3c16b754b0fbcc4e4daafd158f8f9f4a8917062658f19d444abb8"
     },
@@ -11085,7 +11093,7 @@
       "id": "C001-TC-083",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 195,
+      "line": 211,
       "title": "C001-TS-1214",
       "content_hash": "sha256:f2183044bcec14c320614128e9c835ef8fa906474cf62e94ea80b8c92d8b9bac"
     },
@@ -11093,7 +11101,7 @@
       "id": "C001-TC-084",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 196,
+      "line": 212,
       "title": "C001-TS-1301",
       "content_hash": "sha256:2205d0edcee5c82c8326fb8369f0ff5decb74231910c97443e78a116dabc4c79"
     },
@@ -11101,7 +11109,7 @@
       "id": "C001-TC-085",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 197,
+      "line": 213,
       "title": "C001-TS-1311",
       "content_hash": "sha256:56d448459c64f14ef5629d5763443c481a76116d11093398045997ae401a1fc1"
     },
@@ -11109,7 +11117,7 @@
       "id": "C001-TC-086",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 198,
+      "line": 214,
       "title": "C001-TS-1226",
       "content_hash": "sha256:0b889e36c0e7ea408f31be8040b2f1ef53b817bde8da54c26ecccb66ab9d980b"
     },
@@ -11117,7 +11125,7 @@
       "id": "C001-TC-087",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 199,
+      "line": 215,
       "title": "C001-TS-1234",
       "content_hash": "sha256:a739a747f10bfce22658d7b3b1fed041fec2af32f4f165ccdf32810670649ec2"
     },
@@ -11125,7 +11133,7 @@
       "id": "C001-TC-088",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 200,
+      "line": 216,
       "title": "C001-TS-1241",
       "content_hash": "sha256:6f736a12f8d2d7fd5e568b95b48c34ad014cfc8b15367fedcc68cdcdb7d0621f"
     },
@@ -11133,7 +11141,7 @@
       "id": "C001-TC-089",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 201,
+      "line": 217,
       "title": "C001-TS-1265",
       "content_hash": "sha256:e3d8e8978f790b19711551eece1d3fd7919287c1c3e2c0345019a5f3779583b3"
     },
@@ -11141,7 +11149,7 @@
       "id": "C001-TC-090",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 202,
+      "line": 218,
       "title": "C001-TS-1280",
       "content_hash": "sha256:ab732c57f762cfc1ce8956241aefb99cd68f97299383efb9873171042f867b15"
     },
@@ -11149,7 +11157,7 @@
       "id": "C001-TC-091",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 207,
+      "line": 223,
       "title": "C001-TS-1001",
       "content_hash": "sha256:47d08d7403dbd4ecb4ef8ed1eae37e2b2886b152c532b9909a7e8cd13730db2a"
     },
@@ -11157,7 +11165,7 @@
       "id": "C001-TC-092",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 208,
+      "line": 224,
       "title": "C001-TS-01071",
       "content_hash": "sha256:b8ba83db43f57782d933a3fc5c9b53f36de5142119657b4b24e1a745cf934e67"
     },
@@ -11165,7 +11173,7 @@
       "id": "C001-TC-093",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 209,
+      "line": 225,
       "title": "C001-TS-02001",
       "content_hash": "sha256:d4dfebbb1fcbeff683a74415f615f979f4ea842a8fe811aba0b2791bc0577876"
     },
@@ -11173,7 +11181,7 @@
       "id": "C001-TC-094",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 210,
+      "line": 226,
       "title": "C001-TS-0603",
       "content_hash": "sha256:7bc0f97b18503aa45874b90d2ba5070ddbffc544ec3af779493e3ccc9df24218"
     },
@@ -11181,7 +11189,7 @@
       "id": "C001-TC-095",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 211,
+      "line": 227,
       "title": "C001-TS-0837",
       "content_hash": "sha256:59905ed108d4c8e83f2e7587d638a6342a150f4efb9cb410fb082de50f86ae18"
     },
@@ -11189,15 +11197,15 @@
       "id": "C001-TC-096",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 212,
+      "line": 228,
       "title": "C001-TS-0922",
-      "content_hash": "sha256:a4d84104c6a3cf93336d0e9d012752093dcf3281507198616463fefd48cfb0cc"
+      "content_hash": "sha256:0d05c95cdae01476f30a753a495c438f4d58dbd36d0b7f7a88c0bc2ba3ebd6c6"
     },
     {
       "id": "C001-TC-097",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 213,
+      "line": 229,
       "title": "C001-TS-01090",
       "content_hash": "sha256:1d9e47f494c358883cd7b2d93198558b7c6468ce1ac28723c5fa2e570d5a83e5"
     },
@@ -11205,7 +11213,7 @@
       "id": "C001-TC-098",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 214,
+      "line": 230,
       "title": "C001-TS-01042",
       "content_hash": "sha256:5913f896d1046bf6f8ed4a3d8915df03a302429cf16404fc7640ce636f4ea204"
     },
@@ -11213,7 +11221,7 @@
       "id": "C001-TC-099",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 215,
+      "line": 231,
       "title": "C001-TS-01015",
       "content_hash": "sha256:e83558a610b7e3b26f56f4a189372d22276309ac9612811eca2ade99e7b8791a"
     },
@@ -11221,7 +11229,7 @@
       "id": "C001-TC-100",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 216,
+      "line": 232,
       "title": "C001-TS-1009",
       "content_hash": "sha256:9c09aada03b2a56028ac3ff1c43b8d0a317960c695847d6c92e96fcdce28e5a6"
     },
@@ -11229,7 +11237,7 @@
       "id": "C001-TC-101",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 217,
+      "line": 233,
       "title": "C001-TS-01097",
       "content_hash": "sha256:bf2f7fbd5dcbdac41dc6595aba4cee0686fc9f88a0d5837e33371404926b2e2b"
     },
@@ -11237,7 +11245,7 @@
       "id": "C001-TC-102",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 170,
+      "line": 186,
       "title": "C001-TS-0682",
       "content_hash": "sha256:0a8d25d35ff0ac66e1d09278105cb7e09d60330d963fabfb04ff11b483a1cfe0"
     },
@@ -11245,7 +11253,7 @@
       "id": "C001-TC-103",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 101,
+      "line": 117,
       "title": "C001-TS-02092",
       "content_hash": "sha256:85138fe0a6557b865995a430ce84dd7ac9c92623d8fa45a8a3d66916b2f1b7d3"
     },
@@ -11253,7 +11261,7 @@
       "id": "C001-TC-104",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 154,
+      "line": 170,
       "title": "C001-TS-0566",
       "content_hash": "sha256:cc2b6004dbcedc71f6edd7a75956b5610f93d288018958f32f82d8c11cd5e955"
     },
@@ -11261,7 +11269,7 @@
       "id": "C001-TC-105",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 93,
+      "line": 109,
       "title": "C001-TS-07501",
       "content_hash": "sha256:1b3a9f0d36e93b499e77a00dba7467245bdc0685c652c339bf61b0477b2dcf9d"
     },
@@ -11269,7 +11277,7 @@
       "id": "C001-TC-107",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 111,
+      "line": 127,
       "title": "C001-TS-03050",
       "content_hash": "sha256:fa9a377a0353d5737ee5c300ac4c22f0cd5cf357707bb1b757883ed0f253cfce"
     },
@@ -11277,7 +11285,7 @@
       "id": "C001-TC-108",
       "type": "TC",
       "file": "20-plan/60-test-plan.md",
-      "line": 171,
+      "line": 187,
       "title": "C001-TS-0661",
       "content_hash": "sha256:8ecaff98c02002ac4e5cb80f185a9773f32d06b0fd55e0e2e1ec476cacd07c9c"
     },
@@ -34764,6 +34772,11 @@
     },
     {
       "from": "C001-M-05",
+      "to": "C001-TC-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-05",
       "to": "C001-TC-074",
       "relation": "references"
     },
@@ -34775,6 +34788,26 @@
     {
       "from": "C001-M-05",
       "to": "C001-TS-0764",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-05",
+      "to": "C001-TS-0906",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-05",
+      "to": "C001-TS-0908",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-05",
+      "to": "C001-TS-0909",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-05",
+      "to": "C001-TS-0946",
       "relation": "references"
     },
     {
@@ -48210,6 +48243,56 @@
     {
       "from": "C001-RISK-029",
       "to": "C001-T-133",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-CAP-01",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-COMP-007",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-NFR-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-T-067",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-T-068",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-T-069",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-T-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-T-093",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-030",
+      "to": "C001-TS-0947",
       "relation": "references"
     },
     {
@@ -62844,6 +62927,11 @@
     },
     {
       "from": "C001-T-067",
+      "to": "C001-CAP-01",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
       "to": "C001-COMP-007",
       "relation": "references"
     },
@@ -62909,6 +62997,11 @@
     },
     {
       "from": "C001-T-067",
+      "to": "C001-REQ-0145",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
       "to": "C001-REQ-0901",
       "relation": "implements"
     },
@@ -62976,6 +63069,11 @@
       "from": "C001-T-067",
       "to": "C001-REQ-0907",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-RISK-030",
+      "relation": "mitigates"
     },
     {
       "from": "C001-T-067",
@@ -63015,6 +63113,26 @@
     {
       "from": "C001-T-067",
       "to": "C001-T-053",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-T-068",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-T-069",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-T-074",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-T-117",
       "relation": "references"
     },
     {
@@ -63060,7 +63178,7 @@
     {
       "from": "C001-T-067",
       "to": "C001-TS-0906",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-067",
@@ -63070,12 +63188,17 @@
     {
       "from": "C001-T-067",
       "to": "C001-TS-0908",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-TS-0908",
       "relation": "verified-by"
     },
     {
       "from": "C001-T-067",
       "to": "C001-TS-0909",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-067",
@@ -63089,6 +63212,31 @@
     },
     {
       "from": "C001-T-067",
+      "to": "C001-TS-0946",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-TS-0947",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-TS-0947",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-TS-0948",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-TS-0948",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-067",
       "to": "C001-TS-01088",
       "relation": "references"
     },
@@ -63106,6 +63254,11 @@
       "from": "C001-T-067",
       "to": "C001-TS-01089",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-067",
+      "to": "C001-TS-01099",
+      "relation": "references"
     },
     {
       "from": "C001-T-068",
@@ -63209,6 +63362,11 @@
     },
     {
       "from": "C001-T-068",
+      "to": "C001-RISK-030",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-068",
       "to": "C001-T-027",
       "relation": "depends-on"
     },
@@ -63225,6 +63383,16 @@
     {
       "from": "C001-T-068",
       "to": "C001-T-067",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-068",
+      "to": "C001-T-069",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-068",
+      "to": "C001-T-070",
       "relation": "references"
     },
     {
@@ -63298,6 +63466,16 @@
       "relation": "references"
     },
     {
+      "from": "C001-T-068",
+      "to": "C001-TS-0946",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-068",
+      "to": "C001-TS-0948",
+      "relation": "references"
+    },
+    {
       "from": "C001-T-069",
       "to": "C001-COMP-003",
       "relation": "references"
@@ -63339,6 +63517,21 @@
     },
     {
       "from": "C001-T-069",
+      "to": "C001-M-01",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-M-07",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-NFR-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
       "to": "C001-REQ-0911",
       "relation": "implements"
     },
@@ -63409,6 +63602,11 @@
     },
     {
       "from": "C001-T-069",
+      "to": "C001-REQ-0925",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
       "to": "C001-REQ-0929",
       "relation": "implements"
     },
@@ -63426,6 +63624,11 @@
       "from": "C001-T-069",
       "to": "C001-REQ-0930",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-RISK-030",
+      "relation": "mitigates"
     },
     {
       "from": "C001-T-069",
@@ -63459,6 +63662,11 @@
     },
     {
       "from": "C001-T-069",
+      "to": "C001-T-067",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
       "to": "C001-T-068",
       "relation": "depends-on"
     },
@@ -63466,6 +63674,46 @@
       "from": "C001-T-069",
       "to": "C001-T-068",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-T-093",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-T-102",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-TC-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-TC-096",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-TS-0906",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-TS-0906",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-TS-0909",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-TS-0909",
+      "relation": "verified-by"
     },
     {
       "from": "C001-T-069",
@@ -63533,6 +63781,16 @@
       "relation": "verified-by"
     },
     {
+      "from": "C001-T-069",
+      "to": "C001-TS-0946",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-069",
+      "to": "C001-TS-0946",
+      "relation": "verified-by"
+    },
+    {
       "from": "C001-T-070",
       "to": "C001-COMP-007",
       "relation": "references"
@@ -63555,6 +63813,11 @@
     {
       "from": "C001-T-070",
       "to": "C001-IF-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-070",
+      "to": "C001-IF-009",
       "relation": "references"
     },
     {
@@ -63600,6 +63863,21 @@
     {
       "from": "C001-T-070",
       "to": "C001-REQ-0924",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-070",
+      "to": "C001-RISK-030",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-070",
+      "to": "C001-RISK-030",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-070",
+      "to": "C001-T-067",
       "relation": "references"
     },
     {
@@ -64349,6 +64627,11 @@
     },
     {
       "from": "C001-T-074",
+      "to": "C001-T-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-074",
       "to": "C001-T-015",
       "relation": "depends-on"
     },
@@ -64396,6 +64679,16 @@
       "from": "C001-T-074",
       "to": "C001-TC-024",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-074",
+      "to": "C001-TS-0908",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-074",
+      "to": "C001-TS-0908",
+      "relation": "verified-by"
     },
     {
       "from": "C001-T-074",
@@ -67929,6 +68222,11 @@
     },
     {
       "from": "C001-T-093",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-093",
       "to": "C001-NFR-007",
       "relation": "implements"
     },
@@ -67969,6 +68267,16 @@
     },
     {
       "from": "C001-T-093",
+      "to": "C001-RISK-030",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-093",
+      "to": "C001-RISK-030",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-093",
       "to": "C001-T-035",
       "relation": "depends-on"
     },
@@ -68015,6 +68323,11 @@
     {
       "from": "C001-T-093",
       "to": "C001-T-102",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-093",
+      "to": "C001-TC-096",
       "relation": "references"
     },
     {
@@ -80374,7 +80687,32 @@
     },
     {
       "from": "C001-TC-068",
+      "to": "C001-CAP-01",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
+      "to": "C001-IF-009",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
       "to": "C001-T-067",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
+      "to": "C001-TC-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
+      "to": "C001-TC-075",
       "relation": "references"
     },
     {
@@ -80439,6 +80777,11 @@
     },
     {
       "from": "C001-TC-068",
+      "to": "C001-TS-0946",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
       "to": "C001-TS-0947",
       "relation": "references"
     },
@@ -80455,6 +80798,11 @@
     {
       "from": "C001-TC-068",
       "to": "C001-TS-01089",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-069",
+      "to": "C001-IF-010",
       "relation": "references"
     },
     {
@@ -80524,7 +80872,32 @@
     },
     {
       "from": "C001-TC-070",
+      "to": "C001-NFR-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-070",
       "to": "C001-T-069",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-070",
+      "to": "C001-TC-068",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-070",
+      "to": "C001-TC-096",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-070",
+      "to": "C001-TS-0906",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-070",
+      "to": "C001-TS-0909",
       "relation": "references"
     },
     {
@@ -80875,6 +81248,16 @@
     {
       "from": "C001-TC-075",
       "to": "C001-TC-024",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-075",
+      "to": "C001-TC-068",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-075",
+      "to": "C001-TS-0908",
       "relation": "references"
     },
     {
@@ -82034,7 +82417,27 @@
     },
     {
       "from": "C001-TC-096",
+      "to": "C001-DOD-023",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-096",
+      "to": "C001-NFR-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-096",
       "to": "C001-T-093",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-096",
+      "to": "C001-TC-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-096",
+      "to": "C001-TS-0906",
       "relation": "references"
     },
     {
