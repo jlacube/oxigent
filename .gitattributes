@@ -1,1 +1,2 @@
 crates/oxigent-tools/src/descriptions/*.txt text eol=lf
+crates/oxigent-core/prompts/*.md text eol=lf

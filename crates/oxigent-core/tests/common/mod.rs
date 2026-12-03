@@ -117,6 +117,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
             withheld_keys: Vec::new(),
         },
         system_prompt: "You are oxigent.".into(),
+        system_prompt_digest: "0000000000000000".into(),
         thinking: None,
         effort: None,
         retry: RetryPolicy::default()

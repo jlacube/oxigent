@@ -23,6 +23,8 @@ pub struct Restored {
     pub history: Vec<Value>,
     /// The last recorded system prompt (C001-REQ-1105).
     pub system_prompt: Option<String>,
+    /// The configuration digest recorded with that prompt (C001-REQ-1105).
+    pub system_prompt_digest: Option<String>,
     /// The canonical working directory: that of the last `turn_end` record, else of
     /// `session_start` (C001-REQ-0929).
     pub cwd: String,
@@ -99,7 +101,10 @@ fn apply(restored: &mut Restored, mut record: Value) {
                 restored.cwd = cwd;
             }
         }
-        Some("system_prompt") => restored.system_prompt = text(&record["text"]),
+        Some("system_prompt") => {
+            restored.system_prompt = text(&record["text"]);
+            restored.system_prompt_digest = text(&record["config_digest"]);
+        }
         Some("message") => {
             if record["role"] == "assistant"
                 && let Some(model) = text(&record["model"])

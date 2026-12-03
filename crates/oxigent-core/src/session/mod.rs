@@ -45,7 +45,6 @@ use tokio_util::sync::CancellationToken;
 
 use crate::diagnostics::Diagnostics;
 use crate::permission::gate::PermissionGate;
-use crate::store::key::fnv1a64;
 use crate::store::record::{self, Origin, ResponseFacts, TurnEndFacts};
 use crate::store::transcript::Transcript;
 use crate::tools::dispatch::{DispatchTool, Dispatcher};
@@ -70,6 +69,8 @@ pub struct SessionSpec {
     pub init: InitFacts,
     /// The system prompt snapshot (C001-REQ-1105).
     pub system_prompt: String,
+    /// The digest of the system prompt configuration, recorded with the prompt (C001-REQ-1105).
+    pub system_prompt_digest: String,
     /// The thinking option.
     pub thinking: Option<Thinking>,
     /// The effort option.
@@ -951,13 +952,11 @@ impl Session {
             return Ok(());
         };
         if !self.system_prompt_saved {
-            let text = &self.spec.system_prompt;
-            let digest = format!("{:016x}", fnv1a64(text.as_bytes()));
             transcript
                 .append(vec![record::system_prompt(
                     self.spec.session_id,
-                    text,
-                    &digest,
+                    &self.spec.system_prompt,
+                    &self.spec.system_prompt_digest,
                 )])
                 .await
                 .map_err(|e| e.to_string())?;

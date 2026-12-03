@@ -20,6 +20,8 @@ use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackReques
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::process::shell::{HostEnv, SessionShell};
+use oxigent_core::prompt::environment::Environment;
+use oxigent_core::prompt::system::PromptConfig;
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::TurnStart;
@@ -53,9 +55,6 @@ use crate::settings::SettingSource;
 use crate::tool::{Tool, ToolContent, ToolContext};
 use crate::trust::{TrustAnswer, TrustRequest};
 use crate::values::SystemPrompt;
-
-/// The base system prompt until the prompt assembler (C001-T-072) replaces it.
-const BASE_PROMPT: &str = "You are oxigent, an agent that helps the user with software tasks.";
 
 /// A runtime session ready to start.
 pub(crate) struct Prepared {
@@ -527,18 +526,31 @@ fn prepare_with(
             .as_str()
             .is_some_and(|name| rules.removes_tool(name))
     });
-    // C001-REQ-1105: a resumed session sends its recorded system prompt.
-    let system_prompt = match (
-        restored.as_ref().and_then(|r| r.system_prompt.clone()),
-        &o.system_prompt,
-    ) {
-        (Some(recorded), _) => recorded,
-        (None, Some(SystemPrompt::Custom(text))) => text.clone(),
-        (None, Some(SystemPrompt::Preset { append: Some(text) })) => {
-            format!("{BASE_PROMPT}\n\n{text}")
-        }
-        (None, _) => BASE_PROMPT.to_owned(),
+    // C001-T-072: the system prompt of the option (C001-REQ-1101 to C001-REQ-1104, C001-REQ-1106).
+    let prompt_config = match &o.system_prompt {
+        Some(SystemPrompt::Custom(text)) => PromptConfig::Custom(text.clone()),
+        Some(SystemPrompt::Preset { append }) => PromptConfig::Preset {
+            append: append.clone(),
+        },
+        None => PromptConfig::Base,
     };
+    let system_prompt_digest = prompt_config.digest();
+    // C001-REQ-1105: a resumed session whose configuration is unchanged sends its recorded
+    // prompt; a changed configuration builds a new one, recorded at the next request.
+    let recorded_prompt = restored.as_ref().and_then(|r| {
+        r.system_prompt
+            .clone()
+            .filter(|_| r.system_prompt_digest.as_deref() == Some(system_prompt_digest.as_str()))
+    });
+    let system_prompt_saved = recorded_prompt.is_some();
+    let system_prompt = recorded_prompt.unwrap_or_else(|| {
+        prompt_config.build(|| {
+            Environment::detect(
+                o.cwd.display().to_string(),
+                shell.get().ok().map(|s| s.path.clone()),
+            )
+        })
+    });
     // C001-REQ-0913, C001-REQ-0914: the recorded mode unless the option sets one; a recorded
     // bypass needs the opt-in of the resuming query, else the session starts in `default`.
     let recorded_mode = restored
@@ -927,7 +939,9 @@ fn prepare_with(
     // A resumed or continued session appends to its transcript where it was found (C001-T-068).
     let (resumed, interrupted) = match restored {
         Some(restored) => {
-            let (resumed, interrupted) = resumed_state(restored, session_id);
+            let (mut resumed, interrupted) = resumed_state(restored, session_id);
+            // C001-REQ-1105: a changed configuration records its new prompt.
+            resumed.system_prompt_saved = system_prompt_saved;
             (Some(resumed), interrupted)
         }
         None => (None, None),
@@ -977,6 +991,7 @@ fn prepare_with(
             withheld_keys: withheld_keys(&effective),
         },
         system_prompt,
+        system_prompt_digest,
         thinking: o.thinking.map(crate::values::Thinking::runtime),
         effort: o.effort.map(crate::values::Effort::runtime),
         retry: o.retry_policy.runtime(),
