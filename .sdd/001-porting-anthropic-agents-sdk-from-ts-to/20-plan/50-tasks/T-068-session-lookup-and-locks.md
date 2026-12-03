@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: todo
+status: in-progress
 depends_on: [C001-T-027, C001-T-067]
 implements: [C001-REQ-0908, C001-REQ-0909, C001-REQ-0910, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0928]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0912, C001-TS-0913, C001-TS-0914, C001-TS-0915, C001-TS-09
 components: [C001-COMP-007, C001-COMP-014]
 risk_refs: [C001-RISK-030]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: started }
 ---
 
 # C001-T-068 — Session lookup, continue and session locks
