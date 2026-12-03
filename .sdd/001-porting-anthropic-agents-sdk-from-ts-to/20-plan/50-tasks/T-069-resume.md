@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: done
 depends_on: [C001-T-016, C001-T-034, C001-T-042, C001-T-068]
 implements: [C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0929, C001-REQ-0930]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0916, C001-TS-0917, C001-TS-0918, C001-TS-0919, C001-TS-09
 components: [C001-COMP-007, C001-COMP-003]
 risk_refs: [C001-RISK-030]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 5dbf303, completed_at: 2026-12-03, notes: "Resume restores history, system prompt, cwd, model, mode and usage from the transcript; dangling tool calls get interrupted results; response flushed before tools run (TS-0922); TS-0906/0909/0916-0922/0940-0946 in oxigent-it/tests/resume.rs (17 pass), 200-run kill loop 200/200 and added to CI nfr job; fork rows of TS-0920/0941/0944/0945 deferred to T-070 as ignored tests; summary message form is a placeholder until T-074; TS-0942 uses trust_decision(true); workspace 1254 passed, clippy clean" }
 ---
 
 # C001-T-069 — Resume
