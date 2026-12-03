@@ -104,6 +104,9 @@ pub struct SessionSpec {
     /// The session transcript of a persisted session (C001-T-067); `None` when persistence is
     /// off.
     pub transcript: Option<Arc<Transcript>>,
+    /// The session lock of a resumed or continued session, taken at start and held until the
+    /// session ends, whether persistence is on or off (C001-IF-010 §5; C001-T-068).
+    pub session_lock: Option<Arc<crate::store::lock::SessionLock>>,
 }
 
 /// Work done at the start of every turn, before its first request: the key helper (C001-REQ-0207,

@@ -102,6 +102,19 @@ impl Transcript {
         }
     }
 
+    /// The transcript of a resumed or continued session, found by the lookup (C001-IF-010 §4):
+    /// records are appended to it where it was found, and its recorded working directory goes
+    /// into each `turn_end` record (C001-REQ-0929).
+    #[must_use]
+    pub fn found(storage: &Path, session: &super::lookup::FoundSession) -> Self {
+        let this = Self::new(storage, Path::new(&session.cwd), session.session_id);
+        let _ = this.opened.set(Opened {
+            path: session.path.clone(),
+            cwd: session.cwd.clone(),
+        });
+        this
+    }
+
     /// Records the permission mode of `mode` in each `turn_end` record (C001-REQ-0904).
     #[must_use]
     pub fn with_mode(mut self, mode: Arc<ModeState>) -> Self {

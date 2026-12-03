@@ -51,6 +51,7 @@ fn spec() -> SessionSpec {
         spill: None,
         secondary: None,
         transcript: None,
+        session_lock: None,
     }
 }
 

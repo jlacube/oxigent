@@ -152,6 +152,76 @@ fn persisted_storage(
         })
 }
 
+/// The session a start opens: a found transcript with its lock, or none for a new session.
+#[derive(Default)]
+struct Opening {
+    found: Option<store::lookup::FoundSession>,
+    lock: Option<store::lock::SessionLock>,
+}
+
+/// The lookup of a resumed or continued session (C001-IF-010 §4) and its start lock
+/// (C001-IF-010 §1, §5): after the storage directory, before any model request. `persisted` is
+/// the storage directory of a persisted session; with persistence off the lookup uses the
+/// storage directory when it resolves.
+fn open_session(o: &Inner, persisted: Option<&std::path::Path>) -> Result<Opening, Error> {
+    use store::lookup::{self, Found};
+    if o.resume.is_none() && !o.continue_session {
+        return Ok(Opening::default());
+    }
+    let storage = persisted
+        .map(std::path::Path::to_path_buf)
+        .or_else(|| store::dir::resolve(o.storage_dir.as_deref()).ok());
+    let canonical = store::key::canonical_path(&o.cwd).unwrap_or_default();
+    let found = match &o.resume {
+        Some(id) => {
+            let not_found = || Error::SessionNotFound {
+                session_id: id.clone(),
+            };
+            let session_id: SessionId = id.parse().map_err(|_| not_found())?;
+            storage
+                .and_then(|s| lookup::by_id_blocking(&s, &canonical, session_id))
+                .ok_or_else(not_found)?
+        }
+        None => match storage.and_then(|s| lookup::latest_blocking(&s, &canonical)) {
+            Some(found) => found,
+            // C001-REQ-0928: none with the continue-only option; else a new session (C001-REQ-0909).
+            None if o.require_existing_session => {
+                return Err(Error::SessionNotFound {
+                    session_id: String::new(),
+                });
+            }
+            None => return Ok(Opening::default()),
+        },
+    };
+    let found = match found {
+        Found::Transcript(found) => found,
+        Found::Unreadable { path, source } => {
+            return Err(Error::TranscriptUnreadable {
+                path,
+                reason: source.to_string(),
+            });
+        }
+    };
+    if o.fork_session {
+        // A fork source's lock is not taken; the fork itself arrives with C001-T-070.
+        return Ok(Opening::default());
+    }
+    let lock_path = found.lock_path();
+    let lock = store::lock::SessionLock::try_acquire(&lock_path).map_err(|e| match e {
+        store::lock::LockError::InUse => Error::SessionInUse {
+            session_id: found.session_id,
+        },
+        store::lock::LockError::Io(source) => Error::Storage {
+            path: lock_path.clone(),
+            source,
+        },
+    })?;
+    Ok(Opening {
+        found: Some(found),
+        lock: Some(lock),
+    })
+}
+
 /// [`prepare`] with the home directory resolved by `home`.
 fn prepare_with(
     options: &Options,
@@ -160,6 +230,8 @@ fn prepare_with(
     let o = &options.inner;
     // C001-T-067: the first storage step of every persisted start (C001-IF-010 §1).
     let storage = persisted_storage(o, home)?;
+    // C001-T-068: the lookup and the start lock of a resumed or continued session.
+    let opening = open_session(o, storage.as_deref())?;
     let table = ModelTable::release().map_err(|e| {
         config(
             "model",
@@ -266,7 +338,10 @@ fn prepare_with(
         .map_err(build_error)?,
     );
 
-    let session_id = SessionId::new_random();
+    let session_id = opening
+        .found
+        .as_ref()
+        .map_or_else(SessionId::new_random, |f| f.session_id);
     // C001-T-054: the session's spill directory, created on the first spill.
     let spill = store::dir::resolve(o.storage_dir.as_deref())
         .ok()
@@ -702,8 +777,13 @@ fn prepare_with(
     };
     // C001-T-067: the transcript of a persisted session, created at the first turn's setup
     // (D-017); its storage directory was resolved first, at the top of the start.
+    // A resumed or continued session appends to its transcript where it was found (C001-T-068).
     let transcript = storage.map(|storage| {
-        Arc::new(Transcript::new(&storage, &o.cwd, session_id).with_mode(Arc::clone(&mode)))
+        let transcript = match &opening.found {
+            Some(found) => Transcript::found(&storage, found),
+            None => Transcript::new(&storage, &o.cwd, session_id),
+        };
+        Arc::new(transcript.with_mode(Arc::clone(&mode)))
     });
     let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
         None
@@ -742,6 +822,7 @@ fn prepare_with(
         spill: spill.clone(),
         secondary: Some(Arc::clone(&ledger)),
         transcript,
+        session_lock: opening.lock.map(Arc::new),
     };
     Ok(Prepared { spec, client, mode })
 }
