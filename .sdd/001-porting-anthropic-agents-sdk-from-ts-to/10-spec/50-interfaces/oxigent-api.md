@@ -33,9 +33,8 @@ use std::task::{Context, Poll};
 /// One-shot query: one session, one turn (C001-REQ-0101, C001-REQ-0103).
 pub fn query(prompt: impl Into<UserInput>, options: Options) -> Query { unimplemented!() }
 
-/// Message stream of a one-shot query. Start failures (invalid prompt, missing credential,
-/// unknown or in-use session, bypass refused, invalid ANTHROPIC_BASE_URL, unsupported proxy
-/// value of C001-IF-014 §2) are its first and only item.
+/// Message stream of a one-shot query. Start failures (C001-IF-001 §3) are its first and only
+/// item.
 #[must_use = "a Query does nothing unless polled"]
 pub struct Query { inner: Private }
 
@@ -238,10 +237,13 @@ or `Client::send`, or as the first and only item of a `Query`, before any model 
 |---|---|---|
 | image data of the prompt or sent message empty or not valid base64 (§2 `UserInput`) | `Error::InvalidInput`, ERR-INP-001 | C001-REQ-0153 |
 | no `base_url` option and `ANTHROPIC_BASE_URL` (host environment merged with the applied `env` key) non-empty and not an absolute `http` or `https` URL; no fallback to the default URL | `Error::Config` with `option` `"ANTHROPIC_BASE_URL"`, ERR-CFG-016 | C001-REQ-0237 |
+| a non-empty `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY` or `http_proxy` value of the merged environment not an absolute `http` or `https` URL with a host, whatever the base URL's scheme and the WebFetch opt-in (C001-IF-014 §2 "Proxy value check") | `Error::Config` with `option` the first rejected variable's name as set, `UnsupportedProxyValue`, ERR-CFG-021; the value is never shown | C001-REQ-0239 |
 | no credential source set to a non-empty value | `Error::MissingCredential`, ERR-AUTH-001 | C001-REQ-0206 |
 | resume ID unknown; continue with `require_existing_session(true)` and no session of the primary working directory | `Error::SessionNotFound`, ERR-SES-001 | C001-REQ-0918, C001-REQ-0928 |
 | working directory recorded in the transcript of the session to resume or continue no longer exists or is not a directory (§10) | `Error::Config` with `option` `"resume"` or `"continue_session"`, `DirectoryNotFound`, ERR-CFG-004 | C001-REQ-0929, C001-REQ-0147 |
 | session held by another query or process | `Error::SessionInUse`, ERR-SES-002 | C001-REQ-0919 |
+| transcript of the session to resume, continue or fork cannot be read, or holds an invalid line other than a cut last line or a record of an unknown kind (C001-IF-009) | `Error::TranscriptUnreadable`, ERR-SES-004 | C001-REQ-0911, C001-NFR-009 |
+| persisted session, new, resumed, continued or forked, with no `storage_dir` option and no home directory, checked before the session lookup, so a resume or a continue gets this error and not `Error::SessionNotFound` (C001-IF-010 §1); resumed session, or continued session that found its transcript, neither forked, persistence on or off, whose session lock file cannot be opened, created when missing, or locked, for a reason other than a lock held elsewhere, or whose interrupted-call result cannot be appended to its transcript (C001-IF-010 §1, §5; Q-resumestorage-01); a new session's files are created at the first turn's setup, not here (C001-IF-010 §1) | `Error::Storage`, ERR-STO-001 | C001-REQ-0808, C001-REQ-0901, C001-REQ-0917, C001-REQ-0919 |
 | `bypassPermissions` with effective user ID 0 | `Error::BypassNotAllowed`, ERR-PERM-002 | C001-REQ-0708 |
 
 ## §4 Model, thinking, effort and retry
@@ -582,7 +584,7 @@ decision set with `trust_decision` decides before the trust record and is never 
 ## §10 Sessions
 | Builder call | Effect | Requirement |
 |---|---|---|
-| none | New session, transcript written | C001-REQ-0901 |
+| none | New session, transcript written; the transcript and the session lock are created at the first turn's setup (C001-IF-010 §1, §5) | C001-REQ-0901 |
 | `persist_session(false)` | No transcript; temporary spill directory deleted at the end | C001-REQ-0925 to C001-REQ-0927 |
 | `continue_session(true)` | Most recently updated session of the primary working directory; a new session when none | C001-REQ-0908, C001-REQ-0909 |
 | `continue_session(true)` + `require_existing_session(true)` | As above, but `Error::SessionNotFound` (ERR-SES-001) before the first model request when none | C001-REQ-0928, C001-REQ-1229 |

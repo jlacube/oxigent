@@ -98,7 +98,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-007 — Session store
 - **Name:** Session store (crate `oxigent-core`)
 - **Status:** new
-- **Responsibility:** creates, appends to, finds, locks, restores and forks transcripts in session storage, including the recorded working directory that a resumed session runs in (C001-IF-001 §10, C001-IF-010 §4); provides spill directories, persistent or temporary.
+- **Responsibility:** creates, appends to, finds, locks, restores and forks transcripts in session storage, including the recorded working directory that a resumed session runs in (C001-IF-001 §10, C001-IF-010 §4); creates a new session's project directory, `sessions/`, session lock and transcript at the first turn's setup, not at start, and at each later turn's setup while the transcript does not exist, keeping a session lock already taken (C001-IF-010 §1, §5; Q-transcriptcreate-01; §6.2); provides spill directories, persistent or temporary.
 - **Realizes:** C001-REQ-0309, C001-REQ-0321, C001-REQ-0322, C001-REQ-0323, C001-REQ-0901, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-REQ-0908, C001-REQ-0909, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0921, C001-REQ-0922, C001-REQ-0924, C001-REQ-0925, C001-REQ-0926, C001-REQ-0927, C001-REQ-0928, C001-REQ-0929, C001-REQ-0930, C001-REQ-1010, C001-NFR-007, C001-NFR-008
 - **Interfaces:** C001-IF-009, C001-IF-010
 - **Depends on:** C001-COMP-001
@@ -188,10 +188,10 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ## 3. Runtime flows
 | Flow | Steps | Realizes |
 |---|---|---|
-| Query with tool use and permission prompt | 1 application or CLI sends a prompt (image data checked first); 2 agent-loop request streams assistant messages; 3 stop `tool_use`; 4 input validated; 5 permission engine reaches the ask outcome with the narrowest suggested rule; 6 permission callback answers (CLI terminal prompt: typed-ahead input discarded, terminal state restored when earlier standard output held a control character, tool, input and the updates allow always saves shown, escaped); 7 updates applied to the target layer of their destination and saved; a changed input is validated and re-checked against deny rules; 8 tool runs; 9 results in one user message, transcript appended; 10 next request ends with `end_turn`; 11 result message | C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0153, C001-REQ-0305, C001-REQ-0715, C001-REQ-0748, C001-REQ-0749, C001-REQ-0750, C001-REQ-0751, C001-REQ-0757, C001-REQ-0758, C001-REQ-0759, C001-REQ-0767, C001-REQ-0768, C001-REQ-0769, C001-REQ-0903, C001-REQ-1214, C001-REQ-1216, C001-REQ-1242, C001-REQ-1244, C001-REQ-1246; C001-TS-01006, C001-TS-01009, C001-TS-0763, C001-TS-0764, C001-TS-0765, C001-TS-1234, C001-TS-1237, C001-TS-1238, C001-TS-1240 |
-| Session start: settings, trust, credential, init | 1 options validated; 2 settings layers loaded; 3 trust decided (option, record, handler) for both project files, the handler asked only for sensitive keys in a loaded project file (CLI: typed-ahead input discarded, path and key names escaped), only a "trust and remember" answer recorded; 4 sensitive keys applied or withheld and reported; 5 credential and base URL selected; 6 transcript and lock created; 7 system prompt and project context built; 8 init message | C001-REQ-0119, C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0237, C001-REQ-0801, C001-REQ-0811, C001-REQ-0822, C001-REQ-0823, C001-REQ-0825, C001-REQ-0826, C001-REQ-0830, C001-REQ-0833, C001-REQ-0901, C001-REQ-1107, C001-REQ-1218, C001-REQ-1219, C001-REQ-1242; C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1241, C001-TS-1244, C001-TS-1248 |
+| Query with tool use and permission prompt | 1 application or CLI sends a prompt (image data checked first); 2 turn setup: permission rules reloaded; then, at the first turn of a new persisted session and at each later turn while its transcript does not exist, project directory with `project.json`, `sessions/`, session lock (kept once taken) and transcript created; then the prompt's record appended and the prompt added to the history; a failure in this step ending the turn with `turn_setup_failed`, no request and the prompt kept neither in the history nor in the transcript (C001-IF-010 §1, §5; §6.2); 3 agent-loop request streams assistant messages; 4 stop `tool_use`; 5 input validated; 6 permission engine reaches the ask outcome with the narrowest suggested rule; 7 permission callback answers (CLI terminal prompt: typed-ahead input discarded, terminal state restored when earlier standard output held a control character, tool, input and the updates allow always saves shown, escaped); 8 updates applied to the target layer of their destination and saved; a changed input is validated and re-checked against deny rules; 9 tool runs; 10 results in one user message, transcript appended; 11 next request ends with `end_turn`; 12 result message | C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0145, C001-REQ-0153, C001-REQ-0305, C001-REQ-0715, C001-REQ-0748, C001-REQ-0749, C001-REQ-0750, C001-REQ-0751, C001-REQ-0757, C001-REQ-0758, C001-REQ-0759, C001-REQ-0767, C001-REQ-0768, C001-REQ-0769, C001-REQ-0901, C001-REQ-0903, C001-REQ-1214, C001-REQ-1216, C001-REQ-1242, C001-REQ-1244, C001-REQ-1246; C001-TS-01006, C001-TS-01009, C001-TS-01088, C001-TS-0763, C001-TS-0764, C001-TS-0765, C001-TS-1234, C001-TS-1237, C001-TS-1238, C001-TS-1240 |
+| Session start: settings, trust, credential, init | 1 options validated; 2 storage directory resolved (persisted session: `Error::Storage` when it cannot be, C001-IF-010 §1); 3 settings layers loaded; 4 trust decided (option, record, handler) for both project files, the handler asked only for sensitive keys in a loaded project file (CLI: typed-ahead input discarded, path and key names escaped), only a "trust and remember" answer recorded; 5 sensitive keys applied or withheld and reported; 6 credential and base URL selected; 7 new session ID, nothing created before the first turn's setup (C001-IF-010 §1); 8 system prompt and project context built; 9 init message | C001-REQ-0119, C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0237, C001-REQ-0801, C001-REQ-0811, C001-REQ-0822, C001-REQ-0823, C001-REQ-0825, C001-REQ-0826, C001-REQ-0830, C001-REQ-0833, C001-REQ-0901, C001-REQ-1107, C001-REQ-1218, C001-REQ-1219, C001-REQ-1242; C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1241, C001-TS-1244, C001-TS-1248 |
 | Compaction | 1 response context size reaches the threshold; 2 status `compacting`; 3 summary request; 4 history replaced; 5 system prompt rebuilt, project context and recent files re-injected; 6 compact boundary emitted and recorded; 7 status cleared; 8 next request | C001-REQ-1001, C001-REQ-1003, C001-REQ-1004, C001-REQ-1005, C001-REQ-1006, C001-REQ-1007, C001-REQ-1008, C001-REQ-1010; C001-TS-1001, C001-TS-1009, C001-TS-1012, C001-TS-1015, C001-TS-1017, C001-TS-1019, C001-TS-1023, C001-TS-1033 |
-| Resume | 1 ID checked and transcript found in any project; 2 session lock taken or session-in-use error; 3 records read; 4 recorded working directory becomes the primary working directory (warning when the `cwd` option differs, error when it no longer exists); 5 settings and trust of that directory; 6 dangling tool call closed; 7 history from the last compaction, system prompt, model, mode and totals restored; 8 tools, directories and rules from the new options; 9 init and turns appended to the found transcript | C001-REQ-0904, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0929, C001-REQ-0930, C001-REQ-1105; C001-TS-0916, C001-TS-0917, C001-TS-0918, C001-TS-0919, C001-TS-0920, C001-TS-0922, C001-TS-0923, C001-TS-0924 |
+| Resume | 1 storage directory resolved (persisted session: `Error::Storage` when it cannot be), then ID checked and transcript found in any project; 2 session lock taken, persistence on or off, session-in-use error, or `Error::Storage` for another failure on the lock file; 3 records read (`Error::TranscriptUnreadable` when they cannot be); 4 recorded working directory becomes the primary working directory (warning when the `cwd` option differs, error when it no longer exists); 5 settings and trust of that directory; 6 dangling tool call closed, `Error::Storage` when its interrupted result cannot be appended (C001-IF-010 §1); 7 history from the last compaction, system prompt, model, mode and totals restored; 8 tools, directories and rules from the new options; 9 init and turns appended to the found transcript | C001-REQ-0904, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0929, C001-REQ-0930, C001-REQ-1105; C001-TS-0916, C001-TS-0917, C001-TS-0918, C001-TS-0919, C001-TS-0920, C001-TS-0922, C001-TS-0923, C001-TS-0924 |
 | Interrupt during a Bash command | 1 interrupt (SDK call or Ctrl+C); 2 process tree terminated; 3 call closed with an interrupted result; 4 result `aborted_tools`; 5 queued messages start the next turn or the CLI waits for input | C001-REQ-0137, C001-REQ-0138, C001-REQ-0311, C001-REQ-0518, C001-REQ-1239, C001-REQ-1240, C001-NFR-002; C001-TS-01071, C001-TS-01073, C001-TS-0534, C001-TS-1289, C001-TS-1291 |
 
 ## 4. Data view
@@ -199,7 +199,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 |---|---|---|---|
 | Messages, turns, pending inputs | C001-COMP-003 | Memory; persisted as transcript records | Session lifetime; transcript until the user deletes it |
 | Transcript records | C001-COMP-007 | `projects/<key>/sessions/<id>.jsonl` (C001-IF-009, C001-IF-010) | Until the user deletes them (no automatic clean-up) |
-| Session lock | C001-COMP-007 | `sessions/<id>.lock`, OS file lock | While the session is open; released by the OS on process death |
+| Session lock | C001-COMP-007 | `sessions/<id>.lock`, OS file lock; new persisted sessions, and resumed or continued sessions whatever their persistence | From the start (resumed or continued session) or the setup of the first turn, or of a later turn while the session's transcript does not exist (new session, C001-IF-010 §5), while the session is open, a failed setup included; released by the OS on process death |
 | Spill files | C001-COMP-007 (location), C001-COMP-004 and C001-COMP-012 (content) | `projects/<key>/spill/<id>/`, or a temporary directory | Persisted: with the transcript; persistence off: deleted at query end |
 | User settings file | C001-COMP-006 | `settings.json` (C001-IF-007) | Until the user changes it |
 | Saved-permission file | C001-COMP-006 | `projects/<key>/permissions.json` (C001-IF-007) | Until the user changes it |
@@ -413,6 +413,83 @@ Settled in the same revision, applying P-01's answer in Round 24 of the 10-spec 
   the call (`FOO=bar make && cargo build` gets `Bash(cargo build)`). The partial list is defect
   D-013, folded into D-012 and fixed with it (Q-bashassignsuggest-01, critic CR-52; C001-IF-011 §9
   "Excluded Bash calls").
+
+Settled in the revision for defects D-016 to D-018, applying P-01's answer in Round 27 of the
+10-spec questions log: a new session's project directory with `project.json`, `sessions/` and
+transcript are created during the first turn's setup, and a failure there ends that turn with
+`turn_setup_failed` (C001-REQ-0145); `Error::Storage` is kept for a storage directory that cannot
+be resolved at start (Q-transcriptcreate-01, D-017; C001-IF-010 §1, `errors.md` ERR-STO-001).
+Taken by the architect in the same revision: a new session, a fork's new session included, takes
+its session lock in that step, before the transcript is created, while a resumed or continued
+session keeps taking it at start (C001-IF-010 §5). Applying P-01's answer in Round 28
+(Q-resumestorage-01): a resumed session, or a continued session that found its transcript, also
+gets `Error::Storage` at start when its session lock file cannot be opened or locked for a reason
+other than a lock held elsewhere, or when the interrupted-call result cannot be appended to its
+transcript (C001-REQ-0917). A storage failure at start is `Error::Storage`; one inside a turn ends
+that turn with a result message (C001-REQ-0145; C001-IF-010 §1, `errors.md` ERR-STO-001).
+
+Taken by the architect in the same revision, for critic findings CR-61, CR-63 and CR-64:
+
+- **Retry of a new session's files.** When the files of a new persisted session cannot be created
+  at the first turn's setup, the session stays open and the setup of each later turn tries again
+  while its transcript does not exist, after the turn-start settings reload (C001-SPEC-STATES §1;
+  C001-IF-010 §1). Rejected alternative: every later turn of that session fails without trying, which turns a
+  passing cause (a full disk, a regular file the user then removes) into a session that can only
+  be closed, as C001-IF-014 §2 avoids for a rejected proxy value ("the next turn evaluates
+  again").
+- **Content of a transcript created at a later turn.** It holds what the session's history holds:
+  its `session_start` record, for a fork the copied records, then the records of that turn on. A
+  turn that ends with `turn_setup_failed` adds its user message neither to the history nor to the
+  transcript (C001-SPEC-STATES §1), so a resume restores the history that
+  later requests send (C001-REQ-0912). Rejected alternative: recording the earlier failed prompts
+  first, which would make a resumed session send messages the live session never sent.
+- **Storage directory before the lookup.** The storage directory is resolved at start before the
+  settings load and the session lookup, so a persisted resume or continue without one fails with
+  `Error::Storage`, not `Error::SessionNotFound`; an I/O failure of the lookup counts as no match
+  (C001-SPEC-STATES §5, Resolving; C001-IF-010 §1, §4).
+- **Session lock and persistence.** A new session whose persistence is off creates no lock file;
+  a resume, or a continue that found its transcript, takes the lock whether its persistence is on
+  or off, so C001-REQ-0919 holds for it (C001-IF-010 §5).
+
+Taken by the architect in the same revision, for critic findings CR-69 and CR-70:
+
+- **Session lock after a failed setup.** When a new session's setup fails after its session lock
+  is taken, the session keeps the lock until it is closed, cancelled or dropped, and the setup of
+  a later turn does not open the lock file again: it creates only what is still missing, and
+  replaces a file at the transcript's path that is no transcript (C001-IF-010 §1, §4, §5).
+  Rejected alternative: release the lock on that failure and take it again at the next setup, as
+  a failure at start does (Q-resumestorage-01). At start no session opens; here the session stays
+  open, and a released lock would leave it open without its lock (C001-INV-10). Once its
+  transcript exists, for example when only a fork's copy failed, a continue from the same
+  directory could take the session while it is open, and both would append to its transcript; a
+  file that is no transcript is found by no lookup (C001-IF-010 §4).
+- **Prompt record before the history.** The record of a turn's user message is appended before
+  the message joins the history, so a failed append before the first request ends the turn with
+  `turn_setup_failed` and leaves the message in neither, as every other `turn_setup_failed` turn
+  does (C001-SPEC-STATES §1; C001-IF-010 §1). History and transcript therefore stay equal, and a
+  resume restores the history that later requests send (C001-REQ-0912). Rejected alternative:
+  narrow the rule to the failures before the prompt is added (key helper, turn-start reload and
+  proxy check, files of a new session) and keep the prompt in the history after a failed append.
+  The live session would then send a prompt that the transcript lacks, a resume would restore a
+  different history, and the next turn's prompt would follow it as a second user message in a
+  row.
+
+Taken by the architect in the same revision, for critic findings CR-73 and CR-74:
+
+- **What counts as a transcript.** A file whose first line is a complete `session_start` record
+  is a transcript, judged from the file alone by every lookup and by the later setup of its own
+  session. An empty file, or one holding only a cut first line, which a failed or killed setup can
+  leave, is none: a resume counts it as no match and a continue skips it (C001-IF-010 §1, §4).
+  Rejected alternatives: report such a file as a transcript that cannot be read (ERR-SES-004),
+  which would fail every continue in its directory, while that file is the most recent, until the
+  user deletes a file of a session that never ran a turn; create the transcript under a temporary name and rename it into place, which
+  leaves the temporary files of killed setups in `sessions/`, where no rule removes them
+  (C001-IF-010 §9).
+- **Cut line before an append.** Before it appends, the session store removes a final line
+  without `\n`, left by a kill or by a failed append, so that the next record starts on a line of
+  its own (C001-IF-009). A cut line is no record, so C001-INV-10 holds. Rejected alternative:
+  start the next record with `\n`, which keeps the cut line as an invalid line inside the
+  transcript and makes it unreadable (ERR-SES-004).
 
 ## 7. Constraints
 See [constraints.md](constraints.md).

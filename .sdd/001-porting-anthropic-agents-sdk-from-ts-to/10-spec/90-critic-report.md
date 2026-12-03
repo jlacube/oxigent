@@ -4,9 +4,1177 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-IF-003, C001-TS-02096, C001-TS-01111, C001-AC-0118.1, C001-REQ-0118, C001-REQ-0123, C001-AC-0123.1, C001-TS-01044, C001-TS-01045, C001-IF-002, C001-IF-014, C001-REQ-0219, C001-AC-0219.1, C001-TS-02036, C001-TS-02037, C001-TS-02095, C001-IF-015, C001-US-0104, C001-US-0105, C001-US-0204, C001-DOD-001, C001-DOD-002, C001-DOD-006, C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-TS-01112, C001-TS-01113, C001-REQ-0117, C001-REQ-0125, C001-REQ-0126, C001-TS-01047, C001-TS-02040, C001-TS-02072]
+reviewed_ids: [C001-REQ-0901, C001-REQ-0145, C001-REQ-0917, C001-TS-01099, C001-TS-0946, C001-IF-010, C001-IF-001, C001-COMP-007, C001-AC-0901.1, C001-TS-0901, C001-TS-0902, C001-REQ-0902, C001-AC-0902.1, C001-TS-0903, C001-REQ-0903, C001-TS-0906, C001-REQ-0908, C001-REQ-0909, C001-TS-0914, C001-TS-0938, C001-REQ-0911, C001-AC-0911.1, C001-TS-0916, C001-TS-0940, C001-AC-0917.1, C001-TS-0922, C001-REQ-0918, C001-REQ-0919, C001-AC-0919.1, C001-TS-0924, C001-TS-0925, C001-REQ-0921, C001-REQ-0924, C001-TS-0928, C001-TS-0931, C001-REQ-0925, C001-TS-0932, C001-AC-0145.1, C001-TS-01088, C001-TS-01089, C001-REQ-0152, C001-AC-0152.1, C001-REQ-0808, C001-REQ-0708, C001-NFR-008, C001-US-0901, C001-US-0902, C001-US-0903, C001-US-0904, C001-US-0109, C001-US-0111, C001-DOD-001, C001-DOD-009, C001-DOD-023, C001-IF-009, C001-COMP-003, C001-TS-0947, C001-TS-0948, C001-REQ-0904, C001-REQ-0912, C001-REQ-0928, C001-REQ-0834, C001-REQ-0210, C001-REQ-0239, C001-TS-02021, C001-TS-02090, C001-NFR-009, C001-IF-014, C001-TS-0909, C001-REQ-0929, C001-REQ-1001, C001-REQ-1003, C001-INV-10]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-016 to D-018 (2026-12-02)
+
+**Scope.** This is a focused re-review of the 10-spec revision opened on 2026-12-02 for defects
+D-016, D-017 and D-018 (Gate log: "D-016, D-017, D-018 (P-01 2026-12-02): D-016 move C001-TS-0906
+and C001-TS-0909 from C001-T-067 to C001-T-069 …"). It covers the changes and the IDs linked to
+them, nothing else. The set is in the frontmatter; the set of the D-014 / D-015 review is
+reproduced at the end of this section. It comprises:
+- the changes:
+  - C001-REQ-0901 (statement and rationale); the rationales of C001-REQ-0145 and C001-REQ-0917;
+  - `40-domain/state-machines.md` §1 (rows Idle → SettingUp and SettingUp → Ending) and §5 (the
+    new `Error::Storage` row and the default Opening row);
+  - C001-IF-010 §1, §4 (Fork) and §5 (Session lock, When); the ERR-STO-001 row of `errors.md`;
+  - C001-IF-001 §3 (the `Error::Storage` start check) and §10 (row "none"); the C001-IF-010 row of
+    `50-interfaces/README.md`;
+  - C001-COMP-007 and architecture §3 (three flows), §4 (Session lock) and §6.2;
+  - the sequences `session-start.md`, `query-tool-permission.md` and `resume.md`;
+  - C001-TS-01099 (Given), the new C001-TS-0946 and its four coverage cells, and the index counts;
+  - questions-log Rounds 27 and 28 (`10-spec/questions-log.md:751-796`);
+- the linked IDs read for consistency: C001-AC-0901.1 (C001-TS-0901, 0902); C001-REQ-0902 with
+  C001-AC-0902.1 (C001-TS-0903); C001-REQ-0903 (C001-TS-0906); C001-REQ-0908 and 0909 (C001-TS-0914,
+  0938); C001-REQ-0911 with C001-AC-0911.1 (C001-TS-0916, 0940); C001-AC-0917.1 (C001-TS-0922);
+  C001-REQ-0918; C001-REQ-0919 with C001-AC-0919.1 (C001-TS-0924, 0925); C001-REQ-0921 and 0924
+  (C001-TS-0928, 0931); C001-REQ-0925 (C001-TS-0932); C001-AC-0145.1 (C001-TS-01088, 01089);
+  C001-REQ-0152 with C001-AC-0152.1; C001-REQ-0808; C001-REQ-0708; C001-NFR-008; C001-US-0901 to
+  0904, C001-US-0109 and C001-US-0111; C001-DOD-001, 009 and 023; C001-IF-009; C001-COMP-003; the
+  C001-TS-0946 mapping in `20-plan/60-test-plan.md`.
+
+Not in the set:
+- D-016 changes no spec text ("The scenario text is unchanged.", `10-spec/questions-log.md:761`).
+  The `git diff` of `10-spec/` confirms it. Its moves of C001-TS-0906, 0909 and the compaction
+  part of 0908 are left to the plan revision (`20-plan/60-test-plan.md:1429-1431`).
+- The rest of 20-plan, which the G3 re-approval covers.
+- Every earlier finding, which keeps its last recorded status. CR-59 and CR-60 are still recorded
+  as open, while the text now holds their fixes (C001-TS-01114,
+  `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:604`; the index note).
+  This review did not verify them.
+
+P-01's answers in Round 27 and Q-resumestorage-01 in Round 28 are taken as final; only their
+consequences are reviewed.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC with scenarios, 16
+  NFR, 972 TS mapped, 133 tasks); "open items: 4". The index counts equal the trace
+  (`10-spec/00-index.md:66, 107`).
+- `git diff` of `10-spec/`, `20-plan/60-test-plan.md` and `change.md` (D-016 to D-018).
+- No source code read.
+
+**Limitations.**
+- Check 4 relies on the critic's knowledge of the operating systems, not on a test run:
+  - opening a directory for writing fails on Linux, macOS and Windows;
+  - an administrator on Windows is not exempt from the read-only attribute;
+  - root is exempt from mode 0400.
+- The Mermaid diagrams were read, not rendered.
+
+### Summary (this revision)
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 2 | 5 | 1 |
+
+- **Major:**
+  - CR-61: C001-IF-010 §1 retries the creation of a new session's files at every later turn, which
+    C001-REQ-0901, the turn state machine, the query sequence and the architecture limit to the
+    first turn. Nothing says what a transcript created at a later turn holds (architect; test
+    designer for one scenario).
+  - CR-62: C001-NFR-008 and C001-TS-0906 require every resume after a kill at a random point to
+    succeed. A kill between the init message and the first turn's setup now leaves no transcript
+    (spec writer, test designer).
+- **Minor:**
+  - CR-63: C001-IF-010 §5 drops the session lock for every session with persistence off and cites
+    Q-unrouteddiag-01, which decided only a Given. C001-REQ-0919 and the state-machine rows still
+    apply to a resume with persistence off (architect).
+  - CR-64: ERR-STO-001 leaves four points open:
+    - no path for an unresolvable storage directory;
+    - whether a lookup I/O failure is a storage error;
+    - which of `Error::Storage` and session-not-found a resume or continue gets first;
+    - no scenario for the case; also, two register rows miss C001-REQ-0917 (architect).
+  - CR-65: "the session directory path" of C001-TS-01088 is defined nowhere, and the C001-REQ-0901
+    error cell does not point to that scenario (test designer).
+  - CR-66: the "bypass refused" start failure of state machine §5 has no table row, and an
+    unreadable transcript has neither label nor row. Both gaps existed before this revision
+    (architect).
+  - CR-67: C001-REQ-0918 and C001-REQ-0919 now both apply to a resume of a session that is open
+    but has run no turn (spec writer).
+- **Info:**
+  - CR-68: the new Given of C001-TS-01099 restates the CAP-01 test convention that D-018 missed.
+- Nothing for P-01 to decide before the fixes. D-016 to D-018 stay open in `change.md` until G2
+  and G3 are approved again (`10-spec/questions-log.md:781`).
+
+### Brief-specific checks
+1. **When a new session's files are created.**
+   - **Agreement:** these places agree that the files are created "at the first turn's setup,
+     before its first model request, not at start":
+     - C001-REQ-0901 (`10-spec/20-capabilities/CAP-09-sessions/requirements.md:24`);
+     - state machine §1 and the default row of §5 (`10-spec/40-domain/state-machines.md:48, 50,
+       255`);
+     - C001-IF-010 §1 and §5 (`10-spec/50-interfaces/storage-layout.md:24-33, 112-121`);
+     - C001-IF-001 §3 and §10 (`10-spec/50-interfaces/oxigent-api.md:245, 586`) and ERR-STO-001
+       (`10-spec/50-interfaces/errors.md:47`);
+     - C001-COMP-007 and architecture §3, §4 and §6.2
+       (`10-spec/60-architecture/architecture.md:101, 191-192, 202, 417-429`);
+     - the sequences (`sequences/session-start.md:18-21, 66-71`;
+       `sequences/query-tool-permission.md:17-19, 38-45`).
+   - **Order:** project directory with `project.json`, `sessions/`, lock, transcript. It is the
+     same in C001-IF-010 §1 and §5, the sequence and §6.2; state machine §1 omits `project.json`
+     (CR-61).
+   - **Fork:**
+     - C001-IF-010 §4 reads the original at start and creates the fork's transcript and lock at
+       the first turn's setup (`storage-layout.md:96-101`).
+     - §5 "When" names "a fork's new session" (`:115`).
+     - The state-machine fork row still reads "New ID; copy records written so far" in Opening
+       (`state-machines.md:251`) and does not say when the copy is written (CR-61).
+   - **Continue that finds no session:**
+     - C001-IF-010 §1 names it (`storage-layout.md:25`).
+     - State machine §5 sends it to Opening as a new session (`state-machines.md:245`), where the
+       default row applies.
+     - C001-IF-001 §3 limits the start errors to a "continued session that found its transcript".
+     - The state-machine storage row lacks that qualifier (CR-63).
+   - **Disagreements:** the retry at later turns, and "creates nothing in the storage directory"
+     against a trust answer written at start (CR-61).
+2. **C001-TS-01088 as written.** It passes when "the session directory path" is read as
+   `projects/<key>/sessions/`:
+   - The start resolves the storage directory and creates nothing, and the init message follows.
+   - The first turn's setup creates `projects/<key>/` and `project.json`. It fails on `sessions/`,
+     which a regular file occupies, and ends the turn with `error_during_execution`,
+     `turn_setup_failed`, an errors list naming the path, and no request
+     (`storage-layout.md:28-32`; C001-REQ-0145,
+     `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:384`). That is the
+     Then (`CAP-01-query-api-and-agent-loop/acceptance.md:1130-1131`).
+   - The two other readings give no determinate result (CR-65).
+   - C001-TS-01089, a failure after request 1, is unaffected.
+3. **ERR-STO-001.**
+   - **Same cases everywhere:**
+     - the cases are an unresolvable storage directory at the start of a persisted session, and,
+       for a resumed session or a continued one that found its transcript, not forked, a lock-file
+       failure other than a held lock or a failed append of the interrupted-call result;
+     - they are stated identically in `errors.md:47`, `oxigent-api.md:245`,
+       `storage-layout.md:20-23, 34-42, 112-114`, the rationales of C001-REQ-0901 and 0917
+       (`CAP-09-sessions/requirements.md:25, 165`), `state-machines.md:249`, `architecture.md:194,
+       422-429`, `sequences/resume.md:13-15, 36-43, 54-59` and `sequences/session-start.md:66-70`.
+   - **Lock release and the split from ERR-SES-002:**
+     - The release of a lock already taken is stated in `storage-layout.md:37-38`,
+       `state-machines.md:249` and `resume.md:57`, and C001-TS-0946 checks it.
+     - The split from ERR-SES-002 ("for a reason other than a lock held elsewhere") is the same in
+       every place.
+   - **Open:** CR-64 (path, lookup, order, scenario, registers) and CR-63 (the "persisted"
+     qualifier of the state-machine row).
+4. **C001-TS-0946 on Linux, macOS and Windows.** It can be tested on all three; not a finding.
+   - **Rows 1 and 2:** an empty directory sits at the lock path.
+     - The lock file is opened with create ("open or create", `resume.md:36`, with the mode set
+       through `OpenOptions`, `storage-layout.md:65-66`), which needs write access.
+     - Opening a directory for writing fails on all three systems before `try_lock`, so the error
+       is not `WouldBlock` and not session-in-use.
+     - An open for reading only would lock the directory on Linux and macOS; the "open or create"
+       wording excludes it.
+   - **Rows 3 and 4:**
+     - The read-only attribute refuses a write handle to every Windows user, administrators
+       included; mode 0400 refuses it to a non-root user on Linux and macOS.
+     - The transcript stays readable, so the failure falls on the append (`resume.md:54-59`).
+     - The rows state "(test not run as root)". A run as root fails them instead of skipping them,
+       which the test plan can handle; the CI runners of C001-DOD-009 run as a non-root user.
+   - **The "after" column can be observed:**
+     - The directory survives.
+     - The test's own `try_lock`, taken while the failed stream is alive, is meaningful because
+       locks are per open file (`storage-layout.md:110-111`).
+   - **The other Thens can be observed:** the first and only item (`oxigent-api.md:233-235`),
+     0 requests, the byte-identical copy and no new transcript.
+   - **Coverage:** the four error cells
+     (`CAP-09-sessions/acceptance.md:599, 603, 609, 611`) fit. In the C001-REQ-0919 row the
+     scenario marks the boundary between session-in-use and a storage failure on the same file.
+5. **The init message before the transcript.**
+   - C001-REQ-0902 (`CAP-09-sessions/requirements.md:32`) still holds: the ID exists at start and is
+     in the init message and every result, a `turn_setup_failed` result included.
+   - No scenario reads the transcript between the init message and the first turn:
+     - C001-TS-0901, 0903, 0914 and the first row of 0938 run a turn first;
+     - so do `CAP-10-context-compaction/acceptance.md:201` and C001-TS-0808
+       (`CAP-08-settings-and-workspace-trust/acceptance.md:168-169`).
+   - The window does break two things: CR-62 (kill injection) and CR-67 (a resume of an open
+     session that has run no turn).
+   - A Client closed before its first turn leaves no file. That fits C001-US-0901, whose outcome
+     is to continue or audit a conversation (`CAP-09-sessions/stories.md:18`).
+6. **"Bypass refused" without a table row.** Minor, and it existed before this revision: CR-66,
+   with the same gap for an unreadable transcript.
+7. **C001-TS-01099 and the CAP-01 conventions.**
+   - Consistent: the conventions set "Session persistence: off." for every scenario unless it says
+     otherwise (`CAP-01-query-api-and-agent-loop/acceptance.md:14, 29`). The new Given restates
+     that.
+   - CR-68 (info) records that D-018 rested on the opposite reading.
+8. **The C001-TS-0946 mapping in the test plan.** Consistent:
+   - row C001-TC-070 (`20-plan/60-test-plan.md:178`);
+   - the §12 paragraph and row (`:1427-1431, 1457`);
+   - 972 and 955 scenarios (`:10, 34`); C001-M-07 at 972 (`:468`).
+   - Open for the G3 revision, as the plan says: no task lists C001-TS-0946 in `verified_by`, and
+     the D-016 moves are not made yet.
+
+### CR-61 — C001-IF-010 §1 retries the creation of a new session's files at every later turn, which C001-REQ-0901, the turn state machine, the query sequence and the architecture limit to the first turn; the content of a transcript created at a later turn is undefined
+- **Severity:** major
+- **Refs:** C001-REQ-0901, C001-IF-010, C001-REQ-0903, C001-REQ-0145, C001-COMP-007, C001-TS-01088
+- **Evidence:**
+  - "The session stays open; the setup of each later turn tries again until the files exist." — `10-spec/50-interfaces/storage-layout.md:32-33`
+  - "WHEN the setup of the first turn of a new session starts and transcript persistence is not switched off, THE runtime SHALL create, before that turn's first model request, a transcript in session storage …" — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:24`
+  - "at the first turn of a new session with transcript persistence on, create the missing directories of its transcript path, take its session lock, then create its transcript" — `10-spec/40-domain/state-machines.md:48`
+  - "opt first turn of a new persisted session" — `10-spec/60-architecture/sequences/query-tool-permission.md:38`; "at the first turn of a new persisted session, project directory, `sessions/`, session lock and transcript created" — `10-spec/60-architecture/architecture.md:191`
+  - "WHEN the runtime completes a user message, an assistant message, a tool result or a compaction summary of a persisted session, THE runtime SHALL append it to the session transcript before it sends the next model request or ends the turn." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:40`
+  - P-01's answer names the first turn only: "the transcript and its sessions directory are created at the first turn's setup, so a failure there is a turn_setup_failed result" — `10-spec/questions-log.md:768`. §6.2 records the lock as the architect's choice and no retry: "Taken by the architect in the same revision: a new session, a fork's new session included, takes its session lock in that step" — `10-spec/60-architecture/architecture.md:422-423`
+  - Wording points of the same flow:
+    - "`projects/<key>/` with `project.json` when they do not exist yet (§3), `sessions/`, the session lock (§5), then the transcript" — `storage-layout.md:28-29`, against the state-machine row above, which names no `project.json`;
+    - "gets its session ID at start (C001-REQ-0902) but creates nothing in the storage directory there" — `storage-layout.md:26`, against "add path and trusted_at to trust.json (lock, atomic replace)" at start — `10-spec/60-architecture/sequences/session-start.md:48`;
+    - "| Opening | start | fork | Idle | New ID; copy records written so far; original untouched, its lock not taken; …" — `state-machines.md:251`.
+- **Why it matters:**
+  - **Two readings at turn 2.** A Client session whose first turn fails here then sends turn 2.
+    C001-IF-010 creates the files in turn 2's setup. The turn state machine, the transition table
+    of the turn, does not, and C001-REQ-0901 speaks of "the first turn". An implementer who
+    follows the state machine leaves turn 2 without a transcript, so its appends have no file; one
+    who follows C001-IF-010 creates it.
+  - **Undefined content.** When the files are created at turn N > 1, nothing says whether the
+    transcript records the prompts of the earlier failed turns. C001-REQ-0903 asks to append them
+    "before … ends the turn", which could not happen. A later resume restores whatever the
+    transcript holds (C001-REQ-0912), so this content decides the history that a resumed session
+    sends.
+  - **Untested and unrecorded.** No scenario covers the retry, and it is neither P-01's answer nor a
+    decision recorded in §6.2.
+  - **Wording:**
+    - "creates nothing in the storage directory" is wider than meant ("session storage", as
+      `session-start.md:18` says, is right);
+    - the fork row does not say that the copy is written at the first turn's setup, as
+      C001-IF-010 §4 now does (`storage-layout.md:96-101`);
+    - the sequence reloads the permission rules before it creates the files
+      (`query-tool-permission.md:37-38`), and the state machine creates them first (Idle →
+      SettingUp effect, `state-machines.md:48`, before the reload of `:52`).
+  - Major: an interface rule that the requirement and the transition table contradict, with an
+    undefined result that a resume reads.
+- **Suggested fix:**
+  - Keep the retry and state it in every place:
+    - in the rationale of C001-REQ-0901: "the setup of each later turn tries again while the files
+      do not exist";
+    - in the state-machine §1 row: "at the first turn of a new persisted session, and at each later
+      turn while its files do not exist, create `projects/<key>/` with `project.json` and
+      `sessions/`, take its session lock, then create its transcript";
+    - in the note of `query-tool-permission.md`;
+    - in §6.2, as an architect decision with its alternative (every later turn fails without
+      trying).
+  - In C001-IF-010 §1, define the content of a late transcript. Either it starts with
+    `session_start` and `system_prompt` and holds the records from that turn on, so the prompts of
+    the earlier failed turns are not recorded; or those prompts are recorded first, in order. Pick
+    one.
+  - Add a scenario under C001-AC-0145.1 or C001-AC-0901.1: in a Client session `sessions/` is
+    occupied by a regular file and turn 1 ends with `turn_setup_failed`; the test removes the file;
+    turn 2 succeeds; the transcript holds exactly the records chosen above.
+  - Wording fixes:
+    - write "creates none of its session files there" in C001-IF-010 §1;
+    - add `project.json` to the §1 row;
+    - end the fork row's effect with "the copy is written at the first turn's setup (§1)";
+    - state the order of the reload and the creation in one place.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status"); follow-ups CR-69 and CR-70
+
+### CR-62 — C001-NFR-008 and C001-TS-0906 require every resume after a kill at a random point to succeed, while a kill between the init message and the first turn's setup now leaves no transcript to resume
+- **Severity:** major
+- **Refs:** C001-NFR-008, C001-TS-0906, C001-REQ-0901, C001-REQ-0918, C001-DOD-023
+- **Evidence:**
+  - "The session ID exists from the start, so the init message reports it (C001-REQ-0902) before the transcript exists." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:25`
+  - "IF the process is killed while a session runs, THEN THE runtime SHALL resume that session with every transcript record whose write completed before the kill, within the threshold." — `10-spec/30-nfr/nfr.md:104`; metric "share of kill-injection runs in which resuming the session succeeds without error" (`:105`); threshold "100 % of runs." (`:106`); method "the parent kills it … at a random point; the test then resumes the session" (`:107`)
+  - "When the parent kills the child at a random point and then resumes the session, 200 times per platform" / "Then every resume succeeds without an error" — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:76-77`; the child "reports to the parent each transcript record whose append has returned" (`:17-18`)
+  - "IF the session ID of the resume option is not a UUID or matches no transcript in session storage, THEN THE SDK SHALL fail the query with a typed session-not-found error before the first model request." — `CAP-09-sessions/requirements.md:172`
+  - Before the revision the step "new session ID, take session lock, append session_start" preceded the init message (removed, `git diff` of `sequences/session-start.md`). Now "session ID, no file created before the first turn's setup" precedes it (`10-spec/60-architecture/sequences/session-start.md:71-74`).
+  - "The kill-injection test of C001-NFR-008 resumes the session with every completed record in 200 of 200 runs per platform on Linux, macOS and Windows" — `10-spec/70-dod.md:71`
+- **Why it matters:**
+  - **The new window.** The session runs from its init message on. A kill after that message and
+    before the first turn's setup leaves no transcript:
+    - a parent that took the ID from the init message gets session-not-found
+      (C001-REQ-0918);
+    - a parent that waits for a reported record has no ID to resume.
+    - Either way "every resume succeeds without an error" is not met.
+  - **Effect on the test.** A correct implementation then fails the 100 % threshold and
+    C001-DOD-023 whenever a seeded random point falls in this window. The test plan keeps a
+    failing seed as a regression case (`20-plan/60-test-plan.md:253`). C001-TS-0906 runs a
+    5-turn Client session, where the window lasts until the first `send`.
+  - **New with this revision.** Before it, the ID became known with the init message, after
+    `session_start` was on disk.
+  - Major: an NFR whose method a correct implementation can fail (N4).
+- **Suggested fix:**
+  - In the Method of C001-NFR-008, and in a note below C001-TS-0906 (its text stays unchanged, as
+    Q-sessionscenarios-01 says), limit the kill point to after the child has reported its first
+    completed transcript record.
+  - Add: "A session killed before its first turn's setup has no transcript; its resume fails with
+    session-not-found (C001-REQ-0918), and no record was written to lose."
+  - Alternatively keep the full range and count that outcome as a pass in the metric.
+  - The method changes, not the threshold; P-01 sees it at the re-approval.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-63 — Persistence off and the session lock: C001-IF-010 §5 drops the lock for every session with persistence off, citing a question that decided only a Given, while C001-REQ-0919 and the state-machine rows still apply to a resume with persistence off
+- **Severity:** minor
+- **Refs:** C001-IF-010, C001-REQ-0919, C001-REQ-0925, C001-TS-01099, C001-IF-001
+- **Evidence:**
+  - "A session whose persistence is off has no lock file (Q-unrouteddiag-01)." — `10-spec/50-interfaces/storage-layout.md:106-107`
+  - Q-unrouteddiag-01: "**Answer:** D-018: C001-TS-01099's Given gains "session persistence is off"." and "Add "session persistence is off" to the Given of C001-TS-01099. The Then is unchanged." — `10-spec/questions-log.md:778, 780`
+  - "IF a query resumes, without forking, a session that another query holds open in a process that is still running, THEN THE SDK SHALL fail the query with a typed session-in-use error before the first model request." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:180`
+  - "WHERE transcript persistence is switched off for a query, THE runtime SHALL NOT create or append to any transcript file." — `CAP-09-sessions/requirements.md:248`; "| `persist_session(false)` | No transcript; temporary spill directory deleted at the end |" — `10-spec/50-interfaces/oxigent-api.md:587`; no `build()` check rejects `persist_session(false)` with `resume` (`oxigent-api.md:209-231`)
+  - "| Opening | start | resume without fork and the session lock is held | Failed | `Error::SessionInUse` (C001-REQ-0919) |" and "| Opening | start | storage directory not resolvable; or resume or continue without fork, and the session lock file cannot be opened, created or locked …" — `10-spec/40-domain/state-machines.md:248-249`
+  - These differ from "Storage failure at the start of a persisted session" — `10-spec/50-interfaces/errors.md:47` — and "persisted session, no `storage_dir` option and no home directory; resumed session, or continued session that found its transcript, neither forked" — `oxigent-api.md:245`.
+- **Why it matters:**
+  - **A resume with persistence off.** It is allowed and appends nothing (C001-REQ-0925).
+    - Under C001-IF-010 §5 it takes no lock, so it never detects a holder.
+    - C001-REQ-0919 still requires session-in-use, and state machine §5 still takes the lock for
+      it.
+    - The sentence was written for a new session (C001-TS-01099) but reads as covering every
+      session.
+    - The citation suggests that P-01 decided it.
+  - **The state-machine storage row** lacks "persisted" and, for continue, "that found its
+    transcript". As written, it fails a start with persistence off and no home directory, which
+    `errors.md` and C001-IF-001 §3 do not do, and it gives a continue that found nothing a lock
+    at start.
+  - Minor: an option combination that no scenario uses.
+- **Suggested fix:**
+  - Write "A new session whose persistence is off creates no lock file (C001-REQ-0925)".
+  - State that a resume with persistence off takes the lock like a persisted one. The lock file is
+    no transcript file, so C001-REQ-0925 allows it, and C001-REQ-0919 keeps its statement.
+  - In the state-machine storage row write "persisted session whose storage directory is not
+    resolvable; or a persisted resume, or a persisted continue that found its transcript, without
+    fork, …".
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-64 — ERR-STO-001: an unresolvable storage directory has no path for the message, the I/O failures of the lookup and the resume order are left open, and no scenario checks the case
+- **Severity:** minor
+- **Refs:** C001-IF-001, C001-IF-010, C001-REQ-0901, C001-REQ-0808, C001-REQ-0917, C001-REQ-0918
+- **Evidence:**
+  - "the storage directory cannot be resolved (no `storage_dir` option and no home directory)" with the message "`cannot use <path>: <io error>` (`<path>`: the storage directory, the lock file or the transcript)" — `10-spec/50-interfaces/errors.md:47`
+  - "Storage { path: PathBuf, source: std::io::Error }," — `10-spec/50-interfaces/oxigent-api.md:691`
+  - "A resumed session, or a continued session that found a transcript, neither forked, keeps its start steps: the lookup of §4, the session lock of §5 and the transcript append of the interrupted-call result (C001-REQ-0917) run at start. An I/O failure in these steps fails the start with `Error::Storage` (ERR-STO-001) naming the file, …" — `10-spec/50-interfaces/storage-layout.md:34-37`. The list after the colon (`:38-40`), `errors.md:47`, `oxigent-api.md:245` and `state-machines.md:249` name only the lock and the append.
+  - "| Resolving | start | `resume` ID not a UUID or no transcript in any project | Failed | `Error::SessionNotFound` (C001-REQ-0918, C001-REQ-0920) |" — `10-spec/40-domain/state-machines.md:244`, a row before the Opening row "storage directory not resolvable" (`:249`). The lookup is the first step of a resume (`10-spec/60-architecture/sequences/resume.md:30-35`).
+  - A search of `10-spec/` for "no home" and "home directory missing" finds only `errors.md`, `oxigent-api.md`, `storage-layout.md` and `session-start.md`; no acceptance file has a scenario for the case.
+  - The C001-IF-010 register row lists "REQ-0145, …, REQ-0901, REQ-0904, …, REQ-0918, REQ-0919, …" without C001-REQ-0917 (`10-spec/50-interfaces/README.md:21`), and so does the C001-IF-001 row (`:12`). Both interfaces now cite C001-REQ-0917 (`storage-layout.md:36`, `oxigent-api.md:245`).
+- **Why it matters:**
+  - **No path and no I/O error.** With no home directory there is neither a storage-directory
+    path nor an I/O error. The variant needs both and the message names `<path>`, so each
+    implementation invents its own text for the one start error that a new session can still
+    get.
+  - **The lookup.** "An I/O failure in these steps" includes the lookup. An unreadable
+    `projects/` directory is `Error::Storage` by C001-IF-010 §1 and session-not-found by every
+    list.
+  - **The order.** A resume or a continue with no storage directory meets the Resolving row first
+    and gets session-not-found. C001-IF-001 §3 gives `Error::Storage` to every persisted session
+    in that case.
+  - **No scenario.** None checks the message.
+  - **Registers.** The rows miss a cited requirement, as CR-54 found for another row.
+  - Minor: a rare start condition. The main resume cases agree in every place (check 3).
+- **Suggested fix:**
+  - In `errors.md`, give the text for an unresolvable directory, for example `cannot use
+    ~/.oxigent: no home directory`, with `path` the unexpanded default and `source` an `io::Error`
+    of kind `NotFound`.
+  - In C001-IF-010 §1, either drop "the lookup of §4" from the steps whose I/O failure is
+    `Error::Storage`, or add the lookup to `errors.md`, C001-IF-001 §3 and the state-machine row.
+  - Say that the storage directory is resolved before the lookup, so that a resume or a continue
+    without one fails with `Error::Storage`, and move that guard to a Resolving row.
+  - Add a module-level scenario (`@unit`, as CAP-02 and CAP-06 define it) for the unresolvable
+    directory, or a coverage note saying why none runs at the boundary.
+  - Add C001-REQ-0917 to the C001-IF-001 and C001-IF-010 register rows.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status"); follow-up CR-72
+
+### CR-65 — C001-TS-01088 passes under one reading of "the session directory path", which is defined nowhere, and the C001-REQ-0901 error cell does not point to it
+- **Severity:** minor
+- **Refs:** C001-TS-01088, C001-AC-0145.1, C001-REQ-0901, C001-AC-0901.1, C001-IF-010
+- **Evidence:**
+  - "Given session persistence is on and the session directory path is occupied by a regular file" / "And its errors list names the session directory path and the mock model client received no request" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:1128, 1131`. "Session directory" is in no glossary entry and no interface (search of `10-spec/`).
+  - "Credential: an API key set in the options. Working directory: an existing empty temporary directory. Session persistence: off." — `CAP-01-query-api-and-agent-loop/acceptance.md:28-29`; the conventions set no storage directory.
+  - "When it names another path, the runtime tries `<key>-1`, `<key>-2`, … and uses the first directory whose `project.json` matches or that does not exist." — `10-spec/50-interfaces/storage-layout.md:77-79`
+  - "| C001-REQ-0901 | TS-0901 | n/a | n/a | n/a | n/a | TS-0902 | n/a |" — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:592`; "**error:** the requirement defines no failure of its own" — `:627`. The rationale now says "A failure to create the transcript or a directory of its path is a failure before the turn's first model request, which C001-REQ-0145 reports with terminal reason `turn_setup_failed` (C001-TS-01088)" — `CAP-09-sessions/requirements.md:25`
+  - "C001-TS-01088 stays as written." — `10-spec/questions-log.md:771`
+- **Why it matters:**
+  - **Three readings.**
+    - Read as `projects/<key>/sessions/`, the scenario passes (check 2).
+    - Read as `projects/<key>/`, a regular file there may count as a collision and move the
+      session to `<key>-1`, so the turn succeeds.
+    - Read as the storage directory, the settings loaded at start meet the file first, and
+      whether that fails the start is not stated.
+    - A test written from the scenario alone can pick a reading that a correct implementation
+      fails.
+  - **Location.** The conventions set no storage directory, so the scenario does not say where
+    its files go with persistence on.
+  - **Coverage cell.** The C001-REQ-0901 error cell says the requirement has no failure, while its
+    rationale names one and its scenario.
+  - Minor: P-01 kept the scenario text, and a note settles it.
+- **Suggested fix:**
+  - Below C001-TS-01088, outside the gherkin block so that the scenario stays as written: "The
+    session directory is `projects/<key>/sessions/` of C001-IF-010 §2, under a temporary storage
+    directory set with the storage-directory option."
+  - In the C001-REQ-0901 coverage row, write "TS-01088 (C001-REQ-0145)" in the error cell, or give
+    the n/a the reason "a creation failure is reported by C001-REQ-0145 (TS-01088)".
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-66 — Session state machine §5: the diagram's "bypass refused" start failure has no table row, and a transcript that cannot be read has neither a label nor a row
+- **Severity:** minor
+- **Refs:** C001-REQ-0708, C001-IF-001, C001-REQ-0911, C001-NFR-009, C001-COMP-003
+- **Evidence:**
+  - "Opening --> Failed : session in use, recorded directory missing, missing credential, invalid ANTHROPIC_BASE_URL, bypass refused, storage error" — `10-spec/40-domain/state-machines.md:226`. The Opening → Failed rows are `:248-250, 253-254`; none gives `Error::BypassNotAllowed`.
+  - "| `bypassPermissions` with effective user ID 0 | `Error::BypassNotAllowed`, ERR-PERM-002 | C001-REQ-0708 |" — `10-spec/50-interfaces/oxigent-api.md:246`, among the checks that "run when the session starts" (`:233-235`)
+  - "| ERR-SES-004 | Transcript of the session to resume or fork cannot be read (`TranscriptUnreadable`) | …" — `10-spec/50-interfaces/errors.md:46`. It is in neither the diagram (`state-machines.md:224-226`), the table, nor the start checks of C001-IF-001 §3 (`oxigent-api.md:237-246`).
+- **Why it matters:**
+  - D2 asks for a complete transition table. A reader who works from the table misses one start
+    failure that the diagram and C001-IF-001 §3 name, and one that only `errors.md` names.
+  - Both gaps existed before this revision; the revision added the storage row next to them. The
+    behaviour is specified in C001-REQ-0708, C001-IF-001 §3 and `errors.md`, so nothing is
+    undecided.
+  - Minor.
+- **Suggested fix:**
+  - Add the row "| Opening | start | permission mode `bypassPermissions` and effective user ID 0 |
+    Failed | `Error::BypassNotAllowed { RunningAsRoot }`, ERR-PERM-002 (C001-REQ-0708) |".
+  - Add "transcript unreadable" to the Opening → Failed label.
+  - Add the row "| Opening | start | resume, continue or fork; the transcript cannot be read |
+    Failed | `Error::TranscriptUnreadable`, ERR-SES-004 (C001-REQ-0911, C001-NFR-009) |" and the
+    same check to C001-IF-001 §3.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status"); the start failure of C001-REQ-0239 is CR-71
+
+### CR-67 — C001-REQ-0918 and C001-REQ-0919 now both apply to a resume of a session that is open but has run no turn
+- **Severity:** minor
+- **Refs:** C001-REQ-0918, C001-REQ-0919, C001-REQ-0924, C001-REQ-0901, C001-IF-010
+- **Evidence:**
+  - "IF the session ID of the resume option is not a UUID or matches no transcript in session storage, THEN THE SDK SHALL fail the query with a typed session-not-found error before the first model request." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:172`
+  - "IF a query resumes, without forking, a session that another query holds open in a process that is still running, THEN THE SDK SHALL fail the query with a typed session-in-use error before the first model request." — `:180`
+  - "WHEN a query forks a session that another query or process holds open, THE runtime SHALL fork it from the transcript records written up to that moment." — `:238`
+  - "The session ID exists from the start, so the init message reports it (C001-REQ-0902) before the transcript exists." — `:25`
+  - "no other query can resume or continue the session before its transcript exists, so a lock taken at start would protect nothing" — `10-spec/50-interfaces/storage-layout.md:117-119`
+  - "| ERR-SES-001 | … | `session <id> not found` / `no session to continue in <dir>` | Check the ID or start a new session |" — `10-spec/50-interfaces/errors.md:43`
+- **Why it matters:**
+  - **Two requirements, two errors.** A Client that has received its init message holds its
+    session open; until its first turn's setup the ID matches no transcript.
+    - A resume of that ID meets both statements: C001-REQ-0918 gives session-not-found,
+      C001-REQ-0919 session-in-use.
+    - The state machine settles it by order (Resolving before Opening,
+      `state-machines.md:244, 248`), and C001-IF-010 §5 intends that order, but neither
+      requirement says so.
+    - A fork of it (C001-REQ-0924) has zero records and also fails as not found.
+  - **The message.** The application gets "session <id> not found" for an ID that a live session
+    reported, with the fix "Check the ID".
+  - **New with this revision.** Before it, the transcript existed before the init message, so
+    only C001-REQ-0919 applied.
+  - Minor: rare; both outcomes are typed errors before any request, and nothing is lost.
+- **Suggested fix:**
+  - Add to the rationales of C001-REQ-0919 and C001-REQ-0924: "A session that has not yet run the
+    setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown
+    (C001-REQ-0918; C001-IF-010 §5)."
+  - Optionally add to the ERR-SES-001 fix: "or wait until the session has run its first turn".
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-68 — C001-TS-01099's new Given restates the CAP-01 test convention, which D-018 and Q-unrouteddiag-01 read as "on by default"
+- **Severity:** info
+- **Refs:** C001-TS-01099, C001-AC-0152.1, C001-REQ-0152, C001-DOD-001
+- **Evidence:**
+  - "**Test conventions** (apply to every scenario unless the scenario says otherwise):" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:14`; "Session persistence: off." — `:29`
+  - "And session persistence is off" — `:1261`
+  - D-018: "its Given leaves session persistence at its default (on, C001-REQ-0901)" — `change.md:33`; Q-unrouteddiag-01: "given that session persistence is on by default" — `10-spec/questions-log.md:774`
+- **Why it matters:**
+  - The Given agrees with the convention (check 7), so the change is harmless, and P-01 asked for
+    it.
+  - The defect shows that the test of C001-T-067 ran a CAP-01 scenario with persistence on,
+    against the convention. Other CAP-01 scenarios rely on the same convention. A lone explicit
+    Given can suggest that they run with persistence on.
+  - Info: no spec defect.
+- **Suggested fix:**
+  - None needed in the spec.
+  - At the plan revision, make the CAP-01 test harness of C001-T-067 default to persistence off,
+    as the conventions say.
+  - Optionally end the new Given with "(as the test conventions set)".
+- **Status:** open; no spec change needed, carried to the 20-plan revision (2026-12-03 fix verification)
+
+### Rubric (D-016 to D-018 set)
+The rows apply to the reviewed set only. No story changed; the story rows apply to the linked
+stories. The plan and ideation-readiness rubrics do not apply to this phase.
+
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | n/a: no story changed in the revision |
+| stories | S2 Value / outcome stated | n/a: no story changed in the revision |
+| stories | S3 INVEST | n/a: no story changed in the revision |
+| stories | S4 Every story has ≥ 1 requirement | pass |
+| stories | S5 Out of scope stated where a neighbour exists | n/a: no story changed in the revision |
+| stories | S6 Traces to the ideation | n/a: no story changed in the revision |
+| requirements | R1 Singular outcome | pass |
+| requirements | R2 Testable | pass |
+| requirements | R3 Unambiguous | CR-61 |
+| requirements | R4 Correct EARS pattern | pass |
+| requirements | R5 Implementation-free | pass |
+| requirements | R6 Complete | CR-61, CR-64 |
+| requirements | R7 Consistent | CR-62, CR-63, CR-67 |
+| requirements | R8 Feasible | pass |
+| requirements | R9 Necessary | pass |
+| requirements | R10 Measurable values carry units and limits | pass |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass |
+| NFRs | N1 ISO 25010 category | pass |
+| NFRs | N2 Metric with unit | pass |
+| NFRs | N3 Threshold set | pass |
+| NFRs | N4 Feasible method and environment | CR-62 |
+| NFRs | N5 Covered by a DoD item | pass |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass |
+| acceptance | A2 Scenarios observable and concrete | CR-65 |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases present | CR-61, CR-64 |
+| acceptance | A5 `n/a` cells justified | CR-65 |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | n/a: no entity or invariant changed (`40-domain/domain-model.md` is not in the diff) |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-61, CR-63, CR-66 |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-63, CR-64 |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-61 |
+| DoD and index | O1 Every REQ and NFR covered | pass |
+| DoD and index | O2 Evidence types fit the statements | pass |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | pass |
+
+Notes on the rows marked pass:
+- **S4:** TR-01 is at 100 %. C001-US-0901 lists C001-REQ-0901 to 0907, and C001-US-0903 lists
+  C001-REQ-0917 to 0919 (`CAP-09-sessions/stories.md:23, 43`).
+- **R1, R4, R10, R12:** C001-REQ-0901 has one SHALL and one outcome: a transcript with the missing
+  directories of its path, verified together. It keeps the event-driven form of its earlier
+  statement and the named UUID format, and it is Must like C001-US-0901 (`stories.md:20`). The
+  statements of C001-REQ-0145 and 0917 are unchanged; their rationales only add references.
+- **R2:** the new timing is observable. C001-TS-01088 shows the failure as a result with no request,
+  which creation at start could not give; C001-TS-0901 and 0902 show the file.
+- **R5, R8, R9:** the statement names a transcript and its directories, not a component. The order
+  uses only files of C001-IF-010 §2. The change cites Q-transcriptcreate-01 and
+  Q-resumestorage-01.
+- **N1 to N3, N5:** C001-NFR-008 is unchanged: reliability / recoverability, a share of runs,
+  100 %, C001-DOD-023 (`30-nfr/nfr.md:103-110`).
+- **A1, A3:** TR-02 and TR-03 are at 100 %, and each row of C001-TS-0946 checks one start failure.
+- **D4:** C001-COMP-007 states the new timing (`architecture.md:101`) and realizes C001-REQ-0901,
+  0917 and C001-NFR-008.
+- **O1 to O3, X1:**
+  - TR-05 is at 100 %.
+  - C001-DOD-009 asks for a test report on three platforms (`70-dod.md:57`), which fits
+    C001-TS-0946 (check 4); C001-DOD-001 covers C001-TS-01088 and 01099.
+  - The index counts equal the trace and are dated from this revision (`00-index.md:66, 93, 107`).
+
+Spec dimensions of the findings of this revision:
+
+| Dimension | Findings |
+|---|---|
+| Completeness | CR-61, CR-64, CR-66 |
+| Consistency | CR-61, CR-63, CR-64, CR-66, CR-67, CR-68 |
+| Ambiguity | CR-61, CR-65 |
+| Testability | CR-62, CR-65 |
+| Traceability | CR-64 |
+
+### Why no further findings
+- **Stories.** No story text changed (`git diff`). C001-US-0901's "every session saved" still holds
+  for a session that runs a turn; a session closed before its first turn has no conversation to
+  continue or audit. C001-US-0109 and C001-US-0111 keep C001-REQ-0145 and C001-REQ-0152.
+- **Requirements.**
+  - C001-REQ-0901 read against C001-REQ-0902, 0903, 0908, 0909, 0911, 0921, 0924 and 0925 gives
+    only the conflicts of CR-61, CR-63 and CR-67.
+  - The rationale of C001-REQ-0917 matches C001-IF-010 §1 and the resume sequence.
+  - The rationale of C001-REQ-0145 now lists both setup failures that the state machine names.
+- **NFRs.** Only C001-NFR-008 is linked. Its category, metric, threshold and DoD item stand; its
+  method is CR-62.
+- **Acceptance.**
+  - C001-TS-0946 is concrete and can be tested on three platforms (check 4), and its four
+    coverage cells fit.
+  - The new Given of C001-TS-01099 is consistent (check 7).
+  - The scenarios that read a new transcript all run a turn first (check 5).
+  - The gaps are CR-61, CR-64 and CR-65.
+- **Domain, interfaces, architecture.** Checks 1 and 3 list the places that agree; the
+  disagreements are CR-61, CR-63, CR-64 and CR-66. The sequences match C001-IF-010, and the
+  register row of C001-IF-010 gained C001-REQ-0145 and 0901.
+- **DoD and index.** The index counts equal `sdd trace 001`. C001-DOD-009 and 001 cover the changed
+  scenarios. C001-DOD-023 is affected only through CR-62.
+
+### G2 readiness (D-016 to D-018)
+**Not ready for the re-approval until CR-61 and CR-62 are fixed.** No blocker is open; these two
+majors are.
+
+- **Before the re-approval:**
+  - CR-61: the architect (C001-IF-010 §1, state machine §1 and §5, the rationale of C001-REQ-0901,
+    the sequence note, §6.2) and the test designer (one scenario).
+  - CR-62: the spec writer (the method of C001-NFR-008) and the test designer (a note under
+    C001-TS-0906).
+  - CR-63 to CR-67 are small edits for the same pass; CR-68 needs no spec change.
+  - None needs a question to P-01.
+- **At the re-approval, P-01 sees:**
+  - a new session creates nothing in session storage until its first turn's setup; a session
+    closed before that leaves no transcript, and its ID cannot be resumed (CR-62, CR-67);
+  - a failure to create these files is a `turn_setup_failed` result, while the start I/O failures
+    of a resumed or continued session are `Error::Storage` (Q-transcriptcreate-01,
+    Q-resumestorage-01);
+  - the narrowed kill-injection method of C001-NFR-008 (CR-62), and the retry and content rule of
+    CR-61 once settled.
+- **For the plan revision:**
+  - the D-016 moves;
+  - C001-TS-0946 in the `verified_by` of C001-T-069;
+  - the CAP-01 harness default of persistence off (CR-68).
+- D-016 to D-018 stay open in `change.md` until G2 and G3 are approved again.
+- Earlier findings keep their last recorded status; this review did not re-check them.
+
+### Fix verification of CR-61 to CR-68 (2026-12-03)
+
+**Scope.** This sub-section verifies the fixes for CR-61 to CR-68 and reviews the text changed or
+added for them, with the IDs linked to that text. The IDs added for this verification are appended
+at the end of the frontmatter list, from C001-TS-0947 on; the earlier IDs of the list are
+unchanged. The set comprises:
+- the fixes:
+  - C001-IF-010 §1, §4 and §5;
+  - state machine §1: the rows Idle → SettingUp, SettingUp → Ending and SettingUp → Requesting;
+  - state machine §5: the diagram labels, the Resolving storage row, and the Opening rows for
+    storage, transcript unreadable, bypass refused, fork, and resume or continue;
+  - in the architecture: C001-COMP-007, §3 (three flows), §4 (session lock) and §6.2 (four
+    architect decisions);
+  - the sequences `query-tool-permission.md`, `session-start.md` and `resume.md`;
+  - the ERR-STO-001 row of `errors.md`;
+  - C001-IF-001 §3 (two rows) and §10 (row "none");
+  - the register rows of C001-IF-001 and C001-IF-010;
+  - the rationales of C001-REQ-0901, 0145, 0917, 0919 and 0924, and the Method of C001-NFR-008;
+  - the notes below C001-TS-0906 and C001-TS-01088;
+  - the new C001-TS-0947 and C001-TS-0948 and the `@unit` convention of C001-CAP-09;
+  - the coverage cells of C001-REQ-0901, 0908, 0911, 0917 and 0919, with their notes;
+  - the index counts;
+- the linked IDs read for consistency:
+  - C001-REQ-0904 (`turn_end`), 0912, 0928 and 0834;
+  - C001-REQ-0210 and C001-REQ-0239, with C001-TS-02021 and 02090 (the other setup and start
+    failures);
+  - C001-NFR-009 and C001-IF-009 (unreadable transcripts), and C001-IF-014 §2;
+  - C001-DOD-009 and 023, and the `70-dod.md` preamble;
+  - the C001-TS-0947 and C001-TS-0948 mapping in `20-plan/60-test-plan.md`.
+
+Not in the set:
+- The rest of 20-plan, which the G3 re-approval covers. The D-016 moves and the `verified_by` of the
+  new scenarios wait for that revision, as the plan says (`20-plan/60-test-plan.md:1427-1439`).
+- Every finding other than CR-61 to CR-68. Each keeps its last recorded status, CR-59 and CR-60
+  included.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC with scenarios, 16
+  NFR, 974 TS mapped, 133 tasks); "open items: 4".
+- `git diff` of `10-spec/` and `20-plan/60-test-plan.md`. The revision and its fixes are not
+  committed separately, so I identified the fixes by comparing the text with the quotes of CR-61
+  to CR-68.
+- I read source code only as supporting evidence for as-built statements:
+  - `crates/oxigent-core/src/session/mod.rs`: turn setup, record flush and `turn_end`;
+  - `crates/oxigent-core/src/store/transcript.rs`: transcript creation;
+  - `crates/oxigent-core/src/store/key.rs`: the project directory;
+  - `crates/oxigent-core/src/store/dir.rs`: the storage directory.
+
+**Limitations.**
+- The Mermaid diagrams were read, not rendered.
+- The behaviour of `std::env::home_dir` in check 3 comes from the critic's knowledge of the Rust
+  standard library documentation (Rust 1.85 and later), not from a test run.
+
+### Fix verification of CR-61 to CR-68 — status
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-61 | major | resolved | (a) The retry, the suggested option, is stated in every place: "The session stays open, and the setup of each later turn tries again while its files do not exist" (`10-spec/50-interfaces/storage-layout.md:37-38`); "at the first turn of a new persisted session, and at each later turn while its files do not exist" (`10-spec/40-domain/state-machines.md:48`); the rationale of C001-REQ-0901 (`10-spec/20-capabilities/CAP-09-sessions/requirements.md:25`); `sequences/query-tool-permission.md:17-21, 40`; C001-COMP-007, §3 and §4 (`10-spec/60-architecture/architecture.md:101, 191, 202`). (b) §6.2 records the retry as an architect decision with its rejected alternative, and the content rule with its own (`architecture.md:433-445`). (c) The content is defined: "its `session_start` record, for a fork the copied records (§4), then the records of that turn and of the turns after it" (`storage-layout.md:40-44`), with the effect "the turn's user message is added neither to the history nor to the transcript" (`state-machines.md:50`). (d) C001-TS-0947 checks the retry and the content (`CAP-09-sessions/acceptance.md:49-61`) and appears in the alternate and error cells (`:636`). (e) Wording: "creates none of its session files there" (`storage-layout.md:30`); `project.json` is in the §1 row; the fork row ends "the copy is written at the first turn's setup (§1)" (`state-machines.md:254`); the reload comes before the files in `state-machines.md:48`, `storage-layout.md:31`, `query-tool-permission.md:39-40` and `architecture.md:435`. Built code: check 1. New: CR-69, CR-70 |
+| CR-62 | major | resolved | The Method now reads "at a random point after the child has reported its first completed transcript record", and adds "A session killed before its first turn's setup has no transcript; its resume fails with session-not-found (C001-REQ-0918), and no record was written to lose." (`10-spec/30-nfr/nfr.md:107`). The threshold is unchanged (`:106`). The note below C001-TS-0906 sits outside the gherkin block: "the random point falls after the child has reported its first completed transcript record, as the Method of C001-NFR-008 … states" (`CAP-09-sessions/acceptance.md:122-124`). C001-DOD-023 (`10-spec/70-dod.md:71`) needs no change: its runs are those of the Method |
+| CR-63 | minor | resolved | "A new session whose persistence is off creates no lock file (C001-REQ-0925). A resumed session, or a continued session that found its transcript, takes the lock whether its persistence is on or off" (`storage-layout.md:125-128`). The citation of Q-unrouteddiag-01 is gone. In the state machine: the Resolving storage row reads "persisted session, new, resumed, continued or forked" (`state-machines.md:244`); the Opening storage row reads "persistence on or off: the session lock file …; or, persisted, the interrupted-call result …" (`:250`); the resume or continue row reads "Take lock, persistence on or off" (`:255`). The same holds in `errors.md:47`, `oxigent-api.md:246` and `architecture.md:202, 450-452`. C001-REQ-0919 keeps its statement |
+| CR-64 | minor | resolved | (a) Message text: "storage directory not resolvable: `cannot use ~/.oxigent: no home directory` (`path`: the unexpanded default `~/.oxigent` on every platform; `source`: an `io::Error` of kind `NotFound`)" (`10-spec/50-interfaces/errors.md:47`); the same in `storage-layout.md:22-25` and `state-machines.md:244`. (b) Lookup: it is dropped from the `Error::Storage` steps ("An I/O failure in these two steps", "An I/O failure of the lookup is no storage error (§4)", `storage-layout.md:48, 53`), and §4 counts a lookup failure as no match (`:103-108`); the same in `errors.md:47`, `state-machines.md:245` and `sequences/resume.md:38`. (c) Order: the storage directory is resolved "before the settings load and the session lookup" (`storage-layout.md:20-21`), and the Resolving row comes first (`state-machines.md:244`); the same in `oxigent-api.md:246`, `sequences/session-start.md:18-19, 41-45`, `sequences/resume.md:31-35` and `architecture.md:192, 194, 446-449`. (d) C001-TS-0948, tagged `@unit`, with its note (`CAP-09-sessions/acceptance.md:64-85`), the `@unit` convention (`:23-25`) and the coverage note (`:686-687`). (e) C001-REQ-0917 is in both register rows (`10-spec/50-interfaces/README.md:12, 21`). New: CR-72 |
+| CR-65 | minor | resolved | A note outside the gherkin block: "The session directory is `projects/<key>/sessions/` of C001-IF-010 §2, under a temporary storage directory set with the storage-directory option." (`10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:1133-1134`). The error cell reads "TS-01088 (C001-REQ-0145), TS-0947, TS-0948" (`CAP-09-sessions/acceptance.md:636`), and the n/a reason points to it (`:673-676`) |
+| CR-66 | minor | resolved | New row: "permission mode `bypassPermissions` would take effect and the process runs with effective user ID 0 (Linux, macOS) \| Failed \| `Error::BypassNotAllowed` with reason `RunningAsRoot`, ERR-PERM-002" (`state-machines.md:252`), worded as C001-REQ-0708 (`10-spec/20-capabilities/CAP-07-permissions/requirements.md:86`). New row: "resume, continue that found its transcript, or fork; the transcript cannot be read, or holds an invalid line other than a cut last line or a record of an unknown kind" (`state-machines.md:251`), which is C001-IF-009's reader rule (`10-spec/50-interfaces/transcript-record.schema.json:5`). "transcript unreadable" is in the label (`state-machines.md:226`), and C001-IF-001 §3 has the row (`oxigent-api.md:245`). New: CR-71 |
+| CR-67 | minor | resolved | "A session that has not yet run the setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown (C001-REQ-0918; C001-IF-010 §5)." is in the rationales of C001-REQ-0919 and C001-REQ-0924 (`CAP-09-sessions/requirements.md:181, 239`). The optional ERR-SES-001 fix text was not taken and is not needed |
+| CR-68 | info | open; carried to the 20-plan revision | No spec change, as the finding suggested. The CAP-01 harness default of C001-T-067 belongs to the 20-plan revision |
+
+### Fix verification of CR-61 to CR-68 — summary
+Open in the reviewed set after this verification:
+
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 0 | 4 | 1 |
+
+- CR-61 to CR-67 are resolved. CR-68 (info) needs no spec change and moves to the 20-plan
+  revision.
+- New, all minor: CR-69 (architect, spec writer), CR-70 (architect), CR-71 (architect) and CR-72
+  (spec writer).
+- Nothing for P-01 to decide before the re-approval.
+
+### Fix verification of CR-61 to CR-68 — brief-specific checks
+1. **CR-61 against the built code.** The new content rule matches the built code for the cases
+   that CR-61 is about.
+   - **Retry:** each turn's setup calls `transcript.open()` after the turn-start hook. The
+     transcript counts as created only once that call succeeds
+     (`crates/oxigent-core/src/session/mod.rs:475-483`;
+     `crates/oxigent-core/src/store/transcript.rs:132-145`), so a later turn tries again.
+   - **History:** when the hook (key helper, settings reload) or the creation fails, the turn skips
+     the code that saves the prompt and adds it to the history (`session/mod.rs:484-511`).
+   - **Order:** the hook runs before the creation, as "after the turn-start settings reload" says
+     (`storage-layout.md:31`).
+   - **`turn_end`:** the built code writes none while no transcript exists
+     (`session/mod.rs:916-921`), which C001-TS-0947 expects. C001-REQ-0904 and the Ending row do
+     not say so (CR-69).
+   - **Not matched:** the rule now also covers a failed append of the prompt before the first
+     request, and there the built code keeps the prompt in the history
+     (`session/mod.rs:507-511, 583-586`; CR-70).
+2. **C001-TS-0947 as written.** It can be tested on Linux, macOS and Windows.
+   - **Setup:** the test creates `projects/<key>/` and a regular file at `sessions/`. A project
+     directory without `project.json` is no collision: the collision rule applies "When it names
+     another path" (`storage-layout.md:90-92`), and §1 creates `project.json` "when they do not
+     exist yet" (`:33`). The built code claims such a directory
+     (`crates/oxigent-core/src/store/key.rs:90-121`), so turn 1 fails at `sessions/` as the Given
+     needs.
+   - **Thens:** all observable: one transcript named by the init message's ID, its record list, no
+     "first" in any record, and 1 request without "first" (`CAP-09-sessions/acceptance.md:56-60`).
+     The record list fits the creation step, which writes `session_start` and `system_prompt`
+     (`sequences/session-start.md:19-22`; `sequences/query-tool-permission.md:42`).
+   - **Not shown:** it fails at `sessions/`, before the lock, so no scenario shows the state after
+     a failure that comes once the lock is taken (CR-69).
+3. **C001-TS-0948 and its note.**
+   - **The note:** accurate for the CI runners of C001-DOD-009. `std::env::home_dir` reads `HOME`
+     and then the user database on Linux and macOS, and `USERPROFILE` and then the profile
+     directory on Windows. Only a user ID with no user-database entry reaches the case, and no CI
+     runner has one.
+   - **The outcome text:** it agrees with `errors.md:47` and with the built resolver,
+     `io::Error::new(io::ErrorKind::NotFound, "no home directory")`
+     (`crates/oxigent-core/src/store/dir.rs:22-28`).
+   - **The seam:** the built resolver calls `std::env::home_dir` directly, so the injected resolver
+     of the Given is a seam that the plan revision has to provide. This is not a spec finding:
+     the `@unit` scenarios of CAP-02 and CAP-06 name their seams the same way.
+   - **The convention:** `@unit` is defined as in CAP-02 (`CAP-09-sessions/acceptance.md:23-25`).
+     The `70-dod.md` preamble does not name C001-CAP-09 (CR-72).
+4. **ERR-STO-001 after the fixes.** These places now give the same cases, the same order and the
+   same lookup exclusion:
+   - `errors.md:47` and `oxigent-api.md:246`;
+   - `storage-layout.md:20-27, 45-55, 103-108, 133-143`;
+   - `state-machines.md:244, 245, 250`;
+   - `sequences/session-start.md:41-45` and `sequences/resume.md:31-35, 38, 42-49, 61-65`;
+   - `architecture.md:192, 194, 446-449`.
+
+   The CLI exit code of the start failure (3, `sequences/session-start.md:44`) matches the
+   "storage failure" row of C001-IF-004 (`10-spec/50-interfaces/oxigent-cli.md:289`).
+5. **Index counts.**
+   - TS 974 and CAP-09 48 (`10-spec/00-index.md:66, 107`) equal `sdd trace 001` and the 48
+     scenario headings of the CAP-09 acceptance file.
+   - The note dates the counts from this fix pass (`:93`).
+   - The other counts are unchanged and equal the trace.
+6. **Test-plan mapping of C001-TS-0947 and C001-TS-0948.** Consistent:
+   - C001-TC-068 lists both, with C001-TS-0948 at module level (`20-plan/60-test-plan.md:176`);
+   - the unit row says that C001-TS-0948 adds no test case (`:28`);
+   - the §12 paragraph and row (`:1433-1439, 1466`);
+   - 974 and 957 scenarios (`:10, 34`), and C001-M-07 at 974 (`:468`).
+
+   Left for the G3 revision:
+   - No task lists the two scenarios in `verified_by`.
+   - The resume variant of C001-TS-0948 runs the start of a resume, which C001-T-069 builds. Its
+     place in C001-T-067's test case holds only if C001-T-067 resolves the storage directory
+     before any resume step.
+   - The kill points of C001-TC-096 ("seeded random points", `:253`) must follow the narrowed
+     Method.
+
+### CR-69 — The retry leaves two states undefined: the `turn_end` record of a turn that has no transcript, and a session lock taken before a failed transcript creation
+- **Severity:** minor
+- **Refs:** C001-REQ-0904, C001-IF-010, C001-TS-0947, C001-REQ-0901, C001-REQ-0145
+- **Evidence:**
+  - "WHEN a turn of a persisted session ends, THE runtime SHALL record in the transcript the primary working directory, the model, the permission mode and the cumulative usage and cost totals of the session." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:48`; "| Ending | — | — | Idle | Error tool result for every unanswered call (C001-REQ-0138); transcript `turn_end` record (C001-REQ-0904); …" — `10-spec/40-domain/state-machines.md:74`
+  - "then the records of that turn and of the turns after it. A turn that ends with `turn_setup_failed` adds its user message neither to the history nor to the transcript (C001-SPEC-STATES §1), so nothing of the earlier turns is recorded." — `10-spec/50-interfaces/storage-layout.md:42-44`; "And that transcript starts with its `session_start` record, followed only by the records of turn 2" — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:58`
+  - "`projects/<key>/` with `project.json` when they do not exist yet (§3), `sessions/`, the session lock (§5), then the transcript" — `storage-layout.md:33-34`; "The session stays open, and the setup of each later turn tries again while its files do not exist" — `:37-38`; "A failure to create or lock the file there ends the turn with `turn_setup_failed`, as a transcript failure does (§1)." — `:142-143`; "Locks are per open file, so two queries of one process also exclude each other." — `:131-132`
+  - At start, by contrast: "a lock already taken is released (Q-resumestorage-01)" — `storage-layout.md:49-50`
+  - As built (supporting evidence): `flush_records` and `save_turn_end` return `Ok(())` while the transcript has no path (`crates/oxigent-core/src/session/mod.rs:899-907, 916-921`).
+- **Why it matters:**
+  - **`turn_end`.** C001-REQ-0904 fires at the end of turn 1 of C001-TS-0947: the session is
+    persisted, but its transcript does not exist yet. An implementer who follows the statement has
+    two choices, and both are wrong:
+    - keep the record and write it once the transcript exists, which C001-TS-0947 refuses;
+    - treat the impossible write as a second failure of the turn, whose description can replace
+      or join the path that C001-TS-01088 expects in the errors list.
+
+    The built code needed explicit guards to do neither. The spec says so only through "nothing of
+    the earlier turns is recorded".
+  - **Lock after a failed creation.** When the lock is taken and the transcript then cannot be
+    created, nothing says whether the session keeps the lock.
+    - Suppose it keeps the lock, and a later setup opens the lock file again to "take its session
+      lock". The second open file finds the lock held, so every later turn fails with
+      `turn_setup_failed`.
+    - That is the outcome §6.2 rejects (`10-spec/60-architecture/architecture.md:436-439`).
+    - C001-TS-0947 fails at `sessions/`, before the lock, so no scenario shows this case.
+  - Minor: both cases are rare, and a careful implementation avoids them.
+- **Suggested fix:**
+  - In the rationale of C001-REQ-0904 and in the effect of the Ending → Idle row, add: "when the
+    session's transcript exists; a turn whose setup could not create it records nothing
+    (C001-IF-010 §1)".
+  - In C001-IF-010 §5 "When", choose one:
+    - "a failure after the lock is taken releases it, and a later setup takes it again", as at
+      start (Q-resumestorage-01);
+    - "the session keeps the lock, and a later setup creates only the files that are missing".
+  - Optionally, add a row to C001-TS-0947 with a directory at the transcript path, so that the lock
+    is taken and the transcript is not created.
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status"); follow-up CR-73
+
+### CR-70 — The rule that a `turn_setup_failed` turn keeps its prompt out of the history now covers a failed append of that prompt, which the built session keeps in the history
+- **Severity:** minor
+- **Refs:** C001-REQ-0145, C001-REQ-0903, C001-REQ-0912, C001-IF-010, C001-COMP-003
+- **Evidence:**
+  - "| SettingUp | key helper failed 3 times, files of a new session not created, or another failure before the first request | — | Ending | subtype `error_during_execution`, terminal `turn_setup_failed`; the turn's user message is added neither to the history nor to the transcript (…) |" — `10-spec/40-domain/state-machines.md:50`
+  - "A turn that ends with `turn_setup_failed` adds its user message neither to the history nor to the transcript (C001-SPEC-STATES §1)" — `10-spec/50-interfaces/storage-layout.md:43-44`; the same rule is in §6.2, `10-spec/60-architecture/architecture.md:441-443`
+  - The prompt is appended after the setup and before the first request: "C001_COMP_003->>C001_COMP_007: append message record (origin prompt)" — `10-spec/60-architecture/sequences/query-tool-permission.md:48`. A failure of that append comes before the first request, so C001-REQ-0145 gives it `turn_setup_failed` (`10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:384`).
+  - As built (supporting evidence): the turn saves the prompt and adds it to the history (`crates/oxigent-core/src/session/mod.rs:507-511`). A failed flush before the first request then ends the turn through `write_failure`, which gives `turn_setup_failed` when no request was sent (`:583-586, 1042-1044`). The prompt stays in the history.
+- **Why it matters:**
+  - **Spec and code differ for this case.** The built code follows the rule for the failures that
+    CR-61 is about (check 1), but not here. As written, the spec asks C001-T-067 to take the prompt
+    out of the history after a failed append. No task or decision records that code change.
+  - **If the code stays as built:** the next request sends a prompt that the transcript lacks, so
+    a resume restores a different history. That is the reverse of what §6.2's rejected
+    alternative avoids (`architecture.md:444-445`).
+  - Minor: a failed append before the first request is rare.
+- **Suggested fix:** choose one:
+  - keep the rule, which keeps the history and the transcript equal, and list the code change for
+    C001-T-067 in the 20-plan revision;
+  - or limit the row and C001-IF-010 §1 to the failures that happen before the prompt is added
+    (key helper, turn-start reload, files of a new session), and state what a failed append of
+    the prompt leaves in the history.
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status"; rule kept, code change carried to the 20-plan revision); follow-up CR-74
+
+### CR-71 — Start failures are still listed differently: the proxy-value start failure has no row in state machine §5 or C001-IF-001 §3, the §2 list omits three, and ERR-SES-004 omits continue
+- **Severity:** minor
+- **Refs:** C001-REQ-0239, C001-IF-001, C001-REQ-0911, C001-NFR-009, C001-COMP-003
+- **Evidence:**
+  - "Start failures (invalid prompt, missing credential, unknown or in-use session, bypass refused, invalid ANTHROPIC_BASE_URL, unsupported proxy value of C001-IF-014 §2) are its first and only item." — `10-spec/50-interfaces/oxigent-api.md:36-38`
+  - "IF `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` or `https_proxy` holds a non-empty value that is not an absolute URL with the scheme `http` or `https`, … when a query or `Client` session starts, THEN THE SDK SHALL fail the start with the proxy-value configuration error of C001-IF-014 §2 …" — `10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md:73`; ERR-CFG-021: "At session start it is a start failure (C001-IF-001 §2; the CLI app reports it as ERR-CLI-003)" — `10-spec/50-interfaces/errors.md:37`
+  - "Opening --> Failed : session in use, transcript unreadable, recorded directory missing, missing credential, invalid ANTHROPIC_BASE_URL, bypass refused, storage error" — `10-spec/40-domain/state-machines.md:226`. No Opening → Failed row (`:249-253, 256-257`) and no start check of C001-IF-001 §3 (`oxigent-api.md:233-247`) gives the proxy-value failure.
+  - "| ERR-SES-004 | Transcript of the session to resume or fork cannot be read (`TranscriptUnreadable`) |" — `errors.md:46`. The new rows say otherwise: "resume, continue that found its transcript, or fork; the transcript cannot be read …" — `state-machines.md:251` — and "transcript of the session to resume, continue or fork cannot be read" — `oxigent-api.md:245`
+- **Why it matters:**
+  - **Proxy start failure.** D2 asks for a complete transition table. The CR-66 fix added two
+    missing start failures. A reader who works from §5 or from C001-IF-001 §3 still misses the
+    proxy-value failure that C001-REQ-0239 requires at start.
+  - **The §2 list** reads as closed and omits the storage error, the unreadable transcript and the
+    missing recorded directory.
+  - **The catalogue row** says that a continue never gets ERR-SES-004, which the new rows give it.
+  - Minor: the behaviour is specified in C001-REQ-0239, C001-IF-014 §2 and C001-IF-009, so nothing
+    is undecided. The proxy gap predates this revision; the ERR-SES-004 gap comes with the fix.
+- **Suggested fix:**
+  - Add the row "| Opening | start | a non-empty `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY` or
+    `http_proxy` of the merged environment is not an absolute http or https URL with a host |
+    Failed | `Error::Config` `UnsupportedProxyValue`, ERR-CFG-021, before any model request
+    (C001-REQ-0239; C001-IF-014 §2) |".
+  - Add "invalid proxy value" to the Opening → Failed label, and the same check to C001-IF-001 §3.
+  - In the §2 comment, refer to §3 instead of listing the failures: "Start failures
+    (C001-IF-001 §3) are its first and only item".
+  - In ERR-SES-004, write "resume, continue or fork".
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status"); follow-up CR-75
+
+### CR-72 — The 70-dod preamble does not name C001-CAP-09 among the capabilities with `@unit` scenarios
+- **Severity:** minor
+- **Refs:** C001-DOD-009, C001-TS-0948
+- **Evidence:**
+  - "Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06) count under their capability's item as unit tests." — `10-spec/70-dod.md:18-19`
+  - "`@unit` = the scenario runs as a unit test of the internal function it names, because no end-to-end run reaches the behaviour (the note below the scenario says why), as in C001-CAP-02 and C001-CAP-06." — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:23-25`; the tag `@unit` above C001-TS-0948 — `:65-66`
+  - "| C001-DOD-009 | Every acceptance scenario of C001-CAP-09 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows |" — `70-dod.md:57`. `70-dod.md` is not in the `git diff`.
+- **Why it matters:**
+  - The CR-58 fix made this preamble the place that names the capabilities whose `@unit` scenarios
+    count as unit tests (CR-58 row of the "Fix verification of CR-56 to CR-58 — status" table).
+  - The list stops at CAP-02 and CAP-06, so a reader of the DoD cannot tell that C001-TS-0948
+    counts for C001-DOD-009 as a unit test.
+  - Minor.
+- **Suggested fix:** Write "(C001-CAP-02, C001-CAP-06, C001-CAP-09)".
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status")
+
+### Fix verification of CR-61 to CR-68 — rubric
+The rows apply to the set of this verification only. The plan and ideation-readiness rubrics do not
+apply to this phase. The third column repeats the table "Rubric (D-016 to D-018 set)" above.
+
+| Rubric | Item | D-016 to D-018 review | After this verification |
+|---|---|---|---|
+| stories | S1 Persona is a defined P-ID | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S2 Value / outcome stated | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S3 INVEST | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S4 Every story has ≥ 1 requirement | pass | pass |
+| stories | S5 Out of scope stated where a neighbour exists | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S6 Traces to the ideation | n/a: no story changed in the revision | n/a: no story changed |
+| requirements | R1 Singular outcome | pass | pass |
+| requirements | R2 Testable | pass | pass |
+| requirements | R3 Unambiguous | CR-61 | pass |
+| requirements | R4 Correct EARS pattern | pass | pass |
+| requirements | R5 Implementation-free | pass | pass |
+| requirements | R6 Complete | CR-61, CR-64 | CR-69 |
+| requirements | R7 Consistent | CR-62, CR-63, CR-67 | CR-69 |
+| requirements | R8 Feasible | pass | pass |
+| requirements | R9 Necessary | pass | pass |
+| requirements | R10 Measurable values carry units and limits | pass | pass |
+| requirements | R11 Delta and evidence | n/a: greenfield change | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass | pass |
+| NFRs | N1 ISO 25010 category | pass | pass |
+| NFRs | N2 Metric with unit | pass | pass |
+| NFRs | N3 Threshold set | pass | pass |
+| NFRs | N4 Feasible method and environment | CR-62 | pass |
+| NFRs | N5 Covered by a DoD item | pass | pass |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass | pass |
+| acceptance | A2 Scenarios observable and concrete | CR-65 | pass |
+| acceptance | A3 One behaviour per scenario | pass | pass |
+| acceptance | A4 Error and abuse cases present | CR-61, CR-64 | CR-69 |
+| acceptance | A5 `n/a` cells justified | CR-65 | pass |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | n/a: no entity or invariant changed | n/a: no entity or invariant changed (`40-domain/domain-model.md` is not in the diff) |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-61, CR-63, CR-66 | CR-69, CR-71 |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-63, CR-64 | CR-71 |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | pass | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-61 | CR-70 |
+| DoD and index | O1 Every REQ and NFR covered | pass | pass |
+| DoD and index | O2 Evidence types fit the statements | pass | CR-72 |
+| DoD and index | O3 Global items referenced | pass | pass |
+| DoD and index | X1 Index is navigation only | pass | pass |
+
+Notes on the rows marked pass:
+- **R1, R4, R10, R12:** no statement changed in the fixes, only rationales, one NFR method and
+  notes.
+- **R3:** at turn 2 the retry has one reading in every place (CR-61 row of the status table).
+- **R2, R8:** C001-TS-0947 and C001-TS-0948 decide the retry and the storage-directory rule. The
+  built code already retries (check 1).
+- **N4:** a correct implementation can now meet the 100 % threshold: the kill point follows the
+  first reported record.
+- **A1, A3:** TR-02 and TR-03 are at 100 %. C001-TS-0947 checks one rule, the late creation with its
+  content. C001-TS-0948 checks one rule, the storage directory at start, in three variants.
+- **A2, A5:** C001-TS-01088's path is now defined, and the error cell points to it. The new
+  scenarios give values ("first", "second", "two", a fixed UUID, the exact message text).
+- **D4:** C001-COMP-007 states the retry (`architecture.md:101`).
+- **O1, O3, X1:** TR-05 is at 100 %; check 5.
+
+Spec dimensions of the findings of this verification:
+
+| Dimension | Findings |
+|---|---|
+| Completeness | CR-69, CR-71 |
+| Consistency | CR-69, CR-70, CR-71, CR-72 |
+| Testability | CR-69 |
+| Traceability | CR-72 |
+
+### Fix verification of CR-61 to CR-68 — why no further findings
+- **Stories.** No story text changed (`git diff`). C001-US-0901's outcome holds for a session that
+  runs a turn, and the retry keeps a session usable after a passing storage failure.
+- **Requirements.** No statement changed.
+  - I read the changed rationales of C001-REQ-0901, 0145, 0917, 0919 and 0924 against
+    C001-REQ-0902, 0903, 0904, 0908, 0909, 0911, 0912, 0918, 0925 and 0928. The only conflicts
+    are CR-69 and CR-70.
+  - The sentence "A session that has not yet run the setup of its first turn has no transcript"
+    (`CAP-09-sessions/requirements.md:181, 239`) names only the window before the first setup.
+    `nfr.md:107` words it "A session killed before its first turn's setup has no transcript".
+  - A session whose file creation failed has no transcript either. It gets the same outcome from
+    C001-REQ-0918, and the narrowed kill point excludes it. The meaning is unambiguous, so not
+    raised.
+- **NFRs.**
+  - C001-NFR-008: category, metric, threshold and DoD item are unchanged, and a correct
+    implementation can now pass its method.
+  - C001-NFR-009, cited by the new transcript-unreadable rows, matches C001-IF-009's reader rule.
+- **Acceptance.**
+  - C001-TS-0947 and C001-TS-0948 are concrete and observable (checks 2 and 3), each checks one
+    rule, and the coverage cells and notes fit.
+  - C001-TS-02021 and C001-TS-02090 check no history after a setup failure, so the new history
+    rule contradicts no scenario.
+  - The one gap is the case after the lock is taken (CR-69).
+- **Domain, interfaces, architecture.**
+  - The places that agree are in the status table and check 4; the disagreements are CR-69 to
+    CR-71.
+  - C001-IF-010 now cites C001-REQ-0902 in §1, and has long cited C001-REQ-0763 and C001-REQ-0921.
+    Its register row lists none of the three, so the rows do not list every citation.
+  - CR-64 asked only for C001-REQ-0917, so this is not raised.
+- **DoD and index.**
+  - The counts equal the trace (check 5).
+  - C001-DOD-009 covers C001-TS-0947 and C001-TS-0948, and C001-DOD-023 holds with the narrowed
+    method.
+  - The one gap is the preamble (CR-72).
+
+### Fix verification of CR-61 to CR-68 — G2 readiness
+**Ready for the re-approval as far as this revision goes.** No blocker and no major is open among
+CR-61 to CR-72. This supersedes "G2 readiness (D-016 to D-018)" above.
+
+- **Before the re-approval:**
+  - CR-69 to CR-72 are small edits for the same pass.
+  - Architect: C001-IF-010 §5, state machine §1 and §5, C001-IF-001 §2 and §3, and `errors.md`.
+  - Spec writer: the rationale of C001-REQ-0904 and the `70-dod.md` preamble.
+  - For CR-70 the architect chooses between keeping the rule (a code change for the plan) and
+    narrowing it.
+  - None needs P-01.
+- **At the re-approval, P-01 sees:**
+  - A new session creates nothing in session storage until a turn's setup succeeds in creating its
+    files. A failed setup ends the turn with `turn_setup_failed`, keeps the session open and
+    leaves that turn's prompt out of the history; later turns try again (§6.2).
+  - A session closed or killed before its files exist leaves no transcript and cannot be resumed
+    or forked.
+  - The kill-injection method of C001-NFR-008 starts after the first reported record; the
+    threshold is unchanged.
+  - `Error::Storage` at start covers:
+    - an unresolvable storage directory, now also for a resume or a continue, before the lookup;
+    - for a resumed or continued session, lock-file failures and a failed append of the
+      interrupted-call result (Q-resumestorage-01).
+  - A resume with persistence off still takes the session lock.
+- **For the plan revision:**
+  - the D-016 moves;
+  - C001-TS-0946, 0947 and 0948 in `verified_by`;
+  - the home-resolver seam and the task of C001-TS-0948's resume variant, and the kill points of
+    C001-TC-096 (check 6);
+  - the CAP-01 harness default (CR-68);
+  - the code change of CR-70 if the rule is kept.
+- D-016 to D-018 stay open in `change.md` until G2 and G3 are approved again.
+- Earlier findings other than CR-61 to CR-68 keep their last recorded status; this verification
+  did not re-check them.
+
+### Fix verification of CR-69 to CR-72 (2026-12-03)
+
+**Scope.** This sub-section verifies the fixes for CR-69 to CR-72 and reviews the text changed for
+them, with the IDs linked to that text. The IDs added for it are appended at the end of the
+frontmatter list, from C001-TS-0909 on. The set comprises:
+- the fixes:
+  - C001-IF-010 §1 ("Files of a new session", "Transcript created at a later turn") and §5 ("When", "After a failed setup");
+  - state machine §1, rows Idle → SettingUp, SettingUp → Ending, SettingUp → Requesting and Ending → Idle;
+  - state machine §5, the label and the proxy row;
+  - in the architecture: C001-COMP-007, §3 (query flow), §4 (session lock) and §6.2 (two decisions);
+  - `sequences/query-tool-permission.md`;
+  - C001-IF-001 §2 (`Query` comment) and §3 (proxy row);
+  - ERR-SES-004;
+  - the rationales of C001-REQ-0901 and C001-REQ-0904;
+  - the `70-dod.md` preamble;
+- the linked IDs read for consistency:
+  - C001-REQ-0145, 0210, 0239, 0903, 0908, 0911, 0912, 0918, 0919, 0924 and 0929;
+  - C001-REQ-1001 and 1003 (compaction at turn start);
+  - C001-TS-0909, 0924, 0947 and 0948;
+  - C001-IF-009, C001-IF-014 §2, C001-INV-10, C001-NFR-008, C001-NFR-009 and C001-DOD-009.
+
+Not in the set:
+- 20-plan, which the G3 revision covers.
+- Every finding other than CR-69 to CR-72. Each keeps its last recorded status.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC, 16 NFR, 974 TS
+  mapped, 133 tasks); "open items: 4". No scenario was added, so the index counts stand.
+- `git diff` of `10-spec/`. I identified the fixes by comparing the text with the quotes of CR-69 to CR-72.
+- I read source code only as supporting evidence: `crates/oxigent-core/src/session/mod.rs`,
+  `store/transcript.rs` and `store/lock.rs`.
+
+### Fix verification of CR-69 to CR-72 — status
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-69 | minor | resolved | (a) `turn_end`: "transcript `turn_end` record (C001-REQ-0904) when the session's transcript exists; a turn whose setup could not create it records nothing (C001-IF-010 §1)" (`state-machines.md:74`); the same clause is in the rationale of C001-REQ-0904 (`CAP-09-sessions/requirements.md:49`). (b) When the transcript exists: "while its transcript does not exist, that is until its `session_start` record is written" (`storage-layout.md:38-39`); the same wording is in C001-REQ-0901's rationale (`requirements.md:25`), C001-COMP-007 (`architecture.md:101`) and `state-machines.md:48`. (c) Lock: "It takes only the steps that have not succeeded: a session lock already taken stays held and its file is not opened again (§5)" (`storage-layout.md:39-41`); "After a failed setup" (`:152-159`); "take its session lock unless the session already holds it" (`state-machines.md:48`); the §4 data view (`architecture.md:202`); the sequence (`query-tool-permission.md:44-46`). (d) §6.2 records the decision and its rejected alternative, release and retake (`architecture.md:456-464`). The optional scenario row was not taken. New: CR-73 |
+| CR-70 | minor | resolved (rule kept) | "record of the turn's user message not appended" is a SettingUp → Ending event (`state-machines.md:50`). The Requesting row reads "Append the record of the turn's user message (persisted session, C001-REQ-0903), then add the message to the history, then send agent-loop request" (`:52`). C001-IF-010 §1: "The rule covers every `turn_setup_failed` turn, also one of a session whose transcript exists and whose prompt record cannot be appended before the first request" (`storage-layout.md:48-51`). §6.2 records the decision with the rejected narrowing (`architecture.md:465-474`). Also: flow step 2 (`:191`) and `query-tool-permission.md:17-23, 50-55`. The code change for C001-T-067 goes to the plan revision. New: CR-74 |
+| CR-71 | minor | resolved | The label now ends "… invalid ANTHROPIC_BASE_URL, invalid proxy value, bypass refused, storage error" (`state-machines.md:226`). The new row `:258` matches C001-IF-014 §2 (`messages-api-usage.md:47-63`): check order, the variable "as it is set", never the value, whatever the scheme and the opt-in. The C001-IF-001 §3 row (`oxigent-api.md:240`) matches the `UnsupportedProxyValue` comment (`:746-747`). The §2 comment reads "Start failures (C001-IF-001 §3) are its first and only item." (`:36-37`). ERR-SES-004 reads "resume, continue or fork" (`errors.md:46`), now equal to `state-machines.md:251` and `oxigent-api.md:245`. New: CR-75, about a row that predates the fixes |
+| CR-72 | minor | resolved | "Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06, C001-CAP-09)" (`70-dod.md:18`) |
+
+### Fix verification of CR-69 to CR-72 — summary
+Open in the reviewed set after this verification:
+
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 0 | 3 | 1 |
+
+- CR-69 to CR-72 are resolved. CR-68 (info) stays carried to the 20-plan revision.
+- New, all minor and all for the architect: CR-73, CR-74 and CR-75. None needs P-01.
+
+### Fix verification of CR-69 to CR-72 — checks
+1. **When the transcript exists, and the leftover file.**
+   - "Written" reads as "the write reported success": the leftover may hold a complete `session_start` line and still be "not yet the transcript" (`storage-layout.md:41-43`).
+   - The built code counts the transcript as created only after that write (`store/transcript.rs:143, 162-165`). Only one reading is possible, so not raised.
+   - The `system_prompt` record that the sequences write with `session_start` (`query-tool-permission.md:44`) is "built at the first request" (`transcript-record.schema.json:41`). C001-TS-0947 counts it among turn 2's records (`CAP-09-sessions/acceptance.md:58`).
+   - Removing the leftover rewrites no transcript (C001-INV-10, `domain-model.md:136-138`): the file is not a transcript yet.
+2. **CR-70 order against the other setup failures.**
+   - Every other `turn_setup_failed` cause is a SettingUp → Ending event, so it comes before the append, which is the effect of SettingUp → Requesting.
+   - The built turn-start hook runs the key helper and the reload with the proxy re-check before the prompt is saved (`session/mod.rs:108-115, 475-511`). The code change is only the order of `:507-511` against the flush of `:584-586`.
+   - The turn-start Compacting row (`state-machines.md:51`) has no prompt step. C001-REQ-0903 requires the record "before it sends the next model request" (`requirements.md:40`), and on that path the next request is the summary request. A failed append there is still before the turn's first model request. Not raised.
+3. **CR-69 against the built code.**
+   - The session code takes no session lock yet. `SessionLock` exists (`store/lock.rs:49-80`), and C001-T-068 owns the locks.
+   - `create_new(true)` (`store/transcript.rs:157-161`) refuses a file left at the transcript's path, so replacing it is a code change.
+   - Both changes go to the plan revision.
+4. **CR-71 pointers.** ERR-CFG-021 (`errors.md:37`) and C001-IF-014 §2 (`messages-api-usage.md:63`) still cite "C001-IF-001 §2" for start failures. The §2 comment now leads to §3, so the reader still reaches the list. Not raised.
+
+### CR-73 — A file left at the transcript's path outlives its session, and no text says what the session lookup does with it
+- **Severity:** minor
+- **Refs:** C001-IF-010, C001-REQ-0918, C001-REQ-0908, C001-REQ-0919, C001-REQ-0929
+- **Evidence:**
+  - "A file that the failed setup left at the transcript's path (empty, or holding only its cut or complete `session_start` line) is not yet the transcript: the later setup removes it and creates the transcript." — `10-spec/50-interfaces/storage-layout.md:41-43`
+  - The lookup matches by file name: "Then `projects/*/sessions/<id>.jsonl` is searched" — `:106`. A continue takes "the file with the latest modification time" — `:108-109`.
+  - "no other query can resume or continue the session before its transcript exists" — `:147-148`. The fix itself says the opposite: "the held lock makes a resume or a continue that finds a file left at the transcript's path fail with `Error::SessionInUse`" — `:158-159`. So does §6.2: "a released lock would leave a file at the transcript's path unlocked while its session is open, so a continue from the same directory could take the session" — `10-spec/60-architecture/architecture.md:462-463`.
+  - "A session that has not yet run the setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown" — `CAP-09-sessions/requirements.md:181, 239`
+  - Readers skip "a final line without \n", and only "any other invalid line" makes a transcript unreadable. `session_start` is the "First record of every transcript" and gives the working directory when there is no `turn_end` — `transcript-record.schema.json:5, 17, 26`
+- **Why it matters:**
+  - Only a later setup removes the file. A `query()` session runs one turn (`state-machines.md:14`). A `Client` can be closed, cancelled or killed before a later turn. In both cases the file stays.
+  - After that, a resume of the ID finds the file, although the rationales say it fails as unknown. A continue in that directory picks the file as the newest, over the user's previous session.
+  - The restore is then undefined. An empty or cut-only file has no invalid line, so it is not ERR-SES-004. It also has no `session_start` record, so there is no recorded working directory (C001-REQ-0929).
+  - `:147-148` no longer holds.
+  - Minor: this needs a write failure after the file was created (a full disk still accepts the empty file) or a kill during the setup.
+- **Suggested fix:** In C001-IF-010 §4, choose one:
+  - (recommended) A file whose first line is not a complete `session_start` record, an empty file included, is no transcript. A resume counts it as no match (`Error::SessionNotFound`, as the rationales say), and a continue skips it. Then reword `:147-148`, `:158-159` and `architecture.md:462-463`.
+  - Or such a file fails the start with `Error::TranscriptUnreadable` (ERR-SES-004), and `:147-148` says so.
+- **Status:** open
+
+### CR-74 — A failed append can leave a cut line that the next turn's records bury, which makes the transcript unreadable
+- **Severity:** minor
+- **Refs:** C001-IF-010, C001-IF-009, C001-REQ-0903, C001-REQ-0912, C001-TS-0909
+- **Evidence:**
+  - "The rule covers every `turn_setup_failed` turn, also one of a session whose transcript exists and whose prompt record cannot be appended before the first request: the prompt joins the history only once its record is written" — `storage-layout.md:48-51`. "History and transcript therefore stay equal, and a resume restores the history that later requests send (C001-REQ-0912)." — `architecture.md:468-469`
+  - §6.2 names the passing cause the retry is for: "(a full disk, a regular file the user then removes)" — `architecture.md:437`
+  - "each with one write call followed by a flush … Readers skip a final line without \n (a write cut by a kill, C001-NFR-008) and records of an unknown kind; any other invalid line makes the transcript unreadable (ERR-SES-004)" — `transcript-record.schema.json:5`
+  - Cut lines are handled only for the `session_start` line (`storage-layout.md:41-43`) and for a kill before a resume (C001-TS-0909, `CAP-09-sessions/acceptance.md:149-155`).
+  - As built (supporting evidence): `append_blocking` writes each record after whatever the file ends with (`crates/oxigent-core/src/store/transcript.rs:197-204`).
+- **Why it matters:**
+  - A full disk can accept part of a record. The turn then ends with `turn_setup_failed`, and the session stays open, which is the point of the rule.
+  - When space returns, the next turn appends its records after the cut line, which is then no longer the last line.
+  - From then on, every resume or fork of the session fails with ERR-SES-004. So the guarantee of `architecture.md:468-469` fails in the very case the retry was made for.
+  - A failed append after the first request (response, tool results, `turn_end`) has the same effect. That part predates this revision; the CR-70 fix states the guarantee for the prompt record.
+  - Minor: a partial write is rarer than a failed one.
+- **Suggested fix:**
+  - In C001-IF-010 §1 or C001-IF-009, state that a failed append leaves no cut line before the next record: before its next append, the session store removes a final line without `\n`. A cut line is no record, so C001-INV-10 still holds. This is the handling that C001-TS-0909 requires of a resumed session.
+  - Optionally, a scenario: a cut prompt record, then a successful turn, then a resume that restores that turn.
+- **Status:** open
+
+### CR-75 — State machine §5 gives session-in-use only to a resume, while C001-IF-010 §5 also gives it to a continue
+- **Severity:** minor
+- **Refs:** C001-REQ-0919, C001-TS-0924, C001-IF-010, C001-IF-001
+- **Evidence:**
+  - "| Opening | start | resume without fork and the session lock is held | Failed | `Error::SessionInUse` (C001-REQ-0919) |" — `10-spec/40-domain/state-machines.md:249`
+  - "A resumed session, or a continued session that found a transcript, takes the lock at start, before any model request, so session-in-use fails the start (C001-IF-001 §3)" — `storage-layout.md:140-141`. The CR-69 fix repeats it: "a resume or a continue … fail with `Error::SessionInUse`" — `:158-159`
+  - The neighbouring rows name the continue: "resume, or continue that found its transcript, without fork" — `state-machines.md:250`; "resume, continue that found its transcript, or fork" — `:251`; "resume or continue | Idle | Take lock" — `:255`
+- **Why it matters:**
+  - D2 asks for a complete transition table. A reader who works from §5 finds no failure for a continue whose session is held, although `:255` makes the continue take the lock.
+  - CR-71 completed the other start rows. This row predates the revision.
+  - C001-REQ-0919 and C001-TS-0924 name only the resume. The continue case therefore rests on C001-IF-010 §5 and on the general row of C001-IF-001 §3 (`oxigent-api.md:244`).
+  - Minor.
+- **Suggested fix:** Change the guard of `:249` to "resume, or continue that found its transcript, without fork, and the session lock is held", and the effect to "`Error::SessionInUse` (C001-REQ-0919; C001-IF-010 §5)".
+- **Status:** open
+
+### Fix verification of CR-69 to CR-72 — rubric rows that change
+The other rows keep their values from "Fix verification of CR-61 to CR-68 — rubric".
+
+| Rubric | Item | After the CR-61 to CR-68 verification | After this verification |
+|---|---|---|---|
+| requirements | R6 Complete | CR-69 | CR-73 |
+| requirements | R7 Consistent | CR-69 | CR-73, CR-74 |
+| acceptance | A4 Error and abuse cases present | CR-69 | CR-74 |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-69, CR-71 | CR-75 |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-71 | CR-73 |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-70 | pass: §6.2 records both decisions with their rejected alternatives (`architecture.md:456-474`) |
+| DoD and index | O2 Evidence types fit the statements | CR-72 | pass: CR-72 status row |
+
+### Fix verification of CR-69 to CR-72 — why no further findings
+- **Stories and NFRs.** No story or NFR text changed. C001-NFR-008's narrowed kill point excludes a kill during the setup, so CR-73 does not touch its method.
+- **Requirements.** No statement changed.
+  - The new rationale clauses of C001-REQ-0901 and C001-REQ-0904 contradict none of C001-REQ-0145, 0903, 0912, 0918 or 0929.
+  - The gaps are CR-73 and CR-74.
+- **Acceptance.**
+  - C001-TS-0947 still holds: turn 1 fails at `sessions/`, so no `turn_end`, lock or leftover file is involved.
+  - C001-TS-02021 and C001-TS-02090 check no history.
+  - The kept lock and the replaced file have no scenario. CR-69 made that row optional; the plan's test cases can cover it.
+- **Domain, interfaces, architecture.** The places that agree are in the status table and checks 1 to 4. The disagreements are CR-73 to CR-75.
+- **DoD and index.** The counts equal the trace, and the preamble now names C001-CAP-09.
+
+### Fix verification of CR-69 to CR-72 — G2 readiness
+**Ready for the re-approval as far as this revision goes.** No blocker and no major is open among
+CR-61 to CR-75. This supersedes "Fix verification of CR-61 to CR-68 — G2 readiness".
+
+- **Before the re-approval (recommended, not blocking):**
+  - CR-73 to CR-75 are small edits for the architect: C001-IF-010 §1, §4 and §5, §6.2, and state machine §5.
+  - None needs P-01.
+- **At the re-approval, P-01 sees** everything in the superseded readiness, plus:
+  - a session lock taken before a failed setup stays held until the session ends;
+  - a turn's prompt joins the history only once its record is written, so a failed append also ends the turn with `turn_setup_failed`.
+- **For the plan revision:**
+  - the D-016 moves;
+  - C001-TS-0946, 0947 and 0948 in `verified_by`;
+  - the home-resolver seam and the task of C001-TS-0948's resume variant;
+  - the kill points of C001-TC-096;
+  - the CAP-01 harness default (CR-68);
+  - code changes in C001-T-067:
+    - prompt record before history (CR-70; `session/mod.rs:507-511`);
+    - replacing a file left at the transcript's path (`store/transcript.rs:157-161`);
+    - the outcomes of CR-73 and CR-74 once settled;
+  - a new session's lock taken at the setup and kept after a failed setup (C001-T-068 or C001-T-067), with test cases for the kept lock and the replaced file.
+- D-016 to D-018 stay open in `change.md` until G2 and G3 are approved again.
+- Earlier findings other than CR-61 to CR-72 keep their last recorded status.
+
+**Reviewed set of the D-014 / D-015 re-review and its fix verification (2026-12-02).** The
+frontmatter now holds this revision's set, so the earlier set is reproduced here. The sentences
+"The set is in the frontmatter" and "appended at the end of the frontmatter list" in the section
+below refer to this list: [C001-IF-003, C001-TS-02096, C001-TS-01111, C001-AC-0118.1,
+C001-REQ-0118, C001-REQ-0123, C001-AC-0123.1, C001-TS-01044, C001-TS-01045, C001-IF-002,
+C001-IF-014, C001-REQ-0219, C001-AC-0219.1, C001-TS-02036, C001-TS-02037, C001-TS-02095,
+C001-IF-015, C001-US-0104, C001-US-0105, C001-US-0204, C001-DOD-001, C001-DOD-002, C001-DOD-006,
+C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-TS-01112, C001-TS-01113, C001-REQ-0117,
+C001-REQ-0125, C001-REQ-0126, C001-TS-01047, C001-TS-02040, C001-TS-02072]
 
 ## Revision re-review — D-014 and D-015 (2026-12-02)
 

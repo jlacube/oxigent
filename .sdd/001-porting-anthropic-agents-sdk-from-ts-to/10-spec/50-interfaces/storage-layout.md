@@ -17,10 +17,54 @@ saved permissions), C001-IF-008 (trust record), C001-IF-009 (transcripts). Owner
   the user's home directory: `$HOME/.oxigent` on Linux and macOS, `%USERPROFILE%\.oxigent` on
   Windows (`std::env::home_dir`).
 - The storage-directory option moves every file of §2, the user memory file included.
-- It is created on the first write, never on a read. A missing home directory, or a failure to
-  create a directory needed to start a persisted session, fails the start with `Error::Storage`
-  (ERR-STO-001); a failure to save a permission update or a trust answer only warns
-  (C001-REQ-0763).
+- It is created on the first write, never on a read. It is resolved at start, before the settings
+  load and the session lookup of §4 (C001-SPEC-STATES §5, Resolving). A storage directory that
+  cannot be resolved at the start of a persisted session, new, resumed, continued or forked (no
+  `storage_dir` option and no home directory), fails the start with `Error::Storage` (ERR-STO-001) whose `path` is the unexpanded default
+  `~/.oxigent` and whose `source` is an `io::Error` of kind `NotFound`; a resume or a continue
+  therefore gets this error, not `Error::SessionNotFound`. With persistence off it is no error,
+  and a resume or a continue then finds no transcript (§4). A failure to save a permission update
+  or a trust answer only warns (C001-REQ-0763).
+- **Files of a new session** (Q-transcriptcreate-01, D-017). A new persisted session, which
+  includes a fork's new session and a continue that finds no session, gets its session ID at start
+  (C001-REQ-0902) but creates none of its session files there. Its files are created during the
+  first turn's setup, after the turn-start settings reload and before that turn's first model
+  request (C001-SPEC-STATES §1), in this order:
+  `projects/<key>/` with `project.json` when they do not exist yet (§3), `sessions/`, the session
+  lock (§5), then the transcript with its `session_start` record (C001-IF-009; C001-REQ-0901). A
+  failure to create any of them ends that turn with a result message of subtype
+  `error_during_execution`, terminal reason `turn_setup_failed` and an errors list naming the path,
+  and no model request is sent (C001-REQ-0145). The session stays open, and the setup of each
+  later turn tries again while its transcript does not exist or, for a fork, still lacks records
+  to copy ([architecture.md](../60-architecture/architecture.md) §6.2). The transcript exists once the
+  file at its path is a transcript by the rule of §4, which the setup applies as every lookup
+  does: its first line is a complete `session_start` record. A later setup takes only the steps
+  that have not succeeded:
+  - a session lock already taken stays held and its file is not opened again (§5);
+  - a file at the transcript's path that is no transcript, empty or holding only a cut
+    `session_start` line, is removed and the transcript created;
+  - a file that is the transcript is kept, also when the write of its `session_start` line
+    reported an error, and for a fork only the records not yet copied are appended to it, after
+    the removal of a cut final line (C001-IF-009).
+- **Transcript created at a later turn.** It holds what the session's history holds, so that a
+  resume restores the history that later requests send (C001-REQ-0912): its `session_start`
+  record, for a fork the copied records (§4), then the records of that turn and of the turns after
+  it. A turn that ends with `turn_setup_failed` adds its user message neither to the history nor
+  to the transcript (C001-SPEC-STATES §1), so nothing of the earlier turns is recorded. The rule
+  covers every `turn_setup_failed` turn, also one of a session whose transcript exists and whose
+  prompt record cannot be appended before the first request: the prompt joins the history only
+  once its record is written ([architecture.md](../60-architecture/architecture.md) §6.2).
+- A resumed session, or a continued session that found a transcript, neither forked, keeps its
+  start steps: after the lookup of §4, the session lock of §5, persistence on or off, and the
+  transcript append of the interrupted-call result (C001-REQ-0917; none with persistence off,
+  C001-REQ-0925) run at start. An I/O failure in these two steps fails the start with
+  `Error::Storage` (ERR-STO-001) naming the file, before any model request, and a lock
+  already taken is released (Q-resumestorage-01): the session lock file cannot be opened, created
+  when missing, or locked, for a reason other than a lock held elsewhere, which is
+  `Error::SessionInUse` (§5); or the interrupted-call result cannot be appended to the transcript.
+  An I/O failure of the lookup is no storage error (§4).
+  The rule: a storage failure at start is `Error::Storage`; one inside a turn ends that turn with
+  a result message (C001-REQ-0145).
 
 ## §2 Layout
 ```text
@@ -63,11 +107,26 @@ and `DirBuilder` mode), not by a later `chmod`, so the umask cannot widen them.
   (C001-REQ-0826, Q-trustno-01).
 
 ## §4 Session lookup
+- **Transcript** (critic CR-73). A file at `sessions/<id>.jsonl` is a transcript when its first
+  line is a complete `session_start` record: the line ends with `\n` and parses as a
+  `session_start` record (C001-IF-009). A file without such a first line, an empty file included,
+  is no transcript. A setup that failed or was killed while it created the transcript can leave
+  one; its session removes it at a later setup (§1), and a session that ends first leaves it
+  behind. Both searches judge each file by this rule, from the file alone: a resume counts a file
+  that is no transcript as no match, and a continue skips it. A file whose first line cannot be
+  read counts as found, and fails the start as a transcript that cannot be read (below).
 - **Resume** (C001-REQ-0911, C001-REQ-0918, C001-REQ-0920): the ID must parse as a UUID before any
   path is formed. Then `projects/*/sessions/<id>.jsonl` is searched, the project of the `cwd`
   option first. No match: `Error::SessionNotFound`.
-- **Continue** (C001-REQ-0908): among `projects/<key>/sessions/*.jsonl` of the primary working
-  directory, the file with the latest modification time; ties broken by the larger file name.
+- **Continue** (C001-REQ-0908): among the files `projects/<key>/sessions/*.jsonl` of the primary
+  working directory that are transcripts, the one with the latest modification time; ties broken
+  by the larger file name.
+- **I/O failures of the lookup.** A directory that cannot be listed, or a file whose metadata
+  cannot be read, during either search counts as no match, so the lookup never fails with
+  `Error::Storage`: a resume gets
+  `Error::SessionNotFound` (C001-REQ-0918), a continue starts a new session or gets
+  `Error::SessionNotFound` (C001-REQ-0909, C001-REQ-0928). A transcript that is found but cannot
+  be read fails the start with `Error::TranscriptUnreadable` (ERR-SES-004; C001-IF-009).
 - **Working directory and project key of a resumed session** (C001-REQ-0929; Q-resumecwd-01,
   confirmed by P-01 in Round 12, Q-assumptions-01). The session runs in the directory recorded in its transcript
   (C001-IF-001 §10). New records are
@@ -75,19 +134,46 @@ and `DirBuilder` mode), not by a later `chmod`, so the umask cannot widen them.
   whatever the key of the resuming query's `cwd` option. A later continue from the recorded
   directory finds the session; a continue from the resuming query's directory does not.
 - **Fork** (C001-REQ-0921, C001-REQ-0924): the complete lines of the original present at the
-  moment of the fork are copied, with `session_id` rewritten, after a new `session_start` record
-  carrying `forked_from`; the original is opened read-only and its lock is not taken. The new
-  transcript goes to `projects/<key>/sessions/` of the recorded directory, which the fork keeps
-  as its working directory.
+  moment of the fork, when the original is read at start, are copied, with `session_id` rewritten,
+  after a new `session_start` record carrying `forked_from`; the original is opened read-only and
+  its lock is not taken. The new transcript goes to `projects/<key>/sessions/` of the recorded
+  directory, which the fork keeps as its working directory; it is created, with its session lock,
+  at the first turn's setup (§1, §5).
 
 ## §5 Locks
-- **Session lock.** A query that opens a session (new, continued or resumed, not a fork source)
-  creates `<session-id>.lock` and takes an exclusive, non-blocking OS lock on it
-  (`std::fs::File::try_lock`, `flock` on Unix, `LockFileEx` on Windows). The lock is held until
-  the session is closed, cancelled or dropped, and the OS releases it when the process dies, so a
+- **Session lock.** A query that opens a session (new and persisted, continued or resumed, not a
+  fork source) creates `<session-id>.lock` and takes an exclusive, non-blocking OS lock on it
+  (`std::fs::File::try_lock`, `flock` on Unix, `LockFileEx` on Windows). A new session whose
+  persistence is off creates no lock file (C001-REQ-0925). A resumed session, or a continued
+  session that found its transcript, takes the lock whether its persistence is on or off: the lock
+  file is no transcript file, so C001-REQ-0925 allows it, and C001-REQ-0919 applies to it. The
+  lock is held until the session is closed, cancelled or dropped, and the OS releases it when the process dies, so a
   killed process never leaves a stale lock (C001-NFR-008). A held lock means session-in-use:
   `Error::SessionInUse` (ERR-SES-002, C001-REQ-0919). Locks are per open file, so two queries of one
   process also exclude each other.
+  - **When.** A resumed session, or a continued session that found a transcript, takes the lock at
+    start, before any model request, so session-in-use fails the start (C001-IF-001 §3), and any
+    other failure to open or lock the file fails it with `Error::Storage` (§1). A new persisted
+    session, a fork's new session included, takes it during the first turn's setup, or during a
+    later turn's setup while its transcript does not exist and it does not hold the lock yet,
+    after `sessions/` is created and before its transcript is created (§1; Q-transcriptcreate-01).
+    The
+    lock file lives in `sessions/`, which does not exist before that step, and no other query can
+    resume or continue the session before its transcript exists, since no lookup finds a file
+    that is no transcript (§4), so a lock taken at start would
+    protect nothing; taking it before the transcript is created means that a transcript found on
+    disk is locked whenever its session is open. A failure to create or lock the file there ends
+    the turn with `turn_setup_failed`, as a transcript failure does (§1).
+  - **After a failed setup** (critic CR-69). When that setup fails after the lock is taken, on the
+    transcript, the session keeps the lock until it is closed, cancelled or dropped, as for any
+    session lock. The setup of a later turn does not open the lock file again and creates only
+    what is still missing (§1): opening it a second time would find the lock held by the session
+    itself, since locks are per open file, and would fail every later turn. Unlike a failure at
+    start, which releases the lock because no session opens (§1, Q-resumestorage-01), the session
+    stays open here and keeps the lock that marks it open (C001-INV-10). Once its transcript
+    exists, for example when only a fork's copy failed, the held lock makes a resume, or a
+    continue that finds that transcript, fail with `Error::SessionInUse` instead of taking the
+    session; a file at the transcript's path that is no transcript is found by no lookup (§4).
 - **Update locks.** Read-modify-write of `settings.json`, `permissions.json` and `trust.json`
   takes an exclusive lock on the matching `.lock` file. It tries once (`try_lock`); when the lock
   is held, it waits for the exclusive lock with the operating system's blocking lock call

@@ -45,11 +45,11 @@ stateDiagram-v2
 
 | From | Event | Guard | To | Effect |
 |---|---|---|---|---|
-| Idle | user message sent, or turn ended with pending inputs | session open | SettingUp | Record answered message IDs (C001-REQ-0114) |
+| Idle | user message sent, or turn ended with pending inputs | session open | SettingUp | Record answered message IDs (C001-REQ-0114); reload permission settings (C001-REQ-0834); then, at the first turn of a new persisted session, and at each later turn while its transcript does not exist, create `projects/<key>/` with `project.json` and `sessions/`, take its session lock unless the session already holds it, then create its transcript (C001-REQ-0901, Q-transcriptcreate-01; C001-IF-010 §1, §5; [architecture.md](../60-architecture/architecture.md) §6.2) |
 | SettingUp | turn start | budget set and cumulative cost ≥ budget | Ending | subtype `error_max_budget_usd`, terminal `budget_exhausted`, no request (C001-REQ-0134) |
-| SettingUp | key helper failed 3 times, or another failure before the first request | — | Ending | subtype `error_during_execution`, terminal `turn_setup_failed` (C001-REQ-0145, C001-REQ-0210) |
+| SettingUp | key helper failed 3 times, files of a new session not created, record of the turn's user message not appended, or another failure before the first request | — | Ending | subtype `error_during_execution`, terminal `turn_setup_failed`; the turn's user message is added neither to the history nor to the transcript (C001-REQ-0145, C001-REQ-0210, C001-REQ-0901; C001-IF-010 §1; [architecture.md](../60-architecture/architecture.md) §6.2) |
 | SettingUp | turn start | context size of latest response ≥ threshold | Compacting | See §6 (C001-REQ-1001) |
-| SettingUp | turn start | otherwise | Requesting | Reload permission settings (C001-REQ-0834); send agent-loop request |
+| SettingUp | turn start | otherwise | Requesting | Append the record of the turn's user message (persisted session, C001-REQ-0903), then add the message to the history, then send agent-loop request |
 | Requesting | transient failure before any assistant message emitted | retries left | Requesting | Emit API retry message, back off (C001-REQ-0221, C001-REQ-0222) |
 | Requesting | HTTP 529 after last retry, or stop `refusal` | untried fallback left | Requesting | Switch model for the session (C001-REQ-0214, C001-REQ-0215) |
 | Requesting | stop `pause_turn` | below max turns and budget | Requesting | Resend with paused content unchanged (C001-REQ-0108) |
@@ -71,7 +71,7 @@ stateDiagram-v2
 | Compacting | summary applied | — | Requesting | §6 |
 | Compacting | summary request failed | — | Ending | terminal `api_error`, no compact boundary (C001-REQ-1015) |
 | Compacting | refill breaker | 3 refilling compactions in the turn | Ending | `error_during_execution`, terminal `rapid_refill_breaker`, errors list stating the cause (C001-REQ-1014) |
-| Ending | — | — | Idle | Error tool result for every unanswered call (C001-REQ-0138); transcript `turn_end` record (C001-REQ-0904); emit the one result message (C001-REQ-0127); pending inputs start a new turn unless closing (C001-REQ-0113, C001-REQ-0142) |
+| Ending | — | — | Idle | Error tool result for every unanswered call (C001-REQ-0138); transcript `turn_end` record (C001-REQ-0904) when the session's transcript exists; a turn whose setup could not create it records nothing (C001-IF-010 §1); emit the one result message (C001-REQ-0127); pending inputs start a new turn unless closing (C001-REQ-0113, C001-REQ-0142) |
 | any active state | cancel, or stream or `Client` dropped | — | Cancelled | Stop request and tools; no result; stream ends with `Error::Cancelled` for cancel (C001-REQ-0140, C001-REQ-0141) |
 
 **Terminal reasons by cause** (C001-REQ-0130): `completed` (§1 end rows), `max_turns`,
@@ -221,9 +221,9 @@ Owner: C001-COMP-003 with C001-COMP-007 (storage and lock).
 ```mermaid
 stateDiagram-v2
   [*] --> Resolving
-  Resolving --> Failed : session not found, or invalid prompt of query()
+  Resolving --> Failed : storage directory not resolvable, session not found, or invalid prompt of query()
   Resolving --> Opening : new, continued, resumed or forked session
-  Opening --> Failed : session in use, recorded directory missing, missing credential, invalid ANTHROPIC_BASE_URL, bypass refused, storage error
+  Opening --> Failed : session in use, transcript unreadable, recorded directory missing, missing credential, invalid ANTHROPIC_BASE_URL, invalid proxy value, bypass refused, storage error
   Opening --> Idle : init message emitted
   Idle --> TurnRunning : user message
   TurnRunning --> Idle : result message
@@ -241,17 +241,22 @@ stateDiagram-v2
 
 | From | Event | Guard | To | Effect |
 |---|---|---|---|---|
-| Resolving | start | `resume` ID not a UUID or no transcript in any project | Failed | `Error::SessionNotFound` (C001-REQ-0918, C001-REQ-0920) |
+| Resolving | start | persisted session, new, resumed, continued or forked; no `storage_dir` option and no home directory | Failed | `Error::Storage`, ERR-STO-001 (`cannot use ~/.oxigent: no home directory`), before the session lookup and any model request; the storage directory is resolved first (C001-REQ-0808, C001-REQ-0901; C001-IF-010 §1) |
+| Resolving | start | `resume` ID not a UUID or no transcript in any project (a directory that cannot be read counts as holding none, C001-IF-010 §4) | Failed | `Error::SessionNotFound` (C001-REQ-0918, C001-REQ-0920) |
 | Resolving | start | `continue`, none for the directory, `require_existing_session` unset | Opening | New session (C001-REQ-0909) |
 | Resolving | start | `continue`, none for the directory, `require_existing_session` set | Failed | `Error::SessionNotFound` before the first model request (C001-REQ-0928, C001-REQ-1229) |
 | Resolving | `query()` start | prompt holds an image with empty or invalid base64 data | Failed | `Error::InvalidInput` as the only item; no session created (C001-REQ-0153) |
-| Opening | start | resume without fork and the session lock is held | Failed | `Error::SessionInUse` (C001-REQ-0919) |
+| Opening | start | resume, or continue that found its transcript, without fork, and the session lock is held | Failed | `Error::SessionInUse` (C001-REQ-0919; C001-IF-010 §5) |
+| Opening | start | resume, or continue that found its transcript, without fork, persistence on or off: the session lock file cannot be opened, created or locked for a reason other than a lock held elsewhere; or, persisted, the interrupted-call result cannot be appended to the transcript | Failed | `Error::Storage` (ERR-STO-001) naming the path, before any model request; a lock already taken is released (C001-REQ-0901, C001-REQ-0917; C001-IF-010 §1, §5; Q-resumestorage-01) |
+| Opening | start | resume, continue that found its transcript, or fork; the transcript cannot be read, or holds an invalid line other than a cut last line or a record of an unknown kind (C001-IF-009) | Failed | `Error::TranscriptUnreadable`, ERR-SES-004, before any model request; a lock already taken is released (C001-REQ-0911, C001-NFR-009) |
+| Opening | start | permission mode `bypassPermissions` would take effect and the process runs with effective user ID 0 (Linux, macOS) | Failed | `Error::BypassNotAllowed` with reason `RunningAsRoot`, ERR-PERM-002, before any model request (C001-REQ-0708; C001-IF-001 §3) |
 | Opening | start | resume or continue, forked or not; the working directory recorded in the transcript no longer exists or is not a directory | Failed | `Error::Config` `DirectoryNotFound`, ERR-CFG-004, before any model request (C001-REQ-0929; C001-IF-001 §10) |
-| Opening | start | fork | Idle | New ID; copy records written so far; original untouched, its lock not taken; the recorded working directory becomes the primary working directory, with warning ERR-DIAG-015 when the query's working directory differs (C001-REQ-0921, C001-REQ-0922, C001-REQ-0924, C001-REQ-0929, C001-REQ-0930; C001-IF-001 §10) |
-| Opening | start | resume or continue | Idle | Take lock; the recorded working directory becomes the primary working directory, with warning ERR-DIAG-015 when the query's working directory differs; settings, trust and project context of that directory; restore history from last compaction, system prompt, model, mode, totals; close dangling tool call (C001-REQ-0912 to C001-REQ-0917, C001-REQ-0929, C001-REQ-0930; C001-IF-001 §10) |
+| Opening | start | fork | Idle | New ID; copy records written so far; original untouched, its lock not taken; the recorded working directory becomes the primary working directory, with warning ERR-DIAG-015 when the query's working directory differs (C001-REQ-0921, C001-REQ-0922, C001-REQ-0924, C001-REQ-0929, C001-REQ-0930; C001-IF-001 §10); the copy is written at the first turn's setup (§1) |
+| Opening | start | resume or continue | Idle | Take lock, persistence on or off (C001-IF-010 §5); the recorded working directory becomes the primary working directory, with warning ERR-DIAG-015 when the query's working directory differs; settings, trust and project context of that directory; restore history from last compaction, system prompt, model, mode, totals; close dangling tool call (C001-REQ-0912 to C001-REQ-0917, C001-REQ-0929, C001-REQ-0930; C001-IF-001 §10) |
 | Opening | start | no credential source set to a non-empty value | Failed | `Error::MissingCredential` (C001-REQ-0206) |
 | Opening | start | no `base_url` option; `ANTHROPIC_BASE_URL` non-empty and not an absolute http or https URL | Failed | `Error::Config`, ERR-CFG-016 (C001-REQ-0237) |
-| Opening | start | — | Idle | Settings and trust (§4), project context, `session_start` record, init message first (C001-REQ-0119, C001-REQ-0901) |
+| Opening | start | a non-empty `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY` or `http_proxy` value of the merged environment is not an absolute http or https URL with a host, whatever the base URL's scheme and the WebFetch opt-in | Failed | `Error::Config` `UnsupportedProxyValue`, ERR-CFG-021, naming the first rejected variable as it is set and never its value, before any model request (C001-REQ-0239; C001-IF-014 §2 "Proxy value check") |
+| Opening | start | — | Idle | Settings and trust (§4), project context, new session ID, init message first (C001-REQ-0119, C001-REQ-0902); the transcript with its `session_start` record is created at the first turn's setup, not here (§1, C001-REQ-0901) |
 | Idle, TurnRunning | `send` with an image with empty or invalid base64 data | — | unchanged | `Error::InvalidInput`; the message is not added and no turn starts or joins (C001-REQ-0153) |
 | Closing, Closed, Cancelled | `send` or `interrupt` | — | unchanged | `Error::SessionClosed` (C001-REQ-0143) |
 | Closing | — | — | Closed | Interrupt running turn, its result is the last message; no new turn (C001-REQ-0142) |

@@ -63,7 +63,7 @@ are listed per capability in the next section.
 | C001-CAP-06 Web tools | [CAP-06-web-tools](20-capabilities/CAP-06-web-tools/stories.md) | C001-US-0601 to C001-US-0603 | C001-REQ-0601 to C001-REQ-0635 (35) | 35 | 93 |
 | C001-CAP-07 Permissions | [CAP-07-permissions](20-capabilities/CAP-07-permissions/stories.md) | C001-US-0701 to C001-US-0708 | C001-REQ-0701 to C001-REQ-0772 (72) | 72 | 105 |
 | C001-CAP-08 Settings and workspace trust | [CAP-08-settings-and-workspace-trust](20-capabilities/CAP-08-settings-and-workspace-trust/stories.md) | C001-US-0801 to C001-US-0807 | C001-REQ-0801 to C001-REQ-0836 (36) | 36 | 60 |
-| C001-CAP-09 Sessions | [CAP-09-sessions](20-capabilities/CAP-09-sessions/stories.md) | C001-US-0901 to C001-US-0905 | C001-REQ-0901 to C001-REQ-0930 (30) | 30 | 45 |
+| C001-CAP-09 Sessions | [CAP-09-sessions](20-capabilities/CAP-09-sessions/stories.md) | C001-US-0901 to C001-US-0905 | C001-REQ-0901 to C001-REQ-0930 (30) | 30 | 48 |
 | C001-CAP-10 Context compaction | [CAP-10-context-compaction](20-capabilities/CAP-10-context-compaction/stories.md) | C001-US-1001 to C001-US-1004 | C001-REQ-1001 to C001-REQ-1018 (18) | 18 | 55 |
 | C001-CAP-11 System prompt and project context | [CAP-11-system-prompt-and-project-context](20-capabilities/CAP-11-system-prompt-and-project-context/stories.md) | C001-US-1101 to C001-US-1103 | C001-REQ-1101 to C001-REQ-1112 (12) | 12 | 37 |
 | C001-CAP-12 CLI app | [CAP-12-cli-app](20-capabilities/CAP-12-cli-app/stories.md) | C001-US-1201 to C001-US-1210 | C001-REQ-1201 to C001-REQ-1248 (48) | 48 | 133 |
@@ -90,7 +90,7 @@ inside its own block, after its highest ID.
 | C001-CAP-12 | `C001-TS-1201` to `C001-TS-1299`, overflow `C001-TS-1300` to `C001-TS-1399` | CHG-001 has twelve capabilities, so no other capability claims the overflow block |
 
 ## ID counts
-All counts date from the D-014 / D-015 revision (Q-streamevent-01, CR-59), 2026-12-02. US, REQ, NFR and TS come from `sdd trace 001`; the other types are counted from their defining tables, headings or bullets. AC counts one criterion per requirement. Live counts come from `sdd trace 001`.
+All counts date from the D-016 to D-018 revision (Q-resumestorage-01, Round 28), 2026-12-02, and its re-review fixes of 2026-12-03 (critic CR-61 and CR-64: C001-TS-0947 and C001-TS-0948 in C001-CAP-09). US, REQ, NFR and TS come from `sdd trace 001`; the other types are counted from their defining tables, headings or bullets. AC counts one criterion per requirement. Live counts come from `sdd trace 001`.
 
 | Type | Count |
 |---|---|
@@ -104,7 +104,7 @@ All counts date from the D-014 / D-015 revision (Q-streamevent-01, CR-59), 2026-
 | REQ | 457 |
 | NFR | 16 |
 | AC | 457 |
-| TS | 971 |
+| TS | 974 |
 | INV | 15 |
 | IF | 15 |
 | COMP | 16 |

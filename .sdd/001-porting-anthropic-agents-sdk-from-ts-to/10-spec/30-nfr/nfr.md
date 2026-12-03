@@ -104,7 +104,7 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 - **Statement:** IF the process is killed while a session runs, THEN THE runtime SHALL resume that session with every transcript record whose write completed before the kill, within the threshold.
 - **Metric:** share of kill-injection runs in which resuming the session succeeds without error and the restored history holds every record completed before the kill; only the record being written at the kill may be missing.
 - **Threshold:** 100 % of runs.
-- **Method:** integration test: a child process runs a scripted multi-turn session with the mocked model client and tool calls; the parent kills it (SIGKILL on Linux and macOS, `TerminateProcess` on Windows) at a random point; the test then resumes the session and compares the history with the records the child reported as completed; 200 runs per platform.
+- **Method:** integration test: a child process runs a scripted multi-turn session with the mocked model client and tool calls; the parent kills it (SIGKILL on Linux and macOS, `TerminateProcess` on Windows) at a random point after the child has reported its first completed transcript record; the test then resumes the session and compares the history with the records the child reported as completed; 200 runs per platform. A session killed before its first turn's setup has no transcript; its resume fails with session-not-found (C001-REQ-0918), and no record was written to lose.
 - **Environment:** CI matrix: Linux, macOS, Windows.
 - **Rationale:** C001-US-0901, C001-US-0903; RC-09 (a resumed session does not rerun a tool that was running when the process died); RC-41 (a terminated turn is left unrecorded).
 - **DoD:** C001-DOD-023 — evidence type: test-report.

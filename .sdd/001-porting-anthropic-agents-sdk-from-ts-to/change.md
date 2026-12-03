@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:87e518f323dfa11d6bdb16ba57b5bfcd46edaa563db929d864b099ba6f66adc5", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:0de1d93636eb80e248f1dc3b26787ed23b6f5024a321946a9fcabc0215bc8d04", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:cc9de302b5896b2dc551cfb26c8a9f03fff5521353ee4b9428add4fd587c7961", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:0de1d93636eb80e248f1dc3b26787ed23b6f5024a321946a9fcabc0215bc8d04", approved_at: 2026-12-02, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -56,3 +56,5 @@ waivers: []
 | 2026-12-02 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-02 | G3 (plan) | **Revise** | "D-014, D-015 (P-01 2026-12-02): re-map after the 10-spec revision; C001-T-125 copies message.schema.json into schemas/v1/ and runs C001-TS-01111 as written plus C001-TS-01112..01114; C001-TS-02096 at module level in C001-T-127 (request.rs); 60-test-plan, 10-strategy and handoff updated" | none | unavailable |
 | 2026-12-02 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-02 | G2 (spec) | **Revise** | "D-016, D-017, D-018 (P-01 2026-12-02): D-016 move C001-TS-0906 and C001-TS-0909 from C001-T-067 to C001-T-069 and the compaction row of C001-TS-0908 to C001-T-074, update verified_by and 60-test-plan; D-017 the transcript and its sessions directory are created at the first turn's setup, so a failure there is a turn_setup_failed result (C001-TS-01088 as written), ERR-STO-001 and C001-IF-010 section 1 keep Error::Storage for a storage directory that cannot be resolved at start; D-018 C001-TS-01099 Given gains session persistence is off" | none | unavailable |
+| 2026-12-03 | G2 (spec) | **Approved** | "Approve" | none | unavailable |

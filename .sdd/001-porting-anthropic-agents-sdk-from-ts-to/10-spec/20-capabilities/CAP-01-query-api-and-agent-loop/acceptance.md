@@ -1130,6 +1130,8 @@ Scenario: C001-TS-01088 — A failure before the first model request
   Then the result message has subtype "error_during_execution" and terminal reason "turn_setup_failed"
   And its errors list names the session directory path and the mock model client received no request
 ```
+The session directory is `projects/<key>/sessions/` of C001-IF-010 §2, under a temporary storage
+directory set with the storage-directory option.
 ```gherkin
 @mock-model
 Scenario: C001-TS-01089 — A failure after the first model request
@@ -1258,6 +1260,7 @@ Scenario: C001-TS-01098 — Diagnostic records hold no secret
 @mock-model
 Scenario: C001-TS-01099 — Enabled but unrouted diagnostics stay in the process
   Given diagnostics are enabled at the debug level without a route, and the model in use has no price
+  And session persistence is off
   When the developer runs query() in a child test process whose standard output and standard error are captured
   Then the captured standard output and standard error are empty
   And no file was created outside the working directory and no network connection was opened

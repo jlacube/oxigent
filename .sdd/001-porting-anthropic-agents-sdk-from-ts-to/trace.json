@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-02T17:19:43.174Z",
+  "generated_at": "2026-12-03T00:10:55.376Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -360,13 +360,13 @@
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
       "line": 1124,
       "title": "A failure outside the API and the tools ends the turn with error_during_execution",
-      "content_hash": "sha256:0a54330d1b32995936c3dcf3fd61fec7a4ad8c66928817e846d5606cf6370d86"
+      "content_hash": "sha256:6288680b872b507d094c64b80ef68872bd73cf6321faabe7e6a5084a26741422"
     },
     {
       "id": "C001-AC-0146.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1144,
+      "line": 1146,
       "title": "Recoverable failures never panic",
       "content_hash": "sha256:3706479be7b17b431c9ccf98ab92fff95035d819150e9260774e0bd3b9dfff96"
     },
@@ -374,7 +374,7 @@
       "id": "C001-AC-0147.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1165,
+      "line": 1167,
       "title": "A missing or non-directory working or additional directory is a typed configuration error",
       "content_hash": "sha256:11e9ccdede166c9e2008455937d61af47f68e8e7697f6700f28c49512e4de7f5"
     },
@@ -382,7 +382,7 @@
       "id": "C001-AC-0148.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1184,
+      "line": 1186,
       "title": "Without a working directory the process directory at build time is used",
       "content_hash": "sha256:dd18e26b3a8295cdd8b5cfa7f478365faa763c1da285316650dd325dab3b09f0"
     },
@@ -390,7 +390,7 @@
       "id": "C001-AC-0149.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1196,
+      "line": 1198,
       "title": "Relative additional directories resolve against the working directory",
       "content_hash": "sha256:122bb57a95c7323c218b6fe9919f0994c4d6bf4e13e7cec118e5034a219f9719"
     },
@@ -398,7 +398,7 @@
       "id": "C001-AC-0150.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1212,
+      "line": 1214,
       "title": "The core options are typed settings of the builder",
       "content_hash": "sha256:b396487c86373702e07dce91c8a203f936e33f91df71288b98abf76fe0d4bc8d"
     },
@@ -406,7 +406,7 @@
       "id": "C001-AC-0151.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1228,
+      "line": 1230,
       "title": "With diagnostics on, warnings and debug traces arrive as records with level, message and session ID",
       "content_hash": "sha256:a62e69f29645615c0b1a84171ec5925b579edb7fb49203f2c2f9f867c89d7ccd"
     },
@@ -414,15 +414,15 @@
       "id": "C001-AC-0152.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1256,
+      "line": 1258,
       "title": "Unrouted diagnostics reach no standard stream, file or network endpoint",
-      "content_hash": "sha256:63ed4047fd020e8cdbb41a42a97a03bff1ea4b2b8afc8865a58b1d10cf031229"
+      "content_hash": "sha256:53d4a4faf9cb93d43a2d53cbb60a9c641a2eb4ec3374be82c747ed8a18e7295e"
     },
     {
       "id": "C001-AC-0153.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1275,
+      "line": 1278,
       "title": "An image with empty or non-base64 data is rejected before any model request and is not added to the session",
       "content_hash": "sha256:1fd50ce590b9edc8b6bc9440b44ba5901a2c1c84415565c8e0cf77ff97c762b7"
     },
@@ -430,7 +430,7 @@
       "id": "C001-AC-0154.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1310,
+      "line": 1313,
       "title": "Closing a closing, closed or cancelled session completes without an error and without a further message",
       "content_hash": "sha256:3d825c03af2b595213175400e2ea7bf1940000a38e11a9272d0810ca1da83a0d"
     },
@@ -2798,15 +2798,15 @@
       "id": "C001-AC-0901.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 29,
+      "line": 33,
       "title": "A new session gets a transcript and a new UUID",
-      "content_hash": "sha256:e1c5240bc25536a05ae394facfbb94f6dd1f54b9bc47b5e141530834b844397f"
+      "content_hash": "sha256:966221f2f9945d420d5abc2bda1d6a793fcaf0eb0d826a2662ac73916f84eb95"
     },
     {
       "id": "C001-AC-0902.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 47,
+      "line": 89,
       "title": "Init and every result message carry the session ID",
       "content_hash": "sha256:59a26121280aa5744640694e8b080b5bdb9ecb880c2cb2d1f2a80db5ffe73127"
     },
@@ -2814,15 +2814,15 @@
       "id": "C001-AC-0903.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 58,
+      "line": 100,
       "title": "Each completed message is appended before the next request or the end of the turn",
-      "content_hash": "sha256:1740f5431722115c4ec8b7cdfc187943ddf0b5e1b968fecfdd95bb49f914b2da"
+      "content_hash": "sha256:0165e5b1f067ed2921fb1b0b92d3d9a94f4e660db8454ac90508c3866e997803"
     },
     {
       "id": "C001-AC-0904.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 83,
+      "line": 128,
       "title": "Resume metadata is recorded at the end of each turn",
       "content_hash": "sha256:f11f3ad4c0c2c153b45a1acfe98b199edee05f07f47425ad79f8eaec94f768df"
     },
@@ -2830,7 +2830,7 @@
       "id": "C001-AC-0905.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 95,
+      "line": 140,
       "title": "Transcripts are JSON Lines in the documented record format",
       "content_hash": "sha256:159647043982152a9bdb7a0d310b154be4c18624ff067dc3645dcbe05636ea18"
     },
@@ -2838,7 +2838,7 @@
       "id": "C001-AC-0906.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 114,
+      "line": 159,
       "title": "Transcripts are keyed by the canonical working directory",
       "content_hash": "sha256:d603e3419caa38623b1d3b7812eb49f7b0ad0dce98475aaf58bf8172963f9cc0"
     },
@@ -2846,7 +2846,7 @@
       "id": "C001-AC-0907.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 133,
+      "line": 178,
       "title": "Transcripts and spilled outputs are owner-only on Linux and macOS",
       "content_hash": "sha256:e5c985890ffe8e65c026d3e7fcc5d4571aa7a63696b36bfcaead3edcd3d54309"
     },
@@ -2854,7 +2854,7 @@
       "id": "C001-AC-0908.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 144,
+      "line": 189,
       "title": "Continue resumes the last-updated session of the directory",
       "content_hash": "sha256:f34a5786e94306f865025ecfd5460f174206323a3af7dc87c497ebae385b507a"
     },
@@ -2862,7 +2862,7 @@
       "id": "C001-AC-0909.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 163,
+      "line": 208,
       "title": "Continue without the require-existing-session option and with no earlier session starts a new one",
       "content_hash": "sha256:2a641f6f60386e2a7c995ef48a9a87714462a61bb4c274046f6d3f412d50af03"
     },
@@ -2870,7 +2870,7 @@
       "id": "C001-AC-0910.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 182,
+      "line": 227,
       "title": "Continue and resume together fail before any request",
       "content_hash": "sha256:c8b60eb7463ba258f373ef5be649d76f98dc50a6a2aacc270b119233200fa0ef"
     },
@@ -2878,15 +2878,15 @@
       "id": "C001-AC-0911.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 224,
+      "line": 269,
       "title": "Resume appends under the same session ID",
-      "content_hash": "sha256:c7dbbd94e2cfdded2f2185b303bd692d97f0795da174733dc1a4e89b09b51ca5"
+      "content_hash": "sha256:d091d766cc1a76c2b2149733262cf1466499ede12852f510f9e23ef69a7bbd04"
     },
     {
       "id": "C001-AC-0912.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 244,
+      "line": 308,
       "title": "The model receives history from the last compaction summary onward",
       "content_hash": "sha256:6586eff5a8763773b4fddf8d3cc54d04e25ad9371c9d35a71ff986be4f4b2785"
     },
@@ -2894,7 +2894,7 @@
       "id": "C001-AC-0913.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 260,
+      "line": 324,
       "title": "Model and permission mode are restored unless the options set them",
       "content_hash": "sha256:6d08a4738cad3ca8c4ad6ba9b38e30bbe87a87d315e380df3669ca2cb8a6005a"
     },
@@ -2902,7 +2902,7 @@
       "id": "C001-AC-0914.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 278,
+      "line": 342,
       "title": "A recorded bypassPermissions mode needs the opt-in of the resuming query",
       "content_hash": "sha256:5041509d21674ddd354bdda5137d98fa9c4e57b7d746315a0872d9f25d16b16b"
     },
@@ -2910,7 +2910,7 @@
       "id": "C001-AC-0915.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 296,
+      "line": 360,
       "title": "Usage totals continue from the recorded totals",
       "content_hash": "sha256:e44fd7cc491566d39cb78cad425a4395e86129a41c265d4a6e8f323359464e3e"
     },
@@ -2918,7 +2918,7 @@
       "id": "C001-AC-0916.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 312,
+      "line": 376,
       "title": "Tools, directories and rules come from the resuming query",
       "content_hash": "sha256:df8ca19b773eb8654115bfcd739c70564c322a1e44c05b20135c9fd5803b98fb"
     },
@@ -2926,7 +2926,7 @@
       "id": "C001-AC-0917.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 325,
+      "line": 389,
       "title": "An interrupted tool call is closed with an error result, not rerun",
       "content_hash": "sha256:9f3da6625466f36ff3b17b67f0909e5b65ff9bef174676f6030f79dcefc9aea7"
     },
@@ -2934,7 +2934,7 @@
       "id": "C001-AC-0918.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 339,
+      "line": 403,
       "title": "An invalid or unknown session ID fails with session-not-found",
       "content_hash": "sha256:0ae59144b06b410626230fb8d2fe4caf0faacd61c4b465fbef8447e8daee6c6e"
     },
@@ -2942,7 +2942,7 @@
       "id": "C001-AC-0919.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 359,
+      "line": 423,
       "title": "A session held open elsewhere cannot be resumed without forking",
       "content_hash": "sha256:ce5f5f8d23b324aace63518fcfac6f78f034545ab8070ac3d2999a0227b6c588"
     },
@@ -2950,7 +2950,7 @@
       "id": "C001-AC-0920.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 395,
+      "line": 459,
       "title": "Resume finds a session of any working directory",
       "content_hash": "sha256:121c59a8a72b51e8feedb9bd14411c40b2e9ca7245dcb1a2fa9ede9d176361a6"
     },
@@ -2958,7 +2958,7 @@
       "id": "C001-AC-0921.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 476,
+      "line": 540,
       "title": "Fork starts a new session holding a copy of the history",
       "content_hash": "sha256:a4a9eee66210792d1cb8eb4f3214b215012d7b7b2eab18b88fadd208a2126e30"
     },
@@ -2966,7 +2966,7 @@
       "id": "C001-AC-0922.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 493,
+      "line": 557,
       "title": "Forking leaves the original transcript unchanged",
       "content_hash": "sha256:219e42dc1f2f005ff3931ded429f0de664c8d65a564d0898e7f5435a065809b9"
     },
@@ -2974,7 +2974,7 @@
       "id": "C001-AC-0923.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 503,
+      "line": 567,
       "title": "Fork without a session to fork fails",
       "content_hash": "sha256:5311890382e04c463be91f541e863c999b1d9c6b235c08f69edd5657b8c39099"
     },
@@ -2982,7 +2982,7 @@
       "id": "C001-AC-0924.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 514,
+      "line": 578,
       "title": "A session in use can be forked from the records written so far",
       "content_hash": "sha256:5ed7e8955e83a83de20ac6dd97ada9f515f0666aa532b18ab085409478d3a247"
     },
@@ -2990,7 +2990,7 @@
       "id": "C001-AC-0925.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 526,
+      "line": 590,
       "title": "Persistence off writes no transcript",
       "content_hash": "sha256:15bdaaaa71e1dbfcd097af75e498cc47b8eba5def46929f5c1cc0f9dae4d40ff"
     },
@@ -2998,7 +2998,7 @@
       "id": "C001-AC-0926.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 536,
+      "line": 600,
       "title": "Spilled outputs go to a per-query temporary directory outside `~/.oxigent`",
       "content_hash": "sha256:cc487334ffba9ef8d24416aafe3e219cb8a2c1081a32787140796c1dc19e03b1"
     },
@@ -3006,7 +3006,7 @@
       "id": "C001-AC-0927.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 554,
+      "line": 618,
       "title": "The spill directory is deleted when the query ends",
       "content_hash": "sha256:65ac9e1c921674b49dcde450ec82563889df778ad944c2702554d34a611f901a"
     },
@@ -3014,7 +3014,7 @@
       "id": "C001-AC-0928.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 194,
+      "line": 239,
       "title": "With require-existing-session, continue with no session of the directory fails with session-not-found before any request",
       "content_hash": "sha256:9271b19635409cb77f18586391abcd44e1f2d44523cfe9d2401e74a6f2342a50"
     },
@@ -3022,7 +3022,7 @@
       "id": "C001-AC-0929.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 407,
+      "line": 471,
       "title": "A resumed or forked session runs in the working directory recorded in its transcript",
       "content_hash": "sha256:6a974c1228e898e3e0744d2644e6dc61fd860ecba184f86f52edeabe1c074447"
     },
@@ -3030,7 +3030,7 @@
       "id": "C001-AC-0930.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 459,
+      "line": 523,
       "title": "A resume or fork from another working directory emits a warning that names both directories",
       "content_hash": "sha256:e4e05f84a2b6ac86b3a7bbbd49586738ffb85121d6f9b74dc52fcf8889fa1754"
     },
@@ -3960,7 +3960,7 @@
       "file": "10-spec/60-architecture/architecture.md",
       "line": 98,
       "title": "Session store",
-      "content_hash": "sha256:fd76de1a13ec1d99497b36e124cd9f13cbefe5e071da71c5d60a2a77ecb9fda2"
+      "content_hash": "sha256:f079550657f9ceafed92fbb024dabd16a8c65e554f545bba69f0620bc36810d2"
     },
     {
       "id": "C001-COMP-008",
@@ -4626,7 +4626,7 @@
       "file": "10-spec/50-interfaces/README.md",
       "line": 12,
       "title": "`oxigent` facade public Rust API",
-      "content_hash": "sha256:73fe5bc76d797db3273100df5f8f75f97fcda00ef05c16328645d47faeb386c0"
+      "content_hash": "sha256:cd496afb01a058d25399b8380366c81ef6a7bc8a26d53c2d7630cc29285a0c1a"
     },
     {
       "id": "C001-IF-002",
@@ -4698,7 +4698,7 @@
       "file": "10-spec/50-interfaces/README.md",
       "line": 21,
       "title": "Storage directory layout and file conventions",
-      "content_hash": "sha256:0a0d10d6b7eda6601049c644c7fc6f95827c5aa0e5a2a0d81622f1a08ebb95d4"
+      "content_hash": "sha256:3958b0486872d7e1af6076c86dc5c6f04e5f7b39fca554cf73938d7d3caea37e"
     },
     {
       "id": "C001-IF-011",
@@ -4978,7 +4978,7 @@
       "file": "10-spec/30-nfr/nfr.md",
       "line": 102,
       "title": "Session transcripts survive process termination",
-      "content_hash": "sha256:80ade876e87af778d13087bf37651d723df7e57344428a81c34b4bbc6897d47e"
+      "content_hash": "sha256:49aea016b829bcdae6de363bef38be51947b3597a6743a07802301f93c7b2416"
     },
     {
       "id": "C001-NFR-009",
@@ -5642,7 +5642,7 @@
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md",
       "line": 382,
       "title": "Report other turn failures in the result",
-      "content_hash": "sha256:942edfc78996f096d0a2b26813238f85e803c66a39d72382683d333ad764e4df"
+      "content_hash": "sha256:6fc1837623d9b85adb76f836b7d8acd29294d4bc4381ab02e3fb5c2045aaff9a"
     },
     {
       "id": "C001-REQ-0146",
@@ -8082,7 +8082,7 @@
       "file": "10-spec/20-capabilities/CAP-09-sessions/requirements.md",
       "line": 22,
       "title": "Create a transcript for each new session",
-      "content_hash": "sha256:24a3cdbbc4fe1e56cef5cd3ea5a0e6c34505c290335ab43b7dff38a24f6d3756"
+      "content_hash": "sha256:f764f53a9aca5dd51c11daf4fcb2f6aee9de145ac5bcb356111ce64563ded4c2"
     },
     {
       "id": "C001-REQ-0902",
@@ -8106,7 +8106,7 @@
       "file": "10-spec/20-capabilities/CAP-09-sessions/requirements.md",
       "line": 46,
       "title": "Record the session metadata needed for resume",
-      "content_hash": "sha256:4b180736b23779ef76b14c3266ffb1c449b7c2d60374245415ba1bc809e9f471"
+      "content_hash": "sha256:eb6f044d444f00fb9f4193fe2331a6b04f77210ff7843b1d5d476bcc9477803e"
     },
     {
       "id": "C001-REQ-0905",
@@ -8210,7 +8210,7 @@
       "file": "10-spec/20-capabilities/CAP-09-sessions/requirements.md",
       "line": 162,
       "title": "Do not rerun an interrupted tool call",
-      "content_hash": "sha256:f2c34e2acbd47472458929f1f670d9574128e981c776c9732fd5e21f7f5e0264"
+      "content_hash": "sha256:c74f0daa00c8c9e9522195f09939497750c5eda6f8353d5414da9b45712af5de"
     },
     {
       "id": "C001-REQ-0918",
@@ -8226,7 +8226,7 @@
       "file": "10-spec/20-capabilities/CAP-09-sessions/requirements.md",
       "line": 178,
       "title": "A session open elsewhere cannot be resumed",
-      "content_hash": "sha256:d92a8df3cab996bbea7f8678ba3f28c0346494f4b06d562a2420471180436651"
+      "content_hash": "sha256:26ec848418afb6a3c7a9d8e8d084637f528f3832230b6480068122a9a65bc0bf"
     },
     {
       "id": "C001-REQ-0920",
@@ -8266,7 +8266,7 @@
       "file": "10-spec/20-capabilities/CAP-09-sessions/requirements.md",
       "line": 236,
       "title": "Fork a session that is open elsewhere",
-      "content_hash": "sha256:21129052e5585b97c53eb35be7b1662510eb4e26f078d9840948f3bdf751c2db"
+      "content_hash": "sha256:e1d8a22de83560888e9d19b3657b91ad59e78b8a29b567503cc84ef7dae18925"
     },
     {
       "id": "C001-REQ-0925",
@@ -9829,7 +9829,7 @@
       "line": 1,
       "title": "Session transcripts: creation, append and session metadata",
       "content_hash": "sha256:ae9219c0b0022c1294a8cc87cff2f183ebc4cc2298f3fc94e4845d07bd97eb2d",
-      "status": "todo"
+      "status": "blocked"
     },
     {
       "id": "C001-T-068",
@@ -10351,7 +10351,7 @@
       "line": 1,
       "title": "Protocol JSON scenarios recorded as built: unknown fields, null fields and unknown tool-result items",
       "content_hash": "sha256:111235d9800c481263d53978f6e749e6744cf773cbb6f3449f78bc198d10aa22",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-126",
@@ -10369,7 +10369,7 @@
       "line": 1,
       "title": "Leave out disabled thinking by the model table's rule",
       "content_hash": "sha256:f9bc7f99e26c1973cc04b557eac7d2a32392781b144b7d9946ac9ade38a01f8d",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-128",
@@ -10967,7 +10967,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 176,
       "title": "C001-TS-0901",
-      "content_hash": "sha256:178a88bb9e271d51d1dcc273bf6d0f3432b2a014caba67a85cf832e9498227ab"
+      "content_hash": "sha256:8b27015da9b4ef0290ed39d9c11616f2217759997dcc95a3f2500de8cea270d4"
     },
     {
       "id": "C001-TC-069",
@@ -10983,7 +10983,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 178,
       "title": "C001-TS-0916",
-      "content_hash": "sha256:40bc68da54c67638328a620d3b015782b2d66ee00019ab5b5b2b88bc40d0878c"
+      "content_hash": "sha256:0e7d9360d813ed99281d37f1bf6784c88c06cc0b0c02cb227d1f26746d2a1ed5"
     },
     {
       "id": "C001-TC-071",
@@ -14629,7 +14629,7 @@
       "id": "C001-TS-0901",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 31,
+      "line": 35,
       "title": "Transcript created for a new session",
       "content_hash": "sha256:88c38de5aa3a87528f7ca6980db91e2ed1edc17f99a631ab3f1053da6f912eef"
     },
@@ -14637,7 +14637,7 @@
       "id": "C001-TS-0902",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 38,
+      "line": 42,
       "title": "Concurrent new sessions get distinct IDs and transcripts",
       "content_hash": "sha256:829f30cfa59eea87d19708fd2ad115741d6a23928a7fd0cc580f4b0c4b8aeccc"
     },
@@ -14645,7 +14645,7 @@
       "id": "C001-TS-0903",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 49,
+      "line": 91,
       "title": "Session ID on init and results across turns",
       "content_hash": "sha256:93a4fb19df006b4ef4deb693a069be66bde130984aece9192dbb58da13bfc4e3"
     },
@@ -14653,7 +14653,7 @@
       "id": "C001-TS-0904",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 60,
+      "line": 102,
       "title": "Records of a turn with one tool call",
       "content_hash": "sha256:c439fa3e26b02b9bdcb5145de200686bd22a1fd5a76b91fed84012333cada92c"
     },
@@ -14661,7 +14661,7 @@
       "id": "C001-TS-0905",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 66,
+      "line": 108,
       "title": "The tool result is on disk when the next request is sent",
       "content_hash": "sha256:10eae15127d6d0c73b34ecb87fd5048a67b4a05975d2ee5758c31f76ac41d6d9"
     },
@@ -14669,7 +14669,7 @@
       "id": "C001-TS-0906",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 73,
+      "line": 115,
       "title": "Killed process keeps every completed record (C001-NFR-008)",
       "content_hash": "sha256:ea854a4070fe4ef7c1b558092c0d19a81c4702f41ead141363ac2157573d29d1"
     },
@@ -14677,7 +14677,7 @@
       "id": "C001-TS-0907",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 85,
+      "line": 130,
       "title": "Metadata after two turns",
       "content_hash": "sha256:5e2e92ab8a70f603dcaf501e46d5b5201f095fd2dd56985ee753a13a14eb7ece"
     },
@@ -14685,7 +14685,7 @@
       "id": "C001-TS-0908",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 97,
+      "line": 142,
       "title": "Every line is one documented record",
       "content_hash": "sha256:c0fc770cb02619d617fec2dac7484157a19caed65d46a93a3a88f2322d5eea05"
     },
@@ -14693,7 +14693,7 @@
       "id": "C001-TS-0909",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 104,
+      "line": 149,
       "title": "A truncated last line after a kill does not corrupt later appends",
       "content_hash": "sha256:8823f653a86cd78d2a1294048a0e17d04131a02a84de00de5bb7bb8a6c93b549"
     },
@@ -14701,7 +14701,7 @@
       "id": "C001-TS-0910",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 116,
+      "line": 161,
       "title": "Same key for every spelling of one directory",
       "content_hash": "sha256:8fd9cce788ddee6390c9af9b3c43d29f30069cc6d9af8f185245f0881773f1c8"
     },
@@ -14709,7 +14709,7 @@
       "id": "C001-TS-0911",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 135,
+      "line": 180,
       "title": "Modes under a permissive umask",
       "content_hash": "sha256:947e57ae25ffa94553e7985d77491a0dcc57803977282074bb2c65dac29986e0"
     },
@@ -14717,7 +14717,7 @@
       "id": "C001-TS-0912",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 146,
+      "line": 191,
       "title": "Most recent session of this directory wins",
       "content_hash": "sha256:a5e7e668a10f428300631072e0a1bb2d2edac20bead18f8fd18d0929104f9f83"
     },
@@ -14725,7 +14725,7 @@
       "id": "C001-TS-0913",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 154,
+      "line": 199,
       "title": "Resuming an older session makes it the most recent",
       "content_hash": "sha256:b1f28a8a7cc1f28acf6268e9fab858b4b28de7288df12046489b4d862b882ae3"
     },
@@ -14733,7 +14733,7 @@
       "id": "C001-TS-0914",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 165,
+      "line": 210,
       "title": "First continue in a directory",
       "content_hash": "sha256:13cc9630dc4f956a5870ea4e97850fc027f09e43e35716376aaeb8bd6b138d78"
     },
@@ -14741,7 +14741,7 @@
       "id": "C001-TS-0915",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 184,
+      "line": 229,
       "title": "Continue and resume both set",
       "content_hash": "sha256:26837d7d673819c6ad7b8ba76b605a75422e7c4e848c9ff14649b0e889902fe2"
     },
@@ -14749,7 +14749,7 @@
       "id": "C001-TS-0916",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 226,
+      "line": 271,
       "title": "Resumed turns join the existing transcript",
       "content_hash": "sha256:e21d1928d3f27cf5d5906e7c3bf7d40c37d5c961ddb0e4c3fb43862c431767f3"
     },
@@ -14757,7 +14757,7 @@
       "id": "C001-TS-0917",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 246,
+      "line": 310,
       "title": "Restored history",
       "content_hash": "sha256:5bc6a0c7b54e2d689fd0c86dbf5ead1381e188f88bed69f12d9943d827637928"
     },
@@ -14765,7 +14765,7 @@
       "id": "C001-TS-0918",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 262,
+      "line": 326,
       "title": "Restored model and mode",
       "content_hash": "sha256:87c777fcafaea57c454e0ab981d95ad3ec1947f8d2dbdc6d3481ceca9b23ac29"
     },
@@ -14773,7 +14773,7 @@
       "id": "C001-TS-0919",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 280,
+      "line": 344,
       "title": "Resuming a bypass session",
       "content_hash": "sha256:c73782afeef652920974359140917895a0df40b34bbf0b69083676c04a38fa2f"
     },
@@ -14781,7 +14781,7 @@
       "id": "C001-TS-0920",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 298,
+      "line": 362,
       "title": "Totals after resume or fork",
       "content_hash": "sha256:fc983a00193b6558c4481dccb5023b8be83cf27b43381141ab1a9a775772c1c4"
     },
@@ -14789,7 +14789,7 @@
       "id": "C001-TS-0921",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 314,
+      "line": 378,
       "title": "Grants of the original query are not restored",
       "content_hash": "sha256:21506e7fbc86f46bdca1e614dbe2ec7695b1b2f86a65b6c14ecb4ce02b947563"
     },
@@ -14797,7 +14797,7 @@
       "id": "C001-TS-0922",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 327,
+      "line": 391,
       "title": "Process killed while a tool ran",
       "content_hash": "sha256:ef2743e58ebda62a5dd4c57d74084f6e7129e40fc3c321b3d8d680f52e3aec60"
     },
@@ -14805,7 +14805,7 @@
       "id": "C001-TS-0923",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 341,
+      "line": 405,
       "title": "Resume with a bad session ID",
       "content_hash": "sha256:cb5f8c76cf8108afdaa31d7e76f139a2346be9d3e9ce6013aeb687412430238a"
     },
@@ -14813,7 +14813,7 @@
       "id": "C001-TS-0924",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 361,
+      "line": 425,
       "title": "Session in use",
       "content_hash": "sha256:65d44498a02ada63994685f3045ebf575dbedc18ac36c7117610ba9533ef1fa6"
     },
@@ -14821,7 +14821,7 @@
       "id": "C001-TS-0925",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 374,
+      "line": 438,
       "title": "Two simultaneous resumes, one winner",
       "content_hash": "sha256:244964f6fbb8fc257ced4c9c407d6b68db22d769a95ae03cdd1650a29291eed2"
     },
@@ -14829,7 +14829,7 @@
       "id": "C001-TS-0926",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 381,
+      "line": 445,
       "title": "A holder that ended releases the session",
       "content_hash": "sha256:aade7fda63b5687d2743a16a37203bbf565fa084b4b2e0016e72d8293ed02c54"
     },
@@ -14837,7 +14837,7 @@
       "id": "C001-TS-0927",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 397,
+      "line": 461,
       "title": "Session created in another directory",
       "content_hash": "sha256:c7af1582923ed6c84b36671b812b8ca0a07e33346839d993d82746cc0cfaf91b"
     },
@@ -14845,7 +14845,7 @@
       "id": "C001-TS-0928",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 478,
+      "line": 542,
       "title": "Fork with resume or continue",
       "content_hash": "sha256:405be7ab2f6e3a09f61e68789542f194134045a7d71a887c434e468897302f97"
     },
@@ -14853,7 +14853,7 @@
       "id": "C001-TS-0929",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 495,
+      "line": 559,
       "title": "Original bytes after a fork and later turns",
       "content_hash": "sha256:dc42dedc6e3da54d890e2d9138e961bcb723754aec0e1222948371c8b9c9d45a"
     },
@@ -14861,7 +14861,7 @@
       "id": "C001-TS-0930",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 505,
+      "line": 569,
       "title": "Fork option alone",
       "content_hash": "sha256:1ec26a94904989f6dd99329dd2d2e5624fbde2f2d66d118e7c925fc219f6826f"
     },
@@ -14869,7 +14869,7 @@
       "id": "C001-TS-0931",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 516,
+      "line": 580,
       "title": "Fork while another process writes",
       "content_hash": "sha256:81b230a38c1d32bd34e15d92130945032bac941e5f6e8d0b8eacf097e8ef0c3a"
     },
@@ -14877,7 +14877,7 @@
       "id": "C001-TS-0932",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 528,
+      "line": 592,
       "title": "Run without a transcript",
       "content_hash": "sha256:35cc876ffc37b6dbc675b4968a60ac403082abe150ba571e804e28dfadfab586"
     },
@@ -14885,7 +14885,7 @@
       "id": "C001-TS-0933",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 538,
+      "line": 602,
       "title": "Spill location with persistence off",
       "content_hash": "sha256:14d72160930d559e8d6ac583bb86c572f055e34f9759e5823c0f8ebd02ba1a64"
     },
@@ -14893,7 +14893,7 @@
       "id": "C001-TS-0934",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 546,
+      "line": 610,
       "title": "Concurrent queries do not share a spill directory",
       "content_hash": "sha256:f839c9ff86b3915526363a06697d02c49d404a17369d86275ae90c48aa29440b"
     },
@@ -14901,7 +14901,7 @@
       "id": "C001-TS-0935",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 556,
+      "line": 620,
       "title": "Spill directory removed at every end",
       "content_hash": "sha256:840af24558fda7e4bf3990869e477a100985a6c06dbf15c1cfb1733c25858a15"
     },
@@ -14909,7 +14909,7 @@
       "id": "C001-TS-0936",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 196,
+      "line": 241,
       "title": "Nothing to continue",
       "content_hash": "sha256:cb8762e8009956f544fd06a18b25210c3d1ff1ce539703850608b4c51c7f67a9"
     },
@@ -14917,7 +14917,7 @@
       "id": "C001-TS-0937",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 204,
+      "line": 249,
       "title": "An existing session is continued as usual",
       "content_hash": "sha256:7fc7e1bf1399853448a9f888b9b2138aacf6d9e339b719b32b495e72656e53bf"
     },
@@ -14925,7 +14925,7 @@
       "id": "C001-TS-0938",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 211,
+      "line": 256,
       "title": "The option alone has no effect",
       "content_hash": "sha256:c6ae794a95f94952e2c31a68d1f6d73e78963b587e16a8ceecfc8dbd3e57eb5f"
     },
@@ -14933,7 +14933,7 @@
       "id": "C001-TS-0939",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 174,
+      "line": 219,
       "title": "Compare continue with no earlier session with Claude Code",
       "content_hash": "sha256:f047e5c91de0618ddef2be8974a72ecfe1c5e563d719e0712f22e23dd8a0cb11"
     },
@@ -14941,7 +14941,7 @@
       "id": "C001-TS-0940",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 234,
+      "line": 279,
       "title": "A session resumed from another directory stays under its project key",
       "content_hash": "sha256:7f7a953e550d28dff95b77f7a1f6e8f403c47a2447ff5bc29d3d59433f270a1d"
     },
@@ -14949,7 +14949,7 @@
       "id": "C001-TS-0941",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 409,
+      "line": 473,
       "title": "Resume T from \"/work/b\" (<mode>)",
       "content_hash": "sha256:83b03726c7440f64a8eee832e0bbdda20d41ad0650cdcd5a9637d9b837ebe08b"
     },
@@ -14957,7 +14957,7 @@
       "id": "C001-TS-0942",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 424,
+      "line": 488,
       "title": "Settings, trust and the working-directory boundary come from the recorded directory",
       "content_hash": "sha256:3725597e30a81ff0084471de6eb6f4212271ec4b7b80e8acccbee207faff1344"
     },
@@ -14965,7 +14965,7 @@
       "id": "C001-TS-0943",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 433,
+      "line": 497,
       "title": "Tool selection and rules still come from the resuming query",
       "content_hash": "sha256:261879a8e50c21f07c3902c28a11fbee03192a0a0a3c3f9b8935f7ccced04997"
     },
@@ -14973,7 +14973,7 @@
       "id": "C001-TS-0944",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 461,
+      "line": 525,
       "title": "Warning for a query in <where>",
       "content_hash": "sha256:0c4e8e6f0fcadf58f0f1c497b5b5c11ddc280def584cf8982706a38771e30561"
     },
@@ -14981,9 +14981,33 @@
       "id": "C001-TS-0945",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
-      "line": 441,
+      "line": 505,
       "title": "Resume T after its recorded directory <change> (<mode>)",
       "content_hash": "sha256:188eac32532ba21e4ba4d06d818ff5ad2affeaf5e968baa3a8d032c67e53562e"
+    },
+    {
+      "id": "C001-TS-0946",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
+      "line": 287,
+      "title": "Storage failure at the start of a resumed or continued session (<failure>, <mode>)",
+      "content_hash": "sha256:3a231597b8fc9dc4edf22f92ab22f080337006958a6689add1edf9c7bb93d891"
+    },
+    {
+      "id": "C001-TS-0947",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
+      "line": 49,
+      "title": "A transcript created at turn 2 after turn 1 could not create it",
+      "content_hash": "sha256:74a85597ea5f7220283d6626bc40bd5360989a0a4af068c54512a0307f6c5274"
+    },
+    {
+      "id": "C001-TS-0948",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-09-sessions/acceptance.md",
+      "line": 66,
+      "title": "No home directory and no storage-directory option at start (<variant>)",
+      "content_hash": "sha256:a8f027eae3ab4dac0b85440fae686b20bdc29c2bc93d25f0ad21911e989cbd12"
     },
     {
       "id": "C001-TS-01001",
@@ -16133,7 +16157,7 @@
       "id": "C001-TS-01089",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1135,
+      "line": 1137,
       "title": "A failure after the first model request",
       "content_hash": "sha256:95e3651ae2f171e22e52e69aef820c6029fafb0315151678bb82cd074b2da147"
     },
@@ -16141,7 +16165,7 @@
       "id": "C001-TS-01090",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1147,
+      "line": 1149,
       "title": "<condition> causes no panic",
       "content_hash": "sha256:a9ef5b5695c7719801e3e71bf7fc60014fb11a0999b917db3253fff19cfab206"
     },
@@ -16149,7 +16173,7 @@
       "id": "C001-TS-01091",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1168,
+      "line": 1170,
       "title": "The <role> \"<path>\" is rejected",
       "content_hash": "sha256:712abb3a1deee70ee46b0f73603cb5097e90e2877be4465f189c080eb6946fe0"
     },
@@ -16157,7 +16181,7 @@
       "id": "C001-TS-01092",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1187,
+      "line": 1189,
       "title": "The working directory is captured when the options are built",
       "content_hash": "sha256:e1c159f0736d08173568bf849d0e3ff8f1d9c1df98eef600fc583bbf3cf2f880"
     },
@@ -16165,7 +16189,7 @@
       "id": "C001-TS-01093",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1198,
+      "line": 1200,
       "title": "\"../shared\" resolves next to the working directory",
       "content_hash": "sha256:b442504757302b8146e9567e4a3ea3726bb769fe12f2d7faec944b7e28a47930"
     },
@@ -16173,7 +16197,7 @@
       "id": "C001-TS-01094",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1204,
+      "line": 1206,
       "title": "A missing relative directory is reported by its resolved path",
       "content_hash": "sha256:6cc758c69c7fa3180ed70b4f529e979ba0bb304dcaf4477e749dc70939c9446c"
     },
@@ -16181,7 +16205,7 @@
       "id": "C001-TS-01095",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1214,
+      "line": 1216,
       "title": "All core options set through the builder",
       "content_hash": "sha256:cf5a9f762032ed41819f6f4e90c57c7baacc1fe62146a2636026bd0a6e89fad6"
     },
@@ -16189,7 +16213,7 @@
       "id": "C001-TS-01096",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1220,
+      "line": 1222,
       "title": "A wrongly typed value does not compile",
       "content_hash": "sha256:1bb0d7beb22df17f47bfbc1f1b52f8ab13d89c812208098e60e1359b82437232"
     },
@@ -16197,7 +16221,7 @@
       "id": "C001-TS-01097",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1231,
+      "line": 1233,
       "title": "A warning arrives as a diagnostic record",
       "content_hash": "sha256:0fdb906fa65d3119156f40cb1677d6bddb660c13fee026add55af5b0e2b10b21"
     },
@@ -16205,7 +16229,7 @@
       "id": "C001-TS-01098",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1248,
+      "line": 1250,
       "title": "Diagnostic records hold no secret",
       "content_hash": "sha256:ae6526b2e2707d4eb22d7b8a9a40b12fd1426549e0110475fd8fe09dcd44f8a0"
     },
@@ -16213,15 +16237,15 @@
       "id": "C001-TS-01099",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1259,
+      "line": 1261,
       "title": "Enabled but unrouted diagnostics stay in the process",
-      "content_hash": "sha256:8a39b8ed441a85b08e9aa6d33003d8e5a78ea2ee3d90277fb839d147682d395a"
+      "content_hash": "sha256:34920b658bfd1f9a612c420fd068448f8ab6135f51aa232bafae0808a384cdf2"
     },
     {
       "id": "C001-TS-01100",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1267,
+      "line": 1270,
       "title": "Diagnostics routed to standard error appear there",
       "content_hash": "sha256:04b9cbe23835cf84df1b373f99fe8161f2536425c6d6f95f7fa228480a5d0fd8"
     },
@@ -16261,7 +16285,7 @@
       "id": "C001-TS-01103",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1240,
+      "line": 1242,
       "title": "Diagnostics forwarded to tracing arrive as tracing events",
       "content_hash": "sha256:b5408fb009a09202e447aef2a07ed44daa610cd4554f25d08e41f787f8e06d3d"
     },
@@ -16277,7 +16301,7 @@
       "id": "C001-TS-01104",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1278,
+      "line": 1281,
       "title": "A Client message whose image data is <case> is rejected",
       "content_hash": "sha256:0ba109c649755604adcecfce16cf6dc9eec9deb8713ef5a74f22542bd9fbffde"
     },
@@ -16293,7 +16317,7 @@
       "id": "C001-TS-01105",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1293,
+      "line": 1296,
       "title": "A query() prompt with an empty image starts no turn",
       "content_hash": "sha256:f4008a801fdbfcda54f120dd07777cd98ae00e75e75055573cc0c8bbd17c2b07"
     },
@@ -16309,7 +16333,7 @@
       "id": "C001-TS-01106",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1301,
+      "line": 1304,
       "title": "Valid padded base64 data is accepted",
       "content_hash": "sha256:b94bf437007e6c5c2afd7ec35e49cf34af6d9ea1e8969c5cf433a41fa266103e"
     },
@@ -16325,7 +16349,7 @@
       "id": "C001-TS-01107",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1313,
+      "line": 1316,
       "title": "Close after the session was <ending>",
       "content_hash": "sha256:f6adadc978f8601ff943118cb1a67536f5ac1fb36a95f9f11095b2462617beae"
     },
@@ -16341,7 +16365,7 @@
       "id": "C001-TS-01108",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md",
-      "line": 1326,
+      "line": 1329,
       "title": "Two clones close a running session at the same time",
       "content_hash": "sha256:4869bcb4af2d537c999a2d157834540d0974fdc2e9d7018f4bfd752dcf470445"
     },
@@ -20145,6 +20169,11 @@
     },
     {
       "from": "C001-AC-0145.1",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0145.1",
       "to": "C001-TS-01088",
       "relation": "scenario-of"
     },
@@ -23840,6 +23869,11 @@
     },
     {
       "from": "C001-AC-0901.1",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0901.1",
       "to": "C001-TS-0901",
       "relation": "scenario-of"
     },
@@ -23849,9 +23883,24 @@
       "relation": "scenario-of"
     },
     {
+      "from": "C001-AC-0901.1",
+      "to": "C001-TS-0947",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0901.1",
+      "to": "C001-TS-0948",
+      "relation": "scenario-of"
+    },
+    {
       "from": "C001-AC-0902.1",
       "to": "C001-TS-0903",
       "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0903.1",
+      "to": "C001-NFR-008",
+      "relation": "references"
     },
     {
       "from": "C001-AC-0903.1",
@@ -23926,6 +23975,11 @@
     {
       "from": "C001-AC-0911.1",
       "to": "C001-TS-0940",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0911.1",
+      "to": "C001-TS-0946",
       "relation": "scenario-of"
     },
     {
@@ -31595,6 +31649,11 @@
     },
     {
       "from": "C001-IF-001",
+      "to": "C001-REQ-0917",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-001",
       "to": "C001-REQ-0918",
       "relation": "references"
     },
@@ -32405,6 +32464,11 @@
     },
     {
       "from": "C001-IF-010",
+      "to": "C001-REQ-0145",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-010",
       "to": "C001-REQ-0309",
       "relation": "references"
     },
@@ -32475,6 +32539,11 @@
     },
     {
       "from": "C001-IF-010",
+      "to": "C001-REQ-0901",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-010",
       "to": "C001-REQ-0904",
       "relation": "references"
     },
@@ -32495,7 +32564,22 @@
     },
     {
       "from": "C001-IF-010",
+      "to": "C001-REQ-0909",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-010",
       "to": "C001-REQ-0911",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-010",
+      "to": "C001-REQ-0912",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-010",
+      "to": "C001-REQ-0917",
       "relation": "references"
     },
     {
@@ -32520,12 +32604,22 @@
     },
     {
       "from": "C001-IF-010",
+      "to": "C001-REQ-0925",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-010",
       "to": "C001-REQ-0926",
       "relation": "references"
     },
     {
       "from": "C001-IF-010",
       "to": "C001-REQ-0927",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-010",
+      "to": "C001-REQ-0928",
       "relation": "references"
     },
     {
@@ -35130,6 +35224,11 @@
     },
     {
       "from": "C001-NFR-008",
+      "to": "C001-REQ-0918",
+      "relation": "references"
+    },
+    {
+      "from": "C001-NFR-008",
       "to": "C001-US-0901",
       "relation": "references"
     },
@@ -37470,6 +37569,11 @@
     },
     {
       "from": "C001-REQ-0145",
+      "to": "C001-REQ-0210",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0145",
       "to": "C001-REQ-0224",
       "relation": "references"
     },
@@ -37481,6 +37585,11 @@
     {
       "from": "C001-REQ-0145",
       "to": "C001-REQ-0310",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0145",
+      "to": "C001-REQ-0901",
       "relation": "references"
     },
     {
@@ -44155,6 +44264,26 @@
     },
     {
       "from": "C001-REQ-0901",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0901",
+      "to": "C001-REQ-0145",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0901",
+      "to": "C001-REQ-0902",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0901",
+      "to": "C001-TS-01088",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0901",
       "to": "C001-US-0901",
       "relation": "story-of"
     },
@@ -44200,6 +44329,11 @@
     },
     {
       "from": "C001-REQ-0904",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0904",
       "to": "C001-REQ-0913",
       "relation": "references"
     },
@@ -44211,6 +44345,11 @@
     {
       "from": "C001-REQ-0904",
       "to": "C001-REQ-0929",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0904",
+      "to": "C001-TS-0947",
       "relation": "references"
     },
     {
@@ -44455,6 +44594,11 @@
     },
     {
       "from": "C001-REQ-0917",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0917",
       "to": "C001-US-0903",
       "relation": "story-of"
     },
@@ -44496,6 +44640,11 @@
     {
       "from": "C001-REQ-0919",
       "to": "C001-NFR-008",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0919",
+      "to": "C001-REQ-0918",
       "relation": "references"
     },
     {
@@ -44562,6 +44711,16 @@
       "from": "C001-REQ-0924",
       "to": "C001-AC-0924.1",
       "relation": "acceptance-of"
+    },
+    {
+      "from": "C001-REQ-0924",
+      "to": "C001-IF-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0924",
+      "to": "C001-REQ-0918",
+      "relation": "references"
     },
     {
       "from": "C001-REQ-0924",
@@ -80280,6 +80439,16 @@
     },
     {
       "from": "C001-TC-068",
+      "to": "C001-TS-0947",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
+      "to": "C001-TS-0948",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-068",
       "to": "C001-TS-01088",
       "relation": "references"
     },
@@ -80421,6 +80590,11 @@
     {
       "from": "C001-TC-070",
       "to": "C001-TS-0945",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-070",
+      "to": "C001-TS-0946",
       "relation": "references"
     },
     {

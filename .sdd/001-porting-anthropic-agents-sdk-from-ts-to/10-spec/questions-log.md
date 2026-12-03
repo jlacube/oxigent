@@ -747,3 +747,50 @@ Critic CR-57 (focused re-review of the D-014 / D-015 revision, `90-critic-report
 - **Sources:** CR-57; C001-REQ-0123, C001-IF-003, C001-IF-014, D-014
 - **Answer:** Forward + open the enum (Recommended)
 - **Extracted instructions:** none
+
+## Round 27 — 2026-12-02
+
+Defects D-016, D-017 and D-018, which the implementer raised in C001-T-067. P-01 decided all three in the revision request. No options were presented. The answers are P-01's words from that request.
+
+### Q-sessionscenarios-01 — Where do C001-TS-0906, C001-TS-0909 and the compaction part of C001-TS-0908 run, given that C001-T-067 has neither resume nor compaction (D-016)?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-067 lists the three scenarios in `verified_by`, but they need resume (C001-T-068, C001-T-069) or compaction (C001-T-073, C001-T-074), which its dependencies do not include, so C001-T-067 cannot finish as written.
+- **Sources:** D-016; C001-TS-0906, C001-TS-0908, C001-TS-0909, C001-T-067, C001-T-069, C001-T-074
+- **Answer:** D-016: move C001-TS-0906 and C001-TS-0909 from C001-T-067 to C001-T-069, and the compaction row of C001-TS-0908 to C001-T-074; update verified_by and 60-test-plan.
+- **Extracted instructions:**
+  - The scenario text is unchanged. The plan moves C001-TS-0906 and C001-TS-0909 to C001-T-069 (`verified_by`, test plan).
+  - C001-TS-0908 runs in C001-T-067 without the compaction summary, and its compaction-summary part runs in C001-T-074 (`verified_by`, test plan).
+
+### Q-transcriptcreate-01 — When are the transcript and its sessions directory created, and what does a failure there produce (D-017)?
+- **Blocking:** yes · **Material:** yes (an interface: C001-IF-010, the error catalogue)
+- **Why it matters:** C001-TS-01088 expects a `turn_setup_failed` result when the session directory path is a regular file, but ERR-STO-001 and C001-IF-010 §1 make a transcript that cannot be created at start fail the start with `Error::Storage`.
+- **Sources:** D-017; C001-TS-01088, C001-REQ-0145, C001-REQ-0901, ERR-STO-001, C001-IF-010
+- **Answer:** D-017: the transcript and its sessions directory are created at the first turn's setup, so a failure there is a turn_setup_failed result (C001-TS-01088 as written). ERR-STO-001 and C001-IF-010 §1 keep Error::Storage for a storage directory that can't be resolved at start.
+- **Extracted instructions:**
+  - The spec states that the transcript and its sessions directory are created during the first turn's setup, before its first model request. A failure to create them ends that turn with `error_during_execution` and terminal reason `turn_setup_failed` (C001-REQ-0145).
+  - C001-TS-01088 stays as written.
+  - ERR-STO-001 and C001-IF-010 §1 keep `Error::Storage` only for a storage directory that cannot be resolved at start, such as a missing home directory.
+
+### Q-unrouteddiag-01 — How can C001-TS-01099 require that no file is created outside the working directory, given that session persistence is on by default (D-018)?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** with persistence on, the transcript and `project.json` are created in the storage directory, so the scenario fails.
+- **Sources:** D-018; C001-TS-01099, C001-REQ-0152, C001-REQ-0901
+- **Answer:** D-018: C001-TS-01099's Given gains "session persistence is off".
+- **Extracted instructions:**
+  - Add "session persistence is off" to the Given of C001-TS-01099. The Then is unchanged.
+  - D-016, D-017 and D-018 close after G2 and G3 are approved again.
+
+## Round 28 — 2026-12-02
+
+Architect's follow-up to Q-transcriptcreate-01 (D-017), raised when C001-IF-010 was revised.
+
+### Q-resumestorage-01 — What does a query get when a resumed session (or a continued session that found its transcript) has an I/O failure at start: its lock file cannot be opened for a reason other than a lock held elsewhere, or the interrupted-call result cannot be appended to its transcript (C001-REQ-0917)?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (architect hand-back)
+- **Why it matters:** Q-transcriptcreate-01 limits ERR-STO-001 to a storage directory that cannot be resolved. A resumed session still opens its lock and writes the interrupted-call record at start, so without an answer these failures have no error.
+- **Options:**
+  1. Error::Storage at start (Recommended) — one rule: a storage failure at start is `Error::Storage`, one inside a turn is a result message; ERR-STO-001 gains this resume case; the resume flow is unchanged.
+  2. Lock at start, record at turn — a lock failure is `Error::Storage` at start; the interrupted-call record moves to the first turn's setup (`turn_setup_failed`); this changes the resume flow, the sequence diagram and the state machine.
+- **Rejected:** Move the resumed session's lock and record to the first turn's setup — session-in-use would stop being a typed error at start (C001-REQ-0919, C001-TS-0925); Report a lock I/O failure as `Error::SessionInUse` — wrong message and wrong fix; New code ERR-STO-002 — needs a new variant or field for a rare case.
+- **Sources:** Q-transcriptcreate-01, D-017, C001-IF-010, ERR-STO-001, C001-REQ-0917, C001-REQ-0919
+- **Answer:** Error::Storage at start (Recommended)
+- **Extracted instructions:** none
