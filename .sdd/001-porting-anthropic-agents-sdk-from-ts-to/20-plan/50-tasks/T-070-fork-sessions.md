@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: done
 depends_on: [C001-T-068]
 implements: [C001-REQ-0921, C001-REQ-0922, C001-REQ-0923, C001-REQ-0924]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0928, C001-TS-0929, C001-TS-0930, C001-TS-0931]
 components: [C001-COMP-007, C001-COMP-014]
 risk_refs: [C001-RISK-030]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: cf80388, completed_at: 2026-12-03, notes: "Fork reads the original once read-only without its lock (store/fork.rs); the fork's transcript gets session_start with forked_from, the copied records with session_id rewritten, then any interrupted result, at the first turn's setup; a partial copy is completed at the next setup without duplicates; TS-0928..0931 plus the fork rows of TS-0920/0941/0944/0945 in oxigent-it/tests/resume.rs (facade needed), module checks in oxigent-core/tests/fork.rs; TS-0929 compares bytes instead of SHA-256 (equivalent); fork of a session with a dangling call writes the interrupted result to the fork (spec silent); TS-0918 CI fix (canonical recorded cwd); workspace 1265 passed, clippy clean" }
 ---
 
 # C001-T-070 — Fork sessions
