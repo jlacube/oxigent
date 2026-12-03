@@ -19,7 +19,7 @@ pub fn temp_dir(name: &str) -> PathBuf {
 }
 
 /// The host variables a test's query must not read: credential, base-URL and proxy variables.
-const SCRUBBED: [&str; 8] = [
+pub const SCRUBBED: [&str; 8] = [
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_AUTH_TOKEN",
     "ANTHROPIC_BASE_URL",

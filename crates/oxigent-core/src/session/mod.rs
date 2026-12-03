@@ -107,6 +107,19 @@ pub struct SessionSpec {
     /// The session lock of a resumed or continued session, taken at start and held until the
     /// session ends, whether persistence is on or off (C001-IF-010 §5; C001-T-068).
     pub session_lock: Option<Arc<crate::store::lock::SessionLock>>,
+    /// The state a resumed or continued session starts from (C001-T-069); `None` for a new one.
+    pub resumed: Option<Resumed>,
+}
+
+/// The restored state of a resumed or continued session (C001-REQ-0912, C001-REQ-0915).
+#[derive(Debug, Clone, Default)]
+pub struct Resumed {
+    /// The history the next request sends, the interrupted results of dangling calls included.
+    pub history: Vec<Value>,
+    /// The cumulative usage and cost per model the session recorded.
+    pub model_usage: std::collections::BTreeMap<String, oxigent_protocol::ModelUsage>,
+    /// Whether the transcript already holds the session's `system_prompt` record.
+    pub system_prompt_saved: bool,
 }
 
 /// Work done at the start of every turn, before its first request: the key helper (C001-REQ-0207,
@@ -377,20 +390,21 @@ async fn run(
     let _end = EndGuard(inbox.as_ref().map(|i| Arc::clone(&i.pending)));
     // Dropping the stream cancels the session (C001-REQ-0141).
     let _watcher = cancel::watch_stream(&output, &cancel);
+    let resumed = spec.resumed.clone().unwrap_or_default();
     let mut session = Session {
         pending: inbox.as_ref().map(|i| Arc::clone(&i.pending)),
         model: spec.init.model.clone(),
         fallbacks: Fallbacks::new(spec.fallback_models.clone()),
         client,
         output,
-        conversation: Vec::new(),
-        usage: UsageAccumulator::new(),
+        conversation: resumed.history,
+        usage: UsageAccumulator::from_models(resumed.model_usage),
         state: TurnState::Idle,
         cancel,
         spec,
         turns_started: 0,
         unsaved: Vec::new(),
-        system_prompt_saved: false,
+        system_prompt_saved: resumed.system_prompt_saved,
     };
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
@@ -659,6 +673,11 @@ impl Session {
             }
             match next {
                 Next::RunTools => {
+                    // The response is on disk before its calls run, so a process killed during a
+                    // tool leaves the call recorded without a result (C001-REQ-0917).
+                    if let Err(text) = self.flush_records().await {
+                        return Ok(write_failure(text, stats.num_turns));
+                    }
                     let _ = self.step(TurnEvent::ToolUse);
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
                     self.drain_secondary();

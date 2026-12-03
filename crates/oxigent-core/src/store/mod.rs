@@ -12,5 +12,6 @@ pub mod key;
 pub mod lock;
 pub mod lookup;
 pub mod record;
+pub mod restore;
 pub mod spill;
 pub mod transcript;

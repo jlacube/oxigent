@@ -52,6 +52,7 @@ fn spec() -> SessionSpec {
         secondary: None,
         transcript: None,
         session_lock: None,
+        resumed: None,
     }
 }
 

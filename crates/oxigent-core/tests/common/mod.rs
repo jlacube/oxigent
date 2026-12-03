@@ -134,6 +134,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         secondary: None,
         transcript: None,
         session_lock: None,
+        resumed: None,
     }
 }
 

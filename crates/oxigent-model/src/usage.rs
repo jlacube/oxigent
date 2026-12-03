@@ -134,6 +134,16 @@ impl UsageAccumulator {
         Self::default()
     }
 
+    /// An accumulator whose session counts continue from `models`, the cumulative usage a
+    /// resumed session recorded (C001-REQ-0915).
+    #[must_use]
+    pub fn from_models(models: BTreeMap<String, ModelUsage>) -> Self {
+        Self {
+            models,
+            ..Self::default()
+        }
+    }
+
     /// Starts a new turn: the turn sums go back to zero; the session counts stay.
     pub fn start_turn(&mut self) {
         self.turn = Usage::default();

@@ -208,6 +208,25 @@ impl Transcript {
         Ok(Opened { path, cwd })
     }
 
+    /// As [`Transcript::append`], on the calling thread: the start of a resumed session appends
+    /// the interrupted-call result before the session runs (C001-REQ-0917; C001-IF-010 §1).
+    ///
+    /// # Errors
+    ///
+    /// As [`Transcript::append`].
+    pub fn append_now(&self, records: &[Value]) -> Result<(), TranscriptError> {
+        let Some(opened) = self.opened.get() else {
+            return Err(TranscriptError {
+                path: self.storage.clone(),
+                source: io::Error::new(io::ErrorKind::NotFound, "the transcript was not created"),
+            });
+        };
+        append_blocking(&opened.path, records).map_err(|source| TranscriptError {
+            path: opened.path.clone(),
+            source,
+        })
+    }
+
     /// Appends `records`, in order, each with one write and a flush (C001-REQ-0903), after
     /// removing a final line without `\n` (C001-IF-009).
     ///

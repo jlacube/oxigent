@@ -41,6 +41,7 @@ pub struct Options {
 /// The option values. Some are read only by later tasks (sessions, settings, trust, Bash
 /// environment, compaction); they are stored now so the builder is complete.
 #[allow(dead_code)]
+#[derive(Clone)]
 pub(crate) struct Inner {
     pub cwd: PathBuf,
     pub additional_directories: Vec<PathBuf>,
@@ -83,6 +84,17 @@ pub(crate) struct Inner {
     pub compaction_threshold: Option<u64>,
     pub diagnostics: Option<Arc<dyn DiagnosticSink>>,
     pub diagnostics_level: DiagnosticLevel,
+}
+
+impl Inner {
+    /// These options with `cwd` as the primary working directory: a resumed session runs in its
+    /// recorded directory (C001-REQ-0929).
+    pub(crate) fn with_cwd(&self, cwd: PathBuf) -> Self {
+        Self {
+            cwd,
+            ..self.clone()
+        }
+    }
 }
 
 impl Options {

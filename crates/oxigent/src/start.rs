@@ -222,6 +222,92 @@ fn open_session(o: &Inner, persisted: Option<&std::path::Path>) -> Result<Openin
     })
 }
 
+/// The state of a found transcript (C001-T-069): read back (ERR-SES-004 when it cannot be), its
+/// recorded working directory checked (ERR-CFG-004 when it is gone or no directory,
+/// C001-REQ-0929), and a warning naming both directories when the query's own differs
+/// (C001-REQ-0930).
+fn restore(
+    o: &Inner,
+    found: Option<&store::lookup::FoundSession>,
+    diagnostics: &Diagnostics,
+) -> Result<Option<store::restore::Restored>, Error> {
+    let Some(found) = found else {
+        return Ok(None);
+    };
+    let restored =
+        store::restore::read_blocking(&found.path).map_err(|e| Error::TranscriptUnreadable {
+            path: found.path.clone(),
+            reason: e.to_string(),
+        })?;
+    let option = if o.resume.is_some() {
+        "resume"
+    } else {
+        "continue_session"
+    };
+    let recorded = std::path::PathBuf::from(&restored.cwd);
+    if !recorded.is_dir() {
+        return Err(config(
+            option,
+            ConfigErrorKind::DirectoryNotFound { path: recorded },
+        ));
+    }
+    let own = store::key::canonical_path(&o.cwd).unwrap_or_else(|_| o.cwd.display().to_string());
+    if own != restored.cwd {
+        diagnostics.emit(
+            DiagnosticLevel::Warning,
+            Some(DiagnosticCode::SessionCwdRestored),
+            format!(
+                "session {} runs in its recorded working directory {}, not in {}",
+                found.session_id,
+                restored.cwd,
+                o.cwd.display()
+            ),
+        );
+    }
+    Ok(Some(restored))
+}
+
+/// The history a resumed session starts from (C001-REQ-0912): the restored one, and for the calls
+/// a killed process left without results an interrupted result, appended to the transcript first
+/// (C001-REQ-0917; none with persistence off, C001-REQ-0925). A failed append fails the start
+/// with `Error::Storage` naming the transcript (C001-IF-010 §1; Q-resumestorage-01).
+fn resumed_state(
+    restored: store::restore::Restored,
+    session_id: SessionId,
+    transcript: Option<&Transcript>,
+) -> Result<oxigent_core::session::Resumed, Error> {
+    use oxigent_core::session::turn;
+    let calls = restored.dangling();
+    let mut history = restored.history;
+    if !calls.is_empty() {
+        let content: Vec<Value> = turn::unanswered(&calls)
+            .iter()
+            .map(turn::tool_result_json)
+            .collect();
+        if let Some(transcript) = transcript {
+            let record = store::record::message(
+                session_id,
+                oxigent_protocol::MessageId::new_random(),
+                store::record::Origin::Interrupted,
+                &content,
+                None,
+            );
+            transcript
+                .append_now(&[record])
+                .map_err(|e| Error::Storage {
+                    path: e.path,
+                    source: e.source,
+                })?;
+        }
+        history.push(json!({"role": "user", "content": content}));
+    }
+    Ok(oxigent_core::session::Resumed {
+        history,
+        model_usage: restored.model_usage,
+        system_prompt_saved: restored.system_prompt.is_some(),
+    })
+}
+
 /// [`prepare`] with the home directory resolved by `home`.
 fn prepare_with(
     options: &Options,
@@ -243,6 +329,16 @@ fn prepare_with(
     // C001-T-032 to C001-T-034: the settings layers, validated and merged. Their warnings wait
     // in a buffer until the session's diagnostics exist, which scrub the session's secrets.
     let (buffer, buffered) = buffered_diagnostics();
+    // C001-T-069: a found transcript is read back; the session runs in its recorded directory.
+    let restored = restore(o, opening.found.as_ref(), &buffer)?;
+    let recorded;
+    let o: &Inner = match &restored {
+        Some(r) => {
+            recorded = o.with_cwd(std::path::PathBuf::from(&r.cwd));
+            &recorded
+        }
+        None => o,
+    };
     // C001-REQ-0524: on Windows, a missing Git Bash is reported before the first request when the
     // Bash tool is offered.
     if cfg!(windows)
@@ -351,8 +447,15 @@ fn prepare_with(
         .model
         .as_deref()
         .map(|m| table.resolve(m).to_owned());
+    // C001-REQ-0913: a resumed session keeps its recorded model unless the option sets one.
+    let recorded_model = restored.as_ref().and_then(|r| r.model.clone());
     let model = table
-        .model_or_default(o.model.as_deref().or(settings_model.as_deref()))
+        .model_or_default(
+            o.model
+                .as_deref()
+                .or(recorded_model.as_deref())
+                .or(settings_model.as_deref()),
+        )
         .to_owned();
     let mut tools = Vec::with_capacity(o.custom_tools.len());
     let mut definitions = Vec::with_capacity(o.custom_tools.len());
@@ -407,16 +510,43 @@ fn prepare_with(
             .as_str()
             .is_some_and(|name| rules.removes_tool(name))
     });
-    let system_prompt = match &o.system_prompt {
-        Some(SystemPrompt::Custom(text)) => text.clone(),
-        Some(SystemPrompt::Preset { append: Some(text) }) => format!("{BASE_PROMPT}\n\n{text}"),
-        _ => BASE_PROMPT.to_owned(),
+    // C001-REQ-1105: a resumed session sends its recorded system prompt.
+    let system_prompt = match (
+        restored.as_ref().and_then(|r| r.system_prompt.clone()),
+        &o.system_prompt,
+    ) {
+        (Some(recorded), _) => recorded,
+        (None, Some(SystemPrompt::Custom(text))) => text.clone(),
+        (None, Some(SystemPrompt::Preset { append: Some(text) })) => {
+            format!("{BASE_PROMPT}\n\n{text}")
+        }
+        (None, _) => BASE_PROMPT.to_owned(),
     };
+    // C001-REQ-0913, C001-REQ-0914: the recorded mode unless the option sets one; a recorded
+    // bypass needs the opt-in of the resuming query, else the session starts in `default`.
+    let recorded_mode = restored
+        .as_ref()
+        .and_then(|r| r.permission_mode.clone())
+        .map(|mode| {
+            if mode == PermissionMode::BypassPermissions && !o.allow_bypass_permissions {
+                diagnostics.emit(
+                    DiagnosticLevel::Warning,
+                    Some(DiagnosticCode::SessionBypassNotRestored),
+                    "the recorded permission mode bypassPermissions is not restored without \
+                     allow_bypass_permissions; the session starts in default"
+                        .to_owned(),
+                );
+                PermissionMode::Default
+            } else {
+                mode
+            }
+        });
     // C001-REQ-0702, C001-REQ-0812: the mode option, else `permissions.defaultMode`, else
     // `default`.
     let initial_mode = o
         .permission_mode
         .clone()
+        .or(recorded_mode)
         .or_else(|| effective.default_mode.as_ref().map(|(_, m)| m.clone()))
         .unwrap_or(PermissionMode::Default);
     // C001-REQ-0708: a mode from a settings file is checked too (the options and the
@@ -785,6 +915,10 @@ fn prepare_with(
         };
         Arc::new(transcript.with_mode(Arc::clone(&mode)))
     });
+    let resumed = match restored {
+        Some(restored) => Some(resumed_state(restored, session_id, transcript.as_deref())?),
+        None => None,
+    };
     let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
         None
     } else {
@@ -823,6 +957,7 @@ fn prepare_with(
         secondary: Some(Arc::clone(&ledger)),
         transcript,
         session_lock: opening.lock.map(Arc::new),
+        resumed,
     };
     Ok(Prepared { spec, client, mode })
 }
