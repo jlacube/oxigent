@@ -20,9 +20,22 @@ pub const FILE_MODE: u32 = 0o600;
 ///
 /// [`io::ErrorKind::NotFound`] when no option is set and the home directory is unknown.
 pub fn resolve(option: Option<&Path>) -> io::Result<PathBuf> {
+    resolve_with(option, std::env::home_dir)
+}
+
+/// [`resolve`] with the home directory given by `home`, a resolver that tests replace
+/// (C001-TS-0948); production passes `std::env::home_dir`.
+///
+/// # Errors
+///
+/// [`io::ErrorKind::NotFound`] when no option is set and `home` returns none.
+pub fn resolve_with(
+    option: Option<&Path>,
+    home: impl FnOnce() -> Option<PathBuf>,
+) -> io::Result<PathBuf> {
     match option {
         Some(dir) => Ok(dir.to_path_buf()),
-        None => std::env::home_dir()
+        None => home()
             .map(|home| home.join(".oxigent"))
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no home directory")),
     }

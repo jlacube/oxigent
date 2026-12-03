@@ -49,6 +49,7 @@ fn builder(spec: &Value, cwd: &Path, api: &MockApi) -> oxigent::OptionsBuilder {
     let mut b = Options::builder()
         .cwd(cwd)
         .storage_dir(&store)
+        .persist_session(false)
         .base_url(api.base_url())
         .tools(["Bash"])
         .allowed_tools([spec["allow"].as_str().unwrap_or("Bash").to_owned()]);
@@ -344,6 +345,7 @@ fn bash_env_two_concurrent_queries_with_different_env_ts_0820() {
 fn base() -> oxigent::OptionsBuilder {
     Options::builder()
         .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .api_key("k")
 }
 

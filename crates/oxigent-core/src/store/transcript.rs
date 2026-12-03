@@ -5,29 +5,37 @@
 //! directories are created owner-only (C001-REQ-0907) at the first turn's setup, so a failure to
 //! create them ends that turn with terminal reason `turn_setup_failed` (C001-REQ-0145; D-017).
 //!
+//! The setup creates, in order, `projects/<key>/` with `project.json`, `sessions/`, the session
+//! lock and the transcript with its `session_start` record (C001-IF-010 §1, §5). A failed setup is
+//! retried at the next turn: the steps that create directories are idempotent, a lock already
+//! taken is kept and its file never opened again, a file at the transcript's path that is no
+//! transcript (C001-IF-010 §4) is removed, and a file that is a transcript is kept.
+//!
 //! Every record is appended with one `write_all` of its line and a flush, on a blocking thread
 //! (C001-REQ-0903, C001-NFR-008): a kill leaves at most the record being written incomplete, as a
-//! final line without `\n`, which readers skip. The file is opened for each append, so a
+//! final line without `\n`, which readers skip. Before each append such a cut line is removed, so
+//! that it never joins the next record (C001-IF-009). The file is opened for each append, so a
 //! transcript path that no longer names a file fails the next append instead of writing to a
 //! replaced file.
 
-use std::fs::OpenOptions;
-use std::io::{self, Write};
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use oxigent_protocol::{PermissionMode, SessionId};
 use serde_json::Value;
 
 use super::dir::{create_private_dir, private_file_options};
 use super::key::{canonical_path, project_dir_blocking};
+use super::lock::{LockError, SessionLock};
 use super::record;
 use crate::permission::mode::ModeState;
 
 /// A transcript that could not be created or written.
 #[derive(Debug)]
 pub struct TranscriptError {
-    /// The path that failed: the sessions directory or the transcript file.
+    /// The path that failed: a directory, the session lock file or the transcript file.
     pub path: PathBuf,
     /// The I/O error.
     pub source: io::Error,
@@ -62,6 +70,9 @@ pub struct Transcript {
     storage: PathBuf,
     cwd: PathBuf,
     session_id: SessionId,
+    /// The session lock, once a setup has taken it; held until the session is dropped
+    /// (C001-IF-010 §5 "After a failed setup").
+    lock: Mutex<Option<SessionLock>>,
     opened: OnceLock<Opened>,
     mode: Option<Arc<ModeState>>,
 }
@@ -85,6 +96,7 @@ impl Transcript {
             storage: storage.to_path_buf(),
             cwd: cwd.to_path_buf(),
             session_id,
+            lock: Mutex::new(None),
             opened: OnceLock::new(),
             mode: None,
         }
@@ -123,8 +135,9 @@ impl Transcript {
             .map_or_else(|| fallback.clone(), |m| m.current())
     }
 
-    /// Creates the transcript with its `session_start` record, its directories owner-only; a
-    /// no-op once created.
+    /// Creates the session's files: the project directory, `sessions/`, the session lock and the
+    /// transcript with its `session_start` record, owner-only (C001-IF-010 §1, §5); a no-op once
+    /// the transcript exists. After a failure, the next call takes only the steps still missing.
     ///
     /// # Errors
     ///
@@ -149,11 +162,28 @@ impl Transcript {
             let path = path.to_path_buf();
             move |source| TranscriptError { path, source }
         };
+        let mut lock = self.lock.lock().unwrap_or_else(PoisonError::into_inner);
         let cwd = canonical_path(&self.cwd).map_err(at(&self.cwd))?;
         let project = project_dir_blocking(&self.storage, &cwd).map_err(at(&self.storage))?;
         let sessions = project.join("sessions");
         create_private_dir(&sessions).map_err(at(&sessions))?;
+        if lock.is_none() {
+            let lock_path = sessions.join(format!("{}.lock", self.session_id));
+            let taken = SessionLock::try_acquire(&lock_path).map_err(|e| TranscriptError {
+                path: lock_path.clone(),
+                source: match e {
+                    LockError::InUse => io::Error::other("the session is in use"),
+                    LockError::Io(e) => e,
+                },
+            })?;
+            *lock = Some(taken);
+        }
         let path = sessions.join(format!("{}.jsonl", self.session_id));
+        match existing(&path).map_err(at(&path))? {
+            Existing::Transcript => return Ok(Opened { path, cwd }),
+            Existing::Other => fs::remove_file(&path).map_err(at(&path))?,
+            Existing::Missing => {}
+        }
         let mut file = private_file_options()
             .create_new(true)
             .write(true)
@@ -165,7 +195,8 @@ impl Transcript {
         Ok(Opened { path, cwd })
     }
 
-    /// Appends `records`, in order, each with one write and a flush (C001-REQ-0903).
+    /// Appends `records`, in order, each with one write and a flush (C001-REQ-0903), after
+    /// removing a final line without `\n` (C001-IF-009).
     ///
     /// # Errors
     ///
@@ -194,11 +225,68 @@ impl Transcript {
     }
 }
 
+/// What occupies the transcript's path before its creation.
+enum Existing {
+    /// Nothing, or something that is no regular file (whose creation then fails, naming it).
+    Missing,
+    /// A regular file whose first line is a complete `session_start` record (C001-IF-010 §4).
+    Transcript,
+    /// A regular file that is no transcript: empty, or without a complete first record.
+    Other,
+}
+
+/// The longest first line read to judge a file; a `session_start` record is far shorter.
+const FIRST_LINE_LIMIT: u64 = 64 * 1024;
+
+fn existing(path: &Path) -> io::Result<Existing> {
+    match fs::symlink_metadata(path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Existing::Missing),
+        Err(e) => return Err(e),
+        Ok(meta) if !meta.is_file() => return Ok(Existing::Missing),
+        Ok(_) => {}
+    }
+    let mut first = Vec::new();
+    BufReader::new(File::open(path)?)
+        .take(FIRST_LINE_LIMIT)
+        .read_until(b'\n', &mut first)?;
+    Ok(match first.split_last() {
+        Some((b'\n', line)) if record::is_session_start(line) => Existing::Transcript,
+        _ => Existing::Other,
+    })
+}
+
 fn append_blocking(path: &Path, records: &[Value]) -> io::Result<()> {
-    let mut file = OpenOptions::new().append(true).open(path)?;
+    let mut file = OpenOptions::new().read(true).write(true).open(path)?;
+    cut_final_line(&mut file)?;
+    file.seek(SeekFrom::End(0))?;
     for record in records {
         file.write_all(&record::line(record))?;
         file.flush()?;
+    }
+    Ok(())
+}
+
+/// Removes a final line without `\n` by truncating the file after its last `\n` (C001-IF-009).
+fn cut_final_line(file: &mut File) -> io::Result<()> {
+    let len = file.metadata()?.len();
+    let mut end = len;
+    let mut buf = [0u8; 4096];
+    while end > 0 {
+        let start = end.saturating_sub(buf.len() as u64);
+        let chunk = &mut buf[..usize::try_from(end - start).unwrap_or(0)];
+        file.seek(SeekFrom::Start(start))?;
+        file.read_exact(chunk)?;
+        if let Some(i) = chunk.iter().rposition(|b| *b == b'\n') {
+            let keep = start + i as u64 + 1;
+            if keep < len {
+                file.set_len(keep)?;
+            }
+            return Ok(());
+        }
+        end = start;
+    }
+    if len > 0 {
+        file.set_len(0)?;
     }
     Ok(())
 }

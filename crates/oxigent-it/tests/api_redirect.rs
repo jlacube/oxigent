@@ -24,6 +24,7 @@ async fn ts_02092_a_redirect_to_another_server_is_not_followed() {
         // The default retry policy (10 retries).
         let options = Options::builder()
             .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
             .cwd(temp_dir("02092"))
             .api_key("sk-test-0001")
             .base_url(api.base_url())
@@ -65,7 +66,7 @@ async fn ts_02092_a_redirect_to_another_server_is_not_followed() {
 async fn ts_02093_a_redirect_to_the_same_server_is_not_followed_either() {
     let api = MockApi::start().await.expect("mock api");
     api.push(Response::raw(307, b"").header("location", "/v1/messages?retry=1"));
-    let options = Options::builder().storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+    let options = Options::builder().storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id()))).persist_session(false)
         .cwd(temp_dir("02093"))
         .base_url(api.base_url())
         // The runtime reads its credential variables from the host or the env settings key, not

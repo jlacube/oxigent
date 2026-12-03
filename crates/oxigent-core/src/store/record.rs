@@ -106,6 +106,25 @@ pub fn session_start(session_id: SessionId, cwd: &str) -> Value {
     Value::Object(record)
 }
 
+/// The system prompt text sent from the session's first request on (C001-REQ-1105), with the
+/// lowercase hex digest of its configuration.
+#[must_use]
+pub fn system_prompt(session_id: SessionId, text: &str, config_digest: &str) -> Value {
+    let mut record = base("system_prompt", session_id);
+    record.insert("text".into(), json!(text));
+    record.insert("config_digest".into(), json!(config_digest));
+    Value::Object(record)
+}
+
+/// Whether `line` (without its `\n`) is a complete `session_start` record: the rule that makes a
+/// file a transcript (C001-IF-010 §4).
+#[must_use]
+pub fn is_session_start(line: &[u8]) -> bool {
+    serde_json::from_slice::<Value>(line).is_ok_and(|v| {
+        v["kind"] == "session_start" && v["v"] == VERSION && v["session_id"].is_string()
+    })
+}
+
 /// One completed conversation message in Messages API shape (C001-REQ-0903). `response` is given
 /// for an assistant message (role `assistant`, origin `response`) and absent for a user message.
 #[must_use]

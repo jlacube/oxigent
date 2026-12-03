@@ -45,6 +45,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::diagnostics::Diagnostics;
 use crate::permission::gate::PermissionGate;
+use crate::store::key::fnv1a64;
 use crate::store::record::{self, Origin, ResponseFacts, TurnEndFacts};
 use crate::store::transcript::Transcript;
 use crate::tools::dispatch::{DispatchTool, Dispatcher};
@@ -338,6 +339,8 @@ struct Session {
     /// Transcript records not yet written: written before the next model request and at the
     /// end of the turn (C001-REQ-0903).
     unsaved: Vec<Value>,
+    /// Whether the transcript holds the session's `system_prompt` record (C001-REQ-1105).
+    system_prompt_saved: bool,
 }
 
 /// What a `Client` session task reads its inputs from.
@@ -384,6 +387,7 @@ async fn run(
         spec,
         turns_started: 0,
         unsaved: Vec::new(),
+        system_prompt_saved: false,
     };
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
@@ -504,16 +508,21 @@ impl Session {
                 }
             }
             Ok(()) => {
-                if let Some(first) = stats.user_message_uuids.first().copied() {
-                    self.save(first, Origin::Prompt, &content, None);
+                // The prompt joins the history only once its record is written; a failed append
+                // ends the turn with `turn_setup_failed` and no request (C001-IF-010 §1).
+                let first = stats.user_message_uuids.first().copied();
+                match self.save_prompt(first, &content).await {
+                    Err(text) => write_failure(text, 0),
+                    Ok(()) => {
+                        self.conversation
+                            .push(json!({"role": "user", "content": content}));
+                        let turn_cancel = self.cancel.child_token();
+                        if let Some(pending) = &self.pending {
+                            pending.begin_turn(turn_cancel.clone());
+                        }
+                        self.request(&mut stats, &turn_cancel).await?
+                    }
                 }
-                self.conversation
-                    .push(json!({"role": "user", "content": content}));
-                let turn_cancel = self.cancel.child_token();
-                if let Some(pending) = &self.pending {
-                    pending.begin_turn(turn_cancel.clone());
-                }
-                self.request(&mut stats, &turn_cancel).await?
             }
         };
         if self.cancel.is_cancelled() {
@@ -893,6 +902,35 @@ impl Session {
                 response,
             ));
         }
+    }
+
+    /// Writes the session's `system_prompt` record when the transcript lacks it, then the turn's
+    /// prompt record (C001-IF-010 §1; architecture §6.2 "Prompt record before the history").
+    async fn save_prompt(
+        &mut self,
+        first: Option<MessageId>,
+        content: &[Value],
+    ) -> Result<(), String> {
+        let Some(transcript) = self.spec.transcript.clone() else {
+            return Ok(());
+        };
+        if !self.system_prompt_saved {
+            let text = &self.spec.system_prompt;
+            let digest = format!("{:016x}", fnv1a64(text.as_bytes()));
+            transcript
+                .append(vec![record::system_prompt(
+                    self.spec.session_id,
+                    text,
+                    &digest,
+                )])
+                .await
+                .map_err(|e| e.to_string())?;
+            self.system_prompt_saved = true;
+        }
+        if let Some(first) = first {
+            self.save(first, Origin::Prompt, content, None);
+        }
+        self.flush_records().await
     }
 
     /// Writes the queued records; the error text names the transcript.

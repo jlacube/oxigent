@@ -21,6 +21,7 @@ async fn settings_validate_invalid_programmatic_settings_ts_0827() {
         api.push(Response::sse(fixtures::TEXT));
         let built = Options::builder()
             .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
             .cwd(std::env::temp_dir())
             .api_key("sk-ant-test")
             .base_url(api.base_url())
@@ -38,6 +39,7 @@ async fn settings_validate_valid_programmatic_settings_start_the_query() {
     api.push(Response::sse(fixtures::TEXT));
     let options = Options::builder()
         .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(std::env::temp_dir())
         .api_key("sk-ant-test")
         .base_url(api.base_url())
@@ -54,6 +56,7 @@ fn settings_validate_programmatic_rules_and_modes() {
     let b = || {
         Options::builder()
             .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
             .cwd(std::env::temp_dir())
     };
     // A rule that does not parse is the invalid-rule error (C001-REQ-0725, C001-TS-0734 row 3).

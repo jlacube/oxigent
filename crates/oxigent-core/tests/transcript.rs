@@ -18,14 +18,16 @@ use std::sync::{Arc, Mutex};
 use common::*;
 use oxigent_core::permission::gate::{GateDecision, GateRequest, PermissionGate};
 use oxigent_core::permission::mode::ModeState;
-use oxigent_core::session::{SessionSpec, start_client, start_query};
+use oxigent_core::session::{
+    SessionHandle as ClientHandle, SessionSpec, start_client, start_query,
+};
 use oxigent_core::store::transcript::Transcript;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
 use oxigent_model::mock::MockModelClient;
 use oxigent_model::seam::{BoxFuture, EventStream, ModelClient, ModelFailure, ModelRequest};
 use oxigent_protocol::{
-    Message, PermissionMode, ResultSubtype, SessionId, SystemMessage, TerminalReason,
+    Message, MessageId, PermissionMode, ResultSubtype, SessionId, SystemMessage, TerminalReason,
     ToolResultContent,
 };
 use serde_json::{Value, json};
@@ -266,6 +268,7 @@ async fn ts_0904_records_of_a_turn_with_one_tool_call() {
         kinds(&all),
         [
             "session_start",
+            "system_prompt",
             "user:prompt",
             "assistant:response",
             "user:tool_results",
@@ -273,11 +276,11 @@ async fn ts_0904_records_of_a_turn_with_one_tool_call() {
             "turn_end"
         ]
     );
-    assert_eq!(all[1]["content"][0]["text"], "list files");
-    assert_eq!(all[2]["content"][0]["type"], "tool_use");
-    assert_eq!(all[2]["api_message_id"], "msg_1");
-    assert_eq!(all[3]["content"][0]["tool_use_id"], "t1");
-    assert_eq!(all[4]["content"][0]["text"], "done");
+    assert_eq!(all[2]["content"][0]["text"], "list files");
+    assert_eq!(all[3]["content"][0]["type"], "tool_use");
+    assert_eq!(all[3]["api_message_id"], "msg_1");
+    assert_eq!(all[4]["content"][0]["tool_use_id"], "t1");
+    assert_eq!(all[5]["content"][0]["text"], "done");
 }
 
 /// A model client that reads the transcript when it receives each request.
@@ -327,7 +330,10 @@ async fn ts_0905_the_tool_result_is_on_disk_when_the_next_request_is_sent() {
     .await;
     let seen = client.seen.lock().unwrap().clone();
     assert_eq!(seen.len(), 2);
-    assert_eq!(kinds(&seen[0]), ["session_start", "user:prompt"]);
+    assert_eq!(
+        kinds(&seen[0]),
+        ["session_start", "system_prompt", "user:prompt"]
+    );
     assert_eq!(kinds(&seen[1]).last().unwrap(), "user:tool_results");
     let end = records(&transcripts(&dirs.storage)[0]);
     let last_message = end.iter().rev().find(|r| r["kind"] == "message").unwrap();
@@ -655,7 +661,9 @@ fn transcripts_dir_entry(storage: &Path) -> PathBuf {
     let projects = std::fs::read_dir(storage.join("projects")).unwrap();
     for project in projects.flatten() {
         if let Ok(sessions) = std::fs::read_dir(project.path().join("sessions"))
-            && let Some(entry) = sessions.flatten().next()
+            && let Some(entry) = sessions
+                .flatten()
+                .find(|e| e.path().extension().is_some_and(|x| x == "jsonl"))
         {
             return entry.path();
         }
@@ -704,4 +712,283 @@ async fn transcript_a_session_without_persistence_writes_nothing() {
     collect(start_query(spec, Arc::new(mock), prompt("hello"))).await;
     assert!(!dirs.storage.exists());
     drop(dirs.root);
+}
+
+// ---- D-016 to D-018 revision: files of a new session at the first turn's setup -----------------
+
+/// The `sessions/` path of `dirs`'s project, with the project directory created.
+fn sessions_path(dirs: &Dirs) -> PathBuf {
+    let canonical = oxigent_core::store::key::canonical_path(&dirs.cwd).unwrap();
+    oxigent_core::store::key::project_dir_blocking(&dirs.storage, &canonical)
+        .unwrap()
+        .join("sessions")
+}
+
+/// Sends `text` as one turn and returns its result message.
+async fn turn(
+    handle: &ClientHandle,
+    stream: &mut (impl futures_util::Stream<Item = Message> + Unpin),
+    text: &str,
+) -> oxigent_protocol::ResultMessage {
+    use futures_util::StreamExt;
+    handle.send(text.to_owned()).await.unwrap();
+    loop {
+        match stream.next().await {
+            Some(Message::Result(result)) => return result,
+            Some(_) => {}
+            None => panic!("the stream ended before the result of {text:?}"),
+        }
+    }
+}
+
+/// Skips the init message.
+async fn skip_init(stream: &mut (impl futures_util::Stream<Item = Message> + Unpin)) {
+    use futures_util::StreamExt;
+    assert!(matches!(
+        stream.next().await,
+        Some(Message::System(SystemMessage::Init(_)))
+    ));
+}
+
+fn assert_setup_failed(result: &oxigent_protocol::ResultMessage) {
+    assert_eq!(result.subtype, ResultSubtype::ErrorDuringExecution);
+    assert_eq!(
+        result.terminal_reason,
+        Some(TerminalReason::TurnSetupFailed)
+    );
+}
+
+#[tokio::test]
+async fn ts_0947_a_transcript_created_at_turn_2_after_turn_1_could_not_create_it() {
+    let dirs = dirs("0947");
+    let sessions = sessions_path(&dirs);
+    std::fs::write(&sessions, b"not a directory").unwrap();
+    let mock = Arc::new(MockModelClient::new());
+    mock.push(response("msg_2", &[text("two")], "end_turn"));
+    let spec = persisted(spec_with(&[]), &dirs);
+    let id = spec.session_id;
+    let (handle, mut stream) = start_client(spec, Arc::clone(&mock) as Arc<dyn ModelClient>);
+    skip_init(&mut stream).await;
+    assert_setup_failed(&turn(&handle, &mut stream, "first").await);
+    std::fs::remove_file(&sessions).unwrap();
+    let second = turn(&handle, &mut stream, "second").await;
+    assert_eq!(second.subtype, ResultSubtype::Success);
+    drop(handle);
+    let files = transcripts(&dirs.storage);
+    assert_eq!(files.len(), 1);
+    assert_eq!(
+        files[0].file_stem().unwrap().to_str().unwrap(),
+        id.to_string()
+    );
+    let all = records(&files[0]);
+    assert_eq!(
+        kinds(&all),
+        [
+            "session_start",
+            "system_prompt",
+            "user:prompt",
+            "assistant:response",
+            "turn_end"
+        ]
+    );
+    assert_eq!(all[2]["content"][0]["text"], "second");
+    assert_eq!(all[3]["content"][0]["text"], "two");
+    assert!(
+        !std::fs::read_to_string(&files[0])
+            .unwrap()
+            .contains("first")
+    );
+    let requests = mock.requests();
+    assert_eq!(requests.len(), 1);
+    let messages = requests[0].body["messages"].to_string();
+    assert!(messages.contains("second"), "{messages}");
+    assert!(!messages.contains("first"), "{messages}");
+}
+
+/// Module level (a): a file at the transcript's path that is no transcript is replaced at the
+/// retry; a file that is a transcript is kept (C001-IF-010 §1, §4).
+#[tokio::test]
+async fn transcript_a_leftover_file_is_replaced_at_the_retry_and_a_transcript_is_kept() {
+    let session = SessionId::new_random();
+    let line_dirs = dirs("a-line");
+    let canonical = oxigent_core::store::key::canonical_path(&line_dirs.cwd).unwrap();
+    let start_line = oxigent_core::store::record::line(
+        &oxigent_core::store::record::session_start(session, &canonical),
+    );
+    let leftovers: [(&str, Vec<u8>); 2] =
+        [("empty", Vec::new()), ("cut", start_line[..30].to_vec())];
+    for (name, leftover) in leftovers {
+        let dirs = dirs(&format!("a-{name}"));
+        let sessions = sessions_path(&dirs);
+        std::fs::write(&sessions, b"x").unwrap();
+        let transcript = Arc::new(Transcript::new(&dirs.storage, &dirs.cwd, session));
+        transcript.open().await.expect_err("turn 1's setup fails");
+        std::fs::remove_file(&sessions).unwrap();
+        std::fs::create_dir(&sessions).unwrap();
+        let path = sessions.join(format!("{session}.jsonl"));
+        std::fs::write(&path, &leftover).unwrap();
+        transcript.open().await.expect("turn 2's setup");
+        let text = std::fs::read_to_string(&path).unwrap();
+        let all = records(&path);
+        assert_eq!(kinds(&all), ["session_start"], "{name}: {text}");
+        assert_eq!(text.matches("session_start").count(), 1, "{name}: {text}");
+    }
+    // A file that is a transcript is kept as it is.
+    let dirs = dirs("a-kept");
+    let sessions = sessions_path(&dirs);
+    std::fs::create_dir_all(&sessions).unwrap();
+    let path = sessions.join(format!("{session}.jsonl"));
+    let mut kept = start_line.clone();
+    kept.extend_from_slice(b"{\"v\":1,\"kind\":\"later\"}\n");
+    std::fs::write(&path, &kept).unwrap();
+    let transcript = Arc::new(Transcript::new(&dirs.storage, &dirs.cwd, session));
+    transcript.open().await.unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), kept);
+}
+
+/// Module level (b): a cut final line is removed before the next append (C001-IF-009).
+#[tokio::test]
+async fn transcript_a_cut_final_line_is_removed_before_the_next_append() {
+    use oxigent_core::store::record::{self, Origin};
+    let schemas = schema::Schemas::published().expect("schemas/v1 loads");
+    let dirs = dirs("b");
+    let session = SessionId::new_random();
+    let transcript = Arc::new(Transcript::new(&dirs.storage, &dirs.cwd, session));
+    transcript.open().await.unwrap();
+    let path = transcript.path().unwrap().to_path_buf();
+    let user = |text: &str| {
+        record::message(
+            session,
+            MessageId::new_random(),
+            Origin::Prompt,
+            &[json!({"type": "text", "text": text})],
+            None,
+        )
+    };
+    let cut = record::line(&user("cut by a kill"));
+    let mut file = std::fs::OpenOptions::new()
+        .append(true)
+        .open(&path)
+        .unwrap();
+    std::io::Write::write_all(&mut file, &cut[..40]).unwrap();
+    drop(file);
+    transcript.append(vec![user("next")]).await.unwrap();
+    let all = records(&path);
+    assert_eq!(kinds(&all), ["session_start", "user:prompt"]);
+    assert_eq!(all[1]["content"][0]["text"], "next");
+    for record in &all {
+        schemas.assert_valid("transcript-record.schema.json", record);
+    }
+}
+
+fn set_read_only(path: &Path, read_only: bool) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = if read_only { 0o400 } else { 0o600 };
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+    }
+    #[cfg(windows)]
+    {
+        let mut permissions = std::fs::metadata(path).unwrap().permissions();
+        #[allow(clippy::permissions_set_readonly_false)] // the read-only attribute on Windows
+        permissions.set_readonly(read_only);
+        std::fs::set_permissions(path, permissions).unwrap();
+    }
+}
+
+/// Module level (c): the prompt record is written before the prompt joins the history
+/// (architecture §6.2); a failed append is `turn_setup_failed` with no request.
+#[tokio::test]
+async fn transcript_the_prompt_record_is_written_before_the_history() {
+    let dirs = dirs("c");
+    let mock = Arc::new(MockModelClient::new());
+    mock.push(response("msg_1", &[text("one")], "end_turn"));
+    mock.push(response("msg_3", &[text("three")], "end_turn"));
+    let spec = persisted(spec_with(&[]), &dirs);
+    let (handle, mut stream) = start_client(spec, Arc::clone(&mock) as Arc<dyn ModelClient>);
+    skip_init(&mut stream).await;
+    assert_eq!(
+        turn(&handle, &mut stream, "first").await.subtype,
+        ResultSubtype::Success
+    );
+    let path = transcripts(&dirs.storage)[0].clone();
+    set_read_only(&path, true);
+    assert_setup_failed(&turn(&handle, &mut stream, "second").await);
+    assert_eq!(mock.requests().len(), 1, "no request for turn 2");
+    set_read_only(&path, false);
+    assert_eq!(
+        turn(&handle, &mut stream, "third").await.subtype,
+        ResultSubtype::Success
+    );
+    drop(handle);
+    let requests = mock.requests();
+    assert_eq!(requests.len(), 2);
+    let messages = requests[1].body["messages"].to_string();
+    for held in ["first", "one", "third"] {
+        assert!(messages.contains(held), "{held}: {messages}");
+    }
+    assert!(!messages.contains("second"), "{messages}");
+    assert!(!std::fs::read_to_string(&path).unwrap().contains("second"));
+}
+
+/// Whether the test can take the exclusive lock of `path` itself.
+fn lock_is_free(path: &Path) -> bool {
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)
+        .unwrap();
+    let free = file.try_lock().is_ok();
+    if free {
+        file.unlock().unwrap();
+    }
+    free
+}
+
+/// Module level (d): a lock taken before a failed transcript creation stays held, and the next
+/// setup does not open it again (C001-IF-010 §5 "After a failed setup").
+#[tokio::test]
+async fn transcript_the_lock_is_kept_after_a_failed_setup() {
+    use futures_util::StreamExt;
+    let dirs = dirs("d");
+    let mock = Arc::new(MockModelClient::new());
+    mock.push(response("msg_2", &[text("two")], "end_turn"));
+    let spec = persisted(spec_with(&[]), &dirs);
+    let id = spec.session_id;
+    let sessions = sessions_path(&dirs);
+    let occupied = sessions.join(format!("{id}.jsonl"));
+    std::fs::create_dir_all(&occupied).unwrap();
+    let lock = sessions.join(format!("{id}.lock"));
+    let (handle, mut stream) = start_client(spec, Arc::clone(&mock) as Arc<dyn ModelClient>);
+    skip_init(&mut stream).await;
+    let first = turn(&handle, &mut stream, "first").await;
+    assert_setup_failed(&first);
+    assert!(
+        first
+            .errors
+            .join("\n")
+            .contains(&occupied.display().to_string()),
+        "{:?}",
+        first.errors
+    );
+    assert!(!lock_is_free(&lock), "held while the session is open");
+    std::fs::remove_dir(&occupied).unwrap();
+    assert_eq!(
+        turn(&handle, &mut stream, "second").await.subtype,
+        ResultSubtype::Success
+    );
+    assert!(occupied.is_file(), "the transcript is created");
+    assert!(!lock_is_free(&lock), "still held");
+    drop(handle);
+    while stream.next().await.is_some() {}
+    let mut free = false;
+    for _ in 0..50 {
+        free = lock_is_free(&lock);
+        if free {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert!(free, "released once the session is closed");
 }

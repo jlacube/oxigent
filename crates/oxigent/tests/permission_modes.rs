@@ -24,6 +24,7 @@ fn temp_dir(name: &str) -> PathBuf {
 fn options(api: &MockApi, name: &str) -> oxigent::OptionsBuilder {
     Options::builder()
         .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(temp_dir(name))
         .api_key("sk-ant-test")
         .base_url(api.base_url())

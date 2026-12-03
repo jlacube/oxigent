@@ -127,7 +127,39 @@ pub(crate) fn reads_files(options: &Options) -> bool {
 }
 
 pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
+    prepare_with(options, std::env::home_dir)
+}
+
+/// The storage directory of a persisted session, new, resumed, continued or forked, resolved
+/// before the settings load and any session lookup (C001-IF-010 §1; ERR-STO-001); `None` with
+/// persistence off, which needs none. `home` resolves the home directory (a seam for
+/// C001-TS-0948).
+fn persisted_storage(
+    o: &Inner,
+    home: impl FnOnce() -> Option<std::path::PathBuf>,
+) -> Result<Option<std::path::PathBuf>, Error> {
+    if !o.persist_session {
+        return Ok(None);
+    }
+    store::dir::resolve_with(o.storage_dir.as_deref(), home)
+        .map(Some)
+        .map_err(|source| Error::Storage {
+            path: o
+                .storage_dir
+                .clone()
+                .unwrap_or_else(|| std::path::PathBuf::from("~/.oxigent")),
+            source,
+        })
+}
+
+/// [`prepare`] with the home directory resolved by `home`.
+fn prepare_with(
+    options: &Options,
+    home: impl FnOnce() -> Option<std::path::PathBuf>,
+) -> Result<Prepared, Error> {
     let o = &options.inner;
+    // C001-T-067: the first storage step of every persisted start (C001-IF-010 §1).
+    let storage = persisted_storage(o, home)?;
     let table = ModelTable::release().map_err(|e| {
         config(
             "model",
@@ -669,22 +701,10 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         })))
     };
     // C001-T-067: the transcript of a persisted session, created at the first turn's setup
-    // (D-017); a storage directory that cannot be resolved fails the start (ERR-STO-001).
-    let transcript = if o.persist_session {
-        let storage =
-            store::dir::resolve(o.storage_dir.as_deref()).map_err(|source| Error::Storage {
-                path: o
-                    .storage_dir
-                    .clone()
-                    .unwrap_or_else(|| std::path::PathBuf::from("~/.oxigent")),
-                source,
-            })?;
-        Some(Arc::new(
-            Transcript::new(&storage, &o.cwd, session_id).with_mode(Arc::clone(&mode)),
-        ))
-    } else {
-        None
-    };
+    // (D-017); its storage directory was resolved first, at the top of the start.
+    let transcript = storage.map(|storage| {
+        Arc::new(Transcript::new(&storage, &o.cwd, session_id).with_mode(Arc::clone(&mode)))
+    });
     let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
         None
     } else {
@@ -1264,5 +1284,61 @@ impl TurnStart for ReloadHook {
                 .await
                 .unwrap_or_else(|_| Err("the settings reload failed".to_owned()))
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! C001-TS-0948 (`@unit`): no home directory and no storage-directory option at start.
+    //! `prepare_with` is the Resolving step of the session start (state-machines.md §5); it sends
+    //! no model request, so the mocked model client of the scenario receives none.
+
+    use super::*;
+
+    fn options(persistence: bool, resume: Option<&str>) -> Options {
+        let mut builder = Options::builder()
+            .cwd(std::env::temp_dir())
+            .api_key("sk-ant-test")
+            .base_url("http://127.0.0.1:9")
+            .env("ANTHROPIC_AUTH_TOKEN", "")
+            .persist_session(persistence);
+        if let Some(id) = resume {
+            builder = builder.resume(id);
+        }
+        builder.build().expect("options")
+    }
+
+    fn assert_no_home_error(result: Result<Prepared, Error>) {
+        let Err(error) = result else {
+            panic!("the start did not fail");
+        };
+        assert_eq!(error.code(), "ERR-STO-001");
+        assert_eq!(
+            error.to_string(),
+            "cannot use ~/.oxigent: no home directory"
+        );
+        let Error::Storage { path, source } = error else {
+            panic!("not Error::Storage: {error:?}");
+        };
+        assert_eq!(path, std::path::PathBuf::from("~/.oxigent"));
+        assert_eq!(source.kind(), std::io::ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn ts_0948_new_session_without_a_home_directory_fails_with_error_storage() {
+        assert_no_home_error(prepare_with(&options(true, None), || None));
+    }
+
+    #[test]
+    fn ts_0948_resume_of_a_valid_uuid_without_a_home_directory_fails_with_error_storage() {
+        assert_no_home_error(prepare_with(
+            &options(true, Some("3f2b9c1e-8a4d-4c6b-9e7f-0a1b2c3d4e5f")),
+            || None,
+        ));
+    }
+
+    #[test]
+    fn ts_0948_persistence_off_without_a_home_directory_does_not_fail() {
+        assert!(prepare_with(&options(false, None), || None).is_ok());
     }
 }
