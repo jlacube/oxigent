@@ -8,6 +8,7 @@
 
 pub mod atomic;
 pub mod dir;
+pub mod fork;
 pub mod key;
 pub mod lock;
 pub mod lookup;

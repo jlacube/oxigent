@@ -75,6 +75,8 @@ pub struct Transcript {
     lock: Mutex<Option<SessionLock>>,
     opened: OnceLock<Opened>,
     mode: Option<Arc<ModeState>>,
+    /// The records a fork copies at its setup (C001-T-070).
+    fork: Option<super::fork::ForkSource>,
 }
 
 impl std::fmt::Debug for Transcript {
@@ -99,6 +101,7 @@ impl Transcript {
             lock: Mutex::new(None),
             opened: OnceLock::new(),
             mode: None,
+            fork: None,
         }
     }
 
@@ -192,20 +195,42 @@ impl Transcript {
             *lock = Some(taken);
         }
         let path = sessions.join(format!("{}.jsonl", self.session_id));
-        match existing(&path).map_err(at(&path))? {
-            Existing::Transcript => return Ok(Opened { path, cwd }),
-            Existing::Other => fs::remove_file(&path).map_err(at(&path))?,
-            Existing::Missing => {}
+        let create = match existing(&path).map_err(at(&path))? {
+            Existing::Transcript => false,
+            Existing::Other => {
+                fs::remove_file(&path).map_err(at(&path))?;
+                true
+            }
+            Existing::Missing => true,
+        };
+        if create {
+            let start = match &self.fork {
+                Some(fork) => fork.session_start(self.session_id, &cwd),
+                None => record::session_start(self.session_id, &cwd),
+            };
+            let mut file = private_file_options()
+                .create_new(true)
+                .write(true)
+                .open(&path)
+                .map_err(at(&path))?;
+            file.write_all(&record::line(&start))
+                .and_then(|()| file.flush())
+                .map_err(at(&path))?;
         }
-        let mut file = private_file_options()
-            .create_new(true)
-            .write(true)
-            .open(&path)
-            .map_err(at(&path))?;
-        file.write_all(&record::line(&record::session_start(self.session_id, &cwd)))
-            .and_then(|()| file.flush())
-            .map_err(at(&path))?;
+        // C001-T-070: a fork's setup is complete only once every record to copy is written; a
+        // partial copy is completed at the next setup (C001-IF-010 §1).
+        if let Some(fork) = &self.fork {
+            super::fork::complete_copy_blocking(&path, self.session_id, fork).map_err(at(&path))?;
+        }
         Ok(Opened { path, cwd })
+    }
+
+    /// Makes this new session the fork of `source`: its setup writes the `session_start` record
+    /// with `forked_from`, then the copied records (C001-REQ-0921; C001-IF-010 §4).
+    #[must_use]
+    pub fn with_fork(mut self, source: super::fork::ForkSource) -> Self {
+        self.fork = Some(source);
+        self
     }
 
     /// As [`Transcript::append`], on the calling thread: the start of a resumed session appends

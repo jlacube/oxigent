@@ -1,8 +1,8 @@
 //! C001-T-069: resume through `query()` and `Client` against the mock Messages API server
 //! (C001-TC-070; C001-IF-001 §10, C001-IF-009, C001-IF-010 §1, §4). The scenarios that need a
 //! process killed run this test binary again as the child, selected by an environment variable.
-//! The fork rows of C001-TS-0920, C001-TS-0941, C001-TS-0944 and C001-TS-0945 wait for the fork of
-//! C001-T-070.
+//! The fork scenarios C001-TS-0928 to C001-TS-0931 (C001-TC-071; C001-T-070) run here too, beside
+//! the fork rows of C001-TS-0920, C001-TS-0941, C001-TS-0944 and C001-TS-0945.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -471,11 +471,15 @@ async fn ts_0918_restored_model_and_mode() {
         let dirs = Dirs::new("r0918");
         let proj = dirs.cwd("proj");
         let api = MockApi::start().await.unwrap();
-        let (id, _) = session_with(&api, &proj, &dirs.storage, |b| {
+        let (id, file) = session_with(&api, &proj, &dirs.storage, |b| {
             b.model("m-1").permission_mode(PermissionMode::AcceptEdits)
         })
         .await;
-        let target = proj.join("a.rs");
+        // The resumed session runs in its recorded, canonical directory (C001-REQ-0929), which
+        // the temporary directory's spelling need not match (`/var` and `/private/var` on
+        // macOS, an 8.3 short name on Windows).
+        let recorded = PathBuf::from(records(&file)[0]["cwd"].as_str().unwrap());
+        let target = recorded.join("a.rs");
         api.push(Response::sse(&tool_call(
             "msg_w",
             "toolu_w",
@@ -559,6 +563,15 @@ fn priced_response() -> String {
 
 #[tokio::test]
 async fn ts_0920_totals_after_resume() {
+    ts_0920(false).await;
+}
+
+#[tokio::test]
+async fn ts_0920_totals_after_resume_with_fork() {
+    ts_0920(true).await;
+}
+
+async fn ts_0920(fork: bool) {
     let dirs = Dirs::new("r0920");
     let proj = dirs.cwd("proj");
     let api = MockApi::start().await.unwrap();
@@ -593,11 +606,15 @@ async fn ts_0920_totals_after_resume() {
     api.push(Response::sse(&priced_response()));
     let messages = run(
         "next",
-        resume(&api, &proj, &dirs.storage, id).build().unwrap(),
+        resume(&api, &proj, &dirs.storage, id)
+            .fork_session(fork)
+            .build()
+            .unwrap(),
     )
     .await
     .unwrap();
     let r = result(&messages);
+    assert_eq!(init_id(&messages) != id, fork, "a fork runs under a new ID");
     let input: u64 = r.model_usage.values().map(|m| m.input_tokens).sum();
     let output: u64 = r.model_usage.values().map(|m| m.output_tokens).sum();
     assert_eq!((input, output), (1100, 210));
@@ -606,10 +623,6 @@ async fn ts_0920_totals_after_resume() {
         "{r:?}"
     );
 }
-
-#[tokio::test]
-#[ignore = "fork of C001-T-070"]
-async fn ts_0920_totals_after_resume_with_fork() {}
 
 #[tokio::test]
 async fn ts_0921_grants_of_the_original_query_are_not_restored() {
@@ -792,6 +805,15 @@ fn results_text(api: &MockApi, index: usize) -> String {
 
 #[tokio::test]
 async fn ts_0941_resume_t_from_b() {
+    ts_0941(false).await;
+}
+
+#[tokio::test]
+async fn ts_0941_resume_t_from_b_with_fork() {
+    ts_0941(true).await;
+}
+
+async fn ts_0941(fork: bool) {
     let dirs = Dirs::new("r0941");
     let api = MockApi::start().await.unwrap();
     let (a, b, id, file) = notes_session(&dirs, &api).await;
@@ -811,10 +833,11 @@ async fn ts_0941_resume_t_from_b() {
     api.push(Response::sse(&text_response("msg_d", "done")));
     let requests = api.requests().len();
     let before = std::fs::read(&file).unwrap();
-    run(
+    let messages = run(
         "next",
         resume(&api, &b, &dirs.storage, id)
             .allowed_tools(["Bash", "Read"])
+            .fork_session(fork)
             .build()
             .unwrap(),
     )
@@ -840,14 +863,30 @@ async fn ts_0941_resume_t_from_b() {
         results.contains("A-NOTES") && !results.contains("B-NOTES"),
         "{results}"
     );
+    if !fork {
+        assert!(std::fs::read(&file).unwrap().starts_with(&before));
+        assert_eq!(transcripts(&dirs.storage), [file]);
+        return;
+    }
+    // The fork's transcript lies beside T's, under the project key of "work-a", and records it.
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+    let forked = transcript_of(&dirs.storage, init_id(&messages));
+    assert_eq!(forked.parent(), file.parent());
+    let canonical = records(&file)[0]["cwd"].clone();
+    assert!(
+        canonical.as_str().unwrap().ends_with("work-a"),
+        "{canonical}"
+    );
+    let fork_records = records(&forked);
+    assert_eq!(fork_records[0]["cwd"], canonical);
+    assert!(
+        fork_records
+            .iter()
+            .filter(|r| r["kind"] == "turn_end")
+            .all(|r| r["cwd"] == canonical)
+    );
     let _ = a;
-    assert!(std::fs::read(&file).unwrap().starts_with(&before));
-    assert_eq!(transcripts(&dirs.storage), [file]);
 }
-
-#[tokio::test]
-#[ignore = "fork of C001-T-070"]
-async fn ts_0941_resume_t_from_b_with_fork() {}
 
 fn write_settings(dir: &Path, allow: &str) {
     std::fs::create_dir_all(dir.join(".claude")).unwrap();
@@ -1025,12 +1064,35 @@ async fn ts_0944_warning_for_a_query_in_another_directory() {
 }
 
 #[tokio::test]
-#[ignore = "fork of C001-T-070"]
-async fn ts_0944_warning_for_a_query_in_another_directory_forking() {}
+async fn ts_0944_warning_for_a_query_in_another_directory_forking() {
+    let dirs = Dirs::new("r0944f");
+    let api = MockApi::start().await.unwrap();
+    let (a, b) = (dirs.cwd("work-a"), dirs.cwd("work-b"));
+    let (id, _) = new_session(&api, &a, &dirs.storage).await;
+    api.push(Response::sse(&text_response("msg_f", "ok")));
+    let sink = RecordingSink::new();
+    let messages = run(
+        "next",
+        resume(&api, &b, &dirs.storage, id)
+            .fork_session(true)
+            .diagnostics(sink.clone())
+            .build()
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_ne!(init_id(&messages), id);
+    let warnings = cwd_warnings(&sink);
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(
+        warnings[0].contains("work-a") && warnings[0].contains("work-b"),
+        "{warnings:?}"
+    );
+}
 
 #[tokio::test]
 async fn ts_0945_resume_t_after_its_recorded_directory_changed() {
-    for became_file in [false, true] {
+    for (became_file, fork) in [(false, false), (false, true), (true, false)] {
         let dirs = Dirs::new("r0945");
         let api = MockApi::start().await.unwrap();
         let (a, b) = (dirs.cwd("work-a"), dirs.cwd("work-b"));
@@ -1041,9 +1103,13 @@ async fn ts_0945_resume_t_after_its_recorded_directory_changed() {
         }
         let copy = std::fs::read(&file).unwrap();
         let requests = api.requests().len();
-        match run("next", resume(&api, &b, &dirs.storage, id).build().unwrap()).await {
+        let options = resume(&api, &b, &dirs.storage, id)
+            .fork_session(fork)
+            .build()
+            .unwrap();
+        match run("next", options).await {
             Err(error @ Error::Config(_)) => {
-                assert_eq!(error.code(), "ERR-CFG-004", "{became_file}");
+                assert_eq!(error.code(), "ERR-CFG-004", "{became_file} {fork}");
                 if let Error::Config(config) = &error {
                     assert_eq!(config.option, "resume");
                 }
@@ -1056,10 +1122,6 @@ async fn ts_0945_resume_t_after_its_recorded_directory_changed() {
         assert_eq!(transcripts(&dirs.storage), [file]);
     }
 }
-
-#[tokio::test]
-#[ignore = "fork of C001-T-070"]
-async fn ts_0945_resume_t_after_its_recorded_directory_was_removed_with_fork() {}
 
 #[tokio::test]
 async fn ts_0909_a_cut_last_line_after_a_kill_does_not_corrupt_later_appends() {
@@ -1295,4 +1357,212 @@ async fn ts_0906_killed_process_keeps_every_completed_record() {
 #[ignore = "nfr"]
 async fn ts_0906_killed_process_keeps_every_completed_record_200_runs() {
     kill_and_resume(200).await;
+}
+
+/// The records of the fork's transcript after its `session_start` record, with the original's
+/// session ID put back, compared with the original's first records.
+fn assert_fork_copies(original: &[Value], forked: &[Value], from: SessionId, to: SessionId) {
+    let start = &forked[0];
+    assert_eq!(start["kind"], "session_start");
+    assert_eq!(start["session_id"], to.to_string());
+    assert_eq!(
+        start["forked_from"],
+        json!({"session_id": from.to_string(), "records": original.len()})
+    );
+    for (copy, record) in forked[1..=original.len()].iter().zip(original) {
+        assert_eq!(copy["session_id"], to.to_string());
+        let mut back = copy.clone();
+        back["session_id"] = json!(from.to_string());
+        assert_eq!(&back, record);
+    }
+}
+
+#[tokio::test]
+async fn ts_0928_fork_with_resume_or_continue() {
+    for continued in [false, true] {
+        let dirs = Dirs::new("f0928");
+        let proj = dirs.cwd("proj");
+        let api = MockApi::start().await.unwrap();
+        let (id, file) = new_session(&api, &proj, &dirs.storage).await;
+        let original = records(&file);
+        let requests = api.requests().len();
+        api.push(Response::sse(&text_response("msg_f", "forked")));
+        let options = if continued {
+            builder(&api, &proj, &dirs.storage).continue_session(true)
+        } else {
+            resume(&api, &proj, &dirs.storage, id)
+        };
+        let messages = run("fork", options.fork_session(true).build().unwrap())
+            .await
+            .unwrap();
+        let fork = init_id(&messages);
+        assert_ne!(fork, id, "continued={continued}");
+        assert_eq!(result(&messages).session_id, fork);
+        let forked = records(&transcript_of(&dirs.storage, fork));
+        assert_fork_copies(&original, &forked, id, fork);
+        let texts = texts(&api.requests()[requests].body);
+        assert_eq!(
+            texts,
+            ["first", "first answer", "fork"],
+            "continued={continued}"
+        );
+    }
+}
+
+/// The transcript's bytes are compared whole: equal bytes have an equal SHA-256 hash.
+#[tokio::test]
+async fn ts_0929_original_bytes_after_a_fork_and_later_turns() {
+    let dirs = Dirs::new("f0929");
+    let proj = dirs.cwd("proj");
+    let api = MockApi::start().await.unwrap();
+    let (id, file) = new_session(&api, &proj, &dirs.storage).await;
+    let before = std::fs::read(&file).unwrap();
+    api.push(Response::sse(&text_response("msg_1", "one")));
+    api.push(Response::sse(&text_response("msg_2", "two")));
+    let (client, mut stream) = Client::connect(
+        resume(&api, &proj, &dirs.storage, id)
+            .fork_session(true)
+            .build()
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    for prompt in ["turn one", "turn two"] {
+        client.send(prompt).await.unwrap();
+        while let Some(item) = stream.next().await {
+            if matches!(item.unwrap(), Message::Result(_)) {
+                break;
+            }
+        }
+    }
+    client.close().await.unwrap();
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+    assert_eq!(transcripts(&dirs.storage).len(), 2);
+}
+
+#[tokio::test]
+async fn ts_0930_fork_option_alone() {
+    let dirs = Dirs::new("f0930");
+    let proj = dirs.cwd("proj");
+    let api = MockApi::start().await.unwrap();
+    match builder(&api, &proj, &dirs.storage)
+        .fork_session(true)
+        .build()
+    {
+        Err(error @ Error::Config(_)) => {
+            assert_eq!(error.code(), "ERR-CFG-014");
+            if let Error::Config(config) = &error {
+                assert_eq!(config.option, "fork_session");
+            }
+        }
+        other => panic!("{:?}", other.err()),
+    }
+    assert!(api.requests().is_empty());
+    assert!(transcripts(&dirs.storage).is_empty());
+    assert!(!dirs.storage.exists());
+}
+
+/// The child of C001-TS-0931: a Client of a new session that completes one turn, waits for a
+/// line on its standard input, then completes a second turn and waits for the end of its input.
+async fn writer_child(cwd: &str, storage: &str) {
+    use std::io::Write;
+    let api = MockApi::start().await.unwrap();
+    api.push(Response::sse(&text_response("msg_h1", "held one")));
+    api.push(Response::sse(&text_response("msg_h2", "held two")));
+    let options = builder(&api, Path::new(cwd), Path::new(storage))
+        .build()
+        .unwrap();
+    let (client, mut stream) = Client::connect(options).await.unwrap();
+    for (prompt, marker) in [("held turn one", "WRITTEN"), ("held turn two", "MORE")] {
+        client.send(prompt).await.unwrap();
+        while let Some(item) = stream.next().await {
+            match item.unwrap() {
+                Message::System(SystemMessage::Init(init)) => {
+                    println!("\nSESSION {}", init.session_id);
+                }
+                Message::Result(_) => break,
+                _ => {}
+            }
+        }
+        println!("\n{marker}");
+        std::io::stdout().flush().unwrap();
+        let mut line = String::new();
+        let _ = std::io::stdin().read_line(&mut line);
+    }
+    client.close().await.unwrap();
+}
+
+fn wait_for(rx: &std::sync::mpsc::Receiver<String>, marker: &str) {
+    loop {
+        let line = rx
+            .recv_timeout(Duration::from_secs(60))
+            .unwrap_or_else(|_| panic!("child line {marker}"));
+        if line.trim_end().ends_with(marker) {
+            return;
+        }
+    }
+}
+
+#[tokio::test]
+async fn ts_0931_fork_while_another_process_writes() {
+    use std::io::Write;
+    if let Ok(spec) = std::env::var(CHILD) {
+        let parts: Vec<&str> = spec.split('|').collect();
+        writer_child(parts[1], parts[2]).await;
+        return;
+    }
+    let dirs = Dirs::new("f0931");
+    let proj = dirs.cwd("proj");
+    let mut child = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "ts_0931_fork_while_another_process_writes",
+            "--exact",
+            "--nocapture",
+            "--test-threads=1",
+        ])
+        .env(
+            CHILD,
+            format!("writer|{}|{}", proj.display(), dirs.storage.display()),
+        )
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut input = child.stdin.take().unwrap();
+    let rx = lines_of(&mut child);
+    let id = session_line(&rx);
+    wait_for(&rx, "WRITTEN");
+    let file = transcript_of(&dirs.storage, id);
+    let written = records(&file);
+    let k = written.len();
+    assert!(k >= 3, "{written:?}");
+    let api = MockApi::start().await.unwrap();
+    api.push(Response::sse(&text_response("msg_f", "forked")));
+    let messages = run(
+        "fork",
+        resume(&api, &proj, &dirs.storage, id)
+            .fork_session(true)
+            .build()
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    let fork = init_id(&messages);
+    assert_ne!(fork, id);
+    let forked = transcript_of(&dirs.storage, fork);
+    let before = records(&forked);
+    assert_fork_copies(&written, &before, id, fork);
+    // The holder writes on; its new records never reach the fork.
+    writeln!(input, "go").unwrap();
+    wait_for(&rx, "MORE");
+    let later = records(&file);
+    assert!(later.len() > k && later[..k] == written[..]);
+    assert_eq!(records(&forked), before);
+    assert!(
+        !std::fs::read_to_string(&forked)
+            .unwrap()
+            .contains("held turn two")
+    );
+    drop(input);
+    assert!(child.wait().unwrap().success());
 }

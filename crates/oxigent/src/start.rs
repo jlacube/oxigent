@@ -203,8 +203,11 @@ fn open_session(o: &Inner, persisted: Option<&std::path::Path>) -> Result<Openin
         }
     };
     if o.fork_session {
-        // A fork source's lock is not taken; the fork itself arrives with C001-T-070.
-        return Ok(Opening::default());
+        // C001-REQ-0924: a fork source is read without its lock (C001-IF-010 §4, §5).
+        return Ok(Opening {
+            found: Some(found),
+            lock: None,
+        });
     }
     let lock_path = found.lock_path();
     let lock = store::lock::SessionLock::try_acquire(&lock_path).map_err(|e| match e {
@@ -230,15 +233,25 @@ fn restore(
     o: &Inner,
     found: Option<&store::lookup::FoundSession>,
     diagnostics: &Diagnostics,
-) -> Result<Option<store::restore::Restored>, Error> {
+) -> Result<Option<(store::restore::Restored, Option<store::fork::ForkSource>)>, Error> {
     let Some(found) = found else {
         return Ok(None);
     };
-    let restored =
-        store::restore::read_blocking(&found.path).map_err(|e| Error::TranscriptUnreadable {
-            path: found.path.clone(),
-            reason: e.to_string(),
-        })?;
+    let unreadable = |e: std::io::Error| Error::TranscriptUnreadable {
+        path: found.path.clone(),
+        reason: e.to_string(),
+    };
+    // C001-T-070: a fork reads the original once, read-only: its state and the records to copy.
+    let (restored, fork) = if o.fork_session {
+        let (restored, fork) =
+            store::fork::read_blocking(&found.path, found.session_id).map_err(unreadable)?;
+        (restored, Some(fork))
+    } else {
+        (
+            store::restore::read_blocking(&found.path).map_err(unreadable)?,
+            None,
+        )
+    };
     let option = if o.resume.is_some() {
         "resume"
     } else {
@@ -264,48 +277,42 @@ fn restore(
             ),
         );
     }
-    Ok(Some(restored))
+    Ok(Some((restored, fork)))
 }
 
 /// The history a resumed session starts from (C001-REQ-0912): the restored one, and for the calls
-/// a killed process left without results an interrupted result, appended to the transcript first
-/// (C001-REQ-0917; none with persistence off, C001-REQ-0925). A failed append fails the start
-/// with `Error::Storage` naming the transcript (C001-IF-010 §1; Q-resumestorage-01).
+/// a killed process left without results an interrupted result (C001-REQ-0917), with its
+/// transcript record for the caller to write (none with persistence off, C001-REQ-0925).
 fn resumed_state(
     restored: store::restore::Restored,
     session_id: SessionId,
-    transcript: Option<&Transcript>,
-) -> Result<oxigent_core::session::Resumed, Error> {
+) -> (oxigent_core::session::Resumed, Option<Value>) {
     use oxigent_core::session::turn;
     let calls = restored.dangling();
     let mut history = restored.history;
+    let mut record = None;
     if !calls.is_empty() {
         let content: Vec<Value> = turn::unanswered(&calls)
             .iter()
             .map(turn::tool_result_json)
             .collect();
-        if let Some(transcript) = transcript {
-            let record = store::record::message(
-                session_id,
-                oxigent_protocol::MessageId::new_random(),
-                store::record::Origin::Interrupted,
-                &content,
-                None,
-            );
-            transcript
-                .append_now(&[record])
-                .map_err(|e| Error::Storage {
-                    path: e.path,
-                    source: e.source,
-                })?;
-        }
+        record = Some(store::record::message(
+            session_id,
+            oxigent_protocol::MessageId::new_random(),
+            store::record::Origin::Interrupted,
+            &content,
+            None,
+        ));
         history.push(json!({"role": "user", "content": content}));
     }
-    Ok(oxigent_core::session::Resumed {
-        history,
-        model_usage: restored.model_usage,
-        system_prompt_saved: restored.system_prompt.is_some(),
-    })
+    (
+        oxigent_core::session::Resumed {
+            history,
+            model_usage: restored.model_usage,
+            system_prompt_saved: restored.system_prompt.is_some(),
+        },
+        record,
+    )
 }
 
 /// [`prepare`] with the home directory resolved by `home`.
@@ -330,7 +337,10 @@ fn prepare_with(
     // in a buffer until the session's diagnostics exist, which scrub the session's secrets.
     let (buffer, buffered) = buffered_diagnostics();
     // C001-T-069: a found transcript is read back; the session runs in its recorded directory.
-    let restored = restore(o, opening.found.as_ref(), &buffer)?;
+    let (restored, fork) = match restore(o, opening.found.as_ref(), &buffer)? {
+        Some((restored, fork)) => (Some(restored), fork),
+        None => (None, None),
+    };
     let recorded;
     let o: &Inner = match &restored {
         Some(r) => {
@@ -434,10 +444,11 @@ fn prepare_with(
         .map_err(build_error)?,
     );
 
-    let session_id = opening
-        .found
-        .as_ref()
-        .map_or_else(SessionId::new_random, |f| f.session_id);
+    // C001-REQ-0921: a fork runs as a new session with a new ID.
+    let session_id = match (&opening.found, &fork) {
+        (Some(found), None) => found.session_id,
+        _ => SessionId::new_random(),
+    };
     // C001-T-054: the session's spill directory, created on the first spill.
     let spill = store::dir::resolve(o.storage_dir.as_deref())
         .ok()
@@ -908,17 +919,39 @@ fn prepare_with(
     // C001-T-067: the transcript of a persisted session, created at the first turn's setup
     // (D-017); its storage directory was resolved first, at the top of the start.
     // A resumed or continued session appends to its transcript where it was found (C001-T-068).
+    let (resumed, interrupted) = match restored {
+        Some(restored) => {
+            let (resumed, interrupted) = resumed_state(restored, session_id);
+            (Some(resumed), interrupted)
+        }
+        None => (None, None),
+    };
+    // C001-T-070: a fork's transcript is new, in the project of the recorded directory (`o.cwd`
+    // here); its setup writes the copy, then the interrupted result, and the original is never
+    // written (C001-REQ-0922).
+    let mut fork = fork;
+    let mut interrupted = interrupted;
+    if let Some(fork) = fork.as_mut() {
+        fork.extra.extend(interrupted.take());
+    }
     let transcript = storage.map(|storage| {
-        let transcript = match &opening.found {
-            Some(found) => Transcript::found(&storage, found),
-            None => Transcript::new(&storage, &o.cwd, session_id),
+        let transcript = match (&opening.found, fork) {
+            (_, Some(fork)) => Transcript::new(&storage, &o.cwd, session_id).with_fork(fork),
+            (Some(found), None) => Transcript::found(&storage, found),
+            (None, None) => Transcript::new(&storage, &o.cwd, session_id),
         };
         Arc::new(transcript.with_mode(Arc::clone(&mode)))
     });
-    let resumed = match restored {
-        Some(restored) => Some(resumed_state(restored, session_id, transcript.as_deref())?),
-        None => None,
-    };
+    // C001-REQ-0917: the interrupted result goes to a resumed session's transcript at start; a
+    // failed append fails the start with `Error::Storage` naming the transcript (C001-IF-010 §1).
+    if let (Some(transcript), Some(record)) = (transcript.as_deref(), interrupted) {
+        transcript
+            .append_now(&[record])
+            .map_err(|e| Error::Storage {
+                path: e.path,
+                source: e.source,
+            })?;
+    }
     let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
         None
     } else {
