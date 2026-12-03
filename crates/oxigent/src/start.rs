@@ -449,10 +449,16 @@ fn prepare_with(
         (Some(found), None) => found.session_id,
         _ => SessionId::new_random(),
     };
-    // C001-T-054: the session's spill directory, created on the first spill.
-    let spill = store::dir::resolve(o.storage_dir.as_deref())
-        .ok()
-        .map(|storage| Arc::new(SpillDir::persistent(&storage, &o.cwd, session_id)));
+    // C001-T-054: the session's spill directory, created on the first spill; with persistence
+    // off a per-query directory under the system temporary directory (C001-T-071,
+    // C001-REQ-0926).
+    let spill = if o.persist_session {
+        store::dir::resolve(o.storage_dir.as_deref())
+            .ok()
+            .map(|storage| Arc::new(SpillDir::persistent(&storage, &o.cwd, session_id)))
+    } else {
+        Some(Arc::new(SpillDir::temporary()))
+    };
     // C001-REQ-0812: the model option wins over the `model` settings key.
     let settings_model = effective
         .model

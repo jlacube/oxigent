@@ -379,6 +379,17 @@ impl Drop for EndGuard {
 /// The output channel is gone: the stream was dropped, which cancels the session.
 struct StreamDropped;
 
+/// Removes the session's per-query spill directory when dropped (C001-REQ-0927).
+struct SpillEnd(Option<Arc<crate::store::spill::SpillDir>>);
+
+impl Drop for SpillEnd {
+    fn drop(&mut self) {
+        if let Some(spill) = &self.0 {
+            spill.remove();
+        }
+    }
+}
+
 async fn run(
     spec: SessionSpec,
     client: Arc<dyn ModelClient>,
@@ -406,6 +417,9 @@ async fn run(
         unsaved: Vec::new(),
         system_prompt_saved: resumed.system_prompt_saved,
     };
+    // C001-REQ-0927: a per-query spill directory is removed when the session ends, before the
+    // output stream closes (locals drop in reverse order), also on cancel and drop.
+    let _spill = SpillEnd(session.spec.spill.clone());
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
         return;
