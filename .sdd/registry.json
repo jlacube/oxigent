@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-03T05:38:33Z",
+  "generated_at": "2026-12-03T05:39:15Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -197,9 +197,9 @@
           "summary": "C001-T-067 lists C001-TS-0906 and C001-TS-0909 (both resume a session) and C001-TS-0908 (a compaction summary) in verified_by, but its depends_on closure has neither resume (C001-T-068/C001-T-069) nor compaction (C001-T-073/C001-T-074), and no later task lists them; they cannot run in C001-T-067 as written (handoff rule: a scenario runs where all its parts exist)",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "C001-TS-0906 and C001-TS-0909 moved to C001-T-069 (C001-TC-070), the compaction part of C001-TS-0908 to C001-T-074 (C001-TC-075); verified_by and 60-test-plan updated (Q-sessionscenarios-01; G2 c8a7969, G3 69021fa)",
+          "closed_at": "2026-12-03"
         },
         {
           "id": "D-017",
@@ -207,9 +207,9 @@
           "summary": "C001-TS-01088 expects a result message with terminal reason turn_setup_failed when the session directory path is a regular file, but ERR-STO-001 (errors.md, C001-IF-010 section 1) makes a transcript that cannot be created at start fail the start with Error::Storage; the spec does not say whether the transcript is created at start or at the first turn's setup",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "A new session's transcript, sessions directory and lock are created at the first turn's setup (retried at later turns); a failure there is a turn_setup_failed result and C001-TS-01088 passes as written; ERR-STO-001 / C001-IF-010 section 1 keep Error::Storage for an unresolvable storage directory and, per Q-resumestorage-01, lock and interrupted-result failures of a resumed or continued session (Q-transcriptcreate-01; C001-TS-0946..0948; G2 c8a7969, G3 69021fa)",
+          "closed_at": "2026-12-03"
         },
         {
           "id": "D-018",
@@ -217,9 +217,9 @@
           "summary": "C001-TS-01099 requires that no file is created outside the working directory, but its Given leaves session persistence at its default (on, C001-REQ-0901), so the transcript and project.json of C001-T-067 are created in the storage directory and the scenario fails; it needs persistence off in its Given or the storage directory excluded",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "C001-TS-01099 Given gains session persistence is off (Q-unrouteddiag-01); this matches the CAP-01 test conventions, and C001-T-067 makes the CAP-01 harness default to persistence off (critic CR-68; G2 c8a7969, G3 69021fa)",
+          "closed_at": "2026-12-03"
         }
       ],
       "waivers": []
