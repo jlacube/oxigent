@@ -2,3 +2,5 @@
 
 pub mod account;
 pub mod compact;
+pub mod rebuild;
+pub mod recent_files;

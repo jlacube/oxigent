@@ -121,6 +121,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         project_context: None,
         context_loader: None,
         compaction_threshold: None,
+        prompt_rebuild: None,
         thinking: None,
         effort: None,
         retry: RetryPolicy::default()

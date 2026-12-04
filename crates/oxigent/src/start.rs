@@ -560,14 +560,20 @@ fn prepare_with(
             .filter(|_| r.system_prompt_digest.as_deref() == Some(system_prompt_digest.as_str()))
     });
     let system_prompt_saved = recorded_prompt.is_some();
-    let system_prompt = recorded_prompt.unwrap_or_else(|| {
-        prompt_config.build(|| {
-            Environment::detect(
-                o.cwd.display().to_string(),
-                shell.get().ok().map(|s| s.path.clone()),
-            )
+    // C001-REQ-1006: the same builder rebuilds the prompt after each compaction.
+    let prompt_rebuild: oxigent_core::session::PromptRebuild = {
+        let (config, cwd, shell) = (
+            prompt_config.clone(),
+            o.cwd.display().to_string(),
+            Arc::clone(&shell),
+        );
+        Arc::new(move || {
+            config.build(|| {
+                Environment::detect(cwd.clone(), shell.get().ok().map(|s| s.path.clone()))
+            })
         })
-    });
+    };
+    let system_prompt = recorded_prompt.unwrap_or_else(|| prompt_rebuild());
     // C001-REQ-0913, C001-REQ-0914: the recorded mode unless the option sets one; a recorded
     // bypass needs the opt-in of the resuming query, else the session starts in `default`.
     let recorded_mode = restored
@@ -1013,6 +1019,7 @@ fn prepare_with(
         context_loader: Some(context_loader),
         // C001-REQ-1016: the option, else the `autoCompactWindow` settings key.
         compaction_threshold: o.compaction_threshold.or(effective.auto_compact_window),
+        prompt_rebuild: Some(prompt_rebuild),
         thinking: o.thinking.map(crate::values::Thinking::runtime),
         effort: o.effort.map(crate::values::Effort::runtime),
         retry: o.retry_policy.runtime(),

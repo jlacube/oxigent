@@ -61,6 +61,9 @@ use turn_state::{TurnEvent, TurnState};
 /// Capacity of the output channel: the runtime waits when the application reads slowly.
 pub const OUTPUT_CAPACITY: usize = 64;
 
+/// The builder of a session's system prompt (C001-REQ-1006).
+pub type PromptRebuild = Arc<dyn Fn() -> String + Send + Sync>;
+
 /// What a session is started with.
 #[derive(Clone)]
 pub struct SessionSpec {
@@ -80,6 +83,9 @@ pub struct SessionSpec {
     pub context_loader: Option<Arc<crate::prompt::context::ContextLoader>>,
     /// The configured compaction threshold, already checked (C001-REQ-1016, C001-REQ-1017).
     pub compaction_threshold: Option<u64>,
+    /// Builds the system prompt again from the session's configuration after a compaction
+    /// (C001-REQ-1006); `None` keeps the current prompt.
+    pub prompt_rebuild: Option<PromptRebuild>,
     /// The thinking option.
     pub thinking: Option<Thinking>,
     /// The effort option.
@@ -371,6 +377,8 @@ struct Session {
     account: crate::context::account::ContextAccount,
     /// The context size before a compaction that must run before the next request.
     compact_pending: Option<u64>,
+    /// The files the file tools used, re-injected after a compaction (C001-REQ-1008).
+    recent: crate::context::recent_files::RecentFiles,
 }
 
 /// What a `Client` session task reads its inputs from.
@@ -441,6 +449,7 @@ async fn run(
             spec_threshold,
         ),
         compact_pending: None,
+        recent: crate::context::recent_files::RecentFiles::default(),
     };
     // C001-REQ-0927: a per-query spill directory is removed when the session ends, before the
     // output stream closes (locals drop in reverse order), also on cancel and drop.
@@ -1133,17 +1142,31 @@ impl Session {
     }
 
     /// The subdirectory context that the successful file-tool calls `touched` add
-    /// (C001-REQ-1110): one context block for the directories not loaded yet, or `None`.
+    /// (C001-REQ-1110): one context block for the directories not loaded yet, or `None`. The
+    /// files of those calls become the most recently used ones (C001-REQ-1008); a denied or failed
+    /// call uses no file.
     fn subdirectory_context(
-        &self,
+        &mut self,
         touched: &[(String, std::path::PathBuf)],
         results: &[ToolResultBlock],
     ) -> Option<String> {
-        let loader = self.spec.context_loader.as_ref()?;
-        let texts: Vec<String> = touched
+        let used: Vec<&std::path::PathBuf> = touched
             .iter()
             .filter(|(id, _)| results.iter().any(|r| r.tool_use_id == *id && !r.is_error))
-            .filter_map(|(_, path)| loader.on_touch(path))
+            .map(|(_, path)| path)
+            .collect();
+        for path in &used {
+            let absolute = if path.is_absolute() {
+                (*path).clone()
+            } else {
+                self.spec.init.cwd.join(path)
+            };
+            self.recent.touch(absolute);
+        }
+        let loader = self.spec.context_loader.as_ref()?;
+        let texts: Vec<String> = used
+            .iter()
+            .filter_map(|path| loader.on_touch(path))
             .collect();
         (!texts.is_empty())
             .then(|| format!("<project-context>{}</project-context>", texts.join("\n\n")))
@@ -1313,6 +1336,22 @@ impl Session {
         };
         let tail = self.conversation[start..].to_vec();
         self.conversation = compact::compacted(&summary, &tail);
+        // C001-T-075: the rebuild (C001-REQ-1006 to C001-REQ-1009). The recently used files join
+        // the summary message, the project context is read again from disk, the subdirectory
+        // context loads again on the next file use and the system prompt is built again.
+        let files = crate::context::rebuild::recent_file_blocks(&self.recent);
+        if let Some(blocks) = self
+            .conversation
+            .first_mut()
+            .and_then(|m| m["content"].as_array_mut())
+        {
+            blocks.extend(files);
+        }
+        if let Some(loader) = &self.spec.context_loader {
+            loader.forget_subdirectories();
+            self.spec.project_context = loader.at_start();
+        }
+        let rebuilt = self.spec.prompt_rebuild.as_ref().map(|rebuild| rebuild());
         let boundary = MessageId::new_random();
         if self.spec.transcript.is_some() {
             self.unsaved.push(record::compaction(
@@ -1322,6 +1361,16 @@ impl Session {
                 pre_tokens,
                 &summary,
             ));
+        }
+        if let Some(prompt) = rebuilt {
+            if self.spec.transcript.is_some() {
+                self.unsaved.push(record::system_prompt(
+                    self.spec.session_id,
+                    &prompt,
+                    &self.spec.system_prompt_digest,
+                ));
+            }
+            self.spec.system_prompt = prompt;
         }
         let message = CompactBoundaryMessage::new(
             boundary,

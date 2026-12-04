@@ -127,7 +127,17 @@ impl ContextLoader {
         }
     }
 
-    /// The project context of the session start; `None` when no file contributes.
+    /// Forgets the subdirectories loaded on demand: after a compaction their context is gone
+    /// from the conversation and loads again on the next file use (C001-REQ-1009).
+    pub fn forget_subdirectories(&self) {
+        self.loaded
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+    }
+
+    /// The project context of the session start, read from disk at each call; `None` when no
+    /// file contributes. A compaction calls it again (C001-REQ-1007).
     #[must_use]
     pub fn at_start(&self) -> Option<String> {
         self.render(&self.start_candidates())
