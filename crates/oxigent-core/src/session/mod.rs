@@ -61,6 +61,9 @@ use turn_state::{TurnEvent, TurnState};
 /// Capacity of the output channel: the runtime waits when the application reads slowly.
 pub const OUTPUT_CAPACITY: usize = 64;
 
+/// Consecutive refilling compactions after which a turn ends (C001-REQ-1014).
+pub const REFILL_LIMIT: u32 = 3;
+
 /// The builder of a session's system prompt (C001-REQ-1006).
 pub type PromptRebuild = Arc<dyn Fn() -> String + Send + Sync>;
 
@@ -379,6 +382,11 @@ struct Session {
     compact_pending: Option<u64>,
     /// The files the file tools used, re-injected after a compaction (C001-REQ-1008).
     recent: crate::context::recent_files::RecentFiles,
+    /// Consecutive compactions of the turn whose first response reached the threshold again
+    /// (C001-REQ-1014).
+    refills: u32,
+    /// Whether the next recorded response is the first one after a compaction.
+    first_after_compaction: bool,
 }
 
 /// What a `Client` session task reads its inputs from.
@@ -450,6 +458,8 @@ async fn run(
         ),
         compact_pending: None,
         recent: crate::context::recent_files::RecentFiles::default(),
+        refills: 0,
+        first_after_compaction: false,
     };
     // C001-REQ-0927: a per-query spill directory is removed when the session ends, before the
     // output stream closes (locals drop in reverse order), also on cancel and drop.
@@ -541,6 +551,8 @@ impl Session {
         };
         let content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
         self.turns_started += 1;
+        // C001-REQ-1014: the refill count starts again in each turn.
+        self.refills = 0;
         let setup = match &self.spec.turn_start {
             Some(hook) => hook.turn_start(self.turns_started == 1).await,
             _ => Ok(()),
@@ -661,10 +673,26 @@ impl Session {
                 return Ok(write_failure(text, stats.num_turns));
             }
             // C001-REQ-1001: the latest response reached the threshold; compact first.
-            if let Some(pre_tokens) = self.compact_pending.take()
-                && let Some(outcome) = self.compact(pre_tokens, &turn_cancel).await?
-            {
-                return Ok(outcome);
+            if let Some(pre_tokens) = self.compact_pending.take() {
+                // C001-REQ-1014: no fourth compaction after 3 that refilled the window.
+                if self.refills >= REFILL_LIMIT {
+                    let _ = self.step(TurnEvent::ThresholdReached);
+                    let _ = self.step(TurnEvent::CompactionEnded);
+                    self.state = TurnState::Ending;
+                    return Ok(TurnOutcome {
+                        terminal_reason: Some(TerminalReason::RapidRefillBreaker),
+                        text: format!(
+                            "compaction stopped because the window refilled: the first response \
+                             after each of {REFILL_LIMIT} consecutive compactions reached the \
+                             threshold again"
+                        ),
+                        stop_reason: None,
+                        api_error_status: None,
+                    });
+                }
+                if let Some(outcome) = self.compact(pre_tokens, &turn_cancel).await? {
+                    return Ok(outcome);
+                }
             }
             let (assembler, failure) = self.one_request(stats, &turn_cancel).await?;
             if turn_cancel.is_cancelled() {
@@ -707,7 +735,9 @@ impl Session {
                     let _ = self.step(TurnEvent::RequestEnded);
                     return Ok(TurnOutcome {
                         terminal_reason: Some(TerminalReason::PromptTooLong),
-                        text: format!("the prompt exceeds the model's context window: {message}"),
+                        text: format!(
+                            "the prompt is too long for the model's context window: {message}"
+                        ),
                         stop_reason: None,
                         api_error_status: None,
                     });
@@ -970,8 +1000,16 @@ impl Session {
             // the next request is preceded by a compaction.
             self.account.record_response(&assembler.usage().usage);
             if self.account.threshold_reached() {
+                // C001-REQ-1014: the first response after a compaction that reaches the
+                // threshold again counts as a refill; any other resets the count.
+                if self.first_after_compaction {
+                    self.refills += 1;
+                } else {
+                    self.refills = 0;
+                }
                 self.compact_pending = Some(self.account.size());
             }
+            self.first_after_compaction = false;
         }
         Ok((assembler, failure))
     }
@@ -1318,8 +1356,26 @@ impl Session {
         let summary = match failure {
             None => compact::summary_text(assembler.raw_blocks()),
             Some(failure) => {
-                // C001-REQ-1015: the status is cleared, no boundary, the turn ends as api_error.
                 self.emit_status(None).await?;
+                // C001-REQ-1013: a summary request rejected as too long cannot be compacted.
+                if let ModelFailure::Status {
+                    status, message, ..
+                } = &failure.failure
+                    && compact::is_prompt_too_long(*status, message)
+                {
+                    let _ = self.step(TurnEvent::CompactionEnded);
+                    self.state = TurnState::Ending;
+                    return Ok(Some(TurnOutcome {
+                        terminal_reason: Some(TerminalReason::PromptTooLong),
+                        text: format!(
+                            "the prompt is too long for the model's context window, also for \
+                             the summary request of the compaction: {message}"
+                        ),
+                        stop_reason: None,
+                        api_error_status: None,
+                    }));
+                }
+                // C001-REQ-1015: the status is cleared, no boundary, the turn ends as api_error.
                 self.state = TurnState::Requesting;
                 return self.api_failure(failure).await.map(Some);
             }
@@ -1392,6 +1448,7 @@ impl Session {
         }
         let _ = self.step(TurnEvent::SummaryApplied);
         self.state = TurnState::Requesting;
+        self.first_after_compaction = true;
         Ok(None)
     }
 
