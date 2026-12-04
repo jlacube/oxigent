@@ -40,8 +40,8 @@ its own status does not block the archive.
 
 ## Preconditions
 
-- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-133) is `done`.
-- `70-dod.md` evidence is filled for every DoD item; `sdd defect` lists no open defect (D-012 and D-013 closed after C001-T-133, which reaches this task through C001-T-085).
+- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-135) is `done`.
+- `70-dod.md` evidence is filled for every DoD item; `sdd defect` lists no open defect (D-012, D-013 and D-019 to D-037 closed after C001-T-133, C001-T-134 and C001-T-135, which reach this task through C001-T-085).
 - The implementation gate is approved by P-01.
 
 ## Step outline (no production code)

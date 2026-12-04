@@ -4,9 +4,732 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-REQ-0901, C001-REQ-0145, C001-REQ-0917, C001-TS-01099, C001-TS-0946, C001-IF-010, C001-IF-001, C001-COMP-007, C001-AC-0901.1, C001-TS-0901, C001-TS-0902, C001-REQ-0902, C001-AC-0902.1, C001-TS-0903, C001-REQ-0903, C001-TS-0906, C001-REQ-0908, C001-REQ-0909, C001-TS-0914, C001-TS-0938, C001-REQ-0911, C001-AC-0911.1, C001-TS-0916, C001-TS-0940, C001-AC-0917.1, C001-TS-0922, C001-REQ-0918, C001-REQ-0919, C001-AC-0919.1, C001-TS-0924, C001-TS-0925, C001-REQ-0921, C001-REQ-0924, C001-TS-0928, C001-TS-0931, C001-REQ-0925, C001-TS-0932, C001-AC-0145.1, C001-TS-01088, C001-TS-01089, C001-REQ-0152, C001-AC-0152.1, C001-REQ-0808, C001-REQ-0708, C001-NFR-008, C001-US-0901, C001-US-0902, C001-US-0903, C001-US-0904, C001-US-0109, C001-US-0111, C001-DOD-001, C001-DOD-009, C001-DOD-023, C001-IF-009, C001-COMP-003, C001-TS-0947, C001-TS-0948, C001-REQ-0904, C001-REQ-0912, C001-REQ-0928, C001-REQ-0834, C001-REQ-0210, C001-REQ-0239, C001-TS-02021, C001-TS-02090, C001-NFR-009, C001-IF-014, C001-TS-0909, C001-REQ-0929, C001-REQ-1001, C001-REQ-1003, C001-INV-10]
+reviewed_ids: [C001-IF-011, C001-IF-001, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0737, C001-REQ-0738, C001-REQ-0742, C001-REQ-0749, C001-REQ-0773, C001-US-0705, C001-AC-0726.1, C001-AC-0727.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0730.1, C001-AC-0733.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0736.1, C001-AC-0738.1, C001-AC-0742.1, C001-AC-0749.1, C001-AC-0773.1, C001-TS-07508, C001-TS-07509, C001-TS-07510, C001-TS-07511, C001-TS-07512, C001-TS-07513, C001-TS-07514, C001-TS-07515, C001-TS-07516, C001-TS-07517, C001-TS-07518, C001-TS-07519, C001-TS-07520, C001-TS-07521, C001-TS-07522, C001-TS-07523, C001-TS-07524, C001-TS-07525, C001-TS-07526, C001-TS-07527, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-TS-07531, C001-TS-07532, C001-TS-07533, C001-TS-07534, C001-TS-07535, C001-TS-07536, C001-TS-07537, C001-TS-07538, C001-TS-07539, C001-TS-07540, C001-TS-07541, C001-TS-07542, C001-TS-0743, C001-TS-0756, C001-DOD-007, C001-COMP-004, C001-COMP-005, C001-COMP-012, C001-COMP-016, C001-REQ-0525, C001-REQ-0703, C001-REQ-0706, C001-REQ-0715, C001-REQ-0717, C001-REQ-0723, C001-REQ-0731, C001-REQ-0740, C001-REQ-0741, C001-REQ-0768, C001-REQ-0772, C001-AC-0706.1, C001-AC-0732.1, C001-TS-0711, C001-TS-0712, C001-TS-0726, C001-TS-0735, C001-TS-0736, C001-TS-0737, C001-TS-0738, C001-TS-0739, C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-0744, C001-TS-0745, C001-TS-0746, C001-TS-0747, C001-TS-07505, C001-TS-07507, C001-US-0704, C001-US-0706, C001-NFR-009, C001-DOD-024, C001-IF-012, C001-REQ-0774, C001-AC-0774.1, C001-TS-07543, C001-TS-07544, C001-AC-0723.1, C001-TS-0732, C001-INV-07]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-012, D-013, D-019 to D-036 (2026-12-04)
+
+**Scope.** This is a focused re-review of the 10-spec revision opened on 2026-12-04 (Gate log: "D-012, D-013: Bash suggestions must approve calls that ask only because of a redirect/tee target or an assignment-prefixed subcommand (C001-REQ-0749)"). P-01's answers in Rounds 30 to 35 widened it to D-019 to D-036. The basis is `git diff 411265b -- 10-spec` (11 files, 3003 lines added, 200 removed). The set is in the frontmatter; the set of the D-016 to D-018 review is reproduced at the end of this section. It comprises:
+- the changes:
+  - C001-IF-011 §2 to §9 and the new §11;
+  - C001-IF-001 §8 (the doc comment of `PermissionRequest::suggestions`);
+  - C001-REQ-0726 to 0730, 0732 to 0738, 0742 and 0749, the new C001-REQ-0773, and their parity rows;
+  - C001-US-0705;
+  - the titles of C001-AC-0726.1, 0727.1, 0728.1, 0729.1, 0730.1, 0733.1, 0734.1, 0735.1, 0736.1, 0738.1, 0742.1 and 0749.1, and the new C001-AC-0773.1;
+  - C001-TS-07508 to C001-TS-07542, C001-TS-0743, C001-TS-0756 and the coverage table;
+  - C001-DOD-007, `40-domain/glossary-delta.md` (seven terms) and the `00-index.md` counts;
+  - architecture §1, §2 (C001-COMP-004, 005, 012, 016), §6.1 and §6.2;
+  - questions-log Rounds 29 to 35;
+- the linked IDs, read for consistency:
+  - C001-REQ-0525, 0703, 0706, 0715, 0717, 0723, 0731, 0740, 0741, 0768 and 0772;
+  - C001-AC-0706.1 with C001-TS-0711 and 0712; C001-AC-0732.1;
+  - the unchanged scenarios of the changed criteria: C001-TS-0726, 0735 to 0742, 0744 to 0747, 07505 and 07507;
+  - C001-US-0704 and 0706; C001-NFR-009 with C001-DOD-024;
+  - C001-IF-012 §9, state machine §3 and the C001-IF-011 row of `50-interfaces/README.md`.
+
+Not in the set:
+- 20-plan. The plan update follows; its leftovers are listed in check 6.
+- `change.md`, which the CLI writes.
+- Every earlier finding, which keeps its last recorded status. CR-46, CR-47 and CR-52 concern the same text and were not re-verified.
+
+Known, not findings (brief):
+- TR-08 for C001-TS-07508 to 07542 and TR-06 for C001-REQ-0773.
+- The C001-REQ-0740 defect reference of D-026.
+
+P-01's answers in Rounds 29 to 35 are taken as final; only their consequences are reviewed.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 36 errors, 0 warnings. 35 are TR-08 (C001-TS-07508 to 07542 are mapped to no test case) and 1 is TR-06 (C001-REQ-0773 is implemented by no task); all are known.
+- `sdd trace 001`:
+  - TR-01 to TR-05, TR-07 and TR-11 at 100 % (74 US, 458 REQ, 458 AC with scenarios, 16 NFR, 133 tasks);
+  - TR-06 at 457 of 458; TR-08 at 974 of 1009; "open items: 4";
+  - the index counts equal the trace: 458 REQ, 458 AC and 1009 TS; C001-CAP-07 with 73 REQ and 140 TS (`10-spec/00-index.md:64, 104-107`).
+- `git diff 411265b` of `10-spec/`, and `git show 411265b:` of `permission-rules.md` for the approved text.
+- The 37 new or changed scenarios, each checked against C001-IF-011 and the step order of C001-REQ-0715.
+- No source code read, no shell or git command run.
+
+**Limitations.**
+- Shell and git behaviour rests on the critic's knowledge, not on a run:
+  - bash and zsh `>&WORD` (CR-76);
+  - git's discovery, which moves on past a `.git` directory that it rejects (`setup.c`, CR-84);
+  - `git status` in a bare repository (CR-85);
+  - Windows name normalisation, checked against Microsoft's documented path normalisation (one trailing period per segment; trailing periods and spaces of the last segment).
+- How brush-parser 0.5.0 represents `>&WORD` was not checked.
+- The Mermaid diagrams were read, not rendered.
+
+### Summary (this revision)
+| blocker | major | minor | info |
+|---|---|---|---|
+| 1 | 4 | 11 | 0 |
+
+- **Blocker:**
+  - CR-76: `>&WORD` is a write of standard output and standard error that §4.6 does not list, and "duplications are not file accesses" reads as covering it. A protected path can be written with no prompt in every mode (architect; test designer).
+- **Major:**
+  - CR-77: in `bypassPermissions`, C001-REQ-0706 approves a call that C001-REQ-0736, C001-REQ-0729 and §9 ("at step 2") send to the ask outcome. State machine §3 has no row for it, and no scenario covers it (spec writer, architect, test designer).
+  - CR-78: C001-REQ-0773 bundles relative paths (D-026, read-path task), `~` (D-022) and the Git Bash mount table (D-021, path-resolution task). Its criterion tests only the last two (spec writer, test designer).
+  - CR-79: the "one subscript test" applies to every command. Wildcard and bare `Bash` allow rules stop approving common awk, sed, jq, perl and `git commit` calls; the documented cost ("asks once") understates this. P-01 should decide the scope (architect; Q-subscripttest-01).
+  - CR-80: the nesting bound is counted per parsed text. The stack depth it limits is 64 times the substitution nesting, which neither the bound nor its tests cover (architect, test designer).
+- **Minor:**
+  - CR-81: C001-TS-07520 rows 10, 12 and 14 need an exact count at 64 levels, while §4.1 allows the engine to count more (test designer, architect).
+  - CR-82: a simple command of redirections only has an empty matching text for allow rules, so the suggested rule is `Bash()`, which §2 rejects (architect).
+  - CR-83: deny and ask rules that name a redirection matched under the approved §4.4 and now match nothing, with no warning (architect).
+  - CR-84: the repository walk stops at any `.git` entry; git moves on to the bare test when `.git` is a directory that it rejects (architect).
+  - CR-85: C001-TS-07533's bare repository has no work tree, so `git status` never runs `core.fsmonitor`; row 8 of C001-TS-07532 needs an HTTP git remote behind the proxy (test designer).
+  - CR-86: the partial-clone residual of §6.1 contradicts the absolute statement of C001-REQ-0735 and was accepted without P-01 (architect).
+  - CR-87: no component realizes C001-REQ-0773, and the C001-IF-011 register row lacks it and C001-COMP-016 (architect).
+  - CR-88: C001-DOD-007 names neither the new OS tags nor Git Bash (spec writer).
+  - CR-89: C001-REQ-0732 ignores safe-list assignments that §4.3 keeps (spec writer).
+  - CR-90: §11 says every task assignment comes from P-01 and omits two shared code points that order C001-T-133 against the path-resolution task (architect).
+  - CR-91: two leftover passages: §5 item 1 refers to an "earlier rule" that no approved text holds, and the `suggestions` doc comment is incomplete (architect).
+- **For P-01:** Q-dupredirect-01 (blocking) and Q-subscripttest-01 (material, not blocking).
+
+### Brief-specific checks
+1. **Requirements, C001-IF-011 and the scenarios.** Each expected outcome and rule list of the 37 scenarios follows from C001-IF-011 and the step order of C001-REQ-0715, with the exceptions of CR-77, CR-81 and CR-85. Cases checked one by one:
+   - C001-TS-07515: the rule `Bash((( n > 1 )))` parses to the specifier `(( n > 1 ))` under §2; row 6 holds by the white-space rule of §4.4.
+   - C001-TS-07518 row 2: the arithmetic `for` header comes before the `id` of its initializer (order of the command text).
+   - C001-TS-07519 row 7: `FOO=*` does not match the empty text, and `FOO=bar` keeps its assignment.
+   - C001-TS-07522: row 13 (the unquoted text does not start with `rm`) and row 14 (`-S` ends the stripping).
+   - C001-TS-07530 row 3: the two target rules come in the order of the possible directories.
+   - C001-TS-07532 row 5: the same-command write of `HEAD` is item 6 of the repository check.
+   - C001-TS-07536: the names normalise as Windows normalises them.
+   - C001-TS-07540: the Windows rows (`/dev`, `/proc`, a failed query, the drive form kept).
+   - C001-TS-07511 Windows rows: they use the drive form, so they do not depend on D-021.
+2. **EARS and singularity.**
+   - C001-REQ-0728 has one SHALL and one outcome: the rule applies to the whole command. Its trigger "WHEN a deny or ask rule is a bare … rule" is a condition rather than an event, but it reads unambiguously.
+   - C001-REQ-0734 has one outcome, exclusion from the set. Its list is long but each item names a testable property; its relation to C001-REQ-0732 is CR-89.
+   - C001-REQ-0736 has one outcome, the strictest decision; its precedence over the mode is CR-77.
+   - C001-REQ-0773 bundles three mechanisms that can fail independently: CR-78, by the calibration of CR-31 and CR-38.
+   - C001-REQ-0749 is long but still has one outcome. Its exclusion "can be written under the rule grammar" is wider than §9's list (CR-82).
+3. **Testability.**
+   - **Real Git Bash:**
+     - C001-TS-07537 to 07542 run in the Windows job with the pinned Git for Windows.
+     - `<T>` and `<G>` come from `cygpath -m` in the session's environment, and a temporary directory with an 8.3 name is handled by the `cygpath -m -l` rule (`acceptance.md:1605-1610`).
+     - The wrappers of C001-TS-07540 and 07542 go through the existing Git Bash path option (C001-REQ-0521); each must be a Windows executable that C001-REQ-0522 does not exclude.
+   - **Notes for the test plan, not findings:**
+     - The fixed names `oxi-d021` and `oxi-in.txt` lie in the runner's real temporary directory and are shared by C001-TS-07537, 07540, 07541 and 07542, so those tests need serialising or unique names.
+     - C001-TS-07538 Windows row 3 relies on the `\\localhost\C$` share. If that share cannot be reached, the row still asks, but because the path lies outside the working directories, not because of the UNC rule.
+   - **2 MiB stack:** a test can run the analysis on a thread with a 2 MiB stack, and the single-text kinds are covered. Their combination is not (CR-80), and the 64-level rows rely on an exact count (CR-81).
+   - **C001-TS-07533:** CR-85.
+4. **No change widens an approval**, apart from the deliberate exact rules of D-013 and D-027:
+   - **D-019, redirections out of the matching text:**
+     - On the allow side, `Bash(make)` now also approves `make 2>/dev/null` and `make >/dev/null 2>&1`. This is harmless: neither is a file access, and every file target is still checked.
+     - On the deny and ask side, a rule whose specifier names a redirection loses its effect (CR-83).
+   - **Read-only commands with a redirection:** the approved §5 listed "a redirection to a file (checked by §4.6 instead)" among the general exclusions (`411265b:…/permission-rules.md:138-139`). In effect nothing widens: the approved C001-TS-0747 row 1 (mode `acceptEdits`, `echo hi > out.txt`, runs silently, `acceptance.md:1393`) already needed this reading, and the target is still checked.
+   - **`~` under the shell's `HOME`, and the mount table:** both change which file is checked to the file the shell opens. C001-TS-07538 row 3 approves a read inside the working directories.
+   - Everything else is stricter: D-020, D-023 to D-036 and the dropped updates of Q-parenpath-02.
+5. **§11 against the rationales: no contradiction.** Every "Code change in …" clause of C001-REQ-0726 to 0738, 0742, 0749 and 0773, and every code note of C001-IF-011, names the task of its §11 row:
+   - C001-T-133: D-012, D-013, D-020 and the parenthesis drop;
+   - the path-resolution task: D-019, D-021 to D-025, D-027, D-028, D-030 to D-032 and D-036;
+   - the read-path task: D-026, D-029, D-033 to D-035.
+
+   Who assigned the tasks, and the code the tasks share, is CR-90.
+6. **Leftovers.**
+   - In 10-spec, no text says "until D-012 is fixed", no interim exclusion remains, and no path-resolution item names C001-T-133 as its task. The quoted answers "fix in T-133" (`permission-rules.md:755, 1128`; `architecture.md:557, 580, 623`) are each followed by the split of Q-t133split-01.
+   - For the plan update:
+     - `20-plan/50-tasks/T-133-bash-suggestions-redirects-assignments.md:32` ("excludes these calls from C001-REQ-0749 "until D-012 is fixed"");
+     - `20-plan/10-strategy.md:209` ("exclusion until D-012 is fixed").
+   - The `change.md` summaries of D-019, D-021 and D-022 still say "fix in C001-T-133" (`change.md:34, 36, 37`). That file is written by the CLI, so the closing resolutions should name the task that actually fixes each defect.
+   - Leftovers of another kind: CR-91.
+7. **The seven choices that the architect took (Round 35 entry, `architecture.md:784-820`).**
+
+   | Choice | Verdict |
+   |---|---|
+   | A `HEAD` entry marks a repository folder | The architect's to take: stricter, costs prompts only. The walk's stop at `.git` is CR-84 |
+   | A write of `HEAD` in the same command | The architect's: stricter; complete for commands that run with no allow rule (item 6) |
+   | The git directory must be protected | The architect's: stricter; costs prompts for `--separate-git-dir` clones |
+   | Partial clone by text | Leaves a residual that contradicts C001-REQ-0735: close it, or P-01 accepts it (CR-86) |
+   | `GIT_DIR` in the session environment | The architect's: stricter (item 1 also names `GIT_COMMON_DIR`) |
+   | One subscript test | P-01 should decide: it reaches beyond "names with a subscript" at a material cost (CR-79, Q-subscripttest-01) |
+   | Two texts for deny and ask rules | Follows from Q-denyrewrite-01; the architect's |
+
+   The other choices of §6.2 taken in this revision (the D-012 and D-013 batch, D-022, D-023, D-026 and D-027) need no P-01 decision. §6.2 logs the D-023 rule "Constructs take the read-only set from the whole command" and its later replacement in order; that is acceptable for a log.
+
+### CR-76 — `>&WORD` writes standard output and standard error to the file WORD, but C001-IF-011 §4.6 does not list it as a write and calls duplications no file access: `echo hi >&.git/hooks/pre-commit` can run with no prompt in every mode
+- **Severity:** blocker
+- **Refs:** C001-REQ-0736, C001-REQ-0741, C001-AC-0736.1, C001-IF-011
+- **Evidence:**
+  - "Each file operand of `<` (read), `>`, `>>`, `>|`, `&>`, `&>>`, `N>`, `N>>` (write), `<>` (read and write), and each operand of `tee` (write) is checked as a Read call (read) or an Edit call (write)" — `10-spec/50-interfaces/permission-rules.md:469-470`
+  - "`/dev/null`, `/dev/stdout`, `/dev/stderr` and file-descriptor duplications (`2>&1`) are not file accesses." — `:473-474`. The suggestion rule repeats the same list: "rule for a write (`>`, `>>`, `>|`, `&>`, `&>>`, `N>`, `N>>`, a `tee` operand)" — `:1337`
+  - "- **Answer:** Keep going in this revision" — `10-spec/questions-log.md:978`
+- **Why it matters:**
+  - In bash and zsh, `>&WORD` written without a descriptor number, where WORD is neither digits nor `-`, means the same as `&>WORD`: standard output and standard error go to the file WORD (bash manual, "Duplicating File Descriptors").
+  - §4.6 lists no such operator, and its duplication sentence reads as covering it. An engine that follows the text then checks no target in `echo hi >&.git/hooks/pre-commit`:
+    - `echo hi` is read-only, so the command is approved with no prompt in modes `default`, `acceptEdits` and `dontAsk`, and the next commit runs the hook;
+    - `cat a.txt >&secrets/k.txt` escapes the deny rule `Edit(/secrets/**)` the same way.
+  - C001-REQ-0736 covers the case ("writes to a file through a redirection", `requirements.md:332`); the interface, the suggestion rule and the scenarios do not.
+  - It is the same class as D-028, which P-01 took into this revision, and Q-revisionbound-01 keeps every gap found in it.
+- **Suggested fix (owner: architect; test designer):**
+  - In §4.6 and in item 2 of §9 "Bash suggestions", add `>&WORD` (no number before `>&`; WORD not all digits and not `-`) as a write of standard output and standard error, checked and suggested like `&>`.
+  - State that a duplication is `[N]>&DIGITS`, `[N]<&DIGITS` or `-` (close), and that a WORD that is not literal cannot be resolved.
+  - Add a code note and a §11 row for the path-resolution task, test first. How brush-parser 0.5.0 represents the form decides whether the code needs a fix.
+  - Add scenario rows:
+    - C001-TS-07534: in mode `acceptEdits`, `echo hi >&.git/hooks/pre-commit` asks with no suggestion, with the decision reason protected path;
+    - C001-TS-07511: `make >&/tmp/x` gets `Bash(make)`, `Edit(//tmp/x)`;
+    - C001-TS-0747: `echo hi >&2` runs silently.
+  - Log the defect (Q-dupredirect-01).
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-77 — In `bypassPermissions`, C001-REQ-0706 approves a Bash call whose target cannot be determined or that nests past the bound, while C001-REQ-0736, C001-REQ-0729 and C001-IF-011 §9 send it to the ask outcome before the mode
+- **Severity:** major
+- **Refs:** C001-REQ-0706, C001-REQ-0736, C001-REQ-0729, C001-AC-0706.1, C001-TS-07535
+- **Evidence:**
+  - "WHILE the permission mode is `bypassPermissions`, WHEN no deny or ask rule matches a tool call, THE permission engine SHALL approve the call." — `10-spec/20-capabilities/CAP-07-permissions/requirements.md:71`
+  - "… and the ask outcome for each such target whose file cannot be determined before the command runs (C001-IF-011 §4.6)." — `requirements.md:332`. Also: "(the target reaches the ask outcome at step 2 / whatever the rules)" — `10-spec/50-interfaces/permission-rules.md:1494-1495`
+  - "Every permission mode treats such a target as it treats any other target that §4.6 cannot resolve." — `permission-rules.md:1110-1111`. Also: "| DenyRules | evaluate | Bash command unparseable | AskOutcome |" — `10-spec/40-domain/state-machines.md:157`
+- **Why it matters:**
+  - In mode `bypassPermissions`, consider `make > $OUT`, `echo hi > ~u/x`, a target at or below `/dev/tcp/`, a `>!` target, a Windows `/tmp/x` with no mount table, or a command nested 65 levels deep:
+    - C001-REQ-0706 approves each, because no deny or ask rule matches;
+    - C001-REQ-0736, C001-REQ-0729 and §9 send each to the callback, or deny it when no callback is registered (C001-REQ-0703).
+  - The revision makes the step explicit ("at step 2") and adds the categories of D-021, D-022, D-026, D-031 and D-032. §8 item 6 is circular, and state machine §3 has a row only for an unparseable command.
+  - No scenario combines bypass with such a call: C001-TS-0711, 0712 and C001-TS-07519 rows 4 and 5 have none, and C001-TS-07520 runs in mode `default` only.
+  - The approved unparseable row (asks before the mode) shows the intended reading, so this is a wording fix, not an open decision.
+- **Suggested fix (owner: spec writer for C001-REQ-0706; architect for state machine §3 and §8 item 6; test designer for the rows):**
+  - In C001-REQ-0706, add "… and neither C001-REQ-0729 nor C001-REQ-0736 sends the call to the ask outcome".
+  - In state machine §3, add an AskRules row for a target whose file cannot be determined.
+  - Replace the last sentence of §8 item 6 with that step.
+  - Add bypass rows: `echo x > /dev/tcp/example.com/80` asks (C001-TS-07535), and 65 nested subshells ask with no suggestion (C001-TS-07520).
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"), by P-01's answer to Q-bypassunresolved-01 ("Bypass approves them, as built"), which narrows C001-REQ-0729 and C001-REQ-0736 instead of C001-REQ-0706
+
+### CR-78 — C001-REQ-0773 bundles three mechanisms that can fail independently and are built by two tasks, and its acceptance criterion tests only two of them
+- **Severity:** major
+- **Refs:** C001-REQ-0773, C001-AC-0773.1, C001-REQ-0734, C001-REQ-0736, C001-AC-0734.1
+- **Evidence:**
+  - "SHALL check each file that the shell can open for that word, in which a relative path is taken against each directory the shell can be in …, a leading unquoted `~` … stands for the shell session's `HOME`, and, on Windows, an absolute Git Bash path without a drive stands for the Windows path that the session's Git Bash mount table gives for it." — `requirements.md:361`
+  - "the code change is in the read-path task (C001-IF-011 §11)" and "The code change for D-021 and D-022 is in the path-resolution task split from C001-T-133" — `requirements.md:362`
+  - "| C001-REQ-0773 | TS-07537, TS-07538 | TS-07538, TS-07539, TS-07541 | TS-07537, TS-07540 | …" — `acceptance.md:2709`. Also: "D-026 (§11: C001-REQ-0740) under C001-AC-0734.1, whose path operands" — `acceptance.md:2762`
+- **Why it matters:**
+  - **R1.** The possible directories (D-026), the session's `HOME` (D-022) and the mount table (D-021) can each be right while another is wrong, and two different tasks build them.
+  - **Coverage.** C001-AC-0773.1 holds only `~` and Git Bash scenarios. The relative-path clause:
+    - repeats C001-REQ-0734 ("against at least one directory the shell can be in") and C001-REQ-0736 ("a relative target being taken against each directory");
+    - is tested only under C001-AC-0734.1, including the redirection-target rows (C001-TS-07528 rows 16 and 17, C001-TS-07529 row 5, C001-TS-07530 row 3), which belong to C001-REQ-0736.
+  - **Plan.** A task that lists C001-REQ-0773 and C001-AC-0773.1 cannot verify that clause.
+- **Suggested fix (owner: spec writer; test designer):**
+  - Drop the relative-path clause from C001-REQ-0773; C001-REQ-0734 and 0736 already state it.
+  - Split the rest into C001-REQ-0773 (`~` is the shell's `HOME`, D-022) and a new requirement for Git Bash paths without a drive (D-021), each with its own criterion.
+  - Also map C001-TS-07528 rows 16 and 17, C001-TS-07529 row 5 and C001-TS-07530 row 3 in the C001-REQ-0736 row of the coverage table.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"); follow-ups CR-92 and CR-96
+
+### CR-79 — The test for a value with `[` then `$` applies to every command, beyond P-01's "names with a subscript": wildcard and bare `Bash` allow rules stop approving common awk, sed, jq and `git commit` calls
+- **Severity:** major
+- **Refs:** C001-REQ-0727, C001-REQ-0726, C001-TS-07515, C001-TS-07516, C001-IF-011
+- **Evidence:**
+  - "3. one of its words has a value that holds a `[` followed later by a `$` or a backquote, the / test of item 4 of "Evaluating constructs" above: a variable name with a subscript, which a / builtin that takes a name (`read`, `unset`, `declare`, `export`, `local`) or an arithmetic" — `permission-rules.md:197-199`
+  - "Cost: under `Bash(sed *)`, / `sed -n '/[a-z]$/p' notes.txt` asks once with its exact rule" — `10-spec/60-architecture/architecture.md:813-814`
+  - P-01's option: "item-2 forms, `let`, names with a subscript and commands holding an evaluating expansion match only an exact allow rule." — `questions-log.md:1001`
+- **Why it matters:**
+  - The test applies to any word of any command. These calls all become evaluating subcommands:
+    - `awk '{ n[$1]++ }' f`;
+    - `sed 's/[ ]*$//' f`;
+    - `jq --arg v 1 '.[] | select(.k == $v)' d.json`;
+    - `perl -ne 'print if /[a-z]$/' f`;
+    - `git commit -m "fix [ci] $x"`.
+  - As a result, `Bash(awk *)`, `Bash(jq *)`, `Bash(git commit *)` and a bare `Bash` allow rule no longer approve them (`permission-rules.md:55-57`):
+    - in unattended runs with no callback they are denied (C001-REQ-0703);
+    - in the CLI app, "allow always" saves only the exact text, so each new command of that kind asks again. The cost is not "once".
+  - External programs evaluate no shell subscript. Only builtins that take a variable name do, and the other evaluating forms (`let`, `printf -v`, `test -v`, arithmetic) are already caught by items 1, 2 and 4.
+  - Limiting item 3 to subcommands whose command name, after §4.3, is such a builtin loses none of the architect's examples, `declare -i 'x=1+a[$(id)]'` included. The builtins are `read`, `unset`, `declare`, `typeset`, `local`, `export`, `readonly`, `mapfile`, `readarray`, `getopts`, `wait`, and zsh's `vared` and `print -v`.
+  - "Names with a subscript" reads as that narrower scope. The wider test is the architect's own choice ("One subscript test", `architecture.md:811`) and has a material effect on C001-REQ-0727 and on the parity row of C001-REQ-0726 and 0727.
+- **Suggested fix (owner: architect; test designer):**
+  - Ask P-01 (Q-subscripttest-01).
+  - With the recommended option:
+    - restrict item 3 to those builtins, and keep the `for` list test of construct item 4;
+    - in C001-TS-07515, turn row 13 (`sed`) into a boundary row that runs silently;
+    - in C001-TS-07516, replace row 7 (`sed`) with an `unset` or `declare` row;
+    - correct the cost sentence in architecture §6.2.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-80 — The nesting bound is counted per parsed text, so the depth it limits is 64 times the substitution nesting, which neither the bound nor its tests cover
+- **Severity:** major
+- **Refs:** C001-REQ-0729, C001-NFR-009, C001-AC-0729.1, C001-TS-07520
+- **Evidence:**
+  - "The analysis never overflows the stack of the / thread that runs it, whatever the command text" — `permission-rules.md:95-96`
+  - "levels deep, counted in each text that the analysis parses (the command text and each / substitution body that §4.2 parses again), is unparseable, without being parsed." — `:99-100`
+  - "`permission/bash/adapter.rs` bounds only the nesting of substitutions (`MAX_DEPTH`); brush-parser / 0.5.0 bounds its tokenizer's nesting of expansions (32)" — `:108-109`
+- **Why it matters:**
+  - The count restarts in each text. A command whose k nested substitutions each hold 64 levels therefore passes the bound with 64 × k levels in all.
+  - The walker parses a substitution body while the enclosing text is still being walked, so the enclosing frames stay on the stack. The depth reached is up to 64 × `MAX_DEPTH` (value not stated) or 64 × 32. D-024 adds more such texts: parameter-expansion operands and arithmetic expressions (`:257-258`).
+  - The test-first list (`:110-113`) and C001-TS-07520 put all levels in one text; even the kind `$( ( … ) )` nests within one body.
+  - The promise of `:95-96` is therefore not shown, and its failure aborts the host process, which no panic handler catches. The fallback "lowers the bound (not below 16)" is sized on single-text tests.
+- **Suggested fix (owner: architect; test designer):**
+  - Count cumulatively: a substitution body, and each text that D-024 parses again, starts at the level of the construct that holds it, so the bound of 64 covers the whole analysis.
+  - Otherwise, state `MAX_DEPTH`, bound the product, and add a C001-TS-07520 row with 64 levels inside each of `MAX_DEPTH` nested substitutions, on a 2 MiB stack in a debug build.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-81 — C001-TS-07520 rows 10, 12 and 14 need an exact count at 64 levels, while C001-IF-011 §4.1 allows the engine to count more
+- **Severity:** minor
+- **Refs:** C001-TS-07520, C001-AC-0729.1, C001-REQ-0729
+- **Evidence:**
+  - "The engine may / count more levels than the shell sees, never fewer: an over-count only makes a command / unparseable." — `permission-rules.md:101-103`
+  - "counts `(`, `{`, `[[` and the opening keywords as levels" — `:115`
+  - "| "if true; then …; fi" | 64 | echo hi | none | the call runs silently |" — `acceptance.md:872` (also `:868`, `:870`)
+- **Why it matters:** an engine that follows §4.1 may count `then` or `do` as opening keywords too. It then counts more than 64 levels for these rows, and they ask instead of running silently, so their expected outcome does not follow from the interface.
+- **Suggested fix (owner: architect for the interface, test designer for the rows):** state in §4.1 that a subshell, a group and an `if … fi` each count exactly one level, with over-counting still allowed for the other kinds; or let rows 10, 12 and 14 accept either outcome. The first option keeps the boundary meaningful.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-82 — After D-019, a simple command of redirections only has an empty matching text for allow rules, and its suggested rule `Bash()` is one that §2 rejects, outside the cases of "Rules that cannot be written"
+- **Severity:** minor
+- **Refs:** C001-REQ-0749, C001-REQ-0727, C001-IF-011
+- **Evidence:**
+  - "is made of the words / that §4.3 leaves for that purpose, from the first of them to the subcommand's last word" — `permission-rules.md:319-320`
+  - "`Tool()` (empty specifier), an unbalanced `(`, text after the closing `)`, or a tool name that / does not match is a parse error" — `:43-44`
+  - "because a path / or a Bash matching text that the rule would name holds a `(` or `)` that does not balance." — `:1297-1298`
+- **Why it matters:**
+  - `> out.txt`, `< in.txt >> log` and a here-document with no command are simple commands, and therefore subcommands (§4.2). They have no words, so their matching text for allow rules is empty; "Empty matching text" (`:373-376`) covers only the deny and ask side.
+  - Such a subcommand is not read-only, because it has no command name. Item 1 of §9 then gives `Bash()`, which §2 rejects.
+  - The general wording of C001-REQ-0749 ("can be written under the rule grammar") excludes the call, but §9 and the C001-T-133 code note describe parentheses only, and nothing says whether `Bash(*)` or a bare `Bash` allow rule approves it.
+  - Under the approved §4.4, the text was the source text `> out.txt`.
+- **Suggested fix (owner: architect):**
+  - In §4.4 "Empty matching text", state what such a subcommand is for allow rules and the read-only set. Recommended: no subcommand at all, so that §4.6 alone decides by its targets.
+  - Widen "Rules that cannot be written" to any rule whose text does not parse back to the same rule.
+  - Add a row to C001-TS-0747 or C001-TS-07512.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"); follow-ups CR-94 and CR-95
+
+### CR-83 — Deny and ask rules that name a redirection matched under the approved §4.4 and now match nothing, without a warning
+- **Severity:** minor
+- **Refs:** C001-REQ-0728, C001-REQ-0723, C001-IF-011
+- **Evidence:**
+  - Approved: "The subcommand's source text after §4.3, with leading and trailing white space removed and every / run of unquoted white space reduced to one space; quotes and escapes are kept as written." — `411265b:10-spec/50-interfaces/permission-rules.md:110-111`
+  - Now: "§4.6 checks their targets instead. A deny or ask rule therefore matches a / subcommand whatever redirections it carries." — `permission-rules.md:334-335`
+- **Why it matters:**
+  - Rules such as the deny rule `Bash(curl * > *)` or the ask rule `Bash(*2>&1*)` matched before. Now text 1 holds no redirection, and text 2 matches only a quoted `">"`. The calls they stopped are approved by the mode or an allow rule.
+  - That widens approvals outside the D-013 and D-027 exceptions.
+  - No warning tells the user: C001-REQ-0723 names only Write, Glob and Grep path rules and `param:value` allow rules.
+- **Suggested fix (owner: architect; spec writer for the parity row):**
+  - Warn with `permissions.rule_never_matches` for a Bash deny or ask specifier that holds an unquoted redirection operator. Otherwise, state the change in §4.4 and in the parity row of C001-REQ-0728, with the advice to write Edit and Read rules for targets.
+  - Add a row to C001-TS-0732.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-84 — The repository walk stops at any `.git` entry, while git goes on to test the directory itself as a bare repository when `.git` is a directory that it rejects
+- **Severity:** minor
+- **Refs:** C001-REQ-0734, C001-REQ-0735, C001-TS-07532, C001-IF-011
+- **Evidence:**
+  - "when the directory is named `.git`, or holds an entry named `.git` (a directory, a file or a / link), the repository is found through a `.git` entry: the walk ends and items 4 and 5 apply;" — `permission-rules.md:645-646`
+  - "This is git's own order, `.git` before the directory itself." — `:651`
+  - "so a folder that git would not take costs a prompt, never an approval." — `:655-656`
+- **Why it matters:**
+  - Git uses `DIR/.git` only when it is a valid git directory or a `gitdir:` file. When `.git` is a directory that git rejects (for example empty, or without `HEAD`), git goes on to test `DIR` itself as a bare repository (`setup.c`, `setup_git_directory_gently_1`).
+  - With an empty `x/.git/` present, a model in mode `acceptEdits` can write `x/HEAD`, `x/objects/…`, `x/refs/…` and `x/config`, none of them protected. `git -C x status` is then approved: the walk ends at `x/.git`, whose path holds a `.git` component, while git reads `x/config`.
+  - The attack needs a `.git` directory that already exists and that git rejects; the model cannot create one without a prompt (§6). Hence minor, but the claims "git's own order" and "never an approval" do not hold for this case.
+- **Suggested fix (owner: architect; test designer):**
+  - In item 3, end the walk at a `.git` directory only when it holds a `HEAD` entry. Otherwise test the directory itself for `HEAD`, as for a folder without `.git` (stricter).
+  - Add a row to C001-TS-07532.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-85 — C001-TS-07533's bare repository has no work tree, so `git status` never reaches `core.fsmonitor`; C001-TS-07532 row 8 needs an HTTP git remote behind the proxy
+- **Severity:** minor
+- **Refs:** C001-TS-07533, C001-TS-07532, C001-AC-0735.1
+- **Evidence:**
+  - "\"/work/proj/x/config\", whose \"core.fsmonitor\" names a program that creates the file \"/work/proj/marker\"" — `acceptance.md:1372`
+  - "And the file \"/work/proj/marker\" did not exist when the callback was asked" — `:1375`
+  - "the repository was cloned with \"--filter=blob:none\" from a remote behind the recording proxy" — `:1359`
+- **Why it matters:**
+  - In a bare repository, `git status` stops with "this operation must be run in a work tree" before it reads the index. `core.fsmonitor` therefore runs only if `x/config` also sets `core.worktree`.
+  - As written, the marker check holds whatever the engine does, and the test-first run cannot show that the program runs (`permission-rules.md:704-707`).
+  - Row 8 needs an HTTP git server with partial-clone filters behind the recording proxy, on three systems. A partial clone from a local `file://` remote gives the same `config` and `.promisor` files, and since the callback denies, the proxy assertion adds nothing.
+- **Suggested fix (owner: test designer):**
+  - Add to the Given "`core.worktree` names `/work/proj/x`", and state the content of `x/HEAD` (`ref: refs/heads/main`).
+  - Clone row 8 from a `file://` remote with `uploadpack.allowFilter`.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-86 — The partial-clone residual of §6.1 contradicts the absolute statement of C001-REQ-0735 and was accepted without P-01; repository includes can be treated as not read-only instead
+- **Severity:** minor
+- **Refs:** C001-REQ-0735, C001-IF-011
+- **Evidence:**
+  - "THE permission engine SHALL NOT approve through the read-only command set any command or `git` subcommand that makes a network call, every `git` subcommand in a repository that is a partial clone included." — `requirements.md:324`
+  - "A partial clone whose promisor remote only an included or user-level git configuration file names, and whose `objects/pack/` holds no `.promisor` file, is not recognised, so its fetches run with read-only `git` subcommands" — `architecture.md:251`
+  - "Includes and user-level settings are / not followed (§6.1, Network)." — `architecture.md:806-807`
+- **Why it matters:**
+  - The SHALL NOT rests on the constitution's rule that a built-in default is no user approval for a network call. The architect accepts a case in which it fails, and P-01 did not decide it; CR-12 is the precedent.
+  - The same text-based design can close the gap cheaply. A repository `config` that holds an `[include` or `[includeIf` section header makes git not read-only, which costs a prompt only in such repositories.
+- **Suggested fix (owner: architect):** add that test to item 5 and drop the residual sentence. Otherwise, record P-01's acceptance and qualify the rationale of C001-REQ-0735.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-87 — C001-REQ-0773 is realized by no component and is missing from the C001-IF-011 register row, which also lacks C001-COMP-016
+- **Severity:** minor
+- **Refs:** C001-REQ-0773, C001-COMP-005, C001-COMP-016, C001-IF-011
+- **Evidence:**
+  - C001-COMP-005 Realizes ends with "… C001-REQ-0771, C001-REQ-0772, C001-REQ-0914" — `architecture.md:84`
+  - C001-COMP-016 Realizes: "… C001-REQ-0524, C001-REQ-0736, C001-REQ-0738, C001-NFR-002, C001-NFR-015" — `architecture.md:183`; Interfaces: "C001-IF-011 (§8, session query)" — `:184`
+  - "| C001-IF-011 | Permission rules, Bash analysis and fixed lists | Conventions | permission-rules.md | C001-COMP-005 | …" ending "REQ-0772, REQ-0822, REQ-0823, REQ-0834 |" — `10-spec/50-interfaces/README.md:22`
+- **Why it matters:**
+  - D4: no component realizes C001-REQ-0773. C001-COMP-016 was given C001-REQ-0736 and 0738 for the session query, whose behaviour is C001-REQ-0773, the requirement split from 0738 for D-021 and D-022.
+  - The register row names neither C001-REQ-0773 nor C001-COMP-016, which provides part of §8. The planner maps tasks through components.
+  - This is the same kind of gap as CR-54.
+- **Suggested fix (owner: architect):**
+  - Add C001-REQ-0773 to C001-COMP-005 and C001-COMP-016.
+  - Keep C001-REQ-0736 and 0738 on C001-COMP-016 only if it realizes another part of them.
+  - Add C001-REQ-0773 and C001-COMP-016 to the README row.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-88 — C001-DOD-007 still requires every CAP-07 scenario on all three systems and names neither the new OS tags nor Git Bash
+- **Severity:** minor
+- **Refs:** C001-DOD-007, C001-TS-07537, C001-TS-07542
+- **Evidence:**
+  - "Every acceptance scenario of C001-CAP-07 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@case-insensitive-fs` examples on Windows and macOS and the `@case-sensitive-fs` examples on Linux" — `10-spec/70-dod.md:55`
+  - "`@linux`, `@macos` and `@windows` = the examples / run on that operating system's job only" — `acceptance.md:44-45`
+- **Why it matters:**
+  - O2: the revision adds scenarios and examples that run on one system only:
+    - C001-TS-07536, 07537 and 07542 are tagged `@windows`;
+    - C001-TS-07511 to 07514, 07538, 07540 and 07541 have examples tagged `@linux`, `@macos` or `@windows`.
+  - The evidence statement of C001-DOD-007 still requires each scenario on all three systems.
+  - The `@windows` examples need Git Bash, while C001-NFR-015 also runs a Windows job without it. C001-DOD-005 names its `@windows-no-gitbash` tag (`70-dod.md:53`).
+- **Suggested fix (owner: spec writer):** add "the `@linux`, `@macos` and `@windows` examples on that system only, the `@windows` ones in the Windows job with Git Bash".
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-89 — C001-REQ-0732 ignores every safe-list assignment, while C001-IF-011 §4.3 keeps one with a non-literal value, and keeps a subcommand made of assignments only
+- **Severity:** minor
+- **Refs:** C001-REQ-0732, C001-AC-0732.1, C001-IF-011
+- **Evidence:**
+  - "SHALL ignore only assignments to variables of the documented safe-variable list, so that a subcommand with any other leading assignment is not read-only and matches only an allow rule whose specifier equals" — `requirements.md:295`
+  - "all are removed when each of them assigns a §4.5 name / a literal value (no `$`, backquote, `$(`, `<(`, `>(`). Otherwise, and also when the / subcommand consists of assignments only, the subcommand **keeps its leading assignments**" — `permission-rules.md:264-266`
+- **Why it matters:**
+  - In two cases §4.3 keeps a safe-list assignment that the statement ignores:
+    - `LANG=$X make`: by the statement `Bash(make)` approves it; by the interface only the exact rule does;
+    - `LANG=C` alone: by the statement nothing is left; by the interface it gets `Bash(LANG=C)` (`architecture.md:532-536`).
+  - The first case predates the revision, but the statement was rewritten in it. The stricter interface is right.
+- **Suggested fix (owner: spec writer):** "SHALL ignore only assignments of a literal value to variables of the documented safe-variable list, when a command name follows them, so that any other subcommand that starts with assignments is not read-only and matches only an allow rule whose specifier equals its whole matching text …".
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"); follow-up CR-93
+
+### CR-90 — C001-IF-011 §11 attributes every task assignment to P-01 and omits two shared code points that order C001-T-133 against the path-resolution task
+- **Severity:** minor
+- **Refs:** C001-REQ-0749, C001-REQ-0727, C001-REQ-0728, C001-IF-011
+- **Evidence:**
+  - "the sections whose code / notes describe its change, and the task that makes it, as P-01 scheduled them:" — `permission-rules.md:1620-1621`
+  - "- **Answer:** Exact rule for the construct (Recommended)" — `questions-log.md:968`; also "Repository check in engine (Recommended)" — `:994` and "Close the cheap forms (Recommended)" — `:1018`
+  - "`permission/engine.rs` › `Inner::suggestions` for D-012 (C001-T-133) and D-027 / (path-resolution task)." — `permission-rules.md:1655-1656`
+- **Why it matters:**
+  1. P-01's answers name no task for D-027. The tasks of D-035 and D-036 appear only in the `change.md` summaries, not in the Round 35 answers. The planner should know which assignments are the architect's.
+  2. The shared-code paragraph omits two shared points:
+     - `SubCommand::matching_text`, which D-013 changes in C001-T-133 (`:1508-1509`) and D-019 changes in the path-resolution task (`:454-455`);
+     - `matcher.rs`: `approved_by_rules` for D-013 and D-027, and `restriction_matches` for D-030 and D-036.
+  3. Scenarios of C001-T-133 depend on the words-only text of D-019: C001-TS-07509 row 2 (a run of white space) and C001-TS-07511 rows 1 and 6 (`… > /tmp/x`). If C001-T-133 comes first, it must build that text itself or wait for the other task.
+- **Suggested fix (owner: architect):**
+  - Reword the preamble: "… as P-01 scheduled them; D-027, D-035 and D-036 assigned by the architect, for the planner to confirm".
+  - Add the two shared-code points and an order note.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-91 — Two passages still describe an intermediate state: §5 item 1 replaces an "earlier rule" that no approved text holds, and the `suggestions` doc comment names the exact match for kept assignments only
+- **Severity:** minor
+- **Refs:** C001-IF-011, C001-IF-001, C001-REQ-0749
+- **Evidence:**
+  - "This definition replaces, for the words outside subcommands, the earlier / rule of this section that every parameter expansion there excluded the command" — `permission-rules.md:793-794`
+  - "For a Bash call the update holds a `Bash` rule for each / subcommand not yet approved, which for a subcommand that keeps its leading assignments is its whole text, / matched exactly (C001-IF-011 §4.3)" — `10-spec/50-interfaces/oxigent-api.md:463-465`
+- **Why it matters:**
+  1. No approved text holds that earlier rule: the approved §5 (`411265b`) has none. It existed only in an intermediate draft of this revision, so the sentence points nowhere; architecture §6.2 keeps that history.
+  2. The doc comment omits two cases:
+     - the exact match of evaluating constructs and subcommands (D-027);
+     - one target rule per possible directory (D-026).
+- **Suggested fix (owner: architect):**
+  - Delete the sentence, or point it to architecture §6.2.
+  - Extend the doc comment: "… and for an evaluating construct or subcommand (C001-IF-011 §4.2) its matching text, matched exactly; a relative target gets one rule per directory the shell can be in".
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | pass: C001-US-0704 and 0705 are P-03 stories, C001-US-0706 a P-02 story |
+| stories | S2 Value or outcome stated | pass |
+| stories | S3 INVEST | pass: C001-US-0705 (size M) gains one requirement; the growth of C001-US-0704 is a sizing matter for the plan |
+| stories | S4 At least one requirement per story | pass: TR-01 74 of 74 |
+| stories | S5 Out of scope stated where a neighbour exists | pass: unchanged; C001-REQ-0773 belongs to the file-access boundary of C001-US-0705 |
+| stories | S6 Traces to the ideation | pass: C001-GOAL-03, RC-26 |
+| requirements | R1 Singular outcome | CR-78 |
+| requirements | R2 Testable | pass: every changed statement has scenarios with observable outcomes; the gaps are at scenario level (CR-81, CR-85) |
+| requirements | R3 Unambiguous | CR-82 |
+| requirements | R4 Correct EARS pattern | pass: event-driven 0726 to 0728, 0730 to 0733, 0736 to 0738, 0749, 0773; unwanted-behaviour 0729; ubiquitous 0734, 0735, 0742 |
+| requirements | R5 Implementation-free | pass: crate and function names stay in the code notes of C001-IF-011 |
+| requirements | R6 Complete | CR-76, CR-82 |
+| requirements | R7 Consistent | CR-77, CR-83, CR-89 |
+| requirements | R8 Feasible | CR-80 |
+| requirements | R9 Necessary | pass: each change traces to a defect and an answer of Rounds 29 to 35 |
+| requirements | R10 Measurable values carry units and limits | pass: 64 levels (not below 16), 10 000 ms, 10 000 characters, 2 MiB |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent | pass: C001-REQ-0773 is Must under the Must story C001-US-0705; C001-REQ-0749 stays Should |
+| NFRs | N1 ISO 25010 category | pass: C001-NFR-009 (linked, unchanged) |
+| NFRs | N2 Metric with unit | pass |
+| NFRs | N3 Threshold set | pass |
+| NFRs | N4 Feasible method and environment | pass: the nesting bound is tested by scenarios (C001-TS-07520), whose gap is CR-80 |
+| NFRs | N5 Covered by a DoD item | pass: C001-DOD-024 |
+| acceptance | A1 Every requirement has an AC, every AC a scenario | CR-78 |
+| acceptance | A2 Scenarios observable and concrete | CR-81, CR-85 |
+| acceptance | A3 One behaviour per scenario | pass: within each outline the rows vary only the input |
+| acceptance | A4 Error and abuse cases present | CR-76, CR-77 |
+| acceptance | A5 `n/a` cells justified | pass: the new cells are filled or follow the existing reasons; placement note `acceptance.md:2761-2765` |
+| domain, interfaces, architecture | D1 Entities with attributes, owner and invariants | n/a: no entity changed; the seven new glossary terms agree with C001-IF-011 |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-77 (state machine §3 has no row for a target whose file cannot be determined) |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-76, CR-82, CR-84, CR-91 |
+| domain, interfaces, architecture | D4 Components with responsibilities and requirements | CR-87 |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-79, CR-86, CR-90 |
+| DoD and index | O1 Every REQ and NFR covered | pass: C001-DOD-007 covers C001-REQ-0701...0773; TR-05 at 100 % |
+| DoD and index | O2 Evidence types fit the statements | CR-88 |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | pass: only the counts and the count note changed |
+| plan | P1 to P7 | n/a: 10-spec review; the plan update follows |
+
+### G2 readiness (this revision)
+**Not ready.** CR-76 is a blocker under Q-revisionbound-01 ("Keep going in this revision"): a write to a protected path with no prompt, found in this review, is still unspecified.
+
+- **Before the re-approval:**
+  - CR-76, with Q-dupredirect-01;
+  - CR-77 to CR-80, with Q-subscripttest-01 for CR-79;
+  - CR-81 to CR-91 are recommended. Each is a small edit; CR-86 needs P-01 only if the architect keeps the residual.
+- **For the plan update:**
+  - map C001-TS-07508 to 07542 to test cases (TR-08);
+  - a task for C001-REQ-0773 (TR-06), adjusted to its split if CR-78 is applied;
+  - the two new tasks, and the order of C001-T-133 against the path-resolution task (CR-90);
+  - the leftovers of check 6;
+  - the shared temporary-file names and the `\\localhost\C$` dependency of check 3.
+- D-012, D-013 and D-019 to D-036 stay open in `change.md` until they are fixed in code.
+- Earlier findings keep their last recorded status.
+
+### Fix verification of CR-76 to CR-91 (2026-12-04)
+
+**Scope.** This sub-section verifies the fixes for CR-76 to CR-91 of "Revision re-review — D-012, D-013, D-019 to D-036 (2026-12-04)". It also reviews the text changed for them, with the IDs linked to that text. P-01's answers in Rounds 37 and 38 are taken as final: Q-dupredirect-01, Q-subscripttest-01 and Q-bypassunresolved-01. The IDs added for this verification are appended at the end of the frontmatter list, from C001-REQ-0774 on. The set comprises:
+- the fixes:
+  - the statements of C001-REQ-0723, 0729, 0732, 0736 and 0773, and the new C001-REQ-0774;
+  - the rationales of C001-REQ-0706, 0727, 0728, 0734, 0735 and 0738;
+  - the titles of C001-AC-0729.1 and 0736.1, and the new C001-AC-0774.1;
+  - the rows added to C001-TS-0711, 0712, 0732, 0747, 07508, 07511, 07512, 07515, 07516, 07520, 07532 and 07534;
+  - C001-TS-07533;
+  - C001-TS-07537, 07540, 07541 and 07542 after the split, and the new C001-TS-07543 and 07544;
+  - the coverage table and its placement note;
+  - C001-IF-011 §2, §3, §4.1, §4.2, §4.4, §4.6, §5 "Repository check", §8 "Git Bash paths without a drive", §9 and §11;
+  - C001-IF-001 §8 (the `suggestions` doc comment);
+  - state machine §3;
+  - C001-COMP-005, C001-COMP-016, and architecture §6.1 and §6.2;
+  - the C001-IF-011 row of `50-interfaces/README.md`;
+  - C001-DOD-007, C001-US-0705 and the `00-index.md` counts;
+  - the D-037 entry of `change.md`, and questions-log Rounds 37 and 38;
+- the linked IDs, read for consistency:
+  - C001-REQ-0703, 0705, 0715, 0741 and 0749;
+  - C001-AC-0706.1 and C001-AC-0723.1;
+  - C001-AC-0732.1 with C001-TS-0742, 0743 and 07509;
+  - C001-TS-0739 and 07535;
+  - C001-INV-07;
+  - the glossary terms "Subcommand", "Matching text" and "Mount table (Git Bash)".
+
+Not in the set:
+- 20-plan, which the planner updates in parallel.
+- Every finding other than CR-76 to CR-91. Each keeps its last recorded status.
+
+Known, not findings (brief):
+- TR-06 for C001-REQ-0774, until the planner adds it to C001-T-134.
+- Leftovers in the plan files.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 1 error, 0 warnings. The error is TR-06, "C001-REQ-0774 is implemented by no task" (`requirements.md:369`), which is known.
+- `sdd trace 001`:
+  - TR-01 to TR-05, TR-07, TR-08 and TR-11 are at 100 % (74 US, 459 REQ, 459 AC with scenarios, 16 NFR, 1011 TS mapped, 135 tasks);
+  - TR-06 is at 458 of 459; "open items: 4";
+  - the index counts equal the trace: 459 REQ, 459 AC and 1011 TS; C001-CAP-07 has 74 REQ and 142 TS (`10-spec/00-index.md:64, 104-107`).
+- `git diff 411265b` of `10-spec/` and `change.md`, and `git show 411265b:` of `permission-rules.md` for the approved §2 and §4.4. I identified the fixes by comparing the current text with the quotes of CR-76 to CR-91.
+- No source code read.
+
+**Limitations.**
+- **Shell behaviour** rests on knowledge of bash's `redir.c`, not on a run:
+  - `[N]>&WORD` becomes `&>WORD` when the descriptor is 1, whether written or not;
+  - `N>&WORD` (N not 1) and `<&WORD` with a WORD that is not digits are refused as an ambiguous redirect.
+
+  What zsh does with `1>&WORD` was not checked; the engine checks the write in every case.
+- **git:** whether `git status` runs `core.fsmonitor` while the index file does not exist yet (C001-TS-07533) was read from git's index loading, not run. The test-first run of C001-T-135 will show it.
+- **brush-parser:** how brush-parser 0.5.0 represents `>&WORD` is taken from the code note (`permission-rules.md:613-626`), not checked.
+
+### Fix verification of CR-76 to CR-91 — status
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-76 | blocker | resolved | §4.6 lists "`[N]>&WORD` other than a duplication (write, below)" (`permission-rules.md:542`) and states "**Write:** `[N]>&WORD` with any other literal value is a write of the file WORD, checked as an Edit call and suggested (§9 item 2) like `&>WORD`" (`:564-565`). Duplications are defined as digits, digits followed by `-`, or `-` (`:562-563`), and "A WORD that is not a literal word cannot be resolved" (`:571`). §9 item 2 names the form (`:1478-1479`), with the example `make >&/tmp/x` (`:1500-1501`). There is a test-first code note (`:613-626`), a §11 row "C001-T-134, test first" (`:1817`), the defect D-037 (`change.md:52`) and a rationale bullet in C001-REQ-0736 (`requirements.md:336`). New rows: C001-TS-07534 row 11 (`acceptance.md:1483`); row 7 of each block of C001-TS-07511 (`:2177, 2188, 2199`); C001-TS-0747 row 7, `echo hi >&2` (`:1452`); C001-TS-07508 row 5 (`:788`); C001-TS-07512 row 4 (`:2228`) |
+| CR-77 | major | resolved by P-01's answer | P-01: "Bypass approves them, as built" (`questions-log.md:1086`). The statement of C001-REQ-0706 is unchanged (`requirements.md:71`); its rationale says these calls "are approved too" (`:72`). C001-REQ-0729 now reads "unless a deny rule matches the whole command text or the permission mode is `bypassPermissions`" (`:268`), and C001-REQ-0736 "unless the permission mode is `bypassPermissions`, the ask outcome for each such target whose file cannot be determined" (`:332`), with a bypass bullet (`:334`). Interface: §4.1 (`permission-rules.md:109-111`); §4.6 "In every mode but `bypassPermissions`" (`:595-605`) and its as-built note (`:607-611`); §8 item 6, no longer circular: "Such a target reaches the ask outcome in every mode except `bypassPermissions`, where C001-REQ-0706 approves it unless a deny or ask rule matches the command or another part of it" (`:1247-1249`); §9 (`:1642-1644`). State machine: the edge "Mode --> AskOutcome : Bash command unparseable or target file undetermined, mode not bypassPermissions" (`state-machines.md:135`), the rows at `:156, 158, 161, 162` and the note at `:177-179`. Architecture: the §6.1 bypass row (`architecture.md:254`) and §6.2 (`:889-903`). Scenarios: C001-TS-0711 rows 4 and 5 run silently and C001-TS-0712 rows 3 and 4 are denied (`acceptance.md:215-216, 231-232`), with the note at `:234-240`. Consistency: check 1 |
+| CR-78 | major | resolved | The statement of C001-REQ-0773 now covers `~` only (`requirements.md:363`). Its rationale reads "Split (critic CR-78): the relative-path clause is dropped, as C001-REQ-0734 (path operand) and C001-REQ-0736 (target) state it, … and the Git Bash mount table is C001-REQ-0774" (`:364`). C001-REQ-0774 (`:369-375`) has C001-AC-0774.1 with C001-TS-07537, 07542, 07543 and 07544 (`acceptance.md:1800-1880`). The C001-REQ-0736 coverage row lists C001-TS-07528, 07529 and 07530 (`:2831`), and the placement note names their rows (`:2888-2890`). C001-US-0705 lists both requirements (`stories.md:61`). New: CR-92, CR-96 |
+| CR-79 | major | resolved | Item 3 of "Evaluating subcommands" now needs "its command name is a **builtin that takes a variable name**" (`permission-rules.md:231`) and states: "External programs evaluate no shell subscript, and the test does not apply to any command outside the list" (`:238-239`). The `for` list test stays (`:242-243`). Example rows are at `:266-268` and the code note at `:284-286`. C001-TS-07515 rows 13 and 14 (`sed`, `awk`) run silently (`acceptance.md:711-712`), and C001-TS-07516 row 7 is `declare` (`:741`). The architecture's cost statement is corrected (`architecture.md:813-818, 833-839`), and so is the C001-REQ-0727 rationale (`requirements.md:249`) |
+| CR-80 | major | resolved | "**Counted over the whole analysis** (critic CR-80). The levels add up across the texts that the analysis parses." (`permission-rules.md:119-120`). The test-first list adds "64 levels inside each of `MAX_DEPTH` nested substitutions", and the bound test holds "also when they are spread over nested substitutions" (`:142-150`). C001-TS-07520 rows 16 and 17 put 81 levels over two texts and ask, on a 2 MiB stack in a debug build (`acceptance.md:907-908, 915-919`). §6.2 records the rejected alternative (`architecture.md:843-847`) |
+| CR-81 | minor | resolved | "A subshell `( … )`, a group `{ …; }` and an `if` command, from `if` to its `fi` with its `then`, `elif` and `else` parts, each count exactly one level." (`permission-rules.md:126-127`). The scan "counts `if` once up to its `fi`" (`:147`). The note to C001-TS-07520 cites this for rows 10 to 15 (`acceptance.md:914-915`) |
+| CR-82 | minor | resolved | For allow rules and the read-only set, "a simple command made of redirections only, with no word and no assignment, is **no subcommand**" (`permission-rules.md:429-430`; §4.2 at `:165-167`), and "§9 never suggests `Bash()`, which §2 rejects" (`:441-442`). §2 bare rules: `:55-62`. §9 exclusions: `:1432-1433, 1636-1637`. A rule now "**cannot be written** when its text form does not parse back, under §2, to the same rule" (`:1669`). Rows: C001-TS-0747 rows 8 and 9 (`acceptance.md:1453-1454`) and C001-TS-07512 row 5 (`:2229`). New: CR-94, CR-95 |
+| CR-83 | minor | resolved | C001-REQ-0723 adds "or a Bash rule has a specifier that names a redirection (C001-IF-011 §3)" (`requirements.md:212`). §3: "A Bash rule of any behaviour whose specifier names a redirection is ignored with the same warning", decided by parsing the specifier, with the cases that are kept (`permission-rules.md:86-99`). The code note is at `:521-528` and the shared code `never_matches` at `:1837`. Rows: C001-TS-0732 rows 5 and 6 (`acceptance.md:570-571`); C001-TS-07515 asserts that none of its rules gives the warning (`:695`). §6.2 records the rejected alternatives (`architecture.md:861-869`) |
+| CR-84 | minor | resolved | Item 3 of the walk: "when the directory is named `.git` and holds an entry named `HEAD`, or holds an entry named `.git` that is a file, a link, or a directory holding an entry named `HEAD`" (`permission-rules.md:769-771`), and "A `.git` directory without `HEAD` does not end the walk (critic CR-84)" (`:776-777`). The remaining case is left to RK-6 (`:785-787`). There is an example row (`:833`) and C001-TS-07532 row 10 (`acceptance.md:1403`) |
+| CR-85 | minor | resolved | The Given of C001-TS-07533 now sets `x/HEAD` "holding "ref: refs/heads/main"" and a `config` "whose "core.worktree" is "/work/proj/x"" (`acceptance.md:1422`), with the reason at `:1428-1429`. C001-TS-07532 row 8 clones "from a "file://" remote with "uploadpack.allowFilter" set" (`:1401`) |
+| CR-86 | minor | resolved | C001-REQ-0735 rationale: "Included configuration (critic CR-86): a repository whose configuration includes other files (`[include`, `[includeIf`) is not read-only either" (`requirements.md:325`). Item 5: "whose text contains `promisor`, `partialclone` or `[include`" (`permission-rules.md:800-801`). The §6.1 Network row no longer holds the residual (`architecture.md:251`), and §6.2 states "the residual of §6.1 is dropped and C001-REQ-0735 holds as stated" (`:876-877`). C001-TS-07532 rows 11 and 12 (`acceptance.md:1404-1405`). The remaining user-level case is in check 5 |
+| CR-87 | minor | resolved | C001-COMP-005 Realizes "… C001-REQ-0773, C001-REQ-0774, C001-REQ-0914" (`architecture.md:84`). C001-COMP-016 Realizes "… C001-REQ-0524, C001-REQ-0773, C001-REQ-0774, C001-NFR-002, C001-NFR-015", without C001-REQ-0736 and 0738 (`:183`). The README row names the providers "C001-COMP-005; C001-COMP-016 (§8, session query)" and lists REQ-0773 and REQ-0774 (`50-interfaces/README.md:22`) |
+| CR-88 | minor | resolved | C001-DOD-007 now reads "and the scenarios and examples tagged `@linux`, `@macos` or `@windows` on that system only, the `@windows` ones in the Windows job with Git Bash", and covers C001-REQ-0701...0774 (`70-dod.md:55`) |
+| CR-89 | minor | resolved | C001-REQ-0732: "SHALL ignore only assignments of a literal value to variables of the documented safe-variable list, when a command name follows them and every leading assignment of the subcommand is such an assignment" (`requirements.md:295`). This equals §4.3 item 1 (`permission-rules.md:308-311`). New: CR-93 |
+| CR-90 | minor | resolved | §11 now separates "**P-01:**" from "**The architect**, confirmed by the planner (`20-plan/handoff.md`)" (`permission-rules.md:1779-1789`). The shared code adds `SubCommand::matching_text`, and `approved_by_rules` and `restriction_matches` of `matcher.rs` (`:1822-1830`). "**Order of the tasks.**" states both scenario dependencies (`:1842-1853`). §6.2 records the order and the rejected alternatives (`architecture.md:879-885`) |
+| CR-91 | minor | resolved | The "earlier rule" sentence is gone from §5: "earlier" no longer occurs in `permission-rules.md`. The doc comment adds the evaluating constructs and subcommands, "matched exactly", and "a relative target getting one rule per directory the shell can be in" (`oxigent-api.md:459-469`) |
+
+### Fix verification of CR-76 to CR-91 — summary
+Findings still open in the reviewed set after this verification:
+
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 0 | 5 | 0 |
+
+- CR-76 to CR-91 are resolved. For CR-77, P-01 kept the built behaviour, so the requirements were narrowed instead of C001-REQ-0706.
+- The 5 new findings are all minor and none needs P-01:
+  - CR-92 and CR-94: spec writer;
+  - CR-93: test designer;
+  - CR-95 and CR-96: architect.
+
+### Fix verification of CR-76 to CR-91 — checks
+1. **Q-bypassunresolved-01 across the spec.** Every place reads the same way:
+   - in `bypassPermissions`, a command that cannot be parsed or nests past the bound, and a target that cannot be resolved, are approved unless a deny or ask rule matches the command or another part of it;
+   - in every other mode they reach the ask outcome, and neither allow rules, the read-only set nor the mode can approve them.
+
+   Checked against the linked IDs:
+   - C001-REQ-0715: bypass approves at step 3. In the other modes, the ask outcome comes from the strictest-of rule of C001-REQ-0736 and the exception of C001-REQ-0729, which steps 4 and 5 cannot lift. No step text needs a change.
+   - C001-REQ-0749: "Only a mode change could approve these" (`requirements.md:465`) still holds.
+   - C001-INV-07: "A matching deny rule denies the call whatever the mode" (`domain-model.md:204`) holds. No rule can match a file that cannot be determined, and a deny rule on the whole text of an unparseable command still denies (C001-TS-0712 row 4).
+   - The AskRules row applies "in every mode, `bypassPermissions` included" (`state-machines.md:158`), as C001-REQ-0706 requires.
+   - `>&$FD` cannot be resolved, so bypass approves it like `> $OUT`.
+
+   Not raised: two summaries say "asks" without naming the mode. They are C001-COMP-005 ("a word whose file cannot be determined asks", `architecture.md:83`) and the §6.1 row "User files outside the project" ("asking when that file cannot be determined", `:246`). The `bypassPermissions` row of the same table states the exception (`:254`), and C001-IF-011 governs.
+2. **`>&WORD` against bash.** bash turns `>&WORD` into `&>WORD` for descriptor 1, written or not, so "With no number, or the number 1" (`permission-rules.md:565`) is right. Other numbers and `<&WORD` are ambiguous redirects in bash, so the engine's extra checks only cost prompts. zsh's `>&p` (coprocess) is checked as a write of the file `p`, which is stricter; not raised. The as-built differences (`:619-626`) are code matters for C001-T-134.
+3. **CR-82 behaviour.** In mode `acceptEdits`:
+   - `> out.txt` alone now asks (C001-TS-0747 row 9);
+   - `make && > out.txt` under `Bash(make)` runs silently (row 8).
+
+   Both follow from §4.2 and §4.4. The record of the narrowing is CR-95, and the glossary term is CR-94.
+4. **The CR-83 parse test and the suggested rules.** Every exact rule that §9 suggests for a construct falls into one of three groups:
+   - it does not parse on its own and is kept: `Bash(for ((i = 0; i < 3; i++)))`, `Bash(case $((n)) in)`, `Bash([[ *)`;
+   - it parses with no redirection: `Bash((( n > 1 )))`, `Bash(coproc NAME)`;
+   - it is a here-string, which is excepted: `Bash(<<< $((n)))`.
+
+   So "No rule that §9 suggests is ignored by this check" (`permission-rules.md:98-99`) holds for the rows of C001-TS-07515 and 07516.
+5. **What CR-86 leaves.** §5 still leaves "a promisor remote that it names included" to the user's own configuration (`permission-rules.md:817-822`). Not raised: git writes a `.promisor` file with each pack it fetches from a promisor remote, so item 5 finds every partial clone that git made, and the user's git files are protected (§6).
+6. **The C001-REQ-0773 and C001-REQ-0774 split.** Three scenarios touch both requirements, and their notes say so (`acceptance.md:1717, 1772-1773, 1881-1884`):
+   - C001-TS-07538 Windows row 2;
+   - C001-TS-07542 (one session query for both);
+   - C001-TS-07543 row 5 (`~` after a failed query, placed under C001-AC-0774.1).
+
+   These cross-references are acceptable. The gap in the new statement is CR-92.
+
+### CR-92 — C001-REQ-0774 maps every Git Bash path without a drive through the mount table, while C001-IF-011 exempts `/dev` and `/proc`, so C001-TS-07543 rows 1 and 2 and C001-TS-07540 row 7 on Windows do not follow from it
+- **Severity:** minor
+- **Refs:** C001-REQ-0774, C001-AC-0774.1, C001-TS-07543, C001-TS-07540
+- **Evidence:**
+  - "WHILE the runtime runs on Windows, WHEN the permission engine checks a Bash path operand, redirection target or `tee` operand that is an absolute Git Bash path without a drive, also one that a leading `~` gives (C001-REQ-0773), THE permission engine SHALL check the Windows path that the session's Git Bash mount table gives for that path." — `10-spec/20-capabilities/CAP-07-permissions/requirements.md:371`
+  - "A path without a drive is an absolute Git Bash path that is neither a drive form (`/c/dir`), which keeps the mapping of C001-REQ-0525, nor a UNC form (`//host/share`)" — `requirements.md:372`
+  - "A path at or below `/dev` or `/proc` names no file on disk: apart from the three device paths of §4.6 that are no file accesses, it cannot be resolved. … The root entry `/` matches every path, so every such path maps." — `10-spec/50-interfaces/permission-rules.md:1194-1199`
+  - "| the session query succeeds | echo hi > /dev/tty | the call asks with no suggestion |" — `acceptance.md:1837`. In the every-platform block: "| the shell's HOME is the primary working directory | echo hi > /dev/null | the call runs silently |" — `acceptance.md:1759`
+- **Why it matters:**
+  - Read as written, the statement maps `/dev/tty` and `/dev/null` through the root entry to `<G>/dev/tty` and `<G>/dev/null`, which are files outside the working directories.
+  - Someone working from the requirement would then expect an Edit suggestion for C001-TS-07543 row 1, and a prompt for `echo hi > /dev/null` on Windows.
+  - The interface and the scenarios are right. The requirement was newly written in this fix pass, and neither its statement nor its rationale names `/dev` or `/proc`.
+  - Minor: C001-IF-011 §8 states the rule.
+- **Suggested fix (owner: spec writer):**
+  - End the statement with "…, a path at or below `/dev` or `/proc` excepted (C001-IF-011 §4.6, §8)".
+  - Add to the rationale: "`/dev/null`, `/dev/stdout` and `/dev/stderr` are no file accesses, and every other path at or below `/dev` or `/proc` cannot be determined (C001-IF-011 §8 "Git Bash paths without a drive", item 2)".
+- **Status:** fixed 2026-12-04 by the spec writer (C001-REQ-0774 statement and rationale); not re-verified
+
+### CR-93 — The literal-value and command-name conditions that the CR-89 fix wrote into C001-REQ-0732 have no scenario
+- **Severity:** minor
+- **Refs:** C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509
+- **Evidence:**
+  - "SHALL ignore only assignments of a literal value to variables of the documented safe-variable list, when a command name follows them and every leading assignment of the subcommand is such an assignment" — `requirements.md:295`
+  - "`LANG=$X make`, `LANG=C` alone and `LANG=C FOO=bar make` keep all their assignments, so only `Bash(LANG=$X make)`, `Bash(LANG=C)` and `Bash(LANG=C FOO=bar make)` approve them" — `requirements.md:296`
+  - The only safe-list case of C001-AC-0732.1 is a literal value followed by a command: "When the model requests a Bash call "V=1 make release" / Then the call runs silently" — `acceptance.md:1055-1056`.
+  - C001-TS-0743 and C001-TS-07509 use names outside the list only (`PATH`, `IFS`, `LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NOT_ON_LIST`, `FOO`; `acceptance.md:1066-1096`). No CAP-07 scenario contains `LANG=`, `LC_ALL=` or `TZ=` (search of `acceptance.md`).
+- **Why it matters:**
+  - A4: no scenario tests the misuse that the new condition stops, a safe-list name whose value the analysis cannot see (`LANG=$X make` under `Bash(make)`). An engine that strips every safe-list assignment therefore passes C001-AC-0732.1.
+  - The condition was already in C001-IF-011 §4.3 before the fix, but the statement now promises it.
+- **Suggested fix (owner: test designer):**
+  - C001-TS-0743: add the rows `LANG=$X make release` and `LANG=C NOT_ON_LIST=1 make release`; under `Bash(make release)` the callback is asked for both.
+  - C001-TS-07509: add `Bash(LANG=C)` on `LANG=C` (runs silently) and `Bash(*)` on `LANG=C` (the callback is asked).
+- **Status:** fixed 2026-12-04 by the test designer (C001-TS-0743 rows 6 and 7, C001-TS-07509 rows 14 and 15, mapped in 60-test-plan.md); not re-verified
+
+### CR-94 — The glossary still defines every simple command as a subcommand, while after CR-82 a simple command of redirections only is no subcommand for allow rules and the read-only set
+- **Severity:** minor
+- **Refs:** C001-REQ-0727, C001-TS-0747, C001-IF-011
+- **Evidence:**
+  - "| Subcommand | One simple command of a Bash command line after splitting on `&&`, … at any nesting depth, …; each evaluating construct counts as one subcommand (C001-IF-011 §4.2; C001-REQ-0727, C001-REQ-0728). |" — `10-spec/40-domain/glossary-delta.md:121`
+  - "For allow rules and the read-only set, a simple command made of redirections only (no word, no assignment) is no subcommand" — `permission-rules.md:165-166`
+  - "SHALL approve the command only when it has at least one subcommand and each of its subcommands, … matches an allow rule or belongs to the read-only command set" — `requirements.md:248`
+  - "| acceptEdits | allow "Bash(make)" | make && > out.txt | the call runs silently |" — `acceptance.md:1453`
+- **Why it matters:**
+  - R3: with the glossary's definition, `make && > out.txt` has two subcommands. `> out.txt` matches no allow rule and is not read-only, so C001-REQ-0727 does not approve the command, which contradicts C001-TS-0747 row 8.
+  - Only §4.2 holds the exception; the rationale of C001-REQ-0727 does not mention it.
+- **Suggested fix (owner: spec writer):**
+  - Append to the glossary entry: "; for allow rules and the read-only command set, a simple command made of redirections only is no subcommand (C001-IF-011 §4.2, §4.4 "Empty matching text")".
+  - Name the case in the rationale of C001-REQ-0727 (critic CR-82).
+- **Status:** fixed 2026-12-04 by the spec writer (glossary "Subcommand", C001-REQ-0727 rationale); not re-verified
+
+### CR-95 — Architecture §6.2 says that under the approved text only `Bash(> out.txt)` approved a command of redirections only; `Bash(*)` and a bare `Bash` allow rule did too, and no longer do
+- **Severity:** minor
+- **Refs:** C001-REQ-0727, C001-IF-011
+- **Evidence:**
+  - "Under the approved text only a rule that named the redirection, `Bash(> out.txt)`, approved it, and such a rule is now ignored (CR-83, next bullet)." — `10-spec/60-architecture/architecture.md:854-856`
+  - Approved text: "A bare tool name matches every call of that tool" — `411265b:10-spec/50-interfaces/permission-rules.md:55`. The matching text was "The subcommand's source text after §4.3" — `:110`, so `Bash(*)` matched `> out.txt`.
+  - Now: "and, like `Bash(*)`, approves no command without a subcommand, `> out.txt` alone among them" — `permission-rules.md:57-58`. Also: "`> out.txt` alone reaches the ask outcome in every mode but `bypassPermissions`, `acceptEdits` included." — `:434-435`
+- **Why it matters:**
+  - D5: the decision record understates what the change narrows, as the first cost sentence of CR-79 did.
+  - A user who has a bare `Bash` or `Bash(*)` allow rule, in mode `acceptEdits`, used to get `> out.txt` approved (the mode approved its write). That user is now asked, and with no callback the call is denied (C001-REQ-0703).
+  - The change is stricter and costs a prompt for a rare form (`: > out.txt` stays approvable), so the decision is the architect's to take. Only the record is wrong.
+- **Suggested fix (owner: architect):** replace the sentence with: "Under the approved text, `Bash(*)`, a bare `Bash` allow rule and `Bash(> out.txt)` approved it. Now none does: in mode `acceptEdits` it asks, and with no callback it is denied (C001-REQ-0703); `: > out.txt` stays approvable."
+- **Status:** fixed 2026-12-04 by the architect (architecture §6.2, CR-82 bullet); not re-verified
+
+### CR-96 — The C001-IF-011 §11 table names the split requirement C001-REQ-0774 for D-021 but keeps C001-REQ-0738 for D-022, whose behaviour C001-REQ-0773 states
+- **Severity:** minor
+- **Refs:** C001-REQ-0773, C001-REQ-0774, C001-IF-011
+- **Evidence:**
+  - "| D-021 | C001-REQ-0774 | §8 "Git Bash paths without a drive" | C001-T-134 |" and "| D-022 | C001-REQ-0738 | §8 "`~` in Bash words" | C001-T-134 |" — `permission-rules.md:1801-1802`
+  - The rationale of C001-REQ-0773 starts "Tilde (defect D-022; Q-tildehome-01, 10-spec questions-log Round 32, fixed with D-021)" — `requirements.md:364`
+  - "D-022 under C001-AC-0773.1 and D-021 under C001-AC-0774.1, the requirements split from C001-REQ-0738 for them" — `acceptance.md:2887-2888`
+  - In `change.md`, D-021 has `ref: C001-REQ-0736` (`change.md:36`) and D-022 has `ref: C001-REQ-0738` (`:37`). So the D-021 row follows the requirement that states the behaviour, while the D-022 row follows the defect's ref.
+- **Why it matters:**
+  - The planner maps tasks to requirements through this table. Read as written, C001-T-134 fixes D-022 under C001-REQ-0738, whose other code change, for D-033, belongs to C001-T-135 (`requirements.md:356`).
+  - C001-REQ-0773 appears in no row of the table.
+- **Suggested fix (owner: architect):** change the row to "| D-022 | C001-REQ-0773 | …", or state above the table that the column names the requirement that states the defect's behaviour.
+- **Status:** fixed 2026-12-04 by the architect (C001-IF-011 §11: D-022 row names C001-REQ-0773, column note above the table); not re-verified
+
+### Fix verification of CR-76 to CR-91 — rubric rows that change
+The other rows keep their values from "Rubric (this revision's set)".
+
+| Rubric | Item | After the re-review | After this verification |
+|---|---|---|---|
+| stories | S4 At least one requirement per story | pass | pass: C001-US-0705 lists C001-REQ-0773 and 0774 (`stories.md:61`) |
+| requirements | R1 Singular outcome | CR-78 | pass: C001-REQ-0773 (`~`) and C001-REQ-0774 (mount table) each have one SHALL and one mechanism, built by one task |
+| requirements | R3 Unambiguous | CR-82 | CR-94 |
+| requirements | R4 Correct EARS pattern | pass | pass: C001-REQ-0774 is complex (WHILE on Windows, WHEN a check); C001-REQ-0729 stays unwanted-behaviour |
+| requirements | R6 Complete | CR-76, CR-82 | pass |
+| requirements | R7 Consistent | CR-77, CR-83, CR-89 | CR-92 |
+| requirements | R8 Feasible | CR-80 | pass |
+| requirements | R12 Priority set and consistent | pass | pass: C001-REQ-0774 is Must under the Must story C001-US-0705 |
+| acceptance | A1 Every requirement has an AC, every AC a scenario | CR-78 | pass: TR-02 and TR-03 at 459 of 459; C001-AC-0774.1 has four scenarios |
+| acceptance | A2 Scenarios observable and concrete | CR-81, CR-85 | pass |
+| acceptance | A4 Error and abuse cases present | CR-76, CR-77 | CR-93 |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-77 | pass: edge at `state-machines.md:135`, rows at `:161-162` |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-76, CR-82, CR-84, CR-91 | CR-96 |
+| domain, interfaces, architecture | D4 Components with responsibilities and requirements | CR-87 | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-79, CR-86, CR-90 | CR-95 |
+| DoD and index | O1 Every REQ and NFR covered | pass | pass: C001-DOD-007 covers C001-REQ-0701...0774; TR-05 at 100 % |
+| DoD and index | O2 Evidence types fit the statements | CR-88 | pass |
+
+### Fix verification of CR-76 to CR-91 — why no further findings
+- **Stories and NFRs.**
+  - Only the requirement list of C001-US-0705 changed.
+  - C001-NFR-009 is unchanged. Its method gains rows 16 and 17 of C001-TS-07520, which spread the levels over two texts.
+- **Requirements.**
+  - The changed statements are C001-REQ-0723, 0729, 0732, 0736 and 0773, and the new 0774. Each has one SHALL.
+  - Check 1 covers their consistency with C001-REQ-0706, 0715 and 0749 and with C001-INV-07.
+  - The gap is CR-92.
+- **Acceptance.**
+  - Each new row was checked against C001-IF-011 (checks 1 to 4).
+  - The fixed names and the share dependency from check 3 of the re-review are now handled in the spec: the unique prefix `<U>` and the `\\localhost\C$` pre-check (`acceptance.md:1679-1683, 1717-1722`).
+  - The gap is CR-93.
+- **Domain, interfaces, architecture.**
+  - The places that agree are in the status table and in checks 1, 2, 4 and 5.
+  - The disagreements are CR-94 to CR-96.
+- **DoD and index.**
+  - The counts equal the trace.
+  - C001-DOD-007 names the OS tags and Git Bash.
+
+### Fix verification of CR-76 to CR-91 — G2 readiness
+**Ready for the re-approval as far as 10-spec goes.** No blocker and no major is open among CR-76 to CR-96. This supersedes "G2 readiness (this revision)".
+
+- **Before the re-approval (recommended):** CR-92 to CR-96. Each is a small edit, and none needs P-01.
+- **For the plan update:** add C001-REQ-0774 to C001-T-134 (TR-06; known). TR-08 is already at 100 %.
+- **Defects:** D-012, D-013 and D-019 to D-037 stay open in `change.md` until they are fixed in code.
+- Earlier findings keep their last recorded status.
+
+**Reviewed set of the D-016 to D-018 re-review and its fix verifications (2026-12-02 and 2026-12-03).** The frontmatter now holds this revision's set, so the earlier set is reproduced here. The sentence "The set is in the frontmatter" in the section below refers to this list: [C001-REQ-0901, C001-REQ-0145, C001-REQ-0917, C001-TS-01099, C001-TS-0946, C001-IF-010, C001-IF-001, C001-COMP-007, C001-AC-0901.1, C001-TS-0901, C001-TS-0902, C001-REQ-0902, C001-AC-0902.1, C001-TS-0903, C001-REQ-0903, C001-TS-0906, C001-REQ-0908, C001-REQ-0909, C001-TS-0914, C001-TS-0938, C001-REQ-0911, C001-AC-0911.1, C001-TS-0916, C001-TS-0940, C001-AC-0917.1, C001-TS-0922, C001-REQ-0918, C001-REQ-0919, C001-AC-0919.1, C001-TS-0924, C001-TS-0925, C001-REQ-0921, C001-REQ-0924, C001-TS-0928, C001-TS-0931, C001-REQ-0925, C001-TS-0932, C001-AC-0145.1, C001-TS-01088, C001-TS-01089, C001-REQ-0152, C001-AC-0152.1, C001-REQ-0808, C001-REQ-0708, C001-NFR-008, C001-US-0901, C001-US-0902, C001-US-0903, C001-US-0904, C001-US-0109, C001-US-0111, C001-DOD-001, C001-DOD-009, C001-DOD-023, C001-IF-009, C001-COMP-003, C001-TS-0947, C001-TS-0948, C001-REQ-0904, C001-REQ-0912, C001-REQ-0928, C001-REQ-0834, C001-REQ-0210, C001-REQ-0239, C001-TS-02021, C001-TS-02090, C001-NFR-009, C001-IF-014, C001-TS-0909, C001-REQ-0929, C001-REQ-1001, C001-REQ-1003, C001-INV-10]
 
 ## Revision re-review — D-016 to D-018 (2026-12-02)
 

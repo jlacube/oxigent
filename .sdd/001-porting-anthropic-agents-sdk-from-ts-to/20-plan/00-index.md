@@ -19,12 +19,14 @@ status: draft
    converter on the `html5ever` tokenizer, from C001-T-005; supersedes C001-ADR-005). Crate facts:
    `docs/dependencies.md` (repository root).
 4. [40-work-breakdown.md](40-work-breakdown.md): dependency graph, task table and critical path.
-5. The task files in `50-tasks/`, C001-T-001 to C001-T-133, in the order of `handoff.md`
+5. The task files in `50-tasks/`, C001-T-001 to C001-T-135, in the order of `handoff.md`
    (C001-T-100 is the spec revision after Foundation; C001-T-101 is the archive task; C001-T-113 to
    C001-T-124 are the scenario tasks and splits added by the plan re-review, critic CR-12 and CR-14).
    C001-T-125 to C001-T-132 carry the spec revision of 2026-12-02 (`10-strategy.md` §4.4).
-   C001-T-133 fixes defects D-012 and D-013 at the end of C001-M-05, after their own spec revision
-   (Q-redirfix-01).
+   C001-T-133 fixes defects D-012, D-013 and D-020 at the end of C001-M-05, after their own spec
+   revision (Q-redirfix-01); C001-T-134 (path resolution and matching, Q-t133split-01) and
+   C001-T-135 (read paths, Q-readonlypaths-01) follow it and fix D-019 and D-021 to D-036
+   (`10-strategy.md` §4.5).
 6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–7).
 7. `60-test-plan.md`, [70-risks.md](70-risks.md), [75-rollout.md](75-rollout.md),
    [78-observability.md](78-observability.md) and [handoff.md](handoff.md).
@@ -40,7 +42,7 @@ status: draft
 | `50-tasks/T-*.md` | One file per task: intent, targets, preconditions, step outline, verification, done criteria |
 | [questions-log.md](questions-log.md) | Plan-phase questions and answers |
 | `60-test-plan.md` | Test plan mapping scenarios to test cases (test designer) |
-| [70-risks.md](70-risks.md) | Risks C001-RISK-001 to C001-RISK-029 with likelihood, impact, mitigation, trigger and owner |
+| [70-risks.md](70-risks.md) | Risks C001-RISK-001 to C001-RISK-031 with likelihood, impact, mitigation, trigger and owner |
 | [75-rollout.md](75-rollout.md) | Per-milestone pre-releases, no crates.io publish before the RK-1 review, rollback steps |
 | [78-observability.md](78-observability.md) | Evidence signal and implementing task per NFR, diagnostics sink, CI dashboards |
 | `90-critic-report.md` | Plan review findings |

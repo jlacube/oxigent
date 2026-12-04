@@ -132,6 +132,7 @@ stateDiagram-v2
   Protected --> AskOutcome : protected write otherwise
   Protected --> Mode : not a protected write
   Mode --> Approved : bypassPermissions, or acceptEdits for edit in working directories
+  Mode --> AskOutcome : Bash command unparseable or target file undetermined, mode not bypassPermissions
   Mode --> AllowRules : otherwise
   AllowRules --> Approved : allow rule matches every subcommand
   AllowRules --> BuiltIn : no match
@@ -152,13 +153,13 @@ stateDiagram-v2
 
 | From | Event | Guard | To | Effect |
 |---|---|---|---|---|
-| DenyRules | evaluate | deny rule matches the call, any Bash subcommand, or a Read deny matches an Edit or Write target; block-outside setting applies | Denied | Reason names the rule or setting (C001-REQ-0715, C001-REQ-0722, C001-REQ-0728, C001-REQ-0744, C001-REQ-0745) |
+| DenyRules | evaluate | deny rule matches the call, any Bash subcommand or the whole text of a Bash command that cannot be parsed, or a Read deny matches an Edit or Write target; block-outside setting applies | Denied | Reason names the rule or setting (C001-REQ-0715, C001-REQ-0722, C001-REQ-0728, C001-REQ-0729, C001-REQ-0744, C001-REQ-0745) |
 | DenyRules | evaluate | Read of a spill file of the current session | Approved | The spill-file approval comes right after the deny rules and before the ask rules, so no ask rule reaches it (C001-REQ-0324, C001-REQ-0715) |
-| DenyRules | evaluate | Bash command unparseable | AskOutcome | Unless a deny rule matches the whole text (C001-REQ-0729) |
-| AskRules | evaluate | ask rule matches the call or any subcommand | AskOutcome | Decision reason `AskRule` (C001-REQ-0715) |
+| AskRules | evaluate | ask rule matches the call, any Bash subcommand or the whole text of a Bash command that cannot be parsed | AskOutcome | Decision reason `AskRule`, in every mode, `bypassPermissions` included (C001-REQ-0715, C001-REQ-0706) |
 | Protected | evaluate | Write, Edit or output redirection to a protected path | Approved or AskOutcome | Approved only in `bypassPermissions` (C001-REQ-0741) |
 | Mode | evaluate | `acceptEdits`, Write or Edit inside the working directories | Approved | Web calls are not approved by `acceptEdits` (Q-acceptedits-01) (C001-REQ-0704) |
-| Mode | evaluate | `bypassPermissions` in effect | Approved | (C001-REQ-0706) |
+| Mode | evaluate | `bypassPermissions` in effect | Approved | Also a Bash command that cannot be parsed or nests deeper than the bound of C001-IF-011 §4.1, and a Bash redirection or `tee` target whose file cannot be determined before the command runs, once no deny or ask rule matched the command or another part of it; no rule is checked against that file or those parts (RK-6) (C001-REQ-0706; Q-bypassunresolved-01, 10-spec questions-log Round 38) |
+| Mode | evaluate | mode other than `bypassPermissions`, and a Bash command that cannot be parsed or nests deeper than the bound of C001-IF-011 §4.1, or a Bash redirection or `tee` target whose file cannot be determined before the command runs (C001-IF-011 §4.6, §8) | AskOutcome | No allow rule, read-only set or mode approves it, `acceptEdits` included; no suggestion (C001-REQ-0729, C001-REQ-0736, C001-REQ-0749; C001-IF-011 §4.6 "In every mode but `bypassPermissions`") |
 | AllowRules | evaluate | every subcommand matches an allow rule or the read-only set; redirection targets also approved | Approved | Safe leading assignments only (C001-REQ-0727, C001-REQ-0732, C001-REQ-0736) |
 | BuiltIn | evaluate | all subcommands read-only; or Read, Glob, Grep inside the working directories | Approved | Never for web calls (C001-REQ-0733, C001-REQ-0740, C001-REQ-0735) |
 | AskOutcome | — | `dontAsk`, or no callback | Denied | (C001-REQ-0705, C001-REQ-0703) |
@@ -173,7 +174,9 @@ stateDiagram-v2
 The stricter-of rule for redirection and `tee` targets (C001-REQ-0736) and the stricter-of rule for
 the lexical and resolved path forms (C001-REQ-0738; for a path that does not exist yet, the
 resolved form uses its deepest existing ancestor) run the flow per target and keep the strictest
-outcome in the order Denied, AskOutcome, Approved. Path patterns, protected-path names and
+outcome in the order Denied, AskOutcome, Approved. A target whose file cannot be determined
+matches no rule and no protected path, so its flow reaches Mode, which approves it in
+`bypassPermissions` and otherwise sends it to AskOutcome (Q-bypassunresolved-01). Path patterns, protected-path names and
 working-directory membership compare without regard to case on a case-insensitive file system
 (C001-REQ-0737, C001-REQ-0742; case rule of C001-IF-011 §6).
 

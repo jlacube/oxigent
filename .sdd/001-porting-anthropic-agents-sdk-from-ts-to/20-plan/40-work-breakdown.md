@@ -124,6 +124,8 @@ flowchart TB
     C001_T_076["T-076 Compaction failure bounds (M)"]
     C001_T_124["T-124 Threshold and project-context scenarios (L)"]
     C001_T_133["T-133 Bash suggestions: redirects, assignments (M)"]
+    C001_T_134["T-134 Bash path resolution and matching (L)"]
+    C001_T_135["T-135 Read-only Bash paths, repository check (L)"]
   end
   subgraph C001_M_06["C001-M-06 CLI app"]
     C001_T_077["T-077 PTY CLI harness (M)"]
@@ -350,6 +352,8 @@ flowchart TB
   C001_T_030 --> C001_T_132
   C001_T_037 --> C001_T_132
   C001_T_130 --> C001_T_133
+  C001_T_133 --> C001_T_134
+  C001_T_134 --> C001_T_135
   C001_T_008 --> C001_T_067
   C001_T_019 --> C001_T_067
   C001_T_031 --> C001_T_067
@@ -406,6 +410,8 @@ flowchart TB
   C001_T_046 --> C001_T_085
   C001_T_084 --> C001_T_085
   C001_T_133 --> C001_T_085
+  C001_T_134 --> C001_T_085
+  C001_T_135 --> C001_T_085
   C001_T_085 --> C001_T_106
   C001_T_035 --> C001_T_086
   C001_T_084 --> C001_T_086
@@ -610,6 +616,8 @@ flowchart TB
 | C001-M-05 | C001-T-076 | Compaction failure bounds | M | C001-T-074 |
 | C001-M-05 | C001-T-124 | Context-threshold scenarios through compaction and project-context scenarios of earlier tasks | L | C001-T-073, C001-T-074 |
 | C001-M-05 | C001-T-133 | Approving suggestions for Bash calls with redirection or tee targets and leading assignments | M | C001-T-130 |
+| C001-M-05 | C001-T-134 | Bash path resolution and matching: redirections, evaluating parts, nesting bound, Git Bash mounts and HOME | L | C001-T-133 |
+| C001-M-05 | C001-T-135 | Read-only Bash paths: hidden inputs, directory changes, option spellings, repository check and Windows names | L | C001-T-134 |
 | C001-M-06 | C001-T-077 | PTY-based CLI test harness | M | C001-T-001, C001-T-011, C001-T-012, C001-T-103 |
 | C001-M-06 | C001-T-078 | CLI argument parsing, option flags and usage errors | M | C001-T-037, C001-T-077 |
 | C001-M-06 | C001-T-079 | CLI single-turn run, text output, settings layers and environment variables | L | C001-T-029, C001-T-036, C001-T-066, C001-T-072, C001-T-077, C001-T-078 |
@@ -618,7 +626,7 @@ flowchart TB
 | C001-M-06 | C001-T-082 | Escape untrusted text written to standard error | S | C001-T-078 |
 | C001-M-06 | C001-T-083 | Terminal module: discard typed-ahead input and restore terminal state | M | C001-T-003, C001-T-077, C001-T-079, C001-T-082, C001-T-100 |
 | C001-M-06 | C001-T-084 | CLI line-based conversation and the type-ahead queue | L | C001-T-028, C001-T-079, C001-T-083 |
-| C001-M-06 | C001-T-085 | CLI permission prompts at the terminal | L | C001-T-045, C001-T-046, C001-T-084, C001-T-133 |
+| C001-M-06 | C001-T-085 | CLI permission prompts at the terminal | L | C001-T-045, C001-T-046, C001-T-084, C001-T-133, C001-T-134, C001-T-135 |
 | C001-M-06 | C001-T-106 | Approval prompts end to end: escaping, typed-ahead discard and restore sequence | M | C001-T-085 |
 | C001-M-06 | C001-T-086 | CLI trust prompts at the terminal | L | C001-T-035, C001-T-084, C001-T-085 |
 | C001-M-06 | C001-T-087 | CLI session flags, exit codes and standard-error reporting | L | C001-T-069, C001-T-073, C001-T-079, C001-T-081, C001-T-082, C001-T-085 |
@@ -642,8 +650,15 @@ flowchart TB
 | C001-M-07 | C001-T-099 | Release review records, CHANGELOG and parity notes | M | C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117 |
 | C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132 |
 
-Totals: 133 tasks, 16 S, 56 M, 61 L, about 186 person-days; with one implementer and serial
-milestones about 184 working days of calendar (`10-strategy.md` §6). The D-016 to D-018 revision
+Totals: 135 tasks, 16 S, 56 M, 63 L, about 190 person-days; with one implementer and serial
+milestones about 188 working days of calendar (`10-strategy.md` §6). The critic's re-review of
+that revision (10-spec Rounds 36 to 38: D-037, the rows moved from C001-T-133 to C001-T-134, the
+repository-check rows of C001-T-135) changes no estimate and no edge (`10-strategy.md` §6). The
+revision for defects D-012, D-013 and D-019 to D-036 (10-spec questions-log Rounds 29 to 35) narrowed C001-T-133 to
+D-012, D-013, D-020 and the parenthesis drop (still M) and added C001-T-134 (path-resolution task,
+Q-t133split-01) and C001-T-135 (read-path task, Q-readonlypaths-01) to C001-M-05 at L each (+4),
+with the edges C001-T-133 → C001-T-134 → C001-T-135 and C001-T-134 → C001-T-085, C001-T-135 →
+C001-T-085. The D-016 to D-018 revision
 (10-spec Rounds 27 and 28) raised C001-T-070 from S to M (+0.5) and added no edge: the new
 session's lock is taken in C001-T-067 with the lock of C001-T-031, which it already depends on.
 Q-redirfix-01 (20-plan
@@ -741,9 +756,18 @@ hand-off list.
 
 C001-T-133 (Q-redirfix-01) does not move the chain. It starts after C001-T-130 on day 26 and ends
 on day 27. C001-T-085 waits for C001-T-084 until day 30, so the edge C001-T-133 → C001-T-085 adds no
-wait. In the hand-off list C001-T-133 is the last task of C001-M-05, after C001-T-076 and before
-C001-T-077. Under serial milestones its 1 day adds to the calendar. A wait for the re-approval of
+wait. In the hand-off list C001-T-133 follows C001-T-076 and comes before C001-T-134,
+C001-T-135 and C001-T-077. Under serial milestones its 1 day adds to the calendar. A wait for the re-approval of
 its spec revision past the end of C001-T-076 also adds to the calendar (C001-RISK-029).
+
+C001-T-134 and C001-T-135 (Q-t133split-01, Q-readonlypaths-01) do not move the chain either.
+C001-T-134 (L) starts after C001-T-133 on day 27 and ends on day 29; C001-T-135 (L) ends on day 31.
+C001-T-085 now starts on day 31 instead of day 30 and ends on day 33, so C001-T-086 and C001-T-087
+end on day 35 and C001-T-106 on day 34, all before C001-T-101 starts on day 39. The order
+C001-T-134 before C001-T-135 follows the shared code of C001-IF-011 §11. In the hand-off list both
+follow C001-T-133 and come before C001-T-077. Under serial milestones their 4 days add to the
+calendar; an overrun of either adds too (C001-RISK-031). The re-review (D-037 and the moved rows)
+keeps both at L and C001-T-133 at M, so these days and the critical path of 39.5 days stand.
 
 The D-016 to D-018 revision does not move the chain. C001-T-070 at M ends half a day later.
 Its only dependant is C001-T-101, which starts on day 39, and C001-T-070 ends long before:

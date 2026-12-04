@@ -456,9 +456,17 @@ pub struct PermissionRequest {
     pub tool_name: String,
     pub input: serde_json::Value,
     pub tool_use_id: String,
-    /// At least one update that would approve the call (C001-REQ-0749, C001-IF-011 §9), except for the calls that
-    /// requirement excludes: empty when `decision_reason` is `AskRule` or `ProtectedPath` (C001-REQ-0772), and for
-    /// the excluded Bash calls as C001-IF-011 §9 "Excluded Bash calls" states.
+    /// At least one update that would approve the same call if applied (C001-REQ-0749, C001-IF-011 §9), except for
+    /// the calls that requirement excludes: empty when `decision_reason` is `AskRule` or `ProtectedPath`
+    /// (C001-REQ-0772), when a rule of the update has no text form that parses back to the same rule, for example
+    /// because a path or Bash matching text it names holds unbalanced parentheses (C001-IF-011 §9 "Rules that
+    /// cannot be written"), and for the excluded Bash calls as C001-IF-011 §9 "Excluded Bash calls" states. For a
+    /// Bash call the update holds a `Bash` rule for each subcommand not yet approved, which for a subcommand that
+    /// keeps its leading assignments is its whole text, matched exactly (C001-IF-011 §4.3), and for an evaluating
+    /// construct or subcommand (C001-IF-011 §4.2) its matching text, matched exactly; then a `Read` or `Edit` rule
+    /// for each redirection or `tee` target that asked, a relative target getting one rule per directory the shell
+    /// can be in (C001-IF-011 §5 "Directory changes", §9 "Bash suggestions"), so one update can name rules of
+    /// several tools.
     pub suggestions: Vec<PermissionUpdate>,
     pub blocked_path: Option<PathBuf>,
     pub decision_reason: DecisionReason,

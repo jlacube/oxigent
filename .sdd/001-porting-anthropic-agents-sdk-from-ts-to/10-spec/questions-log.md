@@ -794,3 +794,294 @@ Architect's follow-up to Q-transcriptcreate-01 (D-017), raised when C001-IF-010 
 - **Sources:** Q-transcriptcreate-01, D-017, C001-IF-010, ERR-STO-001, C001-REQ-0917, C001-REQ-0919
 - **Answer:** Error::Storage at start (Recommended)
 - **Extracted instructions:** none
+
+## Round 29 — 2026-12-04
+
+Revision reason for `/architect:revise D-012/D-013` (the command was given without a reason).
+
+### Q-revisereason-01 — The revise command needs a reason, recorded word for word in the Gate log. D-012 and D-013 both reference C001-REQ-0749 (Bash rule suggestions), so the spec phase (10-spec) will be reopened and the plan becomes stale. Which reason should be recorded?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** `sdd change revise` requires a reason; it is recorded in the Gate log.
+- **Options:**
+  1. Fix D-012 and D-013 (Recommended) — records "D-012, D-013: Bash suggestions must approve calls that ask only because of a redirect/tee target or an assignment-prefixed subcommand (C001-REQ-0749)".
+  2. Short reason — records just "D-012, D-013".
+- **Sources:** D-012, D-013, C001-REQ-0749, C001-T-133
+- **Answer:** Fix D-012 and D-013 (Recommended)
+- **Extracted instructions:** none
+
+## Round 30 — 2026-12-04
+
+Architect's hand-back on the D-012/D-013 revision of C001-IF-011 §9: the D-013 rule form, and two points found in the walk.
+
+### Q-bashassignrule-01 — D-013: what should a Bash call get as its suggestion when one subcommand starts with a variable assignment that no allow rule can match, e.g. `FOO=bar make && cargo build`?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (architect hand-back)
+- **Why it matters:** Decides whether D-013 is fixed with an approving rule (change to C001-IF-011 §4.3 and C001-REQ-0732 plus matcher code in C001-T-133) or with an empty list; the C001-REQ-0749 statement and the D-013 scenario depend on it. Criteria: approves the same call 30 %, keeps the C001-REQ-0732 protection 30 %, small change before C001-M-06 20 %, predictable rule meaning 20 %.
+- **Options:**
+  1. Exact rule with the assignment (Recommended) — 3.90: suggests `Bash(FOO=bar make)`; such a subcommand matches only an allow rule whose specifier equals its whole text exactly, so wildcard and bare Bash rules still never match.
+  2. Whole text, wildcards apply — 3.80: same matching everywhere, but `Bash(*)` would approve `LD_PRELOAD=`/`PATH=` prefixes, reversing C001-REQ-0732.
+  3. No suggestion (empty list) — 3.70: smallest change; the user is asked again for every such call.
+- **Rejected:** Keep as built — 3.00, saves a rule that never approves the call (CR-52); New exact-match specifier syntax — 3.30, changes the rule grammar (C001-REQ-0726) and reads differently in Claude Code.
+- **Sources:** D-013, C001-REQ-0732, C001-REQ-0749, C001-IF-011 §4.3 and §9, Q-bashassignsuggest-01, CR-52
+- **Answer:** Exact rule with the assignment (Recommended)
+- **Extracted instructions:** none
+
+### Q-redirmatchtext-01 — The architect suspects a parser bug in the built code: with brush-parser 0.5.0, a command ending in a redirection (`rm -rf build 2>/dev/null`) gets matching text `rm` only, so a deny rule `Bash(rm -rf *)` could be missed when `Bash(rm *)` is allowed (C001-REQ-0728). Not yet confirmed by a test. How do we handle it?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 2 (conductor)
+- **Why it matters:** a deny rule that can be bypassed is a security defect; C001-IF-011 §4.4 does not say whether redirections belong to the matching text.
+- **Options:**
+  1. Log a defect, fix in T-133 (Recommended) — new defect on C001-REQ-0728; this revision states that redirections are not part of the matching text and adds a scenario; C001-T-133 writes the test first and fixes it if it fails.
+  2. Log a defect, fix later — a later revision and task handle it.
+- **Sources:** architect hand-back (brush-parser 0.5.0 `IoRedirect::location()`, `adapter.rs`), C001-REQ-0728, C001-IF-011 §4.4
+- **Answer:** Log a defect, fix in T-133 (Recommended)
+- **Extracted instructions:** none
+
+### Q-parenpath-01 — Pre-existing: a path containing an unbalanced `(` or `)` cannot be written as a rule, so the whole suggestion update is dropped (the call gets no suggestion). What do we do?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the behaviour is unspecified today (C001-IF-011 §2, `suggest.rs` `add_rules`).
+- **Options:**
+  1. Accept as documented exclusion (Recommended) — listed among the excluded calls of §9; no code change.
+  2. Log a defect for later — design an escaping rule in a later change.
+- **Sources:** architect hand-back, C001-IF-011 §2 and §9
+- **Answer:** Accept as documented exclusion (Recommended)
+- **Extracted instructions:** none
+
+## Round 31 — 2026-12-04
+
+Architect's second hand-back: a correction to the premise of Q-parenpath-01 and two gaps found in the code.
+
+### Q-parenpath-02 — Correction to Q-parenpath-01: the built code does NOT drop a suggested rule whose path (or Bash text) has an unbalanced parenthesis. The request carries it; in the session it approves the call, but the CLI's 'allow always' saves text that fails to parse at every later load (skipped with a warning), so you're asked again from the next turn. Should C001-T-133 drop such an update, as you assumed in Round 30?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** Round 30 chose "documented exclusion, no code change" on the belief that the update was already dropped; C001-IF-011 §9 and C001-REQ-0749 state the drop.
+- **Options:**
+  1. Drop it, check in T-133 (Recommended) — one check in `add_rules`; the CLI never saves an entry it cannot read back.
+  2. Keep as built, document it — no code change; the CLI saves an entry that warns at every load.
+- **Sources:** Q-parenpath-01, C001-IF-011 §2 and §9, C001-REQ-0817, C001-REQ-1216
+- **Answer:** Drop it, check in T-133 (Recommended)
+- **Extracted instructions:** none
+
+### Q-braceescape-01 — Suggested paths don't escape `{` and `}`, but the rule matcher reads `{a,b}` as alternatives, so the suggestion for /data/a{b}.txt matches /data/ab.txt and doesn't approve the call (C001-REQ-0749). The spec now lists them as escaped. How do we handle the code?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** a suggestion that does not approve its own call breaks C001-REQ-0749 for such paths.
+- **Options:**
+  1. Log a defect, fix in T-133 (Recommended) — two-character change to `escape_pattern` plus a test.
+  2. Log a defect, fix later — CLI users keep getting a non-approving rule meanwhile.
+- **Sources:** C001-IF-011 §9, C001-REQ-0749, `suggest.rs` `escape_pattern`, `pattern.rs` `escape`
+- **Answer:** Log a defect, fix in T-133 (Recommended)
+- **Extracted instructions:** none
+
+### Q-gitbashmount-01 — On Windows, a Bash redirect target or path under a Git Bash mount point without a drive (/tmp/x, /usr/...) is checked as C:/tmp/x, but Git Bash writes to the mounted directory (/tmp = the user's temp dir). Deny/ask Edit rules for the real directory can be missed and suggestions name the wrong file (C001-REQ-0736, 0738). How do we handle it?
+- **Blocking:** no · **Material:** no (becomes material through its design: see the follow-up round)
+- **Why it matters:** the checked path differs from the written path; C001-REQ-0525 already accounts for Git Bash mount points in the directory report.
+- **Options:**
+  1. Log a defect, fix later (Recommended) — mapping mount points needs its own design.
+  2. Log a defect, fix in T-133 — closes the gap sooner, widens C001-T-133.
+- **Sources:** C001-IF-011 §8, C001-REQ-0525, C001-REQ-0736, `engine.rs` `operand_path`
+- **Answer:** Log a defect, fix in T-133
+- **Extracted instructions:** none
+
+## Round 32 — 2026-12-04
+
+Architect's third hand-back: the D-021 design, and a related gap found in the walk.
+
+### Q-gitbashmap-01 — D-021: on Windows, how should the permission engine learn which Windows file a Git Bash path without a drive (/tmp/x, /usr/..., /etc/...) really names, so deny/ask/allow rules and suggestions use the real file?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (architect hand-back; no OA file, the analysis is in this entry)
+- **Why it matters:** decides the design of C001-IF-011 §8 "Git Bash paths without a drive", whether the runtime starts one extra Git Bash process per session, and how C001-T-133 is tested. Criteria: checked path equals written path 35 %; deny and ask rules hold, a failure never approves through a wrong path 20 %; low runtime cost 15 %; small change in C001-T-133 15 %; calls stay approvable with a suggestion naming the real file 15 %.
+- **Options:**
+  1. Session table from the shell (Recommended) — 4.40: the session's Git Bash prints its mount table once per session when first needed; exact for any fstab and environment; one extra Git Bash start in sessions that meet such a path; without a table such paths ask with no suggestion.
+  2. Read Git's /etc/fstab — 4.00: no extra process, but re-implements Cygwin's mount rules; any divergence silently checks the wrong file.
+  3. Fixed default table — 3.60: right for default installs, wrong for customised fstab.
+- **Rejected:** No mapping, such paths unresolvable — 2.75, common calls ask with no suggestion and deny rules for the real directory never deny; Table written by each command's epilogue — 3.65 but excluded, the command could forge the table (C001-REQ-0736).
+- **Sources:** D-021, Q-gitbashmount-01, C001-IF-011 §8, C001-IF-012 §9, C001-REQ-0525, C001-REQ-0736, C001-REQ-0738
+- **Answer:** Session table from the shell (Recommended)
+- **Extracted instructions:** none
+
+### Q-tildehome-01 — Also found: a Bash operand `~/x` is checked against oxigent's home directory, but the shell writes to its own HOME, which the env option (any platform) or a host HOME variable (Windows) can change. A deny rule for the real file can then be missed. How do we handle it?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** same kind of gap as D-021 (checked path differs from written path; C001-REQ-0736, C001-REQ-0738), on every platform; C001-IF-011 §8 does not say what `~` means in a Bash operand.
+- **Options:**
+  1. Log a defect, fix later (Recommended) — needs a rule for every platform; T-133 grows no further.
+  2. Defect, fix in T-133 with D-021 — closes it sooner, widens T-133 again.
+  3. Accept and document — known gap under RK-6.
+- **Sources:** C001-IF-011 §8, C001-IF-001 §11, `engine.rs` `operand_path`, `start.rs` `home_dir`
+- **Answer:** Defect, fix in T-133 with D-021
+- **Extracted instructions:** none
+
+## Round 33 — 2026-12-04
+
+Architect's fourth hand-back (a suspected read-only bypass) and the size of C001-T-133 (a plan matter, asked now and applied in the 20-plan update of this revision).
+
+### Q-readonlyeval-01 — Suspected, not yet confirmed by a test: the read-only command set accepts builtins that bash evaluates as variable references. `printf -v PATH %s ./bin; ls` assigns PATH then runs ./bin/ls; `[ -v 'a[$(cmd)]' ] && ls` and `[[ 'a[$(cmd)]' -eq 0 ]] && ls` may run cmd through the array subscript. All would be approved with no prompt. How do we handle it?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** a possible command execution with no prompt in every mode that uses the read-only set; `printf -v` breaks C001-REQ-0734 (no assignment to PATH or IFS).
+- **Options:**
+  1. Log a defect, fix in T-133 (Recommended) — take `printf -v` and `test`/`[ -v` out of the read-only set (C001-IF-011 §5), reject array-subscript operands; tests first.
+  2. Log a defect, fix later — the suspected bypass stays open until a later task.
+- **Sources:** C001-REQ-0733, C001-REQ-0734, C001-IF-011 §5, `readonly.rs` `NO_OPERANDS`, `adapter.rs` `test_expr`
+- **Answer:** Log a defect, fix in T-133 (Recommended)
+- **Extracted instructions:** none
+
+### Q-t133split-01 — C001-T-133 (size M) now carries D-012, D-013, D-019, D-020, D-021, D-022 and possibly the read-only fix. Should the planner split it?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** task size and reviewability before C001-M-06.
+- **Options:**
+  1. Split in two tasks (Recommended) — C001-T-133 keeps the suggestion fixes (D-012, D-013, D-020, parentheses); a new task takes path resolution and matching (D-019, D-021, D-022, read-only fix); both before C001-M-06.
+  2. Keep one task, size L — one large commit.
+- **Sources:** C001-T-133, Q-redirfix-01
+- **Answer:** Split in two tasks (Recommended)
+- **Extracted instructions:** none
+
+## Round 34 — 2026-12-04
+
+Architect's fifth hand-back (D-023 specified; three further gaps in the Bash analysis) and the bound of this revision.
+
+### Q-analysisgaps-01 — Found from the code, not yet confirmed by a test: (1) command substitutions hidden in ${x:-$(...)}, $((...)), for ((...)) headers or case patterns are not seen, so the deny rule Bash(rm -rf *) misses `echo ${x:-$(rm -rf build)}` and `for ((i=$(id);...))` runs id with no prompt; (2) brace expansion and `(` are read as plain text, so `cat {/etc/passwd,x}` is read-only and in acceptEdits `echo x > .clau{d..d}e/settings.json` writes .claude/settings.json with no prompt. The spec already states the right behaviour; only the code differs. How do we handle them?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** commands run and files are read or written with no prompt, against C001-REQ-0728, 0734, 0736 and 0742; C001-IF-011 §4.2, §4.6 and §5 already state the correct behaviour.
+- **Options:**
+  1. Defects, fix with D-023 (Recommended) — same code (literal-word check, adapter walker); tests first; in the path-resolution task before C001-M-06.
+  2. Defects, new task before M-06 — one more task to plan.
+  3. Defects, fix later — the gaps stay open until a later task.
+- **Sources:** C001-IF-011 §4.2, §5 "Literal words", `adapter.rs` `Walker::pieces`, `model.rs` `literal`, D-023
+- **Answer:** Defects, fix with D-023 (Recommended)
+- **Extracted instructions:** none
+
+### Q-readonlypaths-01 — Also found: read-only commands can read files the check never sees: `echo ~/.ssh/id_ed25519 | xargs cat`, `sort --files0-from=-`, `date -f FILE`, `diff --from-file=FILE`, `git config --file FILE`, `cd -`, CDPATH, and `cd docs && cat link/x` (later operands checked against the start directory). This needs a design pass (xargs, cd inside a command, file-naming options). How do we handle it?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-REQ-0734 and C001-REQ-0740: files read lie outside the working directories while the engine checks other paths.
+- **Options:**
+  1. Defect, design now, new task (Recommended) — the architect specifies it in the next pass; a new task fixes it before C001-M-06.
+  2. Defect, in path-resolution task — that task grows again.
+  3. Accept and document — known gap under RK-6.
+- **Sources:** C001-IF-011 §4.3, §5, `model.rs` `wrapper_len`, `readonly.rs` `read_only_operands`, C001-REQ-0730, C001-REQ-0734
+- **Answer:** Defect, design now, new task (Recommended)
+- **Extracted instructions:** none
+
+### Q-evalallow-01 — D-023 takes [[ ]], (( )) and arithmetic for out of the read-only set, but allow rules only see subcommands: with Bash(ls), `[[ 'a[$(cmd)]' -eq 0 ]] && ls` is still approved and runs cmd. Should allow rules stop approving such commands?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5 (architect hand-back)
+- **Why it matters:** decides C001-IF-011 §4.2 and §5 and whether C001-REQ-0727 and 0749 change. Criteria: hidden code never runs unseen 40 %; stays approvable by a saved rule 20 %; small change 20 %; fits the meaning of allow rules 20 %.
+- **Options:**
+  1. Exact rule for the construct (Recommended) — 4.00: the construct counts as a subcommand only an exact allow rule approves (as D-013), and that rule is suggested.
+  2. Keep as specified — 3.80: a saved Bash(ls) approves hidden evaluation; documented gap.
+  3. Never approved by allow rules — 3.80: always asks with no suggestion.
+- **Rejected:** Deny such commands — 3.20, deny is for user rules; Analyse the evaluated text — 3.20, a plain name's value is unknown before the command runs.
+- **Sources:** C001-IF-011 §5 "Words the shell evaluates" item 4, §4.2, C001-REQ-0727, C001-REQ-0749, D-013, D-023
+- **Answer:** Exact rule for the construct (Recommended)
+- **Extracted instructions:** none
+
+### Q-revisionbound-01 — Each interface pass on the Bash analysis has found new bypasses (D-019 to D-023, plus the three above). How do we bound this revision?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** decides whether G2/G3 wait for a complete walk of the Bash analysis.
+- **Options:**
+  1. Close with these, then a review (Recommended) — this revision takes the gaps found so far; a dedicated security review runs as its own revision before C001-M-06.
+  2. Keep going in this revision — the architect keeps walking until no new gap appears; G2 is delayed by an unknown amount.
+- **Sources:** D-019 to D-023, Q-analysisgaps-01, Q-readonlypaths-01, Q-evalallow-01
+- **Answer:** Keep going in this revision
+- **Extracted instructions:** none
+
+## Round 35 — 2026-12-04
+
+Architect's sixth hand-back: D-026 and D-027 designed, and the full walk of the Bash analysis (spec and code).
+
+### Q-gitconfig-01 — Read-only git commands (status, log -p, diff, blame) run programs named by the repository's config (core.fsmonitor, diff.external, textconv, gpg.program), and in a partial clone they fetch from the network. Any folder with HEAD, objects/ and refs/ counts as a repository, and its config has no protected name: in acceptEdits the model can write one and run `git -C x status` to run any program with no prompt. How should the read-only set handle git?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (architect hand-back; no OA file)
+- **Why it matters:** code runs with no prompt in acceptEdits, and a network call breaks C001-REQ-0735. Criteria: no unseen code from git files the model can write 40 %, git stays read-only for normal repositories 25 %, small change 20 %, independent of git version and user config 15 %.
+- **Options:**
+  1. Repository check in engine (Recommended) — 4.05: git stays read-only only when, walking up from its start directory, a `.git` entry is reached before any bare-repository folder and no partial clone is found; `--bare` excluded.
+  2. Git never read-only — 3.80: every git status/log/diff needs a rule or a prompt.
+  3. Fixed git environment — 3.75: `safe.bareRepository=explicit`, `GIT_NO_LAZY_FETCH=1`; needs git ≥ 2.38 and changes approved commands too.
+- **Rejected:** Keep as specified, document under RK-6 — 3.40; Read-only git only in a trusted folder — 3.00.
+- **Sources:** C001-IF-011 §5, §7, C001-REQ-0734, C001-REQ-0735, D-026, `readonly.rs` git
+- **Answer:** Repository check in engine (Recommended)
+- **Extracted instructions:** none
+
+### Q-evalwords-01 — Your Round 34 answer makes [[ ]], (( )) approvable only by an exact rule. But wildcard allow rules still approve simple commands that run hidden code: Bash(echo *) approves `echo ${x:='a[$(id)]'} $((x))` (runs id); Bash(printf *) approves `printf -v PATH %s ./bin`. Should these also need an exact rule?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (architect hand-back)
+- **Why it matters:** hidden code runs with no prompt under common wildcard rules; decides C001-IF-011 §5 item 4 and C001-REQ-0727.
+- **Options:**
+  1. Exact rule, every evaluating cmd (Recommended) — 4.20: item-2 forms, `let`, names with a subscript and commands holding an evaluating expansion match only an exact allow rule.
+  2. Exact rule, item-2 forms only — 3.40.
+  3. Never approved by allow rules — 3.40.
+- **Rejected:** Keep as specified — 3.00; Track where each value comes from — 3.00.
+- **Sources:** C001-IF-011 §5, Q-evalallow-01, D-023, D-027, C001-REQ-0727
+- **Answer:** Exact rule, every evaluating cmd (Recommended)
+- **Extracted instructions:** none
+
+### Q-denyrewrite-01 — Deny/ask rules match the command text as written, so Bash(rm -rf *) misses `"rm" -rf build`, `exec rm -rf build`, `env rm -rf build`, `eval '...'`, `sh -c '...'` (accepted risk RK-6). Should deny/ask rules see through some of these?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 5 (architect hand-back)
+- **Why it matters:** decides whether C001-REQ-0728 and C001-REQ-0730 grow stricter for deny and ask rules only. Criteria: deny/ask hold against rewritten commands 35 %, no false denials 25 %, small change 20 %, parity 20 %.
+- **Options:**
+  1. Close the cheap forms (Recommended) — 3.70: deny/ask rules also match the text with quotes removed and strip `exec` and `env`.
+  2. Keep as specified (RK-6) — 3.60.
+  3. Defer to the OS sandbox — 3.40.
+- **Rejected:** Also parse eval and sh -c strings — 3.20; Opaque commands match every deny rule — 2.80.
+- **Sources:** C001-IF-011 §4.3, §4.4, RK-6, C001-REQ-0728, C001-REQ-0730
+- **Answer:** Close the cheap forms (Recommended)
+- **Extracted instructions:** none
+
+### Q-bashgapsfix-01 — The walk found seven more gaps in the built code, now specified: (1) redirections on { }, ( ), loops and function bodies never checked; (2) option spellings/missing exclusions; (3) bare Bash deny/ask rules miss commands with no subcommand; (4) no nesting bound; (5) /dev/tcp and zsh >! read as files; (6) Windows trailing dots and stream names not normalised; (7) .bash_aliases and .bashrc.d not protected. How do we log and schedule them?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** items 1 and 2 let commands write protected files or run programs with no prompt in every mode.
+- **Options:**
+  1. 7 defects, split by code area (Recommended) — items 1, 3, 4, 5 in the path-resolution task; 2, 6, 7 in the read-path task; tests first, before C001-M-06.
+  2. 7 defects, all in read-path task.
+  3. 7 defects, a third task.
+- **Sources:** C001-IF-011 §4.1, §4.3, §4.4, §4.6, §5, §6, §8, C001-REQ-0734, C001-REQ-0736, C001-NFR-009
+- **Answer:** 7 defects, split by code area (Recommended)
+- **Extracted instructions:** none
+
+## Round 36 — 2026-12-04
+
+Planner's hand-back on the split of C001-T-133 (a plan matter, applied in the 20-plan update of this revision).
+
+### Q-t134size-01 — C001-T-134 (path resolution and matching) carries twelve Bash defects and 21 scenarios, at the top of the 2-day L cap; it will probably overrun. Keep it as one task with an overrun rule, or split it now along its test cases?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the planning rule splits anything over 2 days; an overrun delays C001-M-06 day for day.
+- **Options:**
+  1. Keep one, split on overrun (Recommended) — no test-plan change; if the task uses its 2 days with test cases still failing, the planner splits those off then (C001-RISK-031), before C001-M-06.
+  2. Split now along test cases — C001-TC-109..111 vs C001-TC-112, 113; the test plan must be updated.
+- **Sources:** Q-t133split-01, Q-bashgapsfix-01, C001-T-134, C001-RISK-031
+- **Answer:** Keep one, split on overrun (Recommended)
+- **Extracted instructions:** none
+
+## Round 37 — 2026-12-04
+
+Critic's re-review of this revision (90-critic-report.md, CR-76 to CR-91).
+
+### Q-dupredirect-01 — The critic found one more gap: `>&FILE` (no number before `>&`) writes the command's output to FILE, but C001-IF-011 §4.6 treats it as a descriptor duplication, so `echo hi >&.git/hooks/pre-commit` can run with no prompt in every mode (CR-76, blocker). How do we log and schedule it?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** a write to a protected path with no prompt; Q-revisionbound-01 keeps every gap found in this revision.
+- **Options:**
+  1. Defect, path-resolution task (Recommended) — §4.6 and §9 gain `>&WORD` as a write, checked and suggested like `&>`; scenario rows; C001-T-134 tests it first.
+  2. Defect, read-path task — C001-T-135 takes the code.
+  3. Defect, fix later — the write stays open until a later task.
+- **Sources:** CR-76, C001-REQ-0736, C001-REQ-0741, C001-IF-011, Q-revisionbound-01
+- **Answer:** Defect, path-resolution task (Recommended)
+- **Extracted instructions:** none
+
+### Q-subscripttest-01 — Your Round 35 answer made 'names with a subscript' approvable only by an exact rule. The architect implemented it as a test on any word of any command holding `[` then `$`, so `awk '{ n[$1]++ }'`, `sed 's/[ ]*$//'`, `jq '.[] | select(.k == $v)'` and `git commit -m "fix [ci] $x"` are no longer approved by Bash(awk *), Bash(jq *), Bash(git commit *) or a bare Bash rule (CR-79). Which scope should the test have?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (critic report)
+- **Why it matters:** decides C001-IF-011 §4.2 item 3 and how far C001-REQ-0727 changes common allow rules.
+- **Options:**
+  1. Builtins that take a name (Recommended) — only read, unset, declare, typeset, local, export, readonly, mapfile, readarray, getopts, wait, zsh vared and print -v.
+  2. Every command, as specified — prompts or denials for common awk, sed, jq, perl and git commit calls.
+  3. Leading name[ only — misses `declare -i 'x=1+a[$(id)]'`.
+- **Rejected:** Drop item 3 — `Bash(unset *)` would approve `unset 'a[$(id)]'`.
+- **Sources:** CR-79, C001-REQ-0727, C001-IF-011, Q-evalwords-01, D-027
+- **Answer:** Builtins that take a name (Recommended)
+- **Extracted instructions:** none
+
+## Round 38 — 2026-12-04
+
+Architect's fix pass on CR-76 to CR-91: CR-77 turned out to be a behaviour change, not a wording fix.
+
+### Q-bypassunresolved-01 — In bypassPermissions the built engine approves a Bash command that cannot be parsed (or nests past the bound) and one whose redirection target can't be resolved, e.g. `sort "$f" > "$f.out"` or `make > $OUT`. The critic (CR-77) reads C001-REQ-0729/0736 as asking before the mode, so in bypass these would ask, or be denied when no callback is registered. Which should hold?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (architect hand-back)
+- **Why it matters:** decides C001-REQ-0706, 0729 and 0736, state machine §3 and whether C001-T-134 changes the engine. Criteria: deny rules hold in bypass 30 %, bypass stays usable unattended 30 %, fits RK-6 and the meaning of bypass 20 %, small change 20 %.
+- **Options:**
+  1. Bypass approves them, as built (Recommended) — 4.20: no code change; a variable target can evade an Edit deny rule in bypass, as `sh -c` already can (RK-6); C001-REQ-0729, 0736 and state machine §3 narrowed instead of C001-REQ-0706.
+  2. Ask before the mode, every mode — 3.10: unattended bypass runs deny common commands; code change in C001-T-134.
+  3. Ask in bypass only if a deny rule could apply — 3.40: a condition and a code change.
+- **Rejected:** Unparseable asks, unresolvable targets approved — 3.10, splits one rule with no principle.
+- **Sources:** CR-77, C001-REQ-0706, C001-REQ-0729, C001-REQ-0736, C001-REQ-0703, state machine §3, `engine.rs` `Inner::bash_call`
+- **Answer:** Bypass approves them, as built (Recommended)
+- **Extracted instructions:** none
