@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 10-spec
+phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:e26148acc59aa95f5534eda00c222021bd1638c8ee70b0a5fe5a1b3a89da05f8", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
-  20-plan: { status: stale, approved_hash: "sha256:43c43f816f535d9df1e08d4499b9d67e43a6fcedc55a0cb341810f28df88f0c6", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:95eddf5f24397a35e2986ec0e4198512a3afec3003ece5daf63b23f05c35d76f", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -84,3 +84,4 @@ waivers: []
 | 2026-12-04 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-04 | G2 (spec) | **Revise** | "D-012, D-013: Bash suggestions must approve calls that ask only because of a redirect/tee target or an assignment-prefixed subcommand (C001-REQ-0749)" | none | unavailable |
 | 2026-12-04 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-04 | G3 (plan) | **Approved** | "Approve" | none | unavailable |

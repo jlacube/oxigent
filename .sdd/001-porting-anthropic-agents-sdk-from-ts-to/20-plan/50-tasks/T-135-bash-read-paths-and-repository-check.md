@@ -7,7 +7,7 @@ artifact: plan/task
 milestone: "C001-M-05"
 status: todo
 depends_on: [C001-T-134]
-implements: [C001-REQ-0730, C001-REQ-0734, C001-REQ-0735, C001-REQ-0738, C001-REQ-0740, C001-REQ-0742]
+implements: [C001-REQ-0730, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0738, C001-REQ-0740, C001-REQ-0742, C001-REQ-0749]
 satisfies_ac: [C001-AC-0730.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0738.1, C001-AC-0742.1]
 verified_by: [C001-TS-07521, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-TS-07531, C001-TS-07532, C001-TS-07533, C001-TS-07536, C001-TS-0756, C001-TC-114, C001-TC-115, C001-TC-116, C001-TC-039]
 components: [C001-COMP-005, C001-COMP-012]
@@ -41,7 +41,8 @@ repository; on Windows paths are checked as Windows opens them; and the shell st
 | Kind | Target | Change |
 |---|---|---|
 | modify | `crates/oxigent-core/src/permission/gate.rs` › `GateRequest` | Carries the Bash tool's start directory with each Bash permission check (D-026) |
-| modify | `crates/oxigent-tools/src/bash/shell_state.rs` › `ShellState` (C001-COMP-012) | Passes the session's current directory to the gate request (D-026) |
+| modify | `crates/oxigent-core/src/tools/dispatch.rs` › `ToolHandler` | A method with a default that returns no directory, which the gate reads for `GateRequest`; the Bash tool's handler answers it from `ShellState` (D-026, critic CR-41). The public `Tool` trait (`crates/oxigent/src/tool.rs`) does not change |
+| modify | `crates/oxigent-tools/src/bash/shell_state.rs` › `ShellState` (C001-COMP-012) | Gives the session's current directory to the Bash tool's `ToolHandler` method above, for the gate request (D-026) |
 | modify | `crates/oxigent-core/src/permission/bash/adapter.rs` › `Walker::compound`, `test_expr` | Marks each subcommand that stands in a loop or function body; the file-test operands of `[[ … ]]` as path operands (D-026) |
 | modify | `crates/oxigent-core/src/permission/bash/model.rs` › `wrapper_len` | Every wrapper option spelling of §4.3 (D-029); a mark on a subcommand from which a bare `xargs` was stripped, which is never read-only and whose `tee` operands cannot be resolved (D-026) |
 | modify | `crates/oxigent-core/src/permission/bash/readonly.rs` › `read_only_operands`, `without`, `after_pattern`, `find`, `git` | Options of the third and fourth columns of §5, the implicit operand `.`, the file tests of `test` and `[` (D-026); grouped one-letter options, attached values, unique long-option prefixes; the exclusions `rg --hostname-bin`, `tree -R`, `file -C`, `sort -T`, git `--bare`; `rg --files` operands as paths (D-029) |
@@ -58,14 +59,15 @@ repository; on Windows paths are checked as Windows opens them; and the shell st
 
 ## Preconditions
 
-- C001-T-134 done; through it C001-T-133 and the Bash tool's shell state of C001-T-052 and C001-T-122 are done.
+- C001-T-134 done; through it C001-T-133 is done.
+- C001-M-04 exit met: C001-T-048, C001-T-052 and C001-T-122 are done (the shell location, the Bash tool's shell state and its start-directory check, which this task reads; critic CR-42).
 - The spec revision for D-012, D-013 and D-019 to D-037 is approved (G2 and G3), as for C001-T-133.
 - `git` on `PATH` of every runner; Git for Windows' `sh` on `win-gb` for the fsmonitor script of C001-TS-07533.
 
 ## Step outline (no production code)
 
 1. **Tests first.** Write C001-TS-07521, C001-TS-07528 to C001-TS-07533, C001-TS-07536, the two C001-TS-0756 rows and the module-level checks with the data of `60-test-plan.md` §4.3 and §4.5; run them and record the rows that fail on the code as built (rows 1 to 12 of C001-TS-07531 among them). For C001-TS-07533, record in the task report that on the code as built `W/marker` appears (git runs the `core.fsmonitor` program of the folder that `core.worktree` ties to `W/x`); if it does not appear, record what ran instead and raise a defect against the scenario before step 6, rather than changing its data.
-2. **Start directory in the check:** pass the Bash tool's session directory (C001-COMP-012, `ShellState`) with each Bash permission check through `GateRequest`, as the D-026 code note of C001-IF-011 §5 states. Where the spec does not say which directory applies, raise a defect; do not pick one in code.
+2. **Start directory in the check:** pass the Bash tool's session directory (C001-COMP-012, `ShellState`) with each Bash permission check through `GateRequest`, as the D-026 code note of C001-IF-011 §5 states: the gate asks the tool's `ToolHandler` for it through a method whose default returns no directory, which only the Bash tool's handler answers; the public `Tool` trait stays as it is. Where the spec does not say which directory applies, raise a defect; do not pick one in code.
 3. **D-029:** recognise every option spelling of §4.3 and §5 in `wrapper_len` and in the read-only table checks; add the new exclusions and the `rg --files` operands.
 4. **D-026, inputs not seen:** mark the `xargs` subcommands; add the third- and fourth-column options, the implicit operand and the file tests of `test`, `[` and `[[ … ]]` (the last through the adapter).
 5. **D-026, directory changes:** have the adapter mark loop and function bodies; compute the possible directories over the subcommands in text order and resolve each relative operand against all of them; apply the unresolvable cases of §5 "Directory changes", `CDPATH` taken from the session environment.
@@ -88,6 +90,7 @@ repository; on Windows paths are checked as Windows opens them; and the shell st
 - `cargo test -p oxigent-core --lib permission`
 - `cargo test -p oxigent-tools --lib bash`
 - `cargo test -p oxigent-core --test bash_rules --test bash_readonly --test bash_matching --test bash_nesting --test bash_readonly_eval --test bash_redirect_targets --test callback` (regression)
+- `cargo test -p oxigent-it --test bash_shell_paths` (regression of C001-T-134's shell paths; on `win-gb` with the `gitbash_` tests, critic CR-41)
 
 ## Done when
 

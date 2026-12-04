@@ -135,9 +135,21 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
      before the revision is approved (G2 and G3), and each builds only what the revised text
      states.
   2. Each writes its tests first and records which rows fail on the code as built. C001-T-134 first
-     runs the two confirmation runs (D-023 in the real shells, D-031 on a 2 MiB stack in debug and
-     release builds) and the D-037 check of the `>&WORD` forms, and records their outcomes in its
-     report; C001-T-135 records that the marker of C001-TS-07533 appears on the code as built.
+     runs the three confirmation runs and the D-037 check of the `>&WORD` forms, and records their
+     outcomes in its report (its step 1):
+     - D-023 in the real shells: the first `bash` on `PATH` of each leg and `zsh` where present,
+       each named by its `--version` line. A form that does not run its substitution is recorded,
+       a defect is raised against C001-IF-011 §5 before the fix of D-023, and that shell's test
+       records instead of asserting;
+     - D-031 on a 2 MiB stack: one test per nesting kind and form, each in its own process, in
+       debug and release builds; the report holds kind and form × build × outcome;
+     - on `win-gb`, the session-query output against C001-IF-011 §8 "Git Bash paths without a
+       drive" item 3, and whether Git Bash opens `/cygdrive/c/…` as `C:\…`. If it does,
+       `/cygdrive/<letter>` is mapped as a drive form in `path.rs` › `from_git_bash`; an output
+       that differs from item 3 is a defect against C001-IF-011 §8, not a reason to adapt the
+       parser.
+
+     C001-T-135 records that the marker of C001-TS-07533 appears on the code as built.
   3. C001-T-133 builds the words-only text of a subcommand that keeps its leading assignments
      (D-013); C001-T-134 builds every other text (D-019) and keeps C001-T-133's. Some rows of
      C001-TS-07511 and C001-TS-07512 therefore run in C001-T-134's test cases, not in C001-T-133's
@@ -148,7 +160,12 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
      stays (Q-bypassunresolved-01, Round 38): do not change `engine.rs` › `Inner::bash_call`.
   6. A further gap found while building is a new defect (`sdd defect add`), not a silent fix. A
      task that has used its 2 days with test cases still failing follows the overrun rule of
-     C001-RISK-031 (P-01 kept C001-T-134 as one task, Q-t134size-01).
+     C001-RISK-031 (P-01 kept C001-T-134 as one task, Q-t134size-01): stop at a commit boundary
+     and report the task `blocked` with the remaining test cases named; the planner splits them
+     into a follow-up task, a plan revision approved at G3 before the follow-up starts. Until
+     then their failing tests stay in the suite marked `#[ignore = "<follow-up task ID>"]`. The
+     original task is reported `done` with its `verified_by` reduced to the passing test cases,
+     and each defect closes with the task that holds its last failing row.
   7. C001-M-06 starts only when the three tasks are done and the conductor has closed D-012, D-013
      and D-019 to D-037 (`10-strategy.md` §3, exit of C001-M-05; C001-RISK-029). C001-T-085, which
      saves suggestions on "allow always", depends on all three.
@@ -196,7 +213,7 @@ extending tasks of that milestone done.
 | C001-M-02 Model client and agent loop | C001-TC-007 to C001-TC-028 with their extensions of this milestone (C001-T-023, C001-T-024, C001-T-029, C001-T-030 and C001-T-113 to C001-T-118), C001-TC-103 and C001-TC-107 pass on the three platforms; early benchmark report and one real-API smoke run recorded |
 | C001-M-03 Permissions, settings and trust | C001-TC-029 to C001-TC-045 with their extensions of this milestone (C001-T-036 and C001-T-046 for C001-TC-029, C001-T-035 and C001-T-036 for C001-TC-030 and C001-TC-031, C001-T-036 for C001-TC-032 and C001-TC-033, C001-T-047 for C001-TC-034 and C001-TC-044, C001-T-119 to C001-T-121 for C001-TC-035 to C001-TC-042, C001-T-046 for C001-TC-043; C001-TC-034 without its key-helper parts, which count in C001-M-04) and the C001-T-120 extension of C001-TC-005 pass; C001-TS-0714 and the root row of C001-TS-0721 pass in `test-linux-root`; the interim permission gate is removed |
 | C001-M-04 Built-in tools | C001-TC-046 to C001-TC-067 with their extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108), C001-TC-102, C001-TC-104 and C001-TC-108 pass, `@windows-no-gitbash` included; the C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 pass; real-API WebSearch check recorded; after the spec revision of 2026-12-02: C001-T-018, C001-T-030, C001-T-046, C001-T-050, C001-T-051 and C001-T-125 to C001-T-132 done, the C001-T-125 to C001-T-132 extensions of C001-TC-002, C001-TC-004, C001-TC-008, C001-TC-012, C001-TC-013, C001-TC-014, C001-TC-016, C001-TC-022 and C001-TC-035 passing on the three platforms (C001-TS-01087 on Linux in the `doc` job), the `metadata` job's schema check passing with the revised `model-table.schema.json` (C001-T-126) and `message.schema.json` (C001-T-125, D-014), D-014 and D-015 closed, and `v0.1.0-alpha.4.1` tagged |
-| C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass; the spec revision for D-012, D-013 and D-019 to D-037 is approved (G2 and G3); C001-T-133, C001-T-134 and C001-T-135 are done, with the C001-T-133 extension of C001-TC-043 (without the rows that C001-TC-112 runs), C001-TC-109 to C001-TC-113 of C001-T-134 (C001-TC-110 also in its release-build step) and C001-TC-114 to C001-TC-116 and the C001-T-135 extension of C001-TC-039 passing on their platforms, the D-023 and D-031 confirmation outcomes and the D-037 test-first check recorded in the report of C001-T-134 and the C001-TS-07533 test-first run in the report of C001-T-135; D-012, D-013 and D-019 to D-037 are closed; C001-T-067 is done against the revision of 10-spec Rounds 27 and 28, the moved scenarios pass in C001-T-069 and C001-T-074, C001-TS-0906 with its 200 runs per platform in the latest `nfr` run, and D-016, D-017 and D-018 are closed; `v0.1.0-alpha.5` is tagged |
+| C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass; the spec revision for D-012, D-013 and D-019 to D-037 is approved (G2 and G3); C001-T-133, C001-T-134 and C001-T-135 are done, with the C001-T-133 extension of C001-TC-043 (without the rows that C001-TC-112 runs) and of C001-TC-037 (rows 6 and 7 of C001-TS-0743), C001-TC-109 to C001-TC-113 of C001-T-134 (C001-TC-110 also in its release-build step) and C001-TC-114 to C001-TC-116 and the C001-T-135 extension of C001-TC-039 passing on their platforms, the D-023 and D-031 confirmation outcomes, the session-query format and `/cygdrive` outcome on `win-gb` and the D-037 test-first check recorded in the report of C001-T-134 and the C001-TS-07533 test-first run in the report of C001-T-135; D-012, D-013 and D-019 to D-037 are closed; C001-T-067 is done against the revision of 10-spec Rounds 27 and 28, the moved scenarios pass in C001-T-069 and C001-T-074, C001-TS-0906 with its 200 runs per platform in the latest `nfr` run, and D-016, D-017 and D-018 are closed; `v0.1.0-alpha.5` is tagged |
 | C001-M-06 CLI app | C001-TC-078 to C001-TC-090 pass through the PTY harness (C001-TC-079 with its C001-T-079, C001-T-081 and C001-T-087 extensions), the Windows leg of the `test` job started from PowerShell; JSON records validate |
 | C001-M-07 Hardening and release readiness | C001-TC-091 to C001-TC-101 and the C001-T-095 extension of C001-TC-003 have recorded evidence; every DoD item has evidence; coverage at least 80 % per library crate; C001-T-101 archives the change |
 

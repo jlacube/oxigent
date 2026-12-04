@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-04T15:06:50.182Z",
+  "generated_at": "2026-12-04T15:42:44.914Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4914,7 +4914,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 101,
       "title": "Sessions, compaction and prompts",
-      "content_hash": "sha256:5bd849ba0771a481394993e281cd862d1eaeea60b34f219787d30003073ea7dd"
+      "content_hash": "sha256:1391e081c508e6d99c63f518c50df699213ba195e39bed1dfa7ea59cba47e7ce"
     },
     {
       "id": "C001-M-06",
@@ -9226,8 +9226,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 49,
-      "title": "The Bash defect work before C001-M-06 outgrows its estimate: C001-T-134 carries thirteen defects (D-037 added by the critic's re-review), 23 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, so building and testing these changes can find more; the D-023 and D-031 confirmation runs can also change the work (a lowered nesting bound, a larger analysis stack). An overrun delays C001-M-06 day for day under serial milestones",
-      "content_hash": "sha256:d4d6a5db2f85644b6827f3f31459ec72965feb7761b81710999a857b2901ba49"
+      "title": "The Bash defect work before C001-M-06 outgrows its estimate: C001-T-134 carries thirteen defects (D-037 added by the critic's re-review), 23 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, so building and testing these changes can find more; the D-023, D-031 and session-query confirmation runs can also change the work (a lowered nesting bound, a larger analysis stack, a `/cygdrive` drive form, a defect against C001-IF-011 §5 or §8). An overrun delays C001-M-06 day for day under serial milestones",
+      "content_hash": "sha256:a34ecee93f4a6842d84b66eb8709b8d98b18aa3cf0b85938a560762034951389"
     },
     {
       "id": "C001-SC-01",
@@ -10479,7 +10479,7 @@
       "file": "20-plan/50-tasks/T-133-bash-suggestions-redirects-assignments.md",
       "line": 1,
       "title": "Approving suggestions for Bash calls with redirection or tee targets and leading assignments",
-      "content_hash": "sha256:96b6ac8e7b303c7f9f4441fd82403cc1e97fa6b2cb90b9e2f638e38e96b31598",
+      "content_hash": "sha256:797320330435d1803b2da8412d6080336ce095d70128a10b9357abfd2aebd4a3",
       "status": "todo"
     },
     {
@@ -10488,7 +10488,7 @@
       "file": "20-plan/50-tasks/T-134-bash-path-resolution-and-matching.md",
       "line": 1,
       "title": "Bash path resolution and matching: redirections, evaluating parts, nesting bound, Git Bash mounts and HOME",
-      "content_hash": "sha256:7e847b0f346e2f99011aefe10f5a5795d95bab0e62cb14296e00658e9d2e4aed",
+      "content_hash": "sha256:069d1e424954fd19b7ec1d68681d5364d6b35d07e67824ba03ef7a1e4be94501",
       "status": "todo"
     },
     {
@@ -10497,7 +10497,7 @@
       "file": "20-plan/50-tasks/T-135-bash-read-paths-and-repository-check.md",
       "line": 1,
       "title": "Read-only Bash paths: hidden inputs, directory changes, option spellings, repository check and Windows names",
-      "content_hash": "sha256:3411689dd55a7d95cfbe093be1890a9a1bb13d4b2febf77c02464f26f42f2125",
+      "content_hash": "sha256:1e313413f37f8fdf6a895816a639074b700af4341bf9be484899ad529409bdc2",
       "status": "todo"
     },
     {
@@ -11370,7 +11370,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 203,
       "title": "C001-TS-07520",
-      "content_hash": "sha256:62f8caef971e0dd18c058e50bf96bd5137d621740407a995103e52bed18fe47b"
+      "content_hash": "sha256:42cce904480f59d949021cb5bd3e2a47dd2febf6c80026aea509f7e46e026cbf"
     },
     {
       "id": "C001-TC-111",
@@ -11378,7 +11378,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 204,
       "title": "C001-TS-07524",
-      "content_hash": "sha256:9a34e7a712f8a12e95bf187a58a3c20dae6a5060c07c7bacba9515c3208b2f6b"
+      "content_hash": "sha256:d70d194092cbd29a990e4d6af1697b385fb990c4aeaeb14062764d915cf68a1e"
     },
     {
       "id": "C001-TC-112",
@@ -11394,7 +11394,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 206,
       "title": "C001-TS-07537",
-      "content_hash": "sha256:3cafd9824c76fe072df31dbe04259972ceb5fd7e8b6aa98ab0f7cdf6b5d2274c"
+      "content_hash": "sha256:3392d7a1b70d1aebb679edb71e922858c1855918f84ada7f6a5bbda9640446b8"
     },
     {
       "id": "C001-TC-114",
@@ -35795,6 +35795,11 @@
     {
       "from": "C001-M-05",
       "to": "C001-TC-024",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-05",
+      "to": "C001-TC-037",
       "relation": "references"
     },
     {
@@ -77894,6 +77899,11 @@
     },
     {
       "from": "C001-T-133",
+      "to": "C001-REQ-0726",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-133",
       "to": "C001-REQ-0731",
       "relation": "references"
     },
@@ -77974,6 +77984,16 @@
     },
     {
       "from": "C001-T-133",
+      "to": "C001-TC-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-133",
+      "to": "C001-TC-037",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-133",
       "to": "C001-TC-043",
       "relation": "references"
     },
@@ -77991,6 +78011,11 @@
       "from": "C001-T-133",
       "to": "C001-TS-0743",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-133",
+      "to": "C001-TS-0743",
+      "relation": "verified-by"
     },
     {
       "from": "C001-T-133",
@@ -78066,6 +78091,11 @@
       "from": "C001-T-133",
       "to": "C001-TS-07514",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-AC-0706.1",
+      "relation": "satisfies"
     },
     {
       "from": "C001-T-134",
@@ -78164,6 +78194,11 @@
     },
     {
       "from": "C001-T-134",
+      "to": "C001-M-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
       "to": "C001-REQ-0723",
       "relation": "implements"
     },
@@ -78171,6 +78206,11 @@
       "from": "C001-T-134",
       "to": "C001-REQ-0723",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-REQ-0726",
+      "relation": "implements"
     },
     {
       "from": "C001-T-134",
@@ -78205,11 +78245,6 @@
     {
       "from": "C001-T-134",
       "to": "C001-REQ-0736",
-      "relation": "implements"
-    },
-    {
-      "from": "C001-T-134",
-      "to": "C001-REQ-0738",
       "relation": "implements"
     },
     {
@@ -78264,12 +78299,27 @@
     },
     {
       "from": "C001-T-134",
+      "to": "C001-T-048",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-T-052",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
       "to": "C001-T-120",
       "relation": "references"
     },
     {
       "from": "C001-T-134",
       "to": "C001-T-121",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-T-122",
       "relation": "references"
     },
     {
@@ -78669,6 +78719,11 @@
     },
     {
       "from": "C001-T-135",
+      "to": "C001-M-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-135",
       "to": "C001-REQ-0730",
       "relation": "implements"
     },
@@ -78684,6 +78739,11 @@
     },
     {
       "from": "C001-T-135",
+      "to": "C001-REQ-0736",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-135",
       "to": "C001-REQ-0738",
       "relation": "implements"
     },
@@ -78695,6 +78755,11 @@
     {
       "from": "C001-T-135",
       "to": "C001-REQ-0742",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-135",
+      "to": "C001-REQ-0749",
       "relation": "implements"
     },
     {
@@ -78715,6 +78780,11 @@
     {
       "from": "C001-T-135",
       "to": "C001-RISK-031",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-135",
+      "to": "C001-T-048",
       "relation": "references"
     },
     {
@@ -85824,6 +85894,11 @@
     },
     {
       "from": "C001-TC-110",
+      "to": "C001-TC-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-110",
       "to": "C001-TS-0711",
       "relation": "references"
     },
@@ -85835,6 +85910,11 @@
     {
       "from": "C001-TC-110",
       "to": "C001-TS-07520",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-111",
+      "to": "C001-COMP-016",
       "relation": "references"
     },
     {

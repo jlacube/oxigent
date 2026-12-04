@@ -25,7 +25,7 @@ status: draft
    C001-T-125 to C001-T-132 carry the spec revision of 2026-12-02 (`10-strategy.md` §4.4).
    C001-T-133 fixes defects D-012, D-013 and D-020 at the end of C001-M-05, after their own spec
    revision (Q-redirfix-01); C001-T-134 (path resolution and matching, Q-t133split-01) and
-   C001-T-135 (read paths, Q-readonlypaths-01) follow it and fix D-019 and D-021 to D-036
+   C001-T-135 (read paths, Q-readonlypaths-01) follow it and fix D-019 and D-021 to D-037
    (`10-strategy.md` §4.5).
 6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–7).
 7. `60-test-plan.md`, [70-risks.md](70-risks.md), [75-rollout.md](75-rollout.md),
