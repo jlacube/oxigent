@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-04T17:13:38Z",
+  "generated_at": "2026-12-04T17:29:43Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -435,6 +435,16 @@
           "id": "D-040",
           "ref": "C001-IF-011",
           "summary": "IF-011 §4.1 'Nesting bound' (C001-REQ-0729, C001-NFR-009): brush-parser 0.5.0 parse time is exponential in nested case items: '( case x in a) …;; esac )' nested 12 levels takes 0.36 s, 16 levels 3.1 s, 20 levels 50 s, 22 levels > 30 s (debug, C001-T-134 bound test); every other kind parses 64 levels in about 0.2 s. The 64-level bound admits 32 such levels, so one Bash call can hang the permission check for hours; the bound needs a lower count for case nesting (or every case counted as several levels), or a time limit on the analysis with the unparseable outcome; C001-TS-07520 row 8 passes only because 10 000 levels exceed the bound",
+          "reporter": "C001-T-134",
+          "date": "2026-12-04",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-041",
+          "ref": "C001-TS-07518",
+          "summary": "C001-TS-07518 rows 2 and 3 expect the suggestion to hold \"Bash(id)\", but id is in the read-only table of C001-IF-011 §5 (row echo, pwd, true, false, which, type, whoami, id, uname; none operands), so the read-only set approves it at step 5 and no rule is suggested for it (§9 item 1 names only subcommands not yet approved): row 2 gets [\"Bash(for ((i = $(id); i < 1; i++)))\"] and row 3 (case x in $(id)) ls;; esac under Bash(echo *)) runs silently with no callback, so its outline step cannot hold; use a command that is not read-only in the substitution (for example make) or change the expected lists",
           "reporter": "C001-T-134",
           "date": "2026-12-04",
           "status": "open",
