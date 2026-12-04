@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 00-ideation
 phases:
-  00-ideation: { status: approved, approved_hash: "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c", approved_at: 2026-11-28, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:cc9de302b5896b2dc551cfb26c8a9f03fff5521353ee4b9428add4fd587c7961", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:43c43f816f535d9df1e08d4499b9d67e43a6fcedc55a0cb341810f28df88f0c6", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
+  00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
+  10-spec: { status: stale, approved_hash: "sha256:cc9de302b5896b2dc551cfb26c8a9f03fff5521353ee4b9428add4fd587c7961", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:43c43f816f535d9df1e08d4499b9d67e43a6fcedc55a0cb341810f28df88f0c6", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -60,3 +60,4 @@ waivers: []
 | 2026-12-03 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-03 | G3 (plan) | **Revise** | "D-016, D-017, D-018 (P-01 2026-12-02): re-map after the 10-spec revision (G2 c8a7969); D-016 move C001-TS-0906 and C001-TS-0909 from C001-T-067 to C001-T-069 and the compaction row of C001-TS-0908 to C001-T-074; C001-TS-0946, 0947, 0948 in verified_by; C001-T-067 code changes from the D-017 revision (prompt record before history, storage directory resolved first, leftover transcript replaced, cut line removed before append, session lock at setup); verified_by and 60-test-plan updated" | none | unavailable |
 | 2026-12-03 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-04 | G1 (ideation) | **Approved** | "Approve" | none | unavailable |

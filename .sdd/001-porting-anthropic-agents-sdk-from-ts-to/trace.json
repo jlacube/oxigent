@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-03T00:59:43.226Z",
+  "generated_at": "2026-12-04T00:42:07.294Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -5245,6 +5245,15 @@
       "status": "draft"
     },
     {
+      "id": "C001-R-004",
+      "type": "R",
+      "file": "00-ideation/research/R-004-competitive-analysis-rust-agent-sdks.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:7f2a4fb079a83f7a8fb7277f7e5bd5111a133b0c38b3485577600a65b1ee3747",
+      "status": "draft"
+    },
+    {
       "id": "C001-RB-001",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
@@ -9837,7 +9846,7 @@
       "line": 1,
       "title": "Session transcripts: creation, append and session metadata",
       "content_hash": "sha256:04bb542db9bc1f8e2dd59d4f88e4f716849750a5c8485952dff1de9c88612bd5",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-068",
@@ -9846,7 +9855,7 @@
       "line": 1,
       "title": "Session lookup, continue and session locks",
       "content_hash": "sha256:f68c31274d8d2cd5723a9065a5471734054da95306e02946a1644f4da1222fca",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-069",
@@ -9855,7 +9864,7 @@
       "line": 1,
       "title": "Resume: restore conversation, mode, totals and the recorded working directory",
       "content_hash": "sha256:db56e6ce1f47b07094d5e07ebed5cb31be6a94e4b706ad0e4153bc43ff581a64",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-070",
@@ -9864,7 +9873,7 @@
       "line": 1,
       "title": "Fork sessions",
       "content_hash": "sha256:970ad7f5d37c75db95304ab3a60fc23895f9d7e707fa1a2ad6421a0c2589c7b9",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-071",
@@ -9873,7 +9882,7 @@
       "line": 1,
       "title": "Persistence off and per-query temporary spill directories",
       "content_hash": "sha256:b561cfd477f4cfec73f731cd130b33625966daa2d9feea09709f65782a808e9f",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-072",
@@ -9882,7 +9891,7 @@
       "line": 1,
       "title": "System prompt: custom, preset with append, environment block, base prompt and resume reuse",
       "content_hash": "sha256:b9ca299aeab22deb2f6f39c4065959c9160d15cdef9da8e03045b45fd0aa5e44",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-073",
@@ -9891,7 +9900,7 @@
       "line": 1,
       "title": "Project context: CLAUDE.md loading, ordering, comment stripping and subdirectories",
       "content_hash": "sha256:4e01727016cde617f146540077a2a333ddb30a1c7c442d87c18a769cb678abac",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-074",
@@ -9900,7 +9909,7 @@
       "line": 1,
       "title": "Client-side compaction: summary request, status, boundary and transcript record",
       "content_hash": "sha256:37386dde6279fc9f7a4dc8679de768383de78efa03c9e6bf187c64de6d21fcca",
-      "status": "todo"
+      "status": "in-progress"
     },
     {
       "id": "C001-T-075",
@@ -36418,6 +36427,111 @@
     {
       "from": "C001-R-003",
       "to": "C001-R-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-01",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-02",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-03",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-05",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-06",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-07",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-08",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-09",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-10",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-11",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CAP-12",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CON-01",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CON-03",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CON-05",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-CON-06",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-DEC-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-NG-03",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-R-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-R-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-R-004",
+      "to": "C001-T-003",
       "relation": "references"
     },
     {
