@@ -7,6 +7,7 @@
 mod adapter;
 pub mod matcher;
 pub mod model;
+pub mod nesting;
 pub mod readonly;
 pub mod redirect;
 
@@ -17,9 +18,14 @@ pub use model::{Analysis, Purpose, SubCommand, Word};
 
 /// Analyses a Bash command text: every simple command at any depth, or unparseable when the text
 /// does not parse (C001-REQ-0729). Never panics, whatever the text (C001-DOD-024): a panic of the
-/// parser counts as unparseable.
+/// parser counts as unparseable. A text that nests more than [`nesting::MAX_LEVELS`] levels in all
+/// is unparseable without being parsed, so the analysis never overflows its stack (C001-IF-011
+/// §4.1 "Nesting bound"; defect D-031).
 #[must_use]
 pub fn analyse(command: &str) -> Analysis {
+    if nesting::too_deep(command, 0, nesting::MAX_LEVELS) {
+        return Analysis::Unparseable;
+    }
     let text = command.to_owned();
     match std::panic::catch_unwind(move || adapter::subcommands(&text)) {
         Ok(Ok(subcommands)) => Analysis::Parsed(subcommands),

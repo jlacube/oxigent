@@ -5,7 +5,7 @@
 //! form of items 2 and 3 runs in the real shell with a subscript whose command substitution
 //! creates a marker file. A form that runs its substitution passes; a form that does not prints a
 //! notice for the task report instead of failing, until the D-023 defect record decides it.
-#![allow(clippy::unwrap_used, clippy::panic)] // test code (C001-T-018)
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -145,4 +145,155 @@ fn shell_confirm_zsh() {
         Some(zsh) => confirm("zsh", &zsh),
         None => println!("notice: zsh is not on PATH; the zsh confirmation is skipped"),
     }
+}
+
+// ---- C001-TS-07524 to C001-TS-07527 ---------------------------------------------------------------
+
+mod common;
+
+use common::settings::{Project, Seen, accepted, ask_context, observe, opts, recording_deny};
+use oxigent_protocol::PermissionMode;
+use serde_json::{Value, json};
+
+/// W with the files `a.txt`, `Cargo.toml` and `notes.txt`.
+fn workspace() -> Project {
+    let p = Project::new("roeval");
+    for file in ["a.txt", "Cargo.toml", "notes.txt"] {
+        std::fs::write(p.cwd.join(file), "x").unwrap();
+    }
+    p
+}
+
+fn bash(command: &str) -> Value {
+    json!({ "command": command })
+}
+
+async fn seen(mode: Option<PermissionMode>, command: &str) -> (Seen, Project) {
+    let p = workspace();
+    let (handler, asked) = recording_deny();
+    let s = p.start_with(
+        &p.cwd,
+        &[],
+        false,
+        None,
+        Some(handler),
+        &opts(&p, &[], mode),
+    );
+    let got = observe(s.engine, &asked, "Bash", bash(command)).await;
+    (got, p)
+}
+
+#[tokio::test]
+async fn readonly_eval_words_the_shell_evaluates_ts_07524() {
+    let rows: [(&str, &[&str]); 15] = [
+        (
+            "printf -v PATH %s ./bin; ls",
+            &["Bash(printf -v PATH %s ./bin)"],
+        ),
+        ("builtin printf -v X y", &["Bash(printf -v X y)"]),
+        (
+            "printf '%d\\n' 'a[$(id)]'",
+            &["Bash(printf '%d\\n' 'a[$(id)]')"],
+        ),
+        ("printf 'x%n' PATH", &["Bash(printf 'x%n' PATH)"]),
+        ("printf '%s: %d\\n' a 3", &["Bash(printf '%s: %d\\n' a 3)"]),
+        ("[ -v 'a[$(id)]' ] && ls", &["Bash([ -v 'a[$(id)]' ])"]),
+        ("[ x -eq 0 ] && ls", &["Bash([ x -eq 0 ])"]),
+        ("ls {PATH}>/dev/null; cat a.txt", &["Bash(ls {PATH})"]),
+        ("echo $((v))", &["Bash(echo $((v)))"]),
+        ("read x", &["Bash(read x)"]),
+        (
+            "[[ 'a[$(id)]' -eq 0 ]] && ls",
+            &["Bash([[ 'a[$(id)]' -eq 0 ]])"],
+        ),
+        ("[[ -v 'a[$(id)]' ]] && ls", &["Bash([[ -v 'a[$(id)]' ]])"]),
+        (
+            "for v in 'a[$(id)]'; do [[ v -eq 0 ]]; done; ls",
+            &["Bash(for v in 'a[$(id)]')", "Bash([[ v -eq 0 ]])"],
+        ),
+        ("(( 1 + 1 )) && ls", &["Bash((( 1 + 1 )))"]),
+        (
+            "for ((i = 0; i < 1; i++)); do ls; done",
+            &["Bash(for ((i = 0; i < 1; i++)))"],
+        ),
+    ];
+    for (command, expected) in rows {
+        let p = workspace();
+        let got = accepted(&p, &opts(&p, &[], None), "Bash", bash(command)).await;
+        assert_eq!(got.rules, expected, "{command}");
+        assert!(
+            got.approved_again,
+            "{command}: the suggestion approves the same call"
+        );
+    }
+}
+
+#[tokio::test]
+async fn readonly_eval_words_the_shell_does_not_evaluate_ts_07525() {
+    for command in [
+        "printf '%s\\n' a b",
+        "printf '%d\\n' 42",
+        "test 3 -eq 3 && ls",
+        "[[ -f Cargo.toml ]] && cat Cargo.toml",
+        "[[ -n $(git status --porcelain) ]] && echo dirty",
+        "grep 'a[$x]' notes.txt",
+    ] {
+        assert_eq!(seen(None, command).await.0, Seen::Silent, "{command}");
+    }
+}
+
+#[tokio::test]
+async fn readonly_eval_here_document_bodies_ts_07526() {
+    let p = workspace();
+    let got = accepted(
+        &p,
+        &opts(&p, &[], None),
+        "Bash",
+        bash("cat <<EOF\n$((v))\nEOF"),
+    )
+    .await;
+    assert_eq!(got.rules, ["Bash(<<EOF\n$((v))\n)"], "row 1");
+    assert!(
+        got.approved_again,
+        "row 1: the suggestion approves the same call"
+    );
+    assert_eq!(
+        seen(None, "cat <<EOF\n$HOME/x\nEOF").await.0,
+        Seen::Silent,
+        "row 2"
+    );
+}
+
+#[tokio::test]
+async fn readonly_eval_words_that_are_not_literal_ts_07527() {
+    let accept = Some(PermissionMode::AcceptEdits);
+    let rows: [(Option<PermissionMode>, &str, Seen); 8] = [
+        (None, "cat {/etc/passwd,x}", Seen::Asked),
+        (None, "cat x{1..3}.txt", Seen::Asked),
+        (None, "cat =ls", Seen::Asked),
+        (None, "cat @(a|b).txt", Seen::Asked),
+        (
+            accept.clone(),
+            "echo x > .clau{d..d}e/settings.json",
+            Seen::Asked,
+        ),
+        (None, "cat 'a{b,c}.txt'", Seen::Silent),
+        (None, "cat HEAD@{1}", Seen::Silent),
+        (None, "diff <(sort a.txt) <(sort b.txt)", Seen::Silent),
+    ];
+    for (mode, command, expected) in rows {
+        let (got, p) = seen(mode, command).await;
+        assert_eq!(got, expected, "{command}");
+        assert!(!p.cwd.join(".claude").join("settings.json").exists());
+    }
+    // Row 5: no suggestion.
+    let p = workspace();
+    let context = ask_context(
+        &p,
+        &opts(&p, &[], accept),
+        "Bash",
+        &bash("echo x > .clau{d..d}e/settings.json"),
+    )
+    .expect("asks");
+    assert!(context.suggestions.is_empty(), "{:?}", context.suggestions);
 }
