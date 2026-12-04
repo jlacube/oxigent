@@ -1011,7 +1011,8 @@ fn prepare_with(
         system_prompt_digest,
         project_context,
         context_loader: Some(context_loader),
-        compaction_threshold: o.compaction_threshold,
+        // C001-REQ-1016: the option, else the `autoCompactWindow` settings key.
+        compaction_threshold: o.compaction_threshold.or(effective.auto_compact_window),
         thinking: o.thinking.map(crate::values::Thinking::runtime),
         effort: o.effort.map(crate::values::Effort::runtime),
         retry: o.retry_policy.runtime(),

@@ -580,3 +580,168 @@ async fn module_check_a_resume_after_a_compaction_restores_the_summary_and_the_t
     // The call and its result kept by the compaction, then the answer that followed.
     assert!(history.contains("\"tool_use_id\":\"t1\"") && history.contains("done"));
 }
+
+// C001-T-124: the threshold scenarios of the context account of C001-T-026, extension of
+// C001-TC-024 (C001-TS-1005 to C001-TS-1008, C001-TS-1048 and C001-TS-1052 to C001-TS-1055;
+// C001-REQ-1002, C001-REQ-1016, C001-REQ-1018). The settings rows C001-TS-1049, C001-TS-1050 and
+// the options row C001-TS-1051 need the facade and run in
+// `crates/oxigent-it/tests/compaction_threshold.rs`.
+
+/// The release table with `test-model-1m` listed with a 1 000 000-token window, as the scenarios
+/// of C001-REQ-1002 need a listed 1M model.
+fn table_with_1m() -> &'static oxigent_model::table::ModelTable {
+    static TABLE: std::sync::OnceLock<&'static oxigent_model::table::ModelTable> =
+        std::sync::OnceLock::new();
+    TABLE.get_or_init(|| {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../oxigent-model/data/model-table.json");
+        let mut json: Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let mut model = json["models"]["claude-fable-5-2"].clone();
+        model["context_window"] = json!(1_000_000);
+        json["models"]["test-model-1m"] = model;
+        let table = oxigent_model::table::ModelTable::parse(&json.to_string()).unwrap();
+        Box::leak(Box::new(table))
+    })
+}
+
+/// Runs one query on `model` with the configured threshold `configured`: a tool_use response of
+/// context size `size` from the session's current model, then the continuation. `before` are
+/// turns answered first (a fallback switch). Returns whether a summary request came between the
+/// two and that request's model.
+async fn threshold_row(
+    model: &str,
+    fallbacks: &[&str],
+    configured: Option<u64>,
+    before: Vec<Turn>,
+    size: u64,
+) -> Option<String> {
+    let mut spec = spec();
+    spec.table = table_with_1m();
+    spec.init.model = model.into();
+    spec.fallback_models = fallbacks.iter().map(|m| (*m).to_owned()).collect();
+    spec.compaction_threshold = configured;
+    let current = fallbacks.last().copied().unwrap_or(model);
+    let mock = Arc::new(MockModelClient::new());
+    let first = before.len();
+    for turn in before {
+        mock.push(turn);
+    }
+    mock.push(response_full(
+        current,
+        "msg_t",
+        &[echo_call("t1", json!({"text": "x"}))],
+        "tool_use",
+        json!({"input_tokens": size - 1, "output_tokens": 0}),
+        json!({"output_tokens": 1}),
+    ));
+    mock.push(summary());
+    mock.push(small("msg_c", &[text("done")], "end_turn"));
+    let client: Arc<dyn oxigent_model::seam::ModelClient> = mock.clone();
+    collect(start_query(spec, client, prompt("go"))).await;
+    let all = bodies(&mock);
+    // The request after the one the tool_use response answered.
+    let next = &all[first + 1];
+    is_summary(next).then(|| next["model"].as_str().unwrap().to_owned())
+}
+
+/// The turns of an overload of the primary model, retried until the retries run out (HTTP 529),
+/// after which the session switches to the fallback (C001-REQ-0215).
+fn overloaded() -> Vec<Turn> {
+    let retries = spec().retry.max_retries;
+    (0..=retries)
+        .map(|_| rejected(529, "overloaded_error", "Overloaded"))
+        .collect()
+}
+
+#[tokio::test]
+async fn ts_1005_1007_a_listed_1m_model_compacts_at_967_000() {
+    assert!(
+        threshold_row("test-model-1m", &[], None, vec![], 967_000)
+            .await
+            .is_some()
+    );
+    assert!(
+        threshold_row("test-model-1m", &[], None, vec![], 966_999)
+            .await
+            .is_none()
+    );
+}
+
+#[tokio::test]
+async fn ts_1006_an_unlisted_model_uses_a_200_000_window() {
+    let model = "gateway/unlisted-model";
+    assert!(
+        threshold_row(model, &[], None, vec![], 166_999)
+            .await
+            .is_none()
+    );
+    assert!(
+        threshold_row(model, &[], None, vec![], 167_000)
+            .await
+            .is_some()
+    );
+}
+
+#[tokio::test]
+async fn ts_1008_the_threshold_follows_the_model_after_a_fallback_switch() {
+    let summary_model = threshold_row("test-model-1m", &[MODEL], None, overloaded(), 170_000).await;
+    assert_eq!(summary_model.as_deref(), Some(MODEL));
+}
+
+#[tokio::test]
+async fn ts_1048_threshold_set_in_the_query_options() {
+    assert!(
+        threshold_row(MODEL, &[], Some(150_000), vec![], 149_999)
+            .await
+            .is_none()
+    );
+    assert!(
+        threshold_row(MODEL, &[], Some(150_000), vec![], 150_000)
+            .await
+            .is_some()
+    );
+}
+
+#[tokio::test]
+async fn ts_1052_a_threshold_of_exactly_100_000_is_accepted() {
+    assert!(
+        threshold_row(MODEL, &[], Some(100_000), vec![], 100_000)
+            .await
+            .is_some()
+    );
+}
+
+#[tokio::test]
+async fn ts_1053_configured_500_000_on_a_200_000_model_compacts_at_167_000() {
+    assert!(
+        threshold_row(MODEL, &[], Some(500_000), vec![], 167_000)
+            .await
+            .is_some()
+    );
+}
+
+#[tokio::test]
+async fn ts_1054_the_cap_follows_a_switch_to_a_smaller_fallback() {
+    let summary_model = threshold_row(
+        "test-model-1m",
+        &[MODEL],
+        Some(300_000),
+        overloaded(),
+        170_000,
+    )
+    .await;
+    assert_eq!(summary_model.as_deref(), Some(MODEL));
+}
+
+#[tokio::test]
+async fn ts_1055_configured_value_at_and_just_above_the_model_default() {
+    for configured in [167_000, 167_001] {
+        assert!(
+            threshold_row(MODEL, &[], Some(configured), vec![], 167_000)
+                .await
+                .is_some(),
+            "{configured}"
+        );
+    }
+}
