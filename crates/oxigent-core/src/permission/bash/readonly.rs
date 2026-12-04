@@ -6,7 +6,7 @@
 //! be read-only; the caller checks them (C001-IF-011 §8). Redirection targets are not operands:
 //! §4.6 checks them as file accesses (`super::redirect`).
 
-use super::model::{Kind, Purpose, SubCommand, Word, literal};
+use super::model::{Kind, Purpose, SubCommand, Word, path_literal};
 
 /// Subcommands longer than this many characters are never read-only.
 pub const MAX_READ_ONLY_CHARS: usize = 10_000;
@@ -56,8 +56,9 @@ pub const NETWORK_GIT: [(&str, Option<&str>); 11] = [
     ("send-email", None),
 ];
 
-/// The path operands of `sub` when its name and options make it read-only, as literal text (a
-/// leading `~` kept); `None` when it is not read-only whatever its operands. The caller approves
+/// The path operands of `sub` when its name and options make it read-only, as
+/// [`path_literal`](super::model::path_literal) gives them (a leading `~` stands for the session's
+/// `HOME`); `None` when it is not read-only whatever its operands. The caller approves
 /// the subcommand only when every returned path lies inside the working directories.
 #[must_use]
 pub fn read_only_operands(sub: &SubCommand) -> Option<Vec<String>> {
@@ -75,11 +76,13 @@ pub fn read_only_operands(sub: &SubCommand) -> Option<Vec<String>> {
     if cfg!(windows) && words.iter().any(|w| is_unc(&w.text)) {
         return None;
     }
-    // A process substitution word is a pipe, no path operand (§5 "Literal words"; D-025).
+    // A process substitution word is a pipe, no path operand (§5 "Literal words"; D-025). A `~`
+    // that cannot be resolved counts as outside the working directories (§8 "`~` in Bash words";
+    // D-022): the subcommand is not read-only.
     let words: Vec<String> = words
         .iter()
         .filter(|w| !w.substitution)
-        .map(|w: &Word| literal(&w.text))
+        .map(|w: &Word| path_literal(&w.text))
         .collect::<Option<_>>()?;
     let (name, args) = words.split_first()?;
     let paths = match name.as_str() {
@@ -403,6 +406,6 @@ fn listing_only(args: &[String], flags: &[&str], valued: &[&str], patterns_after
 }
 
 /// A UNC path: `\\host\share` or `//host/share`.
-fn is_unc(path: &str) -> bool {
+pub(crate) fn is_unc(path: &str) -> bool {
     path.starts_with(r"\\") || path.starts_with("//")
 }

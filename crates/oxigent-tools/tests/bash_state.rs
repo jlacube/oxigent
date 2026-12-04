@@ -93,6 +93,7 @@ impl Session {
             mode: Arc::new(ModeState::new(PermissionMode::BypassPermissions, true)),
             cwd: w.to_path_buf(),
             home: None,
+            shell_home: None,
             callback: None,
             diagnostics: Diagnostics::disabled(),
         });

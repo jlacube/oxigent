@@ -178,6 +178,16 @@ impl Project {
             mode: Arc::clone(&mode_state),
             cwd: cwd.to_path_buf(),
             home: opts.home.clone(),
+            shell_home: opts
+                .shell_home
+                .clone()
+                // As a shell holds it: never in the verbatim `\\?\` form of a canonical path.
+                .unwrap_or_else(|| {
+                    opts.home.as_ref().map(|h| {
+                        let text = h.to_string_lossy();
+                        text.strip_prefix(r"\\?\").unwrap_or(&text).to_owned()
+                    })
+                }),
             callback,
             diagnostics: diagnostics.clone(),
         })
@@ -222,6 +232,8 @@ pub struct Opts {
     pub mode: Option<PermissionMode>,
     /// The home directory, for `~/` patterns.
     pub home: Option<PathBuf>,
+    /// The shell session's `HOME` (`Some(None)`: unset); `None` takes `home` as it.
+    pub shell_home: Option<Option<String>>,
     /// The bypass opt-in is not given (it is by default).
     pub no_opt_in: bool,
 }

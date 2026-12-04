@@ -50,6 +50,7 @@ fn engine(
         mode: Arc::new(ModeState::new(mode, false)),
         cwd,
         home: None,
+        shell_home: None,
         callback,
         diagnostics: Diagnostics::disabled(),
     })

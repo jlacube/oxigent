@@ -120,6 +120,7 @@ fn engine_with(
         mode: Arc::new(ModeState::new(mode, true)),
         cwd: cwd.to_path_buf(),
         home: None,
+        shell_home: None,
         callback,
         diagnostics: Diagnostics::disabled(),
     })

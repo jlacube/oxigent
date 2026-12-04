@@ -615,12 +615,7 @@ fn join<'a>(texts: impl Iterator<Item = &'a str>) -> String {
 pub(crate) fn is_brace_name(text: &str) -> bool {
     text.strip_prefix('{')
         .and_then(|t| t.strip_suffix('}'))
-        .is_some_and(|name| {
-            name.chars()
-                .next()
-                .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-        })
+        .is_some_and(is_name)
 }
 
 /// Whether a value holds a `[` followed later by `$` or a backquote (§4.2 "Evaluating
@@ -769,4 +764,103 @@ pub fn literal(word: &str) -> Option<String> {
         }
     }
     quote.is_none().then_some(out)
+}
+
+/// A Bash path word (a path operand, a redirection target or a `tee` operand) as the path the
+/// caller resolves, classified on the word as written (C001-IF-011 §8 "`~` in Bash words"; defect
+/// D-022):
+///
+/// - an unquoted leading `~` followed by an unquoted `/` or by nothing gives `~` or `~/rest`,
+///   quotes removed: the caller puts the session's `HOME` in place of the `~`;
+/// - a leading `~` the shell leaves as written (quoted or escaped) gives the literal prefixed with
+///   `./`, so that no returned path starting with `~` stands for anything but `HOME`;
+/// - `None` when the word is not literal ([`literal`]) or cannot be resolved: an unquoted leading
+///   `~` followed by any other character (`~u/x`, `~+`, `~"/x"`), or a word that starts with a
+///   variable name and `=` holding an unquoted `~` right after that `=` or after an unquoted `:`.
+#[must_use]
+pub fn path_literal(word: &str) -> Option<String> {
+    let value = literal(word)?;
+    if let Some(rest) = word.strip_prefix('~') {
+        return (rest.is_empty() || rest.starts_with('/')).then_some(value);
+    }
+    if assignment_tilde(word) {
+        return None;
+    }
+    Some(if value.starts_with('~') {
+        format!("./{value}")
+    } else {
+        value
+    })
+}
+
+/// Whether `word` starts with a variable name and `=` and holds an unquoted `~` right after that
+/// `=` or after an unquoted `:`, which bash expands outside POSIX mode.
+fn assignment_tilde(word: &str) -> bool {
+    let Some((name, value)) = word.split_once('=') else {
+        return false;
+    };
+    if !is_name(name) {
+        return false;
+    }
+    let mut quote: Option<char> = None;
+    let mut after_separator = true;
+    let mut chars = value.chars();
+    while let Some(c) = chars.next() {
+        match (quote, c) {
+            (None, '~') if after_separator => return true,
+            (Some(q), c) if c == q => quote = None,
+            (Some('"'), '\\') | (None, '\\') => {
+                chars.next();
+            }
+            (None, '\'' | '"') => quote = Some(c),
+            _ => {}
+        }
+        after_separator = quote.is_none() && c == ':';
+    }
+    false
+}
+
+/// Whether `text` is a shell variable name.
+fn is_name(text: &str) -> bool {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+#[cfg(test)]
+mod tests {
+    use super::path_literal;
+
+    /// C001-IF-011 §8 "`~` in Bash words" item 2 (defect D-022): the classification of a word
+    /// as written.
+    #[test]
+    fn tilde_words_are_classified_as_written() {
+        let rows: [(&str, Option<&str>); 17] = [
+            // `HOME` stands for the `~`.
+            ("~", Some("~")),
+            ("~/x", Some("~/x")),
+            ("~/\"my file\"", Some("~/my file")),
+            // Not resolvable.
+            ("~u/x", None),
+            ("~+/x", None),
+            ("~-", None),
+            ("~1", None),
+            ("~\"/x\"", None),
+            ("a=~/x", None),
+            ("P=/opt:~/x", None),
+            // Ordinary characters.
+            ("'~/x'", Some("./~/x")),
+            ("\"~/x\"", Some("./~/x")),
+            (r"\~/x", Some("./~/x")),
+            ("notes.txt~", Some("notes.txt~")),
+            ("a='~/x'", Some("a=~/x")),
+            ("P=/opt:'~'/x", Some("P=/opt:~/x")),
+            ("1a=~/x", Some("1a=~/x")),
+        ];
+        for (word, expected) in rows {
+            assert_eq!(path_literal(word).as_deref(), expected, "{word}");
+        }
+    }
 }

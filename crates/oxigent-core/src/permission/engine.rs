@@ -40,7 +40,7 @@ use serde_json::Value;
 
 use super::bash::matcher::{all_approved, approved_by_rules, restriction_matches};
 use super::bash::model::Purpose;
-use super::bash::readonly::{is_network_git, read_only_operands};
+use super::bash::readonly::{is_network_git, is_unc, read_only_operands};
 use super::bash::redirect::{Access, FileAccess, file_accesses};
 use super::bash::{Analysis, SubCommand, analyse};
 use super::case_rule::case_rule_at;
@@ -73,8 +73,12 @@ pub struct EngineConfig {
     pub mode: Arc<ModeState>,
     /// The primary working directory.
     pub cwd: PathBuf,
-    /// The home directory, for `~/` patterns and `~` operands.
+    /// The runtime's home directory, the anchor of `~/` rule patterns.
     pub home: Option<PathBuf>,
+    /// The `HOME` of the Bash tool's shell session, as the shell holds it, for a leading `~` of a
+    /// Bash path operand, redirection target or `tee` operand (C001-IF-011 §8 "`~` in Bash
+    /// words"; defect D-022). `None` when unset; a value that is not absolute is unusable too.
+    pub shell_home: Option<String>,
     /// The permission callback; `None` denies the ask outcome.
     pub callback: Option<GateCallback>,
     /// Warnings of failed callbacks (C001-REQ-0756).
@@ -564,6 +568,18 @@ impl PermissionEngine {
 }
 
 /// On Windows, a Git Bash path `/c/dir` names `C:\dir` (C001-REQ-0525).
+/// Whether a shell `HOME` value is usable (C001-IF-011 §8 "`~` in Bash words" item 4): it starts
+/// with `/`, or on Windows also with a drive letter, `:` and `/` or `\`.
+fn usable_home(home: &str) -> bool {
+    let bytes = home.as_bytes();
+    home.starts_with('/')
+        || (cfg!(windows)
+            && bytes.len() >= 3
+            && bytes[0].is_ascii_alphabetic()
+            && bytes[1] == b':'
+            && matches!(bytes[2], b'/' | b'\\'))
+}
+
 fn native(text: &str) -> String {
     if cfg!(windows) {
         from_git_bash(text).unwrap_or_else(|| text.to_owned())
@@ -895,9 +911,17 @@ impl Inner {
         let mut files = Outcome::Allow;
         if let Analysis::Parsed(subs) = &analysis {
             for access in subs.iter().flat_map(file_accesses) {
-                let outcome = match access {
-                    FileAccess::Path { path, access } => {
-                        let path = self.operand_path(&path);
+                // A `~` target under an unusable `HOME` cannot be resolved (§8 "`~` in Bash
+                // words" item 5; D-022).
+                let resolved = match access {
+                    FileAccess::Path { path, access } => match self.operand_path(&path) {
+                        Some(resolved) => Ok((resolved, access)),
+                        None => Err(path),
+                    },
+                    FileAccess::Unresolvable { target } => Err(target),
+                };
+                let outcome = match resolved {
+                    Ok((path, access)) => {
                         let kinds: &[FileKind] = match access {
                             Access::Read => &[FileKind::Read],
                             Access::Write => &[FileKind::Write],
@@ -926,7 +950,7 @@ impl Inner {
                         }
                         strictest
                     }
-                    FileAccess::Unresolvable { target } => {
+                    Err(target) => {
                         // §9 "Excluded Bash calls": a target §4.6 cannot resolve.
                         parts.excluded = true;
                         if steps == Steps::DenyOnly || *mode == PermissionMode::BypassPermissions {
@@ -1006,30 +1030,42 @@ impl Inner {
         (command_outcome.stricter(files), parts)
     }
 
-    /// A Bash operand as a path: `~` is the home directory; relative to the primary working
-    /// directory; Git Bash drive paths on Windows.
-    fn operand_path(&self, operand: &str) -> PathBuf {
-        let home = self.config.home.as_deref();
-        if operand == "~"
-            && let Some(home) = home
-        {
-            return home.to_path_buf();
-        }
-        if let (Some(rest), Some(home)) = (operand.strip_prefix("~/"), home) {
-            return home.join(rest);
-        }
-        let path = PathBuf::from(native(operand));
-        if path.is_absolute() {
+    /// A Bash path word, as [`path_literal`](super::bash::model::path_literal) gives it, as a
+    /// path: a leading `~` is the session's `HOME` (`None` when that is unusable; C001-IF-011 §8
+    /// "`~` in Bash words"); relative to the primary working directory; Git Bash drive paths on
+    /// Windows.
+    fn operand_path(&self, operand: &str) -> Option<PathBuf> {
+        let text = match operand.strip_prefix('~') {
+            Some(rest) => {
+                let home = self
+                    .config
+                    .shell_home
+                    .as_deref()
+                    .filter(|h| usable_home(h))?;
+                format!("{home}{rest}")
+            }
+            None => operand.to_owned(),
+        };
+        let path = PathBuf::from(native(&text));
+        Some(if path.is_absolute() {
             path
         } else {
             self.config.cwd.join(path)
-        }
+        })
     }
 
+    /// Whether a Bash path operand lies inside the working directories; one that cannot be
+    /// resolved counts as outside (C001-IF-011 §8 "`~` in Bash words" item 5).
     fn operand_inside(&self, operand: &str) -> bool {
-        let path = self.operand_path(operand);
-        let forms = forms(&path, &self.config.cwd);
-        self.config.dirs.contains(&forms, case_rule_at(&path))
+        // A `~` under a UNC `HOME` gives a UNC path, excluded on Windows as written ones are (§5).
+        let unc_home = cfg!(windows)
+            && operand.starts_with('~')
+            && self.config.shell_home.as_deref().is_some_and(is_unc);
+        !unc_home
+            && self.operand_path(operand).is_some_and(|path| {
+                let forms = forms(&path, &self.config.cwd);
+                self.config.dirs.contains(&forms, case_rule_at(&path))
+            })
     }
 
     /// Steps 1 to 6 for any other tool: bare rules and `param:value` rules (C001-REQ-0724).
@@ -1218,6 +1254,7 @@ mod tests {
             mode: Arc::new(ModeState::new(PermissionMode::Default, true)),
             cwd: cwd.to_path_buf(),
             home: None,
+            shell_home: None,
             callback: None,
             diagnostics: Diagnostics::disabled(),
         })

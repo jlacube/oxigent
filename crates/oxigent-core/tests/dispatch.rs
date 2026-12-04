@@ -437,6 +437,7 @@ fn engine(callback: Option<GateCallback>) -> PermissionEngine {
         )),
         cwd,
         home: None,
+        shell_home: None,
         callback,
         diagnostics: oxigent_core::diagnostics::Diagnostics::disabled(),
     })
@@ -769,6 +770,7 @@ async fn dispatch_a_call_denied_by_a_rule_is_not_run_ts_01008_ts_03011() {
         )),
         cwd,
         home: None,
+        shell_home: None,
         callback: None,
         diagnostics: oxigent_core::diagnostics::Diagnostics::disabled(),
     });

@@ -105,6 +105,22 @@ fn tool_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(OsString, Os
         .collect()
 }
 
+/// The `HOME` of the Bash tool's shell session, for a leading `~` of a Bash path word
+/// (C001-IF-011 §8 "`~` in Bash words" item 3; defect D-022). Linux and macOS: the value in the
+/// environment of tool subprocesses, taken once at session start, because bash and zsh take it
+/// as it is. Windows: the `HOME` record of the Git Bash session query (C001-IF-011 §8 "Git Bash
+/// paths without a drive" item 3; defect D-021); until that query runs, the session has no query
+/// output and a `~` cannot be resolved ("`~` in Bash words" item 4).
+fn shell_home(options: &Inner, effective: &EffectiveSettings) -> Option<String> {
+    if cfg!(windows) {
+        return None;
+    }
+    tool_env(options, effective)
+        .into_iter()
+        .find(|(name, _)| name == "HOME")
+        .map(|(_, value)| value.to_string_lossy().into_owned())
+}
+
 /// A diagnostics dispatcher that keeps every record, to replay once the session's own exists.
 fn buffered_diagnostics() -> (Diagnostics, Arc<Mutex<Vec<Diagnostic>>>) {
     let kept: Arc<Mutex<Vec<Diagnostic>>> = Arc::default();
@@ -1179,6 +1195,7 @@ fn engine(
         mode,
         cwd,
         home: std::env::home_dir(),
+        shell_home: shell_home(options, effective),
         callback,
     });
     // File-destination permission updates are saved under the storage directory (C001-T-046).

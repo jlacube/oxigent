@@ -6,7 +6,7 @@
 //! here-documents are not file accesses. A target whose value cannot be known before the command
 //! runs (an expansion or a glob character) is [`FileAccess::Unresolvable`]: ask outcome.
 
-use super::model::{Purpose, SubCommand, literal};
+use super::model::{Purpose, SubCommand, literal, path_literal};
 
 /// How a file is accessed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,7 +22,7 @@ pub enum Access {
 /// One file access of a subcommand.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileAccess {
-    /// A path, as literal text (a leading `~` kept).
+    /// A path, as [`path_literal`] gives it: a leading `~` stands for the session's `HOME`.
     Path {
         /// The target.
         path: String,
@@ -82,7 +82,8 @@ pub fn file_accesses(sub: &SubCommand) -> Vec<FileAccess> {
 }
 
 fn push(out: &mut Vec<FileAccess>, target: &str, access: Access) {
-    match literal(target) {
+    // A `~` the session's `HOME` cannot resolve is unresolvable (§8 "`~` in Bash words"; D-022).
+    match path_literal(target) {
         Some(path) if NOT_FILES.contains(&path.as_str()) => {}
         // Targets the shell does not open as files (C001-IF-011 §4.6; defect D-032): a network
         // connection bash opens itself, and zsh's clobber form `>!`, whose `!` a bash parser
