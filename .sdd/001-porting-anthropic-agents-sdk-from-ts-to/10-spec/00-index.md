@@ -61,7 +61,7 @@ are listed per capability in the next section.
 | C001-CAP-04 File and search tools | [CAP-04-file-and-search-tools](20-capabilities/CAP-04-file-and-search-tools/stories.md) | C001-US-0401 to C001-US-0405 | C001-REQ-0401 to C001-REQ-0454 (54) | 54 | 107 |
 | C001-CAP-05 Bash tool | [CAP-05-bash-tool](20-capabilities/CAP-05-bash-tool/stories.md) | C001-US-0501 to C001-US-0506 | C001-REQ-0501 to C001-REQ-0531 (31) | 31 | 69 |
 | C001-CAP-06 Web tools | [CAP-06-web-tools](20-capabilities/CAP-06-web-tools/stories.md) | C001-US-0601 to C001-US-0603 | C001-REQ-0601 to C001-REQ-0635 (35) | 35 | 93 |
-| C001-CAP-07 Permissions | [CAP-07-permissions](20-capabilities/CAP-07-permissions/stories.md) | C001-US-0701 to C001-US-0708 | C001-REQ-0701 to C001-REQ-0774 (74) | 74 | 142 |
+| C001-CAP-07 Permissions | [CAP-07-permissions](20-capabilities/CAP-07-permissions/stories.md) | C001-US-0701 to C001-US-0708 | C001-REQ-0701 to C001-REQ-0774 (74) | 74 | 143 |
 | C001-CAP-08 Settings and workspace trust | [CAP-08-settings-and-workspace-trust](20-capabilities/CAP-08-settings-and-workspace-trust/stories.md) | C001-US-0801 to C001-US-0807 | C001-REQ-0801 to C001-REQ-0836 (36) | 36 | 60 |
 | C001-CAP-09 Sessions | [CAP-09-sessions](20-capabilities/CAP-09-sessions/stories.md) | C001-US-0901 to C001-US-0905 | C001-REQ-0901 to C001-REQ-0930 (30) | 30 | 48 |
 | C001-CAP-10 Context compaction | [CAP-10-context-compaction](20-capabilities/CAP-10-context-compaction/stories.md) | C001-US-1001 to C001-US-1004 | C001-REQ-1001 to C001-REQ-1018 (18) | 18 | 55 |
@@ -90,7 +90,7 @@ inside its own block, after its highest ID.
 | C001-CAP-12 | `C001-TS-1201` to `C001-TS-1299`, overflow `C001-TS-1300` to `C001-TS-1399` | CHG-001 has twelve capabilities, so no other capability claims the overflow block |
 
 ## ID counts
-All counts date from the D-016 to D-018 revision (Q-resumestorage-01, Round 28), 2026-12-02, and its re-review fixes of 2026-12-03 (critic CR-61 and CR-64: C001-TS-0947 and C001-TS-0948 in C001-CAP-09); the TS count includes C001-TS-07508 to C001-TS-07514 of the D-012, D-013, D-019 and D-020 revision (2026-12-04) and C001-TS-07515 to C001-TS-07542 of the D-021 to D-036 revision (2026-12-04), and the REQ and AC counts include C001-REQ-0773 and C001-AC-0773.1 of the D-021 and D-022 revision (2026-12-04); the REQ, AC and TS counts include C001-REQ-0774, C001-AC-0774.1, C001-TS-07543 and C001-TS-07544, split from C001-REQ-0773, C001-AC-0773.1, C001-TS-07540 and C001-TS-07541 in the re-review fixes of 2026-12-04 (critic CR-78). US, REQ, NFR and TS come from `sdd trace 001`; the other types are counted from their defining tables, headings or bullets. AC counts one criterion per requirement. Live counts come from `sdd trace 001`.
+All counts date from the D-016 to D-018 revision (Q-resumestorage-01, Round 28), 2026-12-02, and its re-review fixes of 2026-12-03 (critic CR-61 and CR-64: C001-TS-0947 and C001-TS-0948 in C001-CAP-09); the TS count includes C001-TS-07508 to C001-TS-07514 of the D-012, D-013, D-019 and D-020 revision (2026-12-04) and C001-TS-07515 to C001-TS-07542 of the D-021 to D-036 revision (2026-12-04), and the REQ and AC counts include C001-REQ-0773 and C001-AC-0773.1 of the D-021 and D-022 revision (2026-12-04); the REQ, AC and TS counts include C001-REQ-0774, C001-AC-0774.1, C001-TS-07543 and C001-TS-07544, split from C001-REQ-0773, C001-AC-0773.1, C001-TS-07540 and C001-TS-07541 in the re-review fixes of 2026-12-04 (critic CR-78); the TS count includes C001-TS-07545 of the D-038, D-040 and D-041 revision (2026-12-05). US, REQ, NFR and TS come from `sdd trace 001`; the other types are counted from their defining tables, headings or bullets. AC counts one criterion per requirement. Live counts come from `sdd trace 001`.
 
 | Type | Count |
 |---|---|
@@ -104,7 +104,7 @@ All counts date from the D-016 to D-018 revision (Q-resumestorage-01, Round 28),
 | REQ | 459 |
 | NFR | 16 |
 | AC | 459 |
-| TS | 1011 |
+| TS | 1012 |
 | INV | 15 |
 | IF | 15 |
 | COMP | 16 |

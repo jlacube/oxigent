@@ -566,7 +566,8 @@ Settled in the same revision, applying P-01's answers in Round 32 of the 10-spec
   session's Git Bash prints its own mount table (`/proc/mounts`) once per session, at the first
   check that needs it, with the session's environment and without start-up files; the engine
   maps each such path by the longest mount point; without a table, each such path cannot be
-  resolved and asks (C001-IF-011 §4.6, §5, §8 "Git Bash paths without a drive"). It is the
+  resolved and asks (C001-IF-011 §4.6, §5, §8 "Git Bash paths without a drive"; how its lines are
+  read: D-038, Round 39 below). It is the
   source the directory report already relies on, the shell's own path conversion (`pwd -W`,
   C001-REQ-0525), which therefore needs no change. Rejected candidates of the hand-back, whose
   scores are in the Round 32 entry: the Git installation's `/etc/fstab` read by the runtime, a
@@ -736,7 +737,7 @@ defect and task since Round 35, Q-bashgapsfix-01 below):
   text"; D-030), as §2 already stated; as built they miss commands without a matching text.
 - **Nesting bound** (§4.1, C001-NFR-009; D-031): a text nested more than 64 levels is
   unparseable, so the parser cannot overflow the stack and abort the host process (suspected, to
-  be confirmed by a test first).
+  be confirmed by a test first). Since Round 39 each `case` counts 8 levels (D-040, below).
 - **Targets the shell does not open as files** (§4.6; D-032): `/dev/tcp/…`, `/dev/udp/…` and
   zsh's `>!` cannot be resolved. With them: a word starting with `=` (zsh) is not literal and a
   process substitution word is no path operand (D-025); a named file descriptor `{name}>` assigns
@@ -847,8 +848,9 @@ Taken by the architect in the same fixes:
   re-parsed text that D-024 adds.
 - **Exact levels for the boundary kinds** (CR-81). A subshell, a group and an `if … fi` count
   exactly one level, so the 64-level rows of the scenarios have one expected outcome; the other
-  kinds keep the freedom to over-count. Rejected alternative: let those rows accept either
-  outcome, which makes the boundary untestable.
+  kinds keep the freedom to over-count, except `case`, which counts exactly 8 since Round 39
+  (D-040, below). Rejected alternative: let those rows accept either outcome, which makes the
+  boundary untestable.
 - **A command of redirections only is no subcommand for allow rules** (CR-82). `> out.txt` needs
   no approval of its own; §4.6 checks its target, and a command with nothing else has no
   subcommand and asks with no suggestion. Under the approved text, `Bash(*)`, a bare `Bash` allow
@@ -904,6 +906,30 @@ Settled in the same revision, applying P-01's answer in Round 38 of the 10-spec 
   C001-REQ-0703) and needs a code change; asking in bypass only when a deny rule could apply,
   which adds a condition and a code change; and approving unparseable commands but asking for
   unresolvable targets, which splits one rule with no principle.
+
+Settled in the same revision, applying P-01's answers in Round 39 of the 10-spec questions log
+(defects D-038 to D-040, raised by C001-T-134; C001-IF-011 §11 lists their sections and task):
+
+- **D-038: mount lines read from the right** (Q-mountparse-01, "Split right, refuse
+  ambiguity"). Git for Windows writes a space inside a mount line's fields as it is, so the
+  reader of the session query removes the four fixed fields from the right and splits the rest
+  where a drive or UNC path is left; a line that two splits fit leaves the session without a
+  table (C001-IF-011 §8 "Git Bash paths without a drive", items 3 and 6). Not chosen: a mount
+  point without spaces, which maps a user's `/etc/fstab` mount point with a space to the wrong
+  file; the output of the `mount` program, as ambiguous and one more program; one `cygpath` call
+  per path, one process per path. Recorded with it, without a question: as observed in D-038,
+  `/tmp` was mounted on the Windows user's temporary directory (`usertemp`) although the session
+  environment's `TMP` and `TEMP` named another directory, and no rule depends on it; `/cygdrive/…`
+  is no drive form (C001-IF-011 §8, item 3).
+- **D-039: a builtin may evaluate the subscript** (P-01's request in Round 39). C001-IF-011 §4.2
+  "Evaluating subcommands" item 3 now says "may evaluate", since bash evaluates the subscript of
+  `unset 'a[$(…)]'` only for an existing array; the rule is unchanged.
+- **D-040: a `case` counts 8 levels** (Q-casenesting-01, "Each case counts 8 levels"). The parse
+  time of brush-parser 0.5.0 grows exponentially with nested `case` commands, so at most 8 nest
+  within the bound and a deeper text is unparseable without being parsed (C001-IF-011 §4.1).
+  Not chosen: a time limit on the parse, since a thread cannot be stopped and an abandoned parse
+  keeps a core busy; accepting the risk, which lets a model-written command stall the permission
+  check; patching or forking brush-parser, a fork to maintain.
 
 Residual under RK-6, stated in §6.1: hard links to files outside the working directories; a
 file, link or repository folder changed between the check and the run; the functions, aliases and

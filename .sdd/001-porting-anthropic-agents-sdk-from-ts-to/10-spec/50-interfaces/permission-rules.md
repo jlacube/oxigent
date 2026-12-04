@@ -110,11 +110,12 @@ or an unterminated quote, is unparseable: ask outcome unless a deny rule matches
 text (C001-REQ-0729); in `bypassPermissions` it is approved unless a deny or ask rule matches that
 text (C001-REQ-0706; §4.6 "In every mode but `bypassPermissions`").
 
-**Nesting bound** (C001-NFR-009, C001-REQ-0729; defect D-031). The analysis never overflows the stack of the
+**Nesting bound** (C001-NFR-009, C001-REQ-0729; defects D-031, D-040). The analysis never overflows the stack of the
 thread that runs it, whatever the command text: a stack overflow aborts the process, which no panic
 handler catches. A command whose subshells, groups, compound commands (`if`, `case`, `for`,
 `select`, `while`, `until`), function bodies, parenthesised `[[ ( … ) ]]` expressions and
-re-parsed texts nest more than 64 levels deep in all is unparseable, without being parsed:
+re-parsed texts nest more than 64 levels deep in all, counted as below, is unparseable, without
+being parsed:
 
 - **Counted over the whole analysis** (critic CR-80). The levels add up across the texts that the
   analysis parses. Each text that §4.2 parses again, a command substitution, backquote or process
@@ -124,9 +125,17 @@ re-parsed texts nest more than 64 levels deep in all is unparseable, without bei
   a re-parsed text while the frames of the enclosing text are still on the stack, not the depth
   of one text.
 - **Exact kinds** (critic CR-81). A subshell `( … )`, a group `{ …; }` and an `if` command, from
-  `if` to its `fi` with its `then`, `elif` and `else` parts, each count exactly one level. For the
-  other kinds the engine may count more levels than the shell sees, never fewer: an over-count
-  only makes a command unparseable.
+  `if` to its `fi` with its `then`, `elif` and `else` parts, each count exactly one level; a
+  `case` command, from `case` to its `esac` with all its items, counts exactly 8 levels (next
+  bullet). For the other kinds the engine may count more levels than the shell sees, never fewer:
+  an over-count only makes a command unparseable.
+- **A `case` counts 8 levels** (defect D-040; Q-casenesting-01, answered by P-01 in Round 39 of
+  the 10-spec questions log, "Each case counts 8 levels"). The time brush-parser 0.5.0 takes to
+  parse a text grows exponentially with the depth of its nested `case` commands (D-040), so a
+  text that the bound admits with one level per `case` could hold the permission check for
+  hours. Counted 8 levels each, at most 8 nested `case` commands fit in the bound of 64. A
+  deeper text, such as 9 nested `case` commands or 8 inside one subshell, is unparseable without
+  being parsed.
 - **No level.** Quoted text, comments and here-document bodies hold no level, apart from the
   substitutions in them, which count as above when they are parsed again; a long commit message
   or a file written through a here-document does not reach the bound.
@@ -144,12 +153,18 @@ closes no level) on a 2 MiB stack in debug and release builds, and also 64 level
 `"$( ( … "$( … )" … ) )"`, `${x:-$( ( … ) )}`). It then adds a check before each parse that
 counts as stated above and takes the level at which the text stands (for example a scan that
 skips quoted text, comments and here-document bodies, counts `(`, `{`, `[[` and the opening
-keywords as levels, counts `if` once up to its `fi`, and never lets an unmatched closer lower the
-count below that of the enclosing opener), and a test at the bound for each kind on the same
-stack: 64 levels in all pass, 65 are unparseable, also when they are spread over nested
-substitutions. `MAX_DEPTH` may stay as a second limit; a value below the bound only makes more
-commands unparseable. When the analysis at 64 levels overflows a 2 MiB stack in a debug build,
-the task lowers the bound (not below 16) or runs the analysis on a thread with a larger stack.
+keywords as levels, counts `if` once up to its `fi` and `case` 8 times up to its `esac`, and never
+lets an unmatched closer lower the count below that of the enclosing opener), and a test at the
+bound for each kind on the same stack: 64 levels in all pass, 65 are unparseable, also when they
+are spread over nested substitutions. `MAX_DEPTH` may stay as a second limit; a value below the
+bound only makes more commands unparseable. When the analysis at 64 levels overflows a 2 MiB stack
+in a debug build, the task lowers the bound (not below 16) or runs the analysis on a thread with a
+larger stack.
+
+Code change for C001-T-134 (defect D-040; Q-casenesting-01): the check above counts each `case`
+command as 8 levels, so the `case` test at the bound takes 8 nested `case` commands (parsed) and
+9 (unparseable without being parsed), and the `( case x in a) …;; esac )` nesting of D-040, 9
+levels per step, is unparseable from its 8th step on, before brush-parser 0.5.0 sees it.
 
 ### §4.2 Subcommands
 Every simple command at any nesting depth is a subcommand, including the commands inside
@@ -232,9 +247,13 @@ subcommand, after §4.3, is an **evaluating subcommand** when:
    `typeset`, `local`, `export`, `readonly`, `mapfile`, `readarray`, `getopts`, `wait`, zsh's
    `vared`, or zsh's `print` with the option `-v` (alone or in a group of one-letter options,
    `-rv`), and one of its words has a value that holds a `[` followed later by a `$` or a
-   backquote, the test of item 4 of "Evaluating constructs" above: such a builtin evaluates the
-   subscript of the name it is given (`unset 'a[$(id)]'`, `declare -i 'x=1+a[$(id)]'`). The value
-   of a literal word is that of §5 "Literal words"; for any other word it is its text with quotes
+   backquote, the test of item 4 of "Evaluating constructs" above: such a builtin may evaluate
+   the subscript of the name it is given (`unset 'a[$(id)]'`, `declare -i 'x=1+a[$(id)]'`).
+   Whether it does can depend on the shell's variables when it runs: bash evaluates the subscript
+   of `unset 'a[$(id)]'` only when `a` already is an indexed or associative array (defect D-039,
+   bash 5.2.26), and the same command can create that array first (`a=(x); unset 'a[$(id)]'`),
+   so the subcommand counts as evaluating whatever the shell's variables (P-01's request in
+   Round 39 of the 10-spec questions log; no rule change). The value of a literal word is that of §5 "Literal words"; for any other word it is its text with quotes
    and escapes removed. External programs evaluate no shell subscript, and the test does not
    apply to any command outside the list: `awk '{ n[$1]++ }' f`, `sed 's/[ ]*$//' f` and
    `git commit -m "fix [ci] $x"` are no evaluating subcommands (Q-subscripttest-01, answered by
@@ -1200,11 +1219,10 @@ subcommand run there is read-only (§5 "Repository check", item 5; defect D-035)
      two forms of the next bullet, written in the text of "Text of the forms" below.
   3. **Session query.** The session's Git Bash (C001-IF-012 §9 "Shell", located by
      C001-COMP-016) prints the shell's `HOME` and its mount table once per session. It is started
-     with the session's environment (C001-IF-001 §11), because Git Bash mounts `/tmp` on the
-     temporary directory that environment gives and sets its `HOME` from it; without start-up
-     files (`--noprofile --norc`, `BASH_ENV` and `ENV` removed from its environment); with an
-     empty standard input; and with a fixed script of shell builtins that prints `HOME`, then
-     copies `/proc/mounts` to standard output. The script takes no input from the model or the
+     with the session's environment (C001-IF-001 §11), because Git Bash sets its `HOME` from it;
+     without start-up files (`--noprofile --norc`, `BASH_ENV` and `ENV` removed from its
+     environment); with an empty standard input; and with a fixed script of shell builtins that
+     prints `HOME`, then copies `/proc/mounts` to standard output. The script takes no input from the model or the
      command. Standard output holds, in this order:
      - **`HOME` record:** the byte `H`, the value of `HOME` as the shell holds it after its start,
        and a NUL byte, when `HOME` is set; the byte `U` and a NUL byte when it is not. No
@@ -1212,19 +1230,36 @@ subcommand run there is read-only (§5 "Repository check", item 5; defect D-035)
        and a value with spaces or line feeds is read whole;
      - **mount table:** one line per mount, holding the Windows path, written with `/`
        (`C:/Program Files/Git`), the mount point, the type, the options and two numbers,
-       separated by spaces, with `\040` (space), `\011` (tab), `\012` (line feed) and `\134`
-       (backslash) escaped inside a field. A line whose first field is not a drive or UNC path
-       is skipped.
+       separated by spaces. Git for Windows writes a space inside the Windows path or the mount
+       point as it is (`C:/Program Files/Git / ntfs binary,noacl,auto 1 1`; defect D-038), and
+       another build may escape it. Each line is read in three steps (Q-mountparse-01, answered
+       by P-01 in Round 39 of the 10-spec questions log, "Split right, refuse ambiguity"):
+       - **Fixed fields.** A line with fewer than six space-separated fields is skipped.
+         Otherwise its last four fields, the type, the options and the two numbers, none of which
+         holds a space, are removed.
+       - **Split.** The rest is split at the one space followed by `/` that leaves a drive or UNC
+         path on its left, the Windows path, and a text that starts with `/` on its right, the
+         mount point. A line that no such split fits is skipped. When more than one split fits
+         one line, as in `C:/a /b /c ntfs binary 0 0` (`C:/a` on `/b /c`, or `C:/a /b` on `/c`),
+         the whole output counts as not available (item 6).
+       - **Escapes.** In both parts, each `\040` (space), `\011` (tab), `\012` (line feed) and
+         `\134` (backslash) is replaced by the character it stands for. The parts are decoded
+         after the split, so an escaped space never makes a second split fit.
 
-     C001-T-134, the task split from C001-T-133 (Q-t133split-01), verifies this format on the
-     Windows runner with the pinned Git for Windows, as C001-T-052 verified `pwd -W`
-     (C001-IF-012 §9). It also checks whether Git Bash opens `/cygdrive/c/x` as `C:\x` although
-     the mount table lists no `/cygdrive` entry; if it does, `/cygdrive/<letter>` is a drive form
-     like `/<letter>`.
-  4. **Example.** With Git for Windows installed in `C:\Program Files\Git` and a session
-     environment whose temporary directory is `C:\Users\u\AppData\Local\Temp`, the table maps `/`
-     to `C:/Program Files/Git` and `/tmp` to `C:/Users/u/AppData/Local/Temp`. `/tmp/x` then has
-     the lexical form `C:/Users/u/AppData/Local/Temp/x`, `/usr/bin/env` the lexical form
+     In the run of C001-T-134 step 1c (D-038), Git for Windows' `/tmp` mount (option `usertemp`)
+     named the Windows user's temporary directory although the started shell's `TMP` and `TEMP`
+     named another directory. The mapping does not depend on where `/tmp` is mounted: it takes
+     every mount as the table gives it. C001-T-134, the task split from
+     C001-T-133 (Q-t133split-01), verifies this format on the Windows runner with the pinned Git
+     for Windows, as C001-T-052 verified `pwd -W` (C001-IF-012 §9). Its step 1c found that Git
+     Bash neither lists `/cygdrive` nor opens `/cygdrive/c/x` as `C:\x` (bash 5.2.26, D-038), so
+     `/cygdrive/…` is no drive form and maps through the root entry like any other path (item 2).
+  4. **Example.** With Git for Windows installed in `C:\Program Files\Git` and a Windows user `u`
+     whose temporary directory is `C:\Users\u\AppData\Local\Temp`, the table holds the line
+     `C:/Program Files/Git / ntfs binary,noacl,auto 1 1` and a `/tmp` line with the option
+     `usertemp` that names that directory, and maps `/` to `C:/Program Files/Git` and `/tmp` to
+     `C:/Users/u/AppData/Local/Temp`. `/tmp/x` then has the lexical form
+     `C:/Users/u/AppData/Local/Temp/x`, `/usr/bin/env` the lexical form
      `C:/Program Files/Git/usr/bin/env`, and `/tmp/../etc/x` the lexical form
      `C:/Program Files/Git/etc/x`. A deny rule `Edit(//C:/Users/u/AppData/Local/Temp/**)` denies
      `echo hi > /tmp/x` at step 1 of C001-REQ-0715. The `HOME` record of the same output
@@ -1238,8 +1273,9 @@ subcommand run there is read-only (§5 "Repository check", item 5; defect D-035)
      is then not kept, so the next such check runs it again.
   6. **When the output is not available.** The shell is not found (C001-REQ-0523), it fails to
      start, exits with a non-zero status or passes the time limit, or its output has no `HOME`
-     record or no entry for `/`: the session has neither table nor `HOME` for the rest of the
-     session, and a debug diagnostic without a code says so once. Each path of item 1, and each
+     record, no entry for `/` or a mount line that more than one split fits (item 3, D-038): the
+     session has neither table nor `HOME` for the rest of the session, and a debug diagnostic
+     without a code says so once. Each path of item 1, and each
      word whose `~` stands for `HOME` (next bullet), then cannot be resolved: as a redirection or
      `tee` target it sends the command to the ask outcome like any target that §4.6 cannot
      resolve, with an empty suggestion list (§9 "Excluded Bash calls"), the ask message naming
@@ -1263,6 +1299,8 @@ subcommand run there is read-only (§5 "Repository check", item 5; defect D-035)
   C001-COMP-016 run the session query beside `process/shell.rs` › `SessionShell`, maps the
   paths of item 1 in `operand_path` (Bash operands and targets only, not the `target` of the file
   tools), and adds the tests of the scenarios that the test designer derives from this bullet.
+  The mount lines are read as item 3 states, raw spaces and escapes both (defect D-038;
+  Q-mountparse-01).
 - **`~` in Bash words** (every platform; defect D-022, Q-tildehome-01, answered by P-01 in Round
   32 of the 10-spec questions log, "Defect, fix in T-133 with D-021"; C001-REQ-0773,
   C001-REQ-0736, C001-REQ-0738). The shell replaces a leading `~` by its own `HOME` before it opens the file, so
@@ -1787,6 +1825,9 @@ notes describe its change, and the task that makes it. Who assigned each task:
   Q-gitconfig-01 and Q-denyrewrite-01 name no task. Critic CR-77 needs no task: P-01 kept the
   built behaviour in `bypassPermissions` (Q-bypassunresolved-01, Round 38; §4.6 "In every mode
   but `bypassPermissions`").
+- **No new assignment:** D-038, D-039 and D-040, which C001-T-134 raised against sections it
+  changes, stay with it; P-01's answers in Round 39 (Q-mountparse-01, Q-casenesting-01) name no
+  task, and D-039 changes wording only.
 
 The fixes for the critic findings CR-79 to CR-84 and CR-86 belong to the defect whose sections
 they change and go to its task. Both C001-T-134 and C001-T-135 come before C001-M-06 and write
@@ -1817,6 +1858,9 @@ C001-REQ-0774 and C001-REQ-0773, the requirements split from C001-REQ-0738 for t
 | D-035 | C001-REQ-0735 | §5 "Repository check" (items 3 and 5: `HEAD` in a `.git` directory, CR-84; includes, CR-86), §7 | C001-T-135 |
 | D-036 | C001-REQ-0730 | §4.3 item 2, §4.4 "Texts for deny and ask rules" | C001-T-134 |
 | D-037 | C001-REQ-0736 | §4.6 "`>&WORD` and duplications", §9 "Bash suggestions" item 2 | C001-T-134, test first |
+| D-038 | C001-REQ-0774 | §8 "Git Bash paths without a drive" items 3, 4 and 6 (mount lines read from the right, Q-mountparse-01; `/tmp` from `usertemp`; no `/cygdrive` drive form) | C001-T-134 |
+| D-039 | C001-REQ-0727 | §4.2 "Evaluating subcommands" item 3 (a builtin may evaluate the subscript; wording only, no rule change) | C001-T-134 |
+| D-040 | C001-REQ-0729 | §4.1 "Nesting bound" (a `case` counts 8 levels, Q-casenesting-01; exact kinds) | C001-T-134 |
 | none (parenthesis drop) | C001-REQ-0749 | §9 "Rules that cannot be written" (any rule whose text does not parse back to itself, CR-82) | C001-T-133 |
 
 **Shared code** (for the order of the tasks; paths below `crates/oxigent-core/src/`):

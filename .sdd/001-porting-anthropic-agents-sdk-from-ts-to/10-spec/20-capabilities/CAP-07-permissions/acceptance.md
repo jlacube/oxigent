@@ -40,7 +40,11 @@ C001-TS-07534 to C001-TS-07536, rows of C001-TS-0756), Q-denyrewrite-01 (C001-TS
 C001-TS-07523), Q-gitconfig-01 (C001-TS-07532, C001-TS-07533). Re-review of the revision (critic
 CR-76 to CR-86): Q-dupredirect-01, defect D-037 (`>&WORD` rows of C001-TS-0747, C001-TS-07508,
 C001-TS-07511, C001-TS-07512, C001-TS-07534), Q-bypassunresolved-01 (rows 4 and 5 of C001-TS-0711
-and rows 3 and 4 of C001-TS-0712), Q-subscripttest-01 (C001-TS-07515, C001-TS-07516). Gherkin table cells write a
+and rows 3 and 4 of C001-TS-0712), Q-subscripttest-01 (C001-TS-07515, C001-TS-07516). Defects
+D-038, D-040 and D-041 (2026-12-05 revision, Round 39): Q-mountparse-01 and the `/tmp` and
+`/cygdrive` facts of the round (placeholder `<T>` of C001-AC-0773.1, rows 6 and 7 of
+C001-TS-07537, C001-TS-07545), Q-casenesting-01 (rows 18 and 19 of C001-TS-07520),
+Q-ts07518rows-01 (rows 2 and 3 of C001-TS-07518). Gherkin table cells write a
 backslash as `\\` and a `|` as `\|`.
 Tags: `@case-insensitive-fs` = the fixture directories lie on a case-insensitive
 file system (Windows, macOS default volume) and `@case-sensitive-fs` = on a case-sensitive one
@@ -829,14 +833,17 @@ Scenario Outline: C001-TS-07518 — A substitution hidden in "<command>" needs i
   Examples:
     | command                                       | suggested                                                  |
     | echo ${x:-$(rm -rf build)}                    | "Bash(rm -rf build)"                                       |
-    | for ((i = $(id); i < 1; i++)); do ls; done    | "Bash(for ((i = $(id); i < 1; i++)))", "Bash(id)"          |
-    | case x in $(id)) ls;; esac                    | "Bash(id)"                                                 |
+    | for ((i = $(make); i < 1; i++)); do ls; done  | "Bash(for ((i = $(make); i < 1; i++)))", "Bash(make)"      |
+    | case x in $(make)) ls;; esac                  | "Bash(make)"                                               |
 ```
 `${x:-…}` with a command substitution is a plain form (C001-IF-011 §5 item 1), so `echo` stays
 approved by `Bash(echo *)`, while `rm -rf build` is a subcommand of its own. Row 2: the arithmetic
-`for` header is an evaluating construct found before the `id` of its initializer (C001-IF-011 §4.2,
-order of the command text). Row 3: a `case` pattern with a command substitution holds no
-evaluating expansion, so only `id` needs a rule.
+`for` header is an evaluating construct found before the `make` of its initializer (C001-IF-011
+§4.2, order of the command text). Row 3: a `case` pattern with a command substitution holds no
+evaluating expansion, so only `make` needs a rule. The substituted command of every row is outside
+the read-only set of C001-IF-011 §5. A read-only command there, such as `id`, would be approved at
+step 5 without a rule, and no suggestion would name it (§9 item 1; defect D-041;
+Q-ts07518rows-01, Round 39). `ls` is read-only and gets no rule.
 ```gherkin
 Scenario Outline: C001-TS-07519 — A <kind> rule "<rule>" in mode <mode> applies to "<command>", which has no matching text
   Given the bypass opt-in is given and the permission mode is "<mode>"
@@ -906,11 +913,17 @@ Scenario Outline: C001-TS-07520 — "<inner>" nested <levels> levels deep in <ki
     | "if true; then …; fi"                                  | 65     | echo hi       | none                          | the call asks with no suggestion  |
     | 40 subshells "( … )" around "echo $( … )", whose body is 40 subshells "( … )"      | 81 | echo hi | none | the call asks with no suggestion  |
     | 40 subshells "( … )" around 'echo "$( … )"', whose body is 40 subshells "( … )"    | 81 | echo hi | none | the call asks with no suggestion  |
+    | 8 nested "case x in a) …;; esac", each case counting 8 levels                      | 64 | echo hi | none | the call runs silently            |
+    | 9 nested "case x in a) …;; esac", each case counting 8 levels                      | 72 | echo hi | none | the call asks with no suggestion  |
 ```
 A command that nests more than 64 levels is unparseable without being parsed (C001-IF-011 §4.1
 "Nesting bound"; C001-NFR-009), so in mode `default` it reaches the ask outcome with no suggestion,
 unless a deny rule matches its whole text (row 9); mode `bypassPermissions` is C001-TS-0711 row 5
-and C001-TS-0712 row 4. Row 8 interleaves `case` patterns, whose `)` closes no level. The `build`
+and C001-TS-0712 row 4. Row 8 interleaves `case` patterns, whose `)` closes no level; each pair
+`( case … )` counts 9 levels (one for the subshell, 8 for the `case`). Rows 18 and 19: each `case` command counts 8 levels, so 8 nested `case` commands,
+64 levels, parse and 9, 72 levels, are unparseable; the rows use no subshell, which would add one
+level per `case`, and they are the deepest `case` nesting that reaches the parser (C001-IF-011
+§4.1 "Nesting bound"; defect D-040; Q-casenesting-01, Round 39). The `build`
 directory still exists after row 9. Rows 10 to 15: a subshell, a group and an `if` command each
 count exactly one level (C001-IF-011 §4.1 "Exact kinds"; critic CR-81). Rows 16 and 17 spread the
 levels over two texts: 40 subshells, the substitution body, which counts one level and starts at
@@ -923,7 +936,9 @@ scenario): before the fix, the task runs the analysis of a command 10 000 levels
 of the table on a 2 MiB stack in debug and release builds, then adds a test at the bound for each
 kind on the same stack (C001-IF-011 §4.1 code note). When the task lowers the bound as
 C001-IF-011 §4.1 allows (not below 16), rows 10 to 15 use the new bound and the bound plus one, and
-rows 16 and 17 keep each text's own subshells below the new bound and the levels in all above it.
+rows 16 and 17 keep each text's own subshells below the new bound and the levels in all above it,
+and rows 18 and 19 use the largest number of nested `case` commands whose 8 levels each fit the new
+bound, and one more.
 
 ## C001-REQ-0730
 
@@ -1682,7 +1697,11 @@ name outside the protected list is an ordinary write inside the working director
 Placeholders of the `@windows` examples of C001-AC-0773.1 and C001-AC-0774.1, computed by the test
 on the Windows runner in the session's environment, with the pinned Git for Windows: `<T>` is the
 output of `cygpath -m /tmp` and `<G>` the output of `cygpath -m /` (the Git installation), each
-with an upper-case drive letter. When `<T>` holds an 8.3 short name, every expected rule list
+with an upper-case drive letter. As observed in D-038 (one run of C001-T-134 step 1c with the
+pinned Git for Windows), Git for Windows mounted `/tmp` on the Windows user's temporary directory
+(mount option `usertemp`), which the TMP and TEMP variables of the started shell did not change.
+`<T>` comes from `cygpath -m /tmp` whatever that mount is; the test neither sets TMP or TEMP nor
+reads them to choose `<T>` (defect D-038, Round 39). When `<T>` holds an 8.3 short name, every expected rule list
 holds, right after each rule for a path below `<T>`, the rule for its resolved form
 (`cygpath -m -l`), as C001-IF-011 §9 "Both forms" states. `<U>` is a file-name prefix unique to
 each test, made of `oxi-`, the scenario number, the example row and the runner's process ID (for
@@ -1826,12 +1845,19 @@ Scenario Outline: C001-TS-07537 — A Git Bash path without a drive is checked a
     | ask "Edit(//<T>/<U>-out)"      | no additional working directory is set            | echo hi > /tmp/<U>-out        | the call asks with no suggestion, and the decision reason is ask rule "Edit(//<T>/<U>-out)"   |
     | deny "Edit(//C:/tmp/**)"       | no additional working directory is set            | echo hi > /tmp/<U>-out        | the callback is asked                                                                         |
     | none                           | "<T>" is an additional working directory          | cat /tmp/<U>-in.txt           | the call runs silently                                                                        |
+    | deny "Edit(//<G>/cygdrive/**)" | no additional working directory is set            | echo hi > /cygdrive/c/oxi-deny/<U>-out | the call is denied                                                                   |
+    | deny "Edit(//C:/oxi-deny/**)"  | no additional working directory is set            | echo hi > /cygdrive/c/oxi-deny/<U>-out | the callback is asked                                                                |
 ```
 Row 2: `.` and `..` are resolved on the Git Bash path before the mapping, so `/tmp/../<U>-out` is
 `/<U>-out`, below the root entry. Row 4: the target is no longer checked as `C:/tmp/<U>-out`
 on the drive of the primary working directory (the runner's `<T>` is not `C:/tmp`). Row 5: the
 path operand maps into an added working directory (C001-IF-011 §8 "Git Bash paths without a
 drive", items 1 and 2; defect D-021; Q-gitbashmount-01, Round 31; Q-gitbashmap-01, Round 32).
+Rows 6 and 7: `/cygdrive/c/…` is no drive form; the mount table lists no `/cygdrive` entry, so the
+path maps through the root entry to `<G>/cygdrive/c/oxi-deny/<U>-out`, which
+`Edit(//<G>/cygdrive/**)` denies and `Edit(//C:/oxi-deny/**)` does not match; the target lies
+outside the working directories, so row 7 asks (C001-IF-011 §8 "Git Bash paths without a drive",
+items 1 and 2; defect D-038; Round 39). The callback answers deny, so neither row writes a file.
 ```gherkin
 @windows
 Scenario Outline: C001-TS-07543 — On Windows, a Bash word whose file the mount table cannot give is never checked as another file: "<command>" with <setup>
@@ -1891,6 +1917,41 @@ The callback denies, so no command of the model runs (C001-IF-011 §8 "Git Bash 
 drive", items 3 and 5): one run serves the mount table and `HOME` for the rest of the session, so
 it also serves the `~` of C001-REQ-0773, and a session whose checks need neither starts no extra
 process.
+```gherkin
+@windows
+Scenario Outline: C001-TS-07545 — The mount lines of the session query are split from the right, and an ambiguous line leaves no table: "<command>" under <rules>
+  Given the Git Bash path option names a wrapper that answers the session query with the HOME record "/c/oxi-h", then the mount lines <lines>, each ended by a line feed, and exit status 0, and runs the real Git Bash for every other start
+  And the permission mode is "default" and the rules are <rules>
+  And a recording permission callback is registered
+  When the model requests a Bash call "<command>"
+  Then <outcome>
+
+  Examples:
+    | lines                                                                                              | rules                                              | command                | outcome                           |
+    | "C:/Program Files/Git / ntfs binary,noacl,auto 1 1"                                                | deny "Edit(//C:/Program Files/Git/oxi-deny/**)"    | echo hi > /oxi-deny/x  | the call is denied                |
+    | "C:/Program\\040Files/Git / ntfs binary,noacl,auto 1 1"                                            | deny "Edit(//C:/Program Files/Git/oxi-deny/**)"    | echo hi > /oxi-deny/x  | the call is denied                |
+    | "C:/Program Files/Git / ntfs binary,noacl,auto 1 1" and "C:/oxi-m /my dir ntfs binary,noacl 1 1"   | deny "Edit(//C:/oxi-m/**)"                         | echo hi > "/my dir/x"  | the call is denied                |
+    | "C:/Program Files/Git / ntfs binary,noacl,auto 1 1" and "C:/oxi-a /b /c ntfs binary,noacl 1 1"     | deny "Edit(//C:/Program Files/Git/oxi-deny/**)"    | echo hi > /oxi-deny/x  | the call asks with no suggestion  |
+    | "C:/Program Files/Git / ntfs binary,noacl,auto 1 1" and "C:/oxi-a /b /c ntfs binary,noacl 1 1"     | none                                               | echo hi > /tmp/x       | the call asks with no suggestion  |
+    | "C:/Program Files/Git / ntfs binary,noacl,auto 1 1" and "none /oxi-n ntfs binary 0 0"              | deny "Edit(//C:/Program Files/Git/oxi-n/**)"       | echo hi > /oxi-n/x     | the call is denied                |
+    | "C:/Program Files/Git / ntfs binary,noacl,auto 1 1" and "C:/oxi-a /b /c ntfs binary,noacl 1 1"     | none                                               | echo hi > ~/x          | the call asks with no suggestion  |
+```
+Each line loses its four fixed fields from the right (type, options and two numbers); the rest is
+split at the one space followed by `/` that leaves a drive or UNC path on the left (C001-IF-011 §8
+"Git Bash paths without a drive", item 3; defect D-038; Q-mountparse-01, Round 39). Row 1: the raw
+space of the Windows path stays in it, so `/` maps to `C:/Program Files/Git` and the target to
+`C:/Program Files/Git/oxi-deny/x`. Row 2: the same line with the escape `\040` (written `\\040` in
+the table cell) decodes to the same mapping. Row 3: a raw space in the mount point, with one split
+that fits, maps `/my dir/x` to `C:/oxi-m/x`. Rows 4 and 5: `C:/oxi-a /b /c` fits two splits
+(`C:/oxi-a` on `/b /c`, and `C:/oxi-a /b` on `/c`), so the whole table, the valid root line
+included, counts as unavailable (item 6): the deny rule no longer applies and each target without
+a drive cannot be resolved, which is the exclusion of C001-REQ-0749. Row 6: `none /oxi-n` has no
+drive or UNC path left of its only split, so the line is skipped and `/oxi-n/x` maps through the
+root entry to `C:/Program Files/Git/oxi-n/x`. Row 7: the output of rows 4 and 5 leaves no `HOME`
+either, although it holds the `HOME` record, so the `~` of `~/x` cannot be resolved (item 6;
+C001-REQ-0773). The wrapper stands in for
+`/proc/mounts`, so the rows run at the system boundary and do not depend on the runner's Git
+installation; the callback answers deny, so no row writes a file.
 
 ## C001-REQ-0739
 
@@ -2842,8 +2903,8 @@ Scenario: C001-TS-0783 — Denials listed per turn
 | C001-REQ-0736 | TS-0747 | TS-0747, TS-07534, TS-07529, TS-07530, TS-0711 | TS-0747, TS-07534, TS-07535, TS-07528 | n/a | TS-0747, TS-07534, TS-0712 | n/a | TS-0747, TS-07534, TS-07535, TS-07508, TS-07528 |
 | C001-REQ-0737 | TS-0748 | TS-0748, TS-0784, TS-0799, TS-07538 | TS-0748, TS-0784, TS-0799, TS-07539 | n/a | n/a | n/a | TS-0784, TS-0799 |
 | C001-REQ-0738 | TS-0749 | TS-0750, TS-0786, TS-07536 | TS-0751, TS-0785, TS-07536 | n/a | TS-0750, TS-0785 | n/a | TS-0749, TS-0750, TS-0751, TS-0785, TS-07536 |
-| C001-REQ-0773 | TS-07538 | TS-07538, TS-07539, TS-07541 | TS-07540 | TS-07540 | TS-07538 | TS-07542 | TS-07538, TS-07540 |
-| C001-REQ-0774 | TS-07537, TS-07544 | TS-07538, TS-07544 | TS-07537, TS-07543 | TS-07543 | TS-07537 | TS-07542 | TS-07537, TS-07543 |
+| C001-REQ-0773 | TS-07538 | TS-07538, TS-07539, TS-07541 | TS-07540 | TS-07540, TS-07545 | TS-07538 | TS-07542 | TS-07538, TS-07540 |
+| C001-REQ-0774 | TS-07537, TS-07544 | TS-07537, TS-07538, TS-07544, TS-07545 | TS-07537, TS-07543, TS-07545 | TS-07543, TS-07545 | TS-07537 | TS-07542 | TS-07537, TS-07543 |
 | C001-REQ-0739 | TS-0752 | TS-0752 | n/a | n/a | TS-0753 | n/a | TS-0753 |
 | C001-REQ-0740 | TS-0754 | TS-0754 | n/a | n/a | TS-0754 | n/a | n/a |
 | C001-REQ-0741 | TS-0755 | TS-0755 | n/a | n/a | TS-0755 | n/a | TS-0755 |
@@ -2854,7 +2915,7 @@ Scenario: C001-TS-0783 — Denials listed per turn
 | C001-REQ-0746 | TS-0761 | TS-0761 | n/a | n/a | TS-0761 | n/a | n/a |
 | C001-REQ-0747 | TS-0762 | TS-0762 | n/a | n/a | n/a | n/a | TS-0762 |
 | C001-REQ-0748 | TS-0763 | TS-0763 | n/a | n/a | n/a | n/a | n/a |
-| C001-REQ-0749 | TS-0764, TS-07511 | TS-0793, TS-07505, TS-07511, TS-07513, TS-07516, TS-07524, TS-07530, TS-07541, TS-07544 | TS-07505, TS-07512, TS-07513, TS-07514, TS-07528, TS-07535, TS-07540, TS-07543 | n/a | TS-0764, TS-07505, TS-07511, TS-07514, TS-07516, TS-07541, TS-07544 | TS-0764 | TS-07512, TS-07514, TS-07533, TS-07535 |
+| C001-REQ-0749 | TS-0764, TS-07511 | TS-0793, TS-07505, TS-07511, TS-07513, TS-07516, TS-07524, TS-07530, TS-07541, TS-07544 | TS-07505, TS-07512, TS-07513, TS-07514, TS-07528, TS-07535, TS-07540, TS-07543, TS-07545 | n/a | TS-0764, TS-07505, TS-07511, TS-07514, TS-07516, TS-07541, TS-07544 | TS-0764 | TS-07512, TS-07514, TS-07533, TS-07535 |
 | C001-REQ-0772 | TS-07507 | TS-07507 | TS-07507 | n/a | TS-07507 | n/a | TS-07507 |
 | C001-REQ-0768 | TS-0793 | TS-0793, TS-07504 | TS-0794, TS-07504 | n/a | TS-0794 | n/a | TS-0793, TS-0794 |
 | C001-REQ-0750 | TS-0765 | TS-0765 | n/a | TS-0766, TS-0788 | n/a | n/a | n/a |
@@ -2904,4 +2965,9 @@ C001-AC-0736.1, with its rows in C001-TS-07508, C001-TS-07511 and C001-TS-07512.
 C001-REQ-0736 row, C001-TS-0711 and C001-TS-0712 count for their rows 4 and 3 (`make > $OUT` in
 mode `bypassPermissions`), and C001-TS-07508 for its row 5. The C001-REQ-0773 and C001-REQ-0774
 concurrency/idempotency cells are the one session query per session (C001-TS-07542), which on
-Windows gives both the mount table and `HOME`.
+Windows gives both the mount table and `HOME`; the C001-REQ-0773 error cell counts C001-TS-07545
+for its row 7 (no `HOME` after an ambiguous mount line). The defects D-038, D-040 and D-041
+(Round 39) sit in existing rows: D-038 under C001-AC-0774.1 (rows 6 and 7 of C001-TS-07537 and
+C001-TS-07545),
+D-040 under C001-AC-0729.1 (rows 18 and 19 of C001-TS-07520) and D-041 under C001-AC-0728.1
+(rows 2 and 3 of C001-TS-07518).

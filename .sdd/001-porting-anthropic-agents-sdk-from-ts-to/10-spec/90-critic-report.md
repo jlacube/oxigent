@@ -4,9 +4,121 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-IF-011, C001-IF-001, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0737, C001-REQ-0738, C001-REQ-0742, C001-REQ-0749, C001-REQ-0773, C001-US-0705, C001-AC-0726.1, C001-AC-0727.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0730.1, C001-AC-0733.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0736.1, C001-AC-0738.1, C001-AC-0742.1, C001-AC-0749.1, C001-AC-0773.1, C001-TS-07508, C001-TS-07509, C001-TS-07510, C001-TS-07511, C001-TS-07512, C001-TS-07513, C001-TS-07514, C001-TS-07515, C001-TS-07516, C001-TS-07517, C001-TS-07518, C001-TS-07519, C001-TS-07520, C001-TS-07521, C001-TS-07522, C001-TS-07523, C001-TS-07524, C001-TS-07525, C001-TS-07526, C001-TS-07527, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-TS-07531, C001-TS-07532, C001-TS-07533, C001-TS-07534, C001-TS-07535, C001-TS-07536, C001-TS-07537, C001-TS-07538, C001-TS-07539, C001-TS-07540, C001-TS-07541, C001-TS-07542, C001-TS-0743, C001-TS-0756, C001-DOD-007, C001-COMP-004, C001-COMP-005, C001-COMP-012, C001-COMP-016, C001-REQ-0525, C001-REQ-0703, C001-REQ-0706, C001-REQ-0715, C001-REQ-0717, C001-REQ-0723, C001-REQ-0731, C001-REQ-0740, C001-REQ-0741, C001-REQ-0768, C001-REQ-0772, C001-AC-0706.1, C001-AC-0732.1, C001-TS-0711, C001-TS-0712, C001-TS-0726, C001-TS-0735, C001-TS-0736, C001-TS-0737, C001-TS-0738, C001-TS-0739, C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-0744, C001-TS-0745, C001-TS-0746, C001-TS-0747, C001-TS-07505, C001-TS-07507, C001-US-0704, C001-US-0706, C001-NFR-009, C001-DOD-024, C001-IF-012, C001-REQ-0774, C001-AC-0774.1, C001-TS-07543, C001-TS-07544, C001-AC-0723.1, C001-TS-0732, C001-INV-07]
+reviewed_ids: [C001-IF-011, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0749, C001-REQ-0773, C001-REQ-0774, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07518, C001-TS-07520, C001-TS-07537, C001-TS-07542, C001-TS-07543, C001-TS-07544, C001-TS-07545, C001-US-0704, C001-US-0705, C001-NFR-009, C001-DOD-007, C001-DOD-024, C001-COMP-005, C001-COMP-016, C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-038 to D-041 (2026-12-05)
+
+**Scope.** Focused re-review of the 10-spec revision opened on 2026-12-05 (Gate log: "D-038, D-039, D-040, D-041 raised by C001-T-134: Git Bash session query format and /tmp source (IF-011 §8), case nesting parse time (IF-011 §4.1), TS-07518 rows naming a read-only command, unset subscript wording (IF-011 §4.2)"), decided by P-01 in Round 39 of the questions log (Q-mountparse-01, Q-casenesting-01, Q-ts07518rows-01, and the facts recorded there without a question). Basis: `git diff` of `10-spec/` against HEAD (7 files, +220/−56). P-01's answers are final; only their consequences are reviewed.
+
+- Changes: C001-IF-011 §4.1 "Nesting bound" (the `case` bullet, "Exact kinds", the D-031 and D-040 code notes), §4.2 "Evaluating subcommands" item 3, §8 "Git Bash paths without a drive" items 3, 4 and 6 and its code note, §11 (bullet and rows D-038 to D-040); C001-TS-07518 rows 2–3 and note; C001-TS-07520 rows 18–19, note and test-first note; the placeholder note of C001-AC-0773.1; C001-TS-07537 rows 6–7 and note; the new C001-TS-07545; the coverage rows of C001-REQ-0749 and C001-REQ-0774, the coverage note and the answers paragraph of the acceptance file; glossary "Evaluating subcommand" and "Mount table (Git Bash)"; architecture §6.2 (Round 32 bullet, CR-81 bullet, Round 39 bullets); the `00-index.md` counts and questions-log Round 39.
+- Linked IDs read for consistency: C001-REQ-0727, 0728, 0729, 0749, 0773, 0774 with C001-AC-0728.1, 0729.1, 0773.1, 0774.1; C001-TS-07542, 07543, 07544; C001-US-0704, C001-US-0705; C001-NFR-009 with C001-DOD-024, and C001-DOD-007; C001-COMP-005, C001-COMP-016; C001-IF-011 §5 items 2 to 5 and the §4.2 example table, §4.4 "Matching text of an evaluating construct", §9 "Bash suggestions" item 1 and "Rules that cannot be written", §8 "`~` in Bash words" items 3 to 5.
+- For the status of CR-92 to CR-96: C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509, glossary "Subcommand", the CR-82 bullet of architecture §6.2, C001-IF-011 §11.
+
+The set is in the frontmatter; the set of the D-012 to D-036 re-review is reproduced at the end of its section. Not in the set: 20-plan (TR-08 for C001-TS-07545 fixed there in parallel; the trace shows 1012 of 1012), `change.md`, and earlier findings other than CR-92 to CR-96, which keep their last recorded status.
+
+**Checks run.**
+1. **Lint and trace.** `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 459 REQ, 459 AC, 16 NFR, 135 tasks, 1012 TS mapped). Index counts equal the trace: TS 1012, C001-CAP-07 with 143 TS (`00-index.md:64, 107`).
+2. **Mount-line rule (`permission-rules.md:1231-1247`).** Applied to: `C:/Program Files/Git / ntfs binary,noacl,auto 1 1` (7 fields; rest `C:/Program Files/Git /`; only its last space is followed by `/`); `C:/Program Files/Git/usr/bin /bin …` (one split); a `/tmp` line under a user name with a space (`C:/Users/A B/AppData/Local/Temp /tmp …`, one split); drive lines `C: /c …` (one split; kept or skipped, the drive form keeps the mapping of C001-REQ-0525); the example `C:/a /b /c ntfs binary 0 0` (two splits). Each line has one reading. Fixed fields are removed before the split and escapes decoded after it (`:1245-1247`), so `\040` never adds a split. The ambiguous case leads to item 6 (`:1276-1277`), followed by the glossary (`glossary-delta.md:73`), architecture §6.2 (`architecture.md:913-917`) and the `~` bullet ("no query output (previous bullet, item 6)", `permission-rules.md:1346`). P-01's option lists decoding before the split (`questions-log.md:1097`); the spec decodes after it, which changes only lines whose escaped text holds ` /` (they get the intended mapping instead of "no table") and keeps an escaping build unambiguous, so it is not raised.
+3. **C001-TS-07545 (`acceptance.md:1930-1934`).** Row 1: one split. Row 2: `C:/Program\040Files/Git /`, one split, decoded afterwards. Row 3: `C:/oxi-m /my dir`, one split; `/my dir/x` maps to `C:/oxi-m/x`. Rows 4–5: `C:/oxi-a /b /c` has two splits, so item 6 applies; each target without a drive cannot be resolved and asks with an empty list (§9 "Excluded Bash calls"). Rows 1–3 are denied at step 1 of C001-REQ-0715; in rows 4–5 the callback denies, per the fixture phrase (`acceptance.md:16-17`).
+4. **`/cygdrive` and `/tmp`.** Item 1 excludes only `/c/dir`, `/c` and the UNC form (`permission-rules.md:1205-1206`), so `/cygdrive/c/oxi-deny/<U>-out` maps through the root entry to `<G>/cygdrive/c/oxi-deny/<U>-out`: C001-TS-07537 row 6 is denied; row 7 matches no deny rule, lies outside the working directories and asks. C001-REQ-0774 names only `/c/dir` as the drive form (`requirements.md:371-372`), no change. The C001-AC-0773.1 note takes `<T>` from `cygpath -m /tmp`, so the tests hold whichever directory `/tmp` is mounted on. The `/tmp` statements themselves: CR-97.
+5. **A `case` counts 8 (§4.1, `permission-rules.md:127-138, 164-167`).** 8 × 8 = 64 parses; 9 × 8 = 72 and 8 + 1 subshell = 65 do not; rows 18–19 follow (`acceptance.md:916-917`). The D-040 note "9 levels per step, is unparseable from its 8th step on" holds (7 × 9 = 63, 8 × 9 = 72). Timing: D-040's "levels" are steps (old count of 2 per step); 12 steps 0.36 s, 16 steps 3.1 s, a factor of about 1.7 per step, so 8 steps take about 0.04 s (Q-casenesting-01: "about 0.05 s"). A quoted substitution cannot hide nested `case` from the bound: brush-parser 0.5.0 reads a substitution body with its tokenizer only (`tokenizer.rs` › `consume_nested_expansion`), and the body is parsed with the grammar only when §4.2 parses it again, after the check that starts at its level (`permission-rules.md:120-126`). Row 8 keeps "10000" levels, not a multiple of 9; every count above 64 gives the same outcome, not raised. Consistent with architecture "Exact levels for the boundary kinds" (`architecture.md:849-852`) and C001-REQ-0729 (`requirements.md:268`).
+6. **§4.2 item 3, "may evaluate" (`permission-rules.md:246-256`).** Test and outcomes unchanged: the §4.2 example table (`:285`) and the `Bash(unset *)` rows of CAP-07 (`acceptance.md:714, 744`) still expect the callback, row 744 with the exact rule. Glossary "can evaluate" (`glossary-delta.md:50`), architecture "may evaluate" (`architecture.md:923-925`). The example `a=(x); unset 'a[$(id)]'` shows why the condition cannot be decided before the command runs.
+7. **C001-TS-07518 rows 2–3 (`acceptance.md:836-837`).** `make` is in no row of the §5 table, and every §9 example suggests `Bash(make)` for it (`permission-rules.md:1536`); `ls` with no operand is read-only. Row 2: the construct text follows the §4.4 row `for ((i = 0; i < 3; i++))` (`:424`) and comes first in text order; balanced parentheses keep it under §9 "Rules that cannot be written". Row 3: a command substitution is no evaluating expansion, so only `make` gets a rule.
+8. **§11, architecture and coverage.** §11 gives D-038 to C001-REQ-0774, D-039 to C001-REQ-0727, D-040 to C001-REQ-0729, each with C001-T-134 (`permission-rules.md:1861-1863`); D-041 is about a scenario and rightly left out. Architecture Round 39 bullets match §4.1, §4.2, §8 (`architecture.md:910-931`). C001-TS-07545 is in the C001-REQ-0774 row (alternate, boundary, error) and the C001-REQ-0749 row (boundary) (`acceptance.md:2900, 2911`).
+
+**Limitations.** Git for Windows / MSYS2 behaviour rests on the critic's knowledge, not a run (where `usertemp` takes its directory; whether the mount table is shared between running processes, CR-97). brush-parser 0.5.0 parse times not measured; only its tokenizer source was read in the local cargo registry. No cargo, build or test was run.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 3 |
+
+- The changes for D-038 to D-041 follow P-01's answers in Round 39; the mount-line rule and the `case` count are unambiguous and testable.
+- Three minor findings, none for P-01: CR-97 (architect and test designer), CR-98 and CR-99 (test designer).
+- CR-92 to CR-96 are verified.
+
+### CR-97 — The `/tmp` fact of D-038 is stated as a rule of Git for Windows in four places, on the evidence of one local run
+- **Severity:** minor
+- **Refs:** C001-IF-011, C001-REQ-0774, C001-AC-0773.1, C001-COMP-016
+- **Evidence:**
+  - "Git for Windows mounts `/tmp` with the option `usertemp` on the Windows user's temporary directory, which the `TMP` and `TEMP` of the started shell's environment do not change (D-038); the mapping takes every mount as the table gives it." — `10-spec/50-interfaces/permission-rules.md:1249-1251`
+  - "maps `/` to `C:/Program Files/Git` and `/tmp` to `C:/Users/u/AppData/Local/Temp`, also when the session's environment sets `TMP` and `TEMP` to another directory (item 3)" — `permission-rules.md:1259-1261`
+  - "`/tmp` is mounted on the Windows user's temporary directory (`usertemp`), whatever the session environment's `TMP` and `TEMP`" — `10-spec/60-architecture/architecture.md:920-922`
+  - "Git for Windows mounts `/tmp` on the Windows user's temporary directory (mount option `usertemp`), which the TMP and TEMP variables of the started shell do not change, so `<T>` is that directory" — `10-spec/20-capabilities/CAP-07-permissions/acceptance.md:1700-1702`
+  - Source is one run: "(bash 5.2.26 msys, local win-gb run of C001-T-134 step 1c)" — `change.md:53` (D-038)
+- **Why it matters:** the MSYS2 runtime may build its mount table once and share it among the running processes of the same user and installation (critic's knowledge of the Cygwin runtime, not verified by a run); a shell started while another Git Bash runs may keep that process's `/tmp`, while one started alone may take its own `TMP`. D-038 does not say whether another Git Bash was running. No rule depends on the fact, but item 4 states a checkable claim no scenario checks, and architecture §6.2 presents it as a guarantee.
+- **Suggested fix (owner: architect for C001-IF-011 and architecture §6.2; test designer for the C001-AC-0773.1 note):** §8 item 3: "In the run of C001-T-134 step 1c (D-038), Git for Windows' `/tmp` mount (option `usertemp`) named the Windows user's temporary directory although the started shell's `TMP` and `TEMP` named another directory. The mapping does not depend on where `/tmp` is mounted: it takes every mount as the table gives it." §8 item 4: drop "also when the session's environment sets `TMP` and `TEMP` to another directory (item 3)", or add "as observed in D-038". Architecture §6.2 and the C001-AC-0773.1 note: "as observed in D-038"; keep "the test neither sets TMP or TEMP nor reads them to choose `<T>`".
+- **Status:** fixed 2026-12-05 by the architect (C001-IF-011 §8 items 3 and 4, `permission-rules.md:1249-1261`; architecture §6.2 D-038 bullet, `architecture.md:920-923`) and the test designer (C001-AC-0773.1 note, `acceptance.md:1700-1704`); questions-log Round 39 intro qualified by the conductor; not re-verified
+
+### CR-98 — C001-TS-07545 has no row for a skipped mount line, nor for the `HOME` that an ambiguous line removes with the table
+- **Severity:** minor
+- **Refs:** C001-TS-07545, C001-AC-0774.1, C001-REQ-0774, C001-IF-011
+- **Evidence:**
+  - "**Fixed fields.** A line with fewer than six space-separated fields is skipped." — `permission-rules.md:1237`
+  - "A line that no such split fits is skipped." — `permission-rules.md:1242`
+  - "or a mount line that more than one split fits (item 3, D-038): the session has neither table nor `HOME` for the rest of the session" — `permission-rules.md:1276-1277`
+  - "Given the Git Bash path option names a wrapper that answers the session query with the HOME record "/c/oxi-h", then the mount lines <lines>" — `acceptance.md:1922`; every line of the five rows starts with a drive path and has seven fields, and no row's command holds a `~` (`acceptance.md:1930-1934`).
+- **Why it matters:** A4: the skip branch is the error case of the new parser and no row covers it; a parser that keeps `none /oxi-n ntfs binary 0 0` maps `/oxi-n/x` to the relative text `none/x`, and one that treats it as ambiguous leaves every session that lists it without a table. Item 6 drops `HOME` with the table; a parser that kept the `HOME` record would map `~/x` to `C:/oxi-h/x` and suggest a rule, while the spec expects an empty list.
+- **Suggested fix (owner: test designer):** two rows in C001-TS-07545: lines `"C:/Program Files/Git / ntfs binary,noacl,auto 1 1"` and `"none /oxi-n ntfs binary 0 0"`, deny "Edit(//C:/Program Files/Git/oxi-n/**)", `echo hi > /oxi-n/x` → denied; the lines of rows 4–5, no rule, `echo hi > ~/x` → asks with no suggestion.
+- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07545 rows 6 and 7 and note, `acceptance.md:1936-1951`; C001-REQ-0773 error cell; C001-TC-113 data in 60-test-plan.md); not re-verified
+
+### CR-99 — The new note of C001-TS-07518 says that no suggestion names the substituted command, while rows 2 and 3 expect `Bash(make)`
+- **Severity:** minor
+- **Refs:** C001-TS-07518, C001-AC-0728.1
+- **Evidence:**
+  - "The substituted command of every row is outside the read-only set of C001-IF-011 §5, which would approve it without a rule, so that no suggestion names it (§9 item 1)" — `acceptance.md:843-845`
+  - Rows 2 and 3 expect "Bash(make)" — `acceptance.md:836-837`
+- **Why it matters:** read in order, "so that no suggestion names it" applies to the substituted command, the opposite of what the rows expect; the sentence is the record of D-041.
+- **Suggested fix (owner: test designer):** "The substituted command of every row is outside the read-only set of C001-IF-011 §5. A read-only command there, such as `id`, would be approved at step 5 without a rule, and no suggestion would name it (§9 item 1; defect D-041; Q-ts07518rows-01, Round 39). `ls` is read-only and gets no rule."
+- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07518 note replaced with the suggested wording, `acceptance.md:843-846`); not re-verified
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1–S3, S5, S6 | n/a: no story changed |
+| stories | S4 At least one requirement per story | pass: TR-01 at 74 of 74; C001-US-0704 and 0705 keep their requirements |
+| requirements | R1 Singular outcome | pass: C001-REQ-0727, 0729 and 0774 unchanged, one SHALL each |
+| requirements | R2 Testable | pass: rows 18–19 of C001-TS-07520 and C001-TS-07545 make the new rules observable |
+| requirements | R3 Unambiguous | pass: one reading of the mount-line rule and of the `case` count (checks 2, 5); glossary updated |
+| requirements | R4 Correct EARS pattern | pass: unchanged |
+| requirements | R5 Implementation-free | pass: the requirements point to C001-IF-011 |
+| requirements | R6 Complete | pass: skip, ambiguity and unavailable output each lead to a named outcome (§8 items 3, 6) |
+| requirements | R7 Consistent | pass: §4.1, §4.2, §8, §11, architecture §6.2 and glossary agree (checks 2–8) |
+| requirements | R8 Feasible | pass: a count before the parse; 8 nested `case` about 0.04 s in debug (check 5) |
+| requirements | R9 Necessary | pass: each change answers a defect of C001-T-134 |
+| requirements | R10 Units and limits | pass: 64 levels, 8 per `case`, six fields, four fixed fields |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority | pass: unchanged |
+| NFRs | N1–N4 | pass: C001-NFR-009 unchanged; TR-04 at 16 of 16 |
+| NFRs | N5 Covered by a DoD item | pass: C001-DOD-024 |
+| acceptance | A1 | pass: TR-02 and TR-03 at 459 of 459; C001-TS-07545 under C001-AC-0774.1 |
+| acceptance | A2 Observable and concrete | CR-99 (the rows themselves pass) |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases | CR-98 |
+| acceptance | A5 `n/a` justified | pass: no new `n/a` cell |
+| domain, interfaces, architecture | D1 | pass: no entity changed; glossary terms updated |
+| domain, interfaces, architecture | D2 | n/a: no lifecycle changed |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-97 (the parse rule and its error outcomes pass, check 2) |
+| domain, interfaces, architecture | D4 | pass: C001-COMP-016 and C001-COMP-005 unchanged |
+| domain, interfaces, architecture | D5 Decisions with alternatives | pass: Round 39 options and rejections in the log and architecture §6.2 |
+| DoD and index | O1–O3, X1 | pass: TR-05 at 100 %; only counts and their date line changed in the index |
+| plan | P1–P7 | n/a: 10-spec review |
+
+### Why no further findings
+- **Stories and NFRs.** No story changed. C001-NFR-009 is unchanged; the bound still prevents the stack overflow. The time concern of D-040 is handled by the count, tested by rows 18–19; no NFR states a time for the permission check.
+- **Requirements.** C001-REQ-0727, 0729 and 0774 are unchanged; they point to §4.1, §4.2 and §8 without restating the changed details (checks 4–6).
+- **Acceptance.** Every new or changed row was worked out against C001-IF-011 (checks 3, 4, 5, 7); row 8 of C001-TS-07520 still holds. Gaps: CR-98, CR-99.
+- **Domain, interfaces, architecture.** The parse rule has one reading, the `case` count is exact, the D-039 wording leaves outcomes unchanged; §11, architecture and glossary agree. Not raised: "each … is replaced by the character it stands for" could decode `\134040` twice if done one escape at a time starting with `\134`; Git for Windows writes no escapes and a Windows path written with `/` holds no backslash. CR-97 is the one statement beyond its evidence.
+- **DoD and index.** Counts equal the trace; C001-DOD-007 still covers C001-REQ-0701 to 0774.
+
+### G2 readiness (this revision)
+**Ready for the re-approval as far as 10-spec goes.** No blocker and no major is open among CR-76 to CR-99. This supersedes "Fix verification of CR-76 to CR-91 — G2 readiness".
+
+- **Before the re-approval (recommended):** CR-97 to CR-99, small edits, none needs P-01.
+- **Defects:** D-038 to D-041 stay open in `change.md` until `sdd defect close` records their fixes in C001-T-134.
+- Earlier findings keep their last recorded status.
 
 ## Revision re-review — D-012, D-013, D-019 to D-036 (2026-12-04)
 
@@ -617,7 +729,7 @@ Findings still open in the reviewed set after this verification:
 - **Suggested fix (owner: spec writer):**
   - End the statement with "…, a path at or below `/dev` or `/proc` excepted (C001-IF-011 §4.6, §8)".
   - Add to the rationale: "`/dev/null`, `/dev/stdout` and `/dev/stderr` are no file accesses, and every other path at or below `/dev` or `/proc` cannot be determined (C001-IF-011 §8 "Git Bash paths without a drive", item 2)".
-- **Status:** fixed 2026-12-04 by the spec writer (C001-REQ-0774 statement and rationale); not re-verified
+- **Status:** fixed 2026-12-04 by the spec writer (C001-REQ-0774 statement and rationale); verified 2026-12-05: the statement ends "a path at or below `/dev` or `/proc` excepted (C001-IF-011 §4.6, §8)" (`requirements.md:371`), and the rationale holds "`/dev/null`, `/dev/stdout` and `/dev/stderr` are no file accesses, and every other path at or below `/dev` or `/proc` cannot be determined" (`requirements.md:372`)
 
 ### CR-93 — The literal-value and command-name conditions that the CR-89 fix wrote into C001-REQ-0732 have no scenario
 - **Severity:** minor
@@ -633,7 +745,7 @@ Findings still open in the reviewed set after this verification:
 - **Suggested fix (owner: test designer):**
   - C001-TS-0743: add the rows `LANG=$X make release` and `LANG=C NOT_ON_LIST=1 make release`; under `Bash(make release)` the callback is asked for both.
   - C001-TS-07509: add `Bash(LANG=C)` on `LANG=C` (runs silently) and `Bash(*)` on `LANG=C` (the callback is asked).
-- **Status:** fixed 2026-12-04 by the test designer (C001-TS-0743 rows 6 and 7, C001-TS-07509 rows 14 and 15, mapped in 60-test-plan.md); not re-verified
+- **Status:** fixed 2026-12-04 by the test designer; verified 2026-12-05: C001-TS-0743 rows 6 and 7 ("LANG=$X make release", "LANG=C NOT_ON_LIST=1 make release", `acceptance.md:1087-1088`, note `:1091-1093`) and C001-TS-07509 rows 14 and 15 (`Bash(LANG=C)` and `Bash(*)` on `LANG=C`, `:1116-1117`, note `:1125-1127`); TR-08 at 1012 of 1012
 
 ### CR-94 — The glossary still defines every simple command as a subcommand, while after CR-82 a simple command of redirections only is no subcommand for allow rules and the read-only set
 - **Severity:** minor
@@ -649,7 +761,7 @@ Findings still open in the reviewed set after this verification:
 - **Suggested fix (owner: spec writer):**
   - Append to the glossary entry: "; for allow rules and the read-only command set, a simple command made of redirections only is no subcommand (C001-IF-011 §4.2, §4.4 "Empty matching text")".
   - Name the case in the rationale of C001-REQ-0727 (critic CR-82).
-- **Status:** fixed 2026-12-04 by the spec writer (glossary "Subcommand", C001-REQ-0727 rationale); not re-verified
+- **Status:** fixed 2026-12-04 by the spec writer; verified 2026-12-05: the glossary "Subcommand" adds "for allow rules and the read-only command set, a simple command made of redirections only is no subcommand (C001-IF-011 §4.2, §4.4 "Empty matching text")" (`glossary-delta.md:121`), and the C001-REQ-0727 rationale names the case (`requirements.md:249`)
 
 ### CR-95 — Architecture §6.2 says that under the approved text only `Bash(> out.txt)` approved a command of redirections only; `Bash(*)` and a bare `Bash` allow rule did too, and no longer do
 - **Severity:** minor
@@ -663,7 +775,7 @@ Findings still open in the reviewed set after this verification:
   - A user who has a bare `Bash` or `Bash(*)` allow rule, in mode `acceptEdits`, used to get `> out.txt` approved (the mode approved its write). That user is now asked, and with no callback the call is denied (C001-REQ-0703).
   - The change is stricter and costs a prompt for a rare form (`: > out.txt` stays approvable), so the decision is the architect's to take. Only the record is wrong.
 - **Suggested fix (owner: architect):** replace the sentence with: "Under the approved text, `Bash(*)`, a bare `Bash` allow rule and `Bash(> out.txt)` approved it. Now none does: in mode `acceptEdits` it asks, and with no callback it is denied (C001-REQ-0703); `: > out.txt` stays approvable."
-- **Status:** fixed 2026-12-04 by the architect (architecture §6.2, CR-82 bullet); not re-verified
+- **Status:** fixed 2026-12-04 by the architect; verified 2026-12-05: "Under the approved text, `Bash(*)`, a bare `Bash` allow rule and `Bash(> out.txt)` approved it. Now none does: in mode `acceptEdits` it asks, and with no callback it is denied (C001-REQ-0703); `: > out.txt` stays approvable" (`architecture.md:856-858`)
 
 ### CR-96 — The C001-IF-011 §11 table names the split requirement C001-REQ-0774 for D-021 but keeps C001-REQ-0738 for D-022, whose behaviour C001-REQ-0773 states
 - **Severity:** minor
@@ -677,7 +789,7 @@ Findings still open in the reviewed set after this verification:
   - The planner maps tasks to requirements through this table. Read as written, C001-T-134 fixes D-022 under C001-REQ-0738, whose other code change, for D-033, belongs to C001-T-135 (`requirements.md:356`).
   - C001-REQ-0773 appears in no row of the table.
 - **Suggested fix (owner: architect):** change the row to "| D-022 | C001-REQ-0773 | …", or state above the table that the column names the requirement that states the defect's behaviour.
-- **Status:** fixed 2026-12-04 by the architect (C001-IF-011 §11: D-022 row names C001-REQ-0773, column note above the table); not re-verified
+- **Status:** fixed 2026-12-04 by the architect; verified 2026-12-05: "| D-022 | C001-REQ-0773 | §8 "`~` in Bash words" | C001-T-134 |" (`permission-rules.md:1845`) and the column note above the table (`:1834-1836`)
 
 ### Fix verification of CR-76 to CR-91 — rubric rows that change
 The other rows keep their values from "Rubric (this revision's set)".
@@ -730,6 +842,8 @@ The other rows keep their values from "Rubric (this revision's set)".
 - Earlier findings keep their last recorded status.
 
 **Reviewed set of the D-016 to D-018 re-review and its fix verifications (2026-12-02 and 2026-12-03).** The frontmatter now holds this revision's set, so the earlier set is reproduced here. The sentence "The set is in the frontmatter" in the section below refers to this list: [C001-REQ-0901, C001-REQ-0145, C001-REQ-0917, C001-TS-01099, C001-TS-0946, C001-IF-010, C001-IF-001, C001-COMP-007, C001-AC-0901.1, C001-TS-0901, C001-TS-0902, C001-REQ-0902, C001-AC-0902.1, C001-TS-0903, C001-REQ-0903, C001-TS-0906, C001-REQ-0908, C001-REQ-0909, C001-TS-0914, C001-TS-0938, C001-REQ-0911, C001-AC-0911.1, C001-TS-0916, C001-TS-0940, C001-AC-0917.1, C001-TS-0922, C001-REQ-0918, C001-REQ-0919, C001-AC-0919.1, C001-TS-0924, C001-TS-0925, C001-REQ-0921, C001-REQ-0924, C001-TS-0928, C001-TS-0931, C001-REQ-0925, C001-TS-0932, C001-AC-0145.1, C001-TS-01088, C001-TS-01089, C001-REQ-0152, C001-AC-0152.1, C001-REQ-0808, C001-REQ-0708, C001-NFR-008, C001-US-0901, C001-US-0902, C001-US-0903, C001-US-0904, C001-US-0109, C001-US-0111, C001-DOD-001, C001-DOD-009, C001-DOD-023, C001-IF-009, C001-COMP-003, C001-TS-0947, C001-TS-0948, C001-REQ-0904, C001-REQ-0912, C001-REQ-0928, C001-REQ-0834, C001-REQ-0210, C001-REQ-0239, C001-TS-02021, C001-TS-02090, C001-NFR-009, C001-IF-014, C001-TS-0909, C001-REQ-0929, C001-REQ-1001, C001-REQ-1003, C001-INV-10]
+
+**Reviewed set of the D-012, D-013, D-019 to D-036 re-review and its fix verification (2026-12-04).** The frontmatter now holds the set of the D-038 to D-041 re-review, so this set is reproduced here: [C001-IF-011, C001-IF-001, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0737, C001-REQ-0738, C001-REQ-0742, C001-REQ-0749, C001-REQ-0773, C001-US-0705, C001-AC-0726.1, C001-AC-0727.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0730.1, C001-AC-0733.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0736.1, C001-AC-0738.1, C001-AC-0742.1, C001-AC-0749.1, C001-AC-0773.1, C001-TS-07508, C001-TS-07509, C001-TS-07510, C001-TS-07511, C001-TS-07512, C001-TS-07513, C001-TS-07514, C001-TS-07515, C001-TS-07516, C001-TS-07517, C001-TS-07518, C001-TS-07519, C001-TS-07520, C001-TS-07521, C001-TS-07522, C001-TS-07523, C001-TS-07524, C001-TS-07525, C001-TS-07526, C001-TS-07527, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-TS-07531, C001-TS-07532, C001-TS-07533, C001-TS-07534, C001-TS-07535, C001-TS-07536, C001-TS-07537, C001-TS-07538, C001-TS-07539, C001-TS-07540, C001-TS-07541, C001-TS-07542, C001-TS-0743, C001-TS-0756, C001-DOD-007, C001-COMP-004, C001-COMP-005, C001-COMP-012, C001-COMP-016, C001-REQ-0525, C001-REQ-0703, C001-REQ-0706, C001-REQ-0715, C001-REQ-0717, C001-REQ-0723, C001-REQ-0731, C001-REQ-0740, C001-REQ-0741, C001-REQ-0768, C001-REQ-0772, C001-AC-0706.1, C001-AC-0732.1, C001-TS-0711, C001-TS-0712, C001-TS-0726, C001-TS-0735, C001-TS-0736, C001-TS-0737, C001-TS-0738, C001-TS-0739, C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-0744, C001-TS-0745, C001-TS-0746, C001-TS-0747, C001-TS-07505, C001-TS-07507, C001-US-0704, C001-US-0706, C001-NFR-009, C001-DOD-024, C001-IF-012, C001-REQ-0774, C001-AC-0774.1, C001-TS-07543, C001-TS-07544, C001-AC-0723.1, C001-TS-0732, C001-INV-07]
 
 ## Revision re-review — D-016 to D-018 (2026-12-02)
 

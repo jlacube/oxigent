@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-04T15:42:44.914Z",
+  "generated_at": "2026-12-04T23:31:13.695Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -1934,7 +1934,7 @@
       "id": "C001-AC-0701.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 57,
+      "line": 61,
       "title": "Exactly the four modes of the slice are accepted",
       "content_hash": "sha256:5df2e89d744824628cf66d029217bdf585c3adf1fe9bedc150e1733919236bd4"
     },
@@ -1942,7 +1942,7 @@
       "id": "C001-AC-0702.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 89,
+      "line": 93,
       "title": "With no mode set, the default mode applies",
       "content_hash": "sha256:7824107e73e937099429e572cb12ded20d286d4f8747f07661af7476dba0d626"
     },
@@ -1950,7 +1950,7 @@
       "id": "C001-AC-0703.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 108,
+      "line": 112,
       "title": "A call that needs approval is denied when no callback exists",
       "content_hash": "sha256:0699f3cc38141663e4e3eec773cee61c7e1f46fb0094e77d281eaea62ed782e8"
     },
@@ -1958,7 +1958,7 @@
       "id": "C001-AC-0704.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 128,
+      "line": 132,
       "title": "acceptEdits approves edits inside the working directories and nothing else",
       "content_hash": "sha256:60f3e4474e9967dacb54cf000927ca7d4b8679d0dafebc7f7fb8217c7551deb6"
     },
@@ -1966,7 +1966,7 @@
       "id": "C001-AC-0705.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 182,
+      "line": 186,
       "title": "dontAsk denies whatever would prompt",
       "content_hash": "sha256:95d6ce898b86adc7583baa07c8fe663eaf46c8cfe952f7d9a6518c6a9503c1ae"
     },
@@ -1974,7 +1974,7 @@
       "id": "C001-AC-0706.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 201,
+      "line": 205,
       "title": "bypassPermissions approves every call that no deny or ask rule stops",
       "content_hash": "sha256:9e373987fc4bf6356cef80a8b349047129784143a8f6ebae8c227476a1d51876"
     },
@@ -1982,7 +1982,7 @@
       "id": "C001-AC-0707.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 244,
+      "line": 248,
       "title": "bypassPermissions without the opt-in fails the query before any request",
       "content_hash": "sha256:565bb9da759d43cb7aec80c7ffea55ec10bb1adec5562ee9902e53898657acbd"
     },
@@ -1990,7 +1990,7 @@
       "id": "C001-AC-0708.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 261,
+      "line": 265,
       "title": "bypassPermissions is refused for effective user ID 0",
       "content_hash": "sha256:67327f6857166a38d116a066aa590d97642f87a440275b025042432fea1bb7ce"
     },
@@ -1998,7 +1998,7 @@
       "id": "C001-AC-0709.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 279,
+      "line": 283,
       "title": "A project-level or unauthorised bypassPermissions value is ignored with a warning",
       "content_hash": "sha256:4f3d738d496afc538708a20c41b1e28a269461342263e46528a85b3e311baea7"
     },
@@ -2006,7 +2006,7 @@
       "id": "C001-AC-0710.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 315,
+      "line": 319,
       "title": "A mode change applies to every later permission check",
       "content_hash": "sha256:886aa255c84b06e30393962d6738a2da2c64e2cc5965be8e1cf493b4e44490a3"
     },
@@ -2014,7 +2014,7 @@
       "id": "C001-AC-0711.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 335,
+      "line": 339,
       "title": "The mode change returns the mode now in effect",
       "content_hash": "sha256:7a1bfe7c5cffd9a3cf1d09322e783fba57c88eb01ba513d6d40eb9a24472bff6"
     },
@@ -2022,7 +2022,7 @@
       "id": "C001-AC-0712.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 351,
+      "line": 355,
       "title": "The stream announces the new mode",
       "content_hash": "sha256:5e2b3e713e40b222efbcf55ca70f7cea093e591332eff0ec39a57f91a78a6993"
     },
@@ -2030,7 +2030,7 @@
       "id": "C001-AC-0713.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 366,
+      "line": 370,
       "title": "A switch to bypassPermissions without the opt-in or as root fails and keeps the mode",
       "content_hash": "sha256:00ceac8f54259b57dc530d950c4d8c8e18f207f63d7e6f05b6c9e7e5aa49f6ca"
     },
@@ -2038,7 +2038,7 @@
       "id": "C001-AC-0714.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 383,
+      "line": 387,
       "title": "Rules in both forms are read from every rule source",
       "content_hash": "sha256:31134d01ded39e0d580a9a3b6b262ef81f936485eae0cb28a6fc6c30e6aedccb"
     },
@@ -2046,7 +2046,7 @@
       "id": "C001-AC-0715.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 403,
+      "line": 407,
       "title": "The first applicable step decides the call",
       "content_hash": "sha256:a24dcdd91a7521068994077d904b196aef2e935a11a4f11f84c7ed92ca7e6a97"
     },
@@ -2054,7 +2054,7 @@
       "id": "C001-AC-0716.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 440,
+      "line": 444,
       "title": "A denial reaches the model as an error result and the tool does not run",
       "content_hash": "sha256:925feb350c21b55cd56e18a7054f86230eb6a483761f4da3e9ba2e6ab1903e17"
     },
@@ -2062,7 +2062,7 @@
       "id": "C001-AC-0717.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 452,
+      "line": 456,
       "title": "Only a bare deny rule removes a tool from the model's tool list",
       "content_hash": "sha256:cddaa2ad7ff40c4a6dfd196bc3513edeb5d1a13c7450b8db31f47816d90a6efe"
     },
@@ -2070,7 +2070,7 @@
       "id": "C001-AC-0718.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 475,
+      "line": 479,
       "title": "An allow rule does not narrow the tool list",
       "content_hash": "sha256:077c872c6f9b5a1e21b9fdf78dc263720df90f011915e0170b8f1965b38eeef6"
     },
@@ -2078,7 +2078,7 @@
       "id": "C001-AC-0719.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 485,
+      "line": 489,
       "title": "The `*` tool name in deny and ask rules matches every tool",
       "content_hash": "sha256:c5805c136c2955ab1aee7967db291560b7f2430bd79e1323688942c163081b15"
     },
@@ -2086,7 +2086,7 @@
       "id": "C001-AC-0720.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 501,
+      "line": 505,
       "title": "A tool-name glob in an allow rule is ignored with a warning",
       "content_hash": "sha256:dd449df314d6882b74878e81f50958d766c27c1ce997df646788e8799c1a2fca"
     },
@@ -2094,7 +2094,7 @@
       "id": "C001-AC-0721.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 521,
+      "line": 525,
       "title": "Edit rules match Write calls too",
       "content_hash": "sha256:99a28b70869e1575039946e38e16b4e0da34ac6aa6f672207e15fc5960935a2c"
     },
@@ -2102,7 +2102,7 @@
       "id": "C001-AC-0722.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 538,
+      "line": 542,
       "title": "A Read deny rule blocks writes to the same path",
       "content_hash": "sha256:e790d5dae9ac679312b9f149cb6468e5204451cca154492b39c5f739689e19d5"
     },
@@ -2110,7 +2110,7 @@
       "id": "C001-AC-0723.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 555,
+      "line": 559,
       "title": "Rules that cannot match are ignored with a warning",
       "content_hash": "sha256:940307641e1360b799e8e5ccceaeed9d08a861cc2efa5ef205bc05551c0331c0"
     },
@@ -2118,7 +2118,7 @@
       "id": "C001-AC-0724.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 583,
+      "line": 587,
       "title": "Parameter-level deny and ask rules match equal top-level scalars only",
       "content_hash": "sha256:6818edc1cc7efc412700999b2d87d105dd1970621dc2baee2282fa22dfaa03ed"
     },
@@ -2126,7 +2126,7 @@
       "id": "C001-AC-0725.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 603,
+      "line": 607,
       "title": "An unparseable rule in the options fails the query",
       "content_hash": "sha256:0ba477edf4f53832dc87c2756904322e163d78489c5c6c8ce0d5fe2f67643388"
     },
@@ -2134,7 +2134,7 @@
       "id": "C001-AC-0726.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 639,
+      "line": 643,
       "title": "Bash wildcards follow the documented semantics, except where an allow rule must equal the matching text",
       "content_hash": "sha256:9d14178d2d3cdf88453c220433d524a56dd9310a6cabf400ad267a6109474c4d"
     },
@@ -2142,7 +2142,7 @@
       "id": "C001-AC-0727.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 664,
+      "line": 668,
       "title": "A compound command is approved only when every subcommand, evaluating constructs and evaluating subcommands included, is",
       "content_hash": "sha256:a7a6e6a234dc10bfb2187f2540ca6b9d50e8b3abb037e0a85d7be3df049cbb25"
     },
@@ -2150,23 +2150,23 @@
       "id": "C001-AC-0728.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 755,
+      "line": 759,
       "title": "A deny or ask rule matching any nested subcommand, wherever the shell expands it, or a command with no matching text, applies to the whole command",
-      "content_hash": "sha256:f75611b1233ee5063d4f76672c94831caa0537be6c43bc34cd9faf4b7d569685"
+      "content_hash": "sha256:a7f9e4708b284527d1e7b8eeb948a3e4203a2c8cbdf3937a095a262bfb8abd42"
     },
     {
       "id": "C001-AC-0729.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 866,
+      "line": 873,
       "title": "An unparseable or over-nested command goes to the ask outcome, in every mode but bypassPermissions, unless a whole-text deny matches, and never crashes the process",
-      "content_hash": "sha256:e19d0dd04cf4e0bcfd0e6e4da09aa2f6b07d2adafde76152b29336c74ae3dda0"
+      "content_hash": "sha256:f56c8673578e84b496a4b77fa49421ed379f3e3c524d3d511a1d5e88b4d34c97"
     },
     {
       "id": "C001-AC-0730.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 930,
+      "line": 945,
       "title": "Only the fixed wrapper list is stripped before matching, in every option spelling; deny and ask rules also see through quotes, `exec` and `env`",
       "content_hash": "sha256:c8cc5a51675b845c18538af1939bf06509c7e3ad979b6ca64bba86a44d627362"
     },
@@ -2174,7 +2174,7 @@
       "id": "C001-AC-0731.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1033,
+      "line": 1048,
       "title": "Leading assignments do not hide a subcommand from deny and ask rules",
       "content_hash": "sha256:40ea5928f114ba58dd13242c08a6ec12e49d367c3ad71f37f393e959bf020499"
     },
@@ -2182,7 +2182,7 @@
       "id": "C001-AC-0732.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1050,
+      "line": 1065,
       "title": "Only safe-list assignments are stripped for allow and read-only matching",
       "content_hash": "sha256:28630617057fa567ff4e218853637cd1e63cdfe87ec967cc7c282b1e2061d261"
     },
@@ -2190,7 +2190,7 @@
       "id": "C001-AC-0733.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1130,
+      "line": 1145,
       "title": "Commands made only of read-only subcommands, with no word the shell evaluates, run without a prompt",
       "content_hash": "sha256:d58e0410e35b8bd45fb45109f2762bfdf993d48331bbae4ee996252102c6890b"
     },
@@ -2198,7 +2198,7 @@
       "id": "C001-AC-0734.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1221,
+      "line": 1236,
       "title": "Write-capable (in every option spelling), outside-path, undeterminable-path, PATH/IFS, UNC and over-long commands are not read-only",
       "content_hash": "sha256:47e0fcfcfc38e669009b182cf55656b9f541926f9e5ca5e9e458654c836e9cc6"
     },
@@ -2206,7 +2206,7 @@
       "id": "C001-AC-0735.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1373,
+      "line": 1388,
       "title": "No network command, and no git subcommand whose repository could run a program or fetch, is approved as read-only",
       "content_hash": "sha256:1109ca9b7746e4260b150414016ff3856c8c2f9b2f14b8a139f15857f2ee1c6e"
     },
@@ -2214,7 +2214,7 @@
       "id": "C001-AC-0736.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1444,
+      "line": 1459,
       "title": "Redirection and tee targets, of compound commands and function bodies and `>&WORD` writes too, are decided as file accesses; a target whose file cannot be determined asks with no suggestion in every mode but bypassPermissions",
       "content_hash": "sha256:a0ab95afee7d4d428fe139fa0c8219ce6e74c17e6bc1f4e4bdd0a10e1203dd43"
     },
@@ -2222,7 +2222,7 @@
       "id": "C001-AC-0737.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1530,
+      "line": 1545,
       "title": "Path prefixes and gitignore patterns resolve as documented",
       "content_hash": "sha256:e560e1aa961b5c747c5e49125d28b7ef74b5f9028ea439af1d389cdb185c3681"
     },
@@ -2230,7 +2230,7 @@
       "id": "C001-AC-0738.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1589,
+      "line": 1604,
       "title": "Rules and working-directory membership use normalised and link-resolved paths, with Windows names as Windows opens them",
       "content_hash": "sha256:55ececa9d01a12ca62cc0221b7b35e3334d2bcc55083b6c49e7f53e8ddf3c160"
     },
@@ -2238,7 +2238,7 @@
       "id": "C001-AC-0739.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1897,
+      "line": 1958,
       "title": "Working directories come from the four documented sources",
       "content_hash": "sha256:cf9c0437094266ead0d9d23dc6363745eb7ee2172530ee7b4ffb68777aff7c8f"
     },
@@ -2246,7 +2246,7 @@
       "id": "C001-AC-0740.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1924,
+      "line": 1985,
       "title": "Read, Glob and Grep inside the working directories run without a prompt",
       "content_hash": "sha256:3af3a514b5fe202b9e48316b23ddfcecea7f85645142d89b1bd9cc3139454f0c"
     },
@@ -2254,7 +2254,7 @@
       "id": "C001-AC-0741.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1942,
+      "line": 2003,
       "title": "Writes to protected paths go to the ask outcome in every mode but bypassPermissions",
       "content_hash": "sha256:a8d8c98aacda335b1a13eb70dbc75f535aae991edca114705611d00242bdcf67"
     },
@@ -2262,7 +2262,7 @@
       "id": "C001-AC-0742.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1965,
+      "line": 2026,
       "title": "The documented protected-path list, shell start-up files included, is enforced",
       "content_hash": "sha256:4a9e0338db9690a49ae72c9bcec1cc9e79c30992bbb58169cde196333173bd18"
     },
@@ -2270,7 +2270,7 @@
       "id": "C001-AC-0743.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2038,
+      "line": 2099,
       "title": "Added directories contribute no settings and no CLAUDE.md",
       "content_hash": "sha256:ef9e9445640c30b3c1946f2824a463f6258b551509f4ffef253cb521574d7548"
     },
@@ -2278,7 +2278,7 @@
       "id": "C001-AC-0744.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2053,
+      "line": 2114,
       "title": "The block-reads setting denies reads outside the working directories",
       "content_hash": "sha256:4913b71c448c07eec904571c058ae79fa0a4765e9aa445fbcbab0d7db3273589"
     },
@@ -2286,7 +2286,7 @@
       "id": "C001-AC-0745.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2073,
+      "line": 2134,
       "title": "The block-writes setting denies writes outside the working directories",
       "content_hash": "sha256:ac16308ccb2d7a8c3bb74e66bc56d5bf2afbb307f85cd211a3d585d89e199c9b"
     },
@@ -2294,7 +2294,7 @@
       "id": "C001-AC-0746.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2092,
+      "line": 2153,
       "title": "Read rules govern the search path of Glob and Grep",
       "content_hash": "sha256:8f77447205b88c535b36f39dc7d4019efdb939e6bfc6393286e2d24ae5ccc3f0"
     },
@@ -2302,7 +2302,7 @@
       "id": "C001-AC-0747.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2108,
+      "line": 2169,
       "title": "Files matching a Read deny rule are left out of search results",
       "content_hash": "sha256:1f9d3a654ace201ccc8f0b4a82e172e989c6fde259a848d00574dd1d1babe55a"
     },
@@ -2310,7 +2310,7 @@
       "id": "C001-AC-0748.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2126,
+      "line": 2187,
       "title": "The callback receives the call and its context",
       "content_hash": "sha256:54d62955902a24948913f01c22b10b997aeb5fa82e7d6146f8142a17d8d43392"
     },
@@ -2318,7 +2318,7 @@
       "id": "C001-AC-0749.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2143,
+      "line": 2204,
       "title": "The suggestions include an update that would approve the same call, naming the file the shell opens and the exact rule of each evaluating part",
       "content_hash": "sha256:7b81dbedd8f09504ec8d5735cc461d01fd1bec8f75a88d669c1e3456d3ddfe3d"
     },
@@ -2326,7 +2326,7 @@
       "id": "C001-AC-0750.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2389,
+      "line": 2450,
       "title": "An allowed call runs with the changed input or the original input",
       "content_hash": "sha256:cca45962e04eb0abf59ecd32322bc719f0528ad08f3e4507cba06d68769b25b0"
     },
@@ -2334,7 +2334,7 @@
       "id": "C001-AC-0751.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2406,
+      "line": 2467,
       "title": "A changed input that fails validation is not run",
       "content_hash": "sha256:2c12134cc3d5e54125e3a25d84a1cfea8380fa1eb23be8dcc4059e5b7948b1e1"
     },
@@ -2342,7 +2342,7 @@
       "id": "C001-AC-0752.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2452,
+      "line": 2513,
       "title": "The callback's deny message is the denial reason",
       "content_hash": "sha256:1a2323473f7d3b518da64711b22aaad50ae5dfe369688e84bf5e1c4fb5dbfdb7"
     },
@@ -2350,7 +2350,7 @@
       "id": "C001-AC-0753.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2463,
+      "line": 2524,
       "title": "Deny with interrupt ends the turn like an application interrupt",
       "content_hash": "sha256:3963afb3d1a3c950dabd0372316cc608570d41effa12d4c3e1255ede241ec572"
     },
@@ -2358,7 +2358,7 @@
       "id": "C001-AC-0754.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2474,
+      "line": 2535,
       "title": "The engine waits for the callback without a time limit",
       "content_hash": "sha256:ee8c702ff311c9aa6f821c50686b45f7e372ab1db698b96cbeaeb89147377284"
     },
@@ -2366,7 +2366,7 @@
       "id": "C001-AC-0755.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2486,
+      "line": 2547,
       "title": "Interrupt or cancel while waiting abandons the call",
       "content_hash": "sha256:70d0f20db143bbcbc68e9f5961e556cca8e1d2122022eadd8ffecdcd6f7dc680"
     },
@@ -2374,7 +2374,7 @@
       "id": "C001-AC-0756.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2502,
+      "line": 2563,
       "title": "A failing callback denies with the error text",
       "content_hash": "sha256:e96c05bd5b482eb71d8ce0aa0627aadc14cef264a53b8e68470ff9162d04fdd8"
     },
@@ -2382,7 +2382,7 @@
       "id": "C001-AC-0757.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2519,
+      "line": 2580,
       "title": "The six update kinds with one destination each are accepted",
       "content_hash": "sha256:b0b89dada67118115bc748214e82d4b59d086d995e7b09b756c99e5e428160c6"
     },
@@ -2390,7 +2390,7 @@
       "id": "C001-AC-0758.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2583,
+      "line": 2644,
       "title": "Updates apply before the next permission check",
       "content_hash": "sha256:8a464fb3ef30cd8dde019674034ecdf4275099015f0f02c1cf1b754c1ca66778"
     },
@@ -2398,7 +2398,7 @@
       "id": "C001-AC-0759.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2594,
+      "line": 2655,
       "title": "Project and local updates go to the own saved-permission file only",
       "content_hash": "sha256:d4b713b84a5dbd1401c1083c3779e3def8e2fa94962678ef426b0ef2529239f5"
     },
@@ -2406,7 +2406,7 @@
       "id": "C001-AC-0760.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2613,
+      "line": 2674,
       "title": "User updates go to the own user settings file and keep its other keys",
       "content_hash": "sha256:be29be9bd04d440c06e2a2559a6cee0ecb69b67939318f18277838f11948fc76"
     },
@@ -2414,7 +2414,7 @@
       "id": "C001-AC-0761.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2626,
+      "line": 2687,
       "title": "Session updates write no file",
       "content_hash": "sha256:fb1c6eb63fed7b9d2845a22238b058bceea0e5638e95e0b29f750f3842dba4a1"
     },
@@ -2422,7 +2422,7 @@
       "id": "C001-AC-0762.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2637,
+      "line": 2698,
       "title": "More than 4096 entries turn the allow into a deny",
       "content_hash": "sha256:e75aeccd4b07166bd962d766accad83e07056a6ebd33598a2d2a321adf3e4963"
     },
@@ -2430,7 +2430,7 @@
       "id": "C001-AC-0763.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2654,
+      "line": 2715,
       "title": "A failed save keeps the update in the session and warns",
       "content_hash": "sha256:73f2f1e1810b1823721064de17c73b633efaed8ef35df46f110363125b77eb97"
     },
@@ -2438,7 +2438,7 @@
       "id": "C001-AC-0764.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2666,
+      "line": 2727,
       "title": "Saved files are replaced atomically",
       "content_hash": "sha256:f6816c29715a18a4b8a48cedef8b53e723096a05eda8300caf472a853719580c"
     },
@@ -2446,7 +2446,7 @@
       "id": "C001-AC-0765.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2783,
+      "line": 2844,
       "title": "A permission-denied message reports each denial",
       "content_hash": "sha256:a8364c3c46d6cad9d8d6e1d0ea8b29dc8d563a3b9d7196ab6383397d6cea5b22"
     },
@@ -2454,7 +2454,7 @@
       "id": "C001-AC-0766.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2793,
+      "line": 2854,
       "title": "The result message lists the denials of its turn",
       "content_hash": "sha256:a7134d82826a84b4d84dfdbd20ebe277ea94b00a04933d3b25e3a71e537a016d"
     },
@@ -2462,7 +2462,7 @@
       "id": "C001-AC-0767.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2417,
+      "line": 2478,
       "title": "A changed input that step 1 denies is denied, without asking the callback again",
       "content_hash": "sha256:98c476a3abeeac8275a789541526087f70d7355ca7de143c4afc181b9d924ce8"
     },
@@ -2470,7 +2470,7 @@
       "id": "C001-AC-0768.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2344,
+      "line": 2405,
       "title": "The suggestion for a Read, Glob or Grep call is an allow rule for its own target, never a working directory",
       "content_hash": "sha256:8673e8b58752b046216bd6993126cc65cc6062b63f006eb8ae297058d34240e4"
     },
@@ -2478,7 +2478,7 @@
       "id": "C001-AC-0769.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2707,
+      "line": 2768,
       "title": "Rule and directory updates change only the layer their destination names",
       "content_hash": "sha256:0cf520ff216675c57c1092e79dd3017934f547430ff9b84b9cd6e4fbd2b7dc78"
     },
@@ -2486,7 +2486,7 @@
       "id": "C001-AC-0770.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2730,
+      "line": 2791,
       "title": "No update removes or replaces rules or directories of the options, the programmatic settings or the `.claude` files, or the primary working directory",
       "content_hash": "sha256:78179b92d0c66184d99a5fb24c57f154baef6088683fa509f1873dde5fb677a3"
     },
@@ -2494,7 +2494,7 @@
       "id": "C001-AC-0771.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2764,
+      "line": 2825,
       "title": "The turn-start reload keeps the session layer and the updates whose save failed",
       "content_hash": "sha256:785c1e1a4a227f9dc4d1bc676e10854053b83ad91ad91860b804d6db368172d3"
     },
@@ -2502,7 +2502,7 @@
       "id": "C001-AC-0772.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2312,
+      "line": 2373,
       "title": "A call that an ask rule or a protected path sent to the callback carries an empty suggestion list",
       "content_hash": "sha256:cf095f97b809e73baad6b462d3aaea8592873f3f6b72e31678581f817ca5afab"
     },
@@ -2510,17 +2510,17 @@
       "id": "C001-AC-0773.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1681,
+      "line": 1696,
       "title": "A leading \"~\" in a Bash word is checked as the file under the shell session's HOME",
-      "content_hash": "sha256:91e80aa5942a0096cbc4f878fb79843636af07f55baafc39c8848ffd7fc6c68a"
+      "content_hash": "sha256:df86a5b0e6eda30f1b52a6221a505c8942204e5c9d2229ab7399654cf87fb03f"
     },
     {
       "id": "C001-AC-0774.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1809,
+      "line": 1828,
       "title": "On Windows, a Git Bash path without a drive is checked as the file that the session's Git Bash mount table names",
-      "content_hash": "sha256:0353bf2ebb1d11bb320578168ebb6b49bf2af530e0fe6c3f0f88b730788e03ba"
+      "content_hash": "sha256:87d00c51cdd5161526a0d4f63bf7d82940dec8c3da6ce33dceea3990280d7a33"
     },
     {
       "id": "C001-AC-0801.1",
@@ -9211,13 +9211,13 @@
       "file": "20-plan/70-risks.md",
       "line": 48,
       "title": "Defects D-012, D-013 and D-019 to D-037 of the Bash analysis and the suggestions stay open into the CLI milestone. A suggestion that does not approve its call makes \"allow always\" in the CLI (C001-T-085, C001-REQ-1216) save a rule that never takes effect; a deny or ask rule that misses a rewritten command, a redirection or a hidden substitution, or a read-only approval of a file the check does not see, lets a command run with no prompt (C001-REQ-0727 to C001-REQ-0742, C001-REQ-0773). An open defect also blocks the archive (C001-T-101)",
-      "content_hash": "sha256:9ba6394a9af643550679ec9d22971c0800a3ed781729fba3ee485ba1c7a18552"
+      "content_hash": "sha256:9c4c0680275e3ee0b6c73c223165a6449faa3fbb118de7b8cfa012fb5c55d238"
     },
     {
       "id": "C001-RISK-030",
       "type": "RISK",
       "file": "20-plan/70-risks.md",
-      "line": 50,
+      "line": 51,
       "title": "A new session creates its files only at the first turn's setup (D-017; C001-IF-010 §1). A session closed, cancelled or killed before then leaves no transcript, so it cannot be resumed or forked. A setup that fails or is killed while it creates the transcript can leave a file that is no transcript, which nothing removes once its session has ended (C001-IF-010 §4, §9). The C001-NFR-008 evidence covers only kills after the first reported record (critic CR-62). A fork whose session ends before a later setup completes a partial copy keeps a transcript without some of the original's records, which the spec leaves unspecified (C001-T-070). Code built at `6b9b7b8` changes its setup order (C001-T-067 steps 1 to 5), and a CAP-01 suite can regress in that change",
       "content_hash": "sha256:aff2eb858b2b7d3a95931cdfb809fbab66d3c5c5c6f6d19a56ca6556d967f698"
     },
@@ -9226,8 +9226,16 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 49,
-      "title": "The Bash defect work before C001-M-06 outgrows its estimate: C001-T-134 carries thirteen defects (D-037 added by the critic's re-review), 23 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, so building and testing these changes can find more; the D-023, D-031 and session-query confirmation runs can also change the work (a lowered nesting bound, a larger analysis stack, a `/cygdrive` drive form, a defect against C001-IF-011 §5 or §8). An overrun delays C001-M-06 day for day under serial milestones",
-      "content_hash": "sha256:a34ecee93f4a6842d84b66eb8709b8d98b18aa3cf0b85938a560762034951389"
+      "title": "The Bash defect work before C001-M-06 outgrows its estimate: C001-T-134 carries thirteen defects (D-037 added by the critic's re-review), 23 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, so building and testing these changes can find more; the D-023, D-031 and session-query confirmation runs can also change the work (a lowered nesting bound, a larger analysis stack, a `/cygdrive` drive form, a defect against C001-IF-011 §5 or §8). An overrun delays C001-M-06 day for day under serial milestones. Status on 2026-12-05: the trigger has fired (the session-query output differed from C001-IF-011 §8, and C001-T-134 raised D-038 to D-041, answered by P-01 in 10-spec Round 39), but the split rule does not apply yet. C001-T-134 started on 2026-12-04 and has used well under one of its 2 days. Its step 1, the tests of C001-TC-109 to C001-TC-112 and eleven defect fixes (D-031, then D-019, D-023 to D-025, D-027, D-028, D-030, D-032, D-036 and D-037) are committed, and what remains is the Windows session query with the D-038 parsing (D-021, D-022 on Windows), the D-040 `case` weight and the D-041 rows. If an overrun comes, the split line is that Windows block (task file, \"Size after Round 39\")",
+      "content_hash": "sha256:8b3a669f46de64b0820a7a729ad44429b9fde52884eff2040607a5c933062e0d"
+    },
+    {
+      "id": "C001-RISK-032",
+      "type": "RISK",
+      "file": "20-plan/70-risks.md",
+      "line": 50,
+      "title": "brush-parser 0.5.0 takes time exponential in the depth of nested `case` commands (D-040: 16 levels 3.1 s, 20 levels 50 s in a debug build), and a parse cannot be stopped once started, so a model-written command could hold the permission check of a session for hours (C001-REQ-0729, C001-NFR-009). Another construct with the same parse-time growth, or a later brush-parser release that changes it, would not be caught by the nesting bound, which counts depth, not parse time",
+      "content_hash": "sha256:ea618a0dbe8a01d28b8084e369a1a933b3e97122cc380cee6164aefa4cbee6a4"
     },
     {
       "id": "C001-SC-01",
@@ -10480,7 +10488,7 @@
       "line": 1,
       "title": "Approving suggestions for Bash calls with redirection or tee targets and leading assignments",
       "content_hash": "sha256:797320330435d1803b2da8412d6080336ce095d70128a10b9357abfd2aebd4a3",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-134",
@@ -10488,8 +10496,8 @@
       "file": "20-plan/50-tasks/T-134-bash-path-resolution-and-matching.md",
       "line": 1,
       "title": "Bash path resolution and matching: redirections, evaluating parts, nesting bound, Git Bash mounts and HOME",
-      "content_hash": "sha256:069d1e424954fd19b7ec1d68681d5364d6b35d07e67824ba03ef7a1e4be94501",
-      "status": "todo"
+      "content_hash": "sha256:1be1319c5fa9546b14083bbdad56ff9539b17e2c56f1210e84612c40fbf7a6ea",
+      "status": "in-progress"
     },
     {
       "id": "C001-T-135",
@@ -11362,7 +11370,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 202,
       "title": "C001-TS-07508",
-      "content_hash": "sha256:5c87fd59dec8051d323afbb507b340543898aa1897411ae3eae5e933288b432e"
+      "content_hash": "sha256:9ac51562598bf3c7bed4df32ac179a01c484b7c1cf65f410c2ce0d359612d74b"
     },
     {
       "id": "C001-TC-110",
@@ -11370,7 +11378,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 203,
       "title": "C001-TS-07520",
-      "content_hash": "sha256:42cce904480f59d949021cb5bd3e2a47dd2febf6c80026aea509f7e46e026cbf"
+      "content_hash": "sha256:0d9a836cf1444410b13ce59572070017ce0bd5bd94bdd6dc98f747ec1be4d286"
     },
     {
       "id": "C001-TC-111",
@@ -11394,7 +11402,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 206,
       "title": "C001-TS-07537",
-      "content_hash": "sha256:3392d7a1b70d1aebb679edb71e922858c1855918f84ada7f6a5bbda9640446b8"
+      "content_hash": "sha256:1cb88661a649ecf0432a48f21550661ef515c1316565007f0ec0c75c1dec4674"
     },
     {
       "id": "C001-TC-114",
@@ -13496,7 +13504,7 @@
       "id": "C001-TS-0701",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 59,
+      "line": 63,
       "title": "Each mode of the slice starts a query",
       "content_hash": "sha256:ee17cd7be15107a8511257887a463c059256e8d8b551e202c48344411499aae1"
     },
@@ -13504,7 +13512,7 @@
       "id": "C001-TS-0702",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 74,
+      "line": 78,
       "title": "A mode outside the slice is rejected",
       "content_hash": "sha256:f8c77256decf6cbe34d7c7e5a64e33a860b0e58afb34f502e5f8c77275ed6039"
     },
@@ -13512,7 +13520,7 @@
       "id": "C001-TS-0703",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 91,
+      "line": 95,
       "title": "Mode in effect when the options set none",
       "content_hash": "sha256:6478d6637a4528ad96d0ea38a8545207319ebb6ae366e9b795e919a0261503ce"
     },
@@ -13520,7 +13528,7 @@
       "id": "C001-TS-0704",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 110,
+      "line": 114,
       "title": "Ask outcome without a callback denies in every mode",
       "content_hash": "sha256:653f9c46dd807384486b9ada84d3c97ac7531db1c2e98334655450e0c763238c"
     },
@@ -13528,7 +13536,7 @@
       "id": "C001-TS-0705",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 130,
+      "line": 134,
       "title": "An edit inside the working directories runs silently",
       "content_hash": "sha256:81c09a0512f9e57657c02391af7bb9eb3bab817ccfd4cb02ad68a437a227a3fd"
     },
@@ -13536,7 +13544,7 @@
       "id": "C001-TS-0706",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 143,
+      "line": 147,
       "title": "acceptEdits does not approve edits outside or on protected paths",
       "content_hash": "sha256:042dfdf3c03bc528fb76ac7cdedc2b8ba45cb83290e62dc10031a23d8bfcd204"
     },
@@ -13544,7 +13552,7 @@
       "id": "C001-TS-0707",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 158,
+      "line": 162,
       "title": "acceptEdits does not approve web calls (Q-acceptedits-01)",
       "content_hash": "sha256:b7ff21462e9603f9adebbd34f4b192940c823a19a70a6064248c42f90e1dfd1e"
     },
@@ -13552,7 +13560,7 @@
       "id": "C001-TS-0708",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 172,
+      "line": 176,
       "title": "A deny rule wins over acceptEdits",
       "content_hash": "sha256:b4b585036857768a4af34b31fb663388ffa85c3a8a06fb5783497e53aae8b64e"
     },
@@ -13560,7 +13568,7 @@
       "id": "C001-TS-0709",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 184,
+      "line": 188,
       "title": "dontAsk denies without calling the callback",
       "content_hash": "sha256:4a09a07cf1c5fba8b193c907852f7c4d0c739ce47864faf103ab4e21ee969a4b"
     },
@@ -13568,7 +13576,7 @@
       "id": "C001-TS-0710",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 192,
+      "line": 196,
       "title": "dontAsk still runs a call that an allow rule approves",
       "content_hash": "sha256:71256ac3013bd612868089f4ff5f3a78f43874a643b324c4004fd844b1f75c5b"
     },
@@ -13576,7 +13584,7 @@
       "id": "C001-TS-0711",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 203,
+      "line": 207,
       "title": "bypassPermissions approves unruled calls",
       "content_hash": "sha256:667166acc4654d0384ecc879614f4880e57894c7f70eb819102df0010750b147"
     },
@@ -13584,7 +13592,7 @@
       "id": "C001-TS-0712",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 219,
+      "line": 223,
       "title": "Deny and ask rules still apply in bypassPermissions",
       "content_hash": "sha256:b7dcf8b36569f5310bbc288aba65f85ef54642b4af593f073369b0e1818d9a5d"
     },
@@ -13592,7 +13600,7 @@
       "id": "C001-TS-0713",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 246,
+      "line": 250,
       "title": "Bypass requested without the opt-in",
       "content_hash": "sha256:c14f5e529e4bcdda1b5f341acd0a759b1b756c101d1d13003bd554dff7b48846"
     },
@@ -13600,7 +13608,7 @@
       "id": "C001-TS-0714",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 263,
+      "line": 267,
       "title": "Bypass as root on Linux or macOS",
       "content_hash": "sha256:8d771ff91292afeceb3c701e21364da3f26edd1f20119779e82ccd2789f02a65"
     },
@@ -13608,7 +13616,7 @@
       "id": "C001-TS-0715",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 281,
+      "line": 285,
       "title": "bypassPermissions from a project-level file never takes effect",
       "content_hash": "sha256:1e0c64149ae06f3ab47410db20f02dd363be01a7914d6379ce69265bf7e9d255"
     },
@@ -13616,7 +13624,7 @@
       "id": "C001-TS-0716",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 298,
+      "line": 302,
       "title": "bypassPermissions from the user settings file needs the opt-in",
       "content_hash": "sha256:4dada79b89d3d84397e8b282e4ee540b3c7f128817b6c59c0aabf2390d36721a"
     },
@@ -13624,7 +13632,7 @@
       "id": "C001-TS-0717",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 317,
+      "line": 321,
       "title": "A new mode governs the next turn",
       "content_hash": "sha256:ba07480fe287b6520dabc4b924c10c67e59dd95969449384bbb9f2024616f584"
     },
@@ -13632,7 +13640,7 @@
       "id": "C001-TS-0718",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 324,
+      "line": 328,
       "title": "A check that was waiting keeps its course; later checks use the new mode",
       "content_hash": "sha256:9aa0487a72879632b718f5f24f7f3f37cb56879f18b19beb3bc74231f3a8a734"
     },
@@ -13640,7 +13648,7 @@
       "id": "C001-TS-0719",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 337,
+      "line": 341,
       "title": "The returned mode is the one in effect",
       "content_hash": "sha256:f7ca90611033421cb0ebe3a8c736b5c3c2affd0e3aea25a876205dcce8f5f931"
     },
@@ -13648,7 +13656,7 @@
       "id": "C001-TS-0720",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 353,
+      "line": 357,
       "title": "A status message carries the new mode",
       "content_hash": "sha256:cddd664b0452ea789801b91d97f8cbb4bd4828728c510597f59924dc788bd5e1"
     },
@@ -13656,7 +13664,7 @@
       "id": "C001-TS-0721",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 368,
+      "line": 372,
       "title": "Refused switch to bypassPermissions",
       "content_hash": "sha256:4db3652461a17ffc4bfbc68c516a89fdd181713880118b37a67b5114dd0ece3b"
     },
@@ -13664,7 +13672,7 @@
       "id": "C001-TS-0722",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 385,
+      "line": 389,
       "title": "Rule sources and rule forms",
       "content_hash": "sha256:53cb71843263245fac148f3e62b684f87f78a21b323f83b02a8cde91639e96d2"
     },
@@ -13672,7 +13680,7 @@
       "id": "C001-TS-0723",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 405,
+      "line": 409,
       "title": "Decision order deny, ask, mode, allow, built-in, ask outcome",
       "content_hash": "sha256:c31b77507cd243528ad5bf02285ae4cbf3a84e2451a81fcdd05b4537bd5f26d3"
     },
@@ -13680,7 +13688,7 @@
       "id": "C001-TS-0724",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 442,
+      "line": 446,
       "title": "Two denied calls give two error results",
       "content_hash": "sha256:5321293dbbe3f955beaba252bc401beaae781e5592a1fa1a0811281c795dc8b7"
     },
@@ -13688,7 +13696,7 @@
       "id": "C001-TS-0725",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 454,
+      "line": 458,
       "title": "Tool definitions under bare and scoped deny rules",
       "content_hash": "sha256:f53cc91a2c305ccfed32008c75fa6e18e7db73a4e9497baf611affa399031b0e"
     },
@@ -13696,7 +13704,7 @@
       "id": "C001-TS-0726",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 466,
+      "line": 470,
       "title": "The model calls a removed tool anyway",
       "content_hash": "sha256:6615f1ad438c7cd1e06fa62cc99bd71bc3b09a4b382e5d270e558c344aa853e1"
     },
@@ -13704,7 +13712,7 @@
       "id": "C001-TS-0727",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 477,
+      "line": 481,
       "title": "Allow rules are no whitelist",
       "content_hash": "sha256:3d24a23c90bfe202b08fba605bd3b26bd3beb3baeb7d9c344499e9dfc4f39e55"
     },
@@ -13712,7 +13720,7 @@
       "id": "C001-TS-0728",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 487,
+      "line": 491,
       "title": "Star rules match every tool",
       "content_hash": "sha256:5fa9224f055348e38ca47ed0284bfc168b8ac4d9985073055b1b7ffa1a92a76e"
     },
@@ -13720,7 +13728,7 @@
       "id": "C001-TS-0729",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 503,
+      "line": 507,
       "title": "Allow globs approve nothing",
       "content_hash": "sha256:18c125cdc720eec3df899521317487ae43eaa2e8a899cfec2b24c284f2f1c506"
     },
@@ -13728,7 +13736,7 @@
       "id": "C001-TS-0730",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 523,
+      "line": 527,
       "title": "Edit rules govern both file-writing tools",
       "content_hash": "sha256:c42c05d592a417a43d3f8ad55309773f2796709cd0f5c2dfc8acc0687224454c"
     },
@@ -13736,7 +13744,7 @@
       "id": "C001-TS-0731",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 540,
+      "line": 544,
       "title": "Read deny blocks Edit and Write",
       "content_hash": "sha256:2dead212b2ff3ec4845c250087808b171d926cb217693fdb531f3c2aa401137c"
     },
@@ -13744,7 +13752,7 @@
       "id": "C001-TS-0732",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 557,
+      "line": 561,
       "title": "Path rules for Write, Glob and Grep, parameter allow rules and Bash rules that name a redirection",
       "content_hash": "sha256:f2d67712f92347b41c12bbf3ffcde1e077abcf47ca97e47ff1a6ff7eb3a643a6"
     },
@@ -13752,7 +13760,7 @@
       "id": "C001-TS-0733",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 585,
+      "line": 589,
       "title": "Parameter rules on a custom tool",
       "content_hash": "sha256:3f825b16dc1681648eee12e6c1ff1ea8912443a59499ebba9d486684faded779"
     },
@@ -13760,7 +13768,7 @@
       "id": "C001-TS-0734",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 605,
+      "line": 609,
       "title": "Invalid rule in options or programmatic settings",
       "content_hash": "sha256:326d335c4c9af6be94ed9652b32d06bf03c3288794d7e9155bc1d770dde3dba4"
     },
@@ -13768,7 +13776,7 @@
       "id": "C001-TS-0735",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 641,
+      "line": 645,
       "title": "Wildcard matching of Bash specifiers",
       "content_hash": "sha256:f465a14e8f3893070b36d74c4de34aedad0da203aeeb84a92df044fbf6fdd7e7"
     },
@@ -13776,7 +13784,7 @@
       "id": "C001-TS-0736",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 666,
+      "line": 670,
       "title": "Compound commands with one unapproved subcommand",
       "content_hash": "sha256:d1f4bf74c84303d28e2cf83762dfcabdcaf71ab73684d525230a5f5d46e6a9dc"
     },
@@ -13784,7 +13792,7 @@
       "id": "C001-TS-0737",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 684,
+      "line": 688,
       "title": "Allowed and read-only subcommands together run silently",
       "content_hash": "sha256:9f12a79664809a11ae06b7dfe8298a63a5110c009075f02f114332911a79552d"
     },
@@ -13792,7 +13800,7 @@
       "id": "C001-TS-0738",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 757,
+      "line": 761,
       "title": "Deny rule hidden in nested constructs",
       "content_hash": "sha256:e123f490a8a095a2ed6cdaaf4ca5727a526d9e7c620e1af54d6a0ff1bbfaa2b7"
     },
@@ -13800,7 +13808,7 @@
       "id": "C001-TS-0739",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 868,
+      "line": 875,
       "title": "Unparseable commands",
       "content_hash": "sha256:1cb0a9982afb0e7a01fd28ee9f868864b5a8b38c5539ed43dc5d5c6f4e7f8c2a"
     },
@@ -13808,7 +13816,7 @@
       "id": "C001-TS-0740",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 932,
+      "line": 947,
       "title": "Wrapper commands",
       "content_hash": "sha256:b9e7d361e0ea7f5e4f3ddcb9f992a055c2d07bfe42edc9faeab790f53f18ea79"
     },
@@ -13816,7 +13824,7 @@
       "id": "C001-TS-0741",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1035,
+      "line": 1050,
       "title": "Assignments before a denied or asked command",
       "content_hash": "sha256:cc8224b9bcbdab73111a221c73653bcf02c105736e41266424cbee0124513e23"
     },
@@ -13824,7 +13832,7 @@
       "id": "C001-TS-0742",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1052,
+      "line": 1067,
       "title": "A safe-list assignment keeps the allow rule matching",
       "content_hash": "sha256:84877921f618aade58219bf4f18c284a3956dc232a282a4c3b241cecc5b6c127"
     },
@@ -13832,7 +13840,7 @@
       "id": "C001-TS-0743",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1059,
+      "line": 1074,
       "title": "Other assignments defeat pattern allow rules and the read-only set",
       "content_hash": "sha256:612346998d72f3db4f1bdbcb758ab3f67bb78e2a9137e6f8ec47821034ffe989"
     },
@@ -13840,7 +13848,7 @@
       "id": "C001-TS-0744",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1132,
+      "line": 1147,
       "title": "Built-in read-only commands",
       "content_hash": "sha256:6963e6eae722d5746f48aa857fd38df04bfe7e210c4672bebb267ebcfafa6753"
     },
@@ -13848,7 +13856,7 @@
       "id": "C001-TS-0745",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1223,
+      "line": 1238,
       "title": "Exclusions from the read-only set",
       "content_hash": "sha256:8da9d7a9d74338467e49bb43c724c3274ba75d4279b3951b5e9c589474b775ed"
     },
@@ -13856,7 +13864,7 @@
       "id": "C001-TS-0746",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1375,
+      "line": 1390,
       "title": "Network commands need approval",
       "content_hash": "sha256:9e2c7a3bf5acc06b3527066a4559d5ac9ecb46f61f1fa92295ea64d7b94b9a9f"
     },
@@ -13864,7 +13872,7 @@
       "id": "C001-TS-0747",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1446,
+      "line": 1461,
       "title": "Stricter of command and file decision",
       "content_hash": "sha256:5de2cdecaa0d2a559dc5283fabae945b3efb3f02984944efae8429bb4c971eed"
     },
@@ -13872,7 +13880,7 @@
       "id": "C001-TS-0748",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1532,
+      "line": 1547,
       "title": "Path pattern prefixes",
       "content_hash": "sha256:419208e1f61b832e098d70161ad02ea10bba9304dc5b42e8dbf6cc414c26263d"
     },
@@ -13880,7 +13888,7 @@
       "id": "C001-TS-0749",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1591,
+      "line": 1606,
       "title": "Dot segments do not bypass a rule",
       "content_hash": "sha256:41e9f485f08c71042ff5e0b837fd597855632e00953c7a09120c374bc4dd5387"
     },
@@ -13888,7 +13896,7 @@
       "id": "C001-TS-0750",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1605,
+      "line": 1620,
       "title": "An existing symbolic link is checked on its target",
       "content_hash": "sha256:7630af01a8d958e2a384e5ee639b48e253eecef147a587f657848ad506290a41"
     },
@@ -13896,7 +13904,7 @@
       "id": "C001-TS-0751",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1621,
+      "line": 1636,
       "title": "A sibling directory with a common name prefix is outside",
       "content_hash": "sha256:e530fd77814803c2cb422164cdd077e0988a72c2d7cb64dbb6dc295c5d671496"
     },
@@ -13904,7 +13912,7 @@
       "id": "C001-TS-0752",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1899,
+      "line": 1960,
       "title": "Added and removed working directories",
       "content_hash": "sha256:4151fedfdc882c30dc1614a50fefe883ffbf991a4ab882d356af6824f884fa92"
     },
@@ -13912,7 +13920,7 @@
       "id": "C001-TS-0753",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1914,
+      "line": 1975,
       "title": "An untrusted shared file cannot add a working directory",
       "content_hash": "sha256:02d5c5e72c874789792f1bef2555d36ee6cb5ea56438caaf25fa8eeb5f9d90a3"
     },
@@ -13920,7 +13928,7 @@
       "id": "C001-TS-0754",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1926,
+      "line": 1987,
       "title": "Read-only file tools inside and outside",
       "content_hash": "sha256:b4ac649b781e5265b266f1f0f1e4a1a8d2f1a9eb442ff9c454f413961378fdf9"
     },
@@ -13928,7 +13936,7 @@
       "id": "C001-TS-0755",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1944,
+      "line": 2005,
       "title": "Protected writes per mode and rule",
       "content_hash": "sha256:b7faaa3a69c5634459bb9eb88f49ec6c518b25abe447139f3bcf9f756815cd2d"
     },
@@ -13936,7 +13944,7 @@
       "id": "C001-TS-0756",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1967,
+      "line": 2028,
       "title": "Each protected path prompts in acceptEdits",
       "content_hash": "sha256:d4786d860312f7b75a7d615a6dcbe15ce1f397370bb7b2f8eeb97066d9456c22"
     },
@@ -13944,7 +13952,7 @@
       "id": "C001-TS-0757",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2024,
+      "line": 2085,
       "title": "Look-alike names are not protected",
       "content_hash": "sha256:d659a1bb55af9cf88a2b6f77a7f32aa81ecb7f2fbdadd0b9276c2e093f4b96ae"
     },
@@ -13952,7 +13960,7 @@
       "id": "C001-TS-0758",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2040,
+      "line": 2101,
       "title": "Configuration in an added directory is ignored",
       "content_hash": "sha256:d60423a434c780007ab3ddd5d7001ed5f3e65c1eff677c91f33c2691d2ce30e9"
     },
@@ -13960,7 +13968,7 @@
       "id": "C001-TS-0759",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2055,
+      "line": 2116,
       "title": "Block reads outside",
       "content_hash": "sha256:3c4c5e83d9513113b7b3b647b2b4c00240fbd94dadd59f9c4bb0097dc58882a9"
     },
@@ -13968,7 +13976,7 @@
       "id": "C001-TS-0760",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2075,
+      "line": 2136,
       "title": "Block writes outside",
       "content_hash": "sha256:7513f771a7005f9b47570a840a050098118478e6a39ebe82d30a01d33be12cee"
     },
@@ -13976,7 +13984,7 @@
       "id": "C001-TS-0761",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2094,
+      "line": 2155,
       "title": "Read deny applied to search paths",
       "content_hash": "sha256:57e06e84acf9aa76d505724fb86b55404ba8752f48d0650bc8ca73b1eb576793"
     },
@@ -13984,7 +13992,7 @@
       "id": "C001-TS-0762",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2110,
+      "line": 2171,
       "title": "Denied files hidden from results",
       "content_hash": "sha256:dc7f78cfef0a6f3438fbf3dafeb358661a4e04a43d938c1a3c47670401d63d88"
     },
@@ -13992,7 +14000,7 @@
       "id": "C001-TS-0763",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2128,
+      "line": 2189,
       "title": "Callback arguments",
       "content_hash": "sha256:8d5cea0d669b6d323c722f9518b13fe7f826ca30cd29d64c61139557b5698d42"
     },
@@ -14000,7 +14008,7 @@
       "id": "C001-TS-0764",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2145,
+      "line": 2206,
       "title": "Applying the suggestion approves the repeated call",
       "content_hash": "sha256:6100daa962f56fdc94abb1a9e67178ebc0ddc882735d76de0e98ba6c09e3c4cc"
     },
@@ -14008,7 +14016,7 @@
       "id": "C001-TS-0765",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2391,
+      "line": 2452,
       "title": "Changed and unchanged input",
       "content_hash": "sha256:f187dab0ec0105cfd33005fd1e012396e8231669658e167445173d6693bc93a4"
     },
@@ -14016,7 +14024,7 @@
       "id": "C001-TS-0766",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2408,
+      "line": 2469,
       "title": "Invalid changed input",
       "content_hash": "sha256:189c5de1693d5ad7a002f736b7a7f89dca0c4db489b53e804ec42a636d405721"
     },
@@ -14024,7 +14032,7 @@
       "id": "C001-TS-0767",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2454,
+      "line": 2515,
       "title": "Deny message reaches the model and the application",
       "content_hash": "sha256:dd5b0caaf301c1668852b486e7086a4d2471ff287ebb8940d006b5e8867d4271"
     },
@@ -14032,7 +14040,7 @@
       "id": "C001-TS-0768",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2465,
+      "line": 2526,
       "title": "Interrupting deny",
       "content_hash": "sha256:41895fecb72d6d79319b87c5f67faefaa227c106182869badc32c38fba843ef0"
     },
@@ -14040,7 +14048,7 @@
       "id": "C001-TS-0769",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2476,
+      "line": 2537,
       "title": "A slow answer still counts",
       "content_hash": "sha256:74793a10f2d74d552c1080e4ac1d1daa9e20d43ecd408081a4b17909568a9ca1"
     },
@@ -14048,7 +14056,7 @@
       "id": "C001-TS-0770",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2488,
+      "line": 2549,
       "title": "Abandoned call while the callback waits",
       "content_hash": "sha256:5badc79f5201b654f5f5bd4a555cc0103aabab32c7d92d31f5a7f28528fdc76f"
     },
@@ -14056,7 +14064,7 @@
       "id": "C001-TS-0771",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2504,
+      "line": 2565,
       "title": "Callback error or panic",
       "content_hash": "sha256:03a567c2b46ca2a5a9abff702c7035215def2be411d21dd59604ad6810da1524"
     },
@@ -14064,7 +14072,7 @@
       "id": "C001-TS-0772",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2521,
+      "line": 2582,
       "title": "Each update kind applies",
       "content_hash": "sha256:04fa1db82b9686bc5905749401fcce3261db1a25c66bf8abe0900753d831405c"
     },
@@ -14072,7 +14080,7 @@
       "id": "C001-TS-0773",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2536,
+      "line": 2597,
       "title": "An update without a destination cannot be built",
       "content_hash": "sha256:bc0764ad1627d2feb974e36f8f7156f20211b46405ff32b776168f6ac641d979"
     },
@@ -14080,7 +14088,7 @@
       "id": "C001-TS-0774",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2585,
+      "line": 2646,
       "title": "Two identical calls in one assistant message",
       "content_hash": "sha256:2303aae5faff84f7fbbebeb579b8a78f99fded8dd3904a047430e49dbe98a54a"
     },
@@ -14088,7 +14096,7 @@
       "id": "C001-TS-0775",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2596,
+      "line": 2657,
       "title": "Saving a project or local update",
       "content_hash": "sha256:054a03d06fca08111fef2ed7740239554067ff2c75a1ecfa1aa34e36ef2293e7"
     },
@@ -14096,7 +14104,7 @@
       "id": "C001-TS-0776",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2615,
+      "line": 2676,
       "title": "Saving a user update",
       "content_hash": "sha256:a38060e96e7070721afecca0b8164ea6759b42c385aa3f7a0b88f13520cf50c9"
     },
@@ -14104,7 +14112,7 @@
       "id": "C001-TS-0777",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2628,
+      "line": 2689,
       "title": "A session update stays in memory",
       "content_hash": "sha256:1dffb15d49eade69be366d556f74dbb4b5843084fd793beb4dbb9f43356b18f9"
     },
@@ -14112,7 +14120,7 @@
       "id": "C001-TS-0778",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2639,
+      "line": 2700,
       "title": "Entry limit of one allow result",
       "content_hash": "sha256:f3a0cbe3a2c19875da7469150668d6fb76756b1b1fe4aa49ff00cc03374969fe"
     },
@@ -14120,7 +14128,7 @@
       "id": "C001-TS-0779",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2656,
+      "line": 2717,
       "title": "Unwritable storage directory",
       "content_hash": "sha256:a9723fe9ceb2b3c3bafd74be0bbb0eb178f43c3f8e8d16765500b2607bd3cdf6"
     },
@@ -14128,7 +14136,7 @@
       "id": "C001-TS-0780",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2668,
+      "line": 2729,
       "title": "A concurrent reader never sees partial content",
       "content_hash": "sha256:f87790e88de0090e716c0625e0febb017b857a6b42647f2970c9bfd70d2aeb8e"
     },
@@ -14136,7 +14144,7 @@
       "id": "C001-TS-0781",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2698,
+      "line": 2759,
       "title": "A process killed during a save leaves a valid file",
       "content_hash": "sha256:a312dccf0cee04b93ac30947d75d14cea12c2169cb7a919150c4357b45b0dac3"
     },
@@ -14144,7 +14152,7 @@
       "id": "C001-TS-0782",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2785,
+      "line": 2846,
       "title": "Permission-denied message fields",
       "content_hash": "sha256:8a7f64dc3e63a5b9e3204da7753926ef4234823a59dfdddf156796566f9a488d"
     },
@@ -14152,7 +14160,7 @@
       "id": "C001-TS-0783",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2795,
+      "line": 2856,
       "title": "Denials listed per turn",
       "content_hash": "sha256:6e26a19bb1e5046b2be627947a7bdcc02121c06486e878e43b0e7633ae86fb40"
     },
@@ -14160,7 +14168,7 @@
       "id": "C001-TS-0784",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1547,
+      "line": 1562,
       "title": "Letter case of a path rule follows the file system",
       "content_hash": "sha256:44e16ca2552a8c0d4102e2a256002f0bec710115958af38cda1f01bbb88d2bad"
     },
@@ -14168,7 +14176,7 @@
       "id": "C001-TS-0785",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1629,
+      "line": 1644,
       "title": "A new file under a linked directory is checked on the link's target",
       "content_hash": "sha256:fb3e98c1388381264d9675acf9d0fc0aa0909277feb3b17f7003c8c369007b05"
     },
@@ -14176,7 +14184,7 @@
       "id": "C001-TS-0786",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1646,
+      "line": 1661,
       "title": "A case variant of the working directory is inside it",
       "content_hash": "sha256:0397bf68748ef225736a3df043243e89c96febaa581f4202b03f2c9e8d689ce4"
     },
@@ -14184,7 +14192,7 @@
       "id": "C001-TS-0787",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2005,
+      "line": 2066,
       "title": "Letter case of protected names follows the file system",
       "content_hash": "sha256:0fd3a5ff8eca13d78bbbc363c88b5e3d7c52f14d6118b16be7cfb761e3aa6103"
     },
@@ -14192,7 +14200,7 @@
       "id": "C001-TS-0788",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2419,
+      "line": 2480,
       "title": "Changed input caught by <guard>",
       "content_hash": "sha256:3a4479f3f5a6e2a9dfd9b1cb0e5d34456eeeeece30d7f540016bb69545403a2e"
     },
@@ -14200,7 +14208,7 @@
       "id": "C001-TS-0789",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2442,
+      "line": 2503,
       "title": "Ask rules, protected paths and allow rules are not evaluated again",
       "content_hash": "sha256:9d0f6d4c3f2b914bfc5d8d464536cb16cbf22823d4703ad1085594a21ce1e93f"
     },
@@ -14208,7 +14216,7 @@
       "id": "C001-TS-0790",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2675,
+      "line": 2736,
       "title": "Two processes saving at the same moment lose no update silently",
       "content_hash": "sha256:9d7cf259467eab6b85530fa5d1e9d90b743bb7555b0c9c716d23a782ace8d695"
     },
@@ -14216,7 +14224,7 @@
       "id": "C001-TS-0791",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2689,
+      "line": 2750,
       "title": "An update lock held longer than 5 s keeps the update in the session only",
       "content_hash": "sha256:c25984345bc07fca2c9216e1e645bba9e2a10ab70b0393a54b01e73c03ed85be"
     },
@@ -14224,7 +14232,7 @@
       "id": "C001-TS-0792",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 423,
+      "line": 427,
       "title": "Step 1a: a read of the session's own spill file sits between deny and ask rules",
       "content_hash": "sha256:d778bd773ad0cb21426ab9b9aa4384f8ac69f650130c18df02ac74f7d0a1cdc9"
     },
@@ -14232,7 +14240,7 @@
       "id": "C001-TS-0793",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2346,
+      "line": 2407,
       "title": "Suggested update for <call>",
       "content_hash": "sha256:0b5e86557689dfb09ed82c784b85d07c66a4d515b58280cd63fc47796a667a5f"
     },
@@ -14240,7 +14248,7 @@
       "id": "C001-TS-0794",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2378,
+      "line": 2439,
       "title": "Accepting the suggestion approves that file and widens nothing else",
       "content_hash": "sha256:59253f9af86d5cd0429feaecbe9de02cf991aa00b8b1765bd98d72936a651729"
     },
@@ -14248,7 +14256,7 @@
       "id": "C001-TS-0795",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2709,
+      "line": 2770,
       "title": "<kind> with destination \"<dest>\" acts on its own layer",
       "content_hash": "sha256:53f024dcae1087f3d97252b6b98182336ea12ee1a41448c58d8fe4394d9f9900"
     },
@@ -14256,7 +14264,7 @@
       "id": "C001-TS-0796",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2732,
+      "line": 2793,
       "title": "A deny rule from <source> survives a <kind> update with destination \"<dest>\"",
       "content_hash": "sha256:0abcd5e3f8661be2a9ab236bebf78ef9708dbc92b6680545a985340eca38d426"
     },
@@ -14264,7 +14272,7 @@
       "id": "C001-TS-0797",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2749,
+      "line": 2810,
       "title": "A remove-directories update cannot drop <directory>",
       "content_hash": "sha256:0e627ef3aeddde9b19e4a88b2a5995431162e200cb6207cd11b0a7e666794afe"
     },
@@ -14272,7 +14280,7 @@
       "id": "C001-TS-0798",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2766,
+      "line": 2827,
       "title": "Reload at the start of turn 2 after <case>",
       "content_hash": "sha256:77b280d434c6876dbc90a6dd5d30b15d07033f24c09d0ad5ac4063c775a2ad31"
     },
@@ -14280,7 +14288,7 @@
       "id": "C001-TS-0799",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1566,
+      "line": 1581,
       "title": "A Read rule that names a directory covers every path below it: <rule> on <path>",
       "content_hash": "sha256:941598ea13e96881c3e6cb5f2d55c13b3995eb21085058538503424138cad3c5"
     },
@@ -19168,7 +19176,7 @@
       "id": "C001-TS-07501",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2542,
+      "line": 2603,
       "title": "A <kind> update with destination <destination> round-trips through its snake_case JSON form",
       "content_hash": "sha256:3541b893a6ed2614a6bc20201a0ff90c3be09ba4713aba74f5b3fdf26d0f1a9a"
     },
@@ -19176,7 +19184,7 @@
       "id": "C001-TS-07502",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2564,
+      "line": 2625,
       "title": "The JSON <case> fails deserialisation of a permission update",
       "content_hash": "sha256:bc4b52fd28bac96aca2b21b3ca0f376a8b96da2ed63bd7b8c5da468422585704"
     },
@@ -19184,7 +19192,7 @@
       "id": "C001-TS-07503",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 626,
+      "line": 630,
       "title": "A specifier with balanced parentheses parses",
       "content_hash": "sha256:c59e844c7fe743319b34465eaa3d82e25f445b1e841f4fb7c9e75a199f75c2d3"
     },
@@ -19192,7 +19200,7 @@
       "id": "C001-TS-07504",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2361,
+      "line": 2422,
       "title": "The suggestion for a <tool> call through a symbolic link holds a rule for each form",
       "content_hash": "sha256:b9c6e93ed215afce8b1c9ee9a14204814e09fcd0266fdbf00b3f7ce36e33e751"
     },
@@ -19200,7 +19208,7 @@
       "id": "C001-TS-07505",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2152,
+      "line": 2213,
       "title": "Accepting a two-rule suggestion approves the same <tool> call through a symbolic link",
       "content_hash": "sha256:9224cb5ef1ed8c08f760f54f994e6ac9296ed6578f5f82f860a929c8726ee441"
     },
@@ -19208,7 +19216,7 @@
       "id": "C001-TS-07507",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2314,
+      "line": 2375,
       "title": "A call that <sender> sent to the callback carries no suggestion",
       "content_hash": "sha256:ec316567e5105a06d52c785a579cc9d21cf65619a6c9ecfb7df0c1c41ca5e9d0"
     },
@@ -19216,7 +19224,7 @@
       "id": "C001-TS-07508",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 774,
+      "line": 778,
       "title": "A redirection does not hide a subcommand from a deny rule: \"<command>\"",
       "content_hash": "sha256:3c4e87dadc5c7b83c63533cf22b59cbc78982eeea1e8c110d62974c696f21eb5"
     },
@@ -19224,7 +19232,7 @@
       "id": "C001-TS-07509",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1080,
+      "line": 1095,
       "title": "A subcommand that keeps its leading assignment matches only the allow rule equal to its whole text: <rule> on \"<command>\"",
       "content_hash": "sha256:7337c2fc33e1b681b7cf776747e1787614dc663ea6c0c1f7a8920930b92662b9"
     },
@@ -19232,7 +19240,7 @@
       "id": "C001-TS-07510",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1114,
+      "line": 1129,
       "title": "An exact allow rule with the assignment does not lift a <kind> rule that matches the command",
       "content_hash": "sha256:ae150076edb6b37f9ce30702a0e4c29743fb4d901b9860a67272d2273eb3f861"
     },
@@ -19240,7 +19248,7 @@
       "id": "C001-TS-07511",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2169,
+      "line": 2230,
       "title": "Accepting the suggestion for the Bash call \"<command>\" approves the same call in turn 2",
       "content_hash": "sha256:b39d855251b62a71cc49221abc6997b82ce597c0a597296611db67a173a901fd"
     },
@@ -19248,7 +19256,7 @@
       "id": "C001-TS-07512",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2227,
+      "line": 2288,
       "title": "<call> reaches the callback with an empty suggestion list",
       "content_hash": "sha256:589bc023944301d301dc76cfb5d3ace52384d75a928431d29a7d2ad4eb5e73fa"
     },
@@ -19256,7 +19264,7 @@
       "id": "C001-TS-07513",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2265,
+      "line": 2326,
       "title": "A path with balanced parentheses gets its rule as written, and accepting it approves the same Read call in turn 2",
       "content_hash": "sha256:88b41264e6bf76c79d906d42b37b7e4fcb4a056622839cfc09531b2cb7626c22"
     },
@@ -19264,7 +19272,7 @@
       "id": "C001-TS-07514",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2286,
+      "line": 2347,
       "title": "The suggested rule for a path with braces escapes them: after accepting it, a turn 2 Read of \"<turn2>\"",
       "content_hash": "sha256:652b1365d86860e9e71a9f57ffc209df05749941c9f256a3a06d50c0a8877b14"
     },
@@ -19272,7 +19280,7 @@
       "id": "C001-TS-07515",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 690,
+      "line": 694,
       "title": "An evaluating construct or subcommand is approved only by the allow rule equal to its matching text: <rules> on \"<command>\"",
       "content_hash": "sha256:f19bf3750052222b0eaf2c33c4b557373e2a688e9064ae5bafae84ccc5f96ce2"
     },
@@ -19280,7 +19288,7 @@
       "id": "C001-TS-07516",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 728,
+      "line": 732,
       "title": "Accepting the suggestion for \"<command>\" under the allow rules <rules> approves the same call",
       "content_hash": "sha256:17a6c13dcfabe1cfddf7bab2b5611a2f645753906d4669bf3e1d3bb52e1927ab"
     },
@@ -19288,7 +19296,7 @@
       "id": "C001-TS-07517",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 797,
+      "line": 801,
       "title": "A substitution inside an expansion, an arithmetic header or a case is a subcommand for deny rules: \"<command>\"",
       "content_hash": "sha256:4a8e88e97cc62a37a7f16868c89054f1a5b1bced85a467e7cacdd4d340774f8a"
     },
@@ -19296,15 +19304,15 @@
       "id": "C001-TS-07518",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 823,
+      "line": 827,
       "title": "A substitution hidden in \"<command>\" needs its own approval under the allow rule \"Bash(echo *)\"",
-      "content_hash": "sha256:cd8b126039c9456b8bfecb72cc9b5dfc7309fa081992992c872b448656ee7660"
+      "content_hash": "sha256:8957d20638d3b9b74cb625488bfe0367e50668da5df644315e8014b634d2059d"
     },
     {
       "id": "C001-TS-07519",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 841,
+      "line": 848,
       "title": "A <kind> rule \"<rule>\" in mode <mode> applies to \"<command>\", which has no matching text",
       "content_hash": "sha256:d6f2992d0ede70ba0abc439d93b30e6d6abc4a6e3388a1fb32bff285d0dd1c17"
     },
@@ -19312,15 +19320,15 @@
       "id": "C001-TS-07520",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 882,
+      "line": 889,
       "title": "\"<inner>\" nested <levels> levels deep in <kind> under <rules>",
-      "content_hash": "sha256:cb1f6dd76339a0c639883644f0682e201afbfb5a61aa13776a6f830114de892b"
+      "content_hash": "sha256:425d98214849fafb7b8c4c99a34ed400a0f529bdbc69400c19899a043fea50fb"
     },
     {
       "id": "C001-TS-07521",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 954,
+      "line": 969,
       "title": "A wrapper option in another spelling does not hide a denied command: \"<command>\"",
       "content_hash": "sha256:347882d6e93c61dbf5db325ac672111242f7da54a6e5cc933b2fc122d1b3467c"
     },
@@ -19328,7 +19336,7 @@
       "id": "C001-TS-07522",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 978,
+      "line": 993,
       "title": "A <kind> rule \"Bash(rm -rf *)\" sees through quotes, escapes, exec and env: <command>",
       "content_hash": "sha256:b8680b54e34d16f29f3889f263df45025bc571035d3a029c376d62d71cf786c2"
     },
@@ -19336,7 +19344,7 @@
       "id": "C001-TS-07523",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1010,
+      "line": 1025,
       "title": "A <kind> rule \"<rule>\" is matched on the text as written: <command>",
       "content_hash": "sha256:cc1e39a63bf99c7d35e55e1f6e73c726a27f7595e268ae07a40fa04bd42c6377"
     },
@@ -19344,7 +19352,7 @@
       "id": "C001-TS-07524",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1147,
+      "line": 1162,
       "title": "A command in which the shell can evaluate a word is not read-only: \"<command>\"",
       "content_hash": "sha256:5a3e587765578bd09d9b5679e071ec5f67907518aa0ed2777a4f8c39ddf74134"
     },
@@ -19352,7 +19360,7 @@
       "id": "C001-TS-07525",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1181,
+      "line": 1196,
       "title": "Words the shell does not evaluate keep the command read-only: \"<command>\"",
       "content_hash": "sha256:9be2efbcc042953f88f3208af01787f297cabc74dea5b13888b75ada0485912b"
     },
@@ -19360,7 +19368,7 @@
       "id": "C001-TS-07526",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1200,
+      "line": 1215,
       "title": "A here-document whose body line is \"<line>\" <result>",
       "content_hash": "sha256:caeb62599878b84887e6dddaf7d88d59a32cae23d88415336f53697aed8555df"
     },
@@ -19368,7 +19376,7 @@
       "id": "C001-TS-07527",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1242,
+      "line": 1257,
       "title": "A word that is not literal names no known file: \"<command>\" in mode <mode>",
       "content_hash": "sha256:659978fdd8badd18048ed34b363bd761afd70ad0b307fbd2204a4e5f09e95920"
     },
@@ -19376,7 +19384,7 @@
       "id": "C001-TS-07528",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1266,
+      "line": 1281,
       "title": "Input that the check cannot see makes \"<command>\" not read-only",
       "content_hash": "sha256:ac3bbed02ecba316887d7ab8c3bba3dea6b1d19c6a04fbb08e6bf14ccb3096a6"
     },
@@ -19384,7 +19392,7 @@
       "id": "C001-TS-07529",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1300,
+      "line": 1315,
       "title": "Relative paths after a directory change that can be resolved stay read-only: \"<command>\" in mode <mode>",
       "content_hash": "sha256:660ac45ca4f28d8bbb98d00d64c21d6c3b394a87b5c3267175b4bd85efa7271c"
     },
@@ -19392,7 +19400,7 @@
       "id": "C001-TS-07530",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1319,
+      "line": 1334,
       "title": "Accepting the suggestion for \"<command>\" under <rules> approves the same call",
       "content_hash": "sha256:4f7f7196645e45e31b67b0db8910f050e5a3dc8fe55102b727f8fe77c43c7c3b"
     },
@@ -19400,7 +19408,7 @@
       "id": "C001-TS-07531",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1338,
+      "line": 1353,
       "title": "A listed option in another spelling, or a newly excluded option, keeps \"<command>\" out of the read-only set",
       "content_hash": "sha256:bac8fedcfd0cfe6a012684b7023acb274cdcab6ca391a74303d6e10e9be976d7"
     },
@@ -19408,7 +19416,7 @@
       "id": "C001-TS-07532",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1392,
+      "line": 1407,
       "title": "The repository check decides whether \"<command>\" is read-only when <state>",
       "content_hash": "sha256:519dfd8b45cb55bf6e61835eb07cf32f5878c182673d9626559333f0e58b2ff4"
     },
@@ -19416,7 +19424,7 @@
       "id": "C001-TS-07533",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1428,
+      "line": 1443,
       "title": "A bare repository that the model wrote cannot run its fsmonitor program without a prompt",
       "content_hash": "sha256:66a277c75147c016b9b85e7cf032ffe44d88b001ac0d3c5ddac62aa99660f64b"
     },
@@ -19424,7 +19432,7 @@
       "id": "C001-TS-07534",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1472,
+      "line": 1487,
       "title": "A redirection of a compound command or a function body, and a \">&WORD\" write, is a file access: \"<command>\"",
       "content_hash": "sha256:c36930df947c1377c61eecd0405214e3a50dfd16f0963f4717736fbbacef3dc5"
     },
@@ -19432,7 +19440,7 @@
       "id": "C001-TS-07535",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1502,
+      "line": 1517,
       "title": "A target that the shell does not open as a file asks with no suggestion: \"<command>\"",
       "content_hash": "sha256:5213ec1121fcf590a981698ec705b55855ffa6328f93b4038cf51e78bacf9595"
     },
@@ -19440,7 +19448,7 @@
       "id": "C001-TS-07536",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1655,
+      "line": 1670,
       "title": "A Windows name is checked as Windows opens it: a Write call on \"<path>\" in mode <mode>",
       "content_hash": "sha256:e0d498fd5417f092c1aec654e9065f6e62c027473b340e4d5eae4993f68374aa"
     },
@@ -19448,15 +19456,15 @@
       "id": "C001-TS-07537",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1814,
+      "line": 1833,
       "title": "A Git Bash path without a drive is checked as the file its mount table names: \"<command>\" under <rules>",
-      "content_hash": "sha256:acc2fbb1212437de9b4795b8ab2b38359eca194198d07dee7418260b7c4ca4d1"
+      "content_hash": "sha256:1ef240f66409d1930dc3a7fac92518f94acd9724345fc0c28012a2afcc0297da"
     },
     {
       "id": "C001-TS-07538",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1694,
+      "line": 1713,
       "title": "A leading \"~\" stands for the shell session's HOME, not the runtime's home directory: <call> under <rules>",
       "content_hash": "sha256:357df74acc0153e711c446d47932280fb8e9929c9360397f66fcdc18e88957bd"
     },
@@ -19464,7 +19472,7 @@
       "id": "C001-TS-07539",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1733,
+      "line": 1752,
       "title": "A quoted or escaped \"~\" is an ordinary character: <command> under <rules>",
       "content_hash": "sha256:4ef75fd44c08a9d598b615b3617db2b0869190d11570c9d5341b34cb73174603"
     },
@@ -19472,7 +19480,7 @@
       "id": "C001-TS-07540",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1753,
+      "line": 1772,
       "title": "A Bash word whose file cannot be determined is never checked as another file: \"<command>\" with <setup>",
       "content_hash": "sha256:e9110db7fcf731fd4cb857ebfd34a886a514c492582c1eb6db9919c9f13754a4"
     },
@@ -19480,7 +19488,7 @@
       "id": "C001-TS-07541",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1785,
+      "line": 1804,
       "title": "Accepting the suggestion for \"<command>\" with <home> approves the same call",
       "content_hash": "sha256:a9cca1167dd7a064b0f1b60f35616e2435d7e6961ece0eb9cc02e6d7007d8c9e"
     },
@@ -19488,7 +19496,7 @@
       "id": "C001-TS-07542",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1878,
+      "line": 1904,
       "title": "The session asks its Git Bash for the mount table and HOME <times>",
       "content_hash": "sha256:7ea42d4bf9448a735e5fb0c33ac175f8f87ef4e5a21b4bde41146ebabb9577cf"
     },
@@ -19496,7 +19504,7 @@
       "id": "C001-TS-07543",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1837,
+      "line": 1863,
       "title": "On Windows, a Bash word whose file the mount table cannot give is never checked as another file: \"<command>\" with <setup>",
       "content_hash": "sha256:6814b9a8d9730b7fc0e93324b3ea83bd1173da46de2c1b53d2f0a0746a0f35a4"
     },
@@ -19504,9 +19512,17 @@
       "id": "C001-TS-07544",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1861,
+      "line": 1887,
       "title": "Accepting the suggestion for \"<command>\", a Git Bash target without a drive, approves the same call",
       "content_hash": "sha256:417e0fc566dd2bf400f721c53c2f51588746ee03ac1cf04ba463d9778104f1d0"
+    },
+    {
+      "id": "C001-TS-07545",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
+      "line": 1922,
+      "title": "The mount lines of the session query are split from the right, and an ambiguous line leaves no table: \"<command>\" under <rules>",
+      "content_hash": "sha256:fdfed4864e81a878d797812241ae01231f014309d7621896f3f4cc59552d6c94"
     },
     {
       "id": "C001-US-0101",
@@ -24379,6 +24395,11 @@
     },
     {
       "from": "C001-AC-0773.1",
+      "to": "C001-T-134",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0773.1",
       "to": "C001-TS-07538",
       "relation": "scenario-of"
     },
@@ -24460,6 +24481,11 @@
     {
       "from": "C001-AC-0774.1",
       "to": "C001-TS-07544",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0774.1",
+      "to": "C001-TS-07545",
       "relation": "scenario-of"
     },
     {
@@ -50115,6 +50141,66 @@
     {
       "from": "C001-RISK-031",
       "to": "C001-T-135",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-031",
+      "to": "C001-TC-109",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-031",
+      "to": "C001-TC-112",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-COMP-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-IF-011",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-NFR-009",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-REQ-0729",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-RISK-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-T-039",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-T-094",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-T-134",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-TC-110",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-032",
+      "to": "C001-TS-07520",
       "relation": "references"
     },
     {
@@ -78115,11 +78201,6 @@
     {
       "from": "C001-T-134",
       "to": "C001-AC-0729.1",
-      "relation": "references"
-    },
-    {
-      "from": "C001-T-134",
-      "to": "C001-AC-0729.1",
       "relation": "satisfies"
     },
     {
@@ -78146,6 +78227,11 @@
       "from": "C001-T-134",
       "to": "C001-AC-0749.1",
       "relation": "satisfies"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-AC-0773.1",
+      "relation": "references"
     },
     {
       "from": "C001-T-134",
@@ -78195,6 +78281,11 @@
     {
       "from": "C001-T-134",
       "to": "C001-M-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-M-05",
       "relation": "references"
     },
     {
@@ -78295,6 +78386,16 @@
     {
       "from": "C001-T-134",
       "to": "C001-RISK-031",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-RISK-032",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-RISK-032",
       "relation": "references"
     },
     {
@@ -78500,6 +78601,11 @@
     {
       "from": "C001-T-134",
       "to": "C001-TS-07518",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-TS-07518",
       "relation": "verified-by"
     },
     {
@@ -78605,6 +78711,11 @@
     {
       "from": "C001-T-134",
       "to": "C001-TS-07538",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-TS-07538",
       "relation": "verified-by"
     },
     {
@@ -78660,6 +78771,16 @@
     {
       "from": "C001-T-134",
       "to": "C001-TS-07544",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-TS-07545",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-134",
+      "to": "C001-TS-07545",
       "relation": "verified-by"
     },
     {
@@ -86055,6 +86176,11 @@
     {
       "from": "C001-TC-113",
       "to": "C001-TS-07544",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-113",
+      "to": "C001-TS-07545",
       "relation": "references"
     },
     {

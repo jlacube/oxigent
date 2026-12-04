@@ -1085,3 +1085,40 @@ Architect's fix pass on CR-76 to CR-91: CR-77 turned out to be a behaviour chang
 - **Sources:** CR-77, C001-REQ-0706, C001-REQ-0729, C001-REQ-0736, C001-REQ-0703, state machine §3, `engine.rs` `Inner::bash_call`
 - **Answer:** Bypass approves them, as built (Recommended)
 - **Extracted instructions:** none
+
+## Round 39 — 2026-12-05
+
+Revision for the defects C001-T-134 raised (D-038, D-039, D-040, D-041). Facts the conductor records without a question, as observed in the C001-T-134 step 1c run (critic CR-97): Git for Windows mounted `/tmp` on the Windows user's temporary directory (`usertemp`), not on the TMP/TEMP of the started shell; `/cygdrive` is neither listed nor opened as a drive (D-038). For D-039 the spec says "may evaluate", and the rule is unchanged (P-01's request, 2026-12-05).
+
+### Q-mountparse-01 — On Git for Windows, the session query's mount lines (from /proc/mounts) write spaces raw: 'C:/Program Files/Git / ntfs binary,noacl,auto 1 1'. Both the Windows path and the mount point could contain spaces. How should oxigent parse a mount line?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (conductor)
+- **Why it matters:** decides C001-IF-011 §8 "Git Bash paths without a drive" item 3 and unblocks D-021 and the Windows rows of C001-TC-113 (C001-T-134).
+- **Options:**
+  1. Split right, refuse ambiguity (Recommended) — drop the four fixed fields from the right (type, options, two numbers) and decode `\040`-style escapes if present; split the rest at the one space followed by `/` that leaves a drive or UNC path on the left; if more than one split fits, the table counts as unavailable (§8 item 6).
+  2. Mount point has no spaces — the last token before the four fields is the mount point; a user `/etc/fstab` mount point with a space maps to the wrong file.
+- **Rejected:** parse the output of the `mount` program — an external program, and just as ambiguous; one `cygpath` call per path — one process per path.
+- **Sources:** D-038, C001-IF-011 §8, C001-T-134 step 1c
+- **Answer:** Split right, refuse ambiguity (Recommended)
+- **Extracted instructions:** none
+
+### Q-casenesting-01 — D-040: brush-parser 0.5.0 takes exponential time on nested 'case' (16 levels: 3 s, 20 levels: 50 s in a debug build). The 64-level bound still lets one Bash call hang the permission check for hours. What should the spec do?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (conductor)
+- **Why it matters:** decides C001-IF-011 §4.1 "Nesting bound" (C001-REQ-0729, C001-NFR-009) and C001-TS-07520.
+- **Options:**
+  1. Each case counts 8 levels (Recommended) — at most 8 nested `case` commands fit (about 0.05 s in a debug build); deeper is unparseable; new C001-TS-07520 rows at 8 and 9.
+  2. Time limit on the parse — a thread cannot be stopped, so an abandoned parse keeps a core busy, possibly for hours.
+  3. Accept the risk (RK entry) — a model-written command can still stall the permission check.
+- **Rejected:** patch or fork brush-parser — a fork to maintain.
+- **Sources:** D-040, D-031, C001-IF-011 §4.1, C001-TS-07520
+- **Answer:** Each case counts 8 levels (Recommended)
+- **Extracted instructions:** none
+
+### Q-ts07518rows-01 — D-041: TS-07518 rows 2 and 3 expect the suggestion 'Bash(id)', but 'id' is in the §5 read-only set, so it is approved silently and never suggested. Which should change?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-TS-07518 rows 2 and 3 are `#[ignore = "D-041"]` in C001-T-134.
+- **Options:**
+  1. Use make in rows 2 and 3 (Recommended) — `$(make)` is not read-only, so the rows test what they meant to; the read-only set stays.
+  2. Drop id from read-only set — the rows hold as written; other scenarios relying on `id` would need re-checking.
+- **Sources:** D-041, C001-TS-07518, C001-IF-011 §5, §9
+- **Answer:** Use make in rows 2 and 3 (Recommended)
+- **Extracted instructions:** none
