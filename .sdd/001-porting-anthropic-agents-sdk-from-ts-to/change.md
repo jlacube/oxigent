@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 10-spec
+phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:62b4fb0f1a23f706ca2f12fd5189783ad85232498dbb506da24a1d67bce0b542", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
-  20-plan: { status: stale, approved_hash: "sha256:95eddf5f24397a35e2986ec0e4198512a3afec3003ece5daf63b23f05c35d76f", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:ae0effb52f00a673b3cf8531053d3a9db8cf9d2c973295496222fdfd86acfeca", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -91,3 +91,5 @@ waivers: []
 | 2026-12-04 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-05 | G2 (spec) | **Revise** | "D-038, D-039, D-040, D-041 raised by C001-T-134: Git Bash session query format and /tmp source (IF-011 §8), case nesting parse time (IF-011 §4.1), TS-07518 rows naming a read-only command, unset subscript wording (IF-011 §4.2)" | none | unavailable |
 | 2026-12-05 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-05 | G3 (plan) | **Revise** | "D-038 to D-041 (spec G2 2026-12-05): C001-T-134 remaining steps, C001-RISK-032, C001-TC-109/110/113 rows, handoff order" | none | unavailable |
+| 2026-12-05 | G3 (plan) | **Approved** | "Approve" | none | unavailable |

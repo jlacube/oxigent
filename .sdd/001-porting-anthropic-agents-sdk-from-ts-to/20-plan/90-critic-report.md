@@ -4,9 +4,139 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-133, C001-T-134, C001-T-135, C001-T-085, C001-T-101, C001-T-130, C001-T-120, C001-T-121, C001-T-045, C001-T-048, C001-T-052, C001-T-122, C001-TC-109, C001-TC-110, C001-TC-111, C001-TC-112, C001-TC-113, C001-TC-114, C001-TC-115, C001-TC-116, C001-TC-035, C001-TC-037, C001-TC-038, C001-TC-039, C001-TC-040, C001-TC-043, C001-TS-07508, C001-TS-07509, C001-TS-07510, C001-TS-07511, C001-TS-07512, C001-TS-07513, C001-TS-07514, C001-TS-07515, C001-TS-07516, C001-TS-07517, C001-TS-07518, C001-TS-07519, C001-TS-07520, C001-TS-07521, C001-TS-07522, C001-TS-07523, C001-TS-07524, C001-TS-07525, C001-TS-07526, C001-TS-07527, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-TS-07531, C001-TS-07532, C001-TS-07533, C001-TS-07534, C001-TS-07535, C001-TS-07536, C001-TS-07537, C001-TS-07538, C001-TS-07539, C001-TS-07540, C001-TS-07541, C001-TS-07542, C001-TS-07543, C001-TS-07544, C001-TS-0711, C001-TS-0712, C001-TS-0732, C001-TS-0743, C001-TS-0747, C001-TS-0756, C001-AC-0706.1, C001-AC-0723.1, C001-AC-0726.1, C001-AC-0727.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0730.1, C001-AC-0732.1, C001-AC-0733.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0736.1, C001-AC-0738.1, C001-AC-0742.1, C001-AC-0749.1, C001-AC-0773.1, C001-AC-0774.1, C001-REQ-0706, C001-REQ-0723, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0738, C001-REQ-0740, C001-REQ-0742, C001-REQ-0749, C001-REQ-0773, C001-REQ-0774, C001-IF-011, C001-IF-001, C001-COMP-005, C001-COMP-012, C001-COMP-014, C001-COMP-016, C001-DOD-007, C001-M-05, C001-M-06, C001-RISK-002, C001-RISK-005, C001-RISK-006, C001-RISK-029, C001-RISK-031, C001-RB-001]
+reviewed_ids: [C001-T-134, C001-T-133, C001-T-135, C001-T-085, C001-T-039, C001-T-094, C001-T-048, C001-T-052, C001-T-122, C001-TC-109, C001-TC-110, C001-TC-111, C001-TC-112, C001-TC-113, C001-TC-115, C001-TC-037, C001-TC-043, C001-TS-07518, C001-TS-07520, C001-TS-07524, C001-TS-07533, C001-TS-07537, C001-TS-07538, C001-TS-07539, C001-TS-07540, C001-TS-07541, C001-TS-07542, C001-TS-07543, C001-TS-07544, C001-TS-07545, C001-TS-0711, C001-TS-0712, C001-AC-0706.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0773.1, C001-AC-0774.1, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0733, C001-REQ-0736, C001-REQ-0738, C001-REQ-0749, C001-REQ-0773, C001-REQ-0774, C001-NFR-009, C001-IF-011, C001-COMP-005, C001-COMP-016, C001-M-05, C001-RISK-029, C001-RISK-031, C001-RISK-032, C001-RB-001]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — plan update for D-038 to D-041 (2026-12-05)
+
+### Scope and checks
+
+**Scope.** Focused re-review of the 20-plan changes made after G2 was approved again on 2026-12-05 (commit 2ba3b31, which closed 10-spec questions-log Round 39: Q-mountparse-01, Q-casenesting-01 and Q-ts07518rows-01, with D-039 a wording change only). The changes were committed with 2ba3b31 or sit in the working tree:
+- C001-T-134: its status; the "Status" and "Size after Round 39" bullets; Targets; preconditions; the remaining steps 10, 3, 2, 12 and 13; "Done when". `verified_by` adds C001-TS-07545 and `risk_refs` adds C001-RISK-032.
+- `70-risks.md`: C001-RISK-032 is new; C001-RISK-029 and C001-RISK-031 are updated.
+- `handoff.md`: "Schema copies", the Bash-defects rule (state on 2026-12-05, rules 1, 2 and 7) and the C001-M-05 gate.
+- `60-test-plan.md`: the §1 counts, C001-TC-109, C001-TC-110 and C001-TC-113, the CAP-07 platform-tag row, the C001-M-07 exit, §11 item 73, and the §12 prose and row.
+- `10-strategy.md`: the §4.5 prose and its Round 39 row, and §6.
+
+C001-T-133 changes only its status and report (done in 44b19d0). The review also covers the IDs linked to these changes; the set is in the frontmatter. CR-36 to CR-43 are re-verified (status lines in their section). P-01's Round 39 answers are taken as final. Known and not reported: "23 whole scenarios" in the description of C001-RISK-031.
+
+**Checks run.**
+- `sdd lint 001 --phase 20-plan --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 459 REQ, 16 NFR, 135 tasks, 1012 of 1012 TS mapped); 4 open items.
+- `git diff --stat ad8e7e2 -- 20-plan`: 7 files, 132 insertions, 61 deletions (`80-traceability.md` is generated). `git diff --stat` of the working tree: `10-strategy.md` and the T-134 "Size" bullet.
+- Code state (data, read-only git): `git show --stat` of 22615f0, 0e311e5, 081be51 and 124258d; `git show 124258d -- .github/workflows/ci.yml`; `git log` with dates; `git status --short`; `crates/oxigent-core/tests/bash_readonly_eval.rs` at HEAD.
+- Read in full: C001-T-134 and C001-T-135; the diffs above; `handoff.md:124-187` and `:232`; `10-strategy.md:98-103`, `:241-266` and `:336-455`; `00-index.md:20-34`; `75-rollout.md:72-91`.
+- Spec text (data): `permission-rules.md` §4.1 (`:101-167`), §4.2 (`:169-300`), §5 "Words the shell evaluates" (`:910-979`) and §8 (`:1192-1390`); CAP-07 `acceptance.md:820-929`, `:1694-1955` and `:2955-2973`; `questions-log.md:1089-1124`; `nfr.md:112-120`; the defects in `change.md:15-56`.
+- **Not verifiable here:** how the Git for Windows of the `windows-latest` image writes `/proc/mounts` and mounts `/tmp` (D-038 was seen in a local `win-gb` run, `change.md:53`); the parse time of 8 nested `case` commands.
+
+### Summary
+
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 5 |
+
+| Finding | Severity | Owner |
+|---|---|---|
+| CR-44 | minor | planner |
+| CR-45 | minor | planner; test designer |
+| CR-46 | minor | test designer; planner |
+| CR-47 | minor | planner |
+| CR-48 | minor | planner; test designer |
+
+### CR-44 — The resume record of C001-T-134 misses commit 124258d: step 12 is listed as remaining though done, the "uncommitted changes" do not exist, and the overrun judgement rests on "three commits within the hour"
+- **Severity:** minor
+- **Refs:** C001-T-134, C001-RISK-031, C001-TC-110, C001-TC-113, C001-M-05
+- **Evidence:**
+  - The task file names no commit for D-022 and lists step 12 as remaining: "D-022 is done on Linux and macOS. Remaining, in this order: …; then steps 12 and 13." — `20-plan/50-tasks/T-134-bash-path-resolution-and-matching.md:34`. And: "12. Add the release-build step to the `test` job (remaining: none of the three commits above changes `.github/workflows/ci.yml`)." — `T-134…:110`.
+  - Commit 124258d is "C001-T-134: D-022 the shell session's HOME for a leading ~ of Bash path words; CI release step for bash_nesting", dated 2026-12-05 00:17, before the G2 commit 2ba3b31 at 00:34 (data from `git show 124258d`). It changes `.github/workflows/ci.yml | 2 +`, adding "name: Bash nesting bound in a release build (C001-TC-110, C001-T-134; defect D-031)" and "run: cargo test --release -p oxigent-core --test bash_nesting". It also adds "TC-113 tilde rows (TS-07538 to TS-07541; Windows blocks wait for D-021/D-038)" (`crates/oxigent-it/tests/bash_shell_paths.rs | 372 +++`), and changes `start.rs`, `redirect.rs`, `readonly.rs`, `model.rs` and `engine.rs`.
+  - Step 2 records only "Done for C001-TC-109 to C001-TC-112 (0e311e5)" (`T-134…:90`). The Targets rows of `start.rs` and the tilde part of `redirect.rs` (`:62`, `:58`) are not marked done.
+  - "The implementer's uncommitted changes on branch `c001-m-05-sessions` stay theirs; the task resumes from them." — `T-134…:77`; "The uncommitted changes in the working tree of branch `c001-m-05-sessions` belong to the implementer of C001-T-134; leave them to that implementer." — `handoff.md:151-152`. But `git status --short` lists only files under `.sdd/` and `.claude/`: no code change is uncommitted.
+  - "C001-T-134 has used well under one: it started on 2026-12-04 at 17:37 and its three commits followed within the hour." — `T-134…:44`. In `git log`, 5af8b50 "C001-T-134 in progress" is at 2026-12-04 17:37:48 and 124258d at 2026-12-05 00:17:27, 6 h 40 min later. The status of C001-RISK-031 (`70-risks.md:49`) and the hand-off state (`handoff.md:141-143`) also name only 22615f0, 0e311e5 and 081be51.
+- **Why it matters:** the hand-off sends the implementer to this record ("Its task file lists what is done and what remains", `handoff.md:149`); step 12 as written invites a second release-build step, and the precondition tells the implementer to resume from changes no longer in the working tree. 124258d commits the TC-113 tilde tests together with the D-022 fix; step 2 requires that rows failing on the code as built be recorded, and nothing says where the D-022 outcome is. P-01 decides at G3 whether the task stays whole (Q-t134size-01, C001-RISK-031) on the time used; the stated basis leaves out the commit 6 h 40 min after the start.
+- **Suggested fix:** in T-134, name 124258d in the "Status" bullet (D-022 on Linux and macOS, the Linux and macOS rows of C001-TS-07538 to C001-TS-07541 in C001-TC-113, the release-build step); mark step 12 done (124258d) and the Linux and macOS part of step 9, step 2 and the `start.rs` and `redirect.rs` Targets rows "done in 124258d"; state where the task report records the D-022 test-first outcome; replace the "uncommitted changes" sentences (`T-134…:77`, `handoff.md:151-152`) with "the task resumes from 124258d"; restate the time used in `T-134…:44` and in the status of C001-RISK-031 (in progress since 2026-12-04 17:37; last commit 2026-12-05 00:17), and add 124258d to the hand-off state (`handoff.md:141-143`).
+- **Status:** fixed 2026-12-05 by the planner (T-134 Status bullet, time used, "resumes from 124258d", done marks on Targets rows and steps 2, 9 and 12, D-022 test-first record; `handoff.md:141-153`; C001-RISK-031 status); not re-verified
+
+### CR-45 — Two rules for the `shell_confirm_` test of the D-039 form: C001-T-134 keeps recording, C001-TC-111 asserts once the defect is decided
+- **Severity:** minor
+- **Refs:** C001-T-134, C001-TC-111, C001-REQ-0727, C001-REQ-0733, C001-TS-07524
+- **Evidence:**
+  - "**D-039 (no code change):** … `unset 'a[$(id)]'` stays an evaluating subcommand; the `shell_confirm_` test of that form keeps recording its outcome instead of asserting it (step 1 (a) outcome rule), and the report notes that D-039 needed no code." — `T-134…:98`. Hand-off rule 2 agrees: "and that shell's test records instead of asserting" (`handoff.md:157-159`).
+  - "the test records that outcome and prints a notice instead of failing, and the task report raises it to the conductor, until the D-023 defect record decides that form for that shell; from then on the test asserts the decided outcome." — C001-TC-111, `60-test-plan.md:204`; §11 item 72 the same (`:1527-1528`).
+  - The decision exists: "bash evaluates the subscript of `unset 'a[$(id)]'` only when `a` already is an indexed or associative array (defect D-039, bash 5.2.26), and the same command can create that array first (`a=(x); unset 'a[$(id)]'`), so the subcommand counts as evaluating whatever the shell's variables" — `10-spec/50-interfaces/permission-rules.md:252-256`.
+  - C001-TC-111's list of forms names no `unset` form (`60-test-plan.md:204`). The group as built runs two: `("unset", format!("unset '{SUB}'"), &["bash", "zsh"])` and `"unset (array)", format!("a=(1); unset '{SUB}'")` (`crates/oxigent-core/tests/bash_readonly_eval.rs:61-64` at HEAD, data). Its `fn confirm` (`:91`) prints one line per form, including "NOTICE: listed for this shell but did not run its substitution" (`:107`); the first `assert` in the file is at `:223`, in the scenario tests.
+- **Why it matters:** two contradicting rules for the same test; under C001-T-134's rule no test of the group can fail, and the group that C001-TC-111 names "the evidence for the rows of C001-TS-07524" gives no regression signal for the case §4.2 item 3 rests on (an array created in the same command).
+- **Suggested fix:** one rule in T-134 step 7, hand-off rule 2 and the C001-TC-111 row; recommended, following C001-TC-111: name both `unset` forms in C001-TC-111; on Git Bash (the bash 5.2.26 that §4.2 item 3 names) assert that `a=(x); unset 'a[$(…)]'` creates the marker; keep recording the bare form with the shell's version on every leg.
+- **Status:** fixed 2026-12-05 by the planner (T-134 step 7, `handoff.md:157-163`) and the test designer (C001-TC-111, §11 items 72 and 73): on `win-gb` the array form `a=(1); unset 'a[$(…)]'` is asserted to run its substitution; the bare form is recorded on every leg; not re-verified
+
+### CR-46 — Check (f) of C001-TC-113 now asserts two facts that C001-IF-011 §8 item 3 leaves open: raw spaces only, and `/tmp` on the `usertemp` directory
+- **Severity:** minor
+- **Refs:** C001-TC-113, C001-T-134, C001-REQ-0774, C001-AC-0773.1, C001-IF-011
+- **Evidence:**
+  - Check (f): "and, as item 3 states after D-038, the spaces and `/tmp`: the line of `/` names the Git installation directory with its spaces written as they are (`C:/Program Files/Git` on the runner), and with `TMP` and `TEMP` of the session's environment set to a directory `<T>/<U> t` the `/tmp` line carries the option `usertemp` and names `<T>`, the Windows user's temporary directory, not `<T>/<U> t`." and "A difference from item 3 fails the test, and the task reports it to the conductor as a defect of C001-IF-011 before the mapping is written" — `60-test-plan.md:206`. §11 item 73: "Checks (f) and (g) of C001-TC-113 assert the format and the `/cygdrive` outcome that step 1 found (D-038)" (`:1541-1542`).
+  - Item 3 allows both spellings of a space: "Git For Windows writes a space inside the Windows path or the mount point as it is (…; defect D-038), and another build may escape it." — `permission-rules.md:1233-1235`. It records `/tmp` as an observation only: "In the run of C001-T-134 step 1c (D-038), Git for Windows' `/tmp` mount (option `usertemp`) named the Windows user's temporary directory although the started shell's `TMP` and `TEMP` named another directory. The mapping does not depend on where `/tmp` is mounted: it takes every mount as the table gives it." — `:1249-1252`.
+  - The observation came from a "local win-gb run of C001-T-134 step 1c" (`change.md:53`); the CI's Git for Windows is the image's ("# windows-latest ships Git for Windows, so its Bash is present (Q-winshell-01).", `.github/workflows/ci.yml:67`, data).
+  - The task text turns the observation into a property: "`<T>` of C001-AC-0773.1 is the `usertemp` directory" (`T-134…:40`); "`/tmp` is the `usertemp` directory, never derived from TMP or TEMP" (`:108`). The spec says "`<T>` comes from `cygpath -m /tmp` whatever that mount is" (`acceptance.md:1703`).
+- **Why it matters:** on a Git for Windows that escapes spaces, or mounts `/tmp` from the started shell's `TMP`, check (f) fails although item 3 holds and the parser maps correctly; the `test` job turns red on `win-gb` and blocks the C001-M-05 exit, and the stated route (a defect against C001-IF-011) would target a section that already allows that output. Check (g) is different: whether `/cygdrive/c/…` opens `C:\…` changes the file the engine checks (rows 6 and 7 of C001-TS-07537), so asserting it is right.
+- **Suggested fix:** in (f), assert only what item 3 requires: the record kinds and their order; for each mount line with at least six fields, its last four fields; no line that more than one split fits; an entry for `/`; a space inside a field written raw or as `\040`. Print the `/` line, and the `/tmp` line with its options under `TMP` and `TEMP` set to `<T>/<U> t`, for the task report, without asserting them. Reword `T-134…:40` and `:108` to the spec's terms.
+- **Status:** fixed 2026-12-05 by the test designer (C001-TC-113 check (f), §11 item 73) and the planner (T-134 :40, :68, :93, :108); not re-verified
+
+### CR-47 — The D-040 record of the analysis time has no outcome rule, and C001-RISK-032 quotes an estimate as the time of 8 nested `case` commands
+- **Severity:** minor
+- **Refs:** C001-RISK-032, C001-T-134, C001-REQ-0729, C001-TS-07520, C001-NFR-009
+- **Evidence:**
+  - Step 3: "Rows 8, 18 and 19 of C001-TS-07520 pass on a 2 MiB stack in the debug and the release build; the report records the analysis time of 8 nested `case` commands in both builds (C001-RISK-032)." — `T-134…:94`; "Done when": "and the report records the analysis time of 8 nested `case` commands in both (D-040)" (`:127`).
+  - C001-RISK-032 (`70-risks.md:50`): description "each `case` counts 8 levels, so at most 8 nested `case` commands reach the parser (about 0.05 s in a debug build)"; trigger "a report finds a text inside the nesting bound whose analysis takes more than 1 s in a release build"; mitigation "A further slow construct is raised as a defect against C001-IF-011 §4.1 (`sdd defect add`), not fixed silently".
+  - The 0.05 s is the estimate in the option P-01 chose (`10-spec/questions-log.md:1108`). D-040 measured another form: "'( case x in a) …;; esac )' nested 12 levels takes 0.36 s, 16 levels 3.1 s, 20 levels 50 s" (`change.md:55`); the bound still admits 7 steps of that form ("9 levels per step, is unparseable from its 8th step on", `permission-rules.md:166-167`).
+- **Why it matters:** the record that closes D-040 has no pass or fail rule; if 8 nested `case` commands, or 7 steps of the measured form (63 levels), take more than the trigger's 1 s, the task does not say whether D-040 closes or a defect is raised, and the mitigation covers only a "further" construct. The figure in the risk reads as a measurement, but no run has made it.
+- **Suggested fix:** in step 3 and "Done when", record the analysis time of 8 nested `case` commands and of 7 steps of `( case x in a) …;; esac )`, in the debug and the release build; when either takes more than 1 s in the release build, raise a defect against C001-IF-011 §4.1 before D-040 closes; in C001-RISK-032, mark "about 0.05 s" as the estimate of Q-casenesting-01, to be replaced by the figure in the C001-T-134 report.
+- **Status:** fixed 2026-12-05 by the planner (T-134 step 3 and "Done when"; C001-RISK-032) and the test designer (C001-TC-110 data, C001-M-05 exit row); not re-verified
+
+### CR-48 — Records lag Round 39: the C001-M-05 exit of `10-strategy.md` §3, the index, the §4.5 heading, the rollout note and C001-RISK-031 still end at D-037, and no exit names the D-040 time record
+- **Severity:** minor
+- **Refs:** C001-M-05, C001-T-134, C001-RISK-031, C001-RB-001, C001-REQ-0773
+- **Evidence:**
+  - "the spec revision for D-012, D-013 and D-019 to D-037 is done with G2 and G3 approved again" and "and the conductor has closed D-012, D-013 and D-019 to D-037 (Q-redirfix-01)" — `10-strategy.md:101`. The hand-off gate goes to D-041 (`handoff.md:232`), and hand-off rule 7 points to §3 for D-041 (`handoff.md:185-186`).
+  - The three exits (`10-strategy.md:101`, `handoff.md:232`, `60-test-plan.md:501`) name the D-023, D-031, session-query, `/cygdrive` and D-037 outcomes; none names "the analysis time of 8 nested `case` commands", which "Done when" requires (`T-134…:127`).
+  - "C001-T-135 (read paths, Q-readonlypaths-01) follow it and fix D-019 and D-021 to D-037" — `00-index.md:28`. "### 4.5 Spec revision of 2026-12-04 (defects D-012, D-013 and D-019 to D-037)" — `10-strategy.md:241`.
+  - The rollout note "### Fix of D-012, D-013 and D-019 to D-037 in `v0.1.0-alpha.5`" (`75-rollout.md:74-86`) names neither that a command with more than 8 nested `case` commands now asks (D-040) nor that on Windows a mount line that two splits fit leaves the session without mount table and `HOME` (D-038, item 6).
+  - "C001-T-134 carries thirteen defects (D-037 added by the critic's re-review)" — `70-risks.md:49`; with D-038 to D-041 it carries seventeen.
+  - The §12 row lists "C001-REQ-0728, C001-REQ-0729, C001-REQ-0774; C001-AC-0774.1" (`60-test-plan.md:1682`), omitting C001-REQ-0773 and C001-AC-0773.1, which the §4.5 row lists (`10-strategy.md:266`) and whose error cell row 7 of C001-TS-07545 fills (`acceptance.md:2968-2969`).
+- **Why it matters:** the test plan holds that "`10-strategy.md` §3 and the hand-off gates name the same set" (`60-test-plan.md:329`); a gate check against §3, where rule 7 sends the reader, misses D-038 to D-041 and the D-040 record. The CHANGELOG of `v0.1.0-alpha.5` would leave out two behaviour changes users meet.
+- **Suggested fix:** `10-strategy.md:101`: add the Round 39 revision, "D-019 to D-041", and the D-040 time record (also in `handoff.md:232` and `60-test-plan.md:501`); `00-index.md:28`: "D-019 and D-021 to D-041"; `10-strategy.md:241`: name the Round 39 revision in the heading; `75-rollout.md:74-86`: "D-019 to D-041" plus the two behaviour changes; `70-risks.md:49`: "seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself)", with "24 whole scenarios"; `60-test-plan.md:1682`: add C001-REQ-0773 and C001-AC-0773.1.
+- **Status:** fixed 2026-12-05 by the planner (`10-strategy.md:101` and §4.5 heading, `handoff.md:236`, `00-index.md:28`, `75-rollout.md:74-91`, C001-RISK-031) and the test designer (`60-test-plan.md` C001-M-05 exit and §12 row); not re-verified. Left: T-085, T-101, T-133, T-135 and `10-strategy.md:342`, `:419` still say "D-019 to D-037" where they describe the first revision (T-101:44 lists the defects to close before the archive)
+
+### Brief-specific checks
+
+1. **Agreement with the approved spec (pass, except CR-45 and CR-46).** §4.1: step 3 (`T-134…:94`), the `nesting.rs` row (`:52`) and C001-TC-110 (`60-test-plan.md:203`) count each `case` as 8 levels; 8 nested parse, 9 do not, and the D-040 form is unparseable from its 8th step on (`permission-rules.md:127-138`, `:164-167`); rows 18–19 of C001-TS-07520 are generated without a subshell at 64 and 72 levels; the "lowered bound" alternative of C001-TC-110 does not apply. §4.2 item 3: no code change, rule stays. §8 items 3, 4, 6: step 10 (`T-134…:101-108`) and the `shell.rs` row (`:61`) follow item 3's three steps, item 6's "not available" cases and "takes every mount as the table gives it"; `from_git_bash` keeps the drive form only; the parser checks (`T-134…:63`) cover each line of C001-TS-07545, a line with fewer than six fields, a line with no split, an escaped space, `\011`, `\012`, `\134`, and outputs without `/` or without `HOME`. C001-TS-07518 rows 2–3 with `$(make)` are the data of C001-TC-109 and step 2. C001-TS-07537 rows 6–7: C001-TC-113 checks that `C:\oxi-deny` and `<G>/cygdrive` are absent, and the callback denies. C001-TS-07545: the answering mode of `gitbash-recorder` (`T-134…:69`; `60-test-plan.md:206`) does what the Given asks (`acceptance.md:1923`).
+2. **Agreement between the files (pass, except CR-48).** 24 whole and 6 partial scenarios make 30 in `verified_by` (`T-134…:12`; `60-test-plan.md:1535`); 1012 of 1012 mapped, 995 in the default CI (`60-test-plan.md:10`, `:34`); 93 integration test cases unchanged. Order of remaining work (step 10 with step 9 on Windows, step 3, the D-041 rows, then steps 12 and 13) agrees between `T-134…:82` and `handoff.md:143-149`; the D-038, D-021 and D-040 tests of step 2 come before their fixes (`T-134…:90-93`). "Done when" lists D-021, D-022 and D-038 to D-041 as open (`T-134…:137`), matching `change.md`. Split line: `T-134…:44`, C001-RISK-031 and `10-strategy.md:451-453` name the same Windows block.
+3. **Code state (CR-44).** The "done" marks match 22615f0, 0e311e5 and 081be51; 124258d is not named.
+4. **Size and overrun rule.** C001-T-134 holds 17 defects, 6 open; 24 whole scenarios (top of the band), 30 in `verified_by`. The planner keeps the task whole under C001-RISK-031, whose trigger has fired; no estimate changes (`10-strategy.md:447`). The basis of the judgement is CR-44.
+5. **Risks (pass, except CR-47).** C001-RISK-032 covers the parse-time hotspot; C001-RISK-029 extends to D-038 to D-041; the status of C001-RISK-031 records the fired trigger.
+6. **Not raised.** C001-RISK-032's table position (order only); the §4.5 Round 39 row not citing C001-REQ-0727 for D-039 (wording only); hand-off rule 2 placing the D-037 check under step 1 (predates this revision); a hypothetical split along the Windows block would list the TS-07538 to 07541 scenarios in both tasks.
+
+### Rubric
+
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 Every requirement covered by a task | pass: TR-06 459 / 459; C001-T-134 implements C001-REQ-0727 to 0729, 0773 and 0774, `satisfies_ac` holds C001-AC-0728.1, 0729.1, 0773.1 and 0774.1 |
+| plan | P2 Each task has targets, verification and done-checks | CR-44, CR-45, CR-47; otherwise each open defect has a target, a step and a check |
+| plan | P3 Dependency graph acyclic, milestones coherent | pass: no edge changed; TR-11 acyclic; order agrees across files |
+| plan | P4 Every scenario maps to a planned test | pass: TR-08 1012 / 1012; check (f) assertions are CR-46; exit records CR-48 |
+| plan | P5 Risks cover the hotspots touched | CR-47; otherwise pass |
+| plan | P6 Rollout and rollback stated | CR-48; C001-RB-001 still withdraws `v0.1.0-alpha.5` as a whole |
+| plan | P7 ADRs for every remaining technical decision | pass: the `case` weight and the mount-line parsing are spec decisions; no new crate; no `/cygdrive` branch |
+| brief | 1 Agreement with the approved spec | CR-45, CR-46; otherwise pass |
+| brief | 2 Agreement between the files | CR-48; otherwise pass |
+| brief | 3 Code state named in C001-T-134 | CR-44 |
+| brief | 4 Size and overrun rule | pass on the counts; basis of the judgement is CR-44 |
+| brief | 5 CR-36 to CR-43 | all verified (status lines) |
+
+### G3 readiness
+
+- **Blockers:** none. **Major:** none.
+- **Fix before C001-T-134 resumes:** CR-44 (resume record), CR-45 and CR-46 (what the remaining tests assert), CR-47 (the rule that closes D-040). **Before the C001-M-05 gate:** CR-48. All five are plan-text edits; none changes an estimate or an edge.
+- **At the approval, P-01 sees:** C001-T-134 holds 17 defects (D-021, D-022, D-038 to D-041 open), 24 whole scenarios and 30 in `verified_by`; C001-RISK-031's trigger has fired, the task stays whole with the Windows session-query block as split line; the task has been in progress since 2026-12-04 17:37 with its last commit at 2026-12-05 00:17 (CR-44), and the Windows block has not started; no estimate changes (190 person-days, about 188 working days), and each day waiting for G3 adds to the calendar (C001-RISK-029); `v0.1.0-alpha.5` brings two behaviour changes the rollout note must name (CR-48); the D-038 facts come from a local run, the CI runner's Git for Windows is the image's (CR-46).
 
 ## Revision re-review — plan update for D-012, D-013, D-019 to D-037 (2026-12-04)
 
@@ -98,7 +228,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
     - if the format differs from §8, raise a defect against C001-IF-011 §8 instead of adapting the parser in code.
   - Add a `gitbash_` module-level test to C001-TC-113 (`60-test-plan.md:206`) and a done-check that the report records both outcomes.
   - Add that record to hand-off rule 2 (`handoff.md:137-140`) and to the C001-M-05 exits (`10-strategy.md:101`, `60-test-plan.md:501`, `handoff.md:199`).
-- **Status:** fixed 2026-12-04 by the planner (C001-T-134 step 1 (c), Targets, Done when, hand-off rule 2, C001-M-05 exits) and the test designer (C001-TC-113 checks (f) and (g)); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (C001-T-134 step 1 (c), Targets, Done when, hand-off rule 2, C001-M-05 exits) and the test designer (C001-TC-113 checks (f) and (g)); verified 2026-12-05: step 1 (c) and its outcome rules (`T-134…:87-89`), the `path.rs` row (`:60`), "Done when" (`:125`), checks (f) and (g) (`60-test-plan.md:206`), hand-off rule 2 (`handoff.md:162-166`) and the C001-M-05 exits (`10-strategy.md:101`, `60-test-plan.md:501`, `handoff.md:232`) are in place, and the run in 22615f0 applied the outcome rule (D-038 raised, parser not adapted to the observed output); the new assertions of check (f) are CR-46
 
 ### CR-37 — The D-023 confirmation run has no outcome rule for a form that does not run its substitution, and the bash of the macOS legs is not named
 - **Severity:** minor
@@ -115,7 +245,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
 - **Suggested fix:**
   - In step 1(a) and the C001-TC-111 row, name the bash of each leg: the `bash` first on `PATH`, with its `--version` in the report.
   - Add an outcome rule: when a form that §5 lists does not run its substitution in a shell, record the shell, its version and the form. Raise a defect against C001-IF-011 §5 before step 7. For that shell the test records the result instead of asserting until the defect is decided. The exclusion stays.
-- **Status:** fixed 2026-12-04 by the planner (C001-T-134 step 1 (a)) and the test designer (C001-TC-111); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (C001-T-134 step 1 (a)) and the test designer (C001-TC-111); verified 2026-12-05: step 1 (a) names the shell of each leg with its `--version` line and has the outcome rule (`T-134…:85`), as C001-TC-111 does (`60-test-plan.md:204`); the rule was applied (D-039 raised); the behaviour of the test of the decided form is CR-45
 
 ### CR-38 — The D-031 confirmation run cannot give a result per nesting kind: the first stack overflow aborts the whole test process
 - **Severity:** minor
@@ -131,7 +261,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
   - Write one test per kind and form, named after it.
   - Run each test in its own process before the fix: either one `cargo test [--release] -p oxigent-core --test bash_nesting -- <name> --exact` per test, or a parent test that starts the binary once per kind and reads the exit status.
   - The report lists kind × build × outcome. After the fix, the tests run together as planned.
-- **Status:** fixed 2026-12-04 by the planner (C001-T-134 step 1 (b)) and the test designer (C001-TC-110); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (C001-T-134 step 1 (b)) and the test designer (C001-TC-110); verified 2026-12-05: one test per nesting kind and form, each in its own process, in debug and release builds (`T-134…:86`, `60-test-plan.md:203`), built in 22615f0 ("every case in its own process on a 2 MiB stack")
 
 ### CR-39 — The overrun rule of C001-RISK-031 does not say what happens to the failing tests written first, nor how a split reaches the plan and the defect closures
 - **Severity:** minor
@@ -150,7 +280,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
   1. The failing tests of the split-off test cases stay in the commit as `#[ignore = "<follow-up task ID>"]`, which the follow-up removes first.
   2. The split is a plan revision, approved at G3 before the follow-up starts; the wait adds to the calendar, as in C001-RISK-029.
   3. The original task, with its reduced `verified_by`, is reported `done`. Each defect closes with the task that holds its last failing row, which the follow-up's "Done when" names.
-- **Status:** fixed 2026-12-04 by the planner (C001-RISK-031, hand-off rule 6); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (C001-RISK-031, hand-off rule 6); verified 2026-12-05: C001-RISK-031 (`70-risks.md:49`) and hand-off rule 6 (`handoff.md:177-184`) hold the `#[ignore = "<follow-up task ID>"]` marks, the G3 approval of a split, the `done` report with a reduced `verified_by` and the closure of each defect with the task that holds its last failing row
 
 ### CR-40 — `implements` and `satisfies_ac` of the three tasks are out of step with the revised requirements
 - **Severity:** minor
@@ -182,7 +312,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
   - C001-T-133 and C001-T-134: add C001-REQ-0726 to `implements`. C001-AC-0726.1 points to C001-TS-07509 and C001-TS-07515 for the exceptions.
   - C001-T-134: drop C001-REQ-0738, also at `10-strategy.md:255` and `60-test-plan.md:1485`, or state which part of it the task implements.
   - C001-T-134: add C001-AC-0706.1 to `satisfies_ac`.
-- **Status:** fixed 2026-12-04 by the planner (task frontmatter, `10-strategy.md` §4.5) and the test designer (`60-test-plan.md` §11 item 72); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (task frontmatter, `10-strategy.md` §4.5) and the test designer (`60-test-plan.md` §11 item 72); verified 2026-12-05: C001-T-133 implements C001-REQ-0726 (`T-133…:10`); C001-T-134 implements C001-REQ-0726, not C001-REQ-0738, and lists C001-AC-0706.1 in `satisfies_ac` (`T-134…:10-11`); C001-T-135 implements C001-REQ-0736 and C001-REQ-0749 (`T-135…:10`); `10-strategy.md:257` and `60-test-plan.md:1484-1487` agree
 
 ### CR-41 — C001-T-135 plans both ends of the start-directory input but not the path between them, and its regression checks leave out C001-TC-113
 - **Severity:** minor
@@ -203,7 +333,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
   - Add a Targets row for `crates/oxigent-core/src/tools/dispatch.rs` › `ToolHandler` and the gate call: a method with a default that returns no directory, answered by the Bash tool's handler from `ShellState`.
   - State that the public `Tool` trait does not change.
   - Add `cargo test -p oxigent-it --test bash_shell_paths` to Verification (on Windows in `win-gb`, with the `gitbash_` tests).
-- **Status:** fixed 2026-12-04 by the planner (C001-T-135 Targets, step 2, Verification); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (C001-T-135 Targets, step 2, Verification); verified 2026-12-05: the `ToolHandler` row with the public `Tool` trait unchanged (`T-135…:44`), step 2 (`:70`) and the `bash_shell_paths` regression line on `win-gb` (`:93`)
 
 ### CR-42 — C001-T-135 names C001-T-052 and C001-T-122 as done "through" C001-T-134, but no edge leads there; C001-T-134 also uses C001-T-048's option outside its dependency closure
 - **Severity:** minor
@@ -217,7 +347,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
 - **Suggested fix:** Choose one of two:
   - add the edges C001-T-052 → C001-T-135, C001-T-122 → C001-T-135 and C001-T-048 → C001-T-134 (in the diagram, the task table and the C001-T-134/C001-T-135 paragraph of the critical path); or
   - write the precondition as "C001-M-04 exit met: C001-T-048, C001-T-052 and C001-T-122 are done", with the same reason for the real Write and Bash tools of C001-TC-115 and C001-TC-116.
-- **Status:** fixed 2026-12-04 by the planner (preconditions of C001-T-134 and C001-T-135: "C001-M-04 exit met"); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (preconditions of C001-T-134 and C001-T-135: "C001-M-04 exit met"); verified 2026-12-05: both tasks state "C001-M-04 exit met: C001-T-048, C001-T-052 and C001-T-122 are done" (`T-134…:74`, `T-135…:63`), and C001-T-135 no longer names them as done through C001-T-134 (`T-135…:62`)
 
 ### CR-43 — Records lag the re-review: the index omits D-037, the hand-off gate omits the C001-TC-037 extension, the test-plan exit omits two test-first records, and a §4.4 row is still in the future tense
 - **Severity:** minor
@@ -235,7 +365,7 @@ CR-22 to CR-35 keep their recorded status. P-01's answers in Rounds 33 to 38 are
   - `handoff.md:199`: add "and of C001-TC-037 (rows 6 and 7 of C001-TS-0743)".
   - `60-test-plan.md:501`: add "and the D-037 test-first check (C001-TC-112); the report of C001-T-135 records the test-first run of C001-TS-07533 (C001-TC-115)".
   - `10-strategy.md:212`: "as revised (§4.5); C001-TS-07509 to C001-TS-07514 under C001-AC-0732.1 and C001-AC-0749.1".
-- **Status:** fixed 2026-12-04 by the planner (`00-index.md`, `handoff.md` gate, `10-strategy.md` §4.4) and the test designer (`60-test-plan.md` §8 exit); not re-verified
+- **Status:** fixed 2026-12-04 by the planner (`00-index.md`, `handoff.md` gate, `10-strategy.md` §4.4) and the test designer (`60-test-plan.md` §8 exit); verified 2026-12-05 for the items it named: D-037 in `00-index.md:28`, the C001-TC-037 extension in the hand-off gate (`handoff.md:232`), the D-037 and C001-TS-07533 test-first records in the test-plan exit (`60-test-plan.md:501`), and the past tense in §4.4 (`10-strategy.md:212`); the same index line and the §3 exit now lag D-038 to D-041 (CR-48)
 
 ### Brief-specific checks
 
@@ -337,6 +467,8 @@ to 38.
   - C001-T-134 has grown since Q-t134size-01 was asked on 12 defects and 21 scenarios. It now has 13 defects, 23 whole scenarios and 20 rows, two confirmation runs, the D-037 check, a helper binary and a CI step, and CR-36 adds the session-query checks. The plan keeps it at L under the overrun rule, which C001-RISK-031 rates likely.
   - `v0.1.0-alpha.5` changes behaviour for users of `v0.1.0-alpha.4.1` (`75-rollout.md:74`): more Bash commands ask, deny rules match more, and on Windows there is one extra Git Bash start in some sessions.
   - Records outside the plan: the defect summaries of D-019, D-021 and D-022 say "fix in C001-T-133", while §11 and the hand-off name C001-T-134. D-026's reference C001-REQ-0740 is the known CLI-owned item.
+
+**Reviewed set of this re-review (2026-12-04).** The frontmatter now holds the set of the D-038 to D-041 re-review, so this set is reproduced here: [C001-T-133, C001-T-134, C001-T-135, C001-T-085, C001-T-101, C001-T-130, C001-T-120, C001-T-121, C001-T-045, C001-T-048, C001-T-052, C001-T-122, C001-TC-109, C001-TC-110, C001-TC-111, C001-TC-112, C001-TC-113, C001-TC-114, C001-TC-115, C001-TC-116, C001-TC-035, C001-TC-037, C001-TC-038, C001-TC-039, C001-TC-040, C001-TC-043, C001-TS-07508, C001-TS-07509, C001-TS-07510, C001-TS-07511, C001-TS-07512, C001-TS-07513, C001-TS-07514, C001-TS-07515, C001-TS-07516, C001-TS-07517, C001-TS-07518, C001-TS-07519, C001-TS-07520, C001-TS-07521, C001-TS-07522, C001-TS-07523, C001-TS-07524, C001-TS-07525, C001-TS-07526, C001-TS-07527, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-TS-07531, C001-TS-07532, C001-TS-07533, C001-TS-07534, C001-TS-07535, C001-TS-07536, C001-TS-07537, C001-TS-07538, C001-TS-07539, C001-TS-07540, C001-TS-07541, C001-TS-07542, C001-TS-07543, C001-TS-07544, C001-TS-0711, C001-TS-0712, C001-TS-0732, C001-TS-0743, C001-TS-0747, C001-TS-0756, C001-AC-0706.1, C001-AC-0723.1, C001-AC-0726.1, C001-AC-0727.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0730.1, C001-AC-0732.1, C001-AC-0733.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0736.1, C001-AC-0738.1, C001-AC-0742.1, C001-AC-0749.1, C001-AC-0773.1, C001-AC-0774.1, C001-REQ-0706, C001-REQ-0723, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0738, C001-REQ-0740, C001-REQ-0742, C001-REQ-0749, C001-REQ-0773, C001-REQ-0774, C001-IF-011, C001-IF-001, C001-COMP-005, C001-COMP-012, C001-COMP-014, C001-COMP-016, C001-DOD-007, C001-M-05, C001-M-06, C001-RISK-002, C001-RISK-005, C001-RISK-006, C001-RISK-029, C001-RISK-031, C001-RB-001]
 
 ## Revision re-review — plan re-mapping for defects D-016 to D-018 (10-spec Rounds 27 and 28)
 

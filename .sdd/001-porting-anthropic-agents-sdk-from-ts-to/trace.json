@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-04T23:31:13.695Z",
+  "generated_at": "2026-12-04T23:57:45.093Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4914,7 +4914,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 101,
       "title": "Sessions, compaction and prompts",
-      "content_hash": "sha256:1391e081c508e6d99c63f518c50df699213ba195e39bed1dfa7ea59cba47e7ce"
+      "content_hash": "sha256:ad8f35e3976f66b5f01600803fa929287ad1e81f1c62472561d88c280f75ce98"
     },
     {
       "id": "C001-M-06",
@@ -5273,7 +5273,7 @@
       "id": "C001-RB-001",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 122,
+      "line": 127,
       "title": "A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed)",
       "content_hash": "sha256:ab1f26d6a9b58f2160a07e993523ebd1c60ae21e2df2659d73f0ebf9b4e230c1"
     },
@@ -5281,7 +5281,7 @@
       "id": "C001-RB-002",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 123,
+      "line": 128,
       "title": "A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned",
       "content_hash": "sha256:afe9168ed01d526bcd2bb050719efb41ea00d4bb49a72fc17b2012e85d583531"
     },
@@ -5289,7 +5289,7 @@
       "id": "C001-RB-003",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 124,
+      "line": 129,
       "title": "P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100)",
       "content_hash": "sha256:4515919212357e4f856ebea63e5b06b6c61b8515ea3461112ab5264d133be6d1"
     },
@@ -5297,7 +5297,7 @@
       "id": "C001-RB-004",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 125,
+      "line": 130,
       "title": "A RustSec advisory or licence problem appears on a pinned crate after a pre-release",
       "content_hash": "sha256:8a8d899137671226c39cf4d78e090b0ab33bb28cffdb14225d2cde388032fe0b"
     },
@@ -5305,7 +5305,7 @@
       "id": "C001-RB-005",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 126,
+      "line": 131,
       "title": "A crate is published to crates.io by mistake (the guard was bypassed)",
       "content_hash": "sha256:db698a1fdc1ae44014160e1b74afba77133c17723ed4fda2ead0b07f93602cab"
     },
@@ -9226,8 +9226,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 49,
-      "title": "The Bash defect work before C001-M-06 outgrows its estimate: C001-T-134 carries thirteen defects (D-037 added by the critic's re-review), 23 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, so building and testing these changes can find more; the D-023, D-031 and session-query confirmation runs can also change the work (a lowered nesting bound, a larger analysis stack, a `/cygdrive` drive form, a defect against C001-IF-011 §5 or §8). An overrun delays C001-M-06 day for day under serial milestones. Status on 2026-12-05: the trigger has fired (the session-query output differed from C001-IF-011 §8, and C001-T-134 raised D-038 to D-041, answered by P-01 in 10-spec Round 39), but the split rule does not apply yet. C001-T-134 started on 2026-12-04 and has used well under one of its 2 days. Its step 1, the tests of C001-TC-109 to C001-TC-112 and eleven defect fixes (D-031, then D-019, D-023 to D-025, D-027, D-028, D-030, D-032, D-036 and D-037) are committed, and what remains is the Windows session query with the D-038 parsing (D-021, D-022 on Windows), the D-040 `case` weight and the D-041 rows. If an overrun comes, the split line is that Windows block (task file, \"Size after Round 39\")",
-      "content_hash": "sha256:8b3a669f46de64b0820a7a729ad44429b9fde52884eff2040607a5c933062e0d"
+      "title": "The Bash defect work before C001-M-06 outgrows its estimate: C001-T-134 carries seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself), 24 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, so building and testing these changes can find more; the D-023, D-031 and session-query confirmation runs can also change the work (a lowered nesting bound, a larger analysis stack, a `/cygdrive` drive form, a defect against C001-IF-011 §5 or §8). An overrun delays C001-M-06 day for day under serial milestones. Status on 2026-12-05: the trigger has fired (the session-query output differed from C001-IF-011 §8, and C001-T-134 raised D-038 to D-041, answered by P-01 in 10-spec Round 39), but the split rule does not apply yet. C001-T-134 has been in progress since 2026-12-04 at 17:37, its last commit (124258d) is from 2026-12-05 at 00:17, and it has used less than one of its 2 days. Its step 1, the tests of C001-TC-109 to C001-TC-112, eleven defect fixes (D-031, then D-019, D-023 to D-025, D-027, D-028, D-030, D-032, D-036 and D-037), and D-022 on Linux and macOS with the release-build step of `bash_nesting` (124258d) are committed, and what remains is the Windows session query with the D-038 parsing (D-021, D-022 on Windows), the D-040 `case` weight and the D-041 rows. If an overrun comes, the split line is that Windows block (task file, \"Size after Round 39\")",
+      "content_hash": "sha256:26f748c0054bce4802562459b74d0b319fec8ef6427a70be27e08045f9e7cec8"
     },
     {
       "id": "C001-RISK-032",
@@ -9235,7 +9235,7 @@
       "file": "20-plan/70-risks.md",
       "line": 50,
       "title": "brush-parser 0.5.0 takes time exponential in the depth of nested `case` commands (D-040: 16 levels 3.1 s, 20 levels 50 s in a debug build), and a parse cannot be stopped once started, so a model-written command could hold the permission check of a session for hours (C001-REQ-0729, C001-NFR-009). Another construct with the same parse-time growth, or a later brush-parser release that changes it, would not be caught by the nesting bound, which counts depth, not parse time",
-      "content_hash": "sha256:ea618a0dbe8a01d28b8084e369a1a933b3e97122cc380cee6164aefa4cbee6a4"
+      "content_hash": "sha256:193cea73acd8b93a5baa0dc65696c5a7820c36cd3b8fe230e1b8be3e9a09af87"
     },
     {
       "id": "C001-SC-01",
@@ -10496,7 +10496,7 @@
       "file": "20-plan/50-tasks/T-134-bash-path-resolution-and-matching.md",
       "line": 1,
       "title": "Bash path resolution and matching: redirections, evaluating parts, nesting bound, Git Bash mounts and HOME",
-      "content_hash": "sha256:1be1319c5fa9546b14083bbdad56ff9539b17e2c56f1210e84612c40fbf7a6ea",
+      "content_hash": "sha256:e365b1e448bc53515cd1f903f621490637bc2b5c6e587ae47ba66b48900b9b77",
       "status": "in-progress"
     },
     {
@@ -11378,7 +11378,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 203,
       "title": "C001-TS-07520",
-      "content_hash": "sha256:0d9a836cf1444410b13ce59572070017ce0bd5bd94bdd6dc98f747ec1be4d286"
+      "content_hash": "sha256:da01b4c08ed0395c7e10ba188c65f1e4ab249c794998ca2cb5c3318539ee6ef0"
     },
     {
       "id": "C001-TC-111",
@@ -11386,7 +11386,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 204,
       "title": "C001-TS-07524",
-      "content_hash": "sha256:d70d194092cbd29a990e4d6af1697b385fb990c4aeaeb14062764d915cf68a1e"
+      "content_hash": "sha256:08489847197e1eb2a6a7aa8de8b4ad3630d4459adcca939ba72b71f5cfb3dc32"
     },
     {
       "id": "C001-TC-112",
@@ -11402,7 +11402,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 206,
       "title": "C001-TS-07537",
-      "content_hash": "sha256:1cb88661a649ecf0432a48f21550661ef515c1316565007f0ec0c75c1dec4674"
+      "content_hash": "sha256:a2e22d3e1dbc6d6418549a9994a3200bf46f49be1af1b23d67b45287c1a54df7"
     },
     {
       "id": "C001-TC-114",
@@ -35746,6 +35746,11 @@
     {
       "from": "C001-M-05",
       "to": "C001-M-06",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-05",
+      "to": "C001-RISK-032",
       "relation": "references"
     },
     {
@@ -86006,6 +86011,11 @@
     {
       "from": "C001-TC-110",
       "to": "C001-IF-011",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-110",
+      "to": "C001-M-05",
       "relation": "references"
     },
     {
