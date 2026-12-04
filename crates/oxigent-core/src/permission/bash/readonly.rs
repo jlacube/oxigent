@@ -6,7 +6,7 @@
 //! be read-only; the caller checks them (C001-IF-011 §8). Redirection targets are not operands:
 //! §4.6 checks them as file accesses (`super::redirect`).
 
-use super::model::{Purpose, SubCommand, Word, literal};
+use super::model::{Kind, Purpose, SubCommand, Word, literal};
 
 /// Subcommands longer than this many characters are never read-only.
 pub const MAX_READ_ONLY_CHARS: usize = 10_000;
@@ -64,14 +64,21 @@ pub fn read_only_operands(sub: &SubCommand) -> Option<Vec<String>> {
     if sub.text.chars().count() > MAX_READ_ONLY_CHARS {
         return None;
     }
+    // An evaluating subcommand or construct is never read-only (C001-IF-011 §5 items 2 to 4;
+    // defects D-023, D-027).
+    if sub.kind != Kind::Simple {
+        return None;
+    }
     // Assignments other than safe literal ones (PATH and IFS among them) exclude it.
     let words = sub.stripped(Purpose::Approval)?;
     // A UNC operand on Windows, also as written (unquoted, bash would unescape `\\host` to `\host`).
     if cfg!(windows) && words.iter().any(|w| is_unc(&w.text)) {
         return None;
     }
+    // A process substitution word is a pipe, no path operand (§5 "Literal words"; D-025).
     let words: Vec<String> = words
         .iter()
+        .filter(|w| !w.substitution)
         .map(|w: &Word| literal(&w.text))
         .collect::<Option<_>>()?;
     let (name, args) = words.split_first()?;

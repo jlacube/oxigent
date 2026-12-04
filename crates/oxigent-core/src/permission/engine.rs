@@ -874,7 +874,9 @@ impl Inner {
     ) -> (Outcome, BashParts) {
         let analysis = analyse(command);
         let mut parts = BashParts {
-            excluded: !matches!(&analysis, Analysis::Parsed(subs) if !subs.is_empty()),
+            // Unparseable, or without a subcommand (a command of redirections only among them).
+            excluded: !matches!(&analysis,
+                Analysis::Parsed(subs) if subs.iter().any(SubCommand::needs_approval)),
             ..BashParts::default()
         };
         let matches = |spec: &Option<String>| {
@@ -968,7 +970,10 @@ impl Inner {
             let allow = self.bash_specs(RuleBehavior::Allow);
             let allow = spec_refs(&allow);
             if let Analysis::Parsed(subs) = &analysis {
-                for sub in subs.iter().filter(|s| !self.sub_approved(s, &allow)) {
+                for sub in subs
+                    .iter()
+                    .filter(|s| s.needs_approval() && !self.sub_approved(s, &allow))
+                {
                     if let Some(text) = sub.matching_text(Purpose::Approval)
                         && !parts.unapproved.contains(&text)
                     {

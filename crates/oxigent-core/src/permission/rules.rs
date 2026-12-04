@@ -133,6 +133,9 @@ fn never_matches(behavior: RuleBehavior, rule: &PermissionRule) -> Option<&'stat
         Some("Write, Glob and Grep rules take no specifier")
     } else if behavior == RuleBehavior::Allow && tool != "*" && !SPECIFIER_TOOLS.contains(&tool) {
         Some("an allow rule cannot have a parameter specifier")
+    } else if tool == "Bash" && rule.specifier().is_some_and(super::bash::names_redirection) {
+        // C001-IF-011 §3 "Bash rules that name a redirection" (critic CR-83; defect D-019).
+        Some("a Bash rule cannot name a redirection; use Edit(...) or Read(...) rules")
     } else {
         None
     }

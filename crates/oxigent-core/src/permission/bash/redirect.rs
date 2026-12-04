@@ -43,6 +43,22 @@ const NOT_FILES: [&str; 3] = ["/dev/null", "/dev/stdout", "/dev/stderr"];
 pub fn file_accesses(sub: &SubCommand) -> Vec<FileAccess> {
     let mut out = Vec::new();
     for (op, target) in &sub.redirects {
+        // `[N]>&WORD` and `[N]<&WORD` are decided on the value of WORD (C001-IF-011 §4.6;
+        // defect D-037): digits, digits and `-` (the move form) and `-` alone are duplications;
+        // any other literal value after `>&` is a write of that file; `<&` opens no file; a WORD
+        // that is not literal cannot be resolved.
+        let bare = op.trim_start_matches(|c: char| c.is_ascii_digit());
+        if bare == ">&" || bare == "<&" {
+            match literal(target) {
+                None => out.push(FileAccess::Unresolvable {
+                    target: target.clone(),
+                }),
+                Some(value) if is_duplication(&value) => {}
+                Some(_) if bare == ">&" => push(&mut out, target, Access::Write),
+                Some(_) => {}
+            }
+            continue;
+        }
         let Some(access) = access_of(op, target) else {
             continue;
         };
@@ -52,7 +68,8 @@ pub fn file_accesses(sub: &SubCommand) -> Vec<FileAccess> {
         && words.first().is_some_and(|w| w.text == "tee")
     {
         let mut options_done = false;
-        for word in &words[1..] {
+        // A process substitution word is a pipe, not a file (§5 "Literal words"; D-025).
+        for word in words[1..].iter().filter(|w| !w.substitution) {
             let text = word.text.as_str();
             if !options_done && text == "--" {
                 options_done = true;
@@ -67,11 +84,28 @@ pub fn file_accesses(sub: &SubCommand) -> Vec<FileAccess> {
 fn push(out: &mut Vec<FileAccess>, target: &str, access: Access) {
     match literal(target) {
         Some(path) if NOT_FILES.contains(&path.as_str()) => {}
+        // Targets the shell does not open as files (C001-IF-011 §4.6; defect D-032): a network
+        // connection bash opens itself, and zsh's clobber form `>!`, whose `!` a bash parser
+        // reads as the target.
+        Some(path)
+            if path == "!" || path.starts_with("/dev/tcp/") || path.starts_with("/dev/udp/") =>
+        {
+            out.push(FileAccess::Unresolvable {
+                target: target.to_owned(),
+            });
+        }
         Some(path) => out.push(FileAccess::Path { path, access }),
         None => out.push(FileAccess::Unresolvable {
             target: target.to_owned(),
         }),
     }
+}
+
+/// Whether the value of a `>&` or `<&` WORD is a duplication: digits, digits followed by `-`, or
+/// `-` alone.
+fn is_duplication(value: &str) -> bool {
+    let digits = value.strip_suffix('-').unwrap_or(value);
+    value == "-" || (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// The access of a redirection operator, `None` when it names no file.

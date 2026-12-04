@@ -233,8 +233,23 @@ async fn bash_matching_substitutions_in_expansions_headers_and_cases_ts_07517() 
 
 #[tokio::test]
 async fn bash_matching_a_hidden_substitution_needs_its_own_rule_ts_07518() {
-    let rows: [(&str, &[&str]); 3] = [
-        ("echo ${x:-$(rm -rf build)}", &["Bash(rm -rf build)"]),
+    let rows: [(&str, &[&str]); 1] = [("echo ${x:-$(rm -rf build)}", &["Bash(rm -rf build)"])];
+    for (command, expected) in rows {
+        let got = accepted_bash(&[(Allow, "Bash(echo *)")], command).await;
+        assert_eq!(got.rules, expected, "{command}");
+        assert!(
+            got.approved_again,
+            "{command}: the suggestion approves the same call"
+        );
+    }
+}
+
+/// Rows 2 and 3 of C001-TS-07518 expect `Bash(id)`, but `id` is read-only (C001-IF-011 §5):
+/// defect D-041, raised by C001-T-134; the rows run as written once it is answered.
+#[tokio::test]
+#[ignore = "D-041"]
+async fn bash_matching_a_hidden_substitution_rows_2_and_3_ts_07518() {
+    let rows: [(&str, &[&str]); 2] = [
         (
             "for ((i = $(id); i < 1; i++)); do ls; done",
             &["Bash(for ((i = $(id); i < 1; i++)))", "Bash(id)"],
