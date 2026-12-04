@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: done
 depends_on: [C001-T-015, C001-T-026, C001-T-067, C001-T-072]
 implements: [C001-REQ-1001, C001-REQ-1003, C001-REQ-1004, C001-REQ-1005, C001-REQ-1010]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1001, C001-TS-1002, C001-TS-1003, C001-TS-1004, C001-TS-10
 components: [C001-COMP-008]
 risk_refs: [C001-RISK-008]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: af39e70, completed_at: 2026-12-04, notes: "context/compact.rs plus session compact(): context account per agent-loop response, compaction before the next request at the threshold (mid-turn and next turn), summary request to the current model with the session prefix and the versioned compaction prompt (prompts/compaction.md, compaction/1), history replaced by summary plus tail (latest user message with the call it answers), status compacting then cleared, boundary auto with pre_tokens, compaction record; restore rebuilds the same tail at a compaction record (unit test of T-069 and TS-0917 updated for the tail rule and the summary preface); also built the triggers of REQ-1011 (prompt-too-long rejection, compact once and resend) and REQ-1012 (window-exceeded stop) needed by TS-1014/1016, and the endings prompt_too_long and api_error on summary failure, leaving T-076 the refill breaker and its scenarios; scenarios use the echo fixture tool, beta header covered by oxigent-model auth.rs; workspace 1349 passed, clippy clean" }
 ---
 
 # C001-T-074 — Client-side compaction

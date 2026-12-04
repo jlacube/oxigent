@@ -4,10 +4,10 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 00-ideation
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
-  10-spec: { status: stale, approved_hash: "sha256:cc9de302b5896b2dc551cfb26c8a9f03fff5521353ee4b9428add4fd587c7961", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
+  10-spec: { status: in-review, approved_hash: "sha256:cc9de302b5896b2dc551cfb26c8a9f03fff5521353ee4b9428add4fd587c7961", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
   20-plan: { status: stale, approved_hash: "sha256:43c43f816f535d9df1e08d4499b9d67e43a6fcedc55a0cb341810f28df88f0c6", approved_at: 2026-12-03, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
