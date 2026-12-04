@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: done
 depends_on: [C001-T-130]
 implements: [C001-REQ-0749, C001-REQ-0732, C001-REQ-0726]
 satisfies_ac: [C001-AC-0749.1, C001-AC-0732.1]
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0743, C001-TS-07509, C001-TS-07510, C001-TS-07511, C001-TS
 components: [C001-COMP-005]
 risk_refs: [C001-RISK-029]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: da405d7, completed_at: 2026-12-04, notes: "D-012/D-013/D-020 and the parenthesis drop fixed; suggestion built from the decision (BashParts); TS-07509..07514 without the TC-112 rows and TS-0743 rows 6-7 pass; red before fix: 07509, 07511, 07512, 07514; workspace 1406 passed" }
 ---
 
 # C001-T-133 — Approving suggestions for Bash calls with redirection or tee targets and leading assignments
