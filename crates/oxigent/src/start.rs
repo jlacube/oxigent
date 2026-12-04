@@ -20,6 +20,7 @@ use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackReques
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::process::shell::{HostEnv, SessionShell};
+use oxigent_core::prompt::context::{ContextLoader, Sources};
 use oxigent_core::prompt::environment::Environment;
 use oxigent_core::prompt::system::PromptConfig;
 use oxigent_core::secret::Secret as RuntimeSecret;
@@ -513,6 +514,22 @@ fn prepare_with(
     for diagnostic in kept {
         diagnostics.record(diagnostic);
     }
+    // C001-T-073: the project context of the start, from the files of the enabled sources
+    // (C001-REQ-1107); the loader adds subdirectory context on demand (C001-REQ-1110).
+    let context_loader = Arc::new(ContextLoader::new(
+        &o.cwd,
+        std::env::home_dir().as_deref(),
+        store::dir::resolve(o.storage_dir.as_deref())
+            .ok()
+            .as_deref(),
+        Sources {
+            user: o.setting_sources.contains(&SettingSource::User),
+            project: o.setting_sources.contains(&SettingSource::Project),
+            local: o.setting_sources.contains(&SettingSource::Local),
+        },
+        diagnostics.clone(),
+    ));
+    let project_context = context_loader.at_start();
     // C001-REQ-0717, C001-REQ-0718: a bare deny rule removes its tool from the definitions; the
     // dispatcher keeps it, so a call of it anyway is denied by the engine (C001-TS-0726).
     let mut rules = option_rules(o, &diagnostics);
@@ -992,6 +1009,8 @@ fn prepare_with(
         },
         system_prompt,
         system_prompt_digest,
+        project_context,
+        context_loader: Some(context_loader),
         thinking: o.thinking.map(crate::values::Thinking::runtime),
         effort: o.effort.map(crate::values::Effort::runtime),
         retry: o.retry_policy.runtime(),

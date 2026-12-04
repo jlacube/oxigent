@@ -36,6 +36,8 @@ fn spec() -> SessionSpec {
         },
         system_prompt: "You are oxigent.".into(),
         system_prompt_digest: "0000000000000000".into(),
+        project_context: None,
+        context_loader: None,
         thinking: None,
         effort: None,
         retry: RetryPolicy::default()

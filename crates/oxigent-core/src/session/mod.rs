@@ -71,6 +71,12 @@ pub struct SessionSpec {
     pub system_prompt: String,
     /// The digest of the system prompt configuration, recorded with the prompt (C001-REQ-1105).
     pub system_prompt_digest: String,
+    /// The project context of the session start, sent ahead of the first user prompt
+    /// (C001-REQ-1107, C001-REQ-1108); `None` when no file contributes.
+    pub project_context: Option<String>,
+    /// The loader of subdirectory context, added when a file tool touches a subdirectory
+    /// (C001-REQ-1110).
+    pub context_loader: Option<Arc<crate::prompt::context::ContextLoader>>,
     /// The thinking option.
     pub thinking: Option<Thinking>,
     /// The effort option.
@@ -694,6 +700,16 @@ impl Session {
                         return Ok(write_failure(text, stats.num_turns));
                     }
                     let _ = self.step(TurnEvent::ToolUse);
+                    // C001-REQ-1110: the files the file tools touch, for subdirectory context.
+                    let touched: Vec<(String, std::path::PathBuf)> = calls
+                        .iter()
+                        .filter(|c| matches!(c.name.as_str(), "Read" | "Write" | "Edit"))
+                        .filter_map(|c| {
+                            c.input["file_path"]
+                                .as_str()
+                                .map(|p| (c.id.clone(), std::path::PathBuf::from(p)))
+                        })
+                        .collect();
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
                     self.drain_secondary();
                     // C001-REQ-0765, C001-REQ-0766: announce each denial and list it in the result.
@@ -720,7 +736,8 @@ impl Session {
                     stats
                         .permission_denials
                         .extend(dispatched.denials.iter().cloned());
-                    self.answer(&dispatched.results, false, Origin::ToolResults)
+                    let context = self.subdirectory_context(&touched, &dispatched.results);
+                    self.answer_with(&dispatched.results, context, false, Origin::ToolResults)
                         .await?;
                     if dispatched.interrupted || turn_cancel.is_cancelled() {
                         // Queued inputs stay queued and start the next turn.
@@ -790,11 +807,11 @@ impl Session {
             &RequestParts {
                 model: &self.model,
                 system: &spec.system_prompt,
+                project_context: spec.project_context.as_deref(),
                 tools: &spec.tool_definitions,
                 messages: &self.conversation,
                 thinking: spec.thinking,
                 effort: spec.effort,
-                ..RequestParts::default()
             },
         );
         for left_out in &assembled.left_out {
@@ -1038,10 +1055,41 @@ impl Session {
         synthetic: bool,
         origin: Origin,
     ) -> Result<(), StreamDropped> {
+        self.answer_with(results, None, synthetic, origin).await
+    }
+
+    /// The subdirectory context that the successful file-tool calls `touched` add
+    /// (C001-REQ-1110): one context block for the directories not loaded yet, or `None`.
+    fn subdirectory_context(
+        &self,
+        touched: &[(String, std::path::PathBuf)],
+        results: &[ToolResultBlock],
+    ) -> Option<String> {
+        let loader = self.spec.context_loader.as_ref()?;
+        let texts: Vec<String> = touched
+            .iter()
+            .filter(|(id, _)| results.iter().any(|r| r.tool_use_id == *id && !r.is_error))
+            .filter_map(|(_, path)| loader.on_touch(path))
+            .collect();
+        (!texts.is_empty())
+            .then(|| format!("<project-context>{}</project-context>", texts.join("\n\n")))
+    }
+
+    /// As [`Self::answer`], with a context block after the results (C001-REQ-1110).
+    async fn answer_with(
+        &mut self,
+        results: &[ToolResultBlock],
+        context: Option<String>,
+        synthetic: bool,
+        origin: Origin,
+    ) -> Result<(), StreamDropped> {
         if results.is_empty() {
             return Ok(());
         }
-        let content: Vec<Value> = results.iter().map(turn::tool_result_json).collect();
+        let mut content: Vec<Value> = results.iter().map(turn::tool_result_json).collect();
+        if let Some(text) = &context {
+            content.push(json!({"type": "text", "text": text}));
+        }
         let id = MessageId::new_random();
         self.save(id, origin, &content, None);
         self.conversation
@@ -1050,6 +1098,7 @@ impl Session {
             .iter()
             .cloned()
             .map(UserContentBlock::ToolResult)
+            .chain(context.map(|text| UserContentBlock::Text { text }))
             .collect();
         let mut message = UserMessage::new(id, self.spec.session_id, ApiUserMessage::new(blocks));
         message.is_synthetic = synthetic;
