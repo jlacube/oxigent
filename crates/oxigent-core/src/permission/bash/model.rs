@@ -68,18 +68,35 @@ pub enum Purpose {
 }
 
 impl SubCommand {
+    /// Whether the subcommand keeps its leading assignments for allow rules and the read-only set
+    /// (C001-IF-011 §4.3 item 1; C001-REQ-0732, defect D-013): it has one that does not assign a
+    /// §4.5 name a literal value, or it is made of assignments only.
+    #[must_use]
+    pub fn keeps_assignments(&self) -> bool {
+        let leading = self.words.iter().take_while(|w| w.assignment);
+        let mut count = 0;
+        for word in leading {
+            if !is_safe_assignment(&word.text) {
+                return true;
+            }
+            count += 1;
+        }
+        count > 0 && count == self.words.len()
+    }
+
     /// The words left after §4.3 for `purpose`: leading assignments, then leading wrappers,
-    /// removed. `None` for [`Purpose::Approval`] when an assignment is not a safe literal one, so
-    /// the subcommand matches no allow rule and is not read-only (C001-REQ-0732).
+    /// removed. `None` for [`Purpose::Approval`] when the subcommand keeps its leading assignments
+    /// ([`SubCommand::keeps_assignments`]): it is not read-only, and it matches an allow rule only
+    /// by its whole text ([`SubCommand::matching_text`]).
     #[must_use]
     pub fn stripped(&self, purpose: Purpose) -> Option<&[Word]> {
+        if purpose == Purpose::Approval && self.keeps_assignments() {
+            return None;
+        }
         let mut rest = self.words.as_slice();
         while let Some((first, tail)) = rest.split_first() {
             if !first.assignment {
                 break;
-            }
-            if purpose == Purpose::Approval && !is_safe_assignment(&first.text) {
-                return None;
             }
             rest = tail;
         }
@@ -94,12 +111,32 @@ impl SubCommand {
 
     /// The matching text of §4.4 for `purpose`: the source text from the first word left by
     /// [`SubCommand::stripped`], trimmed, with every run of unquoted white space reduced to one
-    /// space. `None` as for `stripped`, or when no word is left.
+    /// space. For [`Purpose::Approval`] and a subcommand that keeps its leading assignments, its
+    /// whole text: every word as written (assignments and wrappers included), joined by one
+    /// space, without redirections; allow rules match it by equality only (§4.3 item 1, §4.4;
+    /// defect D-013). `None` when no word is left.
     #[must_use]
     pub fn matching_text(&self, purpose: Purpose) -> Option<String> {
+        if purpose == Purpose::Approval && self.keeps_assignments() {
+            return self.exact_text();
+        }
         let first = self.stripped(purpose)?.first()?;
         let tail = self.text.get(first.start..).unwrap_or_default();
         Some(collapse(tail))
+    }
+
+    /// The whole text of a subcommand that keeps its leading assignments: its words as written,
+    /// joined by one space (C001-IF-011 §4.3 item 1, §11 "Shared code"). `None` for any other
+    /// subcommand, or one without words.
+    #[must_use]
+    pub fn exact_text(&self) -> Option<String> {
+        (self.keeps_assignments() && !self.words.is_empty()).then(|| {
+            self.words
+                .iter()
+                .map(|w| w.text.as_str())
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
     }
 }
 

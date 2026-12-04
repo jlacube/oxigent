@@ -5,14 +5,15 @@
 //!
 //! | Call | Rule |
 //! |---|---|
-//! | Bash | `Bash(<matching text>)` for each subcommand not yet approved |
+//! | Bash | `Bash(<matching text>)` for each subcommand not yet approved, then the Read or Edit rules of each redirection or `tee` target that asked (built by the engine from the decision) |
 //! | Write, Edit | `Edit(/<path relative to the primary working directory>)`, or `Edit(//<absolute path>)` outside it |
 //! | Read, Glob, Grep | `Read(//<absolute path>)` (the search path for Glob and Grep); `Read(/<relative path>)` inside the primary working directory |
 //! | WebFetch | `WebFetch(domain:<host>)` |
 //! | any other tool | `<tool name>` |
 //!
 //! Paths are written in the text of §8 "Text of the forms" (`/` separators); the pattern
-//! characters `*`, `?`, `[`, `]` and `\` are escaped with `\` so the rule names that path only. A
+//! characters `*`, `?`, `[`, `]`, `{`, `}` and `\` are escaped with `\` so the rule names that
+//! path only, and an update with a rule that cannot be written is dropped (§9). A
 //! path call gets the rule for the lexical form of its path and, when it differs under the case
 //! rule of §6 at the path, the rule for the resolved form, lexical first, in one update (§9 "Both
 //! forms"; Q-suggestforms-01, defect D-008). A call that an ask rule or a protected path sent to
@@ -25,12 +26,14 @@ use oxigent_protocol::{
 use super::case_rule::CaseRule;
 use super::path::PathForms;
 
-/// `path` with the glob characters `*`, `?`, `[`, `]` and `\` escaped by `\`.
+/// `path` with the pattern characters `*`, `?`, `[`, `]`, `{`, `}` and `\` escaped by `\`
+/// (C001-IF-011 §9 "Paths in suggested rules"; defect D-020). Parentheses are no pattern
+/// characters and are kept.
 #[must_use]
 pub fn escape_pattern(path: &str) -> String {
     let mut out = String::with_capacity(path.len());
     for c in path.chars() {
-        if matches!(c, '*' | '?' | '[' | ']' | '\\') {
+        if matches!(c, '*' | '?' | '[' | ']' | '{' | '}' | '\\') {
             out.push('\\');
         }
         out.push(c);
@@ -83,15 +86,20 @@ pub fn form_specifiers(path: &PathForms, cwd: &PathForms, case: CaseRule) -> Vec
     out
 }
 
-/// One `AddRules` allow update with destination `Session` for `rules`; `None` when a rule does not
-/// parse or there is none.
+/// One `AddRules` allow update with destination `Session` for `rules`; `None` when there is none,
+/// or when a rule cannot be written: its text form does not parse back, under C001-IF-011 §2, to
+/// the same rule, for example a specifier with unbalanced parentheses (§9 "Rules that cannot be
+/// written"; Q-parenpath-02). The whole update is then dropped.
 #[must_use]
 pub fn add_rules(rules: &[(&str, Option<String>)]) -> Option<PermissionUpdate> {
     let rules: Vec<PermissionRule> = rules
         .iter()
-        .map(|(tool, spec)| PermissionRule::new(*tool, spec.clone()))
-        .collect::<Result<_, _>>()
-        .ok()?;
+        .map(|(tool, spec)| {
+            let rule = PermissionRule::new(*tool, spec.clone()).ok()?;
+            let back = rule.to_string().parse::<PermissionRule>().ok()?;
+            (back == rule).then_some(rule)
+        })
+        .collect::<Option<_>>()?;
     (!rules.is_empty()).then(|| {
         PermissionUpdate::new(
             PermissionUpdateKind::AddRules {
@@ -172,6 +180,46 @@ mod tests {
         let rules = form_specifiers(&unc, &cwd, CaseRule::Insensitive);
         assert_eq!(rules.len(), 2, "{rules:?}");
         assert_eq!(rules[0], "///server/share/a.txt");
+    }
+
+    #[test]
+    fn braces_are_escaped_and_parentheses_kept() {
+        assert_eq!(escape_pattern("data/a{b}.txt"), r"data/a\{b\}.txt");
+        assert_eq!(escape_pattern("data/a(1).txt"), "data/a(1).txt");
+        assert_eq!(
+            path_specifier("/data/a{b,c}.txt", "/work/proj"),
+            r"//data/a\{b,c\}.txt"
+        );
+    }
+
+    fn rule_texts(update: &PermissionUpdate) -> Vec<String> {
+        match &update.kind {
+            PermissionUpdateKind::AddRules { rules, .. } => {
+                rules.iter().map(ToString::to_string).collect()
+            }
+            other => panic!("add rules: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_rule_that_cannot_be_written_drops_the_whole_update() {
+        let balanced = add_rules(&[("Read", Some("//data/a(1).txt".to_owned()))]);
+        assert_eq!(
+            rule_texts(&balanced.unwrap()),
+            ["Read(//data/a(1).txt)"],
+            "balanced parentheses are written as they are"
+        );
+        for rules in [
+            vec![("Read", Some("//data/a(b.txt".to_owned()))],
+            vec![("Bash", Some("make \")\"".to_owned()))],
+            vec![
+                ("Bash", Some("make".to_owned())),
+                ("Edit", Some("//tmp/a(b".to_owned())),
+            ],
+        ] {
+            assert!(add_rules(&rules).is_none(), "{rules:?}");
+        }
+        assert!(add_rules(&[]).is_none(), "no rule, no update");
     }
 
     #[test]

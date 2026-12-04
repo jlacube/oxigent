@@ -61,13 +61,18 @@ pub fn restriction_matches(analysis: &Analysis, command: &str, specs: &[Option<&
     }
 }
 
-/// Whether `sub` is approved by one of the allow `specs` (`None`: a bare `Bash` rule). An
-/// unsafe leading assignment makes it match no allow rule (C001-REQ-0732).
+/// Whether `sub` is approved by one of the allow `specs` (`None`: a bare `Bash` rule). A
+/// subcommand that keeps its leading assignments matches only a specifier equal to its whole
+/// text, `*` read as itself, and never a bare `Bash` rule (C001-REQ-0732; C001-IF-011 §4.3 item
+/// 1, defect D-013).
 #[must_use]
 pub fn approved_by_rules(sub: &SubCommand, specs: &[Option<&str>]) -> bool {
     let Some(text) = sub.matching_text(Purpose::Approval) else {
         return false;
     };
+    if sub.keeps_assignments() {
+        return specs.contains(&Some(text.as_str()));
+    }
     specs
         .iter()
         .any(|spec| spec.is_none_or(|spec| specifier_matches(spec, &text)))
@@ -82,5 +87,75 @@ pub fn all_approved(analysis: &Analysis, approved: impl Fn(&SubCommand) -> bool)
         Analysis::Parsed(subcommands) => {
             !subcommands.is_empty() && subcommands.iter().all(approved)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::panic)] // test code
+
+    use super::super::analyse;
+    use super::*;
+
+    fn first(command: &str) -> SubCommand {
+        let Analysis::Parsed(mut subs) = analyse(command) else {
+            panic!("parses: {command}")
+        };
+        subs.remove(0)
+    }
+
+    #[test]
+    fn kept_assignments_match_allow_rules_by_equality_only() {
+        // C001-IF-011 §4.3 item 1 (D-013).
+        let sub = first("FOO=bar   make > /tmp/x");
+        assert!(sub.keeps_assignments());
+        assert_eq!(
+            sub.matching_text(Purpose::Approval).as_deref(),
+            Some("FOO=bar make"),
+            "the words joined by one space, without the redirection"
+        );
+        assert!(approved_by_rules(&sub, &[Some("FOO=bar make")]));
+        for spec in [
+            None,
+            Some("*"),
+            Some("make"),
+            Some("make *"),
+            Some("FOO=bar *"),
+            Some("FOO=bar make:*"),
+        ] {
+            assert!(!approved_by_rules(&sub, &[spec]), "{spec:?}");
+        }
+        // `*` is read as itself.
+        let star = first("FOO=bar make *");
+        assert!(approved_by_rules(&star, &[Some("FOO=bar make *")]));
+        assert!(!approved_by_rules(
+            &first("FOO=bar make x"),
+            &[Some("FOO=bar make *")]
+        ));
+        // Wrappers are kept too, and assignments alone are their own text.
+        let wrapped = first("FOO=bar timeout 5 make");
+        assert_eq!(
+            wrapped.matching_text(Purpose::Approval).as_deref(),
+            Some("FOO=bar timeout 5 make")
+        );
+        assert_eq!(
+            first("LANG=C").matching_text(Purpose::Approval).as_deref(),
+            Some("LANG=C")
+        );
+        assert!(
+            first("LANG=C").stripped(Purpose::Approval).is_none(),
+            "not read-only"
+        );
+        // Deny and ask rules still see the text without assignments.
+        assert_eq!(
+            sub.matching_text(Purpose::Restriction)
+                .as_deref()
+                .map(|t| t.starts_with("make")),
+            Some(true)
+        );
+        // A safe literal assignment is removed as before.
+        let safe = first("LANG=C make");
+        assert!(!safe.keeps_assignments());
+        assert!(approved_by_rules(&safe, &[Some("make")]));
     }
 }

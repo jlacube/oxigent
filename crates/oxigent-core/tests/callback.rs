@@ -1261,3 +1261,308 @@ async fn callback_calls_sent_by_an_ask_rule_or_a_protected_path_carry_no_suggest
         );
     }
 }
+
+// ---- C001-T-133 extension of C001-TC-043: suggestions that approve the same Bash call ---------
+
+/// A path as a Bash word: on Windows the Git Bash drive form (`/c/…`), else the slash text.
+fn bash_path(path: &Path) -> String {
+    let text = slash_text(path);
+    if cfg!(windows) {
+        let mut chars = text.chars();
+        if let (Some(drive), Some(':')) = (chars.next(), chars.next()) {
+            return format!("/{}{}", drive.to_ascii_lowercase(), chars.as_str());
+        }
+    }
+    text
+}
+
+/// What two turns of the same call showed: the callback's requests, the stub's runs and the
+/// permission-denied messages.
+struct TwoTurns {
+    asked: Vec<CallbackRequest>,
+    runs: usize,
+    denied: usize,
+}
+
+/// `tool` with `first` in turn 1 and `second` in turn 2, the primary working directory `cwd`, mode
+/// `default`, no rule, and a callback that applies its first call's suggestions (destination
+/// `session`) and denies every later call.
+async fn two_turns(cwd: &Path, tool: &'static str, first: Value, second: Value) -> TwoTurns {
+    let (callback, asked) = applies_first_suggestion();
+    let gate = engine_with(
+        cwd,
+        &[],
+        PermissionMode::Default,
+        OutsideBlocks::default(),
+        Some(callback),
+    );
+    let stub = Echo::new(tool);
+    let mock = MockModelClient::new();
+    mock.push(response("msg_1", &[call("t1", tool, first)], "tool_use"));
+    mock.push(response("msg_2", &[text("turn 1")], "end_turn"));
+    mock.push(response("msg_3", &[call("t2", tool, second)], "tool_use"));
+    mock.push(response("msg_4", &[text("turn 2")], "end_turn"));
+    let (handle, mut stream) = start_client(
+        with_gate(spec_with(std::slice::from_ref(&stub)), gate),
+        Arc::new(mock),
+    );
+    let mut denied = 0;
+    for turn in ["one", "two"] {
+        handle.send(turn).await.unwrap();
+        while let Some(m) = stream.next().await {
+            match m {
+                Message::Result(_) => break,
+                Message::System(SystemMessage::PermissionDenied(_)) => denied += 1,
+                _ => {}
+            }
+        }
+    }
+    handle.close().await;
+    let asked = asked.lock().unwrap().clone();
+    TwoTurns {
+        asked,
+        runs: stub.calls(),
+        denied,
+    }
+}
+
+/// The folders of the T-133 scenarios: `<root>/work/proj` (the primary working directory), and
+/// `<root>/tmp` and `<root>/data` outside it (no link on their path: `project` canonicalises).
+fn outside_dirs(name: &str) -> (PathBuf, PathBuf, PathBuf) {
+    let root = project(name);
+    let cwd = root.join("work").join("proj");
+    let tmp = root.join("tmp");
+    let data = root.join("data");
+    for dir in [&cwd, &tmp, &data] {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    (cwd, tmp, data)
+}
+
+#[tokio::test]
+async fn callback_accepting_the_bash_suggestion_approves_the_same_call_ts_07511() {
+    let (cwd, tmp, data) = outside_dirs("ts07511");
+    std::fs::write(data.join("in.txt"), "in").unwrap();
+    let x = tmp.join("x");
+    let log = tmp.join("build.log");
+    let input = data.join("in.txt");
+    // Rows 2 to 5 of each platform block; rows 1, 6 and 7 run in C001-TC-112 (C001-T-134).
+    let rows: Vec<(String, Vec<String>)> = vec![
+        (
+            format!("echo hi > {}", bash_path(&x)),
+            vec![absolute_rule("Edit", &x)],
+        ),
+        (
+            format!("cat < {}", bash_path(&input)),
+            vec![absolute_rule("Read", &input)],
+        ),
+        (
+            format!("cargo build | tee {}", bash_path(&log)),
+            vec![
+                "Bash(cargo build)".to_owned(),
+                format!("Bash(tee {})", bash_path(&log)),
+                absolute_rule("Edit", &log),
+            ],
+        ),
+        (
+            "FOO=bar make && cargo build".to_owned(),
+            vec![
+                "Bash(FOO=bar make)".to_owned(),
+                "Bash(cargo build)".to_owned(),
+            ],
+        ),
+    ];
+    for (command, rules) in rows {
+        let input = json!({ "command": command });
+        let seen = two_turns(&cwd, "Bash", input.clone(), input).await;
+        assert_eq!(
+            seen.asked.len(),
+            1,
+            "{command}: turn 2 approved without a callback call"
+        );
+        assert_eq!(seen.runs, 2, "{command}: both calls ran");
+        assert_eq!(seen.denied, 0, "{command}: no permission-denied message");
+        assert_eq!(suggested_rules(&seen.asked[0]), rules, "{command}");
+    }
+}
+
+#[tokio::test]
+async fn callback_excluded_calls_carry_an_empty_suggestion_list_ts_07512() {
+    let (cwd, tmp, data) = outside_dirs("ts07512");
+    let paren = data.join("a(b.txt");
+    std::fs::write(&paren, "p").unwrap();
+    // Rows 1 to 3 of the every-platform block (rows 4 and 5 run in C001-TC-112, C001-T-134),
+    // then the platform rows.
+    let rows: Vec<(&'static str, Value)> = vec![
+        ("Bash", json!({"command": "make > $OUT"})),
+        ("Bash", json!({"command": "make > .git/config"})),
+        ("Bash", json!({"command": "make \")\""})),
+        (
+            "Bash",
+            json!({"command": format!("make > '{}'", bash_path(&tmp.join("a(b")))}),
+        ),
+        ("Read", json!({"file_path": paren.to_string_lossy()})),
+    ];
+    for (tool, input) in rows {
+        let recording = Recording::answering(allow());
+        let gate = engine_with(
+            &cwd,
+            &[],
+            PermissionMode::Default,
+            OutsideBlocks::default(),
+            Some(recording.callback()),
+        );
+        let stub = Echo::new(tool);
+        collect(start_query(
+            with_gate(spec_with(std::slice::from_ref(&stub)), gate),
+            mock_calling(&[call("t1", tool, input.clone())]),
+            prompt("Go"),
+        ))
+        .await;
+        let asked = recording.requests();
+        assert_eq!(asked.len(), 1, "{input}: the callback is asked");
+        assert!(
+            asked[0].context.suggestions.is_empty(),
+            "{input}: {:?}",
+            asked[0].context.suggestions
+        );
+    }
+}
+
+#[tokio::test]
+async fn callback_balanced_parentheses_are_written_as_they_are_ts_07513() {
+    let (cwd, _, data) = outside_dirs("ts07513");
+    let path = data.join("a(1).txt");
+    std::fs::write(&path, "1").unwrap();
+    let input = json!({"file_path": path.to_string_lossy()});
+    let seen = two_turns(&cwd, "Read", input.clone(), input).await;
+    assert_eq!(
+        seen.asked.len(),
+        1,
+        "turn 2 approved without a callback call"
+    );
+    assert_eq!(seen.runs, 2, "both calls ran");
+    assert_eq!(seen.denied, 0, "no permission-denied message");
+    let rule = suggested_rules(&seen.asked[0]);
+    assert_eq!(rule, [absolute_rule("Read", &path)]);
+    assert!(rule[0].ends_with("/a(1).txt)"), "{rule:?}");
+}
+
+#[tokio::test]
+async fn callback_braces_in_a_suggested_path_are_escaped_ts_07514() {
+    let (cwd, _, data) = outside_dirs("ts07514");
+    let braces = data.join("a{b}.txt");
+    let other = data.join("ab.txt");
+    std::fs::write(&braces, "b").unwrap();
+    std::fs::write(&other, "o").unwrap();
+    let dir = slash_text(&data);
+    let dir =
+        oxigent_core::permission::suggest::escape_pattern(dir.strip_prefix('/').unwrap_or(&dir));
+    let rule = format!("Read(//{dir}/a\\{{b\\}}.txt)");
+    let first = json!({"file_path": braces.to_string_lossy()});
+    // Row 1: the same path is approved in turn 2.
+    let seen = two_turns(&cwd, "Read", first.clone(), first.clone()).await;
+    assert_eq!(
+        seen.asked.len(),
+        1,
+        "row 1: turn 2 approved without a callback call"
+    );
+    assert_eq!(seen.runs, 2, "row 1: both calls ran");
+    assert_eq!(seen.denied, 0, "row 1: no permission-denied message");
+    assert_eq!(
+        suggested_rules(&seen.asked[0]),
+        std::slice::from_ref(&rule),
+        "row 1"
+    );
+    // Row 2: the rule does not reach /data/ab.txt.
+    let seen = two_turns(
+        &cwd,
+        "Read",
+        first,
+        json!({"file_path": other.to_string_lossy()}),
+    )
+    .await;
+    assert_eq!(
+        seen.asked.len(),
+        2,
+        "row 2: the callback is asked for the turn 2 call"
+    );
+    assert_eq!(seen.runs, 1, "row 2: the turn 2 call is not run");
+    assert_eq!(suggested_rules(&seen.asked[0]), [rule], "row 2");
+}
+
+/// Whether a Bash call of `command` under `rules` asks the callback; the stub's runs.
+async fn bash_asks(rules: &[(RuleBehavior, &str)], command: &str) -> (Vec<CallbackRequest>, usize) {
+    let p = project("bashasks");
+    let recording = Recording::answering(allow());
+    let gate = engine_with(
+        &p,
+        rules,
+        PermissionMode::Default,
+        OutsideBlocks::default(),
+        Some(recording.callback()),
+    );
+    let stub = Echo::new("Bash");
+    collect(start_query(
+        with_gate(spec_with(std::slice::from_ref(&stub)), gate),
+        mock_calling(&[call("t1", "Bash", json!({ "command": command }))]),
+        prompt("Go"),
+    ))
+    .await;
+    (recording.requests(), stub.calls())
+}
+
+#[tokio::test]
+async fn callback_kept_assignments_match_only_the_equal_allow_rule_ts_07509() {
+    // (rule, command, runs silently)
+    let rows = [
+        ("Bash(FOO=bar make)", "FOO=bar make", true),
+        ("Bash(FOO=bar make)", "FOO=bar   make", true),
+        ("Bash(FOO=bar make)", "FOO=bar make release", false),
+        ("Bash(make)", "FOO=bar make", false),
+        ("Bash(*)", "FOO=bar make", false),
+        ("Bash(make *)", "FOO=bar make", false),
+        ("Bash(make:*)", "FOO=bar make", false),
+        ("Bash(FOO=bar *)", "FOO=bar make", false),
+        ("Bash", "FOO=bar make", false),
+        ("Bash(FOO=bar make *)", "FOO=bar make x", false),
+        ("Bash(FOO=bar make *)", "FOO=bar make *", true),
+        ("Bash(*)", "PATH=/tmp/evil:$PATH make release", false),
+        ("Bash", "LD_PRELOAD=/tmp/x.so ls", false),
+        ("Bash(LANG=C)", "LANG=C", true),
+        ("Bash(*)", "LANG=C", false),
+    ];
+    for (rule, command, silent) in rows {
+        let (asked, runs) = bash_asks(&[(RuleBehavior::Allow, rule)], command).await;
+        let row = format!("{rule} on {command}");
+        assert_eq!(asked.len(), usize::from(!silent), "{row}: asked");
+        assert_eq!(runs, 1, "{row}: the call ran");
+    }
+}
+
+#[tokio::test]
+async fn callback_an_exact_assignment_rule_lifts_no_deny_or_ask_rule_ts_07510() {
+    let (asked, runs) = bash_asks(
+        &[
+            (RuleBehavior::Allow, "Bash(FOO=bar make)"),
+            (RuleBehavior::Deny, "Bash(make)"),
+        ],
+        "FOO=bar make",
+    )
+    .await;
+    assert!(asked.is_empty(), "deny: not asked");
+    assert_eq!(runs, 0, "deny: the call is denied");
+    let (asked, _) = bash_asks(
+        &[
+            (RuleBehavior::Allow, "Bash(FOO=bar make)"),
+            (RuleBehavior::Ask, "Bash(make)"),
+        ],
+        "FOO=bar make",
+    )
+    .await;
+    assert_eq!(asked.len(), 1, "ask: the callback is asked");
+    match &asked[0].context.reason {
+        AskReason::AskRule { rule } => assert_eq!(rule.to_string(), "Bash(make)"),
+        other => panic!("ask: reason {other:?}"),
+    }
+}

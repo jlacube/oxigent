@@ -132,6 +132,29 @@ enum FileKind {
     Write,
 }
 
+/// One file access of a Bash call with the outcome of its own check (C001-IF-011 §4.6).
+struct TargetCheck {
+    kind: FileKind,
+    path: PathBuf,
+    outcome: Outcome,
+}
+
+/// What the decision of a Bash call used, for its suggestion (C001-IF-011 §9 "Bash
+/// suggestions"): the suggestion is built from the decision, not from a second analysis.
+#[derive(Default)]
+struct BashParts {
+    /// The matching texts for allow rules of the subcommands that neither an allow rule nor the
+    /// read-only set approved, in the order found, each once.
+    unapproved: Vec<String>,
+    /// Each file access with its own check, in the order found (per subcommand, its
+    /// redirections, then its `tee` operands); `<>` gives two.
+    targets: Vec<TargetCheck>,
+    /// The call is excluded (§9 "Excluded Bash calls"): unparseable, without a subcommand, or
+    /// with a target that cannot be resolved or that an ask rule or a protected path sent to the
+    /// ask outcome.
+    excluded: bool,
+}
+
 /// Which steps run: all of them, or step 1 only for a changed input (C001-REQ-0767).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Steps {
@@ -603,6 +626,7 @@ fn bash_rule(spec: Option<&str>) -> String {
 impl Inner {
     fn decide(&self, tool_name: &str, input: &Value, steps: Steps) -> Outcome {
         let mode = self.config.mode.current();
+        let mut bash = None;
         let outcome = match tool_name {
             "Read" | "Write" | "Edit" | "Glob" | "Grep" => {
                 let kind = match tool_name {
@@ -620,7 +644,11 @@ impl Inner {
                 }
             }
             "Bash" => match input["command"].as_str() {
-                Some(command) => self.bash_call(command, &mode, steps),
+                Some(command) => {
+                    let (outcome, parts) = self.bash_call(command, &mode, steps);
+                    bash = Some(parts);
+                    outcome
+                }
                 None => ask(
                     AskReason::NoMatchingRule,
                     "Bash names no command".to_owned(),
@@ -631,7 +659,7 @@ impl Inner {
         };
         match outcome {
             Outcome::Ask(mut context) => {
-                context.suggestions = self.suggestions(tool_name, input, &context);
+                context.suggestions = self.suggestions(tool_name, input, &context, bash.as_ref());
                 Outcome::Ask(context)
             }
             other => other,
@@ -836,9 +864,19 @@ impl Inner {
                 .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p)))
     }
 
-    /// Steps 1 to 6 for a Bash call: the command, then each file access; the strictest wins.
-    fn bash_call(&self, command: &str, mode: &PermissionMode, steps: Steps) -> Outcome {
+    /// Steps 1 to 6 for a Bash call: the command, then each file access; the strictest wins. Also
+    /// returns the parts the decision used, from which its suggestion is built (C001-IF-011 §9).
+    fn bash_call(
+        &self,
+        command: &str,
+        mode: &PermissionMode,
+        steps: Steps,
+    ) -> (Outcome, BashParts) {
         let analysis = analyse(command);
+        let mut parts = BashParts {
+            excluded: !matches!(&analysis, Analysis::Parsed(subs) if !subs.is_empty()),
+            ..BashParts::default()
+        };
         let matches = |spec: &Option<String>| {
             restriction_matches(&analysis, command, &spec_refs(std::slice::from_ref(spec)))
         };
@@ -848,7 +886,8 @@ impl Inner {
             .iter()
             .find(|s| matches(s))
         {
-            return Outcome::Deny(format!("denied by the rule {}", bash_rule(spec.as_deref())));
+            let denied = format!("denied by the rule {}", bash_rule(spec.as_deref()));
+            return (Outcome::Deny(denied), parts);
         }
         // File accesses of redirections and `tee`, each decided as a Read or Edit call.
         let mut files = Outcome::Allow;
@@ -862,17 +901,32 @@ impl Inner {
                             Access::Write => &[FileKind::Write],
                             Access::ReadWrite => &[FileKind::Read, FileKind::Write],
                         };
-                        kinds.iter().fold(Outcome::Allow, |acc, kind| {
-                            acc.stricter(self.file_access(
-                                *kind,
-                                &path,
-                                mode,
-                                &Bare::default(),
-                                steps,
-                            ))
-                        })
+                        let mut strictest = Outcome::Allow;
+                        for kind in kinds {
+                            let check =
+                                self.file_access(*kind, &path, mode, &Bare::default(), steps);
+                            // §9 "Excluded Bash calls": a target that an ask rule or a protected
+                            // path sent to the ask outcome.
+                            if let Outcome::Ask(context) = &check
+                                && matches!(
+                                    context.reason,
+                                    AskReason::AskRule { .. } | AskReason::ProtectedPath { .. }
+                                )
+                            {
+                                parts.excluded = true;
+                            }
+                            strictest = strictest.stricter(check.clone());
+                            parts.targets.push(TargetCheck {
+                                kind: *kind,
+                                path: path.clone(),
+                                outcome: check,
+                            });
+                        }
+                        strictest
                     }
                     FileAccess::Unresolvable { target } => {
+                        // §9 "Excluded Bash calls": a target §4.6 cannot resolve.
+                        parts.excluded = true;
                         if steps == Steps::DenyOnly || *mode == PermissionMode::BypassPermissions {
                             Outcome::Allow
                         } else {
@@ -888,7 +942,7 @@ impl Inner {
             }
         }
         if matches!(files, Outcome::Deny(_)) || steps == Steps::DenyOnly {
-            return files;
+            return (files, parts);
         }
         // (2) Ask rules.
         if let Some(spec) = self
@@ -897,7 +951,7 @@ impl Inner {
             .find(|s| matches(s))
         {
             let text = bash_rule(spec.as_deref());
-            return match text.parse::<PermissionRule>() {
+            let outcome = match text.parse::<PermissionRule>() {
                 Ok(rule) => ask_rule(&rule),
                 Err(_) => ask(
                     AskReason::NoMatchingRule,
@@ -905,6 +959,7 @@ impl Inner {
                     None,
                 ),
             };
+            return (outcome, parts);
         }
         // (3) Mode; (4) allow rules and (5) the read-only set, per subcommand.
         let command_outcome = if mode_approves(mode, ModeCall::Other) {
@@ -912,6 +967,15 @@ impl Inner {
         } else {
             let allow = self.bash_specs(RuleBehavior::Allow);
             let allow = spec_refs(&allow);
+            if let Analysis::Parsed(subs) = &analysis {
+                for sub in subs.iter().filter(|s| !self.sub_approved(s, &allow)) {
+                    if let Some(text) = sub.matching_text(Purpose::Approval)
+                        && !parts.unapproved.contains(&text)
+                    {
+                        parts.unapproved.push(text);
+                    }
+                }
+            }
             if all_approved(&analysis, |sub| self.sub_approved(sub, &allow)) {
                 Outcome::Allow
             } else {
@@ -934,7 +998,7 @@ impl Inner {
                 }
             }
         };
-        command_outcome.stricter(files)
+        (command_outcome.stricter(files), parts)
     }
 
     /// A Bash operand as a path: `~` is the home directory; relative to the primary working
@@ -1016,12 +1080,15 @@ impl Inner {
 
     /// The narrowest updates that would approve the call (C001-IF-011 §9), with a rule for each
     /// form of a path whose forms differ (§9 "Both forms"); none when the decision reason is
-    /// `AskRule` or `ProtectedPath` (§9 "Ask rules and protected paths", C001-REQ-0772).
+    /// `AskRule` or `ProtectedPath` (§9 "Ask rules and protected paths", C001-REQ-0772), for an
+    /// excluded Bash call, or when a rule cannot be written (§9). A Bash call's update comes from
+    /// `bash`, the parts of its own decision.
     fn suggestions(
         &self,
         tool: &str,
         input: &Value,
         context: &AskContext,
+        bash: Option<&BashParts>,
     ) -> Vec<PermissionUpdate> {
         // C001-IF-011 §9 "Ask rules and protected paths" (C001-REQ-0772; Q-askrulesuggest-01):
         // the decision reason alone decides; no allow rule approves such a call.
@@ -1050,24 +1117,37 @@ impl Inner {
             "Write" | "Edit" => file_rule("Edit", FileKind::Write),
             "Read" => file_rule("Read", FileKind::Read),
             "Glob" | "Grep" => file_rule("Read", FileKind::Search),
+            // §9 "Bash suggestions" (defects D-012, D-013): a `Bash` rule for each subcommand not
+            // yet approved, then the Read or Edit rules of each target whose own check asked.
             "Bash" => {
-                let Some(command) = input["command"].as_str() else {
+                let Some(parts) = bash.filter(|p| !p.excluded) else {
                     return Vec::new();
                 };
-                let Analysis::Parsed(subs) = analyse(command) else {
-                    return Vec::new();
-                };
-                let allow = self.bash_specs(RuleBehavior::Allow);
-                let allow = spec_refs(&allow);
-                let mut texts: Vec<String> = Vec::new();
-                for sub in subs.iter().filter(|s| !self.sub_approved(s, &allow)) {
-                    if let Some(text) = sub.matching_text(Purpose::Approval)
-                        && !texts.contains(&text)
+                let mut rules: Vec<(&str, Option<String>)> = parts
+                    .unapproved
+                    .iter()
+                    .map(|text| ("Bash", Some(text.clone())))
+                    .collect();
+                let cwd_forms = forms(&self.config.cwd, &self.config.cwd);
+                for target in &parts.targets {
+                    if !matches!(target.outcome, Outcome::Ask(_)) {
+                        continue;
+                    }
+                    let rule_tool = if target.kind == FileKind::Write {
+                        "Edit"
+                    } else {
+                        "Read"
+                    };
+                    let path_forms = forms(&target.path, &self.config.cwd);
+                    for spec in form_specifiers(&path_forms, &cwd_forms, case_rule_at(&target.path))
                     {
-                        texts.push(text);
+                        let rule = (rule_tool, Some(spec));
+                        if !rules.contains(&rule) {
+                            rules.push(rule);
+                        }
                     }
                 }
-                texts.into_iter().map(|t| ("Bash", Some(t))).collect()
+                rules
             }
             "WebFetch" => input["url"]
                 .as_str()
@@ -1187,5 +1267,204 @@ mod tests {
             AskReason::OutsideWorkingDirectories { .. }
         ));
         assert_eq!(context.suggestions.len(), 1);
+    }
+
+    // ---- C001-T-133: suggestions that approve the same call (C001-IF-011 §9) ------------------
+
+    /// A path as a Bash word: on Windows the Git Bash drive form (`/c/…`).
+    fn bash_word(path: &Path) -> String {
+        let text = slash_text(path);
+        let mut chars = text.chars();
+        match (cfg!(windows), chars.next(), chars.next()) {
+            (true, Some(drive), Some(':')) => {
+                format!("/{}{}", drive.to_ascii_lowercase(), chars.as_str())
+            }
+            _ => text,
+        }
+    }
+
+    /// The working directory `<root>/work/proj` and the folder `<root>/out` outside it.
+    fn cwd_and_outside(name: &str) -> (PathBuf, PathBuf) {
+        let root = project(name);
+        let cwd = root.join("work").join("proj");
+        let out = root.join("out");
+        std::fs::create_dir_all(&cwd).unwrap();
+        std::fs::create_dir_all(&out).unwrap();
+        (cwd, out)
+    }
+
+    /// The rule texts suggested for `tool` with `input`, after checking that the call asks and
+    /// that applying the suggestion approves the same call.
+    fn accepted(e: &PermissionEngine, tool: &str, input: &Value) -> Vec<String> {
+        let Outcome::Ask(context) = e.decide(tool, input) else {
+            panic!("{input}: asks first")
+        };
+        assert_eq!(context.suggestions.len(), 1, "{input}: one update");
+        let PermissionUpdateKind::AddRules { behavior, rules } = &context.suggestions[0].kind
+        else {
+            panic!("{input}: add rules")
+        };
+        assert_eq!(*behavior, RuleBehavior::Allow);
+        assert_eq!(
+            context.suggestions[0].destination,
+            UpdateDestination::Session
+        );
+        let texts = rules.iter().map(ToString::to_string).collect();
+        e.apply_updates(&context.suggestions);
+        assert_eq!(
+            e.decide(tool, input),
+            Outcome::Allow,
+            "{input}: the applied suggestion approves the same call"
+        );
+        texts
+    }
+
+    /// Whether `tool` with `input` asks with an empty suggestion list.
+    fn asks_without_suggestion(e: &PermissionEngine, tool: &str, input: &Value) {
+        let Outcome::Ask(context) = e.decide(tool, input) else {
+            panic!("{input}: asks")
+        };
+        assert!(
+            context.suggestions.is_empty(),
+            "{input}: {:?}",
+            context.suggestions
+        );
+    }
+
+    fn bash(command: &str) -> Value {
+        serde_json::json!({ "command": command })
+    }
+
+    #[test]
+    fn bash_suggestions_name_the_targets_that_asked() {
+        // D-012: redirection and `tee` targets get their Edit or Read rule.
+        let (cwd, out) = cwd_and_outside("t133-targets");
+        let x = out.join("x");
+        let rules = accepted(
+            &engine(&cwd, &[]),
+            "Bash",
+            &bash(&format!("make > {}", bash_word(&x))),
+        );
+        assert_eq!(
+            rules.last().unwrap(),
+            &absolute_rule("Edit", &x),
+            "{rules:?}"
+        );
+        assert!(rules[0].starts_with("Bash(make"), "{rules:?}");
+        assert_eq!(
+            accepted(
+                &engine(&cwd, &[]),
+                "Bash",
+                &bash(&format!("echo hi > {}", bash_word(&x)))
+            ),
+            [absolute_rule("Edit", &x)],
+            "echo hi is read-only: no Bash rule"
+        );
+        let log = out.join("build.log");
+        assert_eq!(
+            accepted(
+                &engine(&cwd, &[]),
+                "Bash",
+                &bash(&format!("cargo build | tee {}", bash_word(&log)))
+            ),
+            [
+                "Bash(cargo build)".to_owned(),
+                format!("Bash(tee {})", bash_word(&log)),
+                absolute_rule("Edit", &log),
+            ]
+        );
+        let input = out.join("in.txt");
+        std::fs::write(&input, "i").unwrap();
+        assert_eq!(
+            accepted(
+                &engine(&cwd, &[]),
+                "Bash",
+                &bash(&format!("cat < {}", bash_word(&input)))
+            ),
+            [absolute_rule("Read", &input)]
+        );
+        // A write inside the working directories in `acceptEdits` is approved by the mode: no
+        // rule for it.
+        let e = engine(&cwd, &[]);
+        e.snapshot()
+            .config
+            .mode
+            .set(PermissionMode::AcceptEdits)
+            .unwrap();
+        let rules = accepted(&e, "Bash", &bash("make > inside.txt"));
+        assert_eq!(rules.len(), 1, "only the subcommand's rule: {rules:?}");
+        assert!(rules[0].starts_with("Bash(make"), "{rules:?}");
+    }
+
+    #[test]
+    fn bash_suggestions_for_leading_assignments_are_exact() {
+        // D-013: a subcommand that keeps its assignments gets its whole text, matched exactly.
+        let (cwd, _) = cwd_and_outside("t133-assign");
+        assert_eq!(
+            accepted(
+                &engine(&cwd, &[]),
+                "Bash",
+                &bash("FOO=bar make && cargo build")
+            ),
+            ["Bash(FOO=bar make)", "Bash(cargo build)"]
+        );
+        assert_eq!(
+            accepted(&engine(&cwd, &[]), "Bash", &bash("FOO=bar timeout 5 make")),
+            ["Bash(FOO=bar timeout 5 make)"]
+        );
+        assert_eq!(
+            accepted(&engine(&cwd, &[]), "Bash", &bash("FOO=bar")),
+            ["Bash(FOO=bar)"]
+        );
+        let e = engine(&cwd, &[(RuleBehavior::Allow, "Bash(FOO=bar make)")]);
+        assert_eq!(e.decide("Bash", &bash("FOO=bar make")), Outcome::Allow);
+        assert!(matches!(
+            e.decide("Bash", &bash("FOO=bar make release")),
+            Outcome::Ask(_)
+        ));
+    }
+
+    #[test]
+    fn excluded_bash_calls_and_unwritable_rules_carry_no_suggestion() {
+        let (cwd, out) = cwd_and_outside("t133-excluded");
+        let e = engine(&cwd, &[]);
+        for command in [
+            "make > $OUT".to_owned(),
+            "make > .git/config".to_owned(),
+            "make \")\"".to_owned(),
+            format!("make > '{}'", bash_word(&out.join("a(b"))),
+            "echo 'unterminated".to_owned(),
+        ] {
+            asks_without_suggestion(&e, "Bash", &bash(&command));
+        }
+        let paren = out.join("a(b.txt");
+        std::fs::write(&paren, "p").unwrap();
+        asks_without_suggestion(
+            &e,
+            "Read",
+            &serde_json::json!({"file_path": paren.to_string_lossy()}),
+        );
+    }
+
+    #[test]
+    fn brace_paths_are_escaped_and_balanced_parentheses_kept() {
+        // D-020: the suggestion names `a{b}.txt` only, not `ab.txt`.
+        let (cwd, out) = cwd_and_outside("t133-braces");
+        let braces = out.join("a{b}.txt");
+        let plain = out.join("ab.txt");
+        let balanced = out.join("a(1).txt");
+        for file in [&braces, &plain, &balanced] {
+            std::fs::write(file, "x").unwrap();
+        }
+        let e = engine(&cwd, &[]);
+        let read = |p: &Path| serde_json::json!({"file_path": p.to_string_lossy()});
+        let rules = accepted(&e, "Read", &read(&braces));
+        assert!(rules[0].ends_with(r"/a\{b\}.txt)"), "{rules:?}");
+        assert!(
+            matches!(e.decide("Read", &read(&plain)), Outcome::Ask(_)),
+            "the rule does not reach ab.txt"
+        );
+        let rules = accepted(&e, "Read", &read(&balanced));
+        assert!(rules[0].ends_with("/a(1).txt)"), "{rules:?}");
     }
 }
