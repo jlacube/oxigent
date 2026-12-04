@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: done
 depends_on: [C001-T-034, C001-T-055, C001-T-072]
 implements: [C001-REQ-1107, C001-REQ-1108, C001-REQ-1109, C001-REQ-1110, C001-REQ-1111, C001-REQ-1112]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1112, C001-TS-1113, C001-TS-1114, C001-TS-1115, C001-TS-11
 components: [C001-COMP-009]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 724195f, completed_at: 2026-12-04, notes: "prompt/context.rs ContextLoader: user memory file then root-to-cwd CLAUDE.md, .claude/CLAUDE.md, CLAUDE.local.md per enabled source; delivered through the request builder's project_context slot ahead of the first prompt; block-comment stripping per CommonMark rules; on-demand subdirectory context added as a context block to the tool-results message after successful Read/Write/Edit calls (session-level hook instead of a Read-tool hook, so all three file tools trigger it); <home>/.claude/CLAUDE.md excluded by canonical comparison; unreadable or non-UTF-8 files warn context.file_unreadable; home, policy and comment scenarios at loader level in oxigent-core/tests/project_context.rs with a crafted home (TS-1115 root and TS-1129 policy paths checked structurally on the loader's file list, not by writing system paths), request-level scenarios in oxigent-it/tests/project_context.rs; workspace 1324 passed, clippy clean" }
 ---
 
 # C001-T-073 — Project context
