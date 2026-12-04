@@ -2148,7 +2148,7 @@
   },
   "20-plan": {
     "hash": "sha256:43c43f816f535d9df1e08d4499b9d67e43a6fcedc55a0cb341810f28df88f0c6",
-    "approved_at": "2026-12-03",
+    "approved_at": "2026-12-04",
     "files": 165,
     "ids": {
       "C001-ADR-001": "sha256:53a16ad41ea785ff2051e55f8ab961489a655490b84a5d3910d5a9ae7b71196b",
