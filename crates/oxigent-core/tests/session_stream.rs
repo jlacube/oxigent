@@ -38,6 +38,7 @@ fn spec() -> SessionSpec {
         system_prompt_digest: "0000000000000000".into(),
         project_context: None,
         context_loader: None,
+        compaction_threshold: None,
         thinking: None,
         effort: None,
         retry: RetryPolicy::default()

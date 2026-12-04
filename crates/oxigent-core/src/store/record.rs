@@ -173,6 +173,24 @@ pub fn turn_end(session_id: SessionId, facts: &TurnEndFacts) -> Value {
     Value::Object(record)
 }
 
+/// The compact boundary and the summary of a completed compaction (C001-REQ-1010): `boundary_uuid`
+/// is the UUID of the compact-boundary message, `trigger` is `auto` or `manual`.
+#[must_use]
+pub fn compaction(
+    session_id: SessionId,
+    boundary_uuid: oxigent_protocol::MessageId,
+    trigger: &str,
+    pre_tokens: u64,
+    summary: &str,
+) -> Value {
+    let mut record = base("compaction", session_id);
+    record.insert("boundary_uuid".into(), json!(boundary_uuid.to_string()));
+    record.insert("trigger".into(), json!(trigger));
+    record.insert("pre_tokens".into(), json!(pre_tokens));
+    record.insert("summary".into(), json!(summary));
+    Value::Object(record)
+}
+
 /// One line of the transcript: the record's JSON text and `\n`.
 #[must_use]
 pub fn line(record: &Value) -> Vec<u8> {

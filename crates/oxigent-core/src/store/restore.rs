@@ -53,8 +53,14 @@ impl Restored {
 /// The history message that stands for a compaction summary (C001-REQ-1003, C001-REQ-1010).
 #[must_use]
 pub fn summary_message(summary: &str) -> Value {
-    json!({"role": "user", "content": [{"type": "text", "text": summary}]})
+    json!({"role": "user", "content": [{"type": "text", "text": format!("{SUMMARY_PREFACE}{summary}")}]})
 }
+
+/// The line that introduces a compaction summary in the history.
+pub const SUMMARY_PREFACE: &str =
+    "This session continues from an earlier conversation, which was summarised to save context:
+
+";
 
 /// Reads the transcript at `path`.
 ///
@@ -118,9 +124,13 @@ fn apply(restored: &mut Restored, mut record: Value) {
                 .push(json!({"role": role, "content": content}));
         }
         Some("compaction") => {
-            restored.history = vec![summary_message(
+            // The tail the live compaction kept, rebuilt by the same rule (C001-T-074).
+            let history = std::mem::take(&mut restored.history);
+            let start = crate::context::compact::tail_start(&history).unwrap_or(0);
+            restored.history = crate::context::compact::compacted(
                 record["summary"].as_str().unwrap_or_default(),
-            )];
+                &history[start..],
+            );
         }
         Some("turn_end") => {
             if let Some(cwd) = text(&record["cwd"]) {
@@ -172,10 +182,31 @@ mod tests {
         ] {
             bytes.extend(line(&record));
         }
+        // The user message before each compaction is the prompt it kept as its tail (C001-T-074):
+        // "2" stays after S2; "1", before S1, is summarised away by S2.
+        let history = parse(&bytes).unwrap().history;
+        let texts: Vec<&str> = history
+            .iter()
+            .map(|m| m["content"][0]["text"].as_str().unwrap())
+            .collect();
+        assert_eq!(history[0], summary_message("S2"));
+        assert_eq!(texts[1..], ["2", "3"]);
+    }
+
+    #[test]
+    fn restore_keeps_no_tail_after_a_finished_turn() {
+        let mut bytes = Vec::new();
+        for record in [
+            json!({"kind": "message", "role": "user", "content": [{"type": "text", "text": "1"}]}),
+            json!({"kind": "message", "role": "assistant", "content": [{"type": "text", "text": "a"}]}),
+            json!({"kind": "compaction", "summary": "S"}),
+            json!({"kind": "message", "role": "user", "content": [{"type": "text", "text": "2"}]}),
+        ] {
+            bytes.extend(line(&record));
+        }
         let history = parse(&bytes).unwrap().history;
         assert_eq!(history.len(), 2);
-        assert_eq!(history[0], summary_message("S2"));
-        assert_eq!(history[1]["content"][0]["text"], "3");
+        assert_eq!(history[0], summary_message("S"));
     }
 
     #[test]

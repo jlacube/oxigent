@@ -455,7 +455,17 @@ async fn ts_0917_restored_history() {
         )
         .await
         .unwrap();
-        let mut expected: Vec<String> = sent.iter().map(|s| (*s).to_owned()).collect();
+        // A summary is sent behind its preface (C001-T-074).
+        let mut expected: Vec<String> = sent
+            .iter()
+            .map(|s| {
+                if s.starts_with("SUMMARY") {
+                    format!("{}{s}", oxigent_core::store::restore::SUMMARY_PREFACE)
+                } else {
+                    (*s).to_owned()
+                }
+            })
+            .collect();
         expected.push("next".to_owned());
         assert_eq!(texts(&api.requests()[requests].body), expected, "row {row}");
     }

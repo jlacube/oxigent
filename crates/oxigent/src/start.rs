@@ -1011,6 +1011,7 @@ fn prepare_with(
         system_prompt_digest,
         project_context,
         context_loader: Some(context_loader),
+        compaction_threshold: o.compaction_threshold,
         thinking: o.thinking.map(crate::values::Thinking::runtime),
         effort: o.effort.map(crate::values::Effort::runtime),
         retry: o.retry_policy.runtime(),
