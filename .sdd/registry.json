@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-05T02:46:20Z",
+  "generated_at": "2026-12-05T07:36:59Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -247,9 +247,9 @@
           "summary": "On Windows a Bash redirection target or path operand under a Git Bash mount point without a drive (/tmp/x, /usr/...) is checked against the drive of the primary working directory (C:/tmp/x, Path::join) while Git Bash writes to the mounted directory; deny and ask Edit rules for the real directory can be missed and suggestions name the wrong file (C001-REQ-0736, C001-REQ-0738); C001-IF-011 §8 maps only the drive form /c/dir. Found by the architect in the 2026-12-04 revision; P-01 Q-gitbashmount-01: fix in C001-T-133",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 e3087ef (permission/gitbash.rs session query and mount-table mapping per C001-IF-011 §8 items 2-6; engine waits for the query only when a Bash path word needs it); TC-113 Windows rows TS-07537..07545 pass, CI green on 1e3b0b2. Verified by the conductor from the commit and task report on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-022",
@@ -257,9 +257,9 @@
           "summary": "A Bash operand ~/x is checked against the runtime's home directory (std::env::home_dir) while the shell expands ~ from its own HOME, which the env option (every platform) or a host HOME variable (Windows) can set elsewhere; a deny rule for the real file can be missed (C001-REQ-0736, C001-REQ-0738); C001-IF-011 §8 does not say what ~ means in a Bash operand. Found by the architect in the 2026-12-04 revision; P-01 Q-tildehome-01: fix in C001-T-133 with D-021",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134: HOME from the session environment on Linux and macOS (124258d) and from the Git Bash session query record on Windows (e3087ef); tilde words without a usable HOME are unresolvable. TS-07538..07541 pass on the three platforms, CI green on 1e3b0b2. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-023",
@@ -297,9 +297,9 @@
           "summary": "Read-only commands read files the check never sees: echo ~/.ssh/id_ed25519 | xargs cat (xargs stripped), sort --files0-from=-, date -f FILE, diff --from-file=FILE, git config --file FILE, cd -, CDPATH, and cd docs && cat link/x (later operands checked against the start directory) (C001-REQ-0734, C001-REQ-0740). Found by the architect 2026-12-04; P-01 Q-readonlypaths-01: design in this revision, fix in a new task before C001-M-06",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: bare xargs marks the subcommand (never read-only, tee targets unresolvable); third/fourth-column options and the implicit operand '.' as path operands; file tests of test, [ and [[ ]]; possible directories over cd/pushd/popd/chdir with the unresolvable forms of C001-IF-011 §5; start directory from the Bash tool's ShellState through GateRequest. TS-07521, TS-07528, TS-07530, TS-07531 failed test-first and pass now; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-027",
@@ -327,9 +327,9 @@
           "summary": "Option spellings (grouped letters, attached values, long-option prefixes, wrapper options) and missing exclusions let read-only commands write or run programs with no prompt: sort -uo .git/hooks/pre-commit in.txt, git grep --open='sh -c id' x, rg --hostname-bin, tree -R, file -C, sort -T, git --bare, rg --files; deny Bash(rm -rf *) misses nice -n5 rm -rf build (C001-REQ-0734, C001-REQ-0730, C001-IF-011 §4.3, §5). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 2: fix in the read-path task",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: model::option_words (grouped short options, attached and next-word values, unique long-option prefixes) for every wrapper of C001-IF-011 §4.3; readonly.rs table scanner applying §5 option spellings, new exclusions (rg --hostname-bin/-L, tree -R/-l, file -C/-f, sort -T, git --bare) and rg --files operands. Test-first rows failed on the code as built and pass now; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-030",
@@ -367,9 +367,9 @@
           "summary": "On Windows, path components are not normalised as Windows opens them (trailing dots and spaces removed, stream suffix :x): a Write of .claude.\\settings.json is not protected and deny Edit(//C:/work/proj/secret.txt) misses secret.txt:x (C001-REQ-0738, C001-IF-011 §8). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 6: fix in the read-path task",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: on Windows, stream suffixes and trailing dots and spaces are removed from each path component in both forms before rules, protected paths and working-directory membership (path.rs). TC-116 write_windows_names.rs (TS-07536) failed test-first on rows 1, 2, 4, 5 and passes now; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-034",
@@ -377,9 +377,9 @@
           "summary": "The protected-path list lacks the shell start-up files .bash_aliases and .bashrc.d/ (C001-REQ-0742, C001-IF-011 §6); the spec list is updated in the 2026-12-04 revision and the code must follow. Found in the architect's full walk; P-01 Q-bashgapsfix-01 item 7: fix in the read-path task",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: .bash_aliases and .bashrc.d/ added to the protected names (protected.rs), compared after the D-033 normalisation. The two D-034 rows of TS-0756 failed test-first and pass now; the rest of TC-039 still passes; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-035",
@@ -387,9 +387,9 @@
           "summary": "Read-only git commands run programs named by repository config (core.fsmonitor, diff.external, textconv, gpg.program) and fetch in partial clones; a model-written bare repository makes git -C x status run any program with no prompt in acceptEdits (C001-REQ-0734, C001-REQ-0735, C001-IF-011 §5, §7). Found in the architect's full walk 2026-12-04; P-01 Q-gitconfig-01: repository check in the engine, in the read-path task",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: repository check for read-only git subcommands without a git process (GIT_DIR/GIT_COMMON_DIR, -C in both forms, the .git walk, promisor/partialclone/[include in config and config.worktree, *.promisor packs, HEAD targets). TS-07532 rows 4-12 and TS-07533 (W/marker appeared) failed test-first and pass now; row 9's red run was invalid (test bug, fixed before the fix ran); the recording proxy saw no request. CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-036",
@@ -417,9 +417,9 @@
           "summary": "IF-011 §8 'Git Bash paths without a drive' item 3 does not match Git for Windows (bash 5.2.26 msys, local win-gb run of C001-T-134 step 1c): /proc/mounts writes spaces inside a field raw, not as \\040 ('C:/Program Files/Git / ntfs binary,noacl,auto 1 1' has 7 space-separated fields), and the /tmp mount (option usertemp) stays the user temp directory when TMP/TEMP of the started shell's environment name another directory, against 'Git Bash mounts /tmp on the temporary directory that environment gives'; the parser of the mount lines (field split, escapes) and C001-TS-07537/07540 data need an answer; /cygdrive/c/... is not opened as C:\\... and /cygdrive is not listed (no drive form)",
           "reporter": "C001-T-134",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revised (G2 2ba3b31, Round 39 Q-mountparse-01) and code fixed in C001-T-134 e3087ef: mount lines parsed with the four fixed fields taken from the right, one split at ' /' with a drive or UNC path on the left, escapes decoded after the split, more than one split or no '/' entry gives no output; /cygdrive maps through the root entry. win-gb confirmed raw spaces, /tmp from usertemp, /cygdrive not listed. TS-07545 and TS-07537 rows 6-7 pass on win-gb, CI green on 1e3b0b2. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-039",
@@ -437,9 +437,9 @@
           "summary": "IF-011 §4.1 'Nesting bound' (C001-REQ-0729, C001-NFR-009): brush-parser 0.5.0 parse time is exponential in nested case items: '( case x in a) …;; esac )' nested 12 levels takes 0.36 s, 16 levels 3.1 s, 20 levels 50 s, 22 levels > 30 s (debug, C001-T-134 bound test); every other kind parses 64 levels in about 0.2 s. The 64-level bound admits 32 such levels, so one Bash call can hang the permission check for hours; the bound needs a lower count for case nesting (or every case counted as several levels), or a time limit on the analysis with the unparseable outcome; C001-TS-07520 row 8 passes only because 10 000 levels exceed the bound",
           "reporter": "C001-T-134",
           "date": "2026-12-04",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revised (G2 2ba3b31, Round 39 Q-casenesting-01) and code fixed in C001-T-134 e3087ef: each case counts 8 levels in nesting.rs; TS-07520 row 19 failed with weight 1 before the fix, rows 18 and 19 pass. C001-RISK-032 times: 8 nested case 1.8 ms debug / 0.5 ms release; 7 steps of ( case ... ) 8 ms / 1.6 ms, far under the 1 s trigger, so no new defect. brush-parser 0.5.0 parses no case inside a subshell at any depth: such commands ask, which matches C001-IF-011 (unparseable asks; TS-07520 row 8). Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-041",
