@@ -247,8 +247,14 @@ async fn cli_ts_1207_preset_prompt_in_a_one_shot_run() {
         block.starts_with("<environment>") && block.ends_with("</environment>"),
         "{block}"
     );
+    // The block states the directory as the process runs in it, which on Windows may hold 8.3
+    // short names (the runner's temporary directory); compare the canonical forms.
+    let stated = block
+        .lines()
+        .find_map(|l| l.strip_prefix("Working directory: "))
+        .unwrap_or_else(|| panic!("no working directory line: {block}"));
     let repo = canonical_path(&r.home().join("repo")).unwrap();
-    assert!(block.contains(&repo), "{block} does not state {repo}");
+    assert_eq!(canonical_path(Path::new(stated)).unwrap(), repo, "{block}");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
