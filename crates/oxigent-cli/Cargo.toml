@@ -23,6 +23,12 @@ test-connector = ["oxigent/test-connector"]
 [dependencies]
 oxigent.workspace = true
 oxigent-protocol.workspace = true
+# The parse step (C001-ADR-007, C001-T-078).
+lexopt.workspace = true
+
+[dev-dependencies]
+# Property tests of the parse step (C001-T-078).
+proptest.workspace = true
 
 [lints]
 workspace = true
