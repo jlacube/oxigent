@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: in-progress
+status: done
 depends_on: [C001-T-037, C001-T-077]
 implements: [C001-REQ-1221, C001-REQ-1222, C001-REQ-1223, C001-REQ-1224, C001-REQ-1225, C001-REQ-1226, C001-REQ-1235]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1254, C001-TS-1255, C001-TS-1262, C001-TS-1264, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: db7de2f, completed_at: 2026-12-05, notes: "lexopt parse step (src/args.rs) to Command or UsageError with ERR-CLI code and values, clap-layout ERR-CLI-001, ERR-CLI-002/005 texts, star check on --allowed-tools only; help.rs from the IF-004 synopsis (test reads the spec file); main.rs post-parse checks (--cwd exists, -i and missing prompt need a terminal or text); tests/args.rs 22 pass; cli_args.rs TS-1254/1255/1262/1264/1282/1309 pass on 3 platforms (CI 47503679509); red: args tests could not build without src/args.rs, all 6 cli_args scenarios failed on the skeleton (exit 0, empty stderr); escape stub until T-082; TS-1264 directory check runs after the pure parse step (ADR-007 rule 2: no I/O in it)" }
 ---
 
 # C001-T-078 — CLI argument parsing, option flags and usage errors
