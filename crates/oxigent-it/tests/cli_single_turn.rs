@@ -2,11 +2,11 @@
 //! settings layers and the app's environment variables, against the mock Messages API server
 //! without a terminal on standard input.
 //!
-//! Not here, pending defect D-042 (scenarios placed before the task that builds their parts):
-//! C001-TS-1203 (`json` format, C001-T-081), C001-TS-1205 and C001-TS-1208 (line-based
-//! conversation, C001-T-084), C001-TS-1292 (error report and failed-run exit status, C001-T-087),
-//! C001-TS-1211 and the start-up warning of C001-TS-1306 (standard-error warning sink,
-//! C001-T-087).
+//! Later tasks extend this file (D-042; handoff "C001-T-079 scenarios built by later tasks"):
+//! C001-T-081 adds C001-TS-1203 and the `json` denial-list runs of C001-TS-1209 and C001-TS-1210;
+//! C001-T-084 adds C001-TS-1205 and C001-TS-1208; C001-T-087 adds C001-TS-1211, C001-TS-1292 and
+//! the start-up warning step of C001-TS-1306. C001-TS-1322 and C001-TS-1323 check the connector
+//! fact through the proxy request count (Q-connectorrecords-01).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -521,10 +521,10 @@ mod windows {
         bash(command)
     }
 
-    /// C001-TS-1306 without its start-up warning, which waits for the standard-error warning sink
-    /// of C001-T-087 (D-042).
+    /// C001-TS-1306, its tool-result step; C001-T-087 adds the start-up warning step. Named
+    /// `nogitbash_` so it also runs in the job without Git for Windows (critic CR-50).
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn cli_ts_1306_a_variable_naming_no_file_gives_the_shell_not_found_result() {
+    async fn nogitbash_cli_ts_1306_a_variable_naming_no_file_gives_the_shell_not_found_result() {
         let r = run(vec![bash("echo hi"), done()], no_setup, |cli, url| {
             cli.base_url(url)
                 .env("OXIGENT_GIT_BASH_PATH", r"C:\nope\bash.exe")
