@@ -83,6 +83,9 @@ lexopt = "0.3.2"
 # C001-ADR-010 (oxigent-cli, Windows targets only)
 crossterm_winapi = "0.9.1"
 winapi-util = "0.1.11"
+# C001-ADR-011 rules 1 and 7 (oxigent-it only): the pseudo-terminal backend of the CLI test
+# harness (C001-T-077). Exact pin; its nix 0.28 has a deny.toml skip entry (rule 6).
+portable-pty = "=0.9.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

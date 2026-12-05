@@ -565,6 +565,12 @@ re-enabling needs `SetConsoleCtrlHandler(NULL, FALSE)`, which has no safe wrappe
 fallback). CTRL_C_EVENT: byte `0x03` works (no fallback). CTRL_BREAK_EVENT: win32-input-mode
 encoding works (the row's first mechanism; no stop).
 
+**Pinned by C001-T-077 (C001-ADR-011 rules 1, 6 and 7).** `portable-pty = "=0.9.0"` in the
+workspace dependencies, a normal dependency of the unpublished `oxigent-it` only (the harness is
+library code in `crates/oxigent-it/src/cli/`). Its `nix` 0.28 has a `deny.toml` `[bans] skip`
+entry; `cargo tree -i nix@0.28.0 --target all` shows `portable-pty` → `oxigent-it` as the only
+path. `cargo deny check licenses bans advisories sources` passes.
+
 ## Dependencies added by implementation tasks
 
 Each crate added outside the ADRs, with the reason (constitution principle 7). Licences and
