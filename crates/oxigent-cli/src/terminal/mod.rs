@@ -1,0 +1,86 @@
+//! The `terminal` module of C001-ADR-010 (C001-T-083; C001-IF-004 "Terminal input" and "Terminal
+//! state"): discard pending terminal input before a prompt, and decide whether standard error
+//! interprets control sequences, so that the restore sequence is written. Safe APIs only
+//! (C001-CON-16); the console-mode result and the input drain are injectable for tests.
+
+use std::collections::VecDeque;
+use std::io::{self, IsTerminal};
+
+#[cfg(unix)]
+mod unix;
+#[cfg(windows)]
+mod windows;
+
+/// The restore sequence of C001-IF-004 "Terminal state", in its order: scroll region (with the
+/// cursor saved and restored), SGR 0, G0 US-ASCII selected, replace mode, autowrap on, cursor
+/// visible, open hyperlink closed, palette and default colours reset.
+pub const RESTORE: &str = concat!(
+    "\x1b7\x1b[r\x1b8",
+    "\x1b[0m",
+    "\x1b(B\x0f",
+    "\x1b[4l",
+    "\x1b[?7h",
+    "\x1b[?25h",
+    "\x1b]8;;\x1b\\",
+    "\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\",
+);
+
+/// The console-mode answer for the standard-error handle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code, reason = "each platform constructs only its own variants")]
+pub enum ModeQuery {
+    /// Linux and macOS: no console mode; a terminal interprets control sequences.
+    Unix,
+    /// Windows: the query succeeded with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set.
+    VirtualTerminal,
+    /// Windows: the query succeeded without it.
+    NoVirtualTerminal,
+    /// Windows: the query failed, for example under Git Bash's mintty without a pseudo console.
+    Failed,
+}
+
+/// Whether standard error interprets control sequences: never when it is not a terminal; on a
+/// terminal unless the console mode says virtual terminal processing is off. A failed query on
+/// a terminal handle counts as interpreting (Q-mintty-01).
+pub fn interprets(stderr_is_terminal: bool, mode: ModeQuery) -> bool {
+    stderr_is_terminal && mode != ModeQuery::NoVirtualTerminal
+}
+
+/// The console mode of the standard-error handle on this platform; never changed.
+pub fn stderr_mode() -> ModeQuery {
+    #[cfg(unix)]
+    return unix::stderr_mode();
+    #[cfg(windows)]
+    return windows::stderr_mode();
+}
+
+/// [`interprets`] for this process's standard error.
+pub fn stderr_interprets() -> bool {
+    interprets(io::stderr().is_terminal(), stderr_mode())
+}
+
+/// Drops the reader's queued lines, then drains the terminal's input with `drain`, which
+/// returns the number of complete lines (Enter key-downs) it removed. A failing drain is
+/// ignored (best effort, Q-mintty-01). Returns the number of discarded lines for ERR-CLI-009.
+pub fn discard_with(
+    queue: &mut VecDeque<String>,
+    drain: impl FnOnce() -> io::Result<usize>,
+) -> usize {
+    let queued = queue.len();
+    queue.clear();
+    queued + drain().unwrap_or(0)
+}
+
+/// [`discard_with`] with the platform drain: `tcflush(stdin, TCIFLUSH)` on Linux and macOS
+/// (counts no line: the line discipline holds no complete line once the reader has read it);
+/// the event-level drain of the console input buffer on Windows (counts Enter key-downs).
+#[allow(
+    dead_code,
+    reason = "the approval and trust prompts of C001-T-085 and C001-T-086 call it"
+)]
+pub fn discard_pending_input(queue: &mut VecDeque<String>) -> usize {
+    #[cfg(unix)]
+    return discard_with(queue, unix::drain);
+    #[cfg(windows)]
+    return discard_with(queue, windows::drain);
+}

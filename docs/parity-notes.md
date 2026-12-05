@@ -175,3 +175,4 @@ outcome of an `@oracle` run. Status is `match` or `parity note`.
 
 | ID | Reference behaviour | oxigent behaviour | Status | Source |
 |---|---|---|---|---|
+| C001-REQ-1244, C001-REQ-1248 | Terminal state after control characters in model text, and typed-ahead input, under Git Bash's mintty (no pseudo console): not documented | Git Bash mintty run (C001-T-083, 2026-12-05, Windows 11, Git for Windows mintty, `mintty --log`): standard output received `A` U+0008 `B` CR LF unchanged; the console-mode query on standard error failed, so the terminal counted as interpreting control sequences, and the restore sequence was written once before exit. The input flush there is best effort: the reader's queued lines are dropped and a failing console drain is ignored (module tests of C001-TC-085) | parity note | Q-mintty-01, C001-RISK-016; C001-T-083 step 7 |

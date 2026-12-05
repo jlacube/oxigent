@@ -29,6 +29,16 @@ lexopt.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread"] }
 futures-util.workspace = true
 
+[target.'cfg(unix)'.dependencies]
+# tcflush of the terminal input queue before prompts (C001-ADR-010, C001-T-083).
+nix = { workspace = true, features = ["term"] }
+
+[target.'cfg(windows)'.dependencies]
+# Event-level drain of the console input buffer and the console-mode query of standard error
+# (C001-ADR-010, C001-T-083).
+crossterm_winapi.workspace = true
+winapi-util.workspace = true
+
 [dev-dependencies]
 # Property tests of the parse step (C001-T-078).
 proptest.workspace = true

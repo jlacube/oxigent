@@ -6,12 +6,14 @@ mod help;
 mod output;
 mod run;
 mod stdin;
+mod terminal;
 
 use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use args::{CliArgs, Command, Detail, UsageError};
 use escape::StderrText;
+use output::control_tracker::ControlTracker;
 
 /// Exit status of a usage error (C001-IF-004 "Exit codes").
 const USAGE_ERROR: u8 = 2;
@@ -130,16 +132,34 @@ fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
     };
     let env = run::AppEnv::from_process();
     let format = args.output_format;
+    let mut tracker = ControlTracker::default();
     let outcome = runtime.block_on(async {
         let options = run::options(args, &env)?;
         // Each line is written and flushed as its message arrives (C001-REQ-1207).
         run::single_turn(options, prompt, |message| {
             if let Some(text) = output::render(format, message) {
+                tracker.observe(&text);
                 write_out(&text);
             }
         })
         .await
     });
+    let code = exit_of(outcome);
+    restore_terminal(&tracker);
+    code
+}
+
+/// Before the app exits, whatever its exit code: the restore sequence on standard error once
+/// standard output has received a control character, while standard error interprets control
+/// sequences (C001-IF-004 "Terminal state", item 3; C001-REQ-1248).
+fn restore_terminal(tracker: &ControlTracker) {
+    if tracker.armed() && terminal::stderr_interprets() {
+        write_err(&StderrText::fixed(terminal::RESTORE));
+    }
+}
+
+/// The exit status of a run's outcome, with its standard-error line.
+fn exit_of(outcome: Result<Option<oxigent::ResultMessage>, oxigent::Error>) -> ExitCode {
     match outcome {
         Ok(Some(result)) => {
             // The error report of an error result comes with C001-T-087.

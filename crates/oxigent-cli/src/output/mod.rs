@@ -1,6 +1,7 @@
 //! Renderers of a run's messages on standard output (C001-IF-004 "Output"). Standard output
 //! carries only results; warnings, errors and prompts go to standard error (C001-REQ-1208).
 
+pub mod control_tracker;
 pub mod json;
 pub mod jsonl;
 pub mod text;
