@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: in-progress
+status: done
 depends_on: [C001-T-003, C001-T-077, C001-T-079, C001-T-082, C001-T-100]
 implements: [C001-REQ-1244, C001-REQ-1248]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1331, C001-TS-1332, C001-TC-085]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-019, C001-RISK-033]
 estimate: M
-report: { commit: null, completed_at: null, notes: "resumed after D-044 revision (G2 6a38655, G3 b878a71): cfg(unix) gate, Windows checks, pty capture mode, ConPTY probe" }
+report: { commit: a2a3d48, completed_at: 2026-12-05, notes: "CI 47557241085 green: TS-1331 cfg(unix) on Linux/macOS, TS-1332 on 3 platforms, win_restore_ checks (4) and (5) exit 0 on Windows, pty capture mode self-tests on 3 platforms; ConPTY probe: (a) passed, (b) ConPTY adds raw ESC and BEL (ESC[6n, ESC[?9001h, ESC[?1004h, ESC[m, title OSC ending BEL, ESC[?25h/l, cursor moves, ESC[?9001l, ESC[?1004l), (c) passed -> D-045 on C001-TS-1321; mintty run recorded" }
 ---
 
 # C001-T-083 — Terminal module: discard typed-ahead input and restore terminal state
