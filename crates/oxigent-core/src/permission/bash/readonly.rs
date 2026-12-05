@@ -57,7 +57,7 @@ pub const NETWORK_GIT: [(&str, Option<&str>); 11] = [
 ];
 
 /// The path operands of `sub` when its name and options make it read-only, as
-/// [`path_literal`](super::model::path_literal) gives them (a leading `~` stands for the session's
+/// [`path_literal`] gives them (a leading `~` stands for the session's
 /// `HOME`); `None` when it is not read-only whatever its operands. The caller approves
 /// the subcommand only when every returned path lies inside the working directories.
 #[must_use]
