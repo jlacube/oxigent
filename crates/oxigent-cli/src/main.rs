@@ -129,15 +129,19 @@ fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
         }
     };
     let env = run::AppEnv::from_process();
+    let format = args.output_format;
     let outcome = runtime.block_on(async {
         let options = run::options(args, &env)?;
-        run::single_turn(options, prompt).await
+        // Each line is written and flushed as its message arrives (C001-REQ-1207).
+        run::single_turn(options, prompt, |message| {
+            if let Some(text) = output::render(format, message) {
+                write_out(&text);
+            }
+        })
+        .await
     });
     match outcome {
         Ok(Some(result)) => {
-            if let Some(text) = output::text::render(&result) {
-                write_out(&text);
-            }
             // The error report of an error result comes with C001-T-087.
             if result.is_error {
                 ExitCode::from(FAILED_RUN)

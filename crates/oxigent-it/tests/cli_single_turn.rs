@@ -289,19 +289,37 @@ async fn cli_ts_1209_an_allow_rule_from_each_app_layer_applies() {
         let r = run(
             vec![bash("touch hi.txt"), done()],
             setup,
-            args(&["Make hi.txt in the shell"]),
+            args(&["Make hi.txt in the shell", "--output-format", "json"]),
         )
         .await;
         let results = tool_results(&r.requests);
         let made = r.home().join("repo").join("hi.txt").is_file();
-        if !made || results.iter().any(is_error) || r.out.exit.code != Some(0) {
+        // The result lists no permission denial (C001-T-081, Q-clidenials-01).
+        let denials = json_result(&r.out)["permission_denials"].clone();
+        if !made
+            || results.iter().any(is_error)
+            || r.out.exit.code != Some(0)
+            || denials != json!([])
+        {
             failed.push(format!(
-                "{label}: hi.txt made {made}, results {results:?}\n{:?}",
+                "{label}: hi.txt made {made}, denials {denials}, results {results:?}\n{:?}",
                 r.out
             ));
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n\n"));
+}
+
+/// The one `json` result record of a run, validated against C001-IF-005.
+fn json_result(out: &CliOutput) -> Value {
+    let lines: Vec<&str> = out.stdout.lines().collect();
+    assert_eq!(lines.len(), 1, "{out:?}");
+    let record: Value = serde_json::from_str(lines[0]).unwrap();
+    oxigent_it::schema::Schemas::published()
+        .unwrap()
+        .validate("cli-json-result.schema.json", &record)
+        .unwrap_or_else(|v| panic!("{v:?}\n{record}"));
+    record
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -314,7 +332,7 @@ async fn cli_ts_1210_claude_codes_user_settings_file_is_not_loaded() {
                 &allow("Bash(touch hi.txt)"),
             )
         },
-        args(&["Make hi.txt in the shell"]),
+        args(&["Make hi.txt in the shell", "--output-format", "json"]),
     )
     .await;
     assert!(
@@ -328,6 +346,46 @@ async fn cli_ts_1210_claude_codes_user_settings_file_is_not_loaded() {
         is_error(&results[0]),
         "the Bash call is denied: {results:?}"
     );
+    // The result lists one permission denial for "Bash" (C001-T-081, Q-clidenials-01).
+    let denials = json_result(&r.out)["permission_denials"].clone();
+    let denials = denials.as_array().unwrap();
+    assert_eq!(denials.len(), 1, "{denials:?}");
+    assert_eq!(denials[0]["tool_name"], "Bash", "{denials:?}");
+}
+
+/// C001-TS-1203: two one-shot runs in the same folder at the same time (C001-T-081).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1203_two_one_shot_runs_in_the_same_folder_at_the_same_time() {
+    let mock = MockApi::start().await.unwrap();
+    for _ in 0..2 {
+        mock.push(Response::sse(&text_response("msg_1", "OK")));
+    }
+    let url = mock.base_url();
+    let (first, second) = tokio::task::spawn_blocking(move || {
+        let a = CliRun::new(oxigent_binary());
+        let repo = a.home().join("repo");
+        // Both runs share one home and one folder: the second run uses the first one's home.
+        let home = a.home().to_path_buf();
+        let start = |cli: CliRun, prompt: &str| {
+            cli.base_url(&url)
+                .env("HOME", &home)
+                .env("USERPROFILE", &home)
+                .current_dir(&repo)
+                .args([prompt, "--output-format", "json"])
+                .stdin(StdinMode::Closed)
+                .spawn()
+                .unwrap()
+        };
+        let p1 = start(a, "First");
+        let p2 = start(CliRun::new(oxigent_binary()), "Second");
+        (p1.wait(WAIT).unwrap(), p2.wait(WAIT).unwrap())
+    })
+    .await
+    .unwrap();
+    assert_eq!(first.exit.code, Some(0), "{first:?}");
+    assert_eq!(second.exit.code, Some(0), "{second:?}");
+    let (a, b) = (json_result(&first), json_result(&second));
+    assert_ne!(a["session_id"], b["session_id"]);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

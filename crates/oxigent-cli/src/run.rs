@@ -70,18 +70,24 @@ pub fn options(args: &CliArgs, env: &AppEnv) -> Result<Options, Error> {
     builder.build()
 }
 
-/// Runs `prompt` as one turn and returns its result message; `None` when the stream ended
-/// without one.
+/// Runs `prompt` as one turn, hands every message to `on_message` in production order, and
+/// returns the result message; `None` when the stream ended without one.
 ///
 /// # Errors
 ///
 /// An SDK error at the start (missing credential, configuration, storage) or in the stream.
-pub async fn single_turn(options: Options, prompt: String) -> Result<Option<ResultMessage>, Error> {
+pub async fn single_turn(
+    options: Options,
+    prompt: String,
+    mut on_message: impl FnMut(&Message),
+) -> Result<Option<ResultMessage>, Error> {
     let (client, mut stream) = Client::connect(options).await?;
     client.send(prompt).await?;
     let mut result = None;
     while let Some(item) = stream.next().await {
-        if let Message::Result(message) = item? {
+        let message = item?;
+        on_message(&message);
+        if let Message::Result(message) = message {
             result = Some(message);
             break;
         }

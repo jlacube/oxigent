@@ -45,6 +45,45 @@ async fn flag_run(
     (out, mock.requests())
 }
 
+/// C001-TS-1259 (C001-T-081): the denial list of the `json` result.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_args_ts_1259_a_disallowed_tools_flag_overrides_an_allow_rule_from_the_user_settings_file()
+ {
+    let (out, _) = flag_run(
+        vec![
+            tool_call("msg_1", "toolu_1", "Bash", &json!({"command": "make"})),
+            text_response("msg_2", "Done."),
+        ],
+        |home| {
+            let file = home.join(".oxigent").join("settings.json");
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(
+                file,
+                json!({"permissions": {"allow": ["Bash(make)"]}}).to_string(),
+            )
+            .unwrap();
+        },
+        &[
+            "Build",
+            "--disallowed-tools",
+            "Bash(make)",
+            "--output-format",
+            "json",
+        ],
+    )
+    .await;
+    let lines: Vec<&str> = out.stdout.lines().collect();
+    assert_eq!(lines.len(), 1, "{out:?}");
+    let record: serde_json::Value = serde_json::from_str(lines[0]).unwrap();
+    oxigent_it::schema::Schemas::published()
+        .unwrap()
+        .validate("cli-json-result.schema.json", &record)
+        .unwrap_or_else(|v| panic!("{v:?}\n{record}"));
+    let denials = record["permission_denials"].as_array().unwrap();
+    assert_eq!(denials.len(), 1, "{record}");
+    assert_eq!(denials[0]["tool_name"], "Bash");
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_args_ts_1250_model_flag_sets_the_request_model() {
     let (out, requests) = flag_run(
