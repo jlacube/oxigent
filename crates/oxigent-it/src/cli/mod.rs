@@ -16,4 +16,4 @@ mod harness;
 pub mod pty;
 pub mod signals;
 
-pub use harness::{CliOutput, CliProcess, CliRun, Exit, StdinMode, oxigent_binary, probe_binary};
+pub use harness::{CliOutput, CliProcess, CliRun, Exit, StdinMode, TEST_API_KEY, oxigent_binary};

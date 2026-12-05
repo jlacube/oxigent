@@ -9,9 +9,10 @@
 //! outside `cli_harness` that delivers Ctrl+C calls it before its first Ctrl+C (rule 5).
 
 use std::io;
+use std::path::Path;
 use std::time::Duration;
 
-use super::harness::{CliRun, StdinMode, probe_binary};
+use super::harness::{CliRun, StdinMode};
 
 /// The interrupt as typed on a terminal: byte `0x03` (Ctrl+C).
 pub const CTRL_C: &[u8] = b"\x03";
@@ -61,6 +62,7 @@ pub fn send_signal(pid: u32, signal: UnixSignal) -> io::Result<()> {
 }
 
 /// The error of an interrupt or termination asked for a Windows child with piped streams.
+#[cfg(not(unix))]
 pub(crate) fn needs_conpty() -> io::Error {
     io::Error::other(
         "a Windows child with piped standard streams cannot receive a console control event: \
@@ -77,7 +79,11 @@ pub const INHERITED_FLAG_HINT: &str = "On Windows the likely cause is the inheri
 /// Checks that Ctrl+C reaches a child: the echo probe in a pseudo terminal must report the
 /// interrupt (CTRL_C_EVENT on Windows, SIGINT on Unix). The error names the inherited "ignore
 /// Ctrl+C" flag as the likely cause on Windows.
-pub fn ctrl_c_preflight() -> Result<(), String> {
+///
+/// `probe` is the echo probe of this crate: an integration test of `oxigent-it` passes
+/// `env!("CARGO_BIN_EXE_cli-probe")` (the test executable's own location says nothing reliable
+/// about where Cargo put the binaries).
+pub fn ctrl_c_preflight(probe: &Path) -> Result<(), String> {
     let wait = Duration::from_secs(20);
     let expected = if cfg!(windows) {
         "EVENT:CTRL_C"
@@ -92,7 +98,7 @@ pub fn ctrl_c_preflight() -> Result<(), String> {
         };
         format!("Ctrl+C preflight failed: {what}\n{hint}")
     };
-    let mut probe = CliRun::new(probe_binary())
+    let mut probe = CliRun::new(probe)
         .stdin(StdinMode::Pty)
         .spawn()
         .map_err(|e| failed(format!("the echo probe did not start: {e}")))?;

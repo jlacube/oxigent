@@ -150,7 +150,7 @@ fn cli_harness_base_url_and_test_connector_reach_the_child() {
 #[test]
 fn cli_harness_ctrl_c_preflight_passes() {
     // C001-ADR-011 rule 5: on Windows a failure names the inherited "ignore Ctrl+C" flag.
-    if let Err(message) = signals::ctrl_c_preflight() {
+    if let Err(message) = signals::ctrl_c_preflight(Path::new(env!("CARGO_BIN_EXE_cli-probe"))) {
         panic!("{message}");
     }
 }

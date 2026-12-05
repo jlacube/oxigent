@@ -552,18 +552,6 @@ impl Drop for CliProcess {
     }
 }
 
-/// The echo probe `cli-probe` of this crate, next to the running test executable
-/// (`target/<profile>/cli-probe`, the test executable being in `target/<profile>/deps/`).
-pub fn probe_binary() -> PathBuf {
-    let name = format!("cli-probe{}", std::env::consts::EXE_SUFFIX);
-    let exe = std::env::current_exe().unwrap_or_default();
-    let mut dir = exe.parent().map(Path::to_path_buf).unwrap_or_default();
-    if dir.ends_with("deps") {
-        dir.pop();
-    }
-    dir.join(name)
-}
-
 /// The `oxigent` binary built with the `test-connector` feature (C001-ADR-009 point 6).
 ///
 /// `OXIGENT_CLI_BIN`, when set, names a prebuilt binary. Otherwise the first call in a test
