@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-05T20:29:20Z",
+  "generated_at": "2026-12-05T20:59:54Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -36,7 +36,7 @@
           "total": 135,
           "done": 111,
           "blocked": 0,
-          "in_progress": 0
+          "in_progress": 1
         },
         "last_report": "2026-12-05T00:00:00Z"
       },
@@ -486,6 +486,16 @@
           "ref": "C001-TS-1321",
           "summary": "ConPTY probe of C001-T-083 step 9 (a2a3d48): the Windows terminal transcript always holds raw controls ConPTY adds (ESC[6n, ESC[?9001h, ESC[?1004h, ESC[m, title ESC]0;<program path>BEL with a raw U+0007, ESC[?25h/l, cursor moves like ESC[3;1H for line feeds, ESC[?9001l, ESC[?1004l), so the 'no raw U+001B or U+0007 on standard error' steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 cannot be observed on Windows as written; (a) passed (stdout captured apart, json record parses with raw U+001B and U+0007) and (c) passed (escaped text unchanged), so the runs reading captured stdout (TS-1205, TS-1208, TS-1216, TS-1224, TS-1258, interrupted JSON-lines run) are not affected",
           "reporter": "implementer (C001-T-083)",
+          "date": "2026-12-05",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-046",
+          "ref": "C001-TS-1314",
+          "summary": "C001-T-084 verified_by holds C001-TS-1310, C001-TS-1314 and C001-TS-1324, whose steps need the terminal approval prompt (C001-REQ-1214..1217, C001-T-085), the discard warning 'warning: discarded N line(s) typed during the turn' (C001-REQ-1244, C001-T-106) and, for the trust-question row of C001-TS-1314, the trust question (C001-REQ-1218..1220, C001-T-086); C001-T-085, C001-T-086 and C001-T-106 all depend on C001-T-084, so these parts come from tasks outside its dependency closure (a cycle). The other 14 scenarios of C001-T-084 have their parts. Proposed: move C001-TS-1310 and C001-TS-1324 to C001-T-106, the two approval rows of C001-TS-1314 to C001-T-085 (or C001-T-106) and its trust row to C001-T-086, with C001-T-084 providing the prompt-answer bypass and queue-discard hooks they exercise",
+          "reporter": "implementer (C001-T-084)",
           "date": "2026-12-05",
           "status": "open",
           "resolution": null,

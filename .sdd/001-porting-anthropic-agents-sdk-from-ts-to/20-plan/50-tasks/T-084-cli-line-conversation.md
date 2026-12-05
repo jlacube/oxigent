@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: in-progress
 depends_on: [C001-T-028, C001-T-079, C001-T-081, C001-T-083]
 implements: [C001-REQ-1209, C001-REQ-1210, C001-REQ-1211, C001-REQ-1212, C001-REQ-1213, C001-REQ-1243, C001-REQ-1245]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1226, C001-TS-1227, C001-TS-1228, C001-TS-1229, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-033]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "Started after the D-045 revision; D-046 raised on TS-1310, TS-1314 and TS-1324 (prompt parts from T-085, T-086, T-106)" }
 ---
 
 # C001-T-084 — CLI line-based conversation and the type-ahead queue
