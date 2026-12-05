@@ -27,7 +27,8 @@ status: draft
    revision (Q-redirfix-01); C001-T-134 (path resolution and matching, Q-t133split-01) and
    C001-T-135 (read paths, Q-readonlypaths-01) follow it and fix D-019 and D-021 to D-041
    (`10-strategy.md` §4.5).
-6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–7).
+6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–10; Rounds 8 to 10 answer defect D-042
+   and its critic findings).
 7. `60-test-plan.md`, [70-risks.md](70-risks.md), [75-rollout.md](75-rollout.md),
    [78-observability.md](78-observability.md) and [handoff.md](handoff.md).
 8. `90-critic-report.md`: plan review findings.
@@ -42,7 +43,7 @@ status: draft
 | `50-tasks/T-*.md` | One file per task: intent, targets, preconditions, step outline, verification, done criteria |
 | [questions-log.md](questions-log.md) | Plan-phase questions and answers |
 | `60-test-plan.md` | Test plan mapping scenarios to test cases (test designer) |
-| [70-risks.md](70-risks.md) | Risks C001-RISK-001 to C001-RISK-031 with likelihood, impact, mitigation, trigger and owner |
+| [70-risks.md](70-risks.md) | Risks C001-RISK-001 to C001-RISK-032 with likelihood, impact, mitigation, trigger and owner |
 | [75-rollout.md](75-rollout.md) | Per-milestone pre-releases, no crates.io publish before the RK-1 review, rollback steps |
 | [78-observability.md](78-observability.md) | Evidence signal and implementing task per NFR, diagnostics sink, CI dashboards |
 | `90-critic-report.md` | Plan review findings |

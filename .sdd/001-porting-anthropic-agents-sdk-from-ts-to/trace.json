@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-04T23:57:45.093Z",
+  "generated_at": "2026-12-05T11:03:25.905Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4922,7 +4922,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 102,
       "title": "CLI app",
-      "content_hash": "sha256:a106f8cdd2f0bf1f622f8b6cea26fa412b8db5c8718575e76d76c1ef012a3fd7"
+      "content_hash": "sha256:e5a686fef0cddbe2df35dd4a87b5132e828306e1cbe7d0f8962b340da0132d99"
     },
     {
       "id": "C001-M-07",
@@ -9226,8 +9226,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 49,
-      "title": "The Bash defect work before C001-M-06 outgrows its estimate: C001-T-134 carries seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself), 24 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, so building and testing these changes can find more; the D-023, D-031 and session-query confirmation runs can also change the work (a lowered nesting bound, a larger analysis stack, a `/cygdrive` drive form, a defect against C001-IF-011 §5 or §8). An overrun delays C001-M-06 day for day under serial milestones. Status on 2026-12-05: the trigger has fired (the session-query output differed from C001-IF-011 §8, and C001-T-134 raised D-038 to D-041, answered by P-01 in 10-spec Round 39), but the split rule does not apply yet. C001-T-134 has been in progress since 2026-12-04 at 17:37, its last commit (124258d) is from 2026-12-05 at 00:17, and it has used less than one of its 2 days. Its step 1, the tests of C001-TC-109 to C001-TC-112, eleven defect fixes (D-031, then D-019, D-023 to D-025, D-027, D-028, D-030, D-032, D-036 and D-037), and D-022 on Linux and macOS with the release-build step of `bash_nesting` (124258d) are committed, and what remains is the Windows session query with the D-038 parsing (D-021, D-022 on Windows), the D-040 `case` weight and the D-041 rows. If an overrun comes, the split line is that Windows block (task file, \"Size after Round 39\")",
-      "content_hash": "sha256:26f748c0054bce4802562459b74d0b319fec8ef6427a70be27e08045f9e7cec8"
+      "title": "An L task that P-01 kept as one task at the top of, or above, the sizing rule of `10-strategy.md` §6 outgrows its 2-day estimate. Before C001-M-06 these were the Bash defect tasks: C001-T-134 carried seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself), 24 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, and the D-023, D-031 and session-query confirmation runs could change the work. In C001-M-06, P-01 kept C001-T-087 as one L task at 26 scenario entries, above the split threshold, under the same rule (Q-t087size-01, 20-plan questions-log Round 9; D-042). Under serial milestones an overrun of C001-T-134 or C001-T-135 delays C001-M-06, and an overrun of C001-T-087 delays C001-M-07, day for day. Status on 2026-12-05: C001-T-134 is done (1e3b0b2; in progress from 2026-12-04 at 17:37 to 2026-12-05 at 02:27) and C001-T-135 is done (377c966), each within its 2 days, and the split rule was not used. The trigger fired once during C001-T-134 (the session-query output differed from C001-IF-011 §8; D-038 to D-041, answered by P-01 in 10-spec Round 39) without an overrun. D-012, D-013 and D-019 to D-041 are closed, the last of them in 2a54fed. The rule now covers C001-T-087 only (todo)",
+      "content_hash": "sha256:41c6757ed054318b3032ae4987815dfba8b70d573cf69136565e03b695ea9fc2"
     },
     {
       "id": "C001-RISK-032",
@@ -9984,7 +9984,7 @@
       "line": 1,
       "title": "PTY-based CLI test harness",
       "content_hash": "sha256:27806ae225bb82a1e746b04c87faa2c81fad1a3234ec0c685d72847eb74667d7",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-078",
@@ -9993,7 +9993,7 @@
       "line": 1,
       "title": "CLI argument parsing, option flags and usage errors",
       "content_hash": "sha256:c5d3830e4bce6cdd9c61edafde811196e84a733a6a45f18526a1f3aafb63678a",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-079",
@@ -10001,8 +10001,8 @@
       "file": "20-plan/50-tasks/T-079-cli-single-turn.md",
       "line": 1,
       "title": "CLI single-turn run, text output, settings layers and environment variables",
-      "content_hash": "sha256:d190db85d2cf0b09962d26fa6e28ac4d575574327f1e34a433e9ad6f070c943f",
-      "status": "todo"
+      "content_hash": "sha256:0a6997c963fc30180885f08f0e58921eb4e56f5c05f0435ec1fe5dcff33adc16",
+      "status": "blocked"
     },
     {
       "id": "C001-T-080",
@@ -10019,7 +10019,7 @@
       "file": "20-plan/50-tasks/T-081-cli-json-output.md",
       "line": 1,
       "title": "CLI json and JSON-lines output formats",
-      "content_hash": "sha256:2d4c21e871a2744a6eb03712db64793abdec44582d8440bac90f92e465bf5719",
+      "content_hash": "sha256:2b6dc9d2dd0d93e29a01f4066eed79541364fa6e63a72aa09cfb2f7094c2ea78",
       "status": "todo"
     },
     {
@@ -10029,7 +10029,7 @@
       "line": 1,
       "title": "Escape untrusted text written to standard error",
       "content_hash": "sha256:d7077f096f1a2ae197364a9b9093a60e4ab5ab2bc4f4be09a3903106d326bc65",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-083",
@@ -10046,7 +10046,7 @@
       "file": "20-plan/50-tasks/T-084-cli-line-conversation.md",
       "line": 1,
       "title": "CLI line-based conversation and the type-ahead queue",
-      "content_hash": "sha256:645d1d29525ad39f257b9db54ed49372a10d16882551e808d39bc74a04488f2f",
+      "content_hash": "sha256:7f710d6f404d30cef05679c8f0298429a1536bda3ade348e8031aa354d74cfdf",
       "status": "todo"
     },
     {
@@ -10073,7 +10073,7 @@
       "file": "20-plan/50-tasks/T-087-cli-sessions-exit-codes.md",
       "line": 1,
       "title": "CLI session flags, exit codes and standard-error reporting",
-      "content_hash": "sha256:33c2d74eaedcc0a933652cd219c31c650cf42f37fd0f4586bdb97d6425f54e35",
+      "content_hash": "sha256:25df3ed15caa108a1eac0e4d3f48974ffa989fe64cef8c1abdc5104efde63d43",
       "status": "todo"
     },
     {
@@ -10497,7 +10497,7 @@
       "line": 1,
       "title": "Bash path resolution and matching: redirections, evaluating parts, nesting bound, Git Bash mounts and HOME",
       "content_hash": "sha256:e365b1e448bc53515cd1f903f621490637bc2b5c6e587ae47ba66b48900b9b77",
-      "status": "in-progress"
+      "status": "done"
     },
     {
       "id": "C001-T-135",
@@ -10506,7 +10506,7 @@
       "line": 1,
       "title": "Read-only Bash paths: hidden inputs, directory changes, option spellings, repository check and Windows names",
       "content_hash": "sha256:1e313413f37f8fdf6a895816a639074b700af4341bf9be484899ad529409bdc2",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-TC-001",
@@ -11146,7 +11146,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 216,
       "title": "C001-TS-1201",
-      "content_hash": "sha256:20a7bed046023edbd0c23f1b9dc0742da2ab97b3beb27a443755a95f032b7671"
+      "content_hash": "sha256:65eacb83c0a9d7027de6a894e34ada5f553321735901815f4c66db7f283268fb"
     },
     {
       "id": "C001-TC-081",
@@ -11154,7 +11154,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 217,
       "title": "C001-TS-1306",
-      "content_hash": "sha256:d446ea541dff8ecc9b634464315bdc5d8500a998052ae1b1e62ae3e4046e121a"
+      "content_hash": "sha256:72272ec21f0b34cf61768d782cc56e2889589c325f0e736fd0aaed6f0ea2e713"
     },
     {
       "id": "C001-TC-082",
@@ -50135,7 +50135,17 @@
     },
     {
       "from": "C001-RISK-031",
+      "to": "C001-M-07",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-031",
       "to": "C001-T-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-031",
+      "to": "C001-T-087",
       "relation": "references"
     },
     {
@@ -50146,16 +50156,6 @@
     {
       "from": "C001-RISK-031",
       "to": "C001-T-135",
-      "relation": "references"
-    },
-    {
-      "from": "C001-RISK-031",
-      "to": "C001-TC-109",
-      "relation": "references"
-    },
-    {
-      "from": "C001-RISK-031",
-      "to": "C001-TC-112",
       "relation": "references"
     },
     {
@@ -67470,6 +67470,11 @@
     },
     {
       "from": "C001-T-079",
+      "to": "C001-ADR-009",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-079",
       "to": "C001-COMP-015",
       "relation": "references"
     },
@@ -67655,6 +67660,21 @@
     },
     {
       "from": "C001-T-079",
+      "to": "C001-T-081",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-079",
+      "to": "C001-T-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-079",
+      "to": "C001-T-087",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-079",
       "to": "C001-TC-079",
       "relation": "references"
     },
@@ -67676,7 +67696,7 @@
     {
       "from": "C001-T-079",
       "to": "C001-TS-1203",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
@@ -67686,7 +67706,7 @@
     {
       "from": "C001-T-079",
       "to": "C001-TS-1205",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
@@ -67701,22 +67721,22 @@
     {
       "from": "C001-T-079",
       "to": "C001-TS-1208",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
       "to": "C001-TS-1209",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
       "to": "C001-TS-1210",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
       "to": "C001-TS-1211",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
@@ -67760,6 +67780,11 @@
     },
     {
       "from": "C001-T-079",
+      "to": "C001-TS-1259",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-079",
       "to": "C001-TS-1261",
       "relation": "references"
     },
@@ -67771,12 +67796,17 @@
     {
       "from": "C001-T-079",
       "to": "C001-TS-1292",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
       "to": "C001-TS-1305",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-079",
+      "to": "C001-TS-1306",
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
@@ -67791,7 +67821,17 @@
     {
       "from": "C001-T-079",
       "to": "C001-TS-1322",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-079",
+      "to": "C001-TS-1322",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-079",
+      "to": "C001-TS-1323",
+      "relation": "references"
     },
     {
       "from": "C001-T-079",
@@ -68012,6 +68052,41 @@
       "from": "C001-T-081",
       "to": "C001-TC-079",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TC-080",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1203",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1203",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1209",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1209",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1210",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1210",
+      "relation": "verified-by"
     },
     {
       "from": "C001-T-081",
@@ -68522,6 +68597,31 @@
       "from": "C001-T-084",
       "to": "C001-T-100",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TC-080",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TS-1205",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TS-1205",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TS-1208",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TS-1208",
+      "relation": "verified-by"
     },
     {
       "from": "C001-T-084",
@@ -69125,6 +69225,11 @@
     },
     {
       "from": "C001-T-087",
+      "to": "C001-M-06",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
       "to": "C001-REQ-0239",
       "relation": "references"
     },
@@ -69191,6 +69296,16 @@
     {
       "from": "C001-T-087",
       "to": "C001-REQ-1233",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-RISK-031",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-RISK-031",
       "relation": "references"
     },
     {
@@ -69265,8 +69380,33 @@
     },
     {
       "from": "C001-T-087",
+      "to": "C001-T-134",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
       "to": "C001-TC-079",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TC-080",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TC-081",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1211",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1211",
+      "relation": "verified-by"
     },
     {
       "from": "C001-T-087",
@@ -69386,6 +69526,26 @@
     {
       "from": "C001-T-087",
       "to": "C001-TS-1275",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1292",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1292",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1306",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1306",
       "relation": "verified-by"
     },
     {
@@ -84670,7 +84830,27 @@
     },
     {
       "from": "C001-TC-080",
+      "to": "C001-IF-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-080",
       "to": "C001-T-079",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-080",
+      "to": "C001-T-081",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-080",
+      "to": "C001-T-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-080",
+      "to": "C001-T-087",
       "relation": "references"
     },
     {
@@ -84770,7 +84950,22 @@
     },
     {
       "from": "C001-TC-081",
+      "to": "C001-T-053",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-081",
       "to": "C001-T-079",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-081",
+      "to": "C001-T-087",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-081",
+      "to": "C001-TS-0856",
       "relation": "references"
     },
     {

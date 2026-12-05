@@ -8,7 +8,7 @@ phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:62b4fb0f1a23f706ca2f12fd5189783ad85232498dbb506da24a1d67bce0b542", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
-  20-plan: { status: in-revision, approved_hash: "sha256:ae0effb52f00a673b3cf8531053d3a9db8cf9d2c973295496222fdfd86acfeca", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:ed6f5e1cbc33bf4659e7fc26661451473a34d04b7ffbc6b2f6e26c4ccf2862fb", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -95,3 +95,4 @@ waivers: []
 | 2026-12-05 | G3 (plan) | **Revise** | "D-038 to D-041 (spec G2 2026-12-05): C001-T-134 remaining steps, C001-RISK-032, C001-TC-109/110/113 rows, handoff order" | none | unavailable |
 | 2026-12-05 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-05 | G3 (plan) | **Revise** | "D-042: C001-T-079 verified_by holds C001-TS-1203, C001-TS-1205, C001-TS-1208, C001-TS-1292, C001-TS-1211 and the warning step of C001-TS-1306, whose parts are built by C001-T-081, C001-T-084 and C001-T-087 outside its depends_on closure (60-test-plan.md placement rule); the C001-TC-080 row of 60-test-plan.md §8 repeats them and omits C001-TS-1306" | none | unavailable |
+| 2026-12-05 | G3 (plan) | **Approved** | "Approve" | none | unavailable |

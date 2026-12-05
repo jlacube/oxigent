@@ -248,3 +248,56 @@ Plan critic finding CR-23 (revision of 2026-12-02, `90-critic-report.md`).
 - **Sources:** plan critic CR-23; D-012, Q-bashredirsuggest-01, C001-REQ-0749, C001-T-101, C001-T-085
 - **Answer:** Before M-06 (Recommended)
 - **Extracted instructions:** none
+
+## Round 8 — 2026-12-05
+
+Defect D-042 (raised by the implementer on C001-T-079; plan revision of 2026-12-05).
+
+### Q-t079placement-01 — Where do the six C001-T-079 scenarios whose parts later tasks build run?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-079's `verified_by` holds C001-TS-1203, C001-TS-1205, C001-TS-1208, C001-TS-1292, C001-TS-1211 and the warning step of C001-TS-1306, whose parts C001-T-081, C001-T-084 and C001-T-087 build outside its `depends_on` closure (60-test-plan.md placement rule); C001-T-079 is blocked and every later C001-M-06 task except C001-T-082 depends on it.
+- **Options:**
+  1. Move all six (Recommended) — C001-TS-1203 to C001-T-081, C001-TS-1205 and C001-TS-1208 to C001-T-084, C001-TS-1292, C001-TS-1211 and the warning step of C001-TS-1306 to C001-T-087, as extensions of C001-TC-080; nothing of C001-T-087's stderr sink moves.
+  2. Minimal warning writer — C001-T-079 builds a small stderr warning writer so C001-TS-1211 and the C001-TS-1306 warning stay; only four move, but a slice of C001-REQ-1232 is built early.
+- **Sources:** D-042; C001-T-079, C001-T-081, C001-T-084, C001-T-087, C001-TC-080
+- **Answer:** Move all six (Recommended)
+- **Extracted instructions:** none
+
+### Q-connectorrecords-01 — May C001-TS-1322 and C001-TS-1323 observe the connector fact through the proxy's request count?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** the scenarios say "the test connector records …", but the CLI binary runs in its own process, so its connector records cannot be read from the test; the implementer asserts the same fact through the proxy (1 request on the proxy rows, 0 on the direct rows).
+- **Options:**
+  1. Accept proxy count (Recommended) — same fact, recorded in the C001-T-079 report and the C001-TC-080 note; no ADR or spec change.
+  2. Add a record-file field — the binary writes its records to a file named in the test-connector table; amends C001-ADR-009 point 6 and adds work to C001-T-079.
+- **Rejected:** reword the Then steps of C001-TS-1322 and C001-TS-1323 in a spec revision — a G2 revision for wording only, while the asserted fact is the same; run those scenarios in-process through the SDK instead of the binary — they are CLI scenarios and would no longer cover the CLI path.
+- **Sources:** D-042 hand-off notes 1 and 2; C001-ADR-009 point 6
+- **Answer:** Accept proxy count (Recommended)
+- **Extracted instructions:** none
+
+## Round 9 — 2026-12-05
+
+Planner hand-back on D-042 (sizing rule of `10-strategy.md` §6).
+
+### Q-t087size-01 — Keep C001-T-087 as one task at 26 scenario entries, or split it now?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** after D-042, C001-T-087 lists 25 whole scenarios plus the warning step of C001-TS-1306, above the 24-scenario split threshold of the sizing rule; a split adds a task, edges and about 0.5 to 1 person-day.
+- **Options:**
+  1. Keep one L task (Recommended) — the added scenarios assert the error report, warning sink and exit codes that C001-T-087 builds anyway; as Q-t134size-01, stop at a commit boundary and split off the remaining test cases if its 2 days run out.
+  2. Split C001-T-087 now — follows the rule literally; a new task ID, edges and another G3 item.
+- **Sources:** planner hand-back (D-042); Q-t079placement-01, Q-t134size-01, C001-T-087, C001-RISK-031
+- **Answer:** Keep one L task (Recommended)
+- **Extracted instructions:** none
+
+## Round 10 — 2026-12-05
+
+Plan critic finding CR-49 (D-042 re-review, `90-critic-report.md`).
+
+### Q-clidenials-01 — Where are the "result lists … permission denial" steps of C001-TS-1209 and C001-TS-1210 checked?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** only the `json` output built by C001-T-081 shows the result's denial list; C001-T-079's tests check error tool results instead, so reporting C001-T-079 done as built would count two steps no CLI test asserts (CR-49).
+- **Options:**
+  1. Move both to T-081 (Recommended) — placement rule and the C001-TS-1259 precedent; C001-T-081 adds `json` runs reading `permission_denials` to the tests already written; C001-T-079 done with 17 scenarios, C001-T-081 at 17 and still L.
+  2. Accept tool-result check — C001-T-079 done now; the error tool result (or the created file) stands for the denial list, first checked on the CLI by C001-TS-1259.
+- **Sources:** critic CR-49; C001-T-079, C001-T-081, C001-TC-080, C001-TS-1209, C001-TS-1210, C001-TS-1259, Q-connectorrecords-01
+- **Answer:** Move both to T-081 (Recommended)
+- **Extracted instructions:** none
