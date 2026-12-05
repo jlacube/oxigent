@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: in-progress
+status: blocked
 depends_on: [C001-T-003, C001-T-077, C001-T-079, C001-T-082, C001-T-100]
 implements: [C001-REQ-1244, C001-REQ-1248]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1331, C001-TS-1332, C001-TC-085]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-019]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "blocked: D-044: TS-1331 bytes not observable on Windows through ConPTY; module tests (7), TS-1332 (3 platforms) and TS-1331 (Linux, macOS) pass, CI 47517512730 on c369bfd; mintty run recorded" }
 ---
 
 # C001-T-083 — Terminal module: discard typed-ahead input and restore terminal state
