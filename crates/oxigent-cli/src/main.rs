@@ -24,10 +24,22 @@ fn write_out(text: &str) {
     let _ = out.flush();
 }
 
+/// The app's standard-output path: the control-character tracker sees the text, then it is
+/// written and flushed (C001-REQ-1207, C001-REQ-1248).
+fn emit(text: &str, tracker: &mut ControlTracker, out: &mut impl Write) {
+    tracker.observe(text);
+    let _ = out.write_all(text.as_bytes());
+    let _ = out.flush();
+}
+
 /// The only writer of standard error: it takes fixed texts and escaped values, never a raw
 /// value (C001-REQ-1242, C001-T-082).
 fn write_err(text: &StderrText) {
-    let mut err = std::io::stderr().lock();
+    write_err_to(&mut std::io::stderr().lock(), text);
+}
+
+/// [`write_err`] on `err`, standard error or a test's capture.
+fn write_err_to(err: &mut impl Write, text: &StderrText) {
     let _ = err.write_all(text.as_str().as_bytes());
     let _ = err.flush();
 }
@@ -138,28 +150,156 @@ fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
         // Each line is written and flushed as its message arrives (C001-REQ-1207).
         run::single_turn(options, prompt, |message| {
             if let Some(text) = output::render(format, message) {
-                tracker.observe(&text);
-                write_out(&text);
+                emit(&text, &mut tracker, &mut std::io::stdout().lock());
             }
         })
         .await
     });
-    let code = exit_of(outcome);
-    restore_terminal(&tracker);
+    finish(
+        outcome,
+        &tracker,
+        terminal::StderrState::of_process(),
+        &mut std::io::stderr().lock(),
+    )
+}
+
+/// The exit write point of a single-turn run: the outcome's standard-error line, then, before
+/// the app exits whatever its exit code, the restore sequence once standard output has received
+/// a control character, while standard error interprets control sequences (C001-IF-004
+/// "Terminal state", item 3; C001-REQ-1248).
+fn finish(
+    outcome: Result<Option<oxigent::ResultMessage>, oxigent::Error>,
+    tracker: &ControlTracker,
+    state: terminal::StderrState,
+    err: &mut impl Write,
+) -> ExitCode {
+    let code = exit_of(outcome, err);
+    let _ = terminal::write_restore(tracker.armed(), state, err);
     code
 }
 
-/// Before the app exits, whatever its exit code: the restore sequence on standard error once
-/// standard output has received a control character, while standard error interprets control
-/// sequences (C001-IF-004 "Terminal state", item 3; C001-REQ-1248).
-fn restore_terminal(tracker: &ControlTracker) {
-    if tracker.armed() && terminal::stderr_interprets() {
-        write_err(&StderrText::fixed(terminal::RESTORE));
+/// Windows checks (4) and (5) of the note under C001-TS-1332 for the write before exit with
+/// status 0 (C001-T-083; D-044, Q-ts1331windows-01, Q-restorewindows-01; C001-DOD-037): each a
+/// fresh run of the app's standard-output path and its exit write point, with the terminal check
+/// of standard error and the console-mode query result injected and standard error captured.
+#[cfg(all(test, windows))]
+mod win_restore_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+    use super::*;
+    use args::OutputFormat;
+    use terminal::{ModeQuery, RESTORE, StderrState};
+
+    fn result(text: &str) -> oxigent::Message {
+        oxigent::Message::from_json(serde_json::json!({
+            "type": "result", "subtype": "success",
+            "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",
+            "session_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "is_error": false, "terminal_reason": "completed", "result": text,
+            "duration_ms": 1, "duration_api_ms": 1, "num_turns": 1,
+            "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 0,
+                      "cache_creation_input_tokens": 0, "web_search_requests": 0},
+            "model_usage": {}, "total_cost_usd": 0.0,
+            "permission_denials": [], "user_message_uuids": []
+        }))
+        .unwrap()
+    }
+
+    /// One fresh single-turn run ending with status 0: the result written through the app's
+    /// standard-output path in `text` format, then the exit write point. Returns the exit status,
+    /// standard output and the captured standard error.
+    fn run(text: &str, mode: ModeQuery) -> (ExitCode, String, String) {
+        let message = result(text);
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let mut tracker = ControlTracker::default();
+        if let Some(rendered) = output::render(OutputFormat::Text, &message) {
+            emit(&rendered, &mut tracker, &mut out);
+        }
+        let oxigent::Message::Result(result) = message else {
+            panic!("not a result")
+        };
+        let state = StderrState {
+            is_terminal: true,
+            mode,
+        };
+        let code = finish(Ok(Some(result)), &tracker, state, &mut err);
+        (
+            code,
+            String::from_utf8(out).unwrap(),
+            String::from_utf8(err).unwrap(),
+        )
+    }
+
+    /// The rows of C001-TS-1331: the character and whether it triggers the restore sequence.
+    const ROWS: [(char, usize); 10] = [
+        ('\u{a}', 0),
+        ('\u{9}', 0),
+        ('\u{8}', 1),
+        ('\u{b}', 1),
+        ('\u{d}', 1),
+        ('\u{1f}', 1),
+        ('\u{7f}', 1),
+        ('\u{9f}', 1),
+        ('\u{a0}', 0),
+        ('\u{202e}', 0),
+    ];
+
+    fn check_4(mode: ModeQuery, interprets: bool) {
+        let mut failed = Vec::new();
+        for (c, count) in ROWS {
+            let text = format!("A{c}B");
+            let (code, out, err) = run(&text, mode);
+            let expected = if interprets { count } else { 0 };
+            let seen = err.matches(RESTORE).count();
+            if code != ExitCode::SUCCESS || out != format!("{text}\n") || seen != expected {
+                failed.push(format!(
+                    "{c:?}: exit {code:?}, stdout {out:?}, restore {seen} time(s), expected {expected}: {err:?}"
+                ));
+            }
+        }
+        assert!(failed.is_empty(), "{mode:?}:\n{}", failed.join("\n"));
+    }
+
+    #[test]
+    fn win_restore_check_4_query_failed_on_a_terminal_handle() {
+        check_4(ModeQuery::Failed, true);
+    }
+
+    #[test]
+    fn win_restore_check_4_virtual_terminal_processing_on() {
+        check_4(ModeQuery::VirtualTerminal, true);
+    }
+
+    #[test]
+    fn win_restore_check_4_virtual_terminal_processing_off() {
+        check_4(ModeQuery::NoVirtualTerminal, false);
+    }
+
+    #[test]
+    fn win_restore_check_5_before_exit_with_status_0() {
+        let (code, out, err) = run("A\u{1b}[8mB", ModeQuery::VirtualTerminal);
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert_eq!(out, "A\u{1b}[8mB\n");
+        assert_eq!(
+            err, RESTORE,
+            "exactly once, and nothing else on standard error"
+        );
+    }
+
+    #[test]
+    fn win_restore_check_5_before_exit_with_status_0_plain() {
+        let (code, out, err) = run("Plain.", ModeQuery::VirtualTerminal);
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert_eq!(out, "Plain.\n");
+        assert_eq!(err, "", "no restore sequence");
     }
 }
 
 /// The exit status of a run's outcome, with its standard-error line.
-fn exit_of(outcome: Result<Option<oxigent::ResultMessage>, oxigent::Error>) -> ExitCode {
+fn exit_of(
+    outcome: Result<Option<oxigent::ResultMessage>, oxigent::Error>,
+    err: &mut impl Write,
+) -> ExitCode {
     match outcome {
         Ok(Some(result)) => {
             // The error report of an error result comes with C001-T-087.
@@ -170,13 +310,14 @@ fn exit_of(outcome: Result<Option<oxigent::ResultMessage>, oxigent::Error>) -> E
             }
         }
         Ok(None) => {
-            write_err(&StderrText::fixed(
-                "error: the run ended without a result\n",
-            ));
+            write_err_to(
+                err,
+                &StderrText::fixed("error: the run ended without a result\n"),
+            );
             ExitCode::from(FAILED_RUN)
         }
         Err(error) => {
-            write_err(&sdk_error(&error));
+            write_err_to(err, &sdk_error(&error));
             ExitCode::from(SDK_ERROR)
         }
     }

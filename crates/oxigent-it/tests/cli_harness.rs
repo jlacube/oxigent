@@ -178,6 +178,86 @@ fn cli_harness_pty_termination_reaches_the_child() {
     p.wait_for_stdout("GOT:after", WAIT).unwrap();
 }
 
+/// The `pty` capture mode of C001-T-083: standard input and standard error on the pseudo
+/// terminal, standard output captured apart through the `cli-capture` wrapper.
+fn capture_probe() -> CliRun {
+    CliRun::new(env!("CARGO_BIN_EXE_cli-probe")).pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+}
+
+#[test]
+fn cli_harness_pty_capture_mode_captures_stdout_apart_from_the_terminal() {
+    let mut p = capture_probe().spawn().unwrap();
+    assert!(p.is_pty());
+    p.wait_for_stdout(
+        "READY stdin_is_terminal=true stdout_is_terminal=false stderr_is_terminal=true",
+        WAIT,
+    )
+    .unwrap();
+    p.wait_for_stderr("STDERR:READY", WAIT).unwrap();
+    p.type_line("hello").unwrap();
+    p.wait_for_stdout("GOT:hello", WAIT).unwrap();
+    p.type_line("stderr oops").unwrap();
+    p.wait_for_stderr("ERR:oops", WAIT).unwrap();
+    p.type_line("exit 7").unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(
+        out.exit.code,
+        Some(7),
+        "the exit status passes through: {out:?}"
+    );
+    assert!(
+        out.stdout.contains("READY stdin_is_terminal=true")
+            && out.stdout.contains("GOT:hello")
+            && !out.stdout.contains("STDERR:READY")
+            && !out.stdout.contains("ERR:oops"),
+        "standard output holds only what the child wrote there: {out:?}"
+    );
+    assert!(
+        out.terminal.contains("STDERR:READY")
+            && out.terminal.contains("ERR:oops")
+            && !out.terminal.contains("GOT:hello")
+            && !out.terminal.contains("READY stdin_is_terminal"),
+        "the terminal holds standard error, not standard output: {:?}",
+        out.terminal
+    );
+}
+
+#[test]
+fn cli_harness_pty_capture_mode_delivers_the_interrupt_to_the_child() {
+    // Windows: ConPTY mode with the Ctrl+C preflight (C001-ADR-011 rule 5).
+    if let Err(message) = signals::ctrl_c_preflight(Path::new(env!("CARGO_BIN_EXE_cli-probe"))) {
+        panic!("{message}");
+    }
+    let mut p = capture_probe().spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    p.interrupt().unwrap();
+    p.wait_for_stdout(INTERRUPT, WAIT).unwrap();
+    p.type_line("after").unwrap();
+    p.wait_for_stdout("GOT:after", WAIT).unwrap();
+    p.type_line("exit 0").unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(
+        !out.terminal.contains("Terminate batch job"),
+        "no prompt from a wrapper shell: {:?}",
+        out.terminal
+    );
+}
+
+#[test]
+fn cli_harness_pty_capture_mode_runs_the_oxigent_binary() {
+    let mut p = CliRun::new(oxigent_binary())
+        .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+        .args(["--version"])
+        .spawn()
+        .unwrap();
+    p.wait_for_stdout("oxigent", WAIT).unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(out.stdout.starts_with("oxigent "), "{out:?}");
+    assert!(!out.terminal.contains("oxigent "), "{:?}", out.terminal);
+}
+
 #[cfg(unix)]
 #[test]
 fn cli_harness_pipe_mode_signals_reach_the_child() {

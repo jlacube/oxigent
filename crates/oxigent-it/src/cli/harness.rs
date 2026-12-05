@@ -4,7 +4,7 @@ use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -20,6 +20,10 @@ pub enum StdinMode {
     Pipe,
     /// A pseudo terminal for all three streams: a Unix pty, ConPTY on Windows.
     Pty,
+    /// The `pty` capture mode (C001-T-083): standard input and standard error on the pseudo
+    /// terminal, standard output captured apart. Set with [`CliRun::pty_capture`], which names
+    /// the wrapper that redirects standard output.
+    PtyCapture,
     /// Standard input closed (the null device); standard output and standard error piped.
     Closed,
 }
@@ -137,7 +141,11 @@ pub struct CliRun {
     stdin: StdinMode,
     size: (u16, u16),
     home: Arc<TempDir>,
+    wrapper: Option<PathBuf>,
 }
+
+/// The file of the run's home that receives standard output in the `pty` capture mode.
+const CAPTURED_STDOUT: &str = "captured-stdout.txt";
 
 impl CliRun {
     /// A run of `program` with a new temporary home.
@@ -157,7 +165,21 @@ impl CliRun {
             stdin: StdinMode::Pipe,
             size: (24, 80),
             home: Arc::new(home),
+            wrapper: None,
         }
+    }
+
+    /// Selects the `pty` capture mode (C001-T-083; CAP-12 acceptance preamble, "with a
+    /// terminal"): standard input and standard error stay on the pseudo terminal and standard
+    /// output is captured apart, on Linux, macOS and Windows. `wrapper` is the `cli-capture`
+    /// binary of this crate (`env!("CARGO_BIN_EXE_cli-capture")` in its tests); it starts the
+    /// program with standard output redirected to a file of the run's home, and the run's exit
+    /// status is the program's. [`CliOutput::stdout`] is then the captured standard output and
+    /// [`CliOutput::terminal`] the terminal transcript.
+    pub fn pty_capture(mut self, wrapper: impl Into<PathBuf>) -> Self {
+        self.stdin = StdinMode::PtyCapture;
+        self.wrapper = Some(wrapper.into());
+        self
     }
 
     /// The temporary home of the run.
@@ -240,7 +262,10 @@ impl CliRun {
         let home = self.home.0.as_os_str().to_owned();
         env.push(("HOME".into(), Some(home.clone())));
         env.push(("USERPROFILE".into(), Some(home)));
-        if self.stdin == StdinMode::Pty && cfg!(unix) && std::env::var_os("TERM").is_none() {
+        if matches!(self.stdin, StdinMode::Pty | StdinMode::PtyCapture)
+            && cfg!(unix)
+            && std::env::var_os("TERM").is_none()
+        {
             env.push(("TERM".into(), Some("xterm-256color".into())));
         }
         env.extend(self.env.iter().cloned());
@@ -250,9 +275,27 @@ impl CliRun {
     /// Starts the child.
     pub fn spawn(self) -> io::Result<CliProcess> {
         let env = self.environment();
+        let mut captured = None;
         let inner = match self.stdin {
-            StdinMode::Pty => {
-                let mut command = CommandBuilder::new(&self.program);
+            StdinMode::Pty | StdinMode::PtyCapture => {
+                let mut command = match (&self.stdin, &self.wrapper) {
+                    (StdinMode::PtyCapture, Some(wrapper)) => {
+                        let file = self.home.0.join(CAPTURED_STDOUT);
+                        // Created before the start, so the tail reader can open it at once.
+                        std::fs::File::create(&file)?;
+                        captured = Some(CapturedStdout::open(&file)?);
+                        let mut command = CommandBuilder::new(wrapper);
+                        command.arg(&file);
+                        command.arg(&self.program);
+                        command
+                    }
+                    (StdinMode::PtyCapture, None) => {
+                        return Err(io::Error::other(
+                            "the pty capture mode needs its wrapper (CliRun::pty_capture)",
+                        ));
+                    }
+                    _ => CommandBuilder::new(&self.program),
+                };
                 command.args(&self.args);
                 command.cwd(&self.cwd);
                 for (name, value) in &env {
@@ -305,6 +348,7 @@ impl CliRun {
         Ok(CliProcess {
             inner,
             home: self.home,
+            captured,
         })
     }
 
@@ -327,18 +371,72 @@ enum Inner {
     Pty(PtyProcess),
 }
 
+/// Standard output of the `pty` capture mode: a reader that follows the capture file as the
+/// child writes it, until the child has exited.
+struct CapturedStdout {
+    collector: Collector,
+    exited: Arc<AtomicBool>,
+}
+
+impl CapturedStdout {
+    fn open(path: &Path) -> io::Result<Self> {
+        let exited = Arc::new(AtomicBool::new(false));
+        let reader = TailReader {
+            file: std::fs::File::open(path)?,
+            exited: exited.clone(),
+        };
+        Ok(Self {
+            collector: Collector::spawn(Box::new(reader), None),
+            exited,
+        })
+    }
+
+    /// Called once the child has exited: the reader reads what is left and ends.
+    fn finish(&mut self) -> String {
+        self.exited.store(true, Ordering::SeqCst);
+        self.collector.wait_closed(Duration::from_secs(5));
+        self.collector.text()
+    }
+}
+
+/// Reads a file that another process is still writing: at its end it waits and reads again,
+/// and it ends once `exited` is set and nothing is left.
+struct TailReader {
+    file: std::fs::File,
+    exited: Arc<AtomicBool>,
+}
+
+impl io::Read for TailReader {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        loop {
+            // Read the flag first, so bytes written before the exit are never missed.
+            let exited = self.exited.load(Ordering::SeqCst);
+            let n = io::Read::read(&mut self.file, buf)?;
+            if n > 0 || exited {
+                return Ok(n);
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+}
+
 /// A running child of [`CliRun::spawn`]. Dropping it kills the child.
 pub struct CliProcess {
     inner: Inner,
     home: Arc<TempDir>,
+    captured: Option<CapturedStdout>,
 }
 
 /// The result of a finished run.
 pub struct CliOutput {
     /// How the child ended.
     pub exit: Exit,
-    /// Standard output; in pseudo-terminal mode the whole terminal transcript.
+    /// Standard output; in pseudo-terminal mode the whole terminal transcript; in the `pty`
+    /// capture mode the captured standard output only.
     pub stdout: String,
+    /// The terminal transcript in both pseudo-terminal modes (in the `pty` capture mode it holds
+    /// standard error and the echo of the input, not standard output); empty with pipes.
+    pub terminal: String,
     /// Standard error; empty in pseudo-terminal mode, where the terminal merges both streams.
     pub stderr: String,
     home: Arc<TempDir>,
@@ -355,8 +453,8 @@ impl std::fmt::Debug for CliOutput {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "exit {:?}\n--- stdout ---\n{}\n--- stderr ---\n{}",
-            self.exit, self.stdout, self.stderr
+            "exit {:?}\n--- stdout ---\n{}\n--- stderr ---\n{}\n--- terminal ---\n{:?}",
+            self.exit, self.stdout, self.stderr, self.terminal
         )
     }
 }
@@ -429,9 +527,12 @@ impl CliProcess {
         }
     }
 
-    /// Waits until `marker` appears on standard output (the terminal in pseudo-terminal mode)
-    /// after the previous match.
+    /// Waits until `marker` appears on standard output (the terminal in pseudo-terminal mode,
+    /// the captured standard output in the `pty` capture mode) after the previous match.
     pub fn wait_for_stdout(&mut self, marker: &str, timeout: Duration) -> Result<Duration, String> {
+        if let Some(captured) = &mut self.captured {
+            return captured.collector.wait_for(marker, timeout);
+        }
         match &mut self.inner {
             Inner::Pipe { stdout, .. } => stdout.wait_for(marker, timeout),
             Inner::Pty(pty) => pty.output.wait_for(marker, timeout),
@@ -440,14 +541,17 @@ impl CliProcess {
 
     /// Waits for `marker` on standard output and returns its line from the marker on.
     pub fn wait_for_line(&mut self, marker: &str, timeout: Duration) -> Result<String, String> {
+        if let Some(captured) = &mut self.captured {
+            return captured.collector.wait_for_line(marker, timeout);
+        }
         match &mut self.inner {
             Inner::Pipe { stdout, .. } => stdout.wait_for_line(marker, timeout),
             Inner::Pty(pty) => pty.output.wait_for_line(marker, timeout),
         }
     }
 
-    /// Waits until `marker` appears on standard error. In pseudo-terminal mode both streams go
-    /// to the terminal, so this waits on the terminal output.
+    /// Waits until `marker` appears on standard error. In both pseudo-terminal modes standard
+    /// error goes to the terminal, so this waits on the terminal output.
     pub fn wait_for_stderr(&mut self, marker: &str, timeout: Duration) -> Result<Duration, String> {
         match &mut self.inner {
             Inner::Pipe { stderr, .. } => stderr.wait_for(marker, timeout),
@@ -528,20 +632,27 @@ impl CliProcess {
         if timed_out {
             let _ = self.kill();
         }
-        let (stdout, stderr) = match &mut self.inner {
+        let (mut stdout, stderr, terminal) = match &mut self.inner {
             Inner::Pipe { stdout, stderr, .. } => {
                 // The pipes end when the child and every process holding them have exited.
                 stdout.wait_closed(Duration::from_secs(5));
                 stderr.wait_closed(Duration::from_secs(5));
-                (stdout.text(), stderr.text())
+                (stdout.text(), stderr.text(), String::new())
             }
-            Inner::Pty(pty) => (pty.output.text(), String::new()),
+            Inner::Pty(pty) => {
+                let terminal = pty.output.text();
+                (terminal.clone(), String::new(), terminal)
+            }
         };
+        if let Some(captured) = &mut self.captured {
+            stdout = captured.finish();
+        }
         match exit {
             Some(exit) => Ok(CliOutput {
                 exit,
                 stdout,
                 stderr,
+                terminal,
                 home: self.home.clone(),
             }),
             None => Err(format!(

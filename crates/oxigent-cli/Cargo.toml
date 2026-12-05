@@ -42,6 +42,8 @@ winapi-util.workspace = true
 [dev-dependencies]
 # Property tests of the parse step (C001-T-078).
 proptest.workspace = true
+# The result messages of the Windows restore checks (C001-T-083, C001-DOD-037).
+serde_json.workspace = true
 
 [lints]
 workspace = true

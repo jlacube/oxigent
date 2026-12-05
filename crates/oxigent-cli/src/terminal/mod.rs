@@ -1,10 +1,11 @@
 //! The `terminal` module of C001-ADR-010 (C001-T-083; C001-IF-004 "Terminal input" and "Terminal
 //! state"): discard pending terminal input before a prompt, and decide whether standard error
 //! interprets control sequences, so that the restore sequence is written. Safe APIs only
-//! (C001-CON-16); the console-mode result and the input drain are injectable for tests.
+//! (C001-CON-16); the console-mode result, the terminal check of standard error, the input
+//! drain and the restore writer's output are injectable for tests.
 
 use std::collections::VecDeque;
-use std::io::{self, IsTerminal};
+use std::io::{self, IsTerminal, Write};
 
 #[cfg(unix)]
 mod unix;
@@ -54,9 +55,41 @@ pub fn stderr_mode() -> ModeQuery {
     return windows::stderr_mode();
 }
 
-/// [`interprets`] for this process's standard error.
-pub fn stderr_interprets() -> bool {
-    interprets(io::stderr().is_terminal(), stderr_mode())
+/// What the restore decision reads about standard error: the terminal check and the
+/// console-mode query result. Tests inject both (C001-T-083, C001-DOD-037).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StderrState {
+    /// Whether standard error is a terminal, as `std::io::IsTerminal` reports it.
+    pub is_terminal: bool,
+    /// The console mode of the standard-error handle.
+    pub mode: ModeQuery,
+}
+
+impl StderrState {
+    /// The state of this process's standard error.
+    pub fn of_process() -> Self {
+        Self {
+            is_terminal: io::stderr().is_terminal(),
+            mode: stderr_mode(),
+        }
+    }
+
+    /// [`interprets`] for this state.
+    pub fn interprets(self) -> bool {
+        interprets(self.is_terminal, self.mode)
+    }
+}
+
+/// The restore writer: writes [`RESTORE`] on `err` when standard output has received a control
+/// character (`armed`) and standard error interprets control sequences (`state`). Returns
+/// whether it wrote the sequence.
+pub fn write_restore(armed: bool, state: StderrState, err: &mut impl Write) -> io::Result<bool> {
+    if !(armed && state.interprets()) {
+        return Ok(false);
+    }
+    err.write_all(RESTORE.as_bytes())?;
+    err.flush()?;
+    Ok(true)
 }
 
 /// Drops the reader's queued lines, then drains the terminal's input with `drain`, which

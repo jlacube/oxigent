@@ -1662,6 +1662,7 @@ dependencies = [
  "oxigent",
  "oxigent-protocol",
  "proptest",
+ "serde_json",
  "tokio",
  "winapi-util",
 ]

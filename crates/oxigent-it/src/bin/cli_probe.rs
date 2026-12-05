@@ -1,7 +1,7 @@
 //! Echo probe of the CLI harness self-test (C001-T-077, C001-TC-078), from the C001-T-103 spike.
 //!
-//! On start it prints `READY stdin_is_terminal=<bool> stdout_is_terminal=<bool>` on standard
-//! output and `STDERR:READY` on standard error. Then, for each input line:
+//! On start it prints `READY stdin_is_terminal=<bool> stdout_is_terminal=<bool>
+//! stderr_is_terminal=<bool>` (one line) on standard output and `STDERR:READY` on standard error. Then, for each input line:
 //!
 //! - `cwd` prints `CWD:<current directory>`;
 //! - `env <NAME>` prints `ENV:<NAME>=<value>`, or `ENV:<NAME> unset`;
@@ -79,9 +79,10 @@ async fn main() {
 
     // The handlers are installed before READY, so an event sent after READY is never lost.
     say(&format!(
-        "READY stdin_is_terminal={} stdout_is_terminal={}",
+        "READY stdin_is_terminal={} stdout_is_terminal={} stderr_is_terminal={}",
         std::io::stdin().is_terminal(),
-        std::io::stdout().is_terminal()
+        std::io::stdout().is_terminal(),
+        std::io::stderr().is_terminal()
     ));
     say_err("STDERR:READY");
 

@@ -15,7 +15,7 @@ use std::collections::VecDeque;
 use std::io;
 
 use control_tracker::ControlTracker;
-use terminal::{ModeQuery, RESTORE, discard_with, interprets};
+use terminal::{ModeQuery, RESTORE, StderrState, discard_with, interprets, write_restore};
 
 #[test]
 fn the_restore_sequence_of_c001_if_004() {
@@ -70,6 +70,27 @@ fn interprets_control_sequences_by_platform_rule() {
     // A failed query on a terminal handle counts as interpreting (Q-mintty-01).
     assert!(interprets(true, ModeQuery::Failed));
     assert!(interprets(true, ModeQuery::Unix));
+}
+
+#[test]
+fn the_restore_writer_follows_the_injected_stderr_state() {
+    let cases = [
+        // Checks (1) and (2) of the note under C001-TS-1332 on the restore writer.
+        (true, true, ModeQuery::Failed, true),
+        (true, true, ModeQuery::NoVirtualTerminal, false),
+        (true, true, ModeQuery::VirtualTerminal, true),
+        (true, true, ModeQuery::Unix, true),
+        (true, false, ModeQuery::VirtualTerminal, false),
+        (false, true, ModeQuery::VirtualTerminal, false),
+    ];
+    for (armed, is_terminal, mode, writes) in cases {
+        let mut capture = Vec::new();
+        let state = StderrState { is_terminal, mode };
+        let wrote = write_restore(armed, state, &mut capture).unwrap();
+        let expected: &[u8] = if writes { RESTORE.as_bytes() } else { b"" };
+        assert_eq!(wrote, writes, "{armed} {state:?}");
+        assert_eq!(capture, expected, "{armed} {state:?}");
+    }
 }
 
 #[test]

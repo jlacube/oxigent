@@ -39,6 +39,13 @@ path = "src/bin/cli_probe.rs"
 test = false
 
 [[bin]]
+# The standard-output wrapper of the `pty` capture mode of the CLI harness (C001-T-083): the
+# program keeps the pseudo terminal on standard input and standard error.
+name = "cli-capture"
+path = "src/bin/cli_capture.rs"
+test = false
+
+[[bin]]
 # The mock Messages API server as a process, for CLI tests (C001-T-012, C001-T-077).
 name = "mock-api"
 path = "src/mock_api/standalone.rs"

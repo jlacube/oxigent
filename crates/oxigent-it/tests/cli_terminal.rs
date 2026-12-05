@@ -1,6 +1,7 @@
 //! Terminal state after control characters in the result text (C001-T-083; C001-REQ-1248,
-//! C001-IF-004 "Terminal state"): C001-TS-1331 and C001-TS-1332 with a pseudo terminal. Later
-//! tasks add C001-TS-1329 (C001-T-084), C001-TS-1330 (C001-T-088) and the prompt scenarios.
+//! C001-IF-004 "Terminal state"): C001-TS-1331 (`@unix`, D-044) and C001-TS-1332 with a pseudo
+//! terminal, and the ConPTY probe of C001-T-083 step 9 on Windows. Later tasks add C001-TS-1329
+//! (C001-T-084), C001-TS-1330 (C001-T-088) and the prompt scenarios.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -16,12 +17,14 @@ use support::text_response;
 const WAIT: Duration = Duration::from_secs(60);
 
 /// The restore sequence of C001-IF-004 "Terminal state".
+#[cfg(unix)]
 const RESTORE: &str = concat!(
     "\x1b7\x1b[r\x1b8\x1b[0m\x1b(B\x0f\x1b[4l\x1b[?7h\x1b[?25h\x1b]8;;\x1b\\",
     "\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\",
 );
 
 /// Runs `oxigent "Say it"` with a terminal on all three streams; returns the terminal bytes.
+#[cfg(unix)]
 async fn terminal_run(text: String) -> (Option<i32>, String) {
     let mock = MockApi::start().await.unwrap();
     mock.push(Response::sse(&text_response("msg_1", &text)));
@@ -40,11 +43,10 @@ async fn terminal_run(text: String) -> (Option<i32>, String) {
     .unwrap()
 }
 
+/// `@unix` (D-044): on Windows checks (4) and (5) of the note under C001-TS-1332 cover
+/// C001-REQ-1248 (`win_restore_` tests of the cli crate).
+#[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[cfg_attr(
-    windows,
-    ignore = "D-044: ConPTY re-renders output; the bytes of the rows cannot be observed on Windows"
-)]
 async fn cli_terminal_ts_1331_control_characters_write_the_restore_sequence() {
     let rows: [(char, usize); 10] = [
         ('\u{a}', 0),
@@ -72,6 +74,117 @@ async fn cli_terminal_ts_1331_control_characters_write_the_restore_sequence() {
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// The raw U+001B sequences and U+0007 characters of a terminal transcript, each as text.
+#[cfg(windows)]
+fn raw_controls(transcript: &str) -> Vec<String> {
+    let chars: Vec<char> = transcript.chars().collect();
+    let mut found = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        match chars[i] {
+            '\u{7}' => found.push("BEL".to_owned()),
+            '\u{1b}' => {
+                let start = i;
+                i += 1;
+                match chars.get(i) {
+                    Some('[') => {
+                        while i + 1 < chars.len() && !('@'..='~').contains(&chars[i + 1]) {
+                            i += 1;
+                        }
+                        i += 1;
+                    }
+                    Some(']') => {
+                        while i + 1 < chars.len()
+                            && chars[i + 1] != '\u{7}'
+                            && !(chars[i + 1] == '\u{1b}' && chars.get(i + 2) == Some(&'\\'))
+                        {
+                            i += 1;
+                        }
+                        i += if chars.get(i + 1) == Some(&'\u{7}') {
+                            1
+                        } else {
+                            2
+                        };
+                    }
+                    _ => {}
+                }
+                let end = (i + 1).min(chars.len());
+                let text: String = chars[start..end].iter().collect();
+                found.push(text.replace('\u{1b}', "ESC").replace('\u{7}', "BEL"));
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    found
+}
+
+/// The ConPTY probe of C001-T-083 step 9 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01): the
+/// setup of C001-TS-1321 on the binary as built, in the `pty` capture mode, and a usage error
+/// whose flag value holds U+001B. Not a scenario: it records (a) whether standard output is
+/// captured apart and its `json` record parses with the raw characters, (b) the raw controls
+/// that ConPTY adds to the transcript (printed; run with `--nocapture` to read them) and (c)
+/// whether escaped text written by the binary reaches the transcript unchanged.
+#[cfg(windows)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_conpty_probe_of_c001_t_083() {
+    let capture = env!("CARGO_BIN_EXE_cli-capture");
+    let mock = MockApi::start().await.unwrap();
+    let message = "bad\u{1b}]0;x\u{7}input";
+    mock.push(Response::error(400, "invalid_request_error", message));
+    let url = mock.base_url();
+    let (a, c) = tokio::task::spawn_blocking(move || {
+        let a = CliRun::new(oxigent_binary())
+            .pty_capture(capture)
+            .base_url(&url)
+            .args(["Go", "--output-format", "json"])
+            .terminal_size(50, 200)
+            .run(WAIT)
+            .unwrap();
+        let c = CliRun::new(oxigent_binary())
+            .pty_capture(capture)
+            .args(["Say hello", "--fro\u{1b}[31mbnicate"])
+            .terminal_size(50, 200)
+            .run(WAIT)
+            .unwrap();
+        (a, c)
+    })
+    .await
+    .unwrap();
+    eprintln!("probe (a) exit {:?}", a.exit);
+    eprintln!("probe (a) stdout {:?}", a.stdout);
+    eprintln!("probe (b) run (a) transcript {:?}", a.terminal);
+    eprintln!(
+        "probe (b) run (a) raw controls {:?}",
+        raw_controls(&a.terminal)
+    );
+    eprintln!("probe (c) exit {:?}", c.exit);
+    eprintln!("probe (c) stdout {:?}", c.stdout);
+    eprintln!("probe (b) run (c) transcript {:?}", c.terminal);
+    eprintln!(
+        "probe (b) run (c) raw controls {:?}",
+        raw_controls(&c.terminal)
+    );
+
+    // (a) standard output apart from the terminal; its json record parses with the raw text.
+    let record: serde_json::Value = serde_json::from_str(a.stdout.trim()).unwrap();
+    assert_eq!(record["type"], "result", "{a:?}");
+    let text = record["result"].as_str().unwrap_or_default();
+    assert!(
+        text.contains('\u{1b}') && text.contains('\u{7}'),
+        "the parsed message keeps U+001B and U+0007: {record}"
+    );
+    assert!(!a.terminal.contains("\"type\":\"result\""), "{a:?}");
+    // (c) the escaped text written by the binary reaches the transcript unchanged.
+    assert_eq!(c.exit.code, Some(2), "{c:?}");
+    assert!(c.stdout.is_empty(), "{c:?}");
+    assert!(
+        c.terminal.contains("'--fro\\u{1b}[31mbnicate'"),
+        "{:?}",
+        c.terminal
+    );
 }
 
 /// The command line that starts the binary with its standard error redirected to `file`
