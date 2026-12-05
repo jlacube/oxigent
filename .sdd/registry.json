@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-05T09:15:19Z",
+  "generated_at": "2026-12-05T09:19:08Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -450,6 +450,16 @@
           "status": "closed",
           "resolution": "Spec revision 2026-12-05 (Q-ts07518rows-01, Round 39): C001-TS-07518 rows 2 and 3 use $(make) and expect Bash(make); the read-only set is unchanged; C001-T-134 removes the ignore marks (G2 2ba3b31, G3 67d9bc7)",
           "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-042",
+          "ref": "C001-T-079",
+          "summary": "T-079 verified_by holds 6 scenarios whose parts are built by later tasks, against 60-test-plan placement rule (first task whose depends_on closure has every part): TS-1203 needs the json format (T-081); TS-1205 and TS-1208 need the line-based conversation (T-084); TS-1292 needs the error report on stderr and the failed-run exit status (T-087, REQ-1231/1232); TS-1211 and TS-1306 need the stderr warning sink (T-087 step 3, REQ-1232). None of T-081, T-084, T-087 is in the closure of T-079. Proposed: move each scenario to the named task (TC-080 extension), or state that T-079 builds a minimal stderr warning writer for TS-1211/TS-1306.",
+          "reporter": "implementer",
+          "date": "2026-12-05",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
         }
       ],
       "waivers": []
