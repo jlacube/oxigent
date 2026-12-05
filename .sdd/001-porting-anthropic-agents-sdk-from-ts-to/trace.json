@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-05T17:28:35.073Z",
+  "generated_at": "2026-12-05T18:36:27.262Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4922,7 +4922,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 102,
       "title": "CLI app",
-      "content_hash": "sha256:e5a686fef0cddbe2df35dd4a87b5132e828306e1cbe7d0f8962b340da0132d99"
+      "content_hash": "sha256:0e76dd9fe4f69f7981eda190543f00ecc39759a807fbf46e169fa362e470efc0"
     },
     {
       "id": "C001-M-07",
@@ -5273,7 +5273,7 @@
       "id": "C001-RB-001",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 127,
+      "line": 146,
       "title": "A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed)",
       "content_hash": "sha256:ab1f26d6a9b58f2160a07e993523ebd1c60ae21e2df2659d73f0ebf9b4e230c1"
     },
@@ -5281,7 +5281,7 @@
       "id": "C001-RB-002",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 128,
+      "line": 147,
       "title": "A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned",
       "content_hash": "sha256:afe9168ed01d526bcd2bb050719efb41ea00d4bb49a72fc17b2012e85d583531"
     },
@@ -5289,7 +5289,7 @@
       "id": "C001-RB-003",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 129,
+      "line": 148,
       "title": "P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100)",
       "content_hash": "sha256:4515919212357e4f856ebea63e5b06b6c61b8515ea3461112ab5264d133be6d1"
     },
@@ -5297,7 +5297,7 @@
       "id": "C001-RB-004",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 130,
+      "line": 149,
       "title": "A RustSec advisory or licence problem appears on a pinned crate after a pre-release",
       "content_hash": "sha256:8a8d899137671226c39cf4d78e090b0ab33bb28cffdb14225d2cde388032fe0b"
     },
@@ -5305,7 +5305,7 @@
       "id": "C001-RB-005",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 131,
+      "line": 150,
       "title": "A crate is published to crates.io by mistake (the guard was bypassed)",
       "content_hash": "sha256:db698a1fdc1ae44014160e1b74afba77133c17723ed4fda2ead0b07f93602cab"
     },
@@ -9107,7 +9107,7 @@
       "file": "20-plan/70-risks.md",
       "line": 35,
       "title": "Windows terminals: under Git Bash's mintty without a pseudo console the input flush is best-effort, so a typed-ahead line may answer a prompt; console behaviour differs between Windows Terminal, conhost and mintty",
-      "content_hash": "sha256:631ac13cafff88db04a92f1cc601ad83f51ffdd1ef7585d977686b8efc88bf7f"
+      "content_hash": "sha256:cf1f23eaf3f54e1e2c31ac0357b3e13e421fa1b478fe31f0bc87c61b047df5ae"
     },
     {
       "id": "C001-RISK-017",
@@ -9217,7 +9217,7 @@
       "id": "C001-RISK-030",
       "type": "RISK",
       "file": "20-plan/70-risks.md",
-      "line": 51,
+      "line": 52,
       "title": "A new session creates its files only at the first turn's setup (D-017; C001-IF-010 §1). A session closed, cancelled or killed before then leaves no transcript, so it cannot be resumed or forked. A setup that fails or is killed while it creates the transcript can leave a file that is no transcript, which nothing removes once its session has ended (C001-IF-010 §4, §9). The C001-NFR-008 evidence covers only kills after the first reported record (critic CR-62). A fork whose session ends before a later setup completes a partial copy keeps a transcript without some of the original's records, which the spec leaves unspecified (C001-T-070). Code built at `6b9b7b8` changes its setup order (C001-T-067 steps 1 to 5), and a CAP-01 suite can regress in that change",
       "content_hash": "sha256:aff2eb858b2b7d3a95931cdfb809fbab66d3c5c5c6f6d19a56ca6556d967f698"
     },
@@ -9226,8 +9226,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 49,
-      "title": "An L task that P-01 kept as one task at the top of, or above, the sizing rule of `10-strategy.md` §6 outgrows its 2-day estimate. Before C001-M-06 these were the Bash defect tasks: C001-T-134 carried seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself), 24 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, and the D-023, D-031 and session-query confirmation runs could change the work. In C001-M-06, P-01 kept C001-T-087 as one L task at 26 scenario entries, above the split threshold, under the same rule (Q-t087size-01, 20-plan questions-log Round 9; D-042). Under serial milestones an overrun of C001-T-134 or C001-T-135 delays C001-M-06, and an overrun of C001-T-087 delays C001-M-07, day for day. Status on 2026-12-05: C001-T-134 is done (1e3b0b2; in progress from 2026-12-04 at 17:37 to 2026-12-05 at 02:27) and C001-T-135 is done (377c966), each within its 2 days, and the split rule was not used. The trigger fired once during C001-T-134 (the session-query output differed from C001-IF-011 §8; D-038 to D-041, answered by P-01 in 10-spec Round 39) without an overrun. D-012, D-013 and D-019 to D-041 are closed, the last of them in 2a54fed. The rule now covers C001-T-087 only (todo)",
-      "content_hash": "sha256:41c6757ed054318b3032ae4987815dfba8b70d573cf69136565e03b695ea9fc2"
+      "title": "An L task that P-01 kept as one task at the top of, or above, the sizing rule of `10-strategy.md` §6 outgrows its 2-day estimate. Before C001-M-06 these were the Bash defect tasks: C001-T-134 carried seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself), 24 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, and the D-023, D-031 and session-query confirmation runs could change the work. In C001-M-06, P-01 kept C001-T-087 as one L task at 26 scenario entries, above the split threshold, under the same rule (Q-t087size-01, 20-plan questions-log Round 9; D-042). D-043 (Q-t081placement-01, 20-plan questions-log Round 11) added the standard-error steps of C001-TS-1215 and C001-TS-1223, Q-ts1215exit-01 (Round 12) the exit-status step of C001-TS-1215, and D-044 added the `<F>` part of check (5) of the note under C001-TS-1332. C001-T-087 now holds 28 entries (25 whole scenarios and three partial entries) and one Windows unit check. All of them assert code that its steps build anyway. P-01 kept it one L task at that count under the same rule (Q-t087size-02, 20-plan questions-log Round 12, \"Keep one L task\"). Under serial milestones an overrun of C001-T-134 or C001-T-135 delays C001-M-06, and an overrun of C001-T-087 delays C001-M-07, day for day. Status on 2026-12-05: C001-T-134 is done (1e3b0b2; in progress from 2026-12-04 at 17:37 to 2026-12-05 at 02:27) and C001-T-135 is done (377c966), each within its 2 days, and the split rule was not used. The trigger fired once during C001-T-134 (the session-query output differed from C001-IF-011 §8; D-038 to D-041, answered by P-01 in 10-spec Round 39) without an overrun. D-012, D-013 and D-019 to D-041 are closed, the last of them in 2a54fed. The rule now covers C001-T-087 only (todo)",
+      "content_hash": "sha256:681e5e9e0814a1a89d673ed5f294866fae43833935eddbb8b9c2b816a2d8de85"
     },
     {
       "id": "C001-RISK-032",
@@ -9236,6 +9236,14 @@
       "line": 50,
       "title": "brush-parser 0.5.0 takes time exponential in the depth of nested `case` commands (D-040: 16 levels 3.1 s, 20 levels 50 s in a debug build), and a parse cannot be stopped once started, so a model-written command could hold the permission check of a session for hours (C001-REQ-0729, C001-NFR-009). Another construct with the same parse-time growth, or a later brush-parser release that changes it, would not be caught by the nesting bound, which counts depth, not parse time",
       "content_hash": "sha256:193cea73acd8b93a5baa0dc65696c5a7820c36cd3b8fe230e1b8be3e9a09af87"
+    },
+    {
+      "id": "C001-RISK-033",
+      "type": "RISK",
+      "file": "20-plan/70-risks.md",
+      "line": 51,
+      "title": "On Windows the test harness sees a terminal through ConPTY, which renders output instead of passing its bytes on (D-044, found in C001-T-083). Two consequences. First, C001-REQ-1248 has no binary-level evidence on Windows: the restore-sequence scenarios C001-TS-1326 to C001-TS-1331 and C001-TS-1333 are `@unix`, and a call site of the restore writer that is missing in the binary but present in the unit tests would go unseen there. Second, C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 still run on Windows and check for no raw control character on a terminal or captured pseudo-terminal standard error. ConPTY may add escape sequences of its own or drop characters (critic observation, not measured), so their Windows legs may fail for a reason outside the app, and C001-T-087 or C001-T-106 would block mid-task. The same holds for standard output read with a terminal: the `pty` harness of C001-T-077 gives the terminal to all three streams, so the standard-output steps of C001-TS-1216 (C001-T-084) and C001-TS-1224 (C001-T-085) and the records of the interrupted JSON-lines run (C001-T-088, ConPTY mode on Windows) cannot be read apart from the terminal transcript; C001-T-084, on the critical path, C001-T-085 or C001-T-088 would block mid-task (critic CR-53)",
+      "content_hash": "sha256:431b2c8a74a08b4220b3f6a05c151e46235c846e498ef2a7dfc31f56b09410b5"
     },
     {
       "id": "C001-SC-01",
@@ -10019,7 +10027,7 @@
       "file": "20-plan/50-tasks/T-081-cli-json-output.md",
       "line": 1,
       "title": "CLI json and JSON-lines output formats",
-      "content_hash": "sha256:2b6dc9d2dd0d93e29a01f4066eed79541364fa6e63a72aa09cfb2f7094c2ea78",
+      "content_hash": "sha256:1d35d1340c24eb85c2b0fa846825cc9ad3d9f02ef64fb2626bd46d0fd2ad0b73",
       "status": "blocked"
     },
     {
@@ -10037,7 +10045,7 @@
       "file": "20-plan/50-tasks/T-083-cli-terminal-module.md",
       "line": 1,
       "title": "Terminal module: discard typed-ahead input and restore terminal state",
-      "content_hash": "sha256:3bdda483597418f0d959fbd6a98f13554131908a88f73be2387fbf3d9f2d14dc",
+      "content_hash": "sha256:aed7d9e62d41d107bc63603a85c554331084840984f34ce60c66e0e0935b57be",
       "status": "blocked"
     },
     {
@@ -10046,7 +10054,7 @@
       "file": "20-plan/50-tasks/T-084-cli-line-conversation.md",
       "line": 1,
       "title": "CLI line-based conversation and the type-ahead queue",
-      "content_hash": "sha256:7f710d6f404d30cef05679c8f0298429a1536bda3ade348e8031aa354d74cfdf",
+      "content_hash": "sha256:999b18219598ec09f5600e012dc80574c407add7a59b4d9d0d29878e3e336585",
       "status": "todo"
     },
     {
@@ -10055,7 +10063,7 @@
       "file": "20-plan/50-tasks/T-085-cli-permission-prompts.md",
       "line": 1,
       "title": "CLI permission prompts at the terminal",
-      "content_hash": "sha256:96835fe7ee91b502c16debd02139fd666be1635f6fdc03e593235b4595bc5c1c",
+      "content_hash": "sha256:aa3ac6b73030120f79808e56422c2127e5841a28bdd19973fdd484f27ddd6245",
       "status": "todo"
     },
     {
@@ -10064,7 +10072,7 @@
       "file": "20-plan/50-tasks/T-086-cli-trust-prompts.md",
       "line": 1,
       "title": "CLI trust prompts at the terminal",
-      "content_hash": "sha256:f81550b6136ca3d1a2f86c5292c6402fe59d7e45a60c8a4166d00435536a1a6c",
+      "content_hash": "sha256:bfc2a2fe19cced52154c9cc29474222b0e81c6c45eab5e16d872f23bd9432073",
       "status": "todo"
     },
     {
@@ -10073,7 +10081,7 @@
       "file": "20-plan/50-tasks/T-087-cli-sessions-exit-codes.md",
       "line": 1,
       "title": "CLI session flags, exit codes and standard-error reporting",
-      "content_hash": "sha256:25df3ed15caa108a1eac0e4d3f48974ffa989fe64cef8c1abdc5104efde63d43",
+      "content_hash": "sha256:2c36ed274bc6da9840ebb15cbee61499e90b897915c969d9e53198163c187e82",
       "status": "todo"
     },
     {
@@ -10082,7 +10090,7 @@
       "file": "20-plan/50-tasks/T-088-cli-signals.md",
       "line": 1,
       "title": "CLI Ctrl+C, termination signals and return to input",
-      "content_hash": "sha256:1977391cfb706f497cc92410ad044fdeb8bd93f1af4565e44735a3c00ec1c98b",
+      "content_hash": "sha256:b04f2592ad657cbc4a6eb9c150998b30f57c57201f502a8f457d1d2da0371c75",
       "status": "todo"
     },
     {
@@ -10244,7 +10252,7 @@
       "file": "20-plan/50-tasks/T-106-cli-approval-prompt-terminal-checks.md",
       "line": 1,
       "title": "Approval prompts end to end: escaping, typed-ahead discard and restore sequence",
-      "content_hash": "sha256:e6de84d9b8c9d5c68b34dd61ed0a26e70529a38311788dbeb8ba3507fafc6d82",
+      "content_hash": "sha256:4651283e60f429ac010f72a94afce1fd488f5b2d9d38eba0b5491ca4b66d5cd1",
       "status": "todo"
     },
     {
@@ -11138,7 +11146,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 215,
       "title": "C001-TS-1254",
-      "content_hash": "sha256:d0c1a69fb138be1b622b437071a2526ff90e0e0c0a76cce765d2d99423c97692"
+      "content_hash": "sha256:2b821f5baff54a68e403cff70766ed29cebf0826ddcf502f4387637e39798be4"
     },
     {
       "id": "C001-TC-080",
@@ -11146,7 +11154,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 216,
       "title": "C001-TS-1201",
-      "content_hash": "sha256:65eacb83c0a9d7027de6a894e34ada5f553321735901815f4c66db7f283268fb"
+      "content_hash": "sha256:e76cf141a087f2ff841ee2ed188e0846c289f58ce837de1afba9307c325c7245"
     },
     {
       "id": "C001-TC-081",
@@ -11170,7 +11178,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 219,
       "title": "C001-TS-1214",
-      "content_hash": "sha256:f2183044bcec14c320614128e9c835ef8fa906474cf62e94ea80b8c92d8b9bac"
+      "content_hash": "sha256:b2fefeb035435798301ee5f2736b28872eb4d73c510c92e3ecce0dba26563253"
     },
     {
       "id": "C001-TC-084",
@@ -11178,7 +11186,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 220,
       "title": "C001-TS-1301",
-      "content_hash": "sha256:2205d0edcee5c82c8326fb8369f0ff5decb74231910c97443e78a116dabc4c79"
+      "content_hash": "sha256:4eabb2750dd93d69507a15a2844d77a35552058d10124694eae56851da1147b6"
     },
     {
       "id": "C001-TC-085",
@@ -11186,7 +11194,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 221,
       "title": "C001-TS-1311",
-      "content_hash": "sha256:56d448459c64f14ef5629d5763443c481a76116d11093398045997ae401a1fc1"
+      "content_hash": "sha256:6ce33f1afe05475cf75a6837679434d721e2687db7b9096d6cfe9eb718d841ef"
     },
     {
       "id": "C001-TC-086",
@@ -36055,7 +36063,17 @@
     },
     {
       "from": "C001-M-06",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
       "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-NFR-011",
       "relation": "references"
     },
     {
@@ -36145,6 +36163,11 @@
     },
     {
       "from": "C001-M-06",
+      "to": "C001-TC-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
       "to": "C001-TC-084",
       "relation": "references"
     },
@@ -36171,6 +36194,46 @@
     {
       "from": "C001-M-06",
       "to": "C001-TS-0823",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1215",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1216",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1223",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1224",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1326",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1331",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1332",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1333",
       "relation": "references"
     },
     {
@@ -49460,6 +49523,11 @@
     },
     {
       "from": "C001-RISK-016",
+      "to": "C001-RISK-033",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-016",
       "to": "C001-T-083",
       "relation": "references"
     },
@@ -50209,6 +50277,21 @@
       "relation": "references"
     },
     {
+      "from": "C001-RISK-031",
+      "to": "C001-TS-1215",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-031",
+      "to": "C001-TS-1223",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-031",
+      "to": "C001-TS-1332",
+      "relation": "references"
+    },
+    {
       "from": "C001-RISK-032",
       "to": "C001-COMP-005",
       "relation": "references"
@@ -50256,6 +50339,121 @@
     {
       "from": "C001-RISK-032",
       "to": "C001-TS-07520",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-COMP-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-REQ-1248",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-077",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-086",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-087",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-088",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-099",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-T-106",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1216",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1224",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1258",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1301",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1302",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1320",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1321",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1326",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1331",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1332",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1333",
       "relation": "references"
     },
     {
@@ -68075,6 +68273,11 @@
     },
     {
       "from": "C001-T-081",
+      "to": "C001-T-074",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
       "to": "C001-T-078",
       "relation": "references"
     },
@@ -68090,7 +68293,22 @@
     },
     {
       "from": "C001-T-081",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
       "to": "C001-T-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-T-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-T-087",
       "relation": "references"
     },
     {
@@ -68106,6 +68324,11 @@
     {
       "from": "C001-T-081",
       "to": "C001-TC-080",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TC-083",
       "relation": "references"
     },
     {
@@ -68146,12 +68369,17 @@
     {
       "from": "C001-T-081",
       "to": "C001-TS-1215",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1215",
       "relation": "verified-by"
     },
     {
       "from": "C001-T-081",
       "to": "C001-TS-1216",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-081",
@@ -68162,6 +68390,11 @@
       "from": "C001-T-081",
       "to": "C001-TS-1218",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1219",
+      "relation": "references"
     },
     {
       "from": "C001-T-081",
@@ -68186,12 +68419,17 @@
     {
       "from": "C001-T-081",
       "to": "C001-TS-1223",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1223",
       "relation": "verified-by"
     },
     {
       "from": "C001-T-081",
       "to": "C001-TS-1224",
-      "relation": "verified-by"
+      "relation": "references"
     },
     {
       "from": "C001-T-081",
@@ -68207,6 +68445,11 @@
       "from": "C001-T-081",
       "to": "C001-TS-1259",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-081",
+      "to": "C001-TS-1292",
+      "relation": "references"
     },
     {
       "from": "C001-T-081",
@@ -68310,6 +68553,11 @@
     },
     {
       "from": "C001-T-083",
+      "to": "C001-CAP-12",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
       "to": "C001-COMP-015",
       "relation": "references"
     },
@@ -68322,6 +68570,21 @@
       "from": "C001-T-083",
       "to": "C001-DOD-012",
       "relation": "covers"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-DOD-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-DOD-037",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-DOD-037",
+      "relation": "references"
     },
     {
       "from": "C001-T-083",
@@ -68365,6 +68628,16 @@
     },
     {
       "from": "C001-T-083",
+      "to": "C001-RISK-033",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-RISK-033",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
       "to": "C001-T-003",
       "relation": "depends-on"
     },
@@ -68391,6 +68664,11 @@
     {
       "from": "C001-T-083",
       "to": "C001-T-079",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-T-081",
       "relation": "references"
     },
     {
@@ -68410,7 +68688,17 @@
     },
     {
       "from": "C001-T-083",
+      "to": "C001-T-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
       "to": "C001-T-086",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-T-087",
       "relation": "references"
     },
     {
@@ -68435,6 +68723,11 @@
     },
     {
       "from": "C001-T-083",
+      "to": "C001-TC-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
       "to": "C001-TC-085",
       "relation": "references"
     },
@@ -68442,6 +68735,41 @@
       "from": "C001-T-083",
       "to": "C001-TC-085",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1205",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1208",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1216",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1224",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1258",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1301",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1302",
+      "relation": "references"
     },
     {
       "from": "C001-T-083",
@@ -68456,6 +68784,16 @@
     {
       "from": "C001-T-083",
       "to": "C001-TS-1313",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1320",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-083",
+      "to": "C001-TS-1321",
       "relation": "references"
     },
     {
@@ -68515,6 +68853,11 @@
     },
     {
       "from": "C001-T-084",
+      "to": "C001-CAP-12",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
       "to": "C001-COMP-015",
       "relation": "references"
     },
@@ -68530,7 +68873,37 @@
     },
     {
       "from": "C001-T-084",
+      "to": "C001-DOD-026",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-DOD-026",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-DOD-037",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
       "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-IF-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-NFR-011",
       "relation": "references"
     },
     {
@@ -68615,6 +68988,11 @@
     },
     {
       "from": "C001-T-084",
+      "to": "C001-RISK-033",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-084",
       "to": "C001-T-028",
       "relation": "depends-on"
     },
@@ -68631,6 +69009,16 @@
     {
       "from": "C001-T-084",
       "to": "C001-T-079",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-T-081",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-T-081",
       "relation": "references"
     },
     {
@@ -68655,6 +69043,16 @@
     },
     {
       "from": "C001-T-084",
+      "to": "C001-TC-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TC-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
       "to": "C001-TS-1205",
       "relation": "references"
     },
@@ -68671,6 +69069,16 @@
     {
       "from": "C001-T-084",
       "to": "C001-TS-1208",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TS-1216",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-084",
+      "to": "C001-TS-1216",
       "relation": "verified-by"
     },
     {
@@ -68749,6 +69157,11 @@
       "relation": "verified-by"
     },
     {
+      "from": "C001-T-084",
+      "to": "C001-TS-1332",
+      "relation": "references"
+    },
+    {
       "from": "C001-T-085",
       "to": "C001-CAP-12",
       "relation": "references"
@@ -68776,6 +69189,11 @@
     {
       "from": "C001-T-085",
       "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-IF-005",
       "relation": "references"
     },
     {
@@ -68850,6 +69268,11 @@
     },
     {
       "from": "C001-T-085",
+      "to": "C001-RISK-033",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-085",
       "to": "C001-T-045",
       "relation": "depends-on"
     },
@@ -68866,6 +69289,11 @@
     {
       "from": "C001-T-085",
       "to": "C001-T-046",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-T-081",
       "relation": "references"
     },
     {
@@ -68922,6 +69350,26 @@
       "from": "C001-T-085",
       "to": "C001-T-135",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TC-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TC-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1224",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1224",
+      "relation": "verified-by"
     },
     {
       "from": "C001-T-085",
@@ -69006,7 +69454,32 @@
     {
       "from": "C001-T-085",
       "to": "C001-TS-1318",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1318",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1326",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1327",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1332",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1333",
+      "relation": "references"
     },
     {
       "from": "C001-T-085",
@@ -69036,6 +69509,16 @@
     {
       "from": "C001-T-086",
       "to": "C001-DOD-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-086",
+      "to": "C001-DOD-037",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-086",
+      "to": "C001-DOD-037",
       "relation": "references"
     },
     {
@@ -69131,6 +69614,11 @@
     {
       "from": "C001-T-086",
       "to": "C001-T-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-086",
+      "to": "C001-TC-085",
       "relation": "references"
     },
     {
@@ -69244,6 +69732,11 @@
       "relation": "verified-by"
     },
     {
+      "from": "C001-T-086",
+      "to": "C001-TS-1332",
+      "relation": "references"
+    },
+    {
       "from": "C001-T-087",
       "to": "C001-AC-1231.1",
       "relation": "references"
@@ -69266,6 +69759,16 @@
     {
       "from": "C001-T-087",
       "to": "C001-DOD-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-DOD-037",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-DOD-037",
       "relation": "references"
     },
     {
@@ -69360,6 +69863,16 @@
     },
     {
       "from": "C001-T-087",
+      "to": "C001-RISK-033",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-RISK-033",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
       "to": "C001-T-029",
       "relation": "references"
     },
@@ -69420,6 +69933,11 @@
     },
     {
       "from": "C001-T-087",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
       "to": "C001-T-085",
       "relation": "depends-on"
     },
@@ -69450,12 +69968,42 @@
     },
     {
       "from": "C001-T-087",
+      "to": "C001-TC-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TC-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
       "to": "C001-TS-1211",
       "relation": "references"
     },
     {
       "from": "C001-T-087",
       "to": "C001-TS-1211",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1215",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1215",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1223",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1223",
       "relation": "verified-by"
     },
     {
@@ -69630,6 +70178,11 @@
     },
     {
       "from": "C001-T-087",
+      "to": "C001-TS-1332",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
       "to": "C001-TS-1334",
       "relation": "references"
     },
@@ -69680,6 +70233,26 @@
     },
     {
       "from": "C001-T-088",
+      "to": "C001-DOD-026",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-088",
+      "to": "C001-DOD-026",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-088",
+      "to": "C001-DOD-037",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-088",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-088",
       "to": "C001-IF-001",
       "relation": "references"
     },
@@ -69690,6 +70263,16 @@
     },
     {
       "from": "C001-T-088",
+      "to": "C001-IF-006",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-088",
+      "to": "C001-NFR-011",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-088",
       "to": "C001-REQ-1234",
       "relation": "implements"
     },
@@ -69737,6 +70320,11 @@
       "from": "C001-T-088",
       "to": "C001-RISK-028",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-088",
+      "to": "C001-RISK-033",
+      "relation": "mitigates"
     },
     {
       "from": "C001-T-088",
@@ -69800,6 +70388,16 @@
     },
     {
       "from": "C001-T-088",
+      "to": "C001-TC-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-088",
+      "to": "C001-TC-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-088",
       "to": "C001-TS-1280",
       "relation": "verified-by"
     },
@@ -69837,6 +70435,11 @@
       "from": "C001-T-088",
       "to": "C001-TS-1330",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-088",
+      "to": "C001-TS-1332",
+      "relation": "references"
     },
     {
       "from": "C001-T-089",
@@ -72810,6 +73413,16 @@
     },
     {
       "from": "C001-T-106",
+      "to": "C001-DOD-037",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-106",
       "to": "C001-IF-004",
       "relation": "references"
     },
@@ -72832,6 +73445,16 @@
       "from": "C001-T-106",
       "to": "C001-RISK-016",
       "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-RISK-033",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-RISK-033",
+      "relation": "references"
     },
     {
       "from": "C001-T-106",
@@ -72920,6 +73543,11 @@
     },
     {
       "from": "C001-T-106",
+      "to": "C001-TS-1321",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-106",
       "to": "C001-TS-1326",
       "relation": "references"
     },
@@ -72937,6 +73565,11 @@
       "from": "C001-T-106",
       "to": "C001-TS-1327",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-TS-1332",
+      "relation": "references"
     },
     {
       "from": "C001-T-106",
@@ -84785,7 +85418,17 @@
     },
     {
       "from": "C001-TC-079",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-079",
       "to": "C001-T-087",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-079",
+      "to": "C001-TC-083",
       "relation": "references"
     },
     {
@@ -84895,12 +85538,22 @@
     },
     {
       "from": "C001-TC-080",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-080",
       "to": "C001-T-084",
       "relation": "references"
     },
     {
       "from": "C001-TC-080",
       "to": "C001-T-087",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-080",
+      "to": "C001-TC-083",
       "relation": "references"
     },
     {
@@ -85060,12 +85713,72 @@
     },
     {
       "from": "C001-TC-083",
+      "to": "C001-DOD-026",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-IF-006",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
       "to": "C001-NFR-011",
       "relation": "references"
     },
     {
       "from": "C001-TC-083",
+      "to": "C001-T-077",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
       "to": "C001-T-081",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-T-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-T-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-T-087",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-T-088",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TC-079",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TC-080",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TS-1205",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TS-1208",
       "relation": "references"
     },
     {
@@ -85130,7 +85843,27 @@
     },
     {
       "from": "C001-TC-083",
+      "to": "C001-TS-1258",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TS-1290",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TS-1292",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
       "to": "C001-TS-1293",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TS-1306",
       "relation": "references"
     },
     {
@@ -85145,6 +85878,21 @@
     },
     {
       "from": "C001-TC-084",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-T-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-T-085",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
       "to": "C001-T-086",
       "relation": "references"
     },
@@ -85155,7 +85903,42 @@
     },
     {
       "from": "C001-TC-084",
+      "to": "C001-T-088",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
       "to": "C001-T-106",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-TC-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-TS-1205",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-TS-1208",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-TS-1216",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-TS-1224",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-TS-1258",
       "relation": "references"
     },
     {
@@ -85190,6 +85973,11 @@
     },
     {
       "from": "C001-TC-085",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-085",
       "to": "C001-T-083",
       "relation": "references"
     },
@@ -85201,6 +85989,11 @@
     {
       "from": "C001-TC-085",
       "to": "C001-T-086",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-085",
+      "to": "C001-T-087",
       "relation": "references"
     },
     {

@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 10-spec
+phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:99f7a9fadf374dc8ee2691d166571bbf2e2a86175b183caf4b7d9c9d84c27106", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
-  20-plan: { status: stale, approved_hash: "sha256:ed6f5e1cbc33bf4659e7fc26661451473a34d04b7ffbc6b2f6e26c4ccf2862fb", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:f502f5755951dc6feeab2a30f81a67eb68cc2a5446134fdfc3181465809f00a5", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -100,3 +100,5 @@ waivers: []
 | 2026-12-05 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-05 | G2 (spec) | **Revise** | "D-044: C001-TS-1331 asserts the bytes of standard output and standard error with a terminal on every platform, but on Windows the ConPTY pseudo-console re-renders output and interprets the restore sequence, so the bytes never reach the harness (measured in C001-T-083); D-043 (C001-T-081 placement) follows in the plan revision" | none | unavailable |
 | 2026-12-05 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-05 | G3 (plan) | **Revise** | "D-043: C001-T-081 holds C001-TS-1216, C001-TS-1224 and the standard-error steps of C001-TS-1215 and C001-TS-1223, whose parts C001-T-084, C001-T-085 and C001-T-087 build outside its depends_on closure; D-044 follow-ups of spec G2 6a38655: C001-TS-1326 to C001-TS-1331 and C001-TS-1333 @unix, Windows unit checks (4) and (5), the ConPTY measurement before C001-T-087 (Q-ctrlwindowsmeasure-01) and the alpha.6 CHANGELOG entry (Q-compactorder-01)" | none | unavailable |
+| 2026-12-05 | G3 (plan) | **Approved** | "Approve" | none | unavailable |

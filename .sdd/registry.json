@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-05T17:48:20Z",
+  "generated_at": "2026-12-05T18:38:45Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -9,7 +9,7 @@
       "kind": "greenfield",
       "profile": "full",
       "status": "active",
-      "phase": "10-spec",
+      "phase": "20-plan",
       "phases": {
         "00-ideation": {
           "status": "approved",
@@ -24,8 +24,8 @@
           "approved_by": "Jerome LACUBE"
         },
         "20-plan": {
-          "status": "stale",
-          "approved_hash": "sha256:ed6f5e1cbc33bf4659e7fc26661451473a34d04b7ffbc6b2f6e26c4ccf2862fb",
+          "status": "approved",
+          "approved_hash": "sha256:f502f5755951dc6feeab2a30f81a67eb68cc2a5446134fdfc3181465809f00a5",
           "approved_at": "2026-12-05",
           "approved_by": "Jerome LACUBE"
         }

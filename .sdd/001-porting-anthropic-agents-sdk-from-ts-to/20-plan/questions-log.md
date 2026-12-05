@@ -315,3 +315,37 @@ Defect D-043 (raised by the implementer on C001-T-081); asked with 10-spec quest
 - **Sources:** D-043; C001-T-081, C001-T-084, C001-T-085, C001-T-087, C001-TC-083; precedent D-042 (Rounds 8 and 10)
 - **Answer:** Move as proposed (Recommended)
 - **Extracted instructions:** none
+
+## Round 12 — 2026-12-05
+
+Planner and test-designer hand-backs of the D-043 and D-044 plan revision.
+
+### Q-ctrlmeasureprobe-01 — How does the Windows ConPTY measurement of Q-ctrlwindowsmeasure-01 run, given that none of C001-TS-1301, C001-TS-1302, C001-TS-1320 or C001-TS-1321 can run as written in C001-T-083?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** their standard-error parts are built by C001-T-085 and C001-T-087; as planned, C001-T-083 could not carry out the measurement and would stall.
+- **Options:**
+  1. Probe in T-083 (Recommended) — C001-T-083 runs the C001-TS-1321 setup on the binary as built under its Windows pty harness (a usage error writes escaped text to a terminal standard error) and records whether standard output is captured apart from the terminal, the raw bytes ConPTY adds, and whether escaped text survives; same timing, not a scenario as written.
+  2. Run TS-1302 at T-085 — the first scenario runnable as written; later than decided and adds work to a critical-path task.
+- **Sources:** test-designer hand-back; Q-ctrlwindowsmeasure-01, D-044, C001-TC-084, C001-T-083
+- **Answer:** Probe in T-083 (Recommended)
+- **Extracted instructions:** none
+
+### Q-ts1215exit-01 — Does the exit-status step (`<F>`) of C001-TS-1215 move to C001-T-087 with its standard-error step?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-T-087 builds the exit-code mapping (the reason C001-TS-1292 moved under D-042); Q-t081placement-01 named only the standard-error steps.
+- **Options:**
+  1. Move it to T-087 (Recommended) — placement rule; C001-T-081 keeps only the json/stdout step of C001-TS-1215.
+  2. Keep it in T-081 — only if it already passes as built in e48a65e.
+- **Sources:** test-designer hand-back; D-043, C001-TS-1215, C001-T-081, C001-T-087
+- **Answer:** Move it to T-087 (Recommended)
+- **Extracted instructions:** none
+
+### Q-t087size-02 — Keep C001-T-087 as one task at 28 entries plus one Windows unit check?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** Q-t087size-01 kept it one L task at 26 entries; D-043 and the D-044 check (5) part add more, above the 24-scenario split threshold.
+- **Options:**
+  1. Keep one L task (Recommended) — the added entries assert code C001-T-087 builds anyway; the overrun rule of C001-RISK-031 still applies.
+  2. Split it now — a follow-up task, a new ID, edges and about 0.5 to 1 person-day.
+- **Sources:** planner and test-designer hand-backs; Q-t087size-01, C001-RISK-031
+- **Answer:** Keep one L task (Recommended)
+- **Extracted instructions:** none

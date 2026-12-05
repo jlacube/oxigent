@@ -108,6 +108,25 @@ separate tag is needed. Its CHANGELOG section and milestone report name these po
 
 The milestone report also states whether D-016, D-017 and D-018 are closed.
 
+### C001-M-06 pre-release (`v0.1.0-alpha.6`)
+
+Steps 1 to 5 above apply, with the C001-M-06 exit of `10-strategy.md` §3 in step 1. In step 3,
+the CHANGELOG section of `0.1.0-alpha.6` names, besides the CLI app itself:
+- **The changed compaction order (Q-compactorder-01, 10-spec questions-log Round 40).** In a
+  compaction, the status message with the cleared status now comes before the compact-boundary
+  message; `v0.1.0-alpha.5` wrote the boundary first. The fix was made in the module of C001-T-074
+  by a commit of C001-T-081 (e48a65e), as C001-TS-1219 states. It is a changed behaviour of a
+  C001-M-05 feature, so the entry names both orders.
+- **How C001-REQ-1248 is evidenced on Windows (D-044).** The restore-sequence scenarios run on
+  Linux and macOS only. On Windows, the unit-level checks (4) and (5) of the note under
+  C001-TS-1332 stand in for them (C001-DOD-037). The same point goes into `docs/parity-notes.md`,
+  with the outcome of the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01,
+  Q-ctrlmeasureprobe-01).
+
+The milestone report of step 5 states that D-043 and D-044 are closed, and names any defect that
+the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01) raised, with its
+answer. C001-RB-001 applies to this tag as to any other.
+
 ## Feature flags
 
 Cargo features and runtime options that change shipped behaviour; their defaults are fixed by the
