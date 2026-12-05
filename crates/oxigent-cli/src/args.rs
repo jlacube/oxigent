@@ -5,11 +5,11 @@
 //! the messages follow clap's layout (C001-ADR-007 rule 3) and errors.md §4.
 
 use std::ffi::OsString;
-use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use oxigent_protocol::{PermissionMode, PermissionRule};
 
+use crate::escape::StderrText;
 use crate::help::USAGE;
 
 /// Output format of results on standard output (`--output-format`).
@@ -147,12 +147,6 @@ const INTERACTIVE: &str = "--interactive";
 const FORMATS: &[&str] = &["text", "json", "jsonl"];
 const MODES: &[&str] = &["default", "acceptEdits", "dontAsk", "bypassPermissions"];
 
-/// Escapes a user value for standard error. Stub until C001-T-082 adds the escape function of
-/// C001-IF-004 "Escaping of untrusted text"; every user value of a message goes through it.
-fn escape(value: &str) -> String {
-    value.to_owned()
-}
-
 impl UsageError {
     /// The ERR-CLI code of errors.md §4.
     #[allow(
@@ -169,59 +163,106 @@ impl UsageError {
         }
     }
 
-    /// The text written to standard error, ending with a line feed.
+    /// The text written to standard error, as a string (see [`UsageError::text`]).
+    #[allow(
+        dead_code,
+        reason = "the binary writes text(); tests compare the string"
+    )]
     pub fn message(&self) -> String {
-        let what = match self {
+        self.text().as_str().to_owned()
+    }
+
+    /// The text written to standard error, ending with a line feed: fixed texts and flag names
+    /// as they are, the user's values escaped (C001-IF-004 "Escaping of untrusted text").
+    pub fn text(&self) -> StderrText {
+        let fixed = StderrText::fixed;
+        let mut t = match self {
             Self::BypassWithoutOptIn => {
-                return "error: bypassPermissions needs --allow-bypass-permissions\n".to_owned();
+                return fixed("error: bypassPermissions needs --allow-bypass-permissions\n");
             }
-            Self::EmptyPrompt => return "error: the prompt is empty\n".to_owned(),
+            Self::EmptyPrompt => return fixed("error: the prompt is empty\n"),
             Self::NoPromptOnStdin => {
-                return "error: no prompt given and standard input holds no text\n".to_owned();
+                return fixed("error: no prompt given and standard input holds no text\n");
             }
             Self::InteractiveNeedsTerminal => {
-                return "error: --interactive needs a terminal on standard input\n".to_owned();
+                return fixed("error: --interactive needs a terminal on standard input\n");
             }
+            _ => fixed("error: "),
+        };
+        match self {
             Self::UnexpectedArgument { argument } => {
-                format!("unexpected argument '{}' found", escape(argument))
+                t.push_fixed("unexpected argument '");
+                t.push_value(argument);
+                t.push_fixed("' found");
             }
             Self::MissingValue { flag } => {
-                format!("a value is required for '{flag}' but none was supplied")
+                t.push_fixed("a value is required for '");
+                t.push_fixed(flag);
+                t.push_fixed("' but none was supplied");
             }
             Self::InvalidValue {
                 flag,
                 value,
                 detail,
             } => {
-                let mut what = format!("invalid value '{}' for '{flag}'", escape(value));
+                t.push_fixed("invalid value '");
+                t.push_value(value);
+                t.push_fixed("' for '");
+                t.push_fixed(flag);
+                t.push_fixed("'");
                 match detail {
                     Detail::Possible(values) => {
-                        let _ = write!(what, "\n  [possible values: {}]", values.join(", "));
+                        t.push_fixed("\n  [possible values: ");
+                        for (i, v) in values.iter().enumerate() {
+                            if i > 0 {
+                                t.push_fixed(", ");
+                            }
+                            t.push_fixed(v);
+                        }
+                        t.push_fixed("]");
                     }
                     Detail::Reason(reason) => {
-                        let _ = write!(what, ": {}", escape(reason));
+                        t.push_fixed(": ");
+                        t.push_value(reason);
                     }
                 }
-                what
             }
             Self::InvalidUtf8 { flag: None } => {
-                "invalid UTF-8 was detected in one or more arguments".to_owned()
+                t.push_fixed("invalid UTF-8 was detected in one or more arguments");
             }
             Self::InvalidUtf8 { flag: Some(flag) } => {
-                format!("invalid UTF-8 was detected in the value of '{flag}'")
+                t.push_fixed("invalid UTF-8 was detected in the value of '");
+                t.push_fixed(flag);
+                t.push_fixed("'");
             }
             Self::Repeated { flag } => {
-                format!("the argument '{flag}' cannot be used multiple times")
+                t.push_fixed("the argument '");
+                t.push_fixed(flag);
+                t.push_fixed("' cannot be used multiple times");
             }
             Self::Conflict { flag, other } => {
-                format!("the argument '{flag}' cannot be used with '{other}'")
+                t.push_fixed("the argument '");
+                t.push_fixed(flag);
+                t.push_fixed("' cannot be used with '");
+                t.push_fixed(other);
+                t.push_fixed("'");
             }
-            Self::UnexpectedValue { flag, value } => format!(
-                "unexpected value '{}' for '{flag}' found; no more were expected",
-                escape(value)
-            ),
-        };
-        format!("error: {what}\n\n{USAGE}\n\nFor more information, try '--help'.\n")
+            Self::UnexpectedValue { flag, value } => {
+                t.push_fixed("unexpected value '");
+                t.push_value(value);
+                t.push_fixed("' for '");
+                t.push_fixed(flag);
+                t.push_fixed("' found; no more were expected");
+            }
+            Self::BypassWithoutOptIn
+            | Self::EmptyPrompt
+            | Self::NoPromptOnStdin
+            | Self::InteractiveNeedsTerminal => {}
+        }
+        t.push_fixed("\n\n");
+        t.push_fixed(USAGE);
+        t.push_fixed("\n\nFor more information, try '--help'.\n");
+        t
     }
 }
 

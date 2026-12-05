@@ -1,6 +1,7 @@
 //! The `oxigent` command-line app (C001-COMP-015), built on the `oxigent` facade (C001-IF-004).
 
 mod args;
+mod escape;
 mod help;
 mod output;
 mod run;
@@ -9,6 +10,7 @@ use std::io::{IsTerminal, Read, Write};
 use std::process::ExitCode;
 
 use args::{CliArgs, Command, Detail, UsageError};
+use escape::StderrText;
 
 /// Exit status of a usage error (C001-IF-004 "Exit codes").
 const USAGE_ERROR: u8 = 2;
@@ -22,15 +24,27 @@ fn write_out(text: &str) {
     let _ = out.flush();
 }
 
-fn write_err(text: &str) {
+/// The only writer of standard error: it takes fixed texts and escaped values, never a raw
+/// value (C001-REQ-1242, C001-T-082).
+fn write_err(text: &StderrText) {
     let mut err = std::io::stderr().lock();
-    let _ = err.write_all(text.as_bytes());
+    let _ = err.write_all(text.as_str().as_bytes());
     let _ = err.flush();
 }
 
 fn usage_error(error: &UsageError) -> ExitCode {
-    write_err(&error.message());
+    write_err(&error.text());
     ExitCode::from(USAGE_ERROR)
+}
+
+/// `error: <Display text> (<code>)` of an SDK error (ERR-CLI-003), the text escaped.
+fn sdk_error(error: &oxigent::Error) -> StderrText {
+    let mut text = StderrText::fixed("error: ");
+    text.push_value(&error.to_string());
+    text.push_fixed(" (");
+    text.push_fixed(error.code());
+    text.push_fixed(")\n");
+    text
 }
 
 /// The usage checks that need I/O, run right after the parse step and before any SDK call
@@ -102,7 +116,10 @@ fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
     {
         Ok(runtime) => runtime,
         Err(e) => {
-            write_err(&format!("error: cannot start the runtime: {e}\n"));
+            let mut text = StderrText::fixed("error: cannot start the runtime: ");
+            text.push_value(&e.to_string());
+            text.push_fixed("\n");
+            write_err(&text);
             return ExitCode::from(SDK_ERROR);
         }
     };
@@ -124,12 +141,13 @@ fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
             }
         }
         Ok(None) => {
-            write_err("error: the run ended without a result\n");
+            write_err(&StderrText::fixed(
+                "error: the run ended without a result\n",
+            ));
             ExitCode::from(FAILED_RUN)
         }
         Err(error) => {
-            // ERR-CLI-003; the text is escaped once C001-T-082 adds the escape function.
-            write_err(&format!("error: {error} ({})\n", error.code()));
+            write_err(&sdk_error(&error));
             ExitCode::from(SDK_ERROR)
         }
     }

@@ -9,6 +9,9 @@
 #[path = "../src/args.rs"]
 #[allow(dead_code)]
 mod args;
+#[path = "../src/escape.rs"]
+#[allow(dead_code)]
+mod escape;
 #[path = "../src/help.rs"]
 #[allow(dead_code)]
 mod help;
