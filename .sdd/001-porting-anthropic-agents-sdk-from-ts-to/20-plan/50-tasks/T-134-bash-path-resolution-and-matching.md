@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: in-progress
+status: done
 depends_on: [C001-T-133]
 implements: [C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0733, C001-REQ-0734, C001-REQ-0736, C001-REQ-0773, C001-REQ-0774, C001-REQ-0723, C001-REQ-0749]
 satisfies_ac: [C001-AC-0706.1, C001-AC-0727.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0730.1, C001-AC-0733.1, C001-AC-0734.1, C001-AC-0736.1, C001-AC-0773.1, C001-AC-0774.1, C001-AC-0723.1, C001-AC-0749.1]
@@ -13,7 +13,7 @@ verified_by: [C001-TS-07508, C001-TS-07515, C001-TS-07516, C001-TS-07517, C001-T
 components: [C001-COMP-005, C001-COMP-016, C001-COMP-014]
 risk_refs: [C001-RISK-006, C001-RISK-005, C001-RISK-029, C001-RISK-031, C001-RISK-032]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 1e3b0b2, completed_at: 2026-12-05, notes: "Done (22615f0 0e311e5 081be51 124258d e3087ef 1e3b0b2; CI green on 1e3b0b2 after a rerun of an unrelated TS-02020 timing flake). Confirmations: D-023 Git Bash 5.2.26 ran every bash-listed form (printf %d / test -eq do not, zsh-only); unset 'a[$(..)]' runs only when a is an array (D-039: shell_confirm_ asserts the array form on win-gb, records the bare form; no code); D-031 stack overflow at 10 000 levels on 2 MiB for group, if, while, function, [[ ( ]], case (debug+release), subshell (debug); win-gb query: raw spaces in mount lines, /tmp from usertemp, /cygdrive not listed nor opened (D-038; from_git_bash keeps drive form only); D-037 check failed before the fix for 3>&1-, >&\"1\", <&$FD. Case times (D-040, RISK-032): 8 nested case 1.8 ms debug / 0.5 ms release; 7 steps of ( case x in a) ..;; esac ) 8 ms / 1.6 ms, unparseable at every depth (brush-parser 0.5.0 parses no case inside a subshell: such commands ask); row 19 of TS-07520 failed with weight 1. Test-first gaps: the Windows TC-113 rows (D-021/D-038/D-022) were written after the code and not seen red; the unix rows of TS-07538..07541 (124258d) could not run before the fix on Windows - by reading 081be51 they fail at TS-07538 rows 1, 3 and 5, TS-07540 unix rows and TS-07541 (~ mapped to the runtime home). bash_call signature changed (returns BashParts; session parameter) with its decisions unchanged (Q-bypassunresolved-01 rows pass)." }
 ---
 
 # C001-T-134 — Bash path resolution and matching: redirections, evaluating parts, nesting bound, Git Bash mounts and HOME
