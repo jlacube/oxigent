@@ -48,9 +48,9 @@ pub enum Error {
         reason: BypassRefusal,
     },
     /// The session to resume or continue does not exist (ERR-SES-001).
-    #[error("session {session_id} not found")]
+    #[error("{}", not_found_text(session_id))]
     SessionNotFound {
-        /// The ID as given.
+        /// The ID as given; empty for a continue that found no session.
         session_id: String,
     },
     /// The session is held open elsewhere (ERR-SES-002).
@@ -95,6 +95,15 @@ pub enum Error {
     #[doc(hidden)]
     #[error("semver probe")]
     SemverProbe,
+}
+
+/// The text of [`Error::SessionNotFound`]: the resumed ID, or the continue that found nothing.
+fn not_found_text(session_id: &str) -> String {
+    if session_id.is_empty() {
+        "no session to continue in the primary working directory".to_owned()
+    } else {
+        format!("session {session_id} not found")
+    }
 }
 
 impl Error {

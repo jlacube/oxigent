@@ -61,12 +61,18 @@ pub fn lexical(path: &Path, base: &Path) -> PathBuf {
     } else {
         base.join(path)
     };
+    let components: Vec<Component<'_>> = joined.components().collect();
+    let last = components
+        .iter()
+        .rposition(|c| matches!(c, Component::Normal(_)));
     let mut out = PathBuf::new();
-    for component in joined.components() {
+    for (i, component) in components.iter().enumerate() {
         match component {
-            Component::Prefix(_) | Component::RootDir | Component::Normal(_) => {
-                out.push(component.as_os_str());
+            Component::Prefix(_) | Component::RootDir => out.push(component.as_os_str()),
+            Component::Normal(name) if cfg!(windows) => {
+                out.push(windows_name(&name.to_string_lossy(), Some(i) == last));
             }
+            Component::Normal(_) => out.push(component.as_os_str()),
             Component::CurDir => {}
             Component::ParentDir => {
                 if out.file_name().is_some() {
@@ -76,6 +82,24 @@ pub fn lexical(path: &Path, base: &Path) -> PathBuf {
         }
     }
     out
+}
+
+/// A Windows path component as Windows opens it (C001-IF-011 §8 "Text of the forms", name
+/// normalisation; defect D-033): the stream suffix from the first `:` removed, then the trailing
+/// dots and spaces of the last component, or one trailing dot of any other. A component made only
+/// of dots and spaces is kept as written.
+#[must_use]
+pub fn windows_name(name: &str, last: bool) -> String {
+    if name.chars().all(|c| c == '.' || c == ' ') {
+        return name.to_owned();
+    }
+    let name = name.split(':').next().unwrap_or(name);
+    let trimmed = if last {
+        name.trim_end_matches(['.', ' '])
+    } else {
+        name.strip_suffix('.').unwrap_or(name)
+    };
+    trimmed.to_owned()
 }
 
 /// The resolved form of an absolute, lexically clean path.
@@ -144,4 +168,46 @@ pub fn from_git_bash(text: &str) -> Option<String> {
     }
     let tail = tail.strip_prefix('/').unwrap_or(tail).replace('/', "\\");
     Some(format!("{}:\\{tail}", drive.to_ascii_uppercase()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::windows_name;
+
+    /// Each Windows name form of C001-IF-011 §8 "Text of the forms" (defect D-033).
+    #[test]
+    fn windows_names_are_written_as_windows_opens_them() {
+        let rows = [
+            ("a.txt:s", true, "a.txt"),
+            (".git::$INDEX_ALLOCATION", false, ".git"),
+            (".claude.", false, ".claude"),
+            (".claude..", false, ".claude."),
+            (".mcp.json ", true, ".mcp.json"),
+            (".mcp.json. .", true, ".mcp.json"),
+            (".mcp.json...", true, ".mcp.json"),
+            ("notes.txt.", true, "notes.txt"),
+            ("dir ", false, "dir "),
+            ("...", true, "..."),
+            (". .", false, ". ."),
+            ("plain", true, "plain"),
+        ];
+        for (name, last, expected) in rows {
+            assert_eq!(windows_name(name, last), expected, "{name:?} last {last}");
+        }
+    }
+
+    /// Both forms of a Windows path carry the normalised names.
+    #[cfg(windows)]
+    #[test]
+    fn both_forms_are_normalised_on_windows() {
+        let base = std::env::temp_dir();
+        let forms = super::forms(std::path::Path::new(r".claude.\settings.json:x"), &base);
+        assert!(
+            forms.lexical().ends_with("/.claude/settings.json"),
+            "{}",
+            forms.lexical()
+        );
+        let resolved = forms.resolved().unwrap();
+        assert!(resolved.ends_with("/.claude/settings.json"), "{resolved}");
+    }
 }

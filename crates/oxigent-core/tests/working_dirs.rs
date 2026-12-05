@@ -540,6 +540,9 @@ async fn working_dirs_scenario_each_protected_path_prompts_in_accept_edits_ts_07
         "/home/u/.pypirc",
         "/home/u/.config/git/config",
         "/home/u/.m2/settings.xml",
+        // The C001-T-135 extension of C001-TC-039 (defect D-034).
+        "/home/u/.bash_aliases",
+        "/home/u/.bashrc.d/10-path.sh",
     ] {
         assert_eq!(
             w.run(&opts, None, file("Write", &w.path(path))).await,

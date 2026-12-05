@@ -5,6 +5,7 @@ pub mod case_rule;
 pub mod dirs;
 pub mod engine;
 pub mod gate;
+pub mod gitbash;
 pub mod mode;
 pub mod path;
 pub mod pattern;

@@ -17,9 +17,13 @@ use oxigent_core::permission::case_rule::case_rule_at;
 use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
 use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
 use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackRequest, GateCallback};
+use oxigent_core::permission::gitbash::SessionQuery;
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::process::shell::{HostEnv, SessionShell};
+use oxigent_core::prompt::context::{ContextLoader, Sources};
+use oxigent_core::prompt::environment::Environment;
+use oxigent_core::prompt::system::PromptConfig;
 use oxigent_core::secret::Secret as RuntimeSecret;
 use oxigent_core::session::SessionSpec;
 use oxigent_core::session::TurnStart;
@@ -32,6 +36,7 @@ use oxigent_core::settings::sources::files;
 use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
 use oxigent_core::store::spill::SpillDir;
+use oxigent_core::store::transcript::Transcript;
 use oxigent_core::tools::dispatch::{CallContext, CallOutput, DispatchTool, ToolHandler};
 use oxigent_core::tools::schema::compile;
 use oxigent_model::auth::Credential as ModelCredential;
@@ -52,9 +57,6 @@ use crate::settings::SettingSource;
 use crate::tool::{Tool, ToolContent, ToolContext};
 use crate::trust::{TrustAnswer, TrustRequest};
 use crate::values::SystemPrompt;
-
-/// The base system prompt until the prompt assembler (C001-T-072) replaces it.
-const BASE_PROMPT: &str = "You are oxigent, an agent that helps the user with software tasks.";
 
 /// A runtime session ready to start.
 pub(crate) struct Prepared {
@@ -104,6 +106,22 @@ fn tool_env(options: &Inner, effective: &EffectiveSettings) -> Vec<(OsString, Os
         .collect()
 }
 
+/// The `HOME` of the Bash tool's shell session, for a leading `~` of a Bash path word
+/// (C001-IF-011 §8 "`~` in Bash words" item 3; defect D-022). Linux and macOS: the value in the
+/// environment of tool subprocesses, taken once at session start, because bash and zsh take it
+/// as it is. Windows: the `HOME` record of the Git Bash session query (C001-IF-011 §8 "Git Bash
+/// paths without a drive" item 3; defect D-021); until that query runs, the session has no query
+/// output and a `~` cannot be resolved ("`~` in Bash words" item 4).
+fn shell_home(options: &Inner, effective: &EffectiveSettings) -> Option<String> {
+    if cfg!(windows) {
+        return None;
+    }
+    tool_env(options, effective)
+        .into_iter()
+        .find(|(name, _)| name == "HOME")
+        .map(|(_, value)| value.to_string_lossy().into_owned())
+}
+
 /// A diagnostics dispatcher that keeps every record, to replay once the session's own exists.
 fn buffered_diagnostics() -> (Diagnostics, Arc<Mutex<Vec<Diagnostic>>>) {
     let kept: Arc<Mutex<Vec<Diagnostic>>> = Arc::default();
@@ -126,7 +144,204 @@ pub(crate) fn reads_files(options: &Options) -> bool {
 }
 
 pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
+    prepare_with(options, std::env::home_dir)
+}
+
+/// The storage directory of a persisted session, new, resumed, continued or forked, resolved
+/// before the settings load and any session lookup (C001-IF-010 §1; ERR-STO-001); `None` with
+/// persistence off, which needs none. `home` resolves the home directory (a seam for
+/// C001-TS-0948).
+fn persisted_storage(
+    o: &Inner,
+    home: impl FnOnce() -> Option<std::path::PathBuf>,
+) -> Result<Option<std::path::PathBuf>, Error> {
+    if !o.persist_session {
+        return Ok(None);
+    }
+    store::dir::resolve_with(o.storage_dir.as_deref(), home)
+        .map(Some)
+        .map_err(|source| Error::Storage {
+            path: o
+                .storage_dir
+                .clone()
+                .unwrap_or_else(|| std::path::PathBuf::from("~/.oxigent")),
+            source,
+        })
+}
+
+/// The session a start opens: a found transcript with its lock, or none for a new session.
+#[derive(Default)]
+struct Opening {
+    found: Option<store::lookup::FoundSession>,
+    lock: Option<store::lock::SessionLock>,
+}
+
+/// The lookup of a resumed or continued session (C001-IF-010 §4) and its start lock
+/// (C001-IF-010 §1, §5): after the storage directory, before any model request. `persisted` is
+/// the storage directory of a persisted session; with persistence off the lookup uses the
+/// storage directory when it resolves.
+fn open_session(o: &Inner, persisted: Option<&std::path::Path>) -> Result<Opening, Error> {
+    use store::lookup::{self, Found};
+    if o.resume.is_none() && !o.continue_session {
+        return Ok(Opening::default());
+    }
+    let storage = persisted
+        .map(std::path::Path::to_path_buf)
+        .or_else(|| store::dir::resolve(o.storage_dir.as_deref()).ok());
+    let canonical = store::key::canonical_path(&o.cwd).unwrap_or_default();
+    let found = match &o.resume {
+        Some(id) => {
+            let not_found = || Error::SessionNotFound {
+                session_id: id.clone(),
+            };
+            let session_id: SessionId = id.parse().map_err(|_| not_found())?;
+            storage
+                .and_then(|s| lookup::by_id_blocking(&s, &canonical, session_id))
+                .ok_or_else(not_found)?
+        }
+        None => match storage.and_then(|s| lookup::latest_blocking(&s, &canonical)) {
+            Some(found) => found,
+            // C001-REQ-0928: none with the continue-only option; else a new session (C001-REQ-0909).
+            None if o.require_existing_session => {
+                return Err(Error::SessionNotFound {
+                    session_id: String::new(),
+                });
+            }
+            None => return Ok(Opening::default()),
+        },
+    };
+    let found = match found {
+        Found::Transcript(found) => found,
+        Found::Unreadable { path, source } => {
+            return Err(Error::TranscriptUnreadable {
+                path,
+                reason: source.to_string(),
+            });
+        }
+    };
+    if o.fork_session {
+        // C001-REQ-0924: a fork source is read without its lock (C001-IF-010 §4, §5).
+        return Ok(Opening {
+            found: Some(found),
+            lock: None,
+        });
+    }
+    let lock_path = found.lock_path();
+    let lock = store::lock::SessionLock::try_acquire(&lock_path).map_err(|e| match e {
+        store::lock::LockError::InUse => Error::SessionInUse {
+            session_id: found.session_id,
+        },
+        store::lock::LockError::Io(source) => Error::Storage {
+            path: lock_path.clone(),
+            source,
+        },
+    })?;
+    Ok(Opening {
+        found: Some(found),
+        lock: Some(lock),
+    })
+}
+
+/// The state of a found transcript (C001-T-069): read back (ERR-SES-004 when it cannot be), its
+/// recorded working directory checked (ERR-CFG-004 when it is gone or no directory,
+/// C001-REQ-0929), and a warning naming both directories when the query's own differs
+/// (C001-REQ-0930).
+fn restore(
+    o: &Inner,
+    found: Option<&store::lookup::FoundSession>,
+    diagnostics: &Diagnostics,
+) -> Result<Option<(store::restore::Restored, Option<store::fork::ForkSource>)>, Error> {
+    let Some(found) = found else {
+        return Ok(None);
+    };
+    let unreadable = |e: std::io::Error| Error::TranscriptUnreadable {
+        path: found.path.clone(),
+        reason: e.to_string(),
+    };
+    // C001-T-070: a fork reads the original once, read-only: its state and the records to copy.
+    let (restored, fork) = if o.fork_session {
+        let (restored, fork) =
+            store::fork::read_blocking(&found.path, found.session_id).map_err(unreadable)?;
+        (restored, Some(fork))
+    } else {
+        (
+            store::restore::read_blocking(&found.path).map_err(unreadable)?,
+            None,
+        )
+    };
+    let option = if o.resume.is_some() {
+        "resume"
+    } else {
+        "continue_session"
+    };
+    let recorded = std::path::PathBuf::from(&restored.cwd);
+    if !recorded.is_dir() {
+        return Err(config(
+            option,
+            ConfigErrorKind::DirectoryNotFound { path: recorded },
+        ));
+    }
+    let own = store::key::canonical_path(&o.cwd).unwrap_or_else(|_| o.cwd.display().to_string());
+    if own != restored.cwd {
+        diagnostics.emit(
+            DiagnosticLevel::Warning,
+            Some(DiagnosticCode::SessionCwdRestored),
+            format!(
+                "session {} runs in its recorded working directory {}, not in {}",
+                found.session_id,
+                restored.cwd,
+                o.cwd.display()
+            ),
+        );
+    }
+    Ok(Some((restored, fork)))
+}
+
+/// The history a resumed session starts from (C001-REQ-0912): the restored one, and for the calls
+/// a killed process left without results an interrupted result (C001-REQ-0917), with its
+/// transcript record for the caller to write (none with persistence off, C001-REQ-0925).
+fn resumed_state(
+    restored: store::restore::Restored,
+    session_id: SessionId,
+) -> (oxigent_core::session::Resumed, Option<Value>) {
+    use oxigent_core::session::turn;
+    let calls = restored.dangling();
+    let mut history = restored.history;
+    let mut record = None;
+    if !calls.is_empty() {
+        let content: Vec<Value> = turn::unanswered(&calls)
+            .iter()
+            .map(turn::tool_result_json)
+            .collect();
+        record = Some(store::record::message(
+            session_id,
+            oxigent_protocol::MessageId::new_random(),
+            store::record::Origin::Interrupted,
+            &content,
+            None,
+        ));
+        history.push(json!({"role": "user", "content": content}));
+    }
+    (
+        oxigent_core::session::Resumed {
+            history,
+            model_usage: restored.model_usage,
+            system_prompt_saved: restored.system_prompt.is_some(),
+        },
+        record,
+    )
+}
+
+/// [`prepare`] with the home directory resolved by `home`.
+fn prepare_with(
+    options: &Options,
+    home: impl FnOnce() -> Option<std::path::PathBuf>,
+) -> Result<Prepared, Error> {
     let o = &options.inner;
+    // C001-T-067: the first storage step of every persisted start (C001-IF-010 §1).
+    let storage = persisted_storage(o, home)?;
+    // C001-T-068: the lookup and the start lock of a resumed or continued session.
+    let opening = open_session(o, storage.as_deref())?;
     let table = ModelTable::release().map_err(|e| {
         config(
             "model",
@@ -138,6 +353,19 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     // C001-T-032 to C001-T-034: the settings layers, validated and merged. Their warnings wait
     // in a buffer until the session's diagnostics exist, which scrub the session's secrets.
     let (buffer, buffered) = buffered_diagnostics();
+    // C001-T-069: a found transcript is read back; the session runs in its recorded directory.
+    let (restored, fork) = match restore(o, opening.found.as_ref(), &buffer)? {
+        Some((restored, fork)) => (Some(restored), fork),
+        None => (None, None),
+    };
+    let recorded;
+    let o: &Inner = match &restored {
+        Some(r) => {
+            recorded = o.with_cwd(std::path::PathBuf::from(&r.cwd));
+            &recorded
+        }
+        None => o,
+    };
     // C001-REQ-0524: on Windows, a missing Git Bash is reported before the first request when the
     // Bash tool is offered.
     if cfg!(windows)
@@ -233,18 +461,35 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         .map_err(build_error)?,
     );
 
-    let session_id = SessionId::new_random();
-    // C001-T-054: the session's spill directory, created on the first spill.
-    let spill = store::dir::resolve(o.storage_dir.as_deref())
-        .ok()
-        .map(|storage| Arc::new(SpillDir::persistent(&storage, &o.cwd, session_id)));
+    // C001-REQ-0921: a fork runs as a new session with a new ID.
+    let session_id = match (&opening.found, &fork) {
+        (Some(found), None) => found.session_id,
+        _ => SessionId::new_random(),
+    };
+    // C001-T-054: the session's spill directory, created on the first spill; with persistence
+    // off a per-query directory under the system temporary directory (C001-T-071,
+    // C001-REQ-0926).
+    let spill = if o.persist_session {
+        store::dir::resolve(o.storage_dir.as_deref())
+            .ok()
+            .map(|storage| Arc::new(SpillDir::persistent(&storage, &o.cwd, session_id)))
+    } else {
+        Some(Arc::new(SpillDir::temporary()))
+    };
     // C001-REQ-0812: the model option wins over the `model` settings key.
     let settings_model = effective
         .model
         .as_deref()
         .map(|m| table.resolve(m).to_owned());
+    // C001-REQ-0913: a resumed session keeps its recorded model unless the option sets one.
+    let recorded_model = restored.as_ref().and_then(|r| r.model.clone());
     let model = table
-        .model_or_default(o.model.as_deref().or(settings_model.as_deref()))
+        .model_or_default(
+            o.model
+                .as_deref()
+                .or(recorded_model.as_deref())
+                .or(settings_model.as_deref()),
+        )
         .to_owned();
     let mut tools = Vec::with_capacity(o.custom_tools.len());
     let mut definitions = Vec::with_capacity(o.custom_tools.len());
@@ -286,6 +531,22 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
     for diagnostic in kept {
         diagnostics.record(diagnostic);
     }
+    // C001-T-073: the project context of the start, from the files of the enabled sources
+    // (C001-REQ-1107); the loader adds subdirectory context on demand (C001-REQ-1110).
+    let context_loader = Arc::new(ContextLoader::new(
+        &o.cwd,
+        std::env::home_dir().as_deref(),
+        store::dir::resolve(o.storage_dir.as_deref())
+            .ok()
+            .as_deref(),
+        Sources {
+            user: o.setting_sources.contains(&SettingSource::User),
+            project: o.setting_sources.contains(&SettingSource::Project),
+            local: o.setting_sources.contains(&SettingSource::Local),
+        },
+        diagnostics.clone(),
+    ));
+    let project_context = context_loader.at_start();
     // C001-REQ-0717, C001-REQ-0718: a bare deny rule removes its tool from the definitions; the
     // dispatcher keeps it, so a call of it anyway is denied by the engine (C001-TS-0726).
     let mut rules = option_rules(o, &diagnostics);
@@ -299,16 +560,62 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             .as_str()
             .is_some_and(|name| rules.removes_tool(name))
     });
-    let system_prompt = match &o.system_prompt {
-        Some(SystemPrompt::Custom(text)) => text.clone(),
-        Some(SystemPrompt::Preset { append: Some(text) }) => format!("{BASE_PROMPT}\n\n{text}"),
-        _ => BASE_PROMPT.to_owned(),
+    // C001-T-072: the system prompt of the option (C001-REQ-1101 to C001-REQ-1104, C001-REQ-1106).
+    let prompt_config = match &o.system_prompt {
+        Some(SystemPrompt::Custom(text)) => PromptConfig::Custom(text.clone()),
+        Some(SystemPrompt::Preset { append }) => PromptConfig::Preset {
+            append: append.clone(),
+        },
+        None => PromptConfig::Base,
     };
+    let system_prompt_digest = prompt_config.digest();
+    // C001-REQ-1105: a resumed session whose configuration is unchanged sends its recorded
+    // prompt; a changed configuration builds a new one, recorded at the next request.
+    let recorded_prompt = restored.as_ref().and_then(|r| {
+        r.system_prompt
+            .clone()
+            .filter(|_| r.system_prompt_digest.as_deref() == Some(system_prompt_digest.as_str()))
+    });
+    let system_prompt_saved = recorded_prompt.is_some();
+    // C001-REQ-1006: the same builder rebuilds the prompt after each compaction.
+    let prompt_rebuild: oxigent_core::session::PromptRebuild = {
+        let (config, cwd, shell) = (
+            prompt_config.clone(),
+            o.cwd.display().to_string(),
+            Arc::clone(&shell),
+        );
+        Arc::new(move || {
+            config.build(|| {
+                Environment::detect(cwd.clone(), shell.get().ok().map(|s| s.path.clone()))
+            })
+        })
+    };
+    let system_prompt = recorded_prompt.unwrap_or_else(|| prompt_rebuild());
+    // C001-REQ-0913, C001-REQ-0914: the recorded mode unless the option sets one; a recorded
+    // bypass needs the opt-in of the resuming query, else the session starts in `default`.
+    let recorded_mode = restored
+        .as_ref()
+        .and_then(|r| r.permission_mode.clone())
+        .map(|mode| {
+            if mode == PermissionMode::BypassPermissions && !o.allow_bypass_permissions {
+                diagnostics.emit(
+                    DiagnosticLevel::Warning,
+                    Some(DiagnosticCode::SessionBypassNotRestored),
+                    "the recorded permission mode bypassPermissions is not restored without \
+                     allow_bypass_permissions; the session starts in default"
+                        .to_owned(),
+                );
+                PermissionMode::Default
+            } else {
+                mode
+            }
+        });
     // C001-REQ-0702, C001-REQ-0812: the mode option, else `permissions.defaultMode`, else
     // `default`.
     let initial_mode = o
         .permission_mode
         .clone()
+        .or(recorded_mode)
         .or_else(|| effective.default_mode.as_ref().map(|(_, m)| m.clone()))
         .unwrap_or(PermissionMode::Default);
     // C001-REQ-0708: a mode from a settings file is checked too (the options and the
@@ -330,6 +637,21 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // The environment of the Bash tool's commands, for `CDPATH` and the repository check
+    // (C001-IF-011 §5; defects D-026, D-035).
+    let gate_engine = gate_engine.with_tool_env(subprocess_env.clone());
+    // Windows: the Git Bash session query gives `HOME` and the mount table (C001-IF-011 §8;
+    // defects D-021, D-022, D-038); it runs at the first Bash check that needs it.
+    let gate_engine = if cfg!(windows) {
+        gate_engine.with_session_query(Arc::new(SessionQuery::new(
+            Arc::clone(&shell),
+            subprocess_env.clone(),
+            o.cwd.clone(),
+            diagnostics.clone(),
+        )))
+    } else {
+        gate_engine
+    };
     // C001-T-066: the eight built-in tools by default, or those the tool selection names
     // (C001-REQ-0312, C001-REQ-0313); the file tools share one read state per session.
     let read_state = Arc::new(oxigent_tools::read_state::ReadState::default());
@@ -667,6 +989,44 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             start_env,
         })))
     };
+    // C001-T-067: the transcript of a persisted session, created at the first turn's setup
+    // (D-017); its storage directory was resolved first, at the top of the start.
+    // A resumed or continued session appends to its transcript where it was found (C001-T-068).
+    let (resumed, interrupted) = match restored {
+        Some(restored) => {
+            let (mut resumed, interrupted) = resumed_state(restored, session_id);
+            // C001-REQ-1105: a changed configuration records its new prompt.
+            resumed.system_prompt_saved = system_prompt_saved;
+            (Some(resumed), interrupted)
+        }
+        None => (None, None),
+    };
+    // C001-T-070: a fork's transcript is new, in the project of the recorded directory (`o.cwd`
+    // here); its setup writes the copy, then the interrupted result, and the original is never
+    // written (C001-REQ-0922).
+    let mut fork = fork;
+    let mut interrupted = interrupted;
+    if let Some(fork) = fork.as_mut() {
+        fork.extra.extend(interrupted.take());
+    }
+    let transcript = storage.map(|storage| {
+        let transcript = match (&opening.found, fork) {
+            (_, Some(fork)) => Transcript::new(&storage, &o.cwd, session_id).with_fork(fork),
+            (Some(found), None) => Transcript::found(&storage, found),
+            (None, None) => Transcript::new(&storage, &o.cwd, session_id),
+        };
+        Arc::new(transcript.with_mode(Arc::clone(&mode)))
+    });
+    // C001-REQ-0917: the interrupted result goes to a resumed session's transcript at start; a
+    // failed append fails the start with `Error::Storage` naming the transcript (C001-IF-010 §1).
+    if let (Some(transcript), Some(record)) = (transcript.as_deref(), interrupted) {
+        transcript
+            .append_now(&[record])
+            .map_err(|e| Error::Storage {
+                path: e.path,
+                source: e.source,
+            })?;
+    }
     let turn_start: Option<Arc<dyn TurnStart>> = if helper.is_none() && reload.is_none() {
         None
     } else {
@@ -686,6 +1046,12 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
             withheld_keys: withheld_keys(&effective),
         },
         system_prompt,
+        system_prompt_digest,
+        project_context,
+        context_loader: Some(context_loader),
+        // C001-REQ-1016: the option, else the `autoCompactWindow` settings key.
+        compaction_threshold: o.compaction_threshold.or(effective.auto_compact_window),
+        prompt_rebuild: Some(prompt_rebuild),
         thinking: o.thinking.map(crate::values::Thinking::runtime),
         effort: o.effort.map(crate::values::Effort::runtime),
         retry: o.retry_policy.runtime(),
@@ -703,6 +1069,9 @@ pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
         turn_start,
         spill: spill.clone(),
         secondary: Some(Arc::clone(&ledger)),
+        transcript,
+        session_lock: opening.lock.map(Arc::new),
+        resumed,
     };
     Ok(Prepared { spec, client, mode })
 }
@@ -842,6 +1211,7 @@ fn engine(
         mode,
         cwd,
         home: std::env::home_dir(),
+        shell_home: shell_home(options, effective),
         callback,
     });
     // File-destination permission updates are saved under the storage directory (C001-T-046).
@@ -1245,5 +1615,61 @@ impl TurnStart for ReloadHook {
                 .await
                 .unwrap_or_else(|_| Err("the settings reload failed".to_owned()))
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! C001-TS-0948 (`@unit`): no home directory and no storage-directory option at start.
+    //! `prepare_with` is the Resolving step of the session start (state-machines.md §5); it sends
+    //! no model request, so the mocked model client of the scenario receives none.
+
+    use super::*;
+
+    fn options(persistence: bool, resume: Option<&str>) -> Options {
+        let mut builder = Options::builder()
+            .cwd(std::env::temp_dir())
+            .api_key("sk-ant-test")
+            .base_url("http://127.0.0.1:9")
+            .env("ANTHROPIC_AUTH_TOKEN", "")
+            .persist_session(persistence);
+        if let Some(id) = resume {
+            builder = builder.resume(id);
+        }
+        builder.build().expect("options")
+    }
+
+    fn assert_no_home_error(result: Result<Prepared, Error>) {
+        let Err(error) = result else {
+            panic!("the start did not fail");
+        };
+        assert_eq!(error.code(), "ERR-STO-001");
+        assert_eq!(
+            error.to_string(),
+            "cannot use ~/.oxigent: no home directory"
+        );
+        let Error::Storage { path, source } = error else {
+            panic!("not Error::Storage: {error:?}");
+        };
+        assert_eq!(path, std::path::PathBuf::from("~/.oxigent"));
+        assert_eq!(source.kind(), std::io::ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn ts_0948_new_session_without_a_home_directory_fails_with_error_storage() {
+        assert_no_home_error(prepare_with(&options(true, None), || None));
+    }
+
+    #[test]
+    fn ts_0948_resume_of_a_valid_uuid_without_a_home_directory_fails_with_error_storage() {
+        assert_no_home_error(prepare_with(
+            &options(true, Some("3f2b9c1e-8a4d-4c6b-9e7f-0a1b2c3d4e5f")),
+            || None,
+        ));
+    }
+
+    #[test]
+    fn ts_0948_persistence_off_without_a_home_directory_does_not_fail() {
+        assert!(prepare_with(&options(false, None), || None).is_ok());
     }
 }

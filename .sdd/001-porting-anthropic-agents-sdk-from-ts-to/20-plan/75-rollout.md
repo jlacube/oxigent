@@ -71,14 +71,42 @@ Rounds 17 to 26) and the `bench` p95 values. It also states that
 defects D-012 and D-013 remain open in this tag and are fixed in C001-M-05 (C001-T-133;
 Q-redirfix-01, 20-plan questions-log Round 7). C001-RB-001 applies to this tag as to any other.
 
-### Fix of D-012 and D-013 in `v0.1.0-alpha.5`
+### Fix of D-012, D-013 and D-019 to D-041 in `v0.1.0-alpha.5`
 
-The C001-M-05 exit of `10-strategy.md` §3 includes the spec revision for defects D-012 and D-013,
-C001-T-133 and the closure of both defects. So the C001-M-05 pre-release `v0.1.0-alpha.5` is the
-first tag whose suggestions approve Bash calls with redirection or `tee` targets and with leading
-assignments. Its CHANGELOG section and milestone report name the fix and the revision. The CLI of
-C001-M-06 is built on it. No separate tag is needed: the fix changes no behaviour of a C001-M-05
-feature, and C001-RB-001 can withdraw `v0.1.0-alpha.5` as a whole.
+The C001-M-05 exit of `10-strategy.md` §3 includes the spec revision for defects D-012, D-013 and
+D-019 to D-037 and its Round 39 revision for D-038 to D-041, C001-T-133, C001-T-134 and
+C001-T-135, and the closure of every one of these defects. So the C001-M-05 pre-release `v0.1.0-alpha.5` is the first tag whose suggestions approve
+Bash calls with redirection or `tee` targets and with leading assignments, and whose Bash analysis
+holds the rules of the revision (`10-strategy.md` §4.5). Its CHANGELOG section and milestone report
+name the fix and the revision, and in particular the behaviour that users of `v0.1.0-alpha.4.1`
+see change: Bash commands that were approved without a prompt now ask (evaluating constructs and
+subcommands need an exact allow rule; read-only approval is narrower; git is read-only only in a
+normal repository; `>&WORD` with a file name is a checked write), deny and ask rules match more commands, Bash rules that name a redirection are ignored with a warning, and on Windows Git Bash paths without
+a drive and `~` follow the session's Git Bash (one extra Git Bash start in a session that meets
+such a path or a `~` word). It also names two further changes from the Round 39 revision: a Bash
+command with more than 8 nested `case` commands is unparseable and now asks in every mode but
+`bypassPermissions` (D-040, C001-IF-011 §4.1); and on Windows, when one line of the session's
+mount table fits more than one split, the session has neither mount table nor `HOME`, so Git Bash
+paths without a drive and `~` words cannot be resolved, with the outcomes of C001-IF-011 §8 "Git
+Bash paths without a drive" item 6 (D-038). It also names the outcomes of the D-023 and D-031 confirmation runs recorded by
+C001-T-134. The CLI of C001-M-06 is built on it. No separate tag is needed: the fix changes no
+behaviour of a C001-M-05 feature, and C001-RB-001 can withdraw `v0.1.0-alpha.5` as a whole.
+
+### Revision for D-016 to D-018 in `v0.1.0-alpha.5`
+
+Defects D-016 to D-018 (10-spec questions-log Rounds 27 and 28) were raised and answered inside
+C001-M-05, before any C001-M-05 tag. So `v0.1.0-alpha.5` is the first tag with sessions, and no
+separate tag is needed. Its CHANGELOG section and milestone report name these points:
+- the files of a new session (`project.json`, `sessions/`, the session lock and the transcript)
+  are created at the first turn's setup. A failure there ends that turn with `turn_setup_failed`,
+  and the next turn tries again;
+- a session closed or killed before then leaves no transcript and cannot be resumed or forked;
+- `Error::Storage` at start covers a storage directory that cannot be resolved and the start
+  storage failures of a resumed or continued session (ERR-STO-001; Q-resumestorage-01);
+- the revised description of `transcript-record.schema.json` (C001-T-067);
+- the kill-injection method of C001-NFR-008 starts after the first reported record.
+
+The milestone report also states whether D-016, D-017 and D-018 are closed.
 
 ## Feature flags
 

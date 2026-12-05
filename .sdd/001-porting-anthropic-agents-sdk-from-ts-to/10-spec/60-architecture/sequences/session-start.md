@@ -15,6 +15,11 @@ recorded; after a "do not trust" answer the next run asks again (Q-trustno-01). 
 attached the handler answers "do not trust" without asking (Q-trustcli-01, confirmed in Round 8).
 New session: the primary working directory is the `cwd` option. A resumed session uses its
 recorded directory instead, before settings load ([resume.md](resume.md), C001-IF-001 §10).
+The storage directory is resolved before settings load and before any session lookup
+(C001-IF-010 §1; C001-SPEC-STATES §5, Resolving). A new session creates nothing in session storage at start: its project
+directory, `sessions/`, session lock and transcript, with the `session_start` and `system_prompt`
+records, are created at the first turn's setup ([query-tool-permission.md](query-tool-permission.md);
+C001-IF-010 §1, §5; Q-transcriptcreate-01).
 Trust states: C001-SPEC-STATES §4; session states: §5.
 
 ```mermaid
@@ -33,6 +38,11 @@ sequenceDiagram
     C001_COMP_014-->>C001_COMP_015: Err(Error::Config), exit code 3
   end
   C001_COMP_014->>C001_COMP_003: open session
+  C001_COMP_003->>C001_COMP_007: resolve the storage directory
+  alt persisted session, no storage_dir option and no home directory
+    C001_COMP_007-->>C001_COMP_003: not resolvable
+    C001_COMP_003-->>C001_COMP_015: Err(Error::Storage) ERR-STO-001 cannot use ~/.oxigent, exit code 3
+  end
   C001_COMP_003->>C001_COMP_006: load user, shared project, local and saved-permission layers
   C001_COMP_006->>C001_COMP_006: parse strictly, skip invalid entries with warnings
   C001_COMP_006->>C001_COMP_006: trust option? no. trust.json holds the canonical path? no
@@ -59,9 +69,9 @@ sequenceDiagram
   alt ANTHROPIC_BASE_URL not an absolute http or https URL
     C001_COMP_003-->>C001_COMP_015: Err(Error::Config) ERR-CFG-016, exit code 3
   end
-  C001_COMP_003->>C001_COMP_007: new session ID, take session lock, append session_start
+  C001_COMP_003->>C001_COMP_007: new session ID
+  C001_COMP_007-->>C001_COMP_003: session ID, no file created before the first turn's setup
   C001_COMP_003->>C001_COMP_009: build system prompt (preset, environment block) and project context
   C001_COMP_009-->>C001_COMP_003: snapshot and context block
-  C001_COMP_003->>C001_COMP_007: append system_prompt record
   C001_COMP_003-->>C001_COMP_015: init message (session ID, cwd, model, mode, tools, credential source, version)
 ```

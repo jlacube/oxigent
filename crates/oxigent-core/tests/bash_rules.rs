@@ -512,6 +512,10 @@ async fn bash_rules_scenario_other_assignments_defeat_allow_rules_ts_0743() {
         "LD_PRELOAD=/tmp/x.so ls",
         "DYLD_INSERT_LIBRARIES=/tmp/x.dylib ls",
         "NOT_ON_LIST=1 make release",
+        // Rows 6 and 7 (C001-T-133; critic CR-93): `LANG` with no literal value, and `LANG`
+        // beside a name off the list, keep every leading assignment.
+        "LANG=$X make release",
+        "LANG=C NOT_ON_LIST=1 make release",
     ] {
         assert_eq!(
             bash_seen(&[(Allow, "Bash(make release)")], None, command).await,

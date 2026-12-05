@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: todo
+status: done
 depends_on: [C001-T-027, C001-T-048, C001-T-067]
 implements: [C001-REQ-1101, C001-REQ-1102, C001-REQ-1103, C001-REQ-1104, C001-REQ-1105, C001-REQ-1106]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1101, C001-TS-1102, C001-TS-1103, C001-TS-1104, C001-TS-11
 components: [C001-COMP-009, C001-COMP-014]
 risk_refs: [C001-RISK-008]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 6a990df, completed_at: 2026-12-04, notes: "prompt/system.rs (PromptConfig: custom, preset+append, base; configuration digest recorded as config_digest) and prompt/environment.rs (cwd, platform, OS version, Bash shell or no-shell line); prompts/base.md and preset.md written from scratch with version headers (base/1, preset/1), LF via .gitattributes, review log in prompts/README.md; resume reuses the recorded prompt only when the digest matches, else builds and records a new one; no git status snapshot (C001-REQ-1106 excludes it in CHG-001, though the task target listed it); golden and per-platform assembly tests in oxigent-core/tests/system_prompt.rs, scenarios through the mock API in oxigent-it/tests/system_prompt.rs (TS-1110 host row, TS-1132 as nogitbash_); workspace 1295 passed, clippy clean" }
 ---
 
 # C001-T-072 — System prompt

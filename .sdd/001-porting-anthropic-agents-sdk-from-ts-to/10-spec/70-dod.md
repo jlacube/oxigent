@@ -15,7 +15,7 @@ items. Thresholds of C001-NFR-002 (1 s) and C001-NFR-016 (80 % of the oracle) ar
 questions-log Round 3; the retry defaults checked through C001-CAP-02's scenarios are the answer of
 Round 5. The fatigue-guard choices, the evaluation sample of C001-DOD-031 (20 scenarios, 3 runs,
 majority) included, were confirmed by P-01 in Q-assumptions-01 (questions-log Round 12), so no
-scenario and no item rests on an assumption. Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06)
+scenario and no item rests on an assumption. Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06, C001-CAP-09)
 count under their capability's item as unit tests. The Covers cell of C001-DOD-013 lists every requirement that
 has at least one `@oracle` scenario.
 
@@ -52,7 +52,7 @@ for the items below, `ci-log` evidence is recorded as `command-output` and `revi
 | C001-DOD-004 | Every acceptance scenario of C001-CAP-04 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0401...0454 |
 | C001-DOD-005 | Every acceptance scenario of C001-CAP-05 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows with Git Bash, and the scenarios tagged `@windows-no-gitbash` pass in the Windows job without Git Bash | test-report | C001-REQ-0501...0531 |
 | C001-DOD-006 | Every acceptance scenario of C001-CAP-06 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the scenarios tagged `@unit` as unit tests of the function they name | test-report | C001-REQ-0601...0635 |
-| C001-DOD-007 | Every acceptance scenario of C001-CAP-07 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@case-insensitive-fs` examples on Windows and macOS and the `@case-sensitive-fs` examples on Linux | test-report | C001-REQ-0701...0772 |
+| C001-DOD-007 | Every acceptance scenario of C001-CAP-07 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@case-insensitive-fs` examples on Windows and macOS, the `@case-sensitive-fs` examples on Linux, and the scenarios and examples tagged `@linux`, `@macos` or `@windows` on that system only, the `@windows` ones in the Windows job with Git Bash | test-report | C001-REQ-0701...0774 |
 | C001-DOD-008 | Every acceptance scenario of C001-CAP-08 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0801...0836 |
 | C001-DOD-009 | Every acceptance scenario of C001-CAP-09 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-0901...0930 |
 | C001-DOD-010 | Every acceptance scenario of C001-CAP-10 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows | test-report | C001-REQ-1001...1018 |

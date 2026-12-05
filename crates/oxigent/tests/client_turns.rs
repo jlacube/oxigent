@@ -101,6 +101,8 @@ fn slow_echo(started: Arc<Notify>, wait: Duration) -> impl oxigent::Tool {
 
 async fn connect(api: &MockApi, name: &str, tool: Option<Arc<Notify>>) -> (Client, MessageStream) {
     let mut builder = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(temp_dir(name))
         .api_key("sk-ant-test")
         .base_url(api.base_url())
@@ -309,6 +311,8 @@ async fn ts_01029_a_one_shot_query_lists_its_prompt_message() {
     let prompt = UserInput::text("Hello");
     let id = prompt.id();
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(temp_dir("01029"))
         .api_key("sk-ant-test")
         .base_url(api.base_url())
@@ -381,6 +385,8 @@ async fn ts_01105_a_query_prompt_with_an_empty_image_starts_no_turn() {
     let api = MockApi::start().await.expect("mock api");
     api.push(Response::sse(&text_response("msg_1", &["Ok"])));
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(temp_dir("01105"))
         .api_key("sk-ant-test")
         .base_url(api.base_url())

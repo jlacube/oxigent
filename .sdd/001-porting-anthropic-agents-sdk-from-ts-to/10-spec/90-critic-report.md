@@ -4,9 +4,2014 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-IF-003, C001-TS-02096, C001-TS-01111, C001-AC-0118.1, C001-REQ-0118, C001-REQ-0123, C001-AC-0123.1, C001-TS-01044, C001-TS-01045, C001-IF-002, C001-IF-014, C001-REQ-0219, C001-AC-0219.1, C001-TS-02036, C001-TS-02037, C001-TS-02095, C001-IF-015, C001-US-0104, C001-US-0105, C001-US-0204, C001-DOD-001, C001-DOD-002, C001-DOD-006, C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-TS-01112, C001-TS-01113, C001-REQ-0117, C001-REQ-0125, C001-REQ-0126, C001-TS-01047, C001-TS-02040, C001-TS-02072]
+reviewed_ids: [C001-IF-011, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0749, C001-REQ-0773, C001-REQ-0774, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07518, C001-TS-07520, C001-TS-07537, C001-TS-07542, C001-TS-07543, C001-TS-07544, C001-TS-07545, C001-US-0704, C001-US-0705, C001-NFR-009, C001-DOD-007, C001-DOD-024, C001-COMP-005, C001-COMP-016, C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-038 to D-041 (2026-12-05)
+
+**Scope.** Focused re-review of the 10-spec revision opened on 2026-12-05 (Gate log: "D-038, D-039, D-040, D-041 raised by C001-T-134: Git Bash session query format and /tmp source (IF-011 §8), case nesting parse time (IF-011 §4.1), TS-07518 rows naming a read-only command, unset subscript wording (IF-011 §4.2)"), decided by P-01 in Round 39 of the questions log (Q-mountparse-01, Q-casenesting-01, Q-ts07518rows-01, and the facts recorded there without a question). Basis: `git diff` of `10-spec/` against HEAD (7 files, +220/−56). P-01's answers are final; only their consequences are reviewed.
+
+- Changes: C001-IF-011 §4.1 "Nesting bound" (the `case` bullet, "Exact kinds", the D-031 and D-040 code notes), §4.2 "Evaluating subcommands" item 3, §8 "Git Bash paths without a drive" items 3, 4 and 6 and its code note, §11 (bullet and rows D-038 to D-040); C001-TS-07518 rows 2–3 and note; C001-TS-07520 rows 18–19, note and test-first note; the placeholder note of C001-AC-0773.1; C001-TS-07537 rows 6–7 and note; the new C001-TS-07545; the coverage rows of C001-REQ-0749 and C001-REQ-0774, the coverage note and the answers paragraph of the acceptance file; glossary "Evaluating subcommand" and "Mount table (Git Bash)"; architecture §6.2 (Round 32 bullet, CR-81 bullet, Round 39 bullets); the `00-index.md` counts and questions-log Round 39.
+- Linked IDs read for consistency: C001-REQ-0727, 0728, 0729, 0749, 0773, 0774 with C001-AC-0728.1, 0729.1, 0773.1, 0774.1; C001-TS-07542, 07543, 07544; C001-US-0704, C001-US-0705; C001-NFR-009 with C001-DOD-024, and C001-DOD-007; C001-COMP-005, C001-COMP-016; C001-IF-011 §5 items 2 to 5 and the §4.2 example table, §4.4 "Matching text of an evaluating construct", §9 "Bash suggestions" item 1 and "Rules that cannot be written", §8 "`~` in Bash words" items 3 to 5.
+- For the status of CR-92 to CR-96: C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509, glossary "Subcommand", the CR-82 bullet of architecture §6.2, C001-IF-011 §11.
+
+The set is in the frontmatter; the set of the D-012 to D-036 re-review is reproduced at the end of its section. Not in the set: 20-plan (TR-08 for C001-TS-07545 fixed there in parallel; the trace shows 1012 of 1012), `change.md`, and earlier findings other than CR-92 to CR-96, which keep their last recorded status.
+
+**Checks run.**
+1. **Lint and trace.** `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 459 REQ, 459 AC, 16 NFR, 135 tasks, 1012 TS mapped). Index counts equal the trace: TS 1012, C001-CAP-07 with 143 TS (`00-index.md:64, 107`).
+2. **Mount-line rule (`permission-rules.md:1231-1247`).** Applied to: `C:/Program Files/Git / ntfs binary,noacl,auto 1 1` (7 fields; rest `C:/Program Files/Git /`; only its last space is followed by `/`); `C:/Program Files/Git/usr/bin /bin …` (one split); a `/tmp` line under a user name with a space (`C:/Users/A B/AppData/Local/Temp /tmp …`, one split); drive lines `C: /c …` (one split; kept or skipped, the drive form keeps the mapping of C001-REQ-0525); the example `C:/a /b /c ntfs binary 0 0` (two splits). Each line has one reading. Fixed fields are removed before the split and escapes decoded after it (`:1245-1247`), so `\040` never adds a split. The ambiguous case leads to item 6 (`:1276-1277`), followed by the glossary (`glossary-delta.md:73`), architecture §6.2 (`architecture.md:913-917`) and the `~` bullet ("no query output (previous bullet, item 6)", `permission-rules.md:1346`). P-01's option lists decoding before the split (`questions-log.md:1097`); the spec decodes after it, which changes only lines whose escaped text holds ` /` (they get the intended mapping instead of "no table") and keeps an escaping build unambiguous, so it is not raised.
+3. **C001-TS-07545 (`acceptance.md:1930-1934`).** Row 1: one split. Row 2: `C:/Program\040Files/Git /`, one split, decoded afterwards. Row 3: `C:/oxi-m /my dir`, one split; `/my dir/x` maps to `C:/oxi-m/x`. Rows 4–5: `C:/oxi-a /b /c` has two splits, so item 6 applies; each target without a drive cannot be resolved and asks with an empty list (§9 "Excluded Bash calls"). Rows 1–3 are denied at step 1 of C001-REQ-0715; in rows 4–5 the callback denies, per the fixture phrase (`acceptance.md:16-17`).
+4. **`/cygdrive` and `/tmp`.** Item 1 excludes only `/c/dir`, `/c` and the UNC form (`permission-rules.md:1205-1206`), so `/cygdrive/c/oxi-deny/<U>-out` maps through the root entry to `<G>/cygdrive/c/oxi-deny/<U>-out`: C001-TS-07537 row 6 is denied; row 7 matches no deny rule, lies outside the working directories and asks. C001-REQ-0774 names only `/c/dir` as the drive form (`requirements.md:371-372`), no change. The C001-AC-0773.1 note takes `<T>` from `cygpath -m /tmp`, so the tests hold whichever directory `/tmp` is mounted on. The `/tmp` statements themselves: CR-97.
+5. **A `case` counts 8 (§4.1, `permission-rules.md:127-138, 164-167`).** 8 × 8 = 64 parses; 9 × 8 = 72 and 8 + 1 subshell = 65 do not; rows 18–19 follow (`acceptance.md:916-917`). The D-040 note "9 levels per step, is unparseable from its 8th step on" holds (7 × 9 = 63, 8 × 9 = 72). Timing: D-040's "levels" are steps (old count of 2 per step); 12 steps 0.36 s, 16 steps 3.1 s, a factor of about 1.7 per step, so 8 steps take about 0.04 s (Q-casenesting-01: "about 0.05 s"). A quoted substitution cannot hide nested `case` from the bound: brush-parser 0.5.0 reads a substitution body with its tokenizer only (`tokenizer.rs` › `consume_nested_expansion`), and the body is parsed with the grammar only when §4.2 parses it again, after the check that starts at its level (`permission-rules.md:120-126`). Row 8 keeps "10000" levels, not a multiple of 9; every count above 64 gives the same outcome, not raised. Consistent with architecture "Exact levels for the boundary kinds" (`architecture.md:849-852`) and C001-REQ-0729 (`requirements.md:268`).
+6. **§4.2 item 3, "may evaluate" (`permission-rules.md:246-256`).** Test and outcomes unchanged: the §4.2 example table (`:285`) and the `Bash(unset *)` rows of CAP-07 (`acceptance.md:714, 744`) still expect the callback, row 744 with the exact rule. Glossary "can evaluate" (`glossary-delta.md:50`), architecture "may evaluate" (`architecture.md:923-925`). The example `a=(x); unset 'a[$(id)]'` shows why the condition cannot be decided before the command runs.
+7. **C001-TS-07518 rows 2–3 (`acceptance.md:836-837`).** `make` is in no row of the §5 table, and every §9 example suggests `Bash(make)` for it (`permission-rules.md:1536`); `ls` with no operand is read-only. Row 2: the construct text follows the §4.4 row `for ((i = 0; i < 3; i++))` (`:424`) and comes first in text order; balanced parentheses keep it under §9 "Rules that cannot be written". Row 3: a command substitution is no evaluating expansion, so only `make` gets a rule.
+8. **§11, architecture and coverage.** §11 gives D-038 to C001-REQ-0774, D-039 to C001-REQ-0727, D-040 to C001-REQ-0729, each with C001-T-134 (`permission-rules.md:1861-1863`); D-041 is about a scenario and rightly left out. Architecture Round 39 bullets match §4.1, §4.2, §8 (`architecture.md:910-931`). C001-TS-07545 is in the C001-REQ-0774 row (alternate, boundary, error) and the C001-REQ-0749 row (boundary) (`acceptance.md:2900, 2911`).
+
+**Limitations.** Git for Windows / MSYS2 behaviour rests on the critic's knowledge, not a run (where `usertemp` takes its directory; whether the mount table is shared between running processes, CR-97). brush-parser 0.5.0 parse times not measured; only its tokenizer source was read in the local cargo registry. No cargo, build or test was run.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 3 |
+
+- The changes for D-038 to D-041 follow P-01's answers in Round 39; the mount-line rule and the `case` count are unambiguous and testable.
+- Three minor findings, none for P-01: CR-97 (architect and test designer), CR-98 and CR-99 (test designer).
+- CR-92 to CR-96 are verified.
+
+### CR-97 — The `/tmp` fact of D-038 is stated as a rule of Git for Windows in four places, on the evidence of one local run
+- **Severity:** minor
+- **Refs:** C001-IF-011, C001-REQ-0774, C001-AC-0773.1, C001-COMP-016
+- **Evidence:**
+  - "Git for Windows mounts `/tmp` with the option `usertemp` on the Windows user's temporary directory, which the `TMP` and `TEMP` of the started shell's environment do not change (D-038); the mapping takes every mount as the table gives it." — `10-spec/50-interfaces/permission-rules.md:1249-1251`
+  - "maps `/` to `C:/Program Files/Git` and `/tmp` to `C:/Users/u/AppData/Local/Temp`, also when the session's environment sets `TMP` and `TEMP` to another directory (item 3)" — `permission-rules.md:1259-1261`
+  - "`/tmp` is mounted on the Windows user's temporary directory (`usertemp`), whatever the session environment's `TMP` and `TEMP`" — `10-spec/60-architecture/architecture.md:920-922`
+  - "Git for Windows mounts `/tmp` on the Windows user's temporary directory (mount option `usertemp`), which the TMP and TEMP variables of the started shell do not change, so `<T>` is that directory" — `10-spec/20-capabilities/CAP-07-permissions/acceptance.md:1700-1702`
+  - Source is one run: "(bash 5.2.26 msys, local win-gb run of C001-T-134 step 1c)" — `change.md:53` (D-038)
+- **Why it matters:** the MSYS2 runtime may build its mount table once and share it among the running processes of the same user and installation (critic's knowledge of the Cygwin runtime, not verified by a run); a shell started while another Git Bash runs may keep that process's `/tmp`, while one started alone may take its own `TMP`. D-038 does not say whether another Git Bash was running. No rule depends on the fact, but item 4 states a checkable claim no scenario checks, and architecture §6.2 presents it as a guarantee.
+- **Suggested fix (owner: architect for C001-IF-011 and architecture §6.2; test designer for the C001-AC-0773.1 note):** §8 item 3: "In the run of C001-T-134 step 1c (D-038), Git for Windows' `/tmp` mount (option `usertemp`) named the Windows user's temporary directory although the started shell's `TMP` and `TEMP` named another directory. The mapping does not depend on where `/tmp` is mounted: it takes every mount as the table gives it." §8 item 4: drop "also when the session's environment sets `TMP` and `TEMP` to another directory (item 3)", or add "as observed in D-038". Architecture §6.2 and the C001-AC-0773.1 note: "as observed in D-038"; keep "the test neither sets TMP or TEMP nor reads them to choose `<T>`".
+- **Status:** fixed 2026-12-05 by the architect (C001-IF-011 §8 items 3 and 4, `permission-rules.md:1249-1261`; architecture §6.2 D-038 bullet, `architecture.md:920-923`) and the test designer (C001-AC-0773.1 note, `acceptance.md:1700-1704`); questions-log Round 39 intro qualified by the conductor; not re-verified
+
+### CR-98 — C001-TS-07545 has no row for a skipped mount line, nor for the `HOME` that an ambiguous line removes with the table
+- **Severity:** minor
+- **Refs:** C001-TS-07545, C001-AC-0774.1, C001-REQ-0774, C001-IF-011
+- **Evidence:**
+  - "**Fixed fields.** A line with fewer than six space-separated fields is skipped." — `permission-rules.md:1237`
+  - "A line that no such split fits is skipped." — `permission-rules.md:1242`
+  - "or a mount line that more than one split fits (item 3, D-038): the session has neither table nor `HOME` for the rest of the session" — `permission-rules.md:1276-1277`
+  - "Given the Git Bash path option names a wrapper that answers the session query with the HOME record "/c/oxi-h", then the mount lines <lines>" — `acceptance.md:1922`; every line of the five rows starts with a drive path and has seven fields, and no row's command holds a `~` (`acceptance.md:1930-1934`).
+- **Why it matters:** A4: the skip branch is the error case of the new parser and no row covers it; a parser that keeps `none /oxi-n ntfs binary 0 0` maps `/oxi-n/x` to the relative text `none/x`, and one that treats it as ambiguous leaves every session that lists it without a table. Item 6 drops `HOME` with the table; a parser that kept the `HOME` record would map `~/x` to `C:/oxi-h/x` and suggest a rule, while the spec expects an empty list.
+- **Suggested fix (owner: test designer):** two rows in C001-TS-07545: lines `"C:/Program Files/Git / ntfs binary,noacl,auto 1 1"` and `"none /oxi-n ntfs binary 0 0"`, deny "Edit(//C:/Program Files/Git/oxi-n/**)", `echo hi > /oxi-n/x` → denied; the lines of rows 4–5, no rule, `echo hi > ~/x` → asks with no suggestion.
+- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07545 rows 6 and 7 and note, `acceptance.md:1936-1951`; C001-REQ-0773 error cell; C001-TC-113 data in 60-test-plan.md); not re-verified
+
+### CR-99 — The new note of C001-TS-07518 says that no suggestion names the substituted command, while rows 2 and 3 expect `Bash(make)`
+- **Severity:** minor
+- **Refs:** C001-TS-07518, C001-AC-0728.1
+- **Evidence:**
+  - "The substituted command of every row is outside the read-only set of C001-IF-011 §5, which would approve it without a rule, so that no suggestion names it (§9 item 1)" — `acceptance.md:843-845`
+  - Rows 2 and 3 expect "Bash(make)" — `acceptance.md:836-837`
+- **Why it matters:** read in order, "so that no suggestion names it" applies to the substituted command, the opposite of what the rows expect; the sentence is the record of D-041.
+- **Suggested fix (owner: test designer):** "The substituted command of every row is outside the read-only set of C001-IF-011 §5. A read-only command there, such as `id`, would be approved at step 5 without a rule, and no suggestion would name it (§9 item 1; defect D-041; Q-ts07518rows-01, Round 39). `ls` is read-only and gets no rule."
+- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07518 note replaced with the suggested wording, `acceptance.md:843-846`); not re-verified
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1–S3, S5, S6 | n/a: no story changed |
+| stories | S4 At least one requirement per story | pass: TR-01 at 74 of 74; C001-US-0704 and 0705 keep their requirements |
+| requirements | R1 Singular outcome | pass: C001-REQ-0727, 0729 and 0774 unchanged, one SHALL each |
+| requirements | R2 Testable | pass: rows 18–19 of C001-TS-07520 and C001-TS-07545 make the new rules observable |
+| requirements | R3 Unambiguous | pass: one reading of the mount-line rule and of the `case` count (checks 2, 5); glossary updated |
+| requirements | R4 Correct EARS pattern | pass: unchanged |
+| requirements | R5 Implementation-free | pass: the requirements point to C001-IF-011 |
+| requirements | R6 Complete | pass: skip, ambiguity and unavailable output each lead to a named outcome (§8 items 3, 6) |
+| requirements | R7 Consistent | pass: §4.1, §4.2, §8, §11, architecture §6.2 and glossary agree (checks 2–8) |
+| requirements | R8 Feasible | pass: a count before the parse; 8 nested `case` about 0.04 s in debug (check 5) |
+| requirements | R9 Necessary | pass: each change answers a defect of C001-T-134 |
+| requirements | R10 Units and limits | pass: 64 levels, 8 per `case`, six fields, four fixed fields |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority | pass: unchanged |
+| NFRs | N1–N4 | pass: C001-NFR-009 unchanged; TR-04 at 16 of 16 |
+| NFRs | N5 Covered by a DoD item | pass: C001-DOD-024 |
+| acceptance | A1 | pass: TR-02 and TR-03 at 459 of 459; C001-TS-07545 under C001-AC-0774.1 |
+| acceptance | A2 Observable and concrete | CR-99 (the rows themselves pass) |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases | CR-98 |
+| acceptance | A5 `n/a` justified | pass: no new `n/a` cell |
+| domain, interfaces, architecture | D1 | pass: no entity changed; glossary terms updated |
+| domain, interfaces, architecture | D2 | n/a: no lifecycle changed |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-97 (the parse rule and its error outcomes pass, check 2) |
+| domain, interfaces, architecture | D4 | pass: C001-COMP-016 and C001-COMP-005 unchanged |
+| domain, interfaces, architecture | D5 Decisions with alternatives | pass: Round 39 options and rejections in the log and architecture §6.2 |
+| DoD and index | O1–O3, X1 | pass: TR-05 at 100 %; only counts and their date line changed in the index |
+| plan | P1–P7 | n/a: 10-spec review |
+
+### Why no further findings
+- **Stories and NFRs.** No story changed. C001-NFR-009 is unchanged; the bound still prevents the stack overflow. The time concern of D-040 is handled by the count, tested by rows 18–19; no NFR states a time for the permission check.
+- **Requirements.** C001-REQ-0727, 0729 and 0774 are unchanged; they point to §4.1, §4.2 and §8 without restating the changed details (checks 4–6).
+- **Acceptance.** Every new or changed row was worked out against C001-IF-011 (checks 3, 4, 5, 7); row 8 of C001-TS-07520 still holds. Gaps: CR-98, CR-99.
+- **Domain, interfaces, architecture.** The parse rule has one reading, the `case` count is exact, the D-039 wording leaves outcomes unchanged; §11, architecture and glossary agree. Not raised: "each … is replaced by the character it stands for" could decode `\134040` twice if done one escape at a time starting with `\134`; Git for Windows writes no escapes and a Windows path written with `/` holds no backslash. CR-97 is the one statement beyond its evidence.
+- **DoD and index.** Counts equal the trace; C001-DOD-007 still covers C001-REQ-0701 to 0774.
+
+### G2 readiness (this revision)
+**Ready for the re-approval as far as 10-spec goes.** No blocker and no major is open among CR-76 to CR-99. This supersedes "Fix verification of CR-76 to CR-91 — G2 readiness".
+
+- **Before the re-approval (recommended):** CR-97 to CR-99, small edits, none needs P-01.
+- **Defects:** D-038 to D-041 stay open in `change.md` until `sdd defect close` records their fixes in C001-T-134.
+- Earlier findings keep their last recorded status.
+
+## Revision re-review — D-012, D-013, D-019 to D-036 (2026-12-04)
+
+**Scope.** This is a focused re-review of the 10-spec revision opened on 2026-12-04 (Gate log: "D-012, D-013: Bash suggestions must approve calls that ask only because of a redirect/tee target or an assignment-prefixed subcommand (C001-REQ-0749)"). P-01's answers in Rounds 30 to 35 widened it to D-019 to D-036. The basis is `git diff 411265b -- 10-spec` (11 files, 3003 lines added, 200 removed). The set is in the frontmatter; the set of the D-016 to D-018 review is reproduced at the end of this section. It comprises:
+- the changes:
+  - C001-IF-011 §2 to §9 and the new §11;
+  - C001-IF-001 §8 (the doc comment of `PermissionRequest::suggestions`);
+  - C001-REQ-0726 to 0730, 0732 to 0738, 0742 and 0749, the new C001-REQ-0773, and their parity rows;
+  - C001-US-0705;
+  - the titles of C001-AC-0726.1, 0727.1, 0728.1, 0729.1, 0730.1, 0733.1, 0734.1, 0735.1, 0736.1, 0738.1, 0742.1 and 0749.1, and the new C001-AC-0773.1;
+  - C001-TS-07508 to C001-TS-07542, C001-TS-0743, C001-TS-0756 and the coverage table;
+  - C001-DOD-007, `40-domain/glossary-delta.md` (seven terms) and the `00-index.md` counts;
+  - architecture §1, §2 (C001-COMP-004, 005, 012, 016), §6.1 and §6.2;
+  - questions-log Rounds 29 to 35;
+- the linked IDs, read for consistency:
+  - C001-REQ-0525, 0703, 0706, 0715, 0717, 0723, 0731, 0740, 0741, 0768 and 0772;
+  - C001-AC-0706.1 with C001-TS-0711 and 0712; C001-AC-0732.1;
+  - the unchanged scenarios of the changed criteria: C001-TS-0726, 0735 to 0742, 0744 to 0747, 07505 and 07507;
+  - C001-US-0704 and 0706; C001-NFR-009 with C001-DOD-024;
+  - C001-IF-012 §9, state machine §3 and the C001-IF-011 row of `50-interfaces/README.md`.
+
+Not in the set:
+- 20-plan. The plan update follows; its leftovers are listed in check 6.
+- `change.md`, which the CLI writes.
+- Every earlier finding, which keeps its last recorded status. CR-46, CR-47 and CR-52 concern the same text and were not re-verified.
+
+Known, not findings (brief):
+- TR-08 for C001-TS-07508 to 07542 and TR-06 for C001-REQ-0773.
+- The C001-REQ-0740 defect reference of D-026.
+
+P-01's answers in Rounds 29 to 35 are taken as final; only their consequences are reviewed.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 36 errors, 0 warnings. 35 are TR-08 (C001-TS-07508 to 07542 are mapped to no test case) and 1 is TR-06 (C001-REQ-0773 is implemented by no task); all are known.
+- `sdd trace 001`:
+  - TR-01 to TR-05, TR-07 and TR-11 at 100 % (74 US, 458 REQ, 458 AC with scenarios, 16 NFR, 133 tasks);
+  - TR-06 at 457 of 458; TR-08 at 974 of 1009; "open items: 4";
+  - the index counts equal the trace: 458 REQ, 458 AC and 1009 TS; C001-CAP-07 with 73 REQ and 140 TS (`10-spec/00-index.md:64, 104-107`).
+- `git diff 411265b` of `10-spec/`, and `git show 411265b:` of `permission-rules.md` for the approved text.
+- The 37 new or changed scenarios, each checked against C001-IF-011 and the step order of C001-REQ-0715.
+- No source code read, no shell or git command run.
+
+**Limitations.**
+- Shell and git behaviour rests on the critic's knowledge, not on a run:
+  - bash and zsh `>&WORD` (CR-76);
+  - git's discovery, which moves on past a `.git` directory that it rejects (`setup.c`, CR-84);
+  - `git status` in a bare repository (CR-85);
+  - Windows name normalisation, checked against Microsoft's documented path normalisation (one trailing period per segment; trailing periods and spaces of the last segment).
+- How brush-parser 0.5.0 represents `>&WORD` was not checked.
+- The Mermaid diagrams were read, not rendered.
+
+### Summary (this revision)
+| blocker | major | minor | info |
+|---|---|---|---|
+| 1 | 4 | 11 | 0 |
+
+- **Blocker:**
+  - CR-76: `>&WORD` is a write of standard output and standard error that §4.6 does not list, and "duplications are not file accesses" reads as covering it. A protected path can be written with no prompt in every mode (architect; test designer).
+- **Major:**
+  - CR-77: in `bypassPermissions`, C001-REQ-0706 approves a call that C001-REQ-0736, C001-REQ-0729 and §9 ("at step 2") send to the ask outcome. State machine §3 has no row for it, and no scenario covers it (spec writer, architect, test designer).
+  - CR-78: C001-REQ-0773 bundles relative paths (D-026, read-path task), `~` (D-022) and the Git Bash mount table (D-021, path-resolution task). Its criterion tests only the last two (spec writer, test designer).
+  - CR-79: the "one subscript test" applies to every command. Wildcard and bare `Bash` allow rules stop approving common awk, sed, jq, perl and `git commit` calls; the documented cost ("asks once") understates this. P-01 should decide the scope (architect; Q-subscripttest-01).
+  - CR-80: the nesting bound is counted per parsed text. The stack depth it limits is 64 times the substitution nesting, which neither the bound nor its tests cover (architect, test designer).
+- **Minor:**
+  - CR-81: C001-TS-07520 rows 10, 12 and 14 need an exact count at 64 levels, while §4.1 allows the engine to count more (test designer, architect).
+  - CR-82: a simple command of redirections only has an empty matching text for allow rules, so the suggested rule is `Bash()`, which §2 rejects (architect).
+  - CR-83: deny and ask rules that name a redirection matched under the approved §4.4 and now match nothing, with no warning (architect).
+  - CR-84: the repository walk stops at any `.git` entry; git moves on to the bare test when `.git` is a directory that it rejects (architect).
+  - CR-85: C001-TS-07533's bare repository has no work tree, so `git status` never runs `core.fsmonitor`; row 8 of C001-TS-07532 needs an HTTP git remote behind the proxy (test designer).
+  - CR-86: the partial-clone residual of §6.1 contradicts the absolute statement of C001-REQ-0735 and was accepted without P-01 (architect).
+  - CR-87: no component realizes C001-REQ-0773, and the C001-IF-011 register row lacks it and C001-COMP-016 (architect).
+  - CR-88: C001-DOD-007 names neither the new OS tags nor Git Bash (spec writer).
+  - CR-89: C001-REQ-0732 ignores safe-list assignments that §4.3 keeps (spec writer).
+  - CR-90: §11 says every task assignment comes from P-01 and omits two shared code points that order C001-T-133 against the path-resolution task (architect).
+  - CR-91: two leftover passages: §5 item 1 refers to an "earlier rule" that no approved text holds, and the `suggestions` doc comment is incomplete (architect).
+- **For P-01:** Q-dupredirect-01 (blocking) and Q-subscripttest-01 (material, not blocking).
+
+### Brief-specific checks
+1. **Requirements, C001-IF-011 and the scenarios.** Each expected outcome and rule list of the 37 scenarios follows from C001-IF-011 and the step order of C001-REQ-0715, with the exceptions of CR-77, CR-81 and CR-85. Cases checked one by one:
+   - C001-TS-07515: the rule `Bash((( n > 1 )))` parses to the specifier `(( n > 1 ))` under §2; row 6 holds by the white-space rule of §4.4.
+   - C001-TS-07518 row 2: the arithmetic `for` header comes before the `id` of its initializer (order of the command text).
+   - C001-TS-07519 row 7: `FOO=*` does not match the empty text, and `FOO=bar` keeps its assignment.
+   - C001-TS-07522: row 13 (the unquoted text does not start with `rm`) and row 14 (`-S` ends the stripping).
+   - C001-TS-07530 row 3: the two target rules come in the order of the possible directories.
+   - C001-TS-07532 row 5: the same-command write of `HEAD` is item 6 of the repository check.
+   - C001-TS-07536: the names normalise as Windows normalises them.
+   - C001-TS-07540: the Windows rows (`/dev`, `/proc`, a failed query, the drive form kept).
+   - C001-TS-07511 Windows rows: they use the drive form, so they do not depend on D-021.
+2. **EARS and singularity.**
+   - C001-REQ-0728 has one SHALL and one outcome: the rule applies to the whole command. Its trigger "WHEN a deny or ask rule is a bare … rule" is a condition rather than an event, but it reads unambiguously.
+   - C001-REQ-0734 has one outcome, exclusion from the set. Its list is long but each item names a testable property; its relation to C001-REQ-0732 is CR-89.
+   - C001-REQ-0736 has one outcome, the strictest decision; its precedence over the mode is CR-77.
+   - C001-REQ-0773 bundles three mechanisms that can fail independently: CR-78, by the calibration of CR-31 and CR-38.
+   - C001-REQ-0749 is long but still has one outcome. Its exclusion "can be written under the rule grammar" is wider than §9's list (CR-82).
+3. **Testability.**
+   - **Real Git Bash:**
+     - C001-TS-07537 to 07542 run in the Windows job with the pinned Git for Windows.
+     - `<T>` and `<G>` come from `cygpath -m` in the session's environment, and a temporary directory with an 8.3 name is handled by the `cygpath -m -l` rule (`acceptance.md:1605-1610`).
+     - The wrappers of C001-TS-07540 and 07542 go through the existing Git Bash path option (C001-REQ-0521); each must be a Windows executable that C001-REQ-0522 does not exclude.
+   - **Notes for the test plan, not findings:**
+     - The fixed names `oxi-d021` and `oxi-in.txt` lie in the runner's real temporary directory and are shared by C001-TS-07537, 07540, 07541 and 07542, so those tests need serialising or unique names.
+     - C001-TS-07538 Windows row 3 relies on the `\\localhost\C$` share. If that share cannot be reached, the row still asks, but because the path lies outside the working directories, not because of the UNC rule.
+   - **2 MiB stack:** a test can run the analysis on a thread with a 2 MiB stack, and the single-text kinds are covered. Their combination is not (CR-80), and the 64-level rows rely on an exact count (CR-81).
+   - **C001-TS-07533:** CR-85.
+4. **No change widens an approval**, apart from the deliberate exact rules of D-013 and D-027:
+   - **D-019, redirections out of the matching text:**
+     - On the allow side, `Bash(make)` now also approves `make 2>/dev/null` and `make >/dev/null 2>&1`. This is harmless: neither is a file access, and every file target is still checked.
+     - On the deny and ask side, a rule whose specifier names a redirection loses its effect (CR-83).
+   - **Read-only commands with a redirection:** the approved §5 listed "a redirection to a file (checked by §4.6 instead)" among the general exclusions (`411265b:…/permission-rules.md:138-139`). In effect nothing widens: the approved C001-TS-0747 row 1 (mode `acceptEdits`, `echo hi > out.txt`, runs silently, `acceptance.md:1393`) already needed this reading, and the target is still checked.
+   - **`~` under the shell's `HOME`, and the mount table:** both change which file is checked to the file the shell opens. C001-TS-07538 row 3 approves a read inside the working directories.
+   - Everything else is stricter: D-020, D-023 to D-036 and the dropped updates of Q-parenpath-02.
+5. **§11 against the rationales: no contradiction.** Every "Code change in …" clause of C001-REQ-0726 to 0738, 0742, 0749 and 0773, and every code note of C001-IF-011, names the task of its §11 row:
+   - C001-T-133: D-012, D-013, D-020 and the parenthesis drop;
+   - the path-resolution task: D-019, D-021 to D-025, D-027, D-028, D-030 to D-032 and D-036;
+   - the read-path task: D-026, D-029, D-033 to D-035.
+
+   Who assigned the tasks, and the code the tasks share, is CR-90.
+6. **Leftovers.**
+   - In 10-spec, no text says "until D-012 is fixed", no interim exclusion remains, and no path-resolution item names C001-T-133 as its task. The quoted answers "fix in T-133" (`permission-rules.md:755, 1128`; `architecture.md:557, 580, 623`) are each followed by the split of Q-t133split-01.
+   - For the plan update:
+     - `20-plan/50-tasks/T-133-bash-suggestions-redirects-assignments.md:32` ("excludes these calls from C001-REQ-0749 "until D-012 is fixed"");
+     - `20-plan/10-strategy.md:209` ("exclusion until D-012 is fixed").
+   - The `change.md` summaries of D-019, D-021 and D-022 still say "fix in C001-T-133" (`change.md:34, 36, 37`). That file is written by the CLI, so the closing resolutions should name the task that actually fixes each defect.
+   - Leftovers of another kind: CR-91.
+7. **The seven choices that the architect took (Round 35 entry, `architecture.md:784-820`).**
+
+   | Choice | Verdict |
+   |---|---|
+   | A `HEAD` entry marks a repository folder | The architect's to take: stricter, costs prompts only. The walk's stop at `.git` is CR-84 |
+   | A write of `HEAD` in the same command | The architect's: stricter; complete for commands that run with no allow rule (item 6) |
+   | The git directory must be protected | The architect's: stricter; costs prompts for `--separate-git-dir` clones |
+   | Partial clone by text | Leaves a residual that contradicts C001-REQ-0735: close it, or P-01 accepts it (CR-86) |
+   | `GIT_DIR` in the session environment | The architect's: stricter (item 1 also names `GIT_COMMON_DIR`) |
+   | One subscript test | P-01 should decide: it reaches beyond "names with a subscript" at a material cost (CR-79, Q-subscripttest-01) |
+   | Two texts for deny and ask rules | Follows from Q-denyrewrite-01; the architect's |
+
+   The other choices of §6.2 taken in this revision (the D-012 and D-013 batch, D-022, D-023, D-026 and D-027) need no P-01 decision. §6.2 logs the D-023 rule "Constructs take the read-only set from the whole command" and its later replacement in order; that is acceptable for a log.
+
+### CR-76 — `>&WORD` writes standard output and standard error to the file WORD, but C001-IF-011 §4.6 does not list it as a write and calls duplications no file access: `echo hi >&.git/hooks/pre-commit` can run with no prompt in every mode
+- **Severity:** blocker
+- **Refs:** C001-REQ-0736, C001-REQ-0741, C001-AC-0736.1, C001-IF-011
+- **Evidence:**
+  - "Each file operand of `<` (read), `>`, `>>`, `>|`, `&>`, `&>>`, `N>`, `N>>` (write), `<>` (read and write), and each operand of `tee` (write) is checked as a Read call (read) or an Edit call (write)" — `10-spec/50-interfaces/permission-rules.md:469-470`
+  - "`/dev/null`, `/dev/stdout`, `/dev/stderr` and file-descriptor duplications (`2>&1`) are not file accesses." — `:473-474`. The suggestion rule repeats the same list: "rule for a write (`>`, `>>`, `>|`, `&>`, `&>>`, `N>`, `N>>`, a `tee` operand)" — `:1337`
+  - "- **Answer:** Keep going in this revision" — `10-spec/questions-log.md:978`
+- **Why it matters:**
+  - In bash and zsh, `>&WORD` written without a descriptor number, where WORD is neither digits nor `-`, means the same as `&>WORD`: standard output and standard error go to the file WORD (bash manual, "Duplicating File Descriptors").
+  - §4.6 lists no such operator, and its duplication sentence reads as covering it. An engine that follows the text then checks no target in `echo hi >&.git/hooks/pre-commit`:
+    - `echo hi` is read-only, so the command is approved with no prompt in modes `default`, `acceptEdits` and `dontAsk`, and the next commit runs the hook;
+    - `cat a.txt >&secrets/k.txt` escapes the deny rule `Edit(/secrets/**)` the same way.
+  - C001-REQ-0736 covers the case ("writes to a file through a redirection", `requirements.md:332`); the interface, the suggestion rule and the scenarios do not.
+  - It is the same class as D-028, which P-01 took into this revision, and Q-revisionbound-01 keeps every gap found in it.
+- **Suggested fix (owner: architect; test designer):**
+  - In §4.6 and in item 2 of §9 "Bash suggestions", add `>&WORD` (no number before `>&`; WORD not all digits and not `-`) as a write of standard output and standard error, checked and suggested like `&>`.
+  - State that a duplication is `[N]>&DIGITS`, `[N]<&DIGITS` or `-` (close), and that a WORD that is not literal cannot be resolved.
+  - Add a code note and a §11 row for the path-resolution task, test first. How brush-parser 0.5.0 represents the form decides whether the code needs a fix.
+  - Add scenario rows:
+    - C001-TS-07534: in mode `acceptEdits`, `echo hi >&.git/hooks/pre-commit` asks with no suggestion, with the decision reason protected path;
+    - C001-TS-07511: `make >&/tmp/x` gets `Bash(make)`, `Edit(//tmp/x)`;
+    - C001-TS-0747: `echo hi >&2` runs silently.
+  - Log the defect (Q-dupredirect-01).
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-77 — In `bypassPermissions`, C001-REQ-0706 approves a Bash call whose target cannot be determined or that nests past the bound, while C001-REQ-0736, C001-REQ-0729 and C001-IF-011 §9 send it to the ask outcome before the mode
+- **Severity:** major
+- **Refs:** C001-REQ-0706, C001-REQ-0736, C001-REQ-0729, C001-AC-0706.1, C001-TS-07535
+- **Evidence:**
+  - "WHILE the permission mode is `bypassPermissions`, WHEN no deny or ask rule matches a tool call, THE permission engine SHALL approve the call." — `10-spec/20-capabilities/CAP-07-permissions/requirements.md:71`
+  - "… and the ask outcome for each such target whose file cannot be determined before the command runs (C001-IF-011 §4.6)." — `requirements.md:332`. Also: "(the target reaches the ask outcome at step 2 / whatever the rules)" — `10-spec/50-interfaces/permission-rules.md:1494-1495`
+  - "Every permission mode treats such a target as it treats any other target that §4.6 cannot resolve." — `permission-rules.md:1110-1111`. Also: "| DenyRules | evaluate | Bash command unparseable | AskOutcome |" — `10-spec/40-domain/state-machines.md:157`
+- **Why it matters:**
+  - In mode `bypassPermissions`, consider `make > $OUT`, `echo hi > ~u/x`, a target at or below `/dev/tcp/`, a `>!` target, a Windows `/tmp/x` with no mount table, or a command nested 65 levels deep:
+    - C001-REQ-0706 approves each, because no deny or ask rule matches;
+    - C001-REQ-0736, C001-REQ-0729 and §9 send each to the callback, or deny it when no callback is registered (C001-REQ-0703).
+  - The revision makes the step explicit ("at step 2") and adds the categories of D-021, D-022, D-026, D-031 and D-032. §8 item 6 is circular, and state machine §3 has a row only for an unparseable command.
+  - No scenario combines bypass with such a call: C001-TS-0711, 0712 and C001-TS-07519 rows 4 and 5 have none, and C001-TS-07520 runs in mode `default` only.
+  - The approved unparseable row (asks before the mode) shows the intended reading, so this is a wording fix, not an open decision.
+- **Suggested fix (owner: spec writer for C001-REQ-0706; architect for state machine §3 and §8 item 6; test designer for the rows):**
+  - In C001-REQ-0706, add "… and neither C001-REQ-0729 nor C001-REQ-0736 sends the call to the ask outcome".
+  - In state machine §3, add an AskRules row for a target whose file cannot be determined.
+  - Replace the last sentence of §8 item 6 with that step.
+  - Add bypass rows: `echo x > /dev/tcp/example.com/80` asks (C001-TS-07535), and 65 nested subshells ask with no suggestion (C001-TS-07520).
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"), by P-01's answer to Q-bypassunresolved-01 ("Bypass approves them, as built"), which narrows C001-REQ-0729 and C001-REQ-0736 instead of C001-REQ-0706
+
+### CR-78 — C001-REQ-0773 bundles three mechanisms that can fail independently and are built by two tasks, and its acceptance criterion tests only two of them
+- **Severity:** major
+- **Refs:** C001-REQ-0773, C001-AC-0773.1, C001-REQ-0734, C001-REQ-0736, C001-AC-0734.1
+- **Evidence:**
+  - "SHALL check each file that the shell can open for that word, in which a relative path is taken against each directory the shell can be in …, a leading unquoted `~` … stands for the shell session's `HOME`, and, on Windows, an absolute Git Bash path without a drive stands for the Windows path that the session's Git Bash mount table gives for it." — `requirements.md:361`
+  - "the code change is in the read-path task (C001-IF-011 §11)" and "The code change for D-021 and D-022 is in the path-resolution task split from C001-T-133" — `requirements.md:362`
+  - "| C001-REQ-0773 | TS-07537, TS-07538 | TS-07538, TS-07539, TS-07541 | TS-07537, TS-07540 | …" — `acceptance.md:2709`. Also: "D-026 (§11: C001-REQ-0740) under C001-AC-0734.1, whose path operands" — `acceptance.md:2762`
+- **Why it matters:**
+  - **R1.** The possible directories (D-026), the session's `HOME` (D-022) and the mount table (D-021) can each be right while another is wrong, and two different tasks build them.
+  - **Coverage.** C001-AC-0773.1 holds only `~` and Git Bash scenarios. The relative-path clause:
+    - repeats C001-REQ-0734 ("against at least one directory the shell can be in") and C001-REQ-0736 ("a relative target being taken against each directory");
+    - is tested only under C001-AC-0734.1, including the redirection-target rows (C001-TS-07528 rows 16 and 17, C001-TS-07529 row 5, C001-TS-07530 row 3), which belong to C001-REQ-0736.
+  - **Plan.** A task that lists C001-REQ-0773 and C001-AC-0773.1 cannot verify that clause.
+- **Suggested fix (owner: spec writer; test designer):**
+  - Drop the relative-path clause from C001-REQ-0773; C001-REQ-0734 and 0736 already state it.
+  - Split the rest into C001-REQ-0773 (`~` is the shell's `HOME`, D-022) and a new requirement for Git Bash paths without a drive (D-021), each with its own criterion.
+  - Also map C001-TS-07528 rows 16 and 17, C001-TS-07529 row 5 and C001-TS-07530 row 3 in the C001-REQ-0736 row of the coverage table.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"); follow-ups CR-92 and CR-96
+
+### CR-79 — The test for a value with `[` then `$` applies to every command, beyond P-01's "names with a subscript": wildcard and bare `Bash` allow rules stop approving common awk, sed, jq and `git commit` calls
+- **Severity:** major
+- **Refs:** C001-REQ-0727, C001-REQ-0726, C001-TS-07515, C001-TS-07516, C001-IF-011
+- **Evidence:**
+  - "3. one of its words has a value that holds a `[` followed later by a `$` or a backquote, the / test of item 4 of "Evaluating constructs" above: a variable name with a subscript, which a / builtin that takes a name (`read`, `unset`, `declare`, `export`, `local`) or an arithmetic" — `permission-rules.md:197-199`
+  - "Cost: under `Bash(sed *)`, / `sed -n '/[a-z]$/p' notes.txt` asks once with its exact rule" — `10-spec/60-architecture/architecture.md:813-814`
+  - P-01's option: "item-2 forms, `let`, names with a subscript and commands holding an evaluating expansion match only an exact allow rule." — `questions-log.md:1001`
+- **Why it matters:**
+  - The test applies to any word of any command. These calls all become evaluating subcommands:
+    - `awk '{ n[$1]++ }' f`;
+    - `sed 's/[ ]*$//' f`;
+    - `jq --arg v 1 '.[] | select(.k == $v)' d.json`;
+    - `perl -ne 'print if /[a-z]$/' f`;
+    - `git commit -m "fix [ci] $x"`.
+  - As a result, `Bash(awk *)`, `Bash(jq *)`, `Bash(git commit *)` and a bare `Bash` allow rule no longer approve them (`permission-rules.md:55-57`):
+    - in unattended runs with no callback they are denied (C001-REQ-0703);
+    - in the CLI app, "allow always" saves only the exact text, so each new command of that kind asks again. The cost is not "once".
+  - External programs evaluate no shell subscript. Only builtins that take a variable name do, and the other evaluating forms (`let`, `printf -v`, `test -v`, arithmetic) are already caught by items 1, 2 and 4.
+  - Limiting item 3 to subcommands whose command name, after §4.3, is such a builtin loses none of the architect's examples, `declare -i 'x=1+a[$(id)]'` included. The builtins are `read`, `unset`, `declare`, `typeset`, `local`, `export`, `readonly`, `mapfile`, `readarray`, `getopts`, `wait`, and zsh's `vared` and `print -v`.
+  - "Names with a subscript" reads as that narrower scope. The wider test is the architect's own choice ("One subscript test", `architecture.md:811`) and has a material effect on C001-REQ-0727 and on the parity row of C001-REQ-0726 and 0727.
+- **Suggested fix (owner: architect; test designer):**
+  - Ask P-01 (Q-subscripttest-01).
+  - With the recommended option:
+    - restrict item 3 to those builtins, and keep the `for` list test of construct item 4;
+    - in C001-TS-07515, turn row 13 (`sed`) into a boundary row that runs silently;
+    - in C001-TS-07516, replace row 7 (`sed`) with an `unset` or `declare` row;
+    - correct the cost sentence in architecture §6.2.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-80 — The nesting bound is counted per parsed text, so the depth it limits is 64 times the substitution nesting, which neither the bound nor its tests cover
+- **Severity:** major
+- **Refs:** C001-REQ-0729, C001-NFR-009, C001-AC-0729.1, C001-TS-07520
+- **Evidence:**
+  - "The analysis never overflows the stack of the / thread that runs it, whatever the command text" — `permission-rules.md:95-96`
+  - "levels deep, counted in each text that the analysis parses (the command text and each / substitution body that §4.2 parses again), is unparseable, without being parsed." — `:99-100`
+  - "`permission/bash/adapter.rs` bounds only the nesting of substitutions (`MAX_DEPTH`); brush-parser / 0.5.0 bounds its tokenizer's nesting of expansions (32)" — `:108-109`
+- **Why it matters:**
+  - The count restarts in each text. A command whose k nested substitutions each hold 64 levels therefore passes the bound with 64 × k levels in all.
+  - The walker parses a substitution body while the enclosing text is still being walked, so the enclosing frames stay on the stack. The depth reached is up to 64 × `MAX_DEPTH` (value not stated) or 64 × 32. D-024 adds more such texts: parameter-expansion operands and arithmetic expressions (`:257-258`).
+  - The test-first list (`:110-113`) and C001-TS-07520 put all levels in one text; even the kind `$( ( … ) )` nests within one body.
+  - The promise of `:95-96` is therefore not shown, and its failure aborts the host process, which no panic handler catches. The fallback "lowers the bound (not below 16)" is sized on single-text tests.
+- **Suggested fix (owner: architect; test designer):**
+  - Count cumulatively: a substitution body, and each text that D-024 parses again, starts at the level of the construct that holds it, so the bound of 64 covers the whole analysis.
+  - Otherwise, state `MAX_DEPTH`, bound the product, and add a C001-TS-07520 row with 64 levels inside each of `MAX_DEPTH` nested substitutions, on a 2 MiB stack in a debug build.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-81 — C001-TS-07520 rows 10, 12 and 14 need an exact count at 64 levels, while C001-IF-011 §4.1 allows the engine to count more
+- **Severity:** minor
+- **Refs:** C001-TS-07520, C001-AC-0729.1, C001-REQ-0729
+- **Evidence:**
+  - "The engine may / count more levels than the shell sees, never fewer: an over-count only makes a command / unparseable." — `permission-rules.md:101-103`
+  - "counts `(`, `{`, `[[` and the opening keywords as levels" — `:115`
+  - "| "if true; then …; fi" | 64 | echo hi | none | the call runs silently |" — `acceptance.md:872` (also `:868`, `:870`)
+- **Why it matters:** an engine that follows §4.1 may count `then` or `do` as opening keywords too. It then counts more than 64 levels for these rows, and they ask instead of running silently, so their expected outcome does not follow from the interface.
+- **Suggested fix (owner: architect for the interface, test designer for the rows):** state in §4.1 that a subshell, a group and an `if … fi` each count exactly one level, with over-counting still allowed for the other kinds; or let rows 10, 12 and 14 accept either outcome. The first option keeps the boundary meaningful.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-82 — After D-019, a simple command of redirections only has an empty matching text for allow rules, and its suggested rule `Bash()` is one that §2 rejects, outside the cases of "Rules that cannot be written"
+- **Severity:** minor
+- **Refs:** C001-REQ-0749, C001-REQ-0727, C001-IF-011
+- **Evidence:**
+  - "is made of the words / that §4.3 leaves for that purpose, from the first of them to the subcommand's last word" — `permission-rules.md:319-320`
+  - "`Tool()` (empty specifier), an unbalanced `(`, text after the closing `)`, or a tool name that / does not match is a parse error" — `:43-44`
+  - "because a path / or a Bash matching text that the rule would name holds a `(` or `)` that does not balance." — `:1297-1298`
+- **Why it matters:**
+  - `> out.txt`, `< in.txt >> log` and a here-document with no command are simple commands, and therefore subcommands (§4.2). They have no words, so their matching text for allow rules is empty; "Empty matching text" (`:373-376`) covers only the deny and ask side.
+  - Such a subcommand is not read-only, because it has no command name. Item 1 of §9 then gives `Bash()`, which §2 rejects.
+  - The general wording of C001-REQ-0749 ("can be written under the rule grammar") excludes the call, but §9 and the C001-T-133 code note describe parentheses only, and nothing says whether `Bash(*)` or a bare `Bash` allow rule approves it.
+  - Under the approved §4.4, the text was the source text `> out.txt`.
+- **Suggested fix (owner: architect):**
+  - In §4.4 "Empty matching text", state what such a subcommand is for allow rules and the read-only set. Recommended: no subcommand at all, so that §4.6 alone decides by its targets.
+  - Widen "Rules that cannot be written" to any rule whose text does not parse back to the same rule.
+  - Add a row to C001-TS-0747 or C001-TS-07512.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"); follow-ups CR-94 and CR-95
+
+### CR-83 — Deny and ask rules that name a redirection matched under the approved §4.4 and now match nothing, without a warning
+- **Severity:** minor
+- **Refs:** C001-REQ-0728, C001-REQ-0723, C001-IF-011
+- **Evidence:**
+  - Approved: "The subcommand's source text after §4.3, with leading and trailing white space removed and every / run of unquoted white space reduced to one space; quotes and escapes are kept as written." — `411265b:10-spec/50-interfaces/permission-rules.md:110-111`
+  - Now: "§4.6 checks their targets instead. A deny or ask rule therefore matches a / subcommand whatever redirections it carries." — `permission-rules.md:334-335`
+- **Why it matters:**
+  - Rules such as the deny rule `Bash(curl * > *)` or the ask rule `Bash(*2>&1*)` matched before. Now text 1 holds no redirection, and text 2 matches only a quoted `">"`. The calls they stopped are approved by the mode or an allow rule.
+  - That widens approvals outside the D-013 and D-027 exceptions.
+  - No warning tells the user: C001-REQ-0723 names only Write, Glob and Grep path rules and `param:value` allow rules.
+- **Suggested fix (owner: architect; spec writer for the parity row):**
+  - Warn with `permissions.rule_never_matches` for a Bash deny or ask specifier that holds an unquoted redirection operator. Otherwise, state the change in §4.4 and in the parity row of C001-REQ-0728, with the advice to write Edit and Read rules for targets.
+  - Add a row to C001-TS-0732.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-84 — The repository walk stops at any `.git` entry, while git goes on to test the directory itself as a bare repository when `.git` is a directory that it rejects
+- **Severity:** minor
+- **Refs:** C001-REQ-0734, C001-REQ-0735, C001-TS-07532, C001-IF-011
+- **Evidence:**
+  - "when the directory is named `.git`, or holds an entry named `.git` (a directory, a file or a / link), the repository is found through a `.git` entry: the walk ends and items 4 and 5 apply;" — `permission-rules.md:645-646`
+  - "This is git's own order, `.git` before the directory itself." — `:651`
+  - "so a folder that git would not take costs a prompt, never an approval." — `:655-656`
+- **Why it matters:**
+  - Git uses `DIR/.git` only when it is a valid git directory or a `gitdir:` file. When `.git` is a directory that git rejects (for example empty, or without `HEAD`), git goes on to test `DIR` itself as a bare repository (`setup.c`, `setup_git_directory_gently_1`).
+  - With an empty `x/.git/` present, a model in mode `acceptEdits` can write `x/HEAD`, `x/objects/…`, `x/refs/…` and `x/config`, none of them protected. `git -C x status` is then approved: the walk ends at `x/.git`, whose path holds a `.git` component, while git reads `x/config`.
+  - The attack needs a `.git` directory that already exists and that git rejects; the model cannot create one without a prompt (§6). Hence minor, but the claims "git's own order" and "never an approval" do not hold for this case.
+- **Suggested fix (owner: architect; test designer):**
+  - In item 3, end the walk at a `.git` directory only when it holds a `HEAD` entry. Otherwise test the directory itself for `HEAD`, as for a folder without `.git` (stricter).
+  - Add a row to C001-TS-07532.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-85 — C001-TS-07533's bare repository has no work tree, so `git status` never reaches `core.fsmonitor`; C001-TS-07532 row 8 needs an HTTP git remote behind the proxy
+- **Severity:** minor
+- **Refs:** C001-TS-07533, C001-TS-07532, C001-AC-0735.1
+- **Evidence:**
+  - "\"/work/proj/x/config\", whose \"core.fsmonitor\" names a program that creates the file \"/work/proj/marker\"" — `acceptance.md:1372`
+  - "And the file \"/work/proj/marker\" did not exist when the callback was asked" — `:1375`
+  - "the repository was cloned with \"--filter=blob:none\" from a remote behind the recording proxy" — `:1359`
+- **Why it matters:**
+  - In a bare repository, `git status` stops with "this operation must be run in a work tree" before it reads the index. `core.fsmonitor` therefore runs only if `x/config` also sets `core.worktree`.
+  - As written, the marker check holds whatever the engine does, and the test-first run cannot show that the program runs (`permission-rules.md:704-707`).
+  - Row 8 needs an HTTP git server with partial-clone filters behind the recording proxy, on three systems. A partial clone from a local `file://` remote gives the same `config` and `.promisor` files, and since the callback denies, the proxy assertion adds nothing.
+- **Suggested fix (owner: test designer):**
+  - Add to the Given "`core.worktree` names `/work/proj/x`", and state the content of `x/HEAD` (`ref: refs/heads/main`).
+  - Clone row 8 from a `file://` remote with `uploadpack.allowFilter`.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-86 — The partial-clone residual of §6.1 contradicts the absolute statement of C001-REQ-0735 and was accepted without P-01; repository includes can be treated as not read-only instead
+- **Severity:** minor
+- **Refs:** C001-REQ-0735, C001-IF-011
+- **Evidence:**
+  - "THE permission engine SHALL NOT approve through the read-only command set any command or `git` subcommand that makes a network call, every `git` subcommand in a repository that is a partial clone included." — `requirements.md:324`
+  - "A partial clone whose promisor remote only an included or user-level git configuration file names, and whose `objects/pack/` holds no `.promisor` file, is not recognised, so its fetches run with read-only `git` subcommands" — `architecture.md:251`
+  - "Includes and user-level settings are / not followed (§6.1, Network)." — `architecture.md:806-807`
+- **Why it matters:**
+  - The SHALL NOT rests on the constitution's rule that a built-in default is no user approval for a network call. The architect accepts a case in which it fails, and P-01 did not decide it; CR-12 is the precedent.
+  - The same text-based design can close the gap cheaply. A repository `config` that holds an `[include` or `[includeIf` section header makes git not read-only, which costs a prompt only in such repositories.
+- **Suggested fix (owner: architect):** add that test to item 5 and drop the residual sentence. Otherwise, record P-01's acceptance and qualify the rationale of C001-REQ-0735.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-87 — C001-REQ-0773 is realized by no component and is missing from the C001-IF-011 register row, which also lacks C001-COMP-016
+- **Severity:** minor
+- **Refs:** C001-REQ-0773, C001-COMP-005, C001-COMP-016, C001-IF-011
+- **Evidence:**
+  - C001-COMP-005 Realizes ends with "… C001-REQ-0771, C001-REQ-0772, C001-REQ-0914" — `architecture.md:84`
+  - C001-COMP-016 Realizes: "… C001-REQ-0524, C001-REQ-0736, C001-REQ-0738, C001-NFR-002, C001-NFR-015" — `architecture.md:183`; Interfaces: "C001-IF-011 (§8, session query)" — `:184`
+  - "| C001-IF-011 | Permission rules, Bash analysis and fixed lists | Conventions | permission-rules.md | C001-COMP-005 | …" ending "REQ-0772, REQ-0822, REQ-0823, REQ-0834 |" — `10-spec/50-interfaces/README.md:22`
+- **Why it matters:**
+  - D4: no component realizes C001-REQ-0773. C001-COMP-016 was given C001-REQ-0736 and 0738 for the session query, whose behaviour is C001-REQ-0773, the requirement split from 0738 for D-021 and D-022.
+  - The register row names neither C001-REQ-0773 nor C001-COMP-016, which provides part of §8. The planner maps tasks through components.
+  - This is the same kind of gap as CR-54.
+- **Suggested fix (owner: architect):**
+  - Add C001-REQ-0773 to C001-COMP-005 and C001-COMP-016.
+  - Keep C001-REQ-0736 and 0738 on C001-COMP-016 only if it realizes another part of them.
+  - Add C001-REQ-0773 and C001-COMP-016 to the README row.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-88 — C001-DOD-007 still requires every CAP-07 scenario on all three systems and names neither the new OS tags nor Git Bash
+- **Severity:** minor
+- **Refs:** C001-DOD-007, C001-TS-07537, C001-TS-07542
+- **Evidence:**
+  - "Every acceptance scenario of C001-CAP-07 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@case-insensitive-fs` examples on Windows and macOS and the `@case-sensitive-fs` examples on Linux" — `10-spec/70-dod.md:55`
+  - "`@linux`, `@macos` and `@windows` = the examples / run on that operating system's job only" — `acceptance.md:44-45`
+- **Why it matters:**
+  - O2: the revision adds scenarios and examples that run on one system only:
+    - C001-TS-07536, 07537 and 07542 are tagged `@windows`;
+    - C001-TS-07511 to 07514, 07538, 07540 and 07541 have examples tagged `@linux`, `@macos` or `@windows`.
+  - The evidence statement of C001-DOD-007 still requires each scenario on all three systems.
+  - The `@windows` examples need Git Bash, while C001-NFR-015 also runs a Windows job without it. C001-DOD-005 names its `@windows-no-gitbash` tag (`70-dod.md:53`).
+- **Suggested fix (owner: spec writer):** add "the `@linux`, `@macos` and `@windows` examples on that system only, the `@windows` ones in the Windows job with Git Bash".
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-89 — C001-REQ-0732 ignores every safe-list assignment, while C001-IF-011 §4.3 keeps one with a non-literal value, and keeps a subcommand made of assignments only
+- **Severity:** minor
+- **Refs:** C001-REQ-0732, C001-AC-0732.1, C001-IF-011
+- **Evidence:**
+  - "SHALL ignore only assignments to variables of the documented safe-variable list, so that a subcommand with any other leading assignment is not read-only and matches only an allow rule whose specifier equals" — `requirements.md:295`
+  - "all are removed when each of them assigns a §4.5 name / a literal value (no `$`, backquote, `$(`, `<(`, `>(`). Otherwise, and also when the / subcommand consists of assignments only, the subcommand **keeps its leading assignments**" — `permission-rules.md:264-266`
+- **Why it matters:**
+  - In two cases §4.3 keeps a safe-list assignment that the statement ignores:
+    - `LANG=$X make`: by the statement `Bash(make)` approves it; by the interface only the exact rule does;
+    - `LANG=C` alone: by the statement nothing is left; by the interface it gets `Bash(LANG=C)` (`architecture.md:532-536`).
+  - The first case predates the revision, but the statement was rewritten in it. The stricter interface is right.
+- **Suggested fix (owner: spec writer):** "SHALL ignore only assignments of a literal value to variables of the documented safe-variable list, when a command name follows them, so that any other subcommand that starts with assignments is not read-only and matches only an allow rule whose specifier equals its whole matching text …".
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status"); follow-up CR-93
+
+### CR-90 — C001-IF-011 §11 attributes every task assignment to P-01 and omits two shared code points that order C001-T-133 against the path-resolution task
+- **Severity:** minor
+- **Refs:** C001-REQ-0749, C001-REQ-0727, C001-REQ-0728, C001-IF-011
+- **Evidence:**
+  - "the sections whose code / notes describe its change, and the task that makes it, as P-01 scheduled them:" — `permission-rules.md:1620-1621`
+  - "- **Answer:** Exact rule for the construct (Recommended)" — `questions-log.md:968`; also "Repository check in engine (Recommended)" — `:994` and "Close the cheap forms (Recommended)" — `:1018`
+  - "`permission/engine.rs` › `Inner::suggestions` for D-012 (C001-T-133) and D-027 / (path-resolution task)." — `permission-rules.md:1655-1656`
+- **Why it matters:**
+  1. P-01's answers name no task for D-027. The tasks of D-035 and D-036 appear only in the `change.md` summaries, not in the Round 35 answers. The planner should know which assignments are the architect's.
+  2. The shared-code paragraph omits two shared points:
+     - `SubCommand::matching_text`, which D-013 changes in C001-T-133 (`:1508-1509`) and D-019 changes in the path-resolution task (`:454-455`);
+     - `matcher.rs`: `approved_by_rules` for D-013 and D-027, and `restriction_matches` for D-030 and D-036.
+  3. Scenarios of C001-T-133 depend on the words-only text of D-019: C001-TS-07509 row 2 (a run of white space) and C001-TS-07511 rows 1 and 6 (`… > /tmp/x`). If C001-T-133 comes first, it must build that text itself or wait for the other task.
+- **Suggested fix (owner: architect):**
+  - Reword the preamble: "… as P-01 scheduled them; D-027, D-035 and D-036 assigned by the architect, for the planner to confirm".
+  - Add the two shared-code points and an order note.
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### CR-91 — Two passages still describe an intermediate state: §5 item 1 replaces an "earlier rule" that no approved text holds, and the `suggestions` doc comment names the exact match for kept assignments only
+- **Severity:** minor
+- **Refs:** C001-IF-011, C001-IF-001, C001-REQ-0749
+- **Evidence:**
+  - "This definition replaces, for the words outside subcommands, the earlier / rule of this section that every parameter expansion there excluded the command" — `permission-rules.md:793-794`
+  - "For a Bash call the update holds a `Bash` rule for each / subcommand not yet approved, which for a subcommand that keeps its leading assignments is its whole text, / matched exactly (C001-IF-011 §4.3)" — `10-spec/50-interfaces/oxigent-api.md:463-465`
+- **Why it matters:**
+  1. No approved text holds that earlier rule: the approved §5 (`411265b`) has none. It existed only in an intermediate draft of this revision, so the sentence points nowhere; architecture §6.2 keeps that history.
+  2. The doc comment omits two cases:
+     - the exact match of evaluating constructs and subcommands (D-027);
+     - one target rule per possible directory (D-026).
+- **Suggested fix (owner: architect):**
+  - Delete the sentence, or point it to architecture §6.2.
+  - Extend the doc comment: "… and for an evaluating construct or subcommand (C001-IF-011 §4.2) its matching text, matched exactly; a relative target gets one rule per directory the shell can be in".
+- **Status:** resolved at the 2026-12-04 fix verification (table "Fix verification of CR-76 to CR-91 — status")
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | pass: C001-US-0704 and 0705 are P-03 stories, C001-US-0706 a P-02 story |
+| stories | S2 Value or outcome stated | pass |
+| stories | S3 INVEST | pass: C001-US-0705 (size M) gains one requirement; the growth of C001-US-0704 is a sizing matter for the plan |
+| stories | S4 At least one requirement per story | pass: TR-01 74 of 74 |
+| stories | S5 Out of scope stated where a neighbour exists | pass: unchanged; C001-REQ-0773 belongs to the file-access boundary of C001-US-0705 |
+| stories | S6 Traces to the ideation | pass: C001-GOAL-03, RC-26 |
+| requirements | R1 Singular outcome | CR-78 |
+| requirements | R2 Testable | pass: every changed statement has scenarios with observable outcomes; the gaps are at scenario level (CR-81, CR-85) |
+| requirements | R3 Unambiguous | CR-82 |
+| requirements | R4 Correct EARS pattern | pass: event-driven 0726 to 0728, 0730 to 0733, 0736 to 0738, 0749, 0773; unwanted-behaviour 0729; ubiquitous 0734, 0735, 0742 |
+| requirements | R5 Implementation-free | pass: crate and function names stay in the code notes of C001-IF-011 |
+| requirements | R6 Complete | CR-76, CR-82 |
+| requirements | R7 Consistent | CR-77, CR-83, CR-89 |
+| requirements | R8 Feasible | CR-80 |
+| requirements | R9 Necessary | pass: each change traces to a defect and an answer of Rounds 29 to 35 |
+| requirements | R10 Measurable values carry units and limits | pass: 64 levels (not below 16), 10 000 ms, 10 000 characters, 2 MiB |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent | pass: C001-REQ-0773 is Must under the Must story C001-US-0705; C001-REQ-0749 stays Should |
+| NFRs | N1 ISO 25010 category | pass: C001-NFR-009 (linked, unchanged) |
+| NFRs | N2 Metric with unit | pass |
+| NFRs | N3 Threshold set | pass |
+| NFRs | N4 Feasible method and environment | pass: the nesting bound is tested by scenarios (C001-TS-07520), whose gap is CR-80 |
+| NFRs | N5 Covered by a DoD item | pass: C001-DOD-024 |
+| acceptance | A1 Every requirement has an AC, every AC a scenario | CR-78 |
+| acceptance | A2 Scenarios observable and concrete | CR-81, CR-85 |
+| acceptance | A3 One behaviour per scenario | pass: within each outline the rows vary only the input |
+| acceptance | A4 Error and abuse cases present | CR-76, CR-77 |
+| acceptance | A5 `n/a` cells justified | pass: the new cells are filled or follow the existing reasons; placement note `acceptance.md:2761-2765` |
+| domain, interfaces, architecture | D1 Entities with attributes, owner and invariants | n/a: no entity changed; the seven new glossary terms agree with C001-IF-011 |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-77 (state machine §3 has no row for a target whose file cannot be determined) |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-76, CR-82, CR-84, CR-91 |
+| domain, interfaces, architecture | D4 Components with responsibilities and requirements | CR-87 |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-79, CR-86, CR-90 |
+| DoD and index | O1 Every REQ and NFR covered | pass: C001-DOD-007 covers C001-REQ-0701...0773; TR-05 at 100 % |
+| DoD and index | O2 Evidence types fit the statements | CR-88 |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | pass: only the counts and the count note changed |
+| plan | P1 to P7 | n/a: 10-spec review; the plan update follows |
+
+### G2 readiness (this revision)
+**Not ready.** CR-76 is a blocker under Q-revisionbound-01 ("Keep going in this revision"): a write to a protected path with no prompt, found in this review, is still unspecified.
+
+- **Before the re-approval:**
+  - CR-76, with Q-dupredirect-01;
+  - CR-77 to CR-80, with Q-subscripttest-01 for CR-79;
+  - CR-81 to CR-91 are recommended. Each is a small edit; CR-86 needs P-01 only if the architect keeps the residual.
+- **For the plan update:**
+  - map C001-TS-07508 to 07542 to test cases (TR-08);
+  - a task for C001-REQ-0773 (TR-06), adjusted to its split if CR-78 is applied;
+  - the two new tasks, and the order of C001-T-133 against the path-resolution task (CR-90);
+  - the leftovers of check 6;
+  - the shared temporary-file names and the `\\localhost\C$` dependency of check 3.
+- D-012, D-013 and D-019 to D-036 stay open in `change.md` until they are fixed in code.
+- Earlier findings keep their last recorded status.
+
+### Fix verification of CR-76 to CR-91 (2026-12-04)
+
+**Scope.** This sub-section verifies the fixes for CR-76 to CR-91 of "Revision re-review — D-012, D-013, D-019 to D-036 (2026-12-04)". It also reviews the text changed for them, with the IDs linked to that text. P-01's answers in Rounds 37 and 38 are taken as final: Q-dupredirect-01, Q-subscripttest-01 and Q-bypassunresolved-01. The IDs added for this verification are appended at the end of the frontmatter list, from C001-REQ-0774 on. The set comprises:
+- the fixes:
+  - the statements of C001-REQ-0723, 0729, 0732, 0736 and 0773, and the new C001-REQ-0774;
+  - the rationales of C001-REQ-0706, 0727, 0728, 0734, 0735 and 0738;
+  - the titles of C001-AC-0729.1 and 0736.1, and the new C001-AC-0774.1;
+  - the rows added to C001-TS-0711, 0712, 0732, 0747, 07508, 07511, 07512, 07515, 07516, 07520, 07532 and 07534;
+  - C001-TS-07533;
+  - C001-TS-07537, 07540, 07541 and 07542 after the split, and the new C001-TS-07543 and 07544;
+  - the coverage table and its placement note;
+  - C001-IF-011 §2, §3, §4.1, §4.2, §4.4, §4.6, §5 "Repository check", §8 "Git Bash paths without a drive", §9 and §11;
+  - C001-IF-001 §8 (the `suggestions` doc comment);
+  - state machine §3;
+  - C001-COMP-005, C001-COMP-016, and architecture §6.1 and §6.2;
+  - the C001-IF-011 row of `50-interfaces/README.md`;
+  - C001-DOD-007, C001-US-0705 and the `00-index.md` counts;
+  - the D-037 entry of `change.md`, and questions-log Rounds 37 and 38;
+- the linked IDs, read for consistency:
+  - C001-REQ-0703, 0705, 0715, 0741 and 0749;
+  - C001-AC-0706.1 and C001-AC-0723.1;
+  - C001-AC-0732.1 with C001-TS-0742, 0743 and 07509;
+  - C001-TS-0739 and 07535;
+  - C001-INV-07;
+  - the glossary terms "Subcommand", "Matching text" and "Mount table (Git Bash)".
+
+Not in the set:
+- 20-plan, which the planner updates in parallel.
+- Every finding other than CR-76 to CR-91. Each keeps its last recorded status.
+
+Known, not findings (brief):
+- TR-06 for C001-REQ-0774, until the planner adds it to C001-T-134.
+- Leftovers in the plan files.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 1 error, 0 warnings. The error is TR-06, "C001-REQ-0774 is implemented by no task" (`requirements.md:369`), which is known.
+- `sdd trace 001`:
+  - TR-01 to TR-05, TR-07, TR-08 and TR-11 are at 100 % (74 US, 459 REQ, 459 AC with scenarios, 16 NFR, 1011 TS mapped, 135 tasks);
+  - TR-06 is at 458 of 459; "open items: 4";
+  - the index counts equal the trace: 459 REQ, 459 AC and 1011 TS; C001-CAP-07 has 74 REQ and 142 TS (`10-spec/00-index.md:64, 104-107`).
+- `git diff 411265b` of `10-spec/` and `change.md`, and `git show 411265b:` of `permission-rules.md` for the approved §2 and §4.4. I identified the fixes by comparing the current text with the quotes of CR-76 to CR-91.
+- No source code read.
+
+**Limitations.**
+- **Shell behaviour** rests on knowledge of bash's `redir.c`, not on a run:
+  - `[N]>&WORD` becomes `&>WORD` when the descriptor is 1, whether written or not;
+  - `N>&WORD` (N not 1) and `<&WORD` with a WORD that is not digits are refused as an ambiguous redirect.
+
+  What zsh does with `1>&WORD` was not checked; the engine checks the write in every case.
+- **git:** whether `git status` runs `core.fsmonitor` while the index file does not exist yet (C001-TS-07533) was read from git's index loading, not run. The test-first run of C001-T-135 will show it.
+- **brush-parser:** how brush-parser 0.5.0 represents `>&WORD` is taken from the code note (`permission-rules.md:613-626`), not checked.
+
+### Fix verification of CR-76 to CR-91 — status
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-76 | blocker | resolved | §4.6 lists "`[N]>&WORD` other than a duplication (write, below)" (`permission-rules.md:542`) and states "**Write:** `[N]>&WORD` with any other literal value is a write of the file WORD, checked as an Edit call and suggested (§9 item 2) like `&>WORD`" (`:564-565`). Duplications are defined as digits, digits followed by `-`, or `-` (`:562-563`), and "A WORD that is not a literal word cannot be resolved" (`:571`). §9 item 2 names the form (`:1478-1479`), with the example `make >&/tmp/x` (`:1500-1501`). There is a test-first code note (`:613-626`), a §11 row "C001-T-134, test first" (`:1817`), the defect D-037 (`change.md:52`) and a rationale bullet in C001-REQ-0736 (`requirements.md:336`). New rows: C001-TS-07534 row 11 (`acceptance.md:1483`); row 7 of each block of C001-TS-07511 (`:2177, 2188, 2199`); C001-TS-0747 row 7, `echo hi >&2` (`:1452`); C001-TS-07508 row 5 (`:788`); C001-TS-07512 row 4 (`:2228`) |
+| CR-77 | major | resolved by P-01's answer | P-01: "Bypass approves them, as built" (`questions-log.md:1086`). The statement of C001-REQ-0706 is unchanged (`requirements.md:71`); its rationale says these calls "are approved too" (`:72`). C001-REQ-0729 now reads "unless a deny rule matches the whole command text or the permission mode is `bypassPermissions`" (`:268`), and C001-REQ-0736 "unless the permission mode is `bypassPermissions`, the ask outcome for each such target whose file cannot be determined" (`:332`), with a bypass bullet (`:334`). Interface: §4.1 (`permission-rules.md:109-111`); §4.6 "In every mode but `bypassPermissions`" (`:595-605`) and its as-built note (`:607-611`); §8 item 6, no longer circular: "Such a target reaches the ask outcome in every mode except `bypassPermissions`, where C001-REQ-0706 approves it unless a deny or ask rule matches the command or another part of it" (`:1247-1249`); §9 (`:1642-1644`). State machine: the edge "Mode --> AskOutcome : Bash command unparseable or target file undetermined, mode not bypassPermissions" (`state-machines.md:135`), the rows at `:156, 158, 161, 162` and the note at `:177-179`. Architecture: the §6.1 bypass row (`architecture.md:254`) and §6.2 (`:889-903`). Scenarios: C001-TS-0711 rows 4 and 5 run silently and C001-TS-0712 rows 3 and 4 are denied (`acceptance.md:215-216, 231-232`), with the note at `:234-240`. Consistency: check 1 |
+| CR-78 | major | resolved | The statement of C001-REQ-0773 now covers `~` only (`requirements.md:363`). Its rationale reads "Split (critic CR-78): the relative-path clause is dropped, as C001-REQ-0734 (path operand) and C001-REQ-0736 (target) state it, … and the Git Bash mount table is C001-REQ-0774" (`:364`). C001-REQ-0774 (`:369-375`) has C001-AC-0774.1 with C001-TS-07537, 07542, 07543 and 07544 (`acceptance.md:1800-1880`). The C001-REQ-0736 coverage row lists C001-TS-07528, 07529 and 07530 (`:2831`), and the placement note names their rows (`:2888-2890`). C001-US-0705 lists both requirements (`stories.md:61`). New: CR-92, CR-96 |
+| CR-79 | major | resolved | Item 3 of "Evaluating subcommands" now needs "its command name is a **builtin that takes a variable name**" (`permission-rules.md:231`) and states: "External programs evaluate no shell subscript, and the test does not apply to any command outside the list" (`:238-239`). The `for` list test stays (`:242-243`). Example rows are at `:266-268` and the code note at `:284-286`. C001-TS-07515 rows 13 and 14 (`sed`, `awk`) run silently (`acceptance.md:711-712`), and C001-TS-07516 row 7 is `declare` (`:741`). The architecture's cost statement is corrected (`architecture.md:813-818, 833-839`), and so is the C001-REQ-0727 rationale (`requirements.md:249`) |
+| CR-80 | major | resolved | "**Counted over the whole analysis** (critic CR-80). The levels add up across the texts that the analysis parses." (`permission-rules.md:119-120`). The test-first list adds "64 levels inside each of `MAX_DEPTH` nested substitutions", and the bound test holds "also when they are spread over nested substitutions" (`:142-150`). C001-TS-07520 rows 16 and 17 put 81 levels over two texts and ask, on a 2 MiB stack in a debug build (`acceptance.md:907-908, 915-919`). §6.2 records the rejected alternative (`architecture.md:843-847`) |
+| CR-81 | minor | resolved | "A subshell `( … )`, a group `{ …; }` and an `if` command, from `if` to its `fi` with its `then`, `elif` and `else` parts, each count exactly one level." (`permission-rules.md:126-127`). The scan "counts `if` once up to its `fi`" (`:147`). The note to C001-TS-07520 cites this for rows 10 to 15 (`acceptance.md:914-915`) |
+| CR-82 | minor | resolved | For allow rules and the read-only set, "a simple command made of redirections only, with no word and no assignment, is **no subcommand**" (`permission-rules.md:429-430`; §4.2 at `:165-167`), and "§9 never suggests `Bash()`, which §2 rejects" (`:441-442`). §2 bare rules: `:55-62`. §9 exclusions: `:1432-1433, 1636-1637`. A rule now "**cannot be written** when its text form does not parse back, under §2, to the same rule" (`:1669`). Rows: C001-TS-0747 rows 8 and 9 (`acceptance.md:1453-1454`) and C001-TS-07512 row 5 (`:2229`). New: CR-94, CR-95 |
+| CR-83 | minor | resolved | C001-REQ-0723 adds "or a Bash rule has a specifier that names a redirection (C001-IF-011 §3)" (`requirements.md:212`). §3: "A Bash rule of any behaviour whose specifier names a redirection is ignored with the same warning", decided by parsing the specifier, with the cases that are kept (`permission-rules.md:86-99`). The code note is at `:521-528` and the shared code `never_matches` at `:1837`. Rows: C001-TS-0732 rows 5 and 6 (`acceptance.md:570-571`); C001-TS-07515 asserts that none of its rules gives the warning (`:695`). §6.2 records the rejected alternatives (`architecture.md:861-869`) |
+| CR-84 | minor | resolved | Item 3 of the walk: "when the directory is named `.git` and holds an entry named `HEAD`, or holds an entry named `.git` that is a file, a link, or a directory holding an entry named `HEAD`" (`permission-rules.md:769-771`), and "A `.git` directory without `HEAD` does not end the walk (critic CR-84)" (`:776-777`). The remaining case is left to RK-6 (`:785-787`). There is an example row (`:833`) and C001-TS-07532 row 10 (`acceptance.md:1403`) |
+| CR-85 | minor | resolved | The Given of C001-TS-07533 now sets `x/HEAD` "holding "ref: refs/heads/main"" and a `config` "whose "core.worktree" is "/work/proj/x"" (`acceptance.md:1422`), with the reason at `:1428-1429`. C001-TS-07532 row 8 clones "from a "file://" remote with "uploadpack.allowFilter" set" (`:1401`) |
+| CR-86 | minor | resolved | C001-REQ-0735 rationale: "Included configuration (critic CR-86): a repository whose configuration includes other files (`[include`, `[includeIf`) is not read-only either" (`requirements.md:325`). Item 5: "whose text contains `promisor`, `partialclone` or `[include`" (`permission-rules.md:800-801`). The §6.1 Network row no longer holds the residual (`architecture.md:251`), and §6.2 states "the residual of §6.1 is dropped and C001-REQ-0735 holds as stated" (`:876-877`). C001-TS-07532 rows 11 and 12 (`acceptance.md:1404-1405`). The remaining user-level case is in check 5 |
+| CR-87 | minor | resolved | C001-COMP-005 Realizes "… C001-REQ-0773, C001-REQ-0774, C001-REQ-0914" (`architecture.md:84`). C001-COMP-016 Realizes "… C001-REQ-0524, C001-REQ-0773, C001-REQ-0774, C001-NFR-002, C001-NFR-015", without C001-REQ-0736 and 0738 (`:183`). The README row names the providers "C001-COMP-005; C001-COMP-016 (§8, session query)" and lists REQ-0773 and REQ-0774 (`50-interfaces/README.md:22`) |
+| CR-88 | minor | resolved | C001-DOD-007 now reads "and the scenarios and examples tagged `@linux`, `@macos` or `@windows` on that system only, the `@windows` ones in the Windows job with Git Bash", and covers C001-REQ-0701...0774 (`70-dod.md:55`) |
+| CR-89 | minor | resolved | C001-REQ-0732: "SHALL ignore only assignments of a literal value to variables of the documented safe-variable list, when a command name follows them and every leading assignment of the subcommand is such an assignment" (`requirements.md:295`). This equals §4.3 item 1 (`permission-rules.md:308-311`). New: CR-93 |
+| CR-90 | minor | resolved | §11 now separates "**P-01:**" from "**The architect**, confirmed by the planner (`20-plan/handoff.md`)" (`permission-rules.md:1779-1789`). The shared code adds `SubCommand::matching_text`, and `approved_by_rules` and `restriction_matches` of `matcher.rs` (`:1822-1830`). "**Order of the tasks.**" states both scenario dependencies (`:1842-1853`). §6.2 records the order and the rejected alternatives (`architecture.md:879-885`) |
+| CR-91 | minor | resolved | The "earlier rule" sentence is gone from §5: "earlier" no longer occurs in `permission-rules.md`. The doc comment adds the evaluating constructs and subcommands, "matched exactly", and "a relative target getting one rule per directory the shell can be in" (`oxigent-api.md:459-469`) |
+
+### Fix verification of CR-76 to CR-91 — summary
+Findings still open in the reviewed set after this verification:
+
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 0 | 5 | 0 |
+
+- CR-76 to CR-91 are resolved. For CR-77, P-01 kept the built behaviour, so the requirements were narrowed instead of C001-REQ-0706.
+- The 5 new findings are all minor and none needs P-01:
+  - CR-92 and CR-94: spec writer;
+  - CR-93: test designer;
+  - CR-95 and CR-96: architect.
+
+### Fix verification of CR-76 to CR-91 — checks
+1. **Q-bypassunresolved-01 across the spec.** Every place reads the same way:
+   - in `bypassPermissions`, a command that cannot be parsed or nests past the bound, and a target that cannot be resolved, are approved unless a deny or ask rule matches the command or another part of it;
+   - in every other mode they reach the ask outcome, and neither allow rules, the read-only set nor the mode can approve them.
+
+   Checked against the linked IDs:
+   - C001-REQ-0715: bypass approves at step 3. In the other modes, the ask outcome comes from the strictest-of rule of C001-REQ-0736 and the exception of C001-REQ-0729, which steps 4 and 5 cannot lift. No step text needs a change.
+   - C001-REQ-0749: "Only a mode change could approve these" (`requirements.md:465`) still holds.
+   - C001-INV-07: "A matching deny rule denies the call whatever the mode" (`domain-model.md:204`) holds. No rule can match a file that cannot be determined, and a deny rule on the whole text of an unparseable command still denies (C001-TS-0712 row 4).
+   - The AskRules row applies "in every mode, `bypassPermissions` included" (`state-machines.md:158`), as C001-REQ-0706 requires.
+   - `>&$FD` cannot be resolved, so bypass approves it like `> $OUT`.
+
+   Not raised: two summaries say "asks" without naming the mode. They are C001-COMP-005 ("a word whose file cannot be determined asks", `architecture.md:83`) and the §6.1 row "User files outside the project" ("asking when that file cannot be determined", `:246`). The `bypassPermissions` row of the same table states the exception (`:254`), and C001-IF-011 governs.
+2. **`>&WORD` against bash.** bash turns `>&WORD` into `&>WORD` for descriptor 1, written or not, so "With no number, or the number 1" (`permission-rules.md:565`) is right. Other numbers and `<&WORD` are ambiguous redirects in bash, so the engine's extra checks only cost prompts. zsh's `>&p` (coprocess) is checked as a write of the file `p`, which is stricter; not raised. The as-built differences (`:619-626`) are code matters for C001-T-134.
+3. **CR-82 behaviour.** In mode `acceptEdits`:
+   - `> out.txt` alone now asks (C001-TS-0747 row 9);
+   - `make && > out.txt` under `Bash(make)` runs silently (row 8).
+
+   Both follow from §4.2 and §4.4. The record of the narrowing is CR-95, and the glossary term is CR-94.
+4. **The CR-83 parse test and the suggested rules.** Every exact rule that §9 suggests for a construct falls into one of three groups:
+   - it does not parse on its own and is kept: `Bash(for ((i = 0; i < 3; i++)))`, `Bash(case $((n)) in)`, `Bash([[ *)`;
+   - it parses with no redirection: `Bash((( n > 1 )))`, `Bash(coproc NAME)`;
+   - it is a here-string, which is excepted: `Bash(<<< $((n)))`.
+
+   So "No rule that §9 suggests is ignored by this check" (`permission-rules.md:98-99`) holds for the rows of C001-TS-07515 and 07516.
+5. **What CR-86 leaves.** §5 still leaves "a promisor remote that it names included" to the user's own configuration (`permission-rules.md:817-822`). Not raised: git writes a `.promisor` file with each pack it fetches from a promisor remote, so item 5 finds every partial clone that git made, and the user's git files are protected (§6).
+6. **The C001-REQ-0773 and C001-REQ-0774 split.** Three scenarios touch both requirements, and their notes say so (`acceptance.md:1717, 1772-1773, 1881-1884`):
+   - C001-TS-07538 Windows row 2;
+   - C001-TS-07542 (one session query for both);
+   - C001-TS-07543 row 5 (`~` after a failed query, placed under C001-AC-0774.1).
+
+   These cross-references are acceptable. The gap in the new statement is CR-92.
+
+### CR-92 — C001-REQ-0774 maps every Git Bash path without a drive through the mount table, while C001-IF-011 exempts `/dev` and `/proc`, so C001-TS-07543 rows 1 and 2 and C001-TS-07540 row 7 on Windows do not follow from it
+- **Severity:** minor
+- **Refs:** C001-REQ-0774, C001-AC-0774.1, C001-TS-07543, C001-TS-07540
+- **Evidence:**
+  - "WHILE the runtime runs on Windows, WHEN the permission engine checks a Bash path operand, redirection target or `tee` operand that is an absolute Git Bash path without a drive, also one that a leading `~` gives (C001-REQ-0773), THE permission engine SHALL check the Windows path that the session's Git Bash mount table gives for that path." — `10-spec/20-capabilities/CAP-07-permissions/requirements.md:371`
+  - "A path without a drive is an absolute Git Bash path that is neither a drive form (`/c/dir`), which keeps the mapping of C001-REQ-0525, nor a UNC form (`//host/share`)" — `requirements.md:372`
+  - "A path at or below `/dev` or `/proc` names no file on disk: apart from the three device paths of §4.6 that are no file accesses, it cannot be resolved. … The root entry `/` matches every path, so every such path maps." — `10-spec/50-interfaces/permission-rules.md:1194-1199`
+  - "| the session query succeeds | echo hi > /dev/tty | the call asks with no suggestion |" — `acceptance.md:1837`. In the every-platform block: "| the shell's HOME is the primary working directory | echo hi > /dev/null | the call runs silently |" — `acceptance.md:1759`
+- **Why it matters:**
+  - Read as written, the statement maps `/dev/tty` and `/dev/null` through the root entry to `<G>/dev/tty` and `<G>/dev/null`, which are files outside the working directories.
+  - Someone working from the requirement would then expect an Edit suggestion for C001-TS-07543 row 1, and a prompt for `echo hi > /dev/null` on Windows.
+  - The interface and the scenarios are right. The requirement was newly written in this fix pass, and neither its statement nor its rationale names `/dev` or `/proc`.
+  - Minor: C001-IF-011 §8 states the rule.
+- **Suggested fix (owner: spec writer):**
+  - End the statement with "…, a path at or below `/dev` or `/proc` excepted (C001-IF-011 §4.6, §8)".
+  - Add to the rationale: "`/dev/null`, `/dev/stdout` and `/dev/stderr` are no file accesses, and every other path at or below `/dev` or `/proc` cannot be determined (C001-IF-011 §8 "Git Bash paths without a drive", item 2)".
+- **Status:** fixed 2026-12-04 by the spec writer (C001-REQ-0774 statement and rationale); verified 2026-12-05: the statement ends "a path at or below `/dev` or `/proc` excepted (C001-IF-011 §4.6, §8)" (`requirements.md:371`), and the rationale holds "`/dev/null`, `/dev/stdout` and `/dev/stderr` are no file accesses, and every other path at or below `/dev` or `/proc` cannot be determined" (`requirements.md:372`)
+
+### CR-93 — The literal-value and command-name conditions that the CR-89 fix wrote into C001-REQ-0732 have no scenario
+- **Severity:** minor
+- **Refs:** C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509
+- **Evidence:**
+  - "SHALL ignore only assignments of a literal value to variables of the documented safe-variable list, when a command name follows them and every leading assignment of the subcommand is such an assignment" — `requirements.md:295`
+  - "`LANG=$X make`, `LANG=C` alone and `LANG=C FOO=bar make` keep all their assignments, so only `Bash(LANG=$X make)`, `Bash(LANG=C)` and `Bash(LANG=C FOO=bar make)` approve them" — `requirements.md:296`
+  - The only safe-list case of C001-AC-0732.1 is a literal value followed by a command: "When the model requests a Bash call "V=1 make release" / Then the call runs silently" — `acceptance.md:1055-1056`.
+  - C001-TS-0743 and C001-TS-07509 use names outside the list only (`PATH`, `IFS`, `LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NOT_ON_LIST`, `FOO`; `acceptance.md:1066-1096`). No CAP-07 scenario contains `LANG=`, `LC_ALL=` or `TZ=` (search of `acceptance.md`).
+- **Why it matters:**
+  - A4: no scenario tests the misuse that the new condition stops, a safe-list name whose value the analysis cannot see (`LANG=$X make` under `Bash(make)`). An engine that strips every safe-list assignment therefore passes C001-AC-0732.1.
+  - The condition was already in C001-IF-011 §4.3 before the fix, but the statement now promises it.
+- **Suggested fix (owner: test designer):**
+  - C001-TS-0743: add the rows `LANG=$X make release` and `LANG=C NOT_ON_LIST=1 make release`; under `Bash(make release)` the callback is asked for both.
+  - C001-TS-07509: add `Bash(LANG=C)` on `LANG=C` (runs silently) and `Bash(*)` on `LANG=C` (the callback is asked).
+- **Status:** fixed 2026-12-04 by the test designer; verified 2026-12-05: C001-TS-0743 rows 6 and 7 ("LANG=$X make release", "LANG=C NOT_ON_LIST=1 make release", `acceptance.md:1087-1088`, note `:1091-1093`) and C001-TS-07509 rows 14 and 15 (`Bash(LANG=C)` and `Bash(*)` on `LANG=C`, `:1116-1117`, note `:1125-1127`); TR-08 at 1012 of 1012
+
+### CR-94 — The glossary still defines every simple command as a subcommand, while after CR-82 a simple command of redirections only is no subcommand for allow rules and the read-only set
+- **Severity:** minor
+- **Refs:** C001-REQ-0727, C001-TS-0747, C001-IF-011
+- **Evidence:**
+  - "| Subcommand | One simple command of a Bash command line after splitting on `&&`, … at any nesting depth, …; each evaluating construct counts as one subcommand (C001-IF-011 §4.2; C001-REQ-0727, C001-REQ-0728). |" — `10-spec/40-domain/glossary-delta.md:121`
+  - "For allow rules and the read-only set, a simple command made of redirections only (no word, no assignment) is no subcommand" — `permission-rules.md:165-166`
+  - "SHALL approve the command only when it has at least one subcommand and each of its subcommands, … matches an allow rule or belongs to the read-only command set" — `requirements.md:248`
+  - "| acceptEdits | allow "Bash(make)" | make && > out.txt | the call runs silently |" — `acceptance.md:1453`
+- **Why it matters:**
+  - R3: with the glossary's definition, `make && > out.txt` has two subcommands. `> out.txt` matches no allow rule and is not read-only, so C001-REQ-0727 does not approve the command, which contradicts C001-TS-0747 row 8.
+  - Only §4.2 holds the exception; the rationale of C001-REQ-0727 does not mention it.
+- **Suggested fix (owner: spec writer):**
+  - Append to the glossary entry: "; for allow rules and the read-only command set, a simple command made of redirections only is no subcommand (C001-IF-011 §4.2, §4.4 "Empty matching text")".
+  - Name the case in the rationale of C001-REQ-0727 (critic CR-82).
+- **Status:** fixed 2026-12-04 by the spec writer; verified 2026-12-05: the glossary "Subcommand" adds "for allow rules and the read-only command set, a simple command made of redirections only is no subcommand (C001-IF-011 §4.2, §4.4 "Empty matching text")" (`glossary-delta.md:121`), and the C001-REQ-0727 rationale names the case (`requirements.md:249`)
+
+### CR-95 — Architecture §6.2 says that under the approved text only `Bash(> out.txt)` approved a command of redirections only; `Bash(*)` and a bare `Bash` allow rule did too, and no longer do
+- **Severity:** minor
+- **Refs:** C001-REQ-0727, C001-IF-011
+- **Evidence:**
+  - "Under the approved text only a rule that named the redirection, `Bash(> out.txt)`, approved it, and such a rule is now ignored (CR-83, next bullet)." — `10-spec/60-architecture/architecture.md:854-856`
+  - Approved text: "A bare tool name matches every call of that tool" — `411265b:10-spec/50-interfaces/permission-rules.md:55`. The matching text was "The subcommand's source text after §4.3" — `:110`, so `Bash(*)` matched `> out.txt`.
+  - Now: "and, like `Bash(*)`, approves no command without a subcommand, `> out.txt` alone among them" — `permission-rules.md:57-58`. Also: "`> out.txt` alone reaches the ask outcome in every mode but `bypassPermissions`, `acceptEdits` included." — `:434-435`
+- **Why it matters:**
+  - D5: the decision record understates what the change narrows, as the first cost sentence of CR-79 did.
+  - A user who has a bare `Bash` or `Bash(*)` allow rule, in mode `acceptEdits`, used to get `> out.txt` approved (the mode approved its write). That user is now asked, and with no callback the call is denied (C001-REQ-0703).
+  - The change is stricter and costs a prompt for a rare form (`: > out.txt` stays approvable), so the decision is the architect's to take. Only the record is wrong.
+- **Suggested fix (owner: architect):** replace the sentence with: "Under the approved text, `Bash(*)`, a bare `Bash` allow rule and `Bash(> out.txt)` approved it. Now none does: in mode `acceptEdits` it asks, and with no callback it is denied (C001-REQ-0703); `: > out.txt` stays approvable."
+- **Status:** fixed 2026-12-04 by the architect; verified 2026-12-05: "Under the approved text, `Bash(*)`, a bare `Bash` allow rule and `Bash(> out.txt)` approved it. Now none does: in mode `acceptEdits` it asks, and with no callback it is denied (C001-REQ-0703); `: > out.txt` stays approvable" (`architecture.md:856-858`)
+
+### CR-96 — The C001-IF-011 §11 table names the split requirement C001-REQ-0774 for D-021 but keeps C001-REQ-0738 for D-022, whose behaviour C001-REQ-0773 states
+- **Severity:** minor
+- **Refs:** C001-REQ-0773, C001-REQ-0774, C001-IF-011
+- **Evidence:**
+  - "| D-021 | C001-REQ-0774 | §8 "Git Bash paths without a drive" | C001-T-134 |" and "| D-022 | C001-REQ-0738 | §8 "`~` in Bash words" | C001-T-134 |" — `permission-rules.md:1801-1802`
+  - The rationale of C001-REQ-0773 starts "Tilde (defect D-022; Q-tildehome-01, 10-spec questions-log Round 32, fixed with D-021)" — `requirements.md:364`
+  - "D-022 under C001-AC-0773.1 and D-021 under C001-AC-0774.1, the requirements split from C001-REQ-0738 for them" — `acceptance.md:2887-2888`
+  - In `change.md`, D-021 has `ref: C001-REQ-0736` (`change.md:36`) and D-022 has `ref: C001-REQ-0738` (`:37`). So the D-021 row follows the requirement that states the behaviour, while the D-022 row follows the defect's ref.
+- **Why it matters:**
+  - The planner maps tasks to requirements through this table. Read as written, C001-T-134 fixes D-022 under C001-REQ-0738, whose other code change, for D-033, belongs to C001-T-135 (`requirements.md:356`).
+  - C001-REQ-0773 appears in no row of the table.
+- **Suggested fix (owner: architect):** change the row to "| D-022 | C001-REQ-0773 | …", or state above the table that the column names the requirement that states the defect's behaviour.
+- **Status:** fixed 2026-12-04 by the architect; verified 2026-12-05: "| D-022 | C001-REQ-0773 | §8 "`~` in Bash words" | C001-T-134 |" (`permission-rules.md:1845`) and the column note above the table (`:1834-1836`)
+
+### Fix verification of CR-76 to CR-91 — rubric rows that change
+The other rows keep their values from "Rubric (this revision's set)".
+
+| Rubric | Item | After the re-review | After this verification |
+|---|---|---|---|
+| stories | S4 At least one requirement per story | pass | pass: C001-US-0705 lists C001-REQ-0773 and 0774 (`stories.md:61`) |
+| requirements | R1 Singular outcome | CR-78 | pass: C001-REQ-0773 (`~`) and C001-REQ-0774 (mount table) each have one SHALL and one mechanism, built by one task |
+| requirements | R3 Unambiguous | CR-82 | CR-94 |
+| requirements | R4 Correct EARS pattern | pass | pass: C001-REQ-0774 is complex (WHILE on Windows, WHEN a check); C001-REQ-0729 stays unwanted-behaviour |
+| requirements | R6 Complete | CR-76, CR-82 | pass |
+| requirements | R7 Consistent | CR-77, CR-83, CR-89 | CR-92 |
+| requirements | R8 Feasible | CR-80 | pass |
+| requirements | R12 Priority set and consistent | pass | pass: C001-REQ-0774 is Must under the Must story C001-US-0705 |
+| acceptance | A1 Every requirement has an AC, every AC a scenario | CR-78 | pass: TR-02 and TR-03 at 459 of 459; C001-AC-0774.1 has four scenarios |
+| acceptance | A2 Scenarios observable and concrete | CR-81, CR-85 | pass |
+| acceptance | A4 Error and abuse cases present | CR-76, CR-77 | CR-93 |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-77 | pass: edge at `state-machines.md:135`, rows at `:161-162` |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-76, CR-82, CR-84, CR-91 | CR-96 |
+| domain, interfaces, architecture | D4 Components with responsibilities and requirements | CR-87 | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-79, CR-86, CR-90 | CR-95 |
+| DoD and index | O1 Every REQ and NFR covered | pass | pass: C001-DOD-007 covers C001-REQ-0701...0774; TR-05 at 100 % |
+| DoD and index | O2 Evidence types fit the statements | CR-88 | pass |
+
+### Fix verification of CR-76 to CR-91 — why no further findings
+- **Stories and NFRs.**
+  - Only the requirement list of C001-US-0705 changed.
+  - C001-NFR-009 is unchanged. Its method gains rows 16 and 17 of C001-TS-07520, which spread the levels over two texts.
+- **Requirements.**
+  - The changed statements are C001-REQ-0723, 0729, 0732, 0736 and 0773, and the new 0774. Each has one SHALL.
+  - Check 1 covers their consistency with C001-REQ-0706, 0715 and 0749 and with C001-INV-07.
+  - The gap is CR-92.
+- **Acceptance.**
+  - Each new row was checked against C001-IF-011 (checks 1 to 4).
+  - The fixed names and the share dependency from check 3 of the re-review are now handled in the spec: the unique prefix `<U>` and the `\\localhost\C$` pre-check (`acceptance.md:1679-1683, 1717-1722`).
+  - The gap is CR-93.
+- **Domain, interfaces, architecture.**
+  - The places that agree are in the status table and in checks 1, 2, 4 and 5.
+  - The disagreements are CR-94 to CR-96.
+- **DoD and index.**
+  - The counts equal the trace.
+  - C001-DOD-007 names the OS tags and Git Bash.
+
+### Fix verification of CR-76 to CR-91 — G2 readiness
+**Ready for the re-approval as far as 10-spec goes.** No blocker and no major is open among CR-76 to CR-96. This supersedes "G2 readiness (this revision)".
+
+- **Before the re-approval (recommended):** CR-92 to CR-96. Each is a small edit, and none needs P-01.
+- **For the plan update:** add C001-REQ-0774 to C001-T-134 (TR-06; known). TR-08 is already at 100 %.
+- **Defects:** D-012, D-013 and D-019 to D-037 stay open in `change.md` until they are fixed in code.
+- Earlier findings keep their last recorded status.
+
+**Reviewed set of the D-016 to D-018 re-review and its fix verifications (2026-12-02 and 2026-12-03).** The frontmatter now holds this revision's set, so the earlier set is reproduced here. The sentence "The set is in the frontmatter" in the section below refers to this list: [C001-REQ-0901, C001-REQ-0145, C001-REQ-0917, C001-TS-01099, C001-TS-0946, C001-IF-010, C001-IF-001, C001-COMP-007, C001-AC-0901.1, C001-TS-0901, C001-TS-0902, C001-REQ-0902, C001-AC-0902.1, C001-TS-0903, C001-REQ-0903, C001-TS-0906, C001-REQ-0908, C001-REQ-0909, C001-TS-0914, C001-TS-0938, C001-REQ-0911, C001-AC-0911.1, C001-TS-0916, C001-TS-0940, C001-AC-0917.1, C001-TS-0922, C001-REQ-0918, C001-REQ-0919, C001-AC-0919.1, C001-TS-0924, C001-TS-0925, C001-REQ-0921, C001-REQ-0924, C001-TS-0928, C001-TS-0931, C001-REQ-0925, C001-TS-0932, C001-AC-0145.1, C001-TS-01088, C001-TS-01089, C001-REQ-0152, C001-AC-0152.1, C001-REQ-0808, C001-REQ-0708, C001-NFR-008, C001-US-0901, C001-US-0902, C001-US-0903, C001-US-0904, C001-US-0109, C001-US-0111, C001-DOD-001, C001-DOD-009, C001-DOD-023, C001-IF-009, C001-COMP-003, C001-TS-0947, C001-TS-0948, C001-REQ-0904, C001-REQ-0912, C001-REQ-0928, C001-REQ-0834, C001-REQ-0210, C001-REQ-0239, C001-TS-02021, C001-TS-02090, C001-NFR-009, C001-IF-014, C001-TS-0909, C001-REQ-0929, C001-REQ-1001, C001-REQ-1003, C001-INV-10]
+
+**Reviewed set of the D-012, D-013, D-019 to D-036 re-review and its fix verification (2026-12-04).** The frontmatter now holds the set of the D-038 to D-041 re-review, so this set is reproduced here: [C001-IF-011, C001-IF-001, C001-REQ-0726, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0730, C001-REQ-0732, C001-REQ-0733, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0737, C001-REQ-0738, C001-REQ-0742, C001-REQ-0749, C001-REQ-0773, C001-US-0705, C001-AC-0726.1, C001-AC-0727.1, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0730.1, C001-AC-0733.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0736.1, C001-AC-0738.1, C001-AC-0742.1, C001-AC-0749.1, C001-AC-0773.1, C001-TS-07508, C001-TS-07509, C001-TS-07510, C001-TS-07511, C001-TS-07512, C001-TS-07513, C001-TS-07514, C001-TS-07515, C001-TS-07516, C001-TS-07517, C001-TS-07518, C001-TS-07519, C001-TS-07520, C001-TS-07521, C001-TS-07522, C001-TS-07523, C001-TS-07524, C001-TS-07525, C001-TS-07526, C001-TS-07527, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-TS-07531, C001-TS-07532, C001-TS-07533, C001-TS-07534, C001-TS-07535, C001-TS-07536, C001-TS-07537, C001-TS-07538, C001-TS-07539, C001-TS-07540, C001-TS-07541, C001-TS-07542, C001-TS-0743, C001-TS-0756, C001-DOD-007, C001-COMP-004, C001-COMP-005, C001-COMP-012, C001-COMP-016, C001-REQ-0525, C001-REQ-0703, C001-REQ-0706, C001-REQ-0715, C001-REQ-0717, C001-REQ-0723, C001-REQ-0731, C001-REQ-0740, C001-REQ-0741, C001-REQ-0768, C001-REQ-0772, C001-AC-0706.1, C001-AC-0732.1, C001-TS-0711, C001-TS-0712, C001-TS-0726, C001-TS-0735, C001-TS-0736, C001-TS-0737, C001-TS-0738, C001-TS-0739, C001-TS-0740, C001-TS-0741, C001-TS-0742, C001-TS-0744, C001-TS-0745, C001-TS-0746, C001-TS-0747, C001-TS-07505, C001-TS-07507, C001-US-0704, C001-US-0706, C001-NFR-009, C001-DOD-024, C001-IF-012, C001-REQ-0774, C001-AC-0774.1, C001-TS-07543, C001-TS-07544, C001-AC-0723.1, C001-TS-0732, C001-INV-07]
+
+## Revision re-review — D-016 to D-018 (2026-12-02)
+
+**Scope.** This is a focused re-review of the 10-spec revision opened on 2026-12-02 for defects
+D-016, D-017 and D-018 (Gate log: "D-016, D-017, D-018 (P-01 2026-12-02): D-016 move C001-TS-0906
+and C001-TS-0909 from C001-T-067 to C001-T-069 …"). It covers the changes and the IDs linked to
+them, nothing else. The set is in the frontmatter; the set of the D-014 / D-015 review is
+reproduced at the end of this section. It comprises:
+- the changes:
+  - C001-REQ-0901 (statement and rationale); the rationales of C001-REQ-0145 and C001-REQ-0917;
+  - `40-domain/state-machines.md` §1 (rows Idle → SettingUp and SettingUp → Ending) and §5 (the
+    new `Error::Storage` row and the default Opening row);
+  - C001-IF-010 §1, §4 (Fork) and §5 (Session lock, When); the ERR-STO-001 row of `errors.md`;
+  - C001-IF-001 §3 (the `Error::Storage` start check) and §10 (row "none"); the C001-IF-010 row of
+    `50-interfaces/README.md`;
+  - C001-COMP-007 and architecture §3 (three flows), §4 (Session lock) and §6.2;
+  - the sequences `session-start.md`, `query-tool-permission.md` and `resume.md`;
+  - C001-TS-01099 (Given), the new C001-TS-0946 and its four coverage cells, and the index counts;
+  - questions-log Rounds 27 and 28 (`10-spec/questions-log.md:751-796`);
+- the linked IDs read for consistency: C001-AC-0901.1 (C001-TS-0901, 0902); C001-REQ-0902 with
+  C001-AC-0902.1 (C001-TS-0903); C001-REQ-0903 (C001-TS-0906); C001-REQ-0908 and 0909 (C001-TS-0914,
+  0938); C001-REQ-0911 with C001-AC-0911.1 (C001-TS-0916, 0940); C001-AC-0917.1 (C001-TS-0922);
+  C001-REQ-0918; C001-REQ-0919 with C001-AC-0919.1 (C001-TS-0924, 0925); C001-REQ-0921 and 0924
+  (C001-TS-0928, 0931); C001-REQ-0925 (C001-TS-0932); C001-AC-0145.1 (C001-TS-01088, 01089);
+  C001-REQ-0152 with C001-AC-0152.1; C001-REQ-0808; C001-REQ-0708; C001-NFR-008; C001-US-0901 to
+  0904, C001-US-0109 and C001-US-0111; C001-DOD-001, 009 and 023; C001-IF-009; C001-COMP-003; the
+  C001-TS-0946 mapping in `20-plan/60-test-plan.md`.
+
+Not in the set:
+- D-016 changes no spec text ("The scenario text is unchanged.", `10-spec/questions-log.md:761`).
+  The `git diff` of `10-spec/` confirms it. Its moves of C001-TS-0906, 0909 and the compaction
+  part of 0908 are left to the plan revision (`20-plan/60-test-plan.md:1429-1431`).
+- The rest of 20-plan, which the G3 re-approval covers.
+- Every earlier finding, which keeps its last recorded status. CR-59 and CR-60 are still recorded
+  as open, while the text now holds their fixes (C001-TS-01114,
+  `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:604`; the index note).
+  This review did not verify them.
+
+P-01's answers in Round 27 and Q-resumestorage-01 in Round 28 are taken as final; only their
+consequences are reviewed.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC with scenarios, 16
+  NFR, 972 TS mapped, 133 tasks); "open items: 4". The index counts equal the trace
+  (`10-spec/00-index.md:66, 107`).
+- `git diff` of `10-spec/`, `20-plan/60-test-plan.md` and `change.md` (D-016 to D-018).
+- No source code read.
+
+**Limitations.**
+- Check 4 relies on the critic's knowledge of the operating systems, not on a test run:
+  - opening a directory for writing fails on Linux, macOS and Windows;
+  - an administrator on Windows is not exempt from the read-only attribute;
+  - root is exempt from mode 0400.
+- The Mermaid diagrams were read, not rendered.
+
+### Summary (this revision)
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 2 | 5 | 1 |
+
+- **Major:**
+  - CR-61: C001-IF-010 §1 retries the creation of a new session's files at every later turn, which
+    C001-REQ-0901, the turn state machine, the query sequence and the architecture limit to the
+    first turn. Nothing says what a transcript created at a later turn holds (architect; test
+    designer for one scenario).
+  - CR-62: C001-NFR-008 and C001-TS-0906 require every resume after a kill at a random point to
+    succeed. A kill between the init message and the first turn's setup now leaves no transcript
+    (spec writer, test designer).
+- **Minor:**
+  - CR-63: C001-IF-010 §5 drops the session lock for every session with persistence off and cites
+    Q-unrouteddiag-01, which decided only a Given. C001-REQ-0919 and the state-machine rows still
+    apply to a resume with persistence off (architect).
+  - CR-64: ERR-STO-001 leaves four points open:
+    - no path for an unresolvable storage directory;
+    - whether a lookup I/O failure is a storage error;
+    - which of `Error::Storage` and session-not-found a resume or continue gets first;
+    - no scenario for the case; also, two register rows miss C001-REQ-0917 (architect).
+  - CR-65: "the session directory path" of C001-TS-01088 is defined nowhere, and the C001-REQ-0901
+    error cell does not point to that scenario (test designer).
+  - CR-66: the "bypass refused" start failure of state machine §5 has no table row, and an
+    unreadable transcript has neither label nor row. Both gaps existed before this revision
+    (architect).
+  - CR-67: C001-REQ-0918 and C001-REQ-0919 now both apply to a resume of a session that is open
+    but has run no turn (spec writer).
+- **Info:**
+  - CR-68: the new Given of C001-TS-01099 restates the CAP-01 test convention that D-018 missed.
+- Nothing for P-01 to decide before the fixes. D-016 to D-018 stay open in `change.md` until G2
+  and G3 are approved again (`10-spec/questions-log.md:781`).
+
+### Brief-specific checks
+1. **When a new session's files are created.**
+   - **Agreement:** these places agree that the files are created "at the first turn's setup,
+     before its first model request, not at start":
+     - C001-REQ-0901 (`10-spec/20-capabilities/CAP-09-sessions/requirements.md:24`);
+     - state machine §1 and the default row of §5 (`10-spec/40-domain/state-machines.md:48, 50,
+       255`);
+     - C001-IF-010 §1 and §5 (`10-spec/50-interfaces/storage-layout.md:24-33, 112-121`);
+     - C001-IF-001 §3 and §10 (`10-spec/50-interfaces/oxigent-api.md:245, 586`) and ERR-STO-001
+       (`10-spec/50-interfaces/errors.md:47`);
+     - C001-COMP-007 and architecture §3, §4 and §6.2
+       (`10-spec/60-architecture/architecture.md:101, 191-192, 202, 417-429`);
+     - the sequences (`sequences/session-start.md:18-21, 66-71`;
+       `sequences/query-tool-permission.md:17-19, 38-45`).
+   - **Order:** project directory with `project.json`, `sessions/`, lock, transcript. It is the
+     same in C001-IF-010 §1 and §5, the sequence and §6.2; state machine §1 omits `project.json`
+     (CR-61).
+   - **Fork:**
+     - C001-IF-010 §4 reads the original at start and creates the fork's transcript and lock at
+       the first turn's setup (`storage-layout.md:96-101`).
+     - §5 "When" names "a fork's new session" (`:115`).
+     - The state-machine fork row still reads "New ID; copy records written so far" in Opening
+       (`state-machines.md:251`) and does not say when the copy is written (CR-61).
+   - **Continue that finds no session:**
+     - C001-IF-010 §1 names it (`storage-layout.md:25`).
+     - State machine §5 sends it to Opening as a new session (`state-machines.md:245`), where the
+       default row applies.
+     - C001-IF-001 §3 limits the start errors to a "continued session that found its transcript".
+     - The state-machine storage row lacks that qualifier (CR-63).
+   - **Disagreements:** the retry at later turns, and "creates nothing in the storage directory"
+     against a trust answer written at start (CR-61).
+2. **C001-TS-01088 as written.** It passes when "the session directory path" is read as
+   `projects/<key>/sessions/`:
+   - The start resolves the storage directory and creates nothing, and the init message follows.
+   - The first turn's setup creates `projects/<key>/` and `project.json`. It fails on `sessions/`,
+     which a regular file occupies, and ends the turn with `error_during_execution`,
+     `turn_setup_failed`, an errors list naming the path, and no request
+     (`storage-layout.md:28-32`; C001-REQ-0145,
+     `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:384`). That is the
+     Then (`CAP-01-query-api-and-agent-loop/acceptance.md:1130-1131`).
+   - The two other readings give no determinate result (CR-65).
+   - C001-TS-01089, a failure after request 1, is unaffected.
+3. **ERR-STO-001.**
+   - **Same cases everywhere:**
+     - the cases are an unresolvable storage directory at the start of a persisted session, and,
+       for a resumed session or a continued one that found its transcript, not forked, a lock-file
+       failure other than a held lock or a failed append of the interrupted-call result;
+     - they are stated identically in `errors.md:47`, `oxigent-api.md:245`,
+       `storage-layout.md:20-23, 34-42, 112-114`, the rationales of C001-REQ-0901 and 0917
+       (`CAP-09-sessions/requirements.md:25, 165`), `state-machines.md:249`, `architecture.md:194,
+       422-429`, `sequences/resume.md:13-15, 36-43, 54-59` and `sequences/session-start.md:66-70`.
+   - **Lock release and the split from ERR-SES-002:**
+     - The release of a lock already taken is stated in `storage-layout.md:37-38`,
+       `state-machines.md:249` and `resume.md:57`, and C001-TS-0946 checks it.
+     - The split from ERR-SES-002 ("for a reason other than a lock held elsewhere") is the same in
+       every place.
+   - **Open:** CR-64 (path, lookup, order, scenario, registers) and CR-63 (the "persisted"
+     qualifier of the state-machine row).
+4. **C001-TS-0946 on Linux, macOS and Windows.** It can be tested on all three; not a finding.
+   - **Rows 1 and 2:** an empty directory sits at the lock path.
+     - The lock file is opened with create ("open or create", `resume.md:36`, with the mode set
+       through `OpenOptions`, `storage-layout.md:65-66`), which needs write access.
+     - Opening a directory for writing fails on all three systems before `try_lock`, so the error
+       is not `WouldBlock` and not session-in-use.
+     - An open for reading only would lock the directory on Linux and macOS; the "open or create"
+       wording excludes it.
+   - **Rows 3 and 4:**
+     - The read-only attribute refuses a write handle to every Windows user, administrators
+       included; mode 0400 refuses it to a non-root user on Linux and macOS.
+     - The transcript stays readable, so the failure falls on the append (`resume.md:54-59`).
+     - The rows state "(test not run as root)". A run as root fails them instead of skipping them,
+       which the test plan can handle; the CI runners of C001-DOD-009 run as a non-root user.
+   - **The "after" column can be observed:**
+     - The directory survives.
+     - The test's own `try_lock`, taken while the failed stream is alive, is meaningful because
+       locks are per open file (`storage-layout.md:110-111`).
+   - **The other Thens can be observed:** the first and only item (`oxigent-api.md:233-235`),
+     0 requests, the byte-identical copy and no new transcript.
+   - **Coverage:** the four error cells
+     (`CAP-09-sessions/acceptance.md:599, 603, 609, 611`) fit. In the C001-REQ-0919 row the
+     scenario marks the boundary between session-in-use and a storage failure on the same file.
+5. **The init message before the transcript.**
+   - C001-REQ-0902 (`CAP-09-sessions/requirements.md:32`) still holds: the ID exists at start and is
+     in the init message and every result, a `turn_setup_failed` result included.
+   - No scenario reads the transcript between the init message and the first turn:
+     - C001-TS-0901, 0903, 0914 and the first row of 0938 run a turn first;
+     - so do `CAP-10-context-compaction/acceptance.md:201` and C001-TS-0808
+       (`CAP-08-settings-and-workspace-trust/acceptance.md:168-169`).
+   - The window does break two things: CR-62 (kill injection) and CR-67 (a resume of an open
+     session that has run no turn).
+   - A Client closed before its first turn leaves no file. That fits C001-US-0901, whose outcome
+     is to continue or audit a conversation (`CAP-09-sessions/stories.md:18`).
+6. **"Bypass refused" without a table row.** Minor, and it existed before this revision: CR-66,
+   with the same gap for an unreadable transcript.
+7. **C001-TS-01099 and the CAP-01 conventions.**
+   - Consistent: the conventions set "Session persistence: off." for every scenario unless it says
+     otherwise (`CAP-01-query-api-and-agent-loop/acceptance.md:14, 29`). The new Given restates
+     that.
+   - CR-68 (info) records that D-018 rested on the opposite reading.
+8. **The C001-TS-0946 mapping in the test plan.** Consistent:
+   - row C001-TC-070 (`20-plan/60-test-plan.md:178`);
+   - the §12 paragraph and row (`:1427-1431, 1457`);
+   - 972 and 955 scenarios (`:10, 34`); C001-M-07 at 972 (`:468`).
+   - Open for the G3 revision, as the plan says: no task lists C001-TS-0946 in `verified_by`, and
+     the D-016 moves are not made yet.
+
+### CR-61 — C001-IF-010 §1 retries the creation of a new session's files at every later turn, which C001-REQ-0901, the turn state machine, the query sequence and the architecture limit to the first turn; the content of a transcript created at a later turn is undefined
+- **Severity:** major
+- **Refs:** C001-REQ-0901, C001-IF-010, C001-REQ-0903, C001-REQ-0145, C001-COMP-007, C001-TS-01088
+- **Evidence:**
+  - "The session stays open; the setup of each later turn tries again until the files exist." — `10-spec/50-interfaces/storage-layout.md:32-33`
+  - "WHEN the setup of the first turn of a new session starts and transcript persistence is not switched off, THE runtime SHALL create, before that turn's first model request, a transcript in session storage …" — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:24`
+  - "at the first turn of a new session with transcript persistence on, create the missing directories of its transcript path, take its session lock, then create its transcript" — `10-spec/40-domain/state-machines.md:48`
+  - "opt first turn of a new persisted session" — `10-spec/60-architecture/sequences/query-tool-permission.md:38`; "at the first turn of a new persisted session, project directory, `sessions/`, session lock and transcript created" — `10-spec/60-architecture/architecture.md:191`
+  - "WHEN the runtime completes a user message, an assistant message, a tool result or a compaction summary of a persisted session, THE runtime SHALL append it to the session transcript before it sends the next model request or ends the turn." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:40`
+  - P-01's answer names the first turn only: "the transcript and its sessions directory are created at the first turn's setup, so a failure there is a turn_setup_failed result" — `10-spec/questions-log.md:768`. §6.2 records the lock as the architect's choice and no retry: "Taken by the architect in the same revision: a new session, a fork's new session included, takes its session lock in that step" — `10-spec/60-architecture/architecture.md:422-423`
+  - Wording points of the same flow:
+    - "`projects/<key>/` with `project.json` when they do not exist yet (§3), `sessions/`, the session lock (§5), then the transcript" — `storage-layout.md:28-29`, against the state-machine row above, which names no `project.json`;
+    - "gets its session ID at start (C001-REQ-0902) but creates nothing in the storage directory there" — `storage-layout.md:26`, against "add path and trusted_at to trust.json (lock, atomic replace)" at start — `10-spec/60-architecture/sequences/session-start.md:48`;
+    - "| Opening | start | fork | Idle | New ID; copy records written so far; original untouched, its lock not taken; …" — `state-machines.md:251`.
+- **Why it matters:**
+  - **Two readings at turn 2.** A Client session whose first turn fails here then sends turn 2.
+    C001-IF-010 creates the files in turn 2's setup. The turn state machine, the transition table
+    of the turn, does not, and C001-REQ-0901 speaks of "the first turn". An implementer who
+    follows the state machine leaves turn 2 without a transcript, so its appends have no file; one
+    who follows C001-IF-010 creates it.
+  - **Undefined content.** When the files are created at turn N > 1, nothing says whether the
+    transcript records the prompts of the earlier failed turns. C001-REQ-0903 asks to append them
+    "before … ends the turn", which could not happen. A later resume restores whatever the
+    transcript holds (C001-REQ-0912), so this content decides the history that a resumed session
+    sends.
+  - **Untested and unrecorded.** No scenario covers the retry, and it is neither P-01's answer nor a
+    decision recorded in §6.2.
+  - **Wording:**
+    - "creates nothing in the storage directory" is wider than meant ("session storage", as
+      `session-start.md:18` says, is right);
+    - the fork row does not say that the copy is written at the first turn's setup, as
+      C001-IF-010 §4 now does (`storage-layout.md:96-101`);
+    - the sequence reloads the permission rules before it creates the files
+      (`query-tool-permission.md:37-38`), and the state machine creates them first (Idle →
+      SettingUp effect, `state-machines.md:48`, before the reload of `:52`).
+  - Major: an interface rule that the requirement and the transition table contradict, with an
+    undefined result that a resume reads.
+- **Suggested fix:**
+  - Keep the retry and state it in every place:
+    - in the rationale of C001-REQ-0901: "the setup of each later turn tries again while the files
+      do not exist";
+    - in the state-machine §1 row: "at the first turn of a new persisted session, and at each later
+      turn while its files do not exist, create `projects/<key>/` with `project.json` and
+      `sessions/`, take its session lock, then create its transcript";
+    - in the note of `query-tool-permission.md`;
+    - in §6.2, as an architect decision with its alternative (every later turn fails without
+      trying).
+  - In C001-IF-010 §1, define the content of a late transcript. Either it starts with
+    `session_start` and `system_prompt` and holds the records from that turn on, so the prompts of
+    the earlier failed turns are not recorded; or those prompts are recorded first, in order. Pick
+    one.
+  - Add a scenario under C001-AC-0145.1 or C001-AC-0901.1: in a Client session `sessions/` is
+    occupied by a regular file and turn 1 ends with `turn_setup_failed`; the test removes the file;
+    turn 2 succeeds; the transcript holds exactly the records chosen above.
+  - Wording fixes:
+    - write "creates none of its session files there" in C001-IF-010 §1;
+    - add `project.json` to the §1 row;
+    - end the fork row's effect with "the copy is written at the first turn's setup (§1)";
+    - state the order of the reload and the creation in one place.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status"); follow-ups CR-69 and CR-70
+
+### CR-62 — C001-NFR-008 and C001-TS-0906 require every resume after a kill at a random point to succeed, while a kill between the init message and the first turn's setup now leaves no transcript to resume
+- **Severity:** major
+- **Refs:** C001-NFR-008, C001-TS-0906, C001-REQ-0901, C001-REQ-0918, C001-DOD-023
+- **Evidence:**
+  - "The session ID exists from the start, so the init message reports it (C001-REQ-0902) before the transcript exists." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:25`
+  - "IF the process is killed while a session runs, THEN THE runtime SHALL resume that session with every transcript record whose write completed before the kill, within the threshold." — `10-spec/30-nfr/nfr.md:104`; metric "share of kill-injection runs in which resuming the session succeeds without error" (`:105`); threshold "100 % of runs." (`:106`); method "the parent kills it … at a random point; the test then resumes the session" (`:107`)
+  - "When the parent kills the child at a random point and then resumes the session, 200 times per platform" / "Then every resume succeeds without an error" — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:76-77`; the child "reports to the parent each transcript record whose append has returned" (`:17-18`)
+  - "IF the session ID of the resume option is not a UUID or matches no transcript in session storage, THEN THE SDK SHALL fail the query with a typed session-not-found error before the first model request." — `CAP-09-sessions/requirements.md:172`
+  - Before the revision the step "new session ID, take session lock, append session_start" preceded the init message (removed, `git diff` of `sequences/session-start.md`). Now "session ID, no file created before the first turn's setup" precedes it (`10-spec/60-architecture/sequences/session-start.md:71-74`).
+  - "The kill-injection test of C001-NFR-008 resumes the session with every completed record in 200 of 200 runs per platform on Linux, macOS and Windows" — `10-spec/70-dod.md:71`
+- **Why it matters:**
+  - **The new window.** The session runs from its init message on. A kill after that message and
+    before the first turn's setup leaves no transcript:
+    - a parent that took the ID from the init message gets session-not-found
+      (C001-REQ-0918);
+    - a parent that waits for a reported record has no ID to resume.
+    - Either way "every resume succeeds without an error" is not met.
+  - **Effect on the test.** A correct implementation then fails the 100 % threshold and
+    C001-DOD-023 whenever a seeded random point falls in this window. The test plan keeps a
+    failing seed as a regression case (`20-plan/60-test-plan.md:253`). C001-TS-0906 runs a
+    5-turn Client session, where the window lasts until the first `send`.
+  - **New with this revision.** Before it, the ID became known with the init message, after
+    `session_start` was on disk.
+  - Major: an NFR whose method a correct implementation can fail (N4).
+- **Suggested fix:**
+  - In the Method of C001-NFR-008, and in a note below C001-TS-0906 (its text stays unchanged, as
+    Q-sessionscenarios-01 says), limit the kill point to after the child has reported its first
+    completed transcript record.
+  - Add: "A session killed before its first turn's setup has no transcript; its resume fails with
+    session-not-found (C001-REQ-0918), and no record was written to lose."
+  - Alternatively keep the full range and count that outcome as a pass in the metric.
+  - The method changes, not the threshold; P-01 sees it at the re-approval.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-63 — Persistence off and the session lock: C001-IF-010 §5 drops the lock for every session with persistence off, citing a question that decided only a Given, while C001-REQ-0919 and the state-machine rows still apply to a resume with persistence off
+- **Severity:** minor
+- **Refs:** C001-IF-010, C001-REQ-0919, C001-REQ-0925, C001-TS-01099, C001-IF-001
+- **Evidence:**
+  - "A session whose persistence is off has no lock file (Q-unrouteddiag-01)." — `10-spec/50-interfaces/storage-layout.md:106-107`
+  - Q-unrouteddiag-01: "**Answer:** D-018: C001-TS-01099's Given gains "session persistence is off"." and "Add "session persistence is off" to the Given of C001-TS-01099. The Then is unchanged." — `10-spec/questions-log.md:778, 780`
+  - "IF a query resumes, without forking, a session that another query holds open in a process that is still running, THEN THE SDK SHALL fail the query with a typed session-in-use error before the first model request." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:180`
+  - "WHERE transcript persistence is switched off for a query, THE runtime SHALL NOT create or append to any transcript file." — `CAP-09-sessions/requirements.md:248`; "| `persist_session(false)` | No transcript; temporary spill directory deleted at the end |" — `10-spec/50-interfaces/oxigent-api.md:587`; no `build()` check rejects `persist_session(false)` with `resume` (`oxigent-api.md:209-231`)
+  - "| Opening | start | resume without fork and the session lock is held | Failed | `Error::SessionInUse` (C001-REQ-0919) |" and "| Opening | start | storage directory not resolvable; or resume or continue without fork, and the session lock file cannot be opened, created or locked …" — `10-spec/40-domain/state-machines.md:248-249`
+  - These differ from "Storage failure at the start of a persisted session" — `10-spec/50-interfaces/errors.md:47` — and "persisted session, no `storage_dir` option and no home directory; resumed session, or continued session that found its transcript, neither forked" — `oxigent-api.md:245`.
+- **Why it matters:**
+  - **A resume with persistence off.** It is allowed and appends nothing (C001-REQ-0925).
+    - Under C001-IF-010 §5 it takes no lock, so it never detects a holder.
+    - C001-REQ-0919 still requires session-in-use, and state machine §5 still takes the lock for
+      it.
+    - The sentence was written for a new session (C001-TS-01099) but reads as covering every
+      session.
+    - The citation suggests that P-01 decided it.
+  - **The state-machine storage row** lacks "persisted" and, for continue, "that found its
+    transcript". As written, it fails a start with persistence off and no home directory, which
+    `errors.md` and C001-IF-001 §3 do not do, and it gives a continue that found nothing a lock
+    at start.
+  - Minor: an option combination that no scenario uses.
+- **Suggested fix:**
+  - Write "A new session whose persistence is off creates no lock file (C001-REQ-0925)".
+  - State that a resume with persistence off takes the lock like a persisted one. The lock file is
+    no transcript file, so C001-REQ-0925 allows it, and C001-REQ-0919 keeps its statement.
+  - In the state-machine storage row write "persisted session whose storage directory is not
+    resolvable; or a persisted resume, or a persisted continue that found its transcript, without
+    fork, …".
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-64 — ERR-STO-001: an unresolvable storage directory has no path for the message, the I/O failures of the lookup and the resume order are left open, and no scenario checks the case
+- **Severity:** minor
+- **Refs:** C001-IF-001, C001-IF-010, C001-REQ-0901, C001-REQ-0808, C001-REQ-0917, C001-REQ-0918
+- **Evidence:**
+  - "the storage directory cannot be resolved (no `storage_dir` option and no home directory)" with the message "`cannot use <path>: <io error>` (`<path>`: the storage directory, the lock file or the transcript)" — `10-spec/50-interfaces/errors.md:47`
+  - "Storage { path: PathBuf, source: std::io::Error }," — `10-spec/50-interfaces/oxigent-api.md:691`
+  - "A resumed session, or a continued session that found a transcript, neither forked, keeps its start steps: the lookup of §4, the session lock of §5 and the transcript append of the interrupted-call result (C001-REQ-0917) run at start. An I/O failure in these steps fails the start with `Error::Storage` (ERR-STO-001) naming the file, …" — `10-spec/50-interfaces/storage-layout.md:34-37`. The list after the colon (`:38-40`), `errors.md:47`, `oxigent-api.md:245` and `state-machines.md:249` name only the lock and the append.
+  - "| Resolving | start | `resume` ID not a UUID or no transcript in any project | Failed | `Error::SessionNotFound` (C001-REQ-0918, C001-REQ-0920) |" — `10-spec/40-domain/state-machines.md:244`, a row before the Opening row "storage directory not resolvable" (`:249`). The lookup is the first step of a resume (`10-spec/60-architecture/sequences/resume.md:30-35`).
+  - A search of `10-spec/` for "no home" and "home directory missing" finds only `errors.md`, `oxigent-api.md`, `storage-layout.md` and `session-start.md`; no acceptance file has a scenario for the case.
+  - The C001-IF-010 register row lists "REQ-0145, …, REQ-0901, REQ-0904, …, REQ-0918, REQ-0919, …" without C001-REQ-0917 (`10-spec/50-interfaces/README.md:21`), and so does the C001-IF-001 row (`:12`). Both interfaces now cite C001-REQ-0917 (`storage-layout.md:36`, `oxigent-api.md:245`).
+- **Why it matters:**
+  - **No path and no I/O error.** With no home directory there is neither a storage-directory
+    path nor an I/O error. The variant needs both and the message names `<path>`, so each
+    implementation invents its own text for the one start error that a new session can still
+    get.
+  - **The lookup.** "An I/O failure in these steps" includes the lookup. An unreadable
+    `projects/` directory is `Error::Storage` by C001-IF-010 §1 and session-not-found by every
+    list.
+  - **The order.** A resume or a continue with no storage directory meets the Resolving row first
+    and gets session-not-found. C001-IF-001 §3 gives `Error::Storage` to every persisted session
+    in that case.
+  - **No scenario.** None checks the message.
+  - **Registers.** The rows miss a cited requirement, as CR-54 found for another row.
+  - Minor: a rare start condition. The main resume cases agree in every place (check 3).
+- **Suggested fix:**
+  - In `errors.md`, give the text for an unresolvable directory, for example `cannot use
+    ~/.oxigent: no home directory`, with `path` the unexpanded default and `source` an `io::Error`
+    of kind `NotFound`.
+  - In C001-IF-010 §1, either drop "the lookup of §4" from the steps whose I/O failure is
+    `Error::Storage`, or add the lookup to `errors.md`, C001-IF-001 §3 and the state-machine row.
+  - Say that the storage directory is resolved before the lookup, so that a resume or a continue
+    without one fails with `Error::Storage`, and move that guard to a Resolving row.
+  - Add a module-level scenario (`@unit`, as CAP-02 and CAP-06 define it) for the unresolvable
+    directory, or a coverage note saying why none runs at the boundary.
+  - Add C001-REQ-0917 to the C001-IF-001 and C001-IF-010 register rows.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status"); follow-up CR-72
+
+### CR-65 — C001-TS-01088 passes under one reading of "the session directory path", which is defined nowhere, and the C001-REQ-0901 error cell does not point to it
+- **Severity:** minor
+- **Refs:** C001-TS-01088, C001-AC-0145.1, C001-REQ-0901, C001-AC-0901.1, C001-IF-010
+- **Evidence:**
+  - "Given session persistence is on and the session directory path is occupied by a regular file" / "And its errors list names the session directory path and the mock model client received no request" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:1128, 1131`. "Session directory" is in no glossary entry and no interface (search of `10-spec/`).
+  - "Credential: an API key set in the options. Working directory: an existing empty temporary directory. Session persistence: off." — `CAP-01-query-api-and-agent-loop/acceptance.md:28-29`; the conventions set no storage directory.
+  - "When it names another path, the runtime tries `<key>-1`, `<key>-2`, … and uses the first directory whose `project.json` matches or that does not exist." — `10-spec/50-interfaces/storage-layout.md:77-79`
+  - "| C001-REQ-0901 | TS-0901 | n/a | n/a | n/a | n/a | TS-0902 | n/a |" — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:592`; "**error:** the requirement defines no failure of its own" — `:627`. The rationale now says "A failure to create the transcript or a directory of its path is a failure before the turn's first model request, which C001-REQ-0145 reports with terminal reason `turn_setup_failed` (C001-TS-01088)" — `CAP-09-sessions/requirements.md:25`
+  - "C001-TS-01088 stays as written." — `10-spec/questions-log.md:771`
+- **Why it matters:**
+  - **Three readings.**
+    - Read as `projects/<key>/sessions/`, the scenario passes (check 2).
+    - Read as `projects/<key>/`, a regular file there may count as a collision and move the
+      session to `<key>-1`, so the turn succeeds.
+    - Read as the storage directory, the settings loaded at start meet the file first, and
+      whether that fails the start is not stated.
+    - A test written from the scenario alone can pick a reading that a correct implementation
+      fails.
+  - **Location.** The conventions set no storage directory, so the scenario does not say where
+    its files go with persistence on.
+  - **Coverage cell.** The C001-REQ-0901 error cell says the requirement has no failure, while its
+    rationale names one and its scenario.
+  - Minor: P-01 kept the scenario text, and a note settles it.
+- **Suggested fix:**
+  - Below C001-TS-01088, outside the gherkin block so that the scenario stays as written: "The
+    session directory is `projects/<key>/sessions/` of C001-IF-010 §2, under a temporary storage
+    directory set with the storage-directory option."
+  - In the C001-REQ-0901 coverage row, write "TS-01088 (C001-REQ-0145)" in the error cell, or give
+    the n/a the reason "a creation failure is reported by C001-REQ-0145 (TS-01088)".
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-66 — Session state machine §5: the diagram's "bypass refused" start failure has no table row, and a transcript that cannot be read has neither a label nor a row
+- **Severity:** minor
+- **Refs:** C001-REQ-0708, C001-IF-001, C001-REQ-0911, C001-NFR-009, C001-COMP-003
+- **Evidence:**
+  - "Opening --> Failed : session in use, recorded directory missing, missing credential, invalid ANTHROPIC_BASE_URL, bypass refused, storage error" — `10-spec/40-domain/state-machines.md:226`. The Opening → Failed rows are `:248-250, 253-254`; none gives `Error::BypassNotAllowed`.
+  - "| `bypassPermissions` with effective user ID 0 | `Error::BypassNotAllowed`, ERR-PERM-002 | C001-REQ-0708 |" — `10-spec/50-interfaces/oxigent-api.md:246`, among the checks that "run when the session starts" (`:233-235`)
+  - "| ERR-SES-004 | Transcript of the session to resume or fork cannot be read (`TranscriptUnreadable`) | …" — `10-spec/50-interfaces/errors.md:46`. It is in neither the diagram (`state-machines.md:224-226`), the table, nor the start checks of C001-IF-001 §3 (`oxigent-api.md:237-246`).
+- **Why it matters:**
+  - D2 asks for a complete transition table. A reader who works from the table misses one start
+    failure that the diagram and C001-IF-001 §3 name, and one that only `errors.md` names.
+  - Both gaps existed before this revision; the revision added the storage row next to them. The
+    behaviour is specified in C001-REQ-0708, C001-IF-001 §3 and `errors.md`, so nothing is
+    undecided.
+  - Minor.
+- **Suggested fix:**
+  - Add the row "| Opening | start | permission mode `bypassPermissions` and effective user ID 0 |
+    Failed | `Error::BypassNotAllowed { RunningAsRoot }`, ERR-PERM-002 (C001-REQ-0708) |".
+  - Add "transcript unreadable" to the Opening → Failed label.
+  - Add the row "| Opening | start | resume, continue or fork; the transcript cannot be read |
+    Failed | `Error::TranscriptUnreadable`, ERR-SES-004 (C001-REQ-0911, C001-NFR-009) |" and the
+    same check to C001-IF-001 §3.
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status"); the start failure of C001-REQ-0239 is CR-71
+
+### CR-67 — C001-REQ-0918 and C001-REQ-0919 now both apply to a resume of a session that is open but has run no turn
+- **Severity:** minor
+- **Refs:** C001-REQ-0918, C001-REQ-0919, C001-REQ-0924, C001-REQ-0901, C001-IF-010
+- **Evidence:**
+  - "IF the session ID of the resume option is not a UUID or matches no transcript in session storage, THEN THE SDK SHALL fail the query with a typed session-not-found error before the first model request." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:172`
+  - "IF a query resumes, without forking, a session that another query holds open in a process that is still running, THEN THE SDK SHALL fail the query with a typed session-in-use error before the first model request." — `:180`
+  - "WHEN a query forks a session that another query or process holds open, THE runtime SHALL fork it from the transcript records written up to that moment." — `:238`
+  - "The session ID exists from the start, so the init message reports it (C001-REQ-0902) before the transcript exists." — `:25`
+  - "no other query can resume or continue the session before its transcript exists, so a lock taken at start would protect nothing" — `10-spec/50-interfaces/storage-layout.md:117-119`
+  - "| ERR-SES-001 | … | `session <id> not found` / `no session to continue in <dir>` | Check the ID or start a new session |" — `10-spec/50-interfaces/errors.md:43`
+- **Why it matters:**
+  - **Two requirements, two errors.** A Client that has received its init message holds its
+    session open; until its first turn's setup the ID matches no transcript.
+    - A resume of that ID meets both statements: C001-REQ-0918 gives session-not-found,
+      C001-REQ-0919 session-in-use.
+    - The state machine settles it by order (Resolving before Opening,
+      `state-machines.md:244, 248`), and C001-IF-010 §5 intends that order, but neither
+      requirement says so.
+    - A fork of it (C001-REQ-0924) has zero records and also fails as not found.
+  - **The message.** The application gets "session <id> not found" for an ID that a live session
+    reported, with the fix "Check the ID".
+  - **New with this revision.** Before it, the transcript existed before the init message, so
+    only C001-REQ-0919 applied.
+  - Minor: rare; both outcomes are typed errors before any request, and nothing is lost.
+- **Suggested fix:**
+  - Add to the rationales of C001-REQ-0919 and C001-REQ-0924: "A session that has not yet run the
+    setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown
+    (C001-REQ-0918; C001-IF-010 §5)."
+  - Optionally add to the ERR-SES-001 fix: "or wait until the session has run its first turn".
+- **Status:** resolved at the 2026-12-03 fix verification (table "Fix verification of CR-61 to CR-68 — status")
+
+### CR-68 — C001-TS-01099's new Given restates the CAP-01 test convention, which D-018 and Q-unrouteddiag-01 read as "on by default"
+- **Severity:** info
+- **Refs:** C001-TS-01099, C001-AC-0152.1, C001-REQ-0152, C001-DOD-001
+- **Evidence:**
+  - "**Test conventions** (apply to every scenario unless the scenario says otherwise):" — `10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:14`; "Session persistence: off." — `:29`
+  - "And session persistence is off" — `:1261`
+  - D-018: "its Given leaves session persistence at its default (on, C001-REQ-0901)" — `change.md:33`; Q-unrouteddiag-01: "given that session persistence is on by default" — `10-spec/questions-log.md:774`
+- **Why it matters:**
+  - The Given agrees with the convention (check 7), so the change is harmless, and P-01 asked for
+    it.
+  - The defect shows that the test of C001-T-067 ran a CAP-01 scenario with persistence on,
+    against the convention. Other CAP-01 scenarios rely on the same convention. A lone explicit
+    Given can suggest that they run with persistence on.
+  - Info: no spec defect.
+- **Suggested fix:**
+  - None needed in the spec.
+  - At the plan revision, make the CAP-01 test harness of C001-T-067 default to persistence off,
+    as the conventions say.
+  - Optionally end the new Given with "(as the test conventions set)".
+- **Status:** open; no spec change needed, carried to the 20-plan revision (2026-12-03 fix verification)
+
+### Rubric (D-016 to D-018 set)
+The rows apply to the reviewed set only. No story changed; the story rows apply to the linked
+stories. The plan and ideation-readiness rubrics do not apply to this phase.
+
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1 Persona is a defined P-ID | n/a: no story changed in the revision |
+| stories | S2 Value / outcome stated | n/a: no story changed in the revision |
+| stories | S3 INVEST | n/a: no story changed in the revision |
+| stories | S4 Every story has ≥ 1 requirement | pass |
+| stories | S5 Out of scope stated where a neighbour exists | n/a: no story changed in the revision |
+| stories | S6 Traces to the ideation | n/a: no story changed in the revision |
+| requirements | R1 Singular outcome | pass |
+| requirements | R2 Testable | pass |
+| requirements | R3 Unambiguous | CR-61 |
+| requirements | R4 Correct EARS pattern | pass |
+| requirements | R5 Implementation-free | pass |
+| requirements | R6 Complete | CR-61, CR-64 |
+| requirements | R7 Consistent | CR-62, CR-63, CR-67 |
+| requirements | R8 Feasible | pass |
+| requirements | R9 Necessary | pass |
+| requirements | R10 Measurable values carry units and limits | pass |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass |
+| NFRs | N1 ISO 25010 category | pass |
+| NFRs | N2 Metric with unit | pass |
+| NFRs | N3 Threshold set | pass |
+| NFRs | N4 Feasible method and environment | CR-62 |
+| NFRs | N5 Covered by a DoD item | pass |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass |
+| acceptance | A2 Scenarios observable and concrete | CR-65 |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases present | CR-61, CR-64 |
+| acceptance | A5 `n/a` cells justified | CR-65 |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | n/a: no entity or invariant changed (`40-domain/domain-model.md` is not in the diff) |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-61, CR-63, CR-66 |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-63, CR-64 |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-61 |
+| DoD and index | O1 Every REQ and NFR covered | pass |
+| DoD and index | O2 Evidence types fit the statements | pass |
+| DoD and index | O3 Global items referenced | pass |
+| DoD and index | X1 Index is navigation only | pass |
+
+Notes on the rows marked pass:
+- **S4:** TR-01 is at 100 %. C001-US-0901 lists C001-REQ-0901 to 0907, and C001-US-0903 lists
+  C001-REQ-0917 to 0919 (`CAP-09-sessions/stories.md:23, 43`).
+- **R1, R4, R10, R12:** C001-REQ-0901 has one SHALL and one outcome: a transcript with the missing
+  directories of its path, verified together. It keeps the event-driven form of its earlier
+  statement and the named UUID format, and it is Must like C001-US-0901 (`stories.md:20`). The
+  statements of C001-REQ-0145 and 0917 are unchanged; their rationales only add references.
+- **R2:** the new timing is observable. C001-TS-01088 shows the failure as a result with no request,
+  which creation at start could not give; C001-TS-0901 and 0902 show the file.
+- **R5, R8, R9:** the statement names a transcript and its directories, not a component. The order
+  uses only files of C001-IF-010 §2. The change cites Q-transcriptcreate-01 and
+  Q-resumestorage-01.
+- **N1 to N3, N5:** C001-NFR-008 is unchanged: reliability / recoverability, a share of runs,
+  100 %, C001-DOD-023 (`30-nfr/nfr.md:103-110`).
+- **A1, A3:** TR-02 and TR-03 are at 100 %, and each row of C001-TS-0946 checks one start failure.
+- **D4:** C001-COMP-007 states the new timing (`architecture.md:101`) and realizes C001-REQ-0901,
+  0917 and C001-NFR-008.
+- **O1 to O3, X1:**
+  - TR-05 is at 100 %.
+  - C001-DOD-009 asks for a test report on three platforms (`70-dod.md:57`), which fits
+    C001-TS-0946 (check 4); C001-DOD-001 covers C001-TS-01088 and 01099.
+  - The index counts equal the trace and are dated from this revision (`00-index.md:66, 93, 107`).
+
+Spec dimensions of the findings of this revision:
+
+| Dimension | Findings |
+|---|---|
+| Completeness | CR-61, CR-64, CR-66 |
+| Consistency | CR-61, CR-63, CR-64, CR-66, CR-67, CR-68 |
+| Ambiguity | CR-61, CR-65 |
+| Testability | CR-62, CR-65 |
+| Traceability | CR-64 |
+
+### Why no further findings
+- **Stories.** No story text changed (`git diff`). C001-US-0901's "every session saved" still holds
+  for a session that runs a turn; a session closed before its first turn has no conversation to
+  continue or audit. C001-US-0109 and C001-US-0111 keep C001-REQ-0145 and C001-REQ-0152.
+- **Requirements.**
+  - C001-REQ-0901 read against C001-REQ-0902, 0903, 0908, 0909, 0911, 0921, 0924 and 0925 gives
+    only the conflicts of CR-61, CR-63 and CR-67.
+  - The rationale of C001-REQ-0917 matches C001-IF-010 §1 and the resume sequence.
+  - The rationale of C001-REQ-0145 now lists both setup failures that the state machine names.
+- **NFRs.** Only C001-NFR-008 is linked. Its category, metric, threshold and DoD item stand; its
+  method is CR-62.
+- **Acceptance.**
+  - C001-TS-0946 is concrete and can be tested on three platforms (check 4), and its four
+    coverage cells fit.
+  - The new Given of C001-TS-01099 is consistent (check 7).
+  - The scenarios that read a new transcript all run a turn first (check 5).
+  - The gaps are CR-61, CR-64 and CR-65.
+- **Domain, interfaces, architecture.** Checks 1 and 3 list the places that agree; the
+  disagreements are CR-61, CR-63, CR-64 and CR-66. The sequences match C001-IF-010, and the
+  register row of C001-IF-010 gained C001-REQ-0145 and 0901.
+- **DoD and index.** The index counts equal `sdd trace 001`. C001-DOD-009 and 001 cover the changed
+  scenarios. C001-DOD-023 is affected only through CR-62.
+
+### G2 readiness (D-016 to D-018)
+**Not ready for the re-approval until CR-61 and CR-62 are fixed.** No blocker is open; these two
+majors are.
+
+- **Before the re-approval:**
+  - CR-61: the architect (C001-IF-010 §1, state machine §1 and §5, the rationale of C001-REQ-0901,
+    the sequence note, §6.2) and the test designer (one scenario).
+  - CR-62: the spec writer (the method of C001-NFR-008) and the test designer (a note under
+    C001-TS-0906).
+  - CR-63 to CR-67 are small edits for the same pass; CR-68 needs no spec change.
+  - None needs a question to P-01.
+- **At the re-approval, P-01 sees:**
+  - a new session creates nothing in session storage until its first turn's setup; a session
+    closed before that leaves no transcript, and its ID cannot be resumed (CR-62, CR-67);
+  - a failure to create these files is a `turn_setup_failed` result, while the start I/O failures
+    of a resumed or continued session are `Error::Storage` (Q-transcriptcreate-01,
+    Q-resumestorage-01);
+  - the narrowed kill-injection method of C001-NFR-008 (CR-62), and the retry and content rule of
+    CR-61 once settled.
+- **For the plan revision:**
+  - the D-016 moves;
+  - C001-TS-0946 in the `verified_by` of C001-T-069;
+  - the CAP-01 harness default of persistence off (CR-68).
+- D-016 to D-018 stay open in `change.md` until G2 and G3 are approved again.
+- Earlier findings keep their last recorded status; this review did not re-check them.
+
+### Fix verification of CR-61 to CR-68 (2026-12-03)
+
+**Scope.** This sub-section verifies the fixes for CR-61 to CR-68 and reviews the text changed or
+added for them, with the IDs linked to that text. The IDs added for this verification are appended
+at the end of the frontmatter list, from C001-TS-0947 on; the earlier IDs of the list are
+unchanged. The set comprises:
+- the fixes:
+  - C001-IF-010 §1, §4 and §5;
+  - state machine §1: the rows Idle → SettingUp, SettingUp → Ending and SettingUp → Requesting;
+  - state machine §5: the diagram labels, the Resolving storage row, and the Opening rows for
+    storage, transcript unreadable, bypass refused, fork, and resume or continue;
+  - in the architecture: C001-COMP-007, §3 (three flows), §4 (session lock) and §6.2 (four
+    architect decisions);
+  - the sequences `query-tool-permission.md`, `session-start.md` and `resume.md`;
+  - the ERR-STO-001 row of `errors.md`;
+  - C001-IF-001 §3 (two rows) and §10 (row "none");
+  - the register rows of C001-IF-001 and C001-IF-010;
+  - the rationales of C001-REQ-0901, 0145, 0917, 0919 and 0924, and the Method of C001-NFR-008;
+  - the notes below C001-TS-0906 and C001-TS-01088;
+  - the new C001-TS-0947 and C001-TS-0948 and the `@unit` convention of C001-CAP-09;
+  - the coverage cells of C001-REQ-0901, 0908, 0911, 0917 and 0919, with their notes;
+  - the index counts;
+- the linked IDs read for consistency:
+  - C001-REQ-0904 (`turn_end`), 0912, 0928 and 0834;
+  - C001-REQ-0210 and C001-REQ-0239, with C001-TS-02021 and 02090 (the other setup and start
+    failures);
+  - C001-NFR-009 and C001-IF-009 (unreadable transcripts), and C001-IF-014 §2;
+  - C001-DOD-009 and 023, and the `70-dod.md` preamble;
+  - the C001-TS-0947 and C001-TS-0948 mapping in `20-plan/60-test-plan.md`.
+
+Not in the set:
+- The rest of 20-plan, which the G3 re-approval covers. The D-016 moves and the `verified_by` of the
+  new scenarios wait for that revision, as the plan says (`20-plan/60-test-plan.md:1427-1439`).
+- Every finding other than CR-61 to CR-68. Each keeps its last recorded status, CR-59 and CR-60
+  included.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC with scenarios, 16
+  NFR, 974 TS mapped, 133 tasks); "open items: 4".
+- `git diff` of `10-spec/` and `20-plan/60-test-plan.md`. The revision and its fixes are not
+  committed separately, so I identified the fixes by comparing the text with the quotes of CR-61
+  to CR-68.
+- I read source code only as supporting evidence for as-built statements:
+  - `crates/oxigent-core/src/session/mod.rs`: turn setup, record flush and `turn_end`;
+  - `crates/oxigent-core/src/store/transcript.rs`: transcript creation;
+  - `crates/oxigent-core/src/store/key.rs`: the project directory;
+  - `crates/oxigent-core/src/store/dir.rs`: the storage directory.
+
+**Limitations.**
+- The Mermaid diagrams were read, not rendered.
+- The behaviour of `std::env::home_dir` in check 3 comes from the critic's knowledge of the Rust
+  standard library documentation (Rust 1.85 and later), not from a test run.
+
+### Fix verification of CR-61 to CR-68 — status
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-61 | major | resolved | (a) The retry, the suggested option, is stated in every place: "The session stays open, and the setup of each later turn tries again while its files do not exist" (`10-spec/50-interfaces/storage-layout.md:37-38`); "at the first turn of a new persisted session, and at each later turn while its files do not exist" (`10-spec/40-domain/state-machines.md:48`); the rationale of C001-REQ-0901 (`10-spec/20-capabilities/CAP-09-sessions/requirements.md:25`); `sequences/query-tool-permission.md:17-21, 40`; C001-COMP-007, §3 and §4 (`10-spec/60-architecture/architecture.md:101, 191, 202`). (b) §6.2 records the retry as an architect decision with its rejected alternative, and the content rule with its own (`architecture.md:433-445`). (c) The content is defined: "its `session_start` record, for a fork the copied records (§4), then the records of that turn and of the turns after it" (`storage-layout.md:40-44`), with the effect "the turn's user message is added neither to the history nor to the transcript" (`state-machines.md:50`). (d) C001-TS-0947 checks the retry and the content (`CAP-09-sessions/acceptance.md:49-61`) and appears in the alternate and error cells (`:636`). (e) Wording: "creates none of its session files there" (`storage-layout.md:30`); `project.json` is in the §1 row; the fork row ends "the copy is written at the first turn's setup (§1)" (`state-machines.md:254`); the reload comes before the files in `state-machines.md:48`, `storage-layout.md:31`, `query-tool-permission.md:39-40` and `architecture.md:435`. Built code: check 1. New: CR-69, CR-70 |
+| CR-62 | major | resolved | The Method now reads "at a random point after the child has reported its first completed transcript record", and adds "A session killed before its first turn's setup has no transcript; its resume fails with session-not-found (C001-REQ-0918), and no record was written to lose." (`10-spec/30-nfr/nfr.md:107`). The threshold is unchanged (`:106`). The note below C001-TS-0906 sits outside the gherkin block: "the random point falls after the child has reported its first completed transcript record, as the Method of C001-NFR-008 … states" (`CAP-09-sessions/acceptance.md:122-124`). C001-DOD-023 (`10-spec/70-dod.md:71`) needs no change: its runs are those of the Method |
+| CR-63 | minor | resolved | "A new session whose persistence is off creates no lock file (C001-REQ-0925). A resumed session, or a continued session that found its transcript, takes the lock whether its persistence is on or off" (`storage-layout.md:125-128`). The citation of Q-unrouteddiag-01 is gone. In the state machine: the Resolving storage row reads "persisted session, new, resumed, continued or forked" (`state-machines.md:244`); the Opening storage row reads "persistence on or off: the session lock file …; or, persisted, the interrupted-call result …" (`:250`); the resume or continue row reads "Take lock, persistence on or off" (`:255`). The same holds in `errors.md:47`, `oxigent-api.md:246` and `architecture.md:202, 450-452`. C001-REQ-0919 keeps its statement |
+| CR-64 | minor | resolved | (a) Message text: "storage directory not resolvable: `cannot use ~/.oxigent: no home directory` (`path`: the unexpanded default `~/.oxigent` on every platform; `source`: an `io::Error` of kind `NotFound`)" (`10-spec/50-interfaces/errors.md:47`); the same in `storage-layout.md:22-25` and `state-machines.md:244`. (b) Lookup: it is dropped from the `Error::Storage` steps ("An I/O failure in these two steps", "An I/O failure of the lookup is no storage error (§4)", `storage-layout.md:48, 53`), and §4 counts a lookup failure as no match (`:103-108`); the same in `errors.md:47`, `state-machines.md:245` and `sequences/resume.md:38`. (c) Order: the storage directory is resolved "before the settings load and the session lookup" (`storage-layout.md:20-21`), and the Resolving row comes first (`state-machines.md:244`); the same in `oxigent-api.md:246`, `sequences/session-start.md:18-19, 41-45`, `sequences/resume.md:31-35` and `architecture.md:192, 194, 446-449`. (d) C001-TS-0948, tagged `@unit`, with its note (`CAP-09-sessions/acceptance.md:64-85`), the `@unit` convention (`:23-25`) and the coverage note (`:686-687`). (e) C001-REQ-0917 is in both register rows (`10-spec/50-interfaces/README.md:12, 21`). New: CR-72 |
+| CR-65 | minor | resolved | A note outside the gherkin block: "The session directory is `projects/<key>/sessions/` of C001-IF-010 §2, under a temporary storage directory set with the storage-directory option." (`10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/acceptance.md:1133-1134`). The error cell reads "TS-01088 (C001-REQ-0145), TS-0947, TS-0948" (`CAP-09-sessions/acceptance.md:636`), and the n/a reason points to it (`:673-676`) |
+| CR-66 | minor | resolved | New row: "permission mode `bypassPermissions` would take effect and the process runs with effective user ID 0 (Linux, macOS) \| Failed \| `Error::BypassNotAllowed` with reason `RunningAsRoot`, ERR-PERM-002" (`state-machines.md:252`), worded as C001-REQ-0708 (`10-spec/20-capabilities/CAP-07-permissions/requirements.md:86`). New row: "resume, continue that found its transcript, or fork; the transcript cannot be read, or holds an invalid line other than a cut last line or a record of an unknown kind" (`state-machines.md:251`), which is C001-IF-009's reader rule (`10-spec/50-interfaces/transcript-record.schema.json:5`). "transcript unreadable" is in the label (`state-machines.md:226`), and C001-IF-001 §3 has the row (`oxigent-api.md:245`). New: CR-71 |
+| CR-67 | minor | resolved | "A session that has not yet run the setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown (C001-REQ-0918; C001-IF-010 §5)." is in the rationales of C001-REQ-0919 and C001-REQ-0924 (`CAP-09-sessions/requirements.md:181, 239`). The optional ERR-SES-001 fix text was not taken and is not needed |
+| CR-68 | info | open; carried to the 20-plan revision | No spec change, as the finding suggested. The CAP-01 harness default of C001-T-067 belongs to the 20-plan revision |
+
+### Fix verification of CR-61 to CR-68 — summary
+Open in the reviewed set after this verification:
+
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 0 | 4 | 1 |
+
+- CR-61 to CR-67 are resolved. CR-68 (info) needs no spec change and moves to the 20-plan
+  revision.
+- New, all minor: CR-69 (architect, spec writer), CR-70 (architect), CR-71 (architect) and CR-72
+  (spec writer).
+- Nothing for P-01 to decide before the re-approval.
+
+### Fix verification of CR-61 to CR-68 — brief-specific checks
+1. **CR-61 against the built code.** The new content rule matches the built code for the cases
+   that CR-61 is about.
+   - **Retry:** each turn's setup calls `transcript.open()` after the turn-start hook. The
+     transcript counts as created only once that call succeeds
+     (`crates/oxigent-core/src/session/mod.rs:475-483`;
+     `crates/oxigent-core/src/store/transcript.rs:132-145`), so a later turn tries again.
+   - **History:** when the hook (key helper, settings reload) or the creation fails, the turn skips
+     the code that saves the prompt and adds it to the history (`session/mod.rs:484-511`).
+   - **Order:** the hook runs before the creation, as "after the turn-start settings reload" says
+     (`storage-layout.md:31`).
+   - **`turn_end`:** the built code writes none while no transcript exists
+     (`session/mod.rs:916-921`), which C001-TS-0947 expects. C001-REQ-0904 and the Ending row do
+     not say so (CR-69).
+   - **Not matched:** the rule now also covers a failed append of the prompt before the first
+     request, and there the built code keeps the prompt in the history
+     (`session/mod.rs:507-511, 583-586`; CR-70).
+2. **C001-TS-0947 as written.** It can be tested on Linux, macOS and Windows.
+   - **Setup:** the test creates `projects/<key>/` and a regular file at `sessions/`. A project
+     directory without `project.json` is no collision: the collision rule applies "When it names
+     another path" (`storage-layout.md:90-92`), and §1 creates `project.json` "when they do not
+     exist yet" (`:33`). The built code claims such a directory
+     (`crates/oxigent-core/src/store/key.rs:90-121`), so turn 1 fails at `sessions/` as the Given
+     needs.
+   - **Thens:** all observable: one transcript named by the init message's ID, its record list, no
+     "first" in any record, and 1 request without "first" (`CAP-09-sessions/acceptance.md:56-60`).
+     The record list fits the creation step, which writes `session_start` and `system_prompt`
+     (`sequences/session-start.md:19-22`; `sequences/query-tool-permission.md:42`).
+   - **Not shown:** it fails at `sessions/`, before the lock, so no scenario shows the state after
+     a failure that comes once the lock is taken (CR-69).
+3. **C001-TS-0948 and its note.**
+   - **The note:** accurate for the CI runners of C001-DOD-009. `std::env::home_dir` reads `HOME`
+     and then the user database on Linux and macOS, and `USERPROFILE` and then the profile
+     directory on Windows. Only a user ID with no user-database entry reaches the case, and no CI
+     runner has one.
+   - **The outcome text:** it agrees with `errors.md:47` and with the built resolver,
+     `io::Error::new(io::ErrorKind::NotFound, "no home directory")`
+     (`crates/oxigent-core/src/store/dir.rs:22-28`).
+   - **The seam:** the built resolver calls `std::env::home_dir` directly, so the injected resolver
+     of the Given is a seam that the plan revision has to provide. This is not a spec finding:
+     the `@unit` scenarios of CAP-02 and CAP-06 name their seams the same way.
+   - **The convention:** `@unit` is defined as in CAP-02 (`CAP-09-sessions/acceptance.md:23-25`).
+     The `70-dod.md` preamble does not name C001-CAP-09 (CR-72).
+4. **ERR-STO-001 after the fixes.** These places now give the same cases, the same order and the
+   same lookup exclusion:
+   - `errors.md:47` and `oxigent-api.md:246`;
+   - `storage-layout.md:20-27, 45-55, 103-108, 133-143`;
+   - `state-machines.md:244, 245, 250`;
+   - `sequences/session-start.md:41-45` and `sequences/resume.md:31-35, 38, 42-49, 61-65`;
+   - `architecture.md:192, 194, 446-449`.
+
+   The CLI exit code of the start failure (3, `sequences/session-start.md:44`) matches the
+   "storage failure" row of C001-IF-004 (`10-spec/50-interfaces/oxigent-cli.md:289`).
+5. **Index counts.**
+   - TS 974 and CAP-09 48 (`10-spec/00-index.md:66, 107`) equal `sdd trace 001` and the 48
+     scenario headings of the CAP-09 acceptance file.
+   - The note dates the counts from this fix pass (`:93`).
+   - The other counts are unchanged and equal the trace.
+6. **Test-plan mapping of C001-TS-0947 and C001-TS-0948.** Consistent:
+   - C001-TC-068 lists both, with C001-TS-0948 at module level (`20-plan/60-test-plan.md:176`);
+   - the unit row says that C001-TS-0948 adds no test case (`:28`);
+   - the §12 paragraph and row (`:1433-1439, 1466`);
+   - 974 and 957 scenarios (`:10, 34`), and C001-M-07 at 974 (`:468`).
+
+   Left for the G3 revision:
+   - No task lists the two scenarios in `verified_by`.
+   - The resume variant of C001-TS-0948 runs the start of a resume, which C001-T-069 builds. Its
+     place in C001-T-067's test case holds only if C001-T-067 resolves the storage directory
+     before any resume step.
+   - The kill points of C001-TC-096 ("seeded random points", `:253`) must follow the narrowed
+     Method.
+
+### CR-69 — The retry leaves two states undefined: the `turn_end` record of a turn that has no transcript, and a session lock taken before a failed transcript creation
+- **Severity:** minor
+- **Refs:** C001-REQ-0904, C001-IF-010, C001-TS-0947, C001-REQ-0901, C001-REQ-0145
+- **Evidence:**
+  - "WHEN a turn of a persisted session ends, THE runtime SHALL record in the transcript the primary working directory, the model, the permission mode and the cumulative usage and cost totals of the session." — `10-spec/20-capabilities/CAP-09-sessions/requirements.md:48`; "| Ending | — | — | Idle | Error tool result for every unanswered call (C001-REQ-0138); transcript `turn_end` record (C001-REQ-0904); …" — `10-spec/40-domain/state-machines.md:74`
+  - "then the records of that turn and of the turns after it. A turn that ends with `turn_setup_failed` adds its user message neither to the history nor to the transcript (C001-SPEC-STATES §1), so nothing of the earlier turns is recorded." — `10-spec/50-interfaces/storage-layout.md:42-44`; "And that transcript starts with its `session_start` record, followed only by the records of turn 2" — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:58`
+  - "`projects/<key>/` with `project.json` when they do not exist yet (§3), `sessions/`, the session lock (§5), then the transcript" — `storage-layout.md:33-34`; "The session stays open, and the setup of each later turn tries again while its files do not exist" — `:37-38`; "A failure to create or lock the file there ends the turn with `turn_setup_failed`, as a transcript failure does (§1)." — `:142-143`; "Locks are per open file, so two queries of one process also exclude each other." — `:131-132`
+  - At start, by contrast: "a lock already taken is released (Q-resumestorage-01)" — `storage-layout.md:49-50`
+  - As built (supporting evidence): `flush_records` and `save_turn_end` return `Ok(())` while the transcript has no path (`crates/oxigent-core/src/session/mod.rs:899-907, 916-921`).
+- **Why it matters:**
+  - **`turn_end`.** C001-REQ-0904 fires at the end of turn 1 of C001-TS-0947: the session is
+    persisted, but its transcript does not exist yet. An implementer who follows the statement has
+    two choices, and both are wrong:
+    - keep the record and write it once the transcript exists, which C001-TS-0947 refuses;
+    - treat the impossible write as a second failure of the turn, whose description can replace
+      or join the path that C001-TS-01088 expects in the errors list.
+
+    The built code needed explicit guards to do neither. The spec says so only through "nothing of
+    the earlier turns is recorded".
+  - **Lock after a failed creation.** When the lock is taken and the transcript then cannot be
+    created, nothing says whether the session keeps the lock.
+    - Suppose it keeps the lock, and a later setup opens the lock file again to "take its session
+      lock". The second open file finds the lock held, so every later turn fails with
+      `turn_setup_failed`.
+    - That is the outcome §6.2 rejects (`10-spec/60-architecture/architecture.md:436-439`).
+    - C001-TS-0947 fails at `sessions/`, before the lock, so no scenario shows this case.
+  - Minor: both cases are rare, and a careful implementation avoids them.
+- **Suggested fix:**
+  - In the rationale of C001-REQ-0904 and in the effect of the Ending → Idle row, add: "when the
+    session's transcript exists; a turn whose setup could not create it records nothing
+    (C001-IF-010 §1)".
+  - In C001-IF-010 §5 "When", choose one:
+    - "a failure after the lock is taken releases it, and a later setup takes it again", as at
+      start (Q-resumestorage-01);
+    - "the session keeps the lock, and a later setup creates only the files that are missing".
+  - Optionally, add a row to C001-TS-0947 with a directory at the transcript path, so that the lock
+    is taken and the transcript is not created.
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status"); follow-up CR-73
+
+### CR-70 — The rule that a `turn_setup_failed` turn keeps its prompt out of the history now covers a failed append of that prompt, which the built session keeps in the history
+- **Severity:** minor
+- **Refs:** C001-REQ-0145, C001-REQ-0903, C001-REQ-0912, C001-IF-010, C001-COMP-003
+- **Evidence:**
+  - "| SettingUp | key helper failed 3 times, files of a new session not created, or another failure before the first request | — | Ending | subtype `error_during_execution`, terminal `turn_setup_failed`; the turn's user message is added neither to the history nor to the transcript (…) |" — `10-spec/40-domain/state-machines.md:50`
+  - "A turn that ends with `turn_setup_failed` adds its user message neither to the history nor to the transcript (C001-SPEC-STATES §1)" — `10-spec/50-interfaces/storage-layout.md:43-44`; the same rule is in §6.2, `10-spec/60-architecture/architecture.md:441-443`
+  - The prompt is appended after the setup and before the first request: "C001_COMP_003->>C001_COMP_007: append message record (origin prompt)" — `10-spec/60-architecture/sequences/query-tool-permission.md:48`. A failure of that append comes before the first request, so C001-REQ-0145 gives it `turn_setup_failed` (`10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/requirements.md:384`).
+  - As built (supporting evidence): the turn saves the prompt and adds it to the history (`crates/oxigent-core/src/session/mod.rs:507-511`). A failed flush before the first request then ends the turn through `write_failure`, which gives `turn_setup_failed` when no request was sent (`:583-586, 1042-1044`). The prompt stays in the history.
+- **Why it matters:**
+  - **Spec and code differ for this case.** The built code follows the rule for the failures that
+    CR-61 is about (check 1), but not here. As written, the spec asks C001-T-067 to take the prompt
+    out of the history after a failed append. No task or decision records that code change.
+  - **If the code stays as built:** the next request sends a prompt that the transcript lacks, so
+    a resume restores a different history. That is the reverse of what §6.2's rejected
+    alternative avoids (`architecture.md:444-445`).
+  - Minor: a failed append before the first request is rare.
+- **Suggested fix:** choose one:
+  - keep the rule, which keeps the history and the transcript equal, and list the code change for
+    C001-T-067 in the 20-plan revision;
+  - or limit the row and C001-IF-010 §1 to the failures that happen before the prompt is added
+    (key helper, turn-start reload, files of a new session), and state what a failed append of
+    the prompt leaves in the history.
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status"; rule kept, code change carried to the 20-plan revision); follow-up CR-74
+
+### CR-71 — Start failures are still listed differently: the proxy-value start failure has no row in state machine §5 or C001-IF-001 §3, the §2 list omits three, and ERR-SES-004 omits continue
+- **Severity:** minor
+- **Refs:** C001-REQ-0239, C001-IF-001, C001-REQ-0911, C001-NFR-009, C001-COMP-003
+- **Evidence:**
+  - "Start failures (invalid prompt, missing credential, unknown or in-use session, bypass refused, invalid ANTHROPIC_BASE_URL, unsupported proxy value of C001-IF-014 §2) are its first and only item." — `10-spec/50-interfaces/oxigent-api.md:36-38`
+  - "IF `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy` or `https_proxy` holds a non-empty value that is not an absolute URL with the scheme `http` or `https`, … when a query or `Client` session starts, THEN THE SDK SHALL fail the start with the proxy-value configuration error of C001-IF-014 §2 …" — `10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md:73`; ERR-CFG-021: "At session start it is a start failure (C001-IF-001 §2; the CLI app reports it as ERR-CLI-003)" — `10-spec/50-interfaces/errors.md:37`
+  - "Opening --> Failed : session in use, transcript unreadable, recorded directory missing, missing credential, invalid ANTHROPIC_BASE_URL, bypass refused, storage error" — `10-spec/40-domain/state-machines.md:226`. No Opening → Failed row (`:249-253, 256-257`) and no start check of C001-IF-001 §3 (`oxigent-api.md:233-247`) gives the proxy-value failure.
+  - "| ERR-SES-004 | Transcript of the session to resume or fork cannot be read (`TranscriptUnreadable`) |" — `errors.md:46`. The new rows say otherwise: "resume, continue that found its transcript, or fork; the transcript cannot be read …" — `state-machines.md:251` — and "transcript of the session to resume, continue or fork cannot be read" — `oxigent-api.md:245`
+- **Why it matters:**
+  - **Proxy start failure.** D2 asks for a complete transition table. The CR-66 fix added two
+    missing start failures. A reader who works from §5 or from C001-IF-001 §3 still misses the
+    proxy-value failure that C001-REQ-0239 requires at start.
+  - **The §2 list** reads as closed and omits the storage error, the unreadable transcript and the
+    missing recorded directory.
+  - **The catalogue row** says that a continue never gets ERR-SES-004, which the new rows give it.
+  - Minor: the behaviour is specified in C001-REQ-0239, C001-IF-014 §2 and C001-IF-009, so nothing
+    is undecided. The proxy gap predates this revision; the ERR-SES-004 gap comes with the fix.
+- **Suggested fix:**
+  - Add the row "| Opening | start | a non-empty `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY` or
+    `http_proxy` of the merged environment is not an absolute http or https URL with a host |
+    Failed | `Error::Config` `UnsupportedProxyValue`, ERR-CFG-021, before any model request
+    (C001-REQ-0239; C001-IF-014 §2) |".
+  - Add "invalid proxy value" to the Opening → Failed label, and the same check to C001-IF-001 §3.
+  - In the §2 comment, refer to §3 instead of listing the failures: "Start failures
+    (C001-IF-001 §3) are its first and only item".
+  - In ERR-SES-004, write "resume, continue or fork".
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status"); follow-up CR-75
+
+### CR-72 — The 70-dod preamble does not name C001-CAP-09 among the capabilities with `@unit` scenarios
+- **Severity:** minor
+- **Refs:** C001-DOD-009, C001-TS-0948
+- **Evidence:**
+  - "Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06) count under their capability's item as unit tests." — `10-spec/70-dod.md:18-19`
+  - "`@unit` = the scenario runs as a unit test of the internal function it names, because no end-to-end run reaches the behaviour (the note below the scenario says why), as in C001-CAP-02 and C001-CAP-06." — `10-spec/20-capabilities/CAP-09-sessions/acceptance.md:23-25`; the tag `@unit` above C001-TS-0948 — `:65-66`
+  - "| C001-DOD-009 | Every acceptance scenario of C001-CAP-09 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows |" — `70-dod.md:57`. `70-dod.md` is not in the `git diff`.
+- **Why it matters:**
+  - The CR-58 fix made this preamble the place that names the capabilities whose `@unit` scenarios
+    count as unit tests (CR-58 row of the "Fix verification of CR-56 to CR-58 — status" table).
+  - The list stops at CAP-02 and CAP-06, so a reader of the DoD cannot tell that C001-TS-0948
+    counts for C001-DOD-009 as a unit test.
+  - Minor.
+- **Suggested fix:** Write "(C001-CAP-02, C001-CAP-06, C001-CAP-09)".
+- **Status:** resolved at the 2026-12-03 fix verification of CR-69 to CR-72 (table "Fix verification of CR-69 to CR-72 — status")
+
+### Fix verification of CR-61 to CR-68 — rubric
+The rows apply to the set of this verification only. The plan and ideation-readiness rubrics do not
+apply to this phase. The third column repeats the table "Rubric (D-016 to D-018 set)" above.
+
+| Rubric | Item | D-016 to D-018 review | After this verification |
+|---|---|---|---|
+| stories | S1 Persona is a defined P-ID | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S2 Value / outcome stated | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S3 INVEST | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S4 Every story has ≥ 1 requirement | pass | pass |
+| stories | S5 Out of scope stated where a neighbour exists | n/a: no story changed in the revision | n/a: no story changed |
+| stories | S6 Traces to the ideation | n/a: no story changed in the revision | n/a: no story changed |
+| requirements | R1 Singular outcome | pass | pass |
+| requirements | R2 Testable | pass | pass |
+| requirements | R3 Unambiguous | CR-61 | pass |
+| requirements | R4 Correct EARS pattern | pass | pass |
+| requirements | R5 Implementation-free | pass | pass |
+| requirements | R6 Complete | CR-61, CR-64 | CR-69 |
+| requirements | R7 Consistent | CR-62, CR-63, CR-67 | CR-69 |
+| requirements | R8 Feasible | pass | pass |
+| requirements | R9 Necessary | pass | pass |
+| requirements | R10 Measurable values carry units and limits | pass | pass |
+| requirements | R11 Delta and evidence | n/a: greenfield change | n/a: greenfield change |
+| requirements | R12 Priority set and consistent with the story | pass | pass |
+| NFRs | N1 ISO 25010 category | pass | pass |
+| NFRs | N2 Metric with unit | pass | pass |
+| NFRs | N3 Threshold set | pass | pass |
+| NFRs | N4 Feasible method and environment | CR-62 | pass |
+| NFRs | N5 Covered by a DoD item | pass | pass |
+| acceptance | A1 Every requirement has ≥ 1 AC, every AC ≥ 1 scenario | pass | pass |
+| acceptance | A2 Scenarios observable and concrete | CR-65 | pass |
+| acceptance | A3 One behaviour per scenario | pass | pass |
+| acceptance | A4 Error and abuse cases present | CR-61, CR-64 | CR-69 |
+| acceptance | A5 `n/a` cells justified | CR-65 | pass |
+| domain, interfaces, architecture | D1 Entities with attributes, relationships, owner, invariants | n/a: no entity or invariant changed | n/a: no entity or invariant changed (`40-domain/domain-model.md` is not in the diff) |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-61, CR-63, CR-66 | CR-69, CR-71 |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-63, CR-64 | CR-71 |
+| domain, interfaces, architecture | D4 Components with ID, responsibilities, requirements served | pass | pass |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-61 | CR-70 |
+| DoD and index | O1 Every REQ and NFR covered | pass | pass |
+| DoD and index | O2 Evidence types fit the statements | pass | CR-72 |
+| DoD and index | O3 Global items referenced | pass | pass |
+| DoD and index | X1 Index is navigation only | pass | pass |
+
+Notes on the rows marked pass:
+- **R1, R4, R10, R12:** no statement changed in the fixes, only rationales, one NFR method and
+  notes.
+- **R3:** at turn 2 the retry has one reading in every place (CR-61 row of the status table).
+- **R2, R8:** C001-TS-0947 and C001-TS-0948 decide the retry and the storage-directory rule. The
+  built code already retries (check 1).
+- **N4:** a correct implementation can now meet the 100 % threshold: the kill point follows the
+  first reported record.
+- **A1, A3:** TR-02 and TR-03 are at 100 %. C001-TS-0947 checks one rule, the late creation with its
+  content. C001-TS-0948 checks one rule, the storage directory at start, in three variants.
+- **A2, A5:** C001-TS-01088's path is now defined, and the error cell points to it. The new
+  scenarios give values ("first", "second", "two", a fixed UUID, the exact message text).
+- **D4:** C001-COMP-007 states the retry (`architecture.md:101`).
+- **O1, O3, X1:** TR-05 is at 100 %; check 5.
+
+Spec dimensions of the findings of this verification:
+
+| Dimension | Findings |
+|---|---|
+| Completeness | CR-69, CR-71 |
+| Consistency | CR-69, CR-70, CR-71, CR-72 |
+| Testability | CR-69 |
+| Traceability | CR-72 |
+
+### Fix verification of CR-61 to CR-68 — why no further findings
+- **Stories.** No story text changed (`git diff`). C001-US-0901's outcome holds for a session that
+  runs a turn, and the retry keeps a session usable after a passing storage failure.
+- **Requirements.** No statement changed.
+  - I read the changed rationales of C001-REQ-0901, 0145, 0917, 0919 and 0924 against
+    C001-REQ-0902, 0903, 0904, 0908, 0909, 0911, 0912, 0918, 0925 and 0928. The only conflicts
+    are CR-69 and CR-70.
+  - The sentence "A session that has not yet run the setup of its first turn has no transcript"
+    (`CAP-09-sessions/requirements.md:181, 239`) names only the window before the first setup.
+    `nfr.md:107` words it "A session killed before its first turn's setup has no transcript".
+  - A session whose file creation failed has no transcript either. It gets the same outcome from
+    C001-REQ-0918, and the narrowed kill point excludes it. The meaning is unambiguous, so not
+    raised.
+- **NFRs.**
+  - C001-NFR-008: category, metric, threshold and DoD item are unchanged, and a correct
+    implementation can now pass its method.
+  - C001-NFR-009, cited by the new transcript-unreadable rows, matches C001-IF-009's reader rule.
+- **Acceptance.**
+  - C001-TS-0947 and C001-TS-0948 are concrete and observable (checks 2 and 3), each checks one
+    rule, and the coverage cells and notes fit.
+  - C001-TS-02021 and C001-TS-02090 check no history after a setup failure, so the new history
+    rule contradicts no scenario.
+  - The one gap is the case after the lock is taken (CR-69).
+- **Domain, interfaces, architecture.**
+  - The places that agree are in the status table and check 4; the disagreements are CR-69 to
+    CR-71.
+  - C001-IF-010 now cites C001-REQ-0902 in §1, and has long cited C001-REQ-0763 and C001-REQ-0921.
+    Its register row lists none of the three, so the rows do not list every citation.
+  - CR-64 asked only for C001-REQ-0917, so this is not raised.
+- **DoD and index.**
+  - The counts equal the trace (check 5).
+  - C001-DOD-009 covers C001-TS-0947 and C001-TS-0948, and C001-DOD-023 holds with the narrowed
+    method.
+  - The one gap is the preamble (CR-72).
+
+### Fix verification of CR-61 to CR-68 — G2 readiness
+**Ready for the re-approval as far as this revision goes.** No blocker and no major is open among
+CR-61 to CR-72. This supersedes "G2 readiness (D-016 to D-018)" above.
+
+- **Before the re-approval:**
+  - CR-69 to CR-72 are small edits for the same pass.
+  - Architect: C001-IF-010 §5, state machine §1 and §5, C001-IF-001 §2 and §3, and `errors.md`.
+  - Spec writer: the rationale of C001-REQ-0904 and the `70-dod.md` preamble.
+  - For CR-70 the architect chooses between keeping the rule (a code change for the plan) and
+    narrowing it.
+  - None needs P-01.
+- **At the re-approval, P-01 sees:**
+  - A new session creates nothing in session storage until a turn's setup succeeds in creating its
+    files. A failed setup ends the turn with `turn_setup_failed`, keeps the session open and
+    leaves that turn's prompt out of the history; later turns try again (§6.2).
+  - A session closed or killed before its files exist leaves no transcript and cannot be resumed
+    or forked.
+  - The kill-injection method of C001-NFR-008 starts after the first reported record; the
+    threshold is unchanged.
+  - `Error::Storage` at start covers:
+    - an unresolvable storage directory, now also for a resume or a continue, before the lookup;
+    - for a resumed or continued session, lock-file failures and a failed append of the
+      interrupted-call result (Q-resumestorage-01).
+  - A resume with persistence off still takes the session lock.
+- **For the plan revision:**
+  - the D-016 moves;
+  - C001-TS-0946, 0947 and 0948 in `verified_by`;
+  - the home-resolver seam and the task of C001-TS-0948's resume variant, and the kill points of
+    C001-TC-096 (check 6);
+  - the CAP-01 harness default (CR-68);
+  - the code change of CR-70 if the rule is kept.
+- D-016 to D-018 stay open in `change.md` until G2 and G3 are approved again.
+- Earlier findings other than CR-61 to CR-68 keep their last recorded status; this verification
+  did not re-check them.
+
+### Fix verification of CR-69 to CR-72 (2026-12-03)
+
+**Scope.** This sub-section verifies the fixes for CR-69 to CR-72 and reviews the text changed for
+them, with the IDs linked to that text. The IDs added for it are appended at the end of the
+frontmatter list, from C001-TS-0909 on. The set comprises:
+- the fixes:
+  - C001-IF-010 §1 ("Files of a new session", "Transcript created at a later turn") and §5 ("When", "After a failed setup");
+  - state machine §1, rows Idle → SettingUp, SettingUp → Ending, SettingUp → Requesting and Ending → Idle;
+  - state machine §5, the label and the proxy row;
+  - in the architecture: C001-COMP-007, §3 (query flow), §4 (session lock) and §6.2 (two decisions);
+  - `sequences/query-tool-permission.md`;
+  - C001-IF-001 §2 (`Query` comment) and §3 (proxy row);
+  - ERR-SES-004;
+  - the rationales of C001-REQ-0901 and C001-REQ-0904;
+  - the `70-dod.md` preamble;
+- the linked IDs read for consistency:
+  - C001-REQ-0145, 0210, 0239, 0903, 0908, 0911, 0912, 0918, 0919, 0924 and 0929;
+  - C001-REQ-1001 and 1003 (compaction at turn start);
+  - C001-TS-0909, 0924, 0947 and 0948;
+  - C001-IF-009, C001-IF-014 §2, C001-INV-10, C001-NFR-008, C001-NFR-009 and C001-DOD-009.
+
+Not in the set:
+- 20-plan, which the G3 revision covers.
+- Every finding other than CR-69 to CR-72. Each keeps its last recorded status.
+
+**Checks run.**
+- `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 457 REQ, 457 AC, 16 NFR, 974 TS
+  mapped, 133 tasks); "open items: 4". No scenario was added, so the index counts stand.
+- `git diff` of `10-spec/`. I identified the fixes by comparing the text with the quotes of CR-69 to CR-72.
+- I read source code only as supporting evidence: `crates/oxigent-core/src/session/mod.rs`,
+  `store/transcript.rs` and `store/lock.rs`.
+
+### Fix verification of CR-69 to CR-72 — status
+| Finding | Was | Status | Evidence |
+|---|---|---|---|
+| CR-69 | minor | resolved | (a) `turn_end`: "transcript `turn_end` record (C001-REQ-0904) when the session's transcript exists; a turn whose setup could not create it records nothing (C001-IF-010 §1)" (`state-machines.md:74`); the same clause is in the rationale of C001-REQ-0904 (`CAP-09-sessions/requirements.md:49`). (b) When the transcript exists: "while its transcript does not exist, that is until its `session_start` record is written" (`storage-layout.md:38-39`); the same wording is in C001-REQ-0901's rationale (`requirements.md:25`), C001-COMP-007 (`architecture.md:101`) and `state-machines.md:48`. (c) Lock: "It takes only the steps that have not succeeded: a session lock already taken stays held and its file is not opened again (§5)" (`storage-layout.md:39-41`); "After a failed setup" (`:152-159`); "take its session lock unless the session already holds it" (`state-machines.md:48`); the §4 data view (`architecture.md:202`); the sequence (`query-tool-permission.md:44-46`). (d) §6.2 records the decision and its rejected alternative, release and retake (`architecture.md:456-464`). The optional scenario row was not taken. New: CR-73 |
+| CR-70 | minor | resolved (rule kept) | "record of the turn's user message not appended" is a SettingUp → Ending event (`state-machines.md:50`). The Requesting row reads "Append the record of the turn's user message (persisted session, C001-REQ-0903), then add the message to the history, then send agent-loop request" (`:52`). C001-IF-010 §1: "The rule covers every `turn_setup_failed` turn, also one of a session whose transcript exists and whose prompt record cannot be appended before the first request" (`storage-layout.md:48-51`). §6.2 records the decision with the rejected narrowing (`architecture.md:465-474`). Also: flow step 2 (`:191`) and `query-tool-permission.md:17-23, 50-55`. The code change for C001-T-067 goes to the plan revision. New: CR-74 |
+| CR-71 | minor | resolved | The label now ends "… invalid ANTHROPIC_BASE_URL, invalid proxy value, bypass refused, storage error" (`state-machines.md:226`). The new row `:258` matches C001-IF-014 §2 (`messages-api-usage.md:47-63`): check order, the variable "as it is set", never the value, whatever the scheme and the opt-in. The C001-IF-001 §3 row (`oxigent-api.md:240`) matches the `UnsupportedProxyValue` comment (`:746-747`). The §2 comment reads "Start failures (C001-IF-001 §3) are its first and only item." (`:36-37`). ERR-SES-004 reads "resume, continue or fork" (`errors.md:46`), now equal to `state-machines.md:251` and `oxigent-api.md:245`. New: CR-75, about a row that predates the fixes |
+| CR-72 | minor | resolved | "Scenarios tagged `@unit` (C001-CAP-02, C001-CAP-06, C001-CAP-09)" (`70-dod.md:18`) |
+
+### Fix verification of CR-69 to CR-72 — summary
+Open in the reviewed set after this verification:
+
+| blocker | major | minor | info |
+|---|---|---|---|
+| 0 | 0 | 3 | 1 |
+
+- CR-69 to CR-72 are resolved. CR-68 (info) stays carried to the 20-plan revision.
+- New, all minor and all for the architect: CR-73, CR-74 and CR-75. None needs P-01.
+
+### Fix verification of CR-69 to CR-72 — checks
+1. **When the transcript exists, and the leftover file.**
+   - "Written" reads as "the write reported success": the leftover may hold a complete `session_start` line and still be "not yet the transcript" (`storage-layout.md:41-43`).
+   - The built code counts the transcript as created only after that write (`store/transcript.rs:143, 162-165`). Only one reading is possible, so not raised.
+   - The `system_prompt` record that the sequences write with `session_start` (`query-tool-permission.md:44`) is "built at the first request" (`transcript-record.schema.json:41`). C001-TS-0947 counts it among turn 2's records (`CAP-09-sessions/acceptance.md:58`).
+   - Removing the leftover rewrites no transcript (C001-INV-10, `domain-model.md:136-138`): the file is not a transcript yet.
+2. **CR-70 order against the other setup failures.**
+   - Every other `turn_setup_failed` cause is a SettingUp → Ending event, so it comes before the append, which is the effect of SettingUp → Requesting.
+   - The built turn-start hook runs the key helper and the reload with the proxy re-check before the prompt is saved (`session/mod.rs:108-115, 475-511`). The code change is only the order of `:507-511` against the flush of `:584-586`.
+   - The turn-start Compacting row (`state-machines.md:51`) has no prompt step. C001-REQ-0903 requires the record "before it sends the next model request" (`requirements.md:40`), and on that path the next request is the summary request. A failed append there is still before the turn's first model request. Not raised.
+3. **CR-69 against the built code.**
+   - The session code takes no session lock yet. `SessionLock` exists (`store/lock.rs:49-80`), and C001-T-068 owns the locks.
+   - `create_new(true)` (`store/transcript.rs:157-161`) refuses a file left at the transcript's path, so replacing it is a code change.
+   - Both changes go to the plan revision.
+4. **CR-71 pointers.** ERR-CFG-021 (`errors.md:37`) and C001-IF-014 §2 (`messages-api-usage.md:63`) still cite "C001-IF-001 §2" for start failures. The §2 comment now leads to §3, so the reader still reaches the list. Not raised.
+
+### CR-73 — A file left at the transcript's path outlives its session, and no text says what the session lookup does with it
+- **Severity:** minor
+- **Refs:** C001-IF-010, C001-REQ-0918, C001-REQ-0908, C001-REQ-0919, C001-REQ-0929
+- **Evidence:**
+  - "A file that the failed setup left at the transcript's path (empty, or holding only its cut or complete `session_start` line) is not yet the transcript: the later setup removes it and creates the transcript." — `10-spec/50-interfaces/storage-layout.md:41-43`
+  - The lookup matches by file name: "Then `projects/*/sessions/<id>.jsonl` is searched" — `:106`. A continue takes "the file with the latest modification time" — `:108-109`.
+  - "no other query can resume or continue the session before its transcript exists" — `:147-148`. The fix itself says the opposite: "the held lock makes a resume or a continue that finds a file left at the transcript's path fail with `Error::SessionInUse`" — `:158-159`. So does §6.2: "a released lock would leave a file at the transcript's path unlocked while its session is open, so a continue from the same directory could take the session" — `10-spec/60-architecture/architecture.md:462-463`.
+  - "A session that has not yet run the setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown" — `CAP-09-sessions/requirements.md:181, 239`
+  - Readers skip "a final line without \n", and only "any other invalid line" makes a transcript unreadable. `session_start` is the "First record of every transcript" and gives the working directory when there is no `turn_end` — `transcript-record.schema.json:5, 17, 26`
+- **Why it matters:**
+  - Only a later setup removes the file. A `query()` session runs one turn (`state-machines.md:14`). A `Client` can be closed, cancelled or killed before a later turn. In both cases the file stays.
+  - After that, a resume of the ID finds the file, although the rationales say it fails as unknown. A continue in that directory picks the file as the newest, over the user's previous session.
+  - The restore is then undefined. An empty or cut-only file has no invalid line, so it is not ERR-SES-004. It also has no `session_start` record, so there is no recorded working directory (C001-REQ-0929).
+  - `:147-148` no longer holds.
+  - Minor: this needs a write failure after the file was created (a full disk still accepts the empty file) or a kill during the setup.
+- **Suggested fix:** In C001-IF-010 §4, choose one:
+  - (recommended) A file whose first line is not a complete `session_start` record, an empty file included, is no transcript. A resume counts it as no match (`Error::SessionNotFound`, as the rationales say), and a continue skips it. Then reword `:147-148`, `:158-159` and `architecture.md:462-463`.
+  - Or such a file fails the start with `Error::TranscriptUnreadable` (ERR-SES-004), and `:147-148` says so.
+- **Status:** open
+
+### CR-74 — A failed append can leave a cut line that the next turn's records bury, which makes the transcript unreadable
+- **Severity:** minor
+- **Refs:** C001-IF-010, C001-IF-009, C001-REQ-0903, C001-REQ-0912, C001-TS-0909
+- **Evidence:**
+  - "The rule covers every `turn_setup_failed` turn, also one of a session whose transcript exists and whose prompt record cannot be appended before the first request: the prompt joins the history only once its record is written" — `storage-layout.md:48-51`. "History and transcript therefore stay equal, and a resume restores the history that later requests send (C001-REQ-0912)." — `architecture.md:468-469`
+  - §6.2 names the passing cause the retry is for: "(a full disk, a regular file the user then removes)" — `architecture.md:437`
+  - "each with one write call followed by a flush … Readers skip a final line without \n (a write cut by a kill, C001-NFR-008) and records of an unknown kind; any other invalid line makes the transcript unreadable (ERR-SES-004)" — `transcript-record.schema.json:5`
+  - Cut lines are handled only for the `session_start` line (`storage-layout.md:41-43`) and for a kill before a resume (C001-TS-0909, `CAP-09-sessions/acceptance.md:149-155`).
+  - As built (supporting evidence): `append_blocking` writes each record after whatever the file ends with (`crates/oxigent-core/src/store/transcript.rs:197-204`).
+- **Why it matters:**
+  - A full disk can accept part of a record. The turn then ends with `turn_setup_failed`, and the session stays open, which is the point of the rule.
+  - When space returns, the next turn appends its records after the cut line, which is then no longer the last line.
+  - From then on, every resume or fork of the session fails with ERR-SES-004. So the guarantee of `architecture.md:468-469` fails in the very case the retry was made for.
+  - A failed append after the first request (response, tool results, `turn_end`) has the same effect. That part predates this revision; the CR-70 fix states the guarantee for the prompt record.
+  - Minor: a partial write is rarer than a failed one.
+- **Suggested fix:**
+  - In C001-IF-010 §1 or C001-IF-009, state that a failed append leaves no cut line before the next record: before its next append, the session store removes a final line without `\n`. A cut line is no record, so C001-INV-10 still holds. This is the handling that C001-TS-0909 requires of a resumed session.
+  - Optionally, a scenario: a cut prompt record, then a successful turn, then a resume that restores that turn.
+- **Status:** open
+
+### CR-75 — State machine §5 gives session-in-use only to a resume, while C001-IF-010 §5 also gives it to a continue
+- **Severity:** minor
+- **Refs:** C001-REQ-0919, C001-TS-0924, C001-IF-010, C001-IF-001
+- **Evidence:**
+  - "| Opening | start | resume without fork and the session lock is held | Failed | `Error::SessionInUse` (C001-REQ-0919) |" — `10-spec/40-domain/state-machines.md:249`
+  - "A resumed session, or a continued session that found a transcript, takes the lock at start, before any model request, so session-in-use fails the start (C001-IF-001 §3)" — `storage-layout.md:140-141`. The CR-69 fix repeats it: "a resume or a continue … fail with `Error::SessionInUse`" — `:158-159`
+  - The neighbouring rows name the continue: "resume, or continue that found its transcript, without fork" — `state-machines.md:250`; "resume, continue that found its transcript, or fork" — `:251`; "resume or continue | Idle | Take lock" — `:255`
+- **Why it matters:**
+  - D2 asks for a complete transition table. A reader who works from §5 finds no failure for a continue whose session is held, although `:255` makes the continue take the lock.
+  - CR-71 completed the other start rows. This row predates the revision.
+  - C001-REQ-0919 and C001-TS-0924 name only the resume. The continue case therefore rests on C001-IF-010 §5 and on the general row of C001-IF-001 §3 (`oxigent-api.md:244`).
+  - Minor.
+- **Suggested fix:** Change the guard of `:249` to "resume, or continue that found its transcript, without fork, and the session lock is held", and the effect to "`Error::SessionInUse` (C001-REQ-0919; C001-IF-010 §5)".
+- **Status:** open
+
+### Fix verification of CR-69 to CR-72 — rubric rows that change
+The other rows keep their values from "Fix verification of CR-61 to CR-68 — rubric".
+
+| Rubric | Item | After the CR-61 to CR-68 verification | After this verification |
+|---|---|---|---|
+| requirements | R6 Complete | CR-69 | CR-73 |
+| requirements | R7 Consistent | CR-69 | CR-73, CR-74 |
+| acceptance | A4 Error and abuse cases present | CR-69 | CR-74 |
+| domain, interfaces, architecture | D2 Lifecycles with diagram and transition table | CR-69, CR-71 | CR-75 |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-71 | CR-73 |
+| domain, interfaces, architecture | D5 Decisions with alternatives recorded | CR-70 | pass: §6.2 records both decisions with their rejected alternatives (`architecture.md:456-474`) |
+| DoD and index | O2 Evidence types fit the statements | CR-72 | pass: CR-72 status row |
+
+### Fix verification of CR-69 to CR-72 — why no further findings
+- **Stories and NFRs.** No story or NFR text changed. C001-NFR-008's narrowed kill point excludes a kill during the setup, so CR-73 does not touch its method.
+- **Requirements.** No statement changed.
+  - The new rationale clauses of C001-REQ-0901 and C001-REQ-0904 contradict none of C001-REQ-0145, 0903, 0912, 0918 or 0929.
+  - The gaps are CR-73 and CR-74.
+- **Acceptance.**
+  - C001-TS-0947 still holds: turn 1 fails at `sessions/`, so no `turn_end`, lock or leftover file is involved.
+  - C001-TS-02021 and C001-TS-02090 check no history.
+  - The kept lock and the replaced file have no scenario. CR-69 made that row optional; the plan's test cases can cover it.
+- **Domain, interfaces, architecture.** The places that agree are in the status table and checks 1 to 4. The disagreements are CR-73 to CR-75.
+- **DoD and index.** The counts equal the trace, and the preamble now names C001-CAP-09.
+
+### Fix verification of CR-69 to CR-72 — G2 readiness
+**Ready for the re-approval as far as this revision goes.** No blocker and no major is open among
+CR-61 to CR-75. This supersedes "Fix verification of CR-61 to CR-68 — G2 readiness".
+
+- **Before the re-approval (recommended, not blocking):**
+  - CR-73 to CR-75 are small edits for the architect: C001-IF-010 §1, §4 and §5, §6.2, and state machine §5.
+  - None needs P-01.
+- **At the re-approval, P-01 sees** everything in the superseded readiness, plus:
+  - a session lock taken before a failed setup stays held until the session ends;
+  - a turn's prompt joins the history only once its record is written, so a failed append also ends the turn with `turn_setup_failed`.
+- **For the plan revision:**
+  - the D-016 moves;
+  - C001-TS-0946, 0947 and 0948 in `verified_by`;
+  - the home-resolver seam and the task of C001-TS-0948's resume variant;
+  - the kill points of C001-TC-096;
+  - the CAP-01 harness default (CR-68);
+  - code changes in C001-T-067:
+    - prompt record before history (CR-70; `session/mod.rs:507-511`);
+    - replacing a file left at the transcript's path (`store/transcript.rs:157-161`);
+    - the outcomes of CR-73 and CR-74 once settled;
+  - a new session's lock taken at the setup and kept after a failed setup (C001-T-068 or C001-T-067), with test cases for the kept lock and the replaced file.
+- D-016 to D-018 stay open in `change.md` until G2 and G3 are approved again.
+- Earlier findings other than CR-61 to CR-72 keep their last recorded status.
+
+**Reviewed set of the D-014 / D-015 re-review and its fix verification (2026-12-02).** The
+frontmatter now holds this revision's set, so the earlier set is reproduced here. The sentences
+"The set is in the frontmatter" and "appended at the end of the frontmatter list" in the section
+below refer to this list: [C001-IF-003, C001-TS-02096, C001-TS-01111, C001-AC-0118.1,
+C001-REQ-0118, C001-REQ-0123, C001-AC-0123.1, C001-TS-01044, C001-TS-01045, C001-IF-002,
+C001-IF-014, C001-REQ-0219, C001-AC-0219.1, C001-TS-02036, C001-TS-02037, C001-TS-02095,
+C001-IF-015, C001-US-0104, C001-US-0105, C001-US-0204, C001-DOD-001, C001-DOD-002, C001-DOD-006,
+C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-TS-01112, C001-TS-01113, C001-REQ-0117,
+C001-REQ-0125, C001-REQ-0126, C001-TS-01047, C001-TS-02040, C001-TS-02072]
 
 ## Revision re-review — D-014 and D-015 (2026-12-02)
 

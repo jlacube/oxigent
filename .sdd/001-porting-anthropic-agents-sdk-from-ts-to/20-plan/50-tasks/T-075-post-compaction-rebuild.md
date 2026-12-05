@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: todo
+status: done
 depends_on: [C001-T-057, C001-T-073, C001-T-074]
 implements: [C001-REQ-1006, C001-REQ-1007, C001-REQ-1008, C001-REQ-1009]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1017, C001-TS-1018, C001-TS-1019, C001-TS-1020, C001-TS-10
 components: [C001-COMP-008, C001-COMP-009]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: c9ef09e, completed_at: 2026-12-04, notes: "context/rebuild.rs and context/recent_files.rs; after each compaction the session rebuilds the system prompt through a PromptRebuild closure from start.rs (recorded again with a system_prompt record), re-reads the project context from disk, forgets loaded subdirectories (ContextLoader::forget_subdirectories), and appends up to 5 recently used files (successful Read/Write/Edit, one place per file) to the summary message, a file over 20000 bytes or not UTF-8 as its path only, size checked before reading, a deleted file skipped; recent files are not restored on resume (the compaction record has no field for them); scenarios use stand-in file tools and change the files on disk between turns; workspace 1381 passed (-j 1, 2 threads), clippy clean" }
 ---
 
 # C001-T-075 — Rebuild after compaction

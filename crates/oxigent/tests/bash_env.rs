@@ -49,6 +49,7 @@ fn builder(spec: &Value, cwd: &Path, api: &MockApi) -> oxigent::OptionsBuilder {
     let mut b = Options::builder()
         .cwd(cwd)
         .storage_dir(&store)
+        .persist_session(false)
         .base_url(api.base_url())
         .tools(["Bash"])
         .allowed_tools([spec["allow"].as_str().unwrap_or("Bash").to_owned()]);
@@ -342,7 +343,10 @@ fn bash_env_two_concurrent_queries_with_different_env_ts_0820() {
 // ---- Options validation (C001-REQ-0526) ------------------------------------------------------
 
 fn base() -> oxigent::OptionsBuilder {
-    Options::builder().api_key("k")
+    Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
+        .api_key("k")
 }
 
 #[test]
@@ -391,4 +395,76 @@ fn bash_env_accepted_entries_ts_0555() {
     ] {
         builder.build().expect("accepted");
     }
+}
+
+// ---- C001-T-067: env values stay out of diagnostics and transcripts (C001-TS-0530) -----------
+
+/// A 32-character canary of letters and digits, different on every run.
+fn canary() -> String {
+    use std::hash::{BuildHasher, RandomState};
+    let alphabet = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let state = RandomState::new();
+    (0..32u64)
+        .map(|i| alphabet[(state.hash_one(i) % alphabet.len() as u64) as usize] as char)
+        .collect()
+}
+
+/// Every file under `dir` whose name ends with `.jsonl`.
+fn jsonl_files(dir: &Path) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            found.extend(jsonl_files(&path));
+        } else if path.extension().is_some_and(|e| e == "jsonl") {
+            found.push(path);
+        }
+    }
+    found
+}
+
+#[tokio::test]
+async fn bash_env_values_stay_out_of_diagnostics_and_transcripts_ts_0530() {
+    let token = canary();
+    let cwd = temp("0530");
+    let store = cwd.with_extension("store");
+    let api = MockApi::start().await.unwrap();
+    api.push(Response::sse(&bash_call("true", None)));
+    api.push(Response::sse(fixtures::TEXT));
+    let sink = oxigent_it::sink::RecordingSink::new();
+    let options = Options::builder()
+        .cwd(&cwd)
+        .storage_dir(&store)
+        .api_key("sk-ant-test")
+        .base_url(api.base_url())
+        .env("NO_PROXY", "*")
+        .env("DEPLOY_TOKEN", &token)
+        .tools(["Bash"])
+        .allowed_tools(["Bash"])
+        .persist_session(true)
+        .diagnostics(sink.clone())
+        .diagnostics_level(oxigent::DiagnosticLevel::Debug)
+        .build()
+        .unwrap();
+    let debug = format!("{options:?}");
+    let items: Vec<_> = query("Run", options).collect().await;
+    assert!(items.iter().all(Result::is_ok), "{items:?}");
+    assert_eq!(api.requests().len(), 2, "the Bash call ran");
+    let diagnostics = format!("{:?}", sink.records());
+    assert!(!diagnostics.is_empty());
+    let transcripts = jsonl_files(&store);
+    assert_eq!(transcripts.len(), 1, "one transcript");
+    let transcript = std::fs::read_to_string(&transcripts[0]).unwrap();
+    assert!(transcript.contains("\"kind\":\"turn_end\""));
+    for start in 0..=token.len() - 8 {
+        let piece = &token[start..start + 8];
+        assert!(!diagnostics.contains(piece), "diagnostics hold {piece}");
+        assert!(
+            !debug.contains(piece),
+            "the options' Debug output holds {piece}"
+        );
+        assert!(!transcript.contains(piece), "the transcript holds {piece}");
+    }
+    let _ = std::fs::remove_dir_all(&cwd);
+    let _ = std::fs::remove_dir_all(&store);
 }

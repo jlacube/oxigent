@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: todo
+status: done
 depends_on: [C001-T-073, C001-T-074]
 implements: [C001-REQ-1002, C001-REQ-1016, C001-REQ-1017, C001-REQ-1018, C001-REQ-0227, C001-REQ-0743, C001-REQ-0808]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1005, C001-TS-1006, C001-TS-1007, C001-TS-1008, C001-TS-10
 components: [C001-COMP-008, C001-COMP-009, C001-COMP-007]
 risk_refs: [C001-RISK-008]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 7deb269, completed_at: 2026-12-04, notes: "Threshold rows TS-1005..1008, 1048, 1052..1055 in oxigent-core/tests/compaction.rs with a test table listing test-model-1m at 1M (fallback switches through HTTP 529 overload); TS-1049..1051 need settings and options and run in oxigent-it/tests/compaction_threshold.rs; wired the autoCompactWindow settings key as the threshold when the option is unset (C001-REQ-1016, start.rs); TS-02054, TS-0758, TS-0808 run in oxigent-it/tests/context_prefix.rs (they need the facade's settings, callbacks and Bash, not core project_context.rs); TS-0808 reads the host's ~/.oxigent and checks it unchanged instead of writing a HOME-MEMORY file there; workspace 1364 passed (-j 1, 2 threads), clippy clean" }
 ---
 
 # C001-T-124 — Context-threshold scenarios through compaction and project-context scenarios of earlier tasks

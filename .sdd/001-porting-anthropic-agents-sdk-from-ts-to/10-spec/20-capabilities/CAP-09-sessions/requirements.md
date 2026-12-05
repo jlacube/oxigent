@@ -21,8 +21,8 @@ greenfield, so requirements carry no Delta.
 
 ### C001-REQ-0901 — Create a transcript for each new session
 - **Pattern:** event-driven
-- **Statement:** WHEN a query starts a new session and transcript persistence is not switched off, THE runtime SHALL create a transcript for the session in session storage, identified by a new session ID in UUID format.
-- **Rationale:** F-20 kept in part: persist (C001-DEC-005, C001-DEC-009); F-20 (`persistSession` default true; session IDs are UUIDs); RC-30.
+- **Statement:** WHEN the setup of the first turn of a new session starts and transcript persistence is not switched off, THE runtime SHALL create, before that turn's first model request, a transcript in session storage identified by the session's new session ID in UUID format, together with every missing directory of its path.
+- **Rationale:** F-20 kept in part: persist (C001-DEC-005, C001-DEC-009); F-20 (`persistSession` default true; session IDs are UUIDs); RC-30. Creation time: Q-transcriptcreate-01 (10-spec questions-log Round 27, defect D-017). A failure to create the transcript or a directory of its path is a failure before the turn's first model request, which C001-REQ-0145 reports with terminal reason `turn_setup_failed` (C001-TS-01088); `Error::Storage` (ERR-STO-001) remains for storage failures at start: a storage directory that cannot be resolved, and, for a resumed or continued session, an I/O failure on its session lock file or on the append of its interrupted-call result (C001-IF-010 §1; Q-resumestorage-01). When that creation fails, the session stays open and the setup of each later turn tries again while the transcript does not exist; a transcript created at a later turn holds what the session history holds, without the user messages of the earlier turns, which ended with `turn_setup_failed` and were added to neither (C001-IF-010 §1; architecture §6.2). The session ID exists from the start, so the init message reports it (C001-REQ-0902) before the transcript exists. Turn states: [state-machines.md](../../40-domain/state-machines.md) §1.
 - **Stories:** C001-US-0901
 - **Priority:** Must
 - **Acceptance:** C001-AC-0901.1
@@ -46,7 +46,7 @@ greenfield, so requirements carry no Delta.
 ### C001-REQ-0904 — Record the session metadata needed for resume
 - **Pattern:** event-driven
 - **Statement:** WHEN a turn of a persisted session ends, THE runtime SHALL record in the transcript the primary working directory, the model, the permission mode and the cumulative usage and cost totals of the session.
-- **Rationale:** RC-30 restore rules (model, permission mode); F-20 (usage totals restored on resume or fork); C001-REQ-0913, C001-REQ-0915. The recorded working directory is the one a resumed session continues in (C001-REQ-0929).
+- **Rationale:** RC-30 restore rules (model, permission mode); F-20 (usage totals restored on resume or fork); C001-REQ-0913, C001-REQ-0915. The recorded working directory is the one a resumed session continues in (C001-REQ-0929). The record is written when the session's transcript exists; a turn whose setup could not create it records nothing (C001-IF-010 §1; C001-TS-0947).
 - **Stories:** C001-US-0901
 - **Priority:** Must
 - **Acceptance:** C001-AC-0904.1
@@ -162,7 +162,7 @@ greenfield, so requirements carry no Delta.
 ### C001-REQ-0917 — Do not rerun an interrupted tool call
 - **Pattern:** unwanted-behaviour
 - **Statement:** IF the transcript of a resumed session ends with a tool call that has no recorded result, THEN THE runtime SHALL record an error tool result stating that the call was interrupted, without running the tool.
-- **Rationale:** RC-09 and RC-30 (a tool that was running when the process died is not rerun); every tool call needs one tool result (RC-02).
+- **Rationale:** RC-09 and RC-30 (a tool that was running when the process died is not rerun); every tool call needs one tool result (RC-02). A failure to append this result to the transcript fails the start with `Error::Storage` (ERR-STO-001), before any model request (C001-IF-010 §1; Q-resumestorage-01).
 - **Stories:** C001-US-0903
 - **Priority:** Must
 - **Acceptance:** C001-AC-0917.1
@@ -178,7 +178,7 @@ greenfield, so requirements carry no Delta.
 ### C001-REQ-0919 — A session open elsewhere cannot be resumed
 - **Pattern:** unwanted-behaviour
 - **Statement:** IF a query resumes, without forking, a session that another query holds open in a process that is still running, THEN THE SDK SHALL fail the query with a typed session-in-use error before the first model request.
-- **Rationale:** RC-30 (two writers of one transcript can lose messages; the reference advises forking). C001-US-0903 leaves the slice's behaviour to requirements; failing early prevents silent loss, and forking stays possible (C001-REQ-0924). A process that has ended, by a kill or a crash included, holds no session: the session lock is an OS file lock that the OS releases when the process dies (C001-IF-010 §5, C001-COMP-007), so a later resume succeeds without manual clean-up (C001-NFR-008). Two queries of one process exclude each other the same way. Error `Error::SessionInUse`, code ERR-SES-002 (errors.md §1).
+- **Rationale:** RC-30 (two writers of one transcript can lose messages; the reference advises forking). C001-US-0903 leaves the slice's behaviour to requirements; failing early prevents silent loss, and forking stays possible (C001-REQ-0924). A process that has ended, by a kill or a crash included, holds no session: the session lock is an OS file lock that the OS releases when the process dies (C001-IF-010 §5, C001-COMP-007), so a later resume succeeds without manual clean-up (C001-NFR-008). Two queries of one process exclude each other the same way. A session that has not yet run the setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown (C001-REQ-0918; C001-IF-010 §5). Error `Error::SessionInUse`, code ERR-SES-002 (errors.md §1).
 - **Stories:** C001-US-0903
 - **Priority:** Must
 - **Acceptance:** C001-AC-0919.1
@@ -236,7 +236,7 @@ greenfield, so requirements carry no Delta.
 ### C001-REQ-0924 — Fork a session that is open elsewhere
 - **Pattern:** event-driven
 - **Statement:** WHEN a query forks a session that another query or process holds open, THE runtime SHALL fork it from the transcript records written up to that moment.
-- **Rationale:** RC-30 (forking is the safe way to branch a session in use); complements C001-REQ-0919.
+- **Rationale:** RC-30 (forking is the safe way to branch a session in use); complements C001-REQ-0919. A session that has not yet run the setup of its first turn has no transcript, so a resume or fork of its ID fails as unknown (C001-REQ-0918; C001-IF-010 §5).
 - **Stories:** C001-US-0904
 - **Priority:** Should
 - **Acceptance:** C001-AC-0924.1

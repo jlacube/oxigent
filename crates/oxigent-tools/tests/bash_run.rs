@@ -58,6 +58,7 @@ fn engine(cwd: &Path, allow_bash: bool, callback: Option<GateCallback>) -> Permi
         mode: Arc::new(ModeState::new(PermissionMode::Default, false)),
         cwd: cwd.to_path_buf(),
         home: None,
+        shell_home: None,
         callback,
         diagnostics: Diagnostics::disabled(),
     })

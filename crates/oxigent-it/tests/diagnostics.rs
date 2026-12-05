@@ -121,7 +121,10 @@ async fn child_query(case: &str) {
     api.push(unpriced_ok());
     let mut builder = against(&api.base_url(), "diag-child").model(UNPRICED);
     builder = match case {
-        "unrouted" => builder.diagnostics_level(DiagnosticLevel::Debug),
+        // Session persistence off: no transcript outside the working directory (D-018).
+        "unrouted" => builder
+            .diagnostics_level(DiagnosticLevel::Debug)
+            .persist_session(false),
         "stderr" => builder
             .diagnostics(|d: &Diagnostic| eprintln!("oxigent {:?}: {}", d.level, d.message))
             .diagnostics_level(DiagnosticLevel::Warning),

@@ -22,6 +22,10 @@ pub struct GateRequest {
     pub tool_use_id: String,
     /// The session.
     pub session_id: SessionId,
+    /// The directory a Bash command starts in: the Bash tool's session directory (C001-IF-011 §5
+    /// "Directory changes" item 1; defect D-026); `None` for other tools, and then the primary
+    /// working directory applies.
+    pub start_dir: Option<std::path::PathBuf>,
 }
 
 /// A gate's answer.
@@ -142,6 +146,7 @@ pub type GateCallback = Arc<
 ///     input: serde_json::json!({}),
 ///     tool_use_id: "t1".into(),
 ///     session_id: SessionId::new_random(),
+///     start_dir: None,
 /// };
 /// assert!(matches!(AllowAll.check(request).await, GateDecision::Allow { .. }));
 /// # }

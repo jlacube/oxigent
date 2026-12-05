@@ -245,6 +245,7 @@ fn engine(
         mode: Arc::new(ModeState::new(PermissionMode::Default, false)),
         cwd: w.cwd.clone(),
         home: None,
+        shell_home: None,
         callback,
         diagnostics: Diagnostics::disabled(),
     });

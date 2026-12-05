@@ -20,9 +20,13 @@ primary working directory `/work/a`, whose transcript records `/work/a`; `/work/
 are distinct existing directories.
 
 Tags: `@oracle` = needs the opt-in Claude Code oracle (C001-DEC-003), is not part of the default CI
-run, and the parity notes (DOD-G-07) record any difference from Claude Code 2.1.332. Answer
-applied: Q-resumecwd-01 (C001-TS-0940 to C001-TS-0945; confirmed by P-01 in Q-assumptions-01, so
-no scenario rests on an assumption).
+run, and the parity notes (DOD-G-07) record any difference from Claude Code 2.1.332. `@unit` =
+the scenario runs as a unit test of the internal function it names, because no end-to-end run
+reaches the behaviour (the note below the scenario says why), as in C001-CAP-02 and C001-CAP-06.
+Answers
+applied: Q-resumecwd-01 (C001-TS-0940 to C001-TS-0945; confirmed by P-01 in Q-assumptions-01) and
+Q-resumestorage-01 (C001-TS-0946; answered by P-01 in Round 28), so no scenario rests on an
+assumption.
 
 ## C001-REQ-0901
 
@@ -41,6 +45,44 @@ Scenario: C001-TS-0902 — Concurrent new sessions get distinct IDs and transcri
   Then session storage holds 20 transcripts with 20 distinct session IDs
   And each transcript holds only the records of its own query
 ```
+```gherkin
+Scenario: C001-TS-0947 — A transcript created at turn 2 after turn 1 could not create it
+  Given an open Client that has started a new session in "/work/proj"
+  And a regular file occupies the `sessions/` path under the project key of "/work/proj" (C001-IF-010 §2)
+  And turn 1 with the user message "first" has ended with a result message of subtype "error_during_execution" and terminal reason "turn_setup_failed"
+  And the test has then removed that regular file
+  And the mocked model client answers the next request with the text "two" and stop reason "end_turn"
+  When the application sends turn 2 with the user message "second"
+  Then turn 2 ends with a result message of subtype "success"
+  And session storage holds exactly one transcript, named by the session ID of the init message
+  And that transcript starts with its `session_start` record, followed only by the records of turn 2: one `system_prompt` record, the user message "second", the assistant message "two" and one `turn_end` record
+  And no record of the transcript holds the text "first"
+  And the mocked model client has received exactly 1 request, whose messages hold the user message "second" and no message with the text "first"
+```
+Rule source: C001-IF-010 §1 (the files of a new session and the transcript created at a later turn)
+and [architecture.md](../../60-architecture/architecture.md) §6.2.
+```gherkin
+@unit
+Scenario Outline: C001-TS-0948 — No home directory and no storage-directory option at start (<variant>)
+  Given the options set no storage-directory option and session persistence <persistence>
+  And <session>
+  And the start code resolves the home directory through a resolver that the test injects, which returns no home directory
+  When the test runs the start of the session, the Resolving step of the session state machine (state-machines.md §5), with these options and the mocked model client
+  Then <outcome>
+  And the mocked model client has received 0 requests
+
+  Examples:
+    | variant                  | persistence | session                                                                                      | outcome                                                                                                                                                                                           |
+    | new session              | on          | the options set neither the resume nor the continue option                                   | the start fails with the typed storage error (Error::Storage, code ERR-STO-001) whose Display text is "cannot use ~/.oxigent: no home directory", whose path is "~/.oxigent" and whose source is an io::Error of kind NotFound |
+    | resume of a valid UUID   | on          | the resume option is "3f2b9c1e-8a4d-4c6b-9e7f-0a1b2c3d4e5f", a valid UUID                   | the start fails with that same typed storage error (Error::Storage, code ERR-STO-001, the same Display text, path and source kind), not with Error::SessionNotFound                              |
+    | persistence off          | off         | the options set neither the resume nor the continue option                                   | the start does not fail                                                                                                                                                                           |
+```
+Below the system boundary (critic CR-64): an end-to-end run cannot reach a process without a home
+directory, because `std::env::home_dir` falls back to the user database on Linux and macOS when
+`HOME` is unset and to the profile directory on Windows when `USERPROFILE` is unset. The rule is
+the ERR-STO-001 row of [errors.md](../../50-interfaces/errors.md), C001-IF-010 §1 and the
+Resolving rows of [state-machines.md](../../40-domain/state-machines.md) §5. A refactoring that
+keeps the outcome may rename the start function that the test runs.
 
 ## C001-REQ-0902
 
@@ -77,6 +119,9 @@ Scenario: C001-TS-0906 — Killed process keeps every completed record (C001-NFR
   And each restored history holds every record the child reported as completed
   And at most the one record being written at the kill is missing
 ```
+Kill point (critic CR-62; the scenario text stays unchanged, Q-sessionscenarios-01): the random
+point falls after the child has reported its first completed transcript record, as the Method of
+C001-NFR-008 in [nfr.md](../../30-nfr/nfr.md) states.
 
 ## C001-REQ-0904
 
@@ -237,6 +282,25 @@ Scenario: C001-TS-0940 — A session resumed from another directory stays under 
   Then the transcript of T, under the project key of "/work/a", holds its first N lines unchanged followed by the new records
   And session storage holds no transcript under the project key of "/work/b"
   And a later query in "/work/a" with the continue option carries the session ID of T in its init message
+```
+```gherkin
+Scenario Outline: C001-TS-0946 — Storage failure at the start of a resumed or continued session (<failure>, <mode>)
+  Given session S is the last-updated session of "/work/proj" and its transcript ends with a Bash tool call that has no result
+  And <setup>
+  And the transcript of S is copied byte for byte before the query starts
+  When a query in "/work/proj" with the prompt "next" <mode>
+  Then the stream's first and only item is the typed storage error (Error::Storage, code ERR-STO-001), whose message names <path>
+  And the mocked model client receives 0 requests
+  And the transcript of S is byte-identical to its copy
+  And session storage holds no new transcript
+  And <after>
+
+  Examples:
+    | failure                           | mode                            | setup                                                                                                                       | path                                 | after                                                                                                                    |
+    | lock file not openable            | resumes S                       | an empty directory occupies the path of the session lock file of S (C001-IF-010 §2)                                         | the path of the session lock file of S | that directory still exists and is empty                                                                                 |
+    | lock file not openable            | starts with the continue option | an empty directory occupies the path of the session lock file of S (C001-IF-010 §2)                                         | the path of the session lock file of S | that directory still exists and is empty                                                                                 |
+    | interrupted result not appendable | resumes S                       | the transcript file of S is made read-only: the read-only attribute on Windows, mode 0400 on Linux and macOS (test not run as root) | the path of the transcript of S      | while the failed query's stream is still alive, an exclusive try_lock that the test takes on the session lock file of S succeeds |
+    | interrupted result not appendable | starts with the continue option | the transcript file of S is made read-only: the read-only attribute on Windows, mode 0400 on Linux and macOS (test not run as root) | the path of the transcript of S      | while the failed query's stream is still alive, an exclusive try_lock that the test takes on the session lock file of S succeeds |
 ```
 
 ## C001-REQ-0912
@@ -569,26 +633,26 @@ Scenario Outline: C001-TS-0935 — Spill directory removed at every end
 
 | REQ | happy | alternate | boundary | error | authorization | concurrency/idempotency | abuse |
 |---|---|---|---|---|---|---|---|
-| C001-REQ-0901 | TS-0901 | n/a | n/a | n/a | n/a | TS-0902 | n/a |
+| C001-REQ-0901 | TS-0901 | TS-0947 | n/a | TS-01088 (C001-REQ-0145), TS-0947, TS-0948 | n/a | TS-0902 | n/a |
 | C001-REQ-0902 | TS-0903 | n/a | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0903 | TS-0904 | n/a | TS-0905 | TS-0906 | n/a | n/a | TS-0906 |
 | C001-REQ-0904 | TS-0907 | n/a | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0905 | TS-0908 | n/a | n/a | TS-0909 | n/a | n/a | TS-0909 |
 | C001-REQ-0906 | TS-0910 | TS-0910 | TS-0910 | n/a | n/a | n/a | n/a |
 | C001-REQ-0907 | TS-0911 | n/a | n/a | n/a | TS-0911 | n/a | n/a |
-| C001-REQ-0908 | TS-0912 | TS-0913 | TS-0912 | n/a | n/a | n/a | n/a |
+| C001-REQ-0908 | TS-0912 | TS-0913 | TS-0912 | TS-0946 | n/a | n/a | n/a |
 | C001-REQ-0909 | TS-0914 | TS-0939 | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0910 | TS-0915 | n/a | n/a | TS-0915 | n/a | n/a | n/a |
 | C001-REQ-0928 | TS-0936 | TS-0937, TS-0938 | TS-0938 | TS-0936 | n/a | n/a | n/a |
-| C001-REQ-0911 | TS-0916 | TS-0940 | n/a | n/a | n/a | n/a | n/a |
+| C001-REQ-0911 | TS-0916 | TS-0940 | n/a | TS-0946, TS-0948 | n/a | n/a | n/a |
 | C001-REQ-0912 | TS-0917 | TS-0917 | TS-0917 | n/a | n/a | n/a | n/a |
 | C001-REQ-0913 | TS-0918 | TS-0918 | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0914 | TS-0919 | TS-0919 | n/a | n/a | TS-0919 | n/a | TS-0919 |
 | C001-REQ-0915 | TS-0920 | TS-0920 | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0916 | TS-0921 | n/a | n/a | n/a | TS-0921 | n/a | n/a |
-| C001-REQ-0917 | TS-0922 | n/a | n/a | TS-0922 | n/a | n/a | n/a |
+| C001-REQ-0917 | TS-0922 | n/a | n/a | TS-0922, TS-0946 | n/a | n/a | n/a |
 | C001-REQ-0918 | TS-0923 | n/a | n/a | TS-0923 | n/a | n/a | TS-0923 |
-| C001-REQ-0919 | TS-0924 | TS-0926 | n/a | TS-0924 | n/a | TS-0925, TS-0926 | n/a |
+| C001-REQ-0919 | TS-0924 | TS-0926 | n/a | TS-0924, TS-0946 | n/a | TS-0925, TS-0926 | n/a |
 | C001-REQ-0920 | TS-0927 | TS-0940 | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0929 | TS-0941 | TS-0941 | TS-0945 | TS-0945 | TS-0942, TS-0943 | n/a | TS-0942 |
 | C001-REQ-0930 | TS-0944 | TS-0944 | TS-0944 | n/a | n/a | n/a | n/a |
@@ -606,7 +670,10 @@ Reasons for a bare `n/a` in a column:
 - **boundary:** the requirement has no numeric, ordering or path-depth limit.
 - **error:** the requirement defines no failure of its own; process kills are covered under
   C001-REQ-0903, C001-REQ-0905, C001-REQ-0917 and C001-REQ-0919, invalid options under
-  C001-REQ-0910, C001-REQ-0918 and C001-REQ-0923, malformed transcripts by C001-NFR-009.
+  C001-REQ-0910, C001-REQ-0918 and C001-REQ-0923, malformed transcripts by C001-NFR-009. The
+  failure to create a new session's files, which C001-REQ-0901 names, is reported by
+  C001-REQ-0145 (TS-01088, in C001-CAP-01) and is in the C001-REQ-0901 row with the retry at the
+  next turn (TS-0947) and the unresolvable storage directory (TS-0948).
 - **authorization:** sessions have no roles in CHG-001; any query of the process may resume any
   session in its storage. Grants that a session could carry over are covered under
   C001-REQ-0914 and C001-REQ-0916, the settings and trust a resumed session runs with under
@@ -615,3 +682,6 @@ Reasons for a bare `n/a` in a column:
   transcripts are covered under C001-REQ-0901, C001-REQ-0919 and C001-REQ-0924.
 - **abuse:** the requirement takes no attacker-controlled input; the resume ID, the only path
   component a caller supplies, is covered under C001-REQ-0918.
+
+TS-0948 (`@unit`) appears in the C001-REQ-0901 and C001-REQ-0911 rows as a check below the system
+boundary; the boundary outcomes of the other start failures of ERR-STO-001 are TS-0946.

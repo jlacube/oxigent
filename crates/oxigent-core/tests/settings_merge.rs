@@ -115,6 +115,7 @@ fn settings_merge_lists_combine_with_their_layers_ts_0815() {
         mode: Arc::new(ModeState::new(PermissionMode::Default, false)),
         cwd,
         home: None,
+        shell_home: None,
         callback: None,
         diagnostics: quiet(),
     });
@@ -359,6 +360,7 @@ fn settings_merge_allow_rules_from_every_layer_apply_together_ts_0814() {
         mode: Arc::new(ModeState::new(PermissionMode::Default, false)),
         cwd,
         home: None,
+        shell_home: None,
         callback: None,
         diagnostics: quiet(),
     });

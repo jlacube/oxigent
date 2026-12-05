@@ -10,7 +10,10 @@ status: draft
 Resume without fork of a session whose previous process died while a tool ran. The session was
 recorded under directory `/a`; the resuming query's `cwd` option is `/b`. The session runs in its
 recorded directory `/a`, and its new records go to the transcript where it was found (C001-IF-001
-§10, C001-IF-010 §4). Session states: C001-SPEC-STATES §5; storage rules: C001-IF-010 §4 and §5;
+§10, C001-IF-010 §4). An I/O failure on the lock file, other than a held lock, or on the append
+of the interrupted result fails the start with `Error::Storage` (C001-IF-010 §1;
+Q-resumestorage-01), and so does a storage directory that cannot be resolved, checked before the
+lookup. Session states: C001-SPEC-STATES §5; storage rules: C001-IF-010 §4 and §5;
 records: C001-IF-009.
 
 ```mermaid
@@ -25,16 +28,24 @@ sequenceDiagram
   participant C001_COMP_002 as Model client
   APP->>C001_COMP_014: Client::connect(options with cwd /b and resume(id))
   C001_COMP_014->>C001_COMP_003: open session
+  C001_COMP_003->>C001_COMP_007: resolve the storage directory, before the lookup
+  alt persisted session, no storage_dir option and no home directory
+    C001_COMP_007-->>C001_COMP_003: not resolvable
+    C001_COMP_003-->>APP: Err(Error::Storage) ERR-STO-001 cannot use ~/.oxigent
+  end
   C001_COMP_003->>C001_COMP_007: find(id)
   C001_COMP_007->>C001_COMP_007: parse id as UUID, search every project, project of /b first
-  alt not a UUID or no transcript
+  alt not a UUID or no transcript (an unreadable directory holds none)
     C001_COMP_007-->>C001_COMP_003: not found
     C001_COMP_003-->>APP: Err(Error::SessionNotFound)
   end
-  C001_COMP_007->>C001_COMP_007: try_lock sessions/id.lock in the project of /a
+  C001_COMP_007->>C001_COMP_007: open or create sessions/id.lock in the project of /a, try_lock
   alt lock held by another query or process
     C001_COMP_007-->>C001_COMP_003: in use
     C001_COMP_003-->>APP: Err(Error::SessionInUse)
+  else lock file cannot be opened, created or locked for another reason
+    C001_COMP_007-->>C001_COMP_003: I/O error naming the lock file
+    C001_COMP_003-->>APP: Err(Error::Storage) ERR-STO-001
   end
   C001_COMP_007->>C001_COMP_007: read records, skip a cut last line
   C001_COMP_007-->>C001_COMP_003: history from the last compaction, last system prompt, last turn_end with cwd /a
@@ -47,6 +58,11 @@ sequenceDiagram
   C001_COMP_006-->>C001_COMP_003: effective settings of /a
   C001_COMP_003->>C001_COMP_003: last response has a tool_use without result
   C001_COMP_003->>C001_COMP_007: append interrupted tool result (not rerun)
+  alt append fails
+    C001_COMP_007-->>C001_COMP_003: I/O error naming the transcript
+    C001_COMP_003->>C001_COMP_007: release the session lock
+    C001_COMP_003-->>APP: Err(Error::Storage) ERR-STO-001
+  end
   C001_COMP_003->>C001_COMP_005: restore mode unless set by options
   alt recorded bypassPermissions without opt-in
     C001_COMP_005-->>C001_COMP_003: default mode, warning diagnostic

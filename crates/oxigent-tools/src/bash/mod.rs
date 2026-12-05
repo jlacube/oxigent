@@ -159,6 +159,13 @@ impl ToolHandler for BashTool {
         false
     }
 
+    /// The carried-over session directory while it exists; `None` (the primary working
+    /// directory) when there is none or the start-directory check would reset it (C001-IF-011 §5
+    /// "Directory changes" item 1; defect D-026).
+    fn start_dir(&self) -> Option<std::path::PathBuf> {
+        self.state.current().filter(|dir| dir.is_dir())
+    }
+
     fn call(
         &self,
         input: Value,

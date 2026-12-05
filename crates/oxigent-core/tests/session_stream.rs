@@ -35,6 +35,11 @@ fn spec() -> SessionSpec {
             withheld_keys: Vec::new(),
         },
         system_prompt: "You are oxigent.".into(),
+        system_prompt_digest: "0000000000000000".into(),
+        project_context: None,
+        context_loader: None,
+        compaction_threshold: None,
+        prompt_rebuild: None,
         thinking: None,
         effort: None,
         retry: RetryPolicy::default()
@@ -50,6 +55,9 @@ fn spec() -> SessionSpec {
         turn_start: None,
         spill: None,
         secondary: None,
+        transcript: None,
+        session_lock: None,
+        resumed: None,
     }
 }
 

@@ -7,10 +7,14 @@
 
 use super::adapter::subcommands;
 
+/// The words of every simple command (since C001-T-134 the analysis also lists evaluating
+/// constructs and the redirections of compound commands, which are no simple commands).
 fn words_of(src: &str) -> Vec<Vec<String>> {
+    use super::model::Kind;
     match subcommands(src) {
         Ok(cmds) => cmds
             .into_iter()
+            .filter(|c| matches!(c.kind, Kind::Simple | Kind::Evaluating))
             .map(|c| c.words.into_iter().map(|w| w.text).collect())
             .collect(),
         Err(e) => panic!("{src:?} did not parse: {e}"),

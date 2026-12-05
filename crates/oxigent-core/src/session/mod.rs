@@ -32,19 +32,22 @@ use oxigent_model::seam::{BoxFuture, ModelClient, ModelFailure};
 use oxigent_model::table::{Effort, ModelTable};
 use oxigent_model::usage::UsageAccumulator;
 use oxigent_protocol::{
-    ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, ContentBlock,
-    DiagnosticCode, DiagnosticLevel, InfoLevel, InformationalMessage, Message, MessageId,
-    PermissionDeniedMessage, PermissionMode, SessionId, StatusMessage, StopReason,
-    StreamEventMessage, SystemMessage, TerminalReason, ToolResultBlock, UserContentBlock,
-    UserMessage,
+    ApiAssistantMessage, ApiRetryMessage, ApiUserMessage, AssistantMessage, CompactBoundaryMessage,
+    CompactMetadata, CompactTrigger, ContentBlock, DiagnosticCode, DiagnosticLevel, InfoLevel,
+    InformationalMessage, Message, MessageId, PermissionDeniedMessage, PermissionMode, SessionId,
+    Status, StatusMessage, StopReason, StreamEventMessage, SystemMessage, TerminalReason,
+    ToolResultBlock, UserContentBlock, UserMessage,
 };
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
+use crate::context::compact;
 use crate::diagnostics::Diagnostics;
 use crate::permission::gate::PermissionGate;
+use crate::store::record::{self, Origin, ResponseFacts, TurnEndFacts};
+use crate::store::transcript::Transcript;
 use crate::tools::dispatch::{DispatchTool, Dispatcher};
 use assemble::Assembler;
 use fallback::Fallbacks;
@@ -58,6 +61,12 @@ use turn_state::{TurnEvent, TurnState};
 /// Capacity of the output channel: the runtime waits when the application reads slowly.
 pub const OUTPUT_CAPACITY: usize = 64;
 
+/// Consecutive refilling compactions after which a turn ends (C001-REQ-1014).
+pub const REFILL_LIMIT: u32 = 3;
+
+/// The builder of a session's system prompt (C001-REQ-1006).
+pub type PromptRebuild = Arc<dyn Fn() -> String + Send + Sync>;
+
 /// What a session is started with.
 #[derive(Clone)]
 pub struct SessionSpec {
@@ -67,6 +76,19 @@ pub struct SessionSpec {
     pub init: InitFacts,
     /// The system prompt snapshot (C001-REQ-1105).
     pub system_prompt: String,
+    /// The digest of the system prompt configuration, recorded with the prompt (C001-REQ-1105).
+    pub system_prompt_digest: String,
+    /// The project context of the session start, sent ahead of the first user prompt
+    /// (C001-REQ-1107, C001-REQ-1108); `None` when no file contributes.
+    pub project_context: Option<String>,
+    /// The loader of subdirectory context, added when a file tool touches a subdirectory
+    /// (C001-REQ-1110).
+    pub context_loader: Option<Arc<crate::prompt::context::ContextLoader>>,
+    /// The configured compaction threshold, already checked (C001-REQ-1016, C001-REQ-1017).
+    pub compaction_threshold: Option<u64>,
+    /// Builds the system prompt again from the session's configuration after a compaction
+    /// (C001-REQ-1006); `None` keeps the current prompt.
+    pub prompt_rebuild: Option<PromptRebuild>,
     /// The thinking option.
     pub thinking: Option<Thinking>,
     /// The effort option.
@@ -98,6 +120,25 @@ pub struct SessionSpec {
     /// The ledger of secondary requests (WebFetch, WebSearch): drained into the run's usage
     /// and numbered by turn (C001-REQ-0627).
     pub secondary: Option<Arc<ledger::SecondaryLedger>>,
+    /// The session transcript of a persisted session (C001-T-067); `None` when persistence is
+    /// off.
+    pub transcript: Option<Arc<Transcript>>,
+    /// The session lock of a resumed or continued session, taken at start and held until the
+    /// session ends, whether persistence is on or off (C001-IF-010 §5; C001-T-068).
+    pub session_lock: Option<Arc<crate::store::lock::SessionLock>>,
+    /// The state a resumed or continued session starts from (C001-T-069); `None` for a new one.
+    pub resumed: Option<Resumed>,
+}
+
+/// The restored state of a resumed or continued session (C001-REQ-0912, C001-REQ-0915).
+#[derive(Debug, Clone, Default)]
+pub struct Resumed {
+    /// The history the next request sends, the interrupted results of dangling calls included.
+    pub history: Vec<Value>,
+    /// The cumulative usage and cost per model the session recorded.
+    pub model_usage: std::collections::BTreeMap<String, oxigent_protocol::ModelUsage>,
+    /// Whether the transcript already holds the session's `system_prompt` record.
+    pub system_prompt_saved: bool,
 }
 
 /// Work done at the start of every turn, before its first request: the key helper (C001-REQ-0207,
@@ -330,6 +371,22 @@ struct Session {
     pending: Option<Arc<Pending>>,
     /// Turns started so far.
     turns_started: u32,
+    /// Transcript records not yet written: written before the next model request and at the
+    /// end of the turn (C001-REQ-0903).
+    unsaved: Vec<Value>,
+    /// Whether the transcript holds the session's `system_prompt` record (C001-REQ-1105).
+    system_prompt_saved: bool,
+    /// The context account of the agent-loop responses (C001-REQ-1001).
+    account: crate::context::account::ContextAccount,
+    /// The context size before a compaction that must run before the next request.
+    compact_pending: Option<u64>,
+    /// The files the file tools used, re-injected after a compaction (C001-REQ-1008).
+    recent: crate::context::recent_files::RecentFiles,
+    /// Consecutive compactions of the turn whose first response reached the threshold again
+    /// (C001-REQ-1014).
+    refills: u32,
+    /// Whether the next recorded response is the first one after a compaction.
+    first_after_compaction: bool,
 }
 
 /// What a `Client` session task reads its inputs from.
@@ -352,6 +409,17 @@ impl Drop for EndGuard {
 /// The output channel is gone: the stream was dropped, which cancels the session.
 struct StreamDropped;
 
+/// Removes the session's per-query spill directory when dropped (C001-REQ-0927).
+struct SpillEnd(Option<Arc<crate::store::spill::SpillDir>>);
+
+impl Drop for SpillEnd {
+    fn drop(&mut self) {
+        if let Some(spill) = &self.0 {
+            spill.remove();
+        }
+    }
+}
+
 async fn run(
     spec: SessionSpec,
     client: Arc<dyn ModelClient>,
@@ -363,19 +431,39 @@ async fn run(
     let _end = EndGuard(inbox.as_ref().map(|i| Arc::clone(&i.pending)));
     // Dropping the stream cancels the session (C001-REQ-0141).
     let _watcher = cancel::watch_stream(&output, &cancel);
+    let resumed = spec.resumed.clone().unwrap_or_default();
+    let (spec_table, spec_model, spec_threshold) = (
+        spec.table,
+        spec.init.model.clone(),
+        spec.compaction_threshold,
+    );
     let mut session = Session {
         pending: inbox.as_ref().map(|i| Arc::clone(&i.pending)),
         model: spec.init.model.clone(),
         fallbacks: Fallbacks::new(spec.fallback_models.clone()),
         client,
         output,
-        conversation: Vec::new(),
-        usage: UsageAccumulator::new(),
+        conversation: resumed.history,
+        usage: UsageAccumulator::from_models(resumed.model_usage),
         state: TurnState::Idle,
         cancel,
         spec,
         turns_started: 0,
+        unsaved: Vec::new(),
+        system_prompt_saved: resumed.system_prompt_saved,
+        account: crate::context::account::ContextAccount::new(
+            spec_table,
+            &spec_model,
+            spec_threshold,
+        ),
+        compact_pending: None,
+        recent: crate::context::recent_files::RecentFiles::default(),
+        refills: 0,
+        first_after_compaction: false,
     };
+    // C001-REQ-0927: a per-query spill directory is removed when the session ends, before the
+    // output stream closes (locals drop in reverse order), also on cancel and drop.
+    let _spill = SpillEnd(session.spec.spill.clone());
     let init = init_message(session.spec.session_id, &session.spec.init);
     if session.emit(init).await.is_err() {
         return;
@@ -463,9 +551,16 @@ impl Session {
         };
         let content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
         self.turns_started += 1;
+        // C001-REQ-1014: the refill count starts again in each turn.
+        self.refills = 0;
         let setup = match &self.spec.turn_start {
             Some(hook) => hook.turn_start(self.turns_started == 1).await,
             _ => Ok(()),
+        };
+        // The transcript is created at the first turn's setup (C001-REQ-0901; D-017).
+        let setup = match (setup, &self.spec.transcript) {
+            (Ok(()), Some(transcript)) => transcript.open().await.map_err(|e| e.to_string()),
+            (setup, _) => setup,
         };
         let outcome = match self
             .step(TurnEvent::Start)
@@ -490,19 +585,35 @@ impl Session {
                 }
             }
             Ok(()) => {
-                self.conversation
-                    .push(json!({"role": "user", "content": content}));
-                let turn_cancel = self.cancel.child_token();
-                if let Some(pending) = &self.pending {
-                    pending.begin_turn(turn_cancel.clone());
+                // The prompt joins the history only once its record is written; a failed append
+                // ends the turn with `turn_setup_failed` and no request (C001-IF-010 §1).
+                let first = stats.user_message_uuids.first().copied();
+                match self.save_prompt(first, &content).await {
+                    Err(text) => write_failure(text, 0),
+                    Ok(()) => {
+                        self.conversation
+                            .push(json!({"role": "user", "content": content}));
+                        let turn_cancel = self.cancel.child_token();
+                        if let Some(pending) = &self.pending {
+                            pending.begin_turn(turn_cancel.clone());
+                        }
+                        self.request(&mut stats, &turn_cancel).await?
+                    }
                 }
-                self.request(&mut stats, &turn_cancel).await?
             }
         };
         if self.cancel.is_cancelled() {
-            // A cancelled session yields no result message (C001-REQ-0140).
+            // A cancelled session yields no result message (C001-REQ-0140); the completed
+            // messages are still written.
+            let _ = self.flush_records().await;
             self.end_turn();
             return Err(StreamDropped);
+        }
+        // The completed messages are written before the turn ends (C001-REQ-0903); a failure
+        // ends the turn as an error (C001-REQ-0145).
+        let mut outcome = outcome;
+        if let Err(text) = self.flush_records().await {
+            outcome = write_failure(text, stats.num_turns);
         }
         stats.duration = started.elapsed();
         self.drain_secondary();
@@ -513,7 +624,15 @@ impl Session {
             // Reach Ending from wherever the turn stopped (setup failure included).
             self.state = TurnState::Ending;
         }
-        let result = build_result(self.spec.session_id, &outcome, &stats);
+        let mut result = build_result(self.spec.session_id, &outcome, &stats);
+        // The session metadata of the turn (C001-REQ-0904).
+        if let Err(text) = self.save_turn_end(&result, &stats).await {
+            result = build_result(
+                self.spec.session_id,
+                &write_failure(text, stats.num_turns),
+                &stats,
+            );
+        }
         let emitted = self.emit(Message::Result(result)).await;
         self.end_turn();
         emitted?;
@@ -546,14 +665,43 @@ impl Session {
         if let Some(spill) = &self.spec.spill {
             dispatcher = dispatcher.with_spill(Arc::clone(spill));
         }
+        // Whether a compaction already ran for the request about to be sent (C001-REQ-1011).
+        let mut compacted_for_request = false;
         loop {
+            // Every completed message is on disk before the next request (C001-REQ-0903).
+            if let Err(text) = self.flush_records().await {
+                return Ok(write_failure(text, stats.num_turns));
+            }
+            // C001-REQ-1001: the latest response reached the threshold; compact first.
+            if let Some(pre_tokens) = self.compact_pending.take() {
+                // C001-REQ-1014: no fourth compaction after 3 that refilled the window.
+                if self.refills >= REFILL_LIMIT {
+                    let _ = self.step(TurnEvent::ThresholdReached);
+                    let _ = self.step(TurnEvent::CompactionEnded);
+                    self.state = TurnState::Ending;
+                    return Ok(TurnOutcome {
+                        terminal_reason: Some(TerminalReason::RapidRefillBreaker),
+                        text: format!(
+                            "compaction stopped because the window refilled: the first response \
+                             after each of {REFILL_LIMIT} consecutive compactions reached the \
+                             threshold again"
+                        ),
+                        stop_reason: None,
+                        api_error_status: None,
+                    });
+                }
+                if let Some(outcome) = self.compact(pre_tokens, &turn_cancel).await? {
+                    return Ok(outcome);
+                }
+            }
             let (assembler, failure) = self.one_request(stats, &turn_cancel).await?;
             if turn_cancel.is_cancelled() {
                 // Interrupted while the response streamed (C001-REQ-0137): its complete blocks
                 // stay in the history, its calls get the interrupted result (C001-REQ-0138).
                 self.append_response(&assembler);
                 let calls = turn::tool_calls(assembler.raw_blocks());
-                self.answer(&turn::unanswered(&calls), true).await?;
+                self.answer(&turn::unanswered(&calls), true, Origin::Interrupted)
+                    .await?;
                 let _ = self.step(TurnEvent::Interrupt);
                 return Ok(TurnOutcome {
                     terminal_reason: Some(TerminalReason::AbortedStreaming),
@@ -568,6 +716,32 @@ impl Session {
                     let _ = self.step(TurnEvent::Resend);
                     continue;
                 }
+                if let ModelFailure::Status {
+                    status, message, ..
+                } = &failure.failure
+                    && compact::is_prompt_too_long(*status, message)
+                {
+                    // C001-REQ-1011: compact once and send the request again; C001-REQ-1013:
+                    // otherwise the turn ends as prompt_too_long.
+                    if !compacted_for_request && compact::tail_start(&self.conversation).is_some() {
+                        compacted_for_request = true;
+                        let _ = self.step(TurnEvent::WindowExceeded);
+                        let pre_tokens = self.account.size();
+                        if let Some(outcome) = self.compact(pre_tokens, &turn_cancel).await? {
+                            return Ok(outcome);
+                        }
+                        continue;
+                    }
+                    let _ = self.step(TurnEvent::RequestEnded);
+                    return Ok(TurnOutcome {
+                        terminal_reason: Some(TerminalReason::PromptTooLong),
+                        text: format!(
+                            "the prompt is too long for the model's context window: {message}"
+                        ),
+                        stop_reason: None,
+                        api_error_status: None,
+                    });
+                }
                 self.append_response(&assembler);
                 return self.api_failure(failure).await;
             }
@@ -577,6 +751,21 @@ impl Session {
                 let _ = self.step(TurnEvent::Resend);
                 continue;
             }
+            // C001-REQ-1012: a full window compacts, then the request is sent again without the
+            // cut response.
+            if stop_reason == Some(StopReason::ModelContextWindowExceeded)
+                && !compacted_for_request
+                && compact::tail_start(&self.conversation).is_some()
+            {
+                compacted_for_request = true;
+                let _ = self.step(TurnEvent::WindowExceeded);
+                let pre_tokens = self.account.size();
+                if let Some(outcome) = self.compact(pre_tokens, &turn_cancel).await? {
+                    return Ok(outcome);
+                }
+                continue;
+            }
+            compacted_for_request = false;
             self.append_response(&assembler);
             let calls = turn::tool_calls(assembler.raw_blocks());
             let next = turn::next_step(stop_reason.as_ref());
@@ -593,8 +782,12 @@ impl Session {
                 } else {
                     "The tool call was not run: the session's budget is exhausted."
                 };
-                self.answer(&turn::unanswered_with(&calls, why), true)
-                    .await?;
+                self.answer(
+                    &turn::unanswered_with(&calls, why),
+                    true,
+                    Origin::ToolResults,
+                )
+                .await?;
                 let _ = self.step(TurnEvent::RequestEnded);
                 return Ok(TurnOutcome {
                     terminal_reason: Some(reached.reason),
@@ -605,7 +798,22 @@ impl Session {
             }
             match next {
                 Next::RunTools => {
+                    // The response is on disk before its calls run, so a process killed during a
+                    // tool leaves the call recorded without a result (C001-REQ-0917).
+                    if let Err(text) = self.flush_records().await {
+                        return Ok(write_failure(text, stats.num_turns));
+                    }
                     let _ = self.step(TurnEvent::ToolUse);
+                    // C001-REQ-1110: the files the file tools touch, for subdirectory context.
+                    let touched: Vec<(String, std::path::PathBuf)> = calls
+                        .iter()
+                        .filter(|c| matches!(c.name.as_str(), "Read" | "Write" | "Edit"))
+                        .filter_map(|c| {
+                            c.input["file_path"]
+                                .as_str()
+                                .map(|p| (c.id.clone(), std::path::PathBuf::from(p)))
+                        })
+                        .collect();
                     let dispatched = dispatcher.dispatch(calls, &turn_cancel).await;
                     self.drain_secondary();
                     // C001-REQ-0765, C001-REQ-0766: announce each denial and list it in the result.
@@ -632,7 +840,9 @@ impl Session {
                     stats
                         .permission_denials
                         .extend(dispatched.denials.iter().cloned());
-                    self.answer(&dispatched.results, false).await?;
+                    let context = self.subdirectory_context(&touched, &dispatched.results);
+                    self.answer_with(&dispatched.results, context, false, Origin::ToolResults)
+                        .await?;
                     if dispatched.interrupted || turn_cancel.is_cancelled() {
                         // Queued inputs stay queued and start the next turn.
                         let _ = self.step(TurnEvent::Interrupt);
@@ -664,7 +874,7 @@ impl Session {
                     } else {
                         turn::unanswered(&calls)
                     };
-                    self.answer(&unanswered, true).await?;
+                    self.answer(&unanswered, true, Origin::ToolResults).await?;
                     let _ = self.step(TurnEvent::RequestEnded);
                     return Ok(TurnOutcome {
                         terminal_reason: Some(TerminalReason::Completed),
@@ -674,7 +884,8 @@ impl Session {
                     });
                 }
                 Next::Fail(text) => {
-                    self.answer(&turn::unanswered(&calls), true).await?;
+                    self.answer(&turn::unanswered(&calls), true, Origin::ToolResults)
+                        .await?;
                     let _ = self.step(TurnEvent::RequestEnded);
                     return Ok(TurnOutcome {
                         terminal_reason: None,
@@ -700,11 +911,11 @@ impl Session {
             &RequestParts {
                 model: &self.model,
                 system: &spec.system_prompt,
+                project_context: spec.project_context.as_deref(),
                 tools: &spec.tool_definitions,
                 messages: &self.conversation,
                 thinking: spec.thinking,
                 effort: spec.effort,
-                ..RequestParts::default()
             },
         );
         for left_out in &assembled.left_out {
@@ -784,6 +995,22 @@ impl Session {
         }
         stats.duration_api += api_started.elapsed();
         self.record_usage(&assembler);
+        if failure.is_none() {
+            // C001-REQ-1001: the context size of the latest agent-loop response decides whether
+            // the next request is preceded by a compaction.
+            self.account.record_response(&assembler.usage().usage);
+            if self.account.threshold_reached() {
+                // C001-REQ-1014: the first response after a compaction that reaches the
+                // threshold again counts as a refill; any other resets the count.
+                if self.first_after_compaction {
+                    self.refills += 1;
+                } else {
+                    self.refills = 0;
+                }
+                self.compact_pending = Some(self.account.size());
+            }
+            self.first_after_compaction = false;
+        }
         Ok((assembler, failure))
     }
 
@@ -796,7 +1023,9 @@ impl Session {
             return;
         }
         stats.user_message_uuids.extend(inputs.iter().map(|i| i.id));
+        let first = inputs[0].id;
         let mut content: Vec<Value> = inputs.into_iter().flat_map(|i| i.content).collect();
+        self.save(first, Origin::Prompt, &content, None);
         if let Some(last) = self.conversation.last_mut()
             && last["role"] == "user"
             && let Some(blocks) = last["content"].as_array_mut()
@@ -812,9 +1041,108 @@ impl Session {
     /// (C001-REQ-0220, C001-REQ-0108).
     fn append_response(&mut self, assembler: &Assembler) {
         if !assembler.raw_blocks().is_empty() {
+            let usage = assembler.usage();
+            let facts = ResponseFacts {
+                api_message_id: usage.id.clone().unwrap_or_default(),
+                model: usage.model.clone().unwrap_or_else(|| self.model.clone()),
+                stop_reason: assembler.stop_reason().cloned(),
+                usage: usage.usage,
+            };
+            self.save(
+                MessageId::new_random(),
+                Origin::Response,
+                assembler.raw_blocks(),
+                Some(&facts),
+            );
             self.conversation
                 .push(json!({"role": "assistant", "content": assembler.raw_blocks()}));
         }
+    }
+
+    /// Queues the transcript record of a completed message (C001-REQ-0903).
+    fn save(
+        &mut self,
+        uuid: MessageId,
+        origin: Origin,
+        content: &[Value],
+        response: Option<&ResponseFacts>,
+    ) {
+        if self.spec.transcript.is_some() && !content.is_empty() {
+            self.unsaved.push(record::message(
+                self.spec.session_id,
+                uuid,
+                origin,
+                content,
+                response,
+            ));
+        }
+    }
+
+    /// Writes the session's `system_prompt` record when the transcript lacks it, then the turn's
+    /// prompt record (C001-IF-010 §1; architecture §6.2 "Prompt record before the history").
+    async fn save_prompt(
+        &mut self,
+        first: Option<MessageId>,
+        content: &[Value],
+    ) -> Result<(), String> {
+        let Some(transcript) = self.spec.transcript.clone() else {
+            return Ok(());
+        };
+        if !self.system_prompt_saved {
+            transcript
+                .append(vec![record::system_prompt(
+                    self.spec.session_id,
+                    &self.spec.system_prompt,
+                    &self.spec.system_prompt_digest,
+                )])
+                .await
+                .map_err(|e| e.to_string())?;
+            self.system_prompt_saved = true;
+        }
+        if let Some(first) = first {
+            self.save(first, Origin::Prompt, content, None);
+        }
+        self.flush_records().await
+    }
+
+    /// Writes the queued records; the error text names the transcript.
+    async fn flush_records(&mut self) -> Result<(), String> {
+        let records = std::mem::take(&mut self.unsaved);
+        match &self.spec.transcript {
+            // Not created: the turn's setup already failed on it.
+            Some(transcript) if transcript.path().is_some() => {
+                transcript.append(records).await.map_err(|e| e.to_string())
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// Writes the `turn_end` record of `result` (C001-REQ-0904).
+    async fn save_turn_end(
+        &mut self,
+        result: &oxigent_protocol::ResultMessage,
+        stats: &TurnStats,
+    ) -> Result<(), String> {
+        let Some(transcript) = self.spec.transcript.clone() else {
+            return Ok(());
+        };
+        let Some(cwd) = transcript.canonical_cwd() else {
+            return Ok(());
+        };
+        let facts = TurnEndFacts {
+            result_uuid: result.uuid,
+            subtype: result.subtype.clone(),
+            terminal_reason: result.terminal_reason.clone(),
+            cwd: cwd.to_owned(),
+            model: self.model.clone(),
+            permission_mode: transcript.mode_or(&self.spec.init.permission_mode),
+            model_usage: stats.model_usage.clone(),
+            total_cost_usd: stats.total_cost_usd,
+        };
+        transcript
+            .append(vec![record::turn_end(self.spec.session_id, &facts)])
+            .await
+            .map_err(|e| e.to_string())
     }
 
     /// Moves the session to its next untried fallback model; false when none is left.
@@ -830,6 +1158,7 @@ impl Session {
                 self.model
             ),
         );
+        self.account.set_model(&next);
         self.model = next;
         true
     }
@@ -845,23 +1174,68 @@ impl Session {
         &mut self,
         results: &[ToolResultBlock],
         synthetic: bool,
+        origin: Origin,
+    ) -> Result<(), StreamDropped> {
+        self.answer_with(results, None, synthetic, origin).await
+    }
+
+    /// The subdirectory context that the successful file-tool calls `touched` add
+    /// (C001-REQ-1110): one context block for the directories not loaded yet, or `None`. The
+    /// files of those calls become the most recently used ones (C001-REQ-1008); a denied or failed
+    /// call uses no file.
+    fn subdirectory_context(
+        &mut self,
+        touched: &[(String, std::path::PathBuf)],
+        results: &[ToolResultBlock],
+    ) -> Option<String> {
+        let used: Vec<&std::path::PathBuf> = touched
+            .iter()
+            .filter(|(id, _)| results.iter().any(|r| r.tool_use_id == *id && !r.is_error))
+            .map(|(_, path)| path)
+            .collect();
+        for path in &used {
+            let absolute = if path.is_absolute() {
+                (*path).clone()
+            } else {
+                self.spec.init.cwd.join(path)
+            };
+            self.recent.touch(absolute);
+        }
+        let loader = self.spec.context_loader.as_ref()?;
+        let texts: Vec<String> = used
+            .iter()
+            .filter_map(|path| loader.on_touch(path))
+            .collect();
+        (!texts.is_empty())
+            .then(|| format!("<project-context>{}</project-context>", texts.join("\n\n")))
+    }
+
+    /// As [`Self::answer`], with a context block after the results (C001-REQ-1110).
+    async fn answer_with(
+        &mut self,
+        results: &[ToolResultBlock],
+        context: Option<String>,
+        synthetic: bool,
+        origin: Origin,
     ) -> Result<(), StreamDropped> {
         if results.is_empty() {
             return Ok(());
         }
-        let content: Vec<Value> = results.iter().map(turn::tool_result_json).collect();
+        let mut content: Vec<Value> = results.iter().map(turn::tool_result_json).collect();
+        if let Some(text) = &context {
+            content.push(json!({"type": "text", "text": text}));
+        }
+        let id = MessageId::new_random();
+        self.save(id, origin, &content, None);
         self.conversation
             .push(json!({"role": "user", "content": content}));
         let blocks = results
             .iter()
             .cloned()
             .map(UserContentBlock::ToolResult)
+            .chain(context.map(|text| UserContentBlock::Text { text }))
             .collect();
-        let mut message = UserMessage::new(
-            MessageId::new_random(),
-            self.spec.session_id,
-            ApiUserMessage::new(blocks),
-        );
+        let mut message = UserMessage::new(id, self.spec.session_id, ApiUserMessage::new(blocks));
         message.is_synthetic = synthetic;
         self.emit(Message::User(message)).await
     }
@@ -891,6 +1265,193 @@ impl Session {
         })
     }
 
+    /// A status message with `status`, `None` clearing it (C001-REQ-1004).
+    async fn emit_status(&self, status: Option<Status>) -> Result<(), StreamDropped> {
+        let message = StatusMessage::new(MessageId::new_random(), self.spec.session_id, status);
+        self.emit(Message::System(SystemMessage::Status(message)))
+            .await
+    }
+
+    /// Compacts the conversation (`40-domain/state-machines.md` §6): status `compacting`, the
+    /// summary request to the current model with the compaction prompt (C001-REQ-1003), the
+    /// history replaced by the summary and the tail, the compact boundary (C001-REQ-1005) and its
+    /// record (C001-REQ-1010), the status cleared. `Some` ends the turn: the summary request
+    /// failed (C001-REQ-1015, no boundary), it was cancelled, or the record could not be written.
+    /// Without history before the tail nothing is compacted.
+    async fn compact(
+        &mut self,
+        pre_tokens: u64,
+        turn_cancel: &CancellationToken,
+    ) -> Result<Option<TurnOutcome>, StreamDropped> {
+        self.compact_pending = None;
+        let Some(start) = compact::tail_start(&self.conversation) else {
+            return Ok(None);
+        };
+        self.state = TurnState::Compacting;
+        self.emit_status(Some(Status::Compacting)).await?;
+        let messages = compact::summary_request_messages(&self.conversation[..start]);
+        let spec = &self.spec;
+        // The session's prefix (system prompt, project context, tools), so a warm cache serves it.
+        let assembled = assemble_request(
+            spec.table,
+            &RequestParts {
+                model: &self.model,
+                system: &spec.system_prompt,
+                project_context: spec.project_context.as_deref(),
+                tools: &spec.tool_definitions,
+                messages: &messages,
+                thinking: spec.thinking,
+                effort: spec.effort,
+            },
+        );
+        spec.diagnostics.emit(
+            DiagnosticLevel::Debug,
+            None,
+            format!("summary request to {} (compaction)", self.model),
+        );
+        let mut stream = send_with_retry(
+            Arc::clone(&self.client),
+            assembled.request,
+            spec.retry,
+            turn_cancel.child_token(),
+            default_jitter(),
+        );
+        let mut assembler = Assembler::new(spec.session_id);
+        let mut failure = None;
+        while let Some(item) = stream.next().await {
+            match item {
+                Ok(RetryItem::Event(event)) => {
+                    let _ = assembler.push(&event);
+                }
+                Ok(RetryItem::Retrying(notice)) => {
+                    assembler = Assembler::new(self.spec.session_id);
+                    let mut retry = ApiRetryMessage::new(
+                        MessageId::new_random(),
+                        self.spec.session_id,
+                        notice.attempt,
+                        notice.max_retries,
+                        u64::try_from(notice.delay.as_millis()).unwrap_or(u64::MAX),
+                        notice.category,
+                    );
+                    retry.error_status = notice.error_status;
+                    self.emit(Message::System(SystemMessage::ApiRetry(retry)))
+                        .await?;
+                }
+                Err(final_failure) => failure = Some(final_failure),
+            }
+        }
+        // The summary request's usage counts toward the turn's usage and cost.
+        self.record_usage(&assembler);
+        if turn_cancel.is_cancelled() {
+            self.emit_status(None).await?;
+            self.state = TurnState::Requesting;
+            let _ = self.step(TurnEvent::Interrupt);
+            return Ok(Some(TurnOutcome {
+                terminal_reason: Some(TerminalReason::AbortedStreaming),
+                text: "the turn was interrupted while the conversation was compacted".to_owned(),
+                stop_reason: None,
+                api_error_status: None,
+            }));
+        }
+        let summary = match failure {
+            None => compact::summary_text(assembler.raw_blocks()),
+            Some(failure) => {
+                self.emit_status(None).await?;
+                // C001-REQ-1013: a summary request rejected as too long cannot be compacted.
+                if let ModelFailure::Status {
+                    status, message, ..
+                } = &failure.failure
+                    && compact::is_prompt_too_long(*status, message)
+                {
+                    let _ = self.step(TurnEvent::CompactionEnded);
+                    self.state = TurnState::Ending;
+                    return Ok(Some(TurnOutcome {
+                        terminal_reason: Some(TerminalReason::PromptTooLong),
+                        text: format!(
+                            "the prompt is too long for the model's context window, also for \
+                             the summary request of the compaction: {message}"
+                        ),
+                        stop_reason: None,
+                        api_error_status: None,
+                    }));
+                }
+                // C001-REQ-1015: the status is cleared, no boundary, the turn ends as api_error.
+                self.state = TurnState::Requesting;
+                return self.api_failure(failure).await.map(Some);
+            }
+        };
+        let Some(summary) = summary else {
+            self.emit_status(None).await?;
+            self.state = TurnState::Ending;
+            return Ok(Some(TurnOutcome {
+                terminal_reason: Some(TerminalReason::ApiError),
+                text: "the summary request of the compaction returned no text".to_owned(),
+                stop_reason: None,
+                api_error_status: None,
+            }));
+        };
+        let tail = self.conversation[start..].to_vec();
+        self.conversation = compact::compacted(&summary, &tail);
+        // C001-T-075: the rebuild (C001-REQ-1006 to C001-REQ-1009). The recently used files join
+        // the summary message, the project context is read again from disk, the subdirectory
+        // context loads again on the next file use and the system prompt is built again.
+        let files = crate::context::rebuild::recent_file_blocks(&self.recent);
+        if let Some(blocks) = self
+            .conversation
+            .first_mut()
+            .and_then(|m| m["content"].as_array_mut())
+        {
+            blocks.extend(files);
+        }
+        if let Some(loader) = &self.spec.context_loader {
+            loader.forget_subdirectories();
+            self.spec.project_context = loader.at_start();
+        }
+        let rebuilt = self.spec.prompt_rebuild.as_ref().map(|rebuild| rebuild());
+        let boundary = MessageId::new_random();
+        if self.spec.transcript.is_some() {
+            self.unsaved.push(record::compaction(
+                self.spec.session_id,
+                boundary,
+                "auto",
+                pre_tokens,
+                &summary,
+            ));
+        }
+        if let Some(prompt) = rebuilt {
+            if self.spec.transcript.is_some() {
+                self.unsaved.push(record::system_prompt(
+                    self.spec.session_id,
+                    &prompt,
+                    &self.spec.system_prompt_digest,
+                ));
+            }
+            self.spec.system_prompt = prompt;
+        }
+        let message = CompactBoundaryMessage::new(
+            boundary,
+            self.spec.session_id,
+            CompactMetadata::new(CompactTrigger::Auto, pre_tokens),
+        );
+        self.emit(Message::System(SystemMessage::CompactBoundary(message)))
+            .await?;
+        let written = self.flush_records().await;
+        self.emit_status(None).await?;
+        if let Err(text) = written {
+            self.state = TurnState::Ending;
+            return Ok(Some(TurnOutcome {
+                terminal_reason: None,
+                text,
+                stop_reason: None,
+                api_error_status: None,
+            }));
+        }
+        let _ = self.step(TurnEvent::SummaryApplied);
+        self.state = TurnState::Requesting;
+        self.first_after_compaction = true;
+        Ok(None)
+    }
+
     fn record_usage(&mut self, assembler: &Assembler) {
         self.record_response(assembler.usage());
     }
@@ -917,5 +1478,16 @@ impl Session {
                 format!("no price for {model}; its cost counts as 0 USD"),
             );
         }
+    }
+}
+
+/// The outcome of a turn ended by a failed transcript write (C001-REQ-0145): terminal reason
+/// `turn_setup_failed` before the turn's first model request, none after it.
+fn write_failure(text: String, requests: u32) -> TurnOutcome {
+    TurnOutcome {
+        terminal_reason: (requests == 0).then_some(TerminalReason::TurnSetupFailed),
+        text,
+        stop_reason: None,
+        api_error_status: None,
     }
 }

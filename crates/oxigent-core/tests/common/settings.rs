@@ -178,10 +178,21 @@ impl Project {
             mode: Arc::clone(&mode_state),
             cwd: cwd.to_path_buf(),
             home: opts.home.clone(),
+            shell_home: opts
+                .shell_home
+                .clone()
+                // As a shell holds it: never in the verbatim `\\?\` form of a canonical path.
+                .unwrap_or_else(|| {
+                    opts.home.as_ref().map(|h| {
+                        let text = h.to_string_lossy();
+                        text.strip_prefix(r"\\?\").unwrap_or(&text).to_owned()
+                    })
+                }),
             callback,
             diagnostics: diagnostics.clone(),
         })
-        .with_storage(self.storage.clone());
+        .with_storage(self.storage.clone())
+        .with_tool_env(opts.env.iter().map(|(k, v)| (k.into(), v.into())).collect());
         let warnings = seen.lock().unwrap().clone();
         Started {
             engine,
@@ -222,6 +233,10 @@ pub struct Opts {
     pub mode: Option<PermissionMode>,
     /// The home directory, for `~/` patterns.
     pub home: Option<PathBuf>,
+    /// The shell session's `HOME` (`Some(None)`: unset); `None` takes `home` as it.
+    pub shell_home: Option<Option<String>>,
+    /// The environment of the Bash tool's commands (C001-IF-001 §11): `CDPATH`, `GIT_DIR`.
+    pub env: Vec<(String, String)>,
     /// The bypass opt-in is not given (it is by default).
     pub no_opt_in: bool,
 }
@@ -328,4 +343,123 @@ pub async fn seen(
     };
     let s = p.start_with(&p.cwd, &[], false, None, callback.then_some(handler), &opts);
     observe(s.engine, &asked, tool, input).await
+}
+
+/// Options with option `rules` (allow, ask or deny) and `mode`, the runtime's home directory
+/// under the storage directory.
+pub fn opts(
+    p: &Project,
+    rules: &[(oxigent_protocol::RuleBehavior, &str)],
+    mode: Option<PermissionMode>,
+) -> Opts {
+    Opts {
+        rules: rules.iter().map(|(b, t)| (*b, (*t).to_owned())).collect(),
+        mode,
+        home: Some(p.storage.join("home")),
+        ..Opts::default()
+    }
+}
+
+/// The ask context of `tool` with `input` under `opts`, decided by the permission engine as the
+/// session's gate decides it; `None` when the call is approved or denied.
+pub fn ask_context(
+    p: &Project,
+    opts: &Opts,
+    tool: &str,
+    input: &Value,
+) -> Option<oxigent_core::permission::gate::AskContext> {
+    let s = p.start_with(&p.cwd, &[], false, None, None, opts);
+    match s.engine.decide(tool, input) {
+        oxigent_core::permission::engine::Outcome::Ask(context) => Some(context),
+        _ => None,
+    }
+}
+
+/// What two turns of the same call showed under a callback that answers its first call with
+/// allow and the call's suggestions (destination `session`) and denies every later call.
+pub struct Accepted {
+    /// The rule texts of the first call's suggestion: one add-rules allow update.
+    pub rules: Vec<String>,
+    /// The callback was asked once and the stand-in tool ran twice: turn 2 was approved.
+    pub approved_again: bool,
+}
+
+/// Two turns of `tool` with `input` under `opts` (C001-AC-0749.1 "the suggestion approves the
+/// same call").
+pub async fn accepted(p: &Project, opts: &Opts, tool: &'static str, input: Value) -> Accepted {
+    use super::{Behavior, Fixture, call, response, spec_fixtures, text};
+    use futures_util::StreamExt;
+    use oxigent_core::permission::gate::{CallbackDecision, CallbackRequest};
+    use oxigent_protocol::{Message, PermissionUpdate, PermissionUpdateKind, UpdateDestination};
+    let requests: Arc<Mutex<Vec<CallbackRequest>>> = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&requests);
+    let callback: GateCallback = Arc::new(move |r: CallbackRequest| {
+        let mut log = log.lock().unwrap();
+        let decision = if log.is_empty() {
+            CallbackDecision::Allow {
+                updated_input: None,
+                updates: r
+                    .context
+                    .suggestions
+                    .iter()
+                    .map(|u| PermissionUpdate::new(u.kind.clone(), UpdateDestination::Session))
+                    .collect(),
+            }
+        } else {
+            CallbackDecision::Deny {
+                message: "no".into(),
+                interrupt: false,
+            }
+        };
+        log.push(r);
+        Box::pin(async move { Ok(decision) })
+    });
+    let s = p.start_with(&p.cwd, &[], false, None, Some(callback), opts);
+    let stub = Fixture::with(
+        tool,
+        false,
+        serde_json::json!({"type": "object"}),
+        Behavior::Content(
+            vec![oxigent_protocol::ToolResultContent::Text { text: "ok".into() }],
+            false,
+        ),
+    );
+    let mock = oxigent_model::mock::MockModelClient::new();
+    mock.push(response(
+        "msg_1",
+        &[call("t1", tool, input.clone())],
+        "tool_use",
+    ));
+    mock.push(response("msg_2", &[text("turn 1")], "end_turn"));
+    mock.push(response("msg_3", &[call("t2", tool, input)], "tool_use"));
+    mock.push(response("msg_4", &[text("turn 2")], "end_turn"));
+    let mut spec = spec_fixtures(std::slice::from_ref(&stub));
+    spec.gate = Arc::new(s.engine);
+    let (handle, mut stream) = oxigent_core::session::start_client(spec, Arc::new(mock));
+    for turn in ["one", "two"] {
+        handle.send(turn).await.unwrap();
+        while let Some(m) = stream.next().await {
+            if matches!(m, Message::Result(_)) {
+                break;
+            }
+        }
+    }
+    handle.close().await;
+    let requests = requests.lock().unwrap().clone();
+    let rules = requests
+        .first()
+        .and_then(|r| match r.context.suggestions.as_slice() {
+            [update] => match &update.kind {
+                PermissionUpdateKind::AddRules { rules, .. } => {
+                    Some(rules.iter().map(ToString::to_string).collect())
+                }
+                _ => None,
+            },
+            _ => None,
+        })
+        .unwrap_or_default();
+    Accepted {
+        rules,
+        approved_again: requests.len() == 1 && stub.run_count() == 2,
+    }
 }

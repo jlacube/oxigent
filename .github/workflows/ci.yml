@@ -103,6 +103,8 @@ jobs:
       - run: cargo test --workspace --doc
       - name: Converter gate in a release build (C001-T-005, 10 s bound)
         run: cargo test --release -p oxigent-tools --test markdown_gate
+      - name: Bash nesting bound in a release build (C001-TC-110, C001-T-134; defect D-031)
+        run: cargo test --release -p oxigent-core --test bash_nesting
       - name: Keep the test report of a tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
@@ -341,6 +343,8 @@ jobs:
             exit 0
           fi
           cargo test --release -p oxigent-it --test nfr008_kill
+      - name: ts_0906 kill and resume, 200 runs (C001-TC-070)
+        run: cargo test --release -p oxigent-it --test resume -- --ignored --exact ts_0906_killed_process_keeps_every_completed_record_200_runs --nocapture
       - uses: actions/upload-artifact@v4
         if: always()
         with:

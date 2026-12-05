@@ -62,6 +62,7 @@ fn session(w: &Path, deny: &[&str]) -> Dispatcher {
         mode: Arc::new(ModeState::new(PermissionMode::Default, false)),
         cwd: w.to_path_buf(),
         home: None,
+        shell_home: None,
         callback: None,
         diagnostics: Diagnostics::disabled(),
     });

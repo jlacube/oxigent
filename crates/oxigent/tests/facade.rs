@@ -27,6 +27,8 @@ fn temp_dir(name: &str) -> PathBuf {
 /// the host environment does not interfere.
 fn base(api: &MockApi, cwd: &Path) -> OptionsBuilder {
     Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(cwd)
         .api_key("sk-ant-test")
         .base_url(api.base_url())
@@ -83,6 +85,8 @@ async fn ts_01093_a_relative_additional_directory_resolves_next_to_the_working_d
     std::fs::create_dir_all(&proj).expect("proj");
     std::fs::create_dir_all(&shared).expect("shared");
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(&proj)
         .add_dir("../shared")
         .build()
@@ -96,6 +100,8 @@ async fn ts_01094_a_missing_relative_directory_is_reported_by_its_resolved_path(
     let proj = tmp.join("work").join("proj");
     std::fs::create_dir_all(&proj).expect("proj");
     let error = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(&proj)
         .add_dir("../missing")
         .build()
@@ -114,6 +120,8 @@ async fn ts_01095_all_core_options_set_through_the_builder() {
     let extra = tmp.join("extra");
     std::fs::create_dir_all(&extra).expect("extra");
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(&tmp)
         .add_dir(&extra)
         .max_turns(5)
@@ -194,6 +202,8 @@ async fn facade_start_errors_are_the_first_and_only_item_and_send_nothing() {
     let api = MockApi::start().await.expect("mock api");
     let tmp = temp_dir("start");
     let no_credential = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(&tmp)
         .base_url(api.base_url())
         .settings_json(r#"{"env": {"ANTHROPIC_API_KEY": "", "ANTHROPIC_AUTH_TOKEN": ""}}"#)
@@ -222,7 +232,12 @@ async fn facade_start_errors_are_the_first_and_only_item_and_send_nothing() {
 
 #[test]
 fn facade_polling_outside_a_tokio_runtime_is_runtime_unavailable() {
-    let options = Options::builder().api_key("sk-x").build().expect("built");
+    let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
+        .api_key("sk-x")
+        .build()
+        .expect("built");
     let mut q = query("Hi", options);
     let mut cx = Context::from_waker(Waker::noop());
     match Pin::new(&mut q).poll_next(&mut cx) {
@@ -234,7 +249,12 @@ fn facade_polling_outside_a_tokio_runtime_is_runtime_unavailable() {
 #[tokio::test]
 async fn facade_build_validation_of_the_option_checks() {
     let tmp = temp_dir("validation");
-    let b = || Options::builder().cwd(&tmp);
+    let b = || {
+        Options::builder()
+            .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
+            .cwd(&tmp)
+    };
     let code = |result: Result<Options, Error>| result.expect_err("rejected").code();
     assert_eq!(code(b().max_turns(0).build()), "ERR-CFG-001");
     assert_eq!(code(b().max_budget_usd(f64::NAN).build()), "ERR-CFG-002");
@@ -339,6 +359,8 @@ fn ts_01096_a_wrongly_typed_value_does_not_compile() {
 /// A builder for the mock server with no credential source at all.
 fn no_credentials(api: &MockApi, cwd: &Path) -> OptionsBuilder {
     Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(cwd)
         .base_url(api.base_url())
         // Empty credential variables in the env settings key, which the runtime reads (the env
@@ -360,6 +382,8 @@ async fn ts_02002_the_key_is_absent_from_debug_output_of_the_options() {
     let tmp = temp_dir("02002");
     let key = "sk-test-canary-1";
     let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(&tmp)
         .api_key(key)
         .build()
@@ -457,6 +481,8 @@ async fn ts_02076_base_url_options_that_are_rejected() {
         "http//missing-colon",
     ] {
         let error = Options::builder()
+            .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
             .cwd(&tmp)
             .base_url(url)
             .build()
@@ -476,6 +502,8 @@ async fn ts_02077_base_url_options_that_are_accepted() {
         "HTTPS://GATEWAY.EXAMPLE.COM",
     ] {
         Options::builder()
+            .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
             .cwd(&tmp)
             .base_url(url)
             .build()
@@ -489,6 +517,8 @@ async fn ts_02078_an_invalid_anthropic_base_url_fails_the_start() {
     let tmp = temp_dir("02078");
     let options = |url: &str| {
         Options::builder()
+            .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
             .cwd(&tmp)
             .api_key("sk-ant-test")
             // The runtime reads ANTHROPIC_BASE_URL from the host or the env settings key, not
@@ -517,6 +547,8 @@ async fn ts_02081_thinking_budgets() {
     let tmp = temp_dir("02081");
     let build = |model: &str, budget: u32| {
         Options::builder()
+            .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+            .persist_session(false)
             .cwd(&tmp)
             .model(model)
             .thinking(oxigent::Thinking::Enabled {

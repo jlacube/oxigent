@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-02T17:54:34Z",
+  "generated_at": "2026-12-05T07:36:59Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -13,32 +13,32 @@
       "phases": {
         "00-ideation": {
           "status": "approved",
-          "approved_hash": "sha256:2400b2564d2ce9bdacbadc5332e6860f8f7ac6a6656b651966a50dff206ec54c",
-          "approved_at": "2026-11-28",
+          "approved_hash": "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469",
+          "approved_at": "2026-12-04",
           "approved_by": "Jerome LACUBE"
         },
         "10-spec": {
           "status": "approved",
-          "approved_hash": "sha256:87e518f323dfa11d6bdb16ba57b5bfcd46edaa563db929d864b099ba6f66adc5",
-          "approved_at": "2026-12-02",
+          "approved_hash": "sha256:62b4fb0f1a23f706ca2f12fd5189783ad85232498dbb506da24a1d67bce0b542",
+          "approved_at": "2026-12-05",
           "approved_by": "Jerome LACUBE"
         },
         "20-plan": {
           "status": "approved",
-          "approved_hash": "sha256:0de1d93636eb80e248f1dc3b26787ed23b6f5024a321946a9fcabc0215bc8d04",
-          "approved_at": "2026-12-02",
+          "approved_hash": "sha256:ae0effb52f00a673b3cf8531053d3a9db8cf9d2c973295496222fdfd86acfeca",
+          "approved_at": "2026-12-05",
           "approved_by": "Jerome LACUBE"
         }
       },
       "implementation": {
         "status": "in-progress",
         "tasks": {
-          "total": 133,
-          "done": 90,
+          "total": 135,
+          "done": 104,
           "blocked": 0,
           "in_progress": 0
         },
-        "last_report": "2026-12-02T00:00:00Z"
+        "last_report": "2026-12-05T00:00:00Z"
       },
       "defects": [
         {
@@ -157,9 +157,9 @@
           "summary": "Bash calls that ask only because of a redirect or tee target (C001-IF-011 §4.6) get a suggestion that does not approve the call (make > /tmp/x gets Bash(make)) or none (echo hi > /tmp/x), against C001-REQ-0749; fix needs Edit/Read rules for the targets in the C001-IF-011 §9 Bash row plus code. Found by the architect in the 2026-12-02 revision; P-01 Q-bashredirsuggest-01: fix later",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-133 (da405d7, done 44b19d0): the Bash suggestion holds the Read or Edit rules of each redirection or tee target whose own check asked (C001-IF-011 §9); C001-TS-07509..07514",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-013",
@@ -167,9 +167,9 @@
           "summary": "Bash calls with a subcommand starting with an assignment that no allow rule can match (C001-REQ-0732) get a suggestion that does not approve the call (FOO=bar make && cargo build gets only Bash(cargo build)), against the intent of C001-REQ-0749; critic CR-52, P-01 Q-bashassignsuggest-01: fold into D-012, fix together before C001-M-06 (Q-redirfix-01)",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-02",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Fixed in C001-T-133 (da405d7, done 44b19d0): a subcommand that keeps its leading assignments is matched by an exact allow rule, which the suggestion names (C001-REQ-0732, C001-IF-011 §9)",
+          "closed_at": "2026-12-05"
         },
         {
           "id": "D-014",
@@ -190,6 +190,266 @@
           "status": "closed",
           "resolution": "C001-TS-02096 is @unit at module level in crates/oxigent-model/tests/request.rs against a test-built C001-IF-015 table (Q-ts02096level-01); C001-T-127 targets and 60-test-plan updated (G2 5c9a817, G3 def4a03)",
           "closed_at": "2026-12-02"
+        },
+        {
+          "id": "D-016",
+          "ref": "C001-TS-0906",
+          "summary": "C001-T-067 lists C001-TS-0906 and C001-TS-0909 (both resume a session) and C001-TS-0908 (a compaction summary) in verified_by, but its depends_on closure has neither resume (C001-T-068/C001-T-069) nor compaction (C001-T-073/C001-T-074), and no later task lists them; they cannot run in C001-T-067 as written (handoff rule: a scenario runs where all its parts exist)",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-02",
+          "status": "closed",
+          "resolution": "C001-TS-0906 and C001-TS-0909 moved to C001-T-069 (C001-TC-070), the compaction part of C001-TS-0908 to C001-T-074 (C001-TC-075); verified_by and 60-test-plan updated (Q-sessionscenarios-01; G2 c8a7969, G3 69021fa)",
+          "closed_at": "2026-12-03"
+        },
+        {
+          "id": "D-017",
+          "ref": "C001-TS-01088",
+          "summary": "C001-TS-01088 expects a result message with terminal reason turn_setup_failed when the session directory path is a regular file, but ERR-STO-001 (errors.md, C001-IF-010 section 1) makes a transcript that cannot be created at start fail the start with Error::Storage; the spec does not say whether the transcript is created at start or at the first turn's setup",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-02",
+          "status": "closed",
+          "resolution": "A new session's transcript, sessions directory and lock are created at the first turn's setup (retried at later turns); a failure there is a turn_setup_failed result and C001-TS-01088 passes as written; ERR-STO-001 / C001-IF-010 section 1 keep Error::Storage for an unresolvable storage directory and, per Q-resumestorage-01, lock and interrupted-result failures of a resumed or continued session (Q-transcriptcreate-01; C001-TS-0946..0948; G2 c8a7969, G3 69021fa)",
+          "closed_at": "2026-12-03"
+        },
+        {
+          "id": "D-018",
+          "ref": "C001-TS-01099",
+          "summary": "C001-TS-01099 requires that no file is created outside the working directory, but its Given leaves session persistence at its default (on, C001-REQ-0901), so the transcript and project.json of C001-T-067 are created in the storage directory and the scenario fails; it needs persistence off in its Given or the storage directory excluded",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-02",
+          "status": "closed",
+          "resolution": "C001-TS-01099 Given gains session persistence is off (Q-unrouteddiag-01); this matches the CAP-01 test conventions, and C001-T-067 makes the CAP-01 harness default to persistence off (critic CR-68; G2 c8a7969, G3 69021fa)",
+          "closed_at": "2026-12-03"
+        },
+        {
+          "id": "D-019",
+          "ref": "C001-REQ-0728",
+          "summary": "Suspected: with brush-parser 0.5.0 IoRedirect::location() returns None, so a simple command ending in a redirection gets a matching text that stops at the command name (rm -rf build 2>/dev/null matches as rm); a deny rule Bash(rm -rf *) can then be missed under an allow Bash(rm *), against C001-REQ-0728; C001-IF-011 §4.4 does not say whether redirections belong to the matching text. Found by the architect in the 2026-12-04 D-012/D-013 revision, not yet confirmed by a test; P-01 Q-redirmatchtext-01: fix in C001-T-133",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): the matching text is built from the words alone, redirections excluded (C001-IF-011 §4.4); C001-TC-109",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-020",
+          "ref": "C001-REQ-0749",
+          "summary": "Suggested paths do not escape { and } (suggest.rs escape_pattern) while the rule matcher reads {a,b} as alternatives, so the suggestion for /data/a{b}.txt matches /data/ab.txt and does not approve the call, against C001-REQ-0749; C001-IF-011 §9 lists them as escaped since the 2026-12-04 revision. Found by the architect; P-01 Q-braceescape-01: fix in C001-T-133",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-133 (da405d7, done 44b19d0): suggested paths escape { and } (suggest.rs escape_pattern)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-021",
+          "ref": "C001-REQ-0736",
+          "summary": "On Windows a Bash redirection target or path operand under a Git Bash mount point without a drive (/tmp/x, /usr/...) is checked against the drive of the primary working directory (C:/tmp/x, Path::join) while Git Bash writes to the mounted directory; deny and ask Edit rules for the real directory can be missed and suggestions name the wrong file (C001-REQ-0736, C001-REQ-0738); C001-IF-011 §8 maps only the drive form /c/dir. Found by the architect in the 2026-12-04 revision; P-01 Q-gitbashmount-01: fix in C001-T-133",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 e3087ef (permission/gitbash.rs session query and mount-table mapping per C001-IF-011 §8 items 2-6; engine waits for the query only when a Bash path word needs it); TC-113 Windows rows TS-07537..07545 pass, CI green on 1e3b0b2. Verified by the conductor from the commit and task report on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-022",
+          "ref": "C001-REQ-0738",
+          "summary": "A Bash operand ~/x is checked against the runtime's home directory (std::env::home_dir) while the shell expands ~ from its own HOME, which the env option (every platform) or a host HOME variable (Windows) can set elsewhere; a deny rule for the real file can be missed (C001-REQ-0736, C001-REQ-0738); C001-IF-011 §8 does not say what ~ means in a Bash operand. Found by the architect in the 2026-12-04 revision; P-01 Q-tildehome-01: fix in C001-T-133 with D-021",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134: HOME from the session environment on Linux and macOS (124258d) and from the Git Bash session query record on Windows (e3087ef); tilde words without a usable HOME are unresolvable. TS-07538..07541 pass on the three platforms, CI green on 1e3b0b2. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-023",
+          "ref": "C001-REQ-0733",
+          "summary": "Suspected: the read-only command set accepts builtins that bash evaluates as variable references: printf -v PATH %s ./bin; ls assigns PATH then runs ./bin/ls (against C001-REQ-0734), and [ -v 'a[$(cmd)]' ] or [[ 'a[$(cmd)]' -eq 0 ]] may run cmd through an array subscript; all approved with no prompt. Found by the architect in the 2026-12-04 revision, not yet confirmed by a test; P-01 Q-readonlyeval-01: fix with the path-resolution task split from C001-T-133 (Q-t133split-01)",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): evaluating subcommands (printf -v, test -v, builtins that take a name) are approved only by an equal allow rule, never read-only (C001-IF-011 §4.2, §5); C001-TS-07524..07526",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-024",
+          "ref": "C001-REQ-0728",
+          "summary": "Suspected from the code: command substitutions inside ${x:-...}, $((...)), a for ((;;)) header or a case pattern are not found (adapter.rs Walker::pieces), so deny Bash(rm -rf *) misses echo ${x:-$(rm -rf build)} and for ((i=$(id);i<1;i++)); do ls; done runs id with no prompt (C001-REQ-0728, C001-IF-011 §4.2). Found by the architect 2026-12-04; P-01 Q-analysisgaps-01: fix with D-023 in the path-resolution task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): parameter-expansion operands, arithmetic texts, arithmetic for headers and case patterns are walked for substitutions (C001-IF-011 §4.2); C001-TS-07518 row 1 (rows 2 and 3 follow D-041)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-025",
+          "ref": "C001-REQ-0734",
+          "summary": "Suspected from the code: brace expansion and an unquoted ( are read as literal text (model.rs literal), so cat {/etc/passwd,x} is approved as read-only and in acceptEdits echo x > .clau{d..d}e/settings.json writes .claude/settings.json with no prompt (C001-REQ-0734, 0736, 0742; C001-IF-011 §5 Literal words, §4.6). Found by the architect 2026-12-04; P-01 Q-analysisgaps-01: fix with D-023 in the path-resolution task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): brace expansion, an unquoted ( and a leading = are not literal words (C001-IF-011 §5 Literal words)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-026",
+          "ref": "C001-REQ-0740",
+          "summary": "Read-only commands read files the check never sees: echo ~/.ssh/id_ed25519 | xargs cat (xargs stripped), sort --files0-from=-, date -f FILE, diff --from-file=FILE, git config --file FILE, cd -, CDPATH, and cd docs && cat link/x (later operands checked against the start directory) (C001-REQ-0734, C001-REQ-0740). Found by the architect 2026-12-04; P-01 Q-readonlypaths-01: design in this revision, fix in a new task before C001-M-06",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: bare xargs marks the subcommand (never read-only, tee targets unresolvable); third/fourth-column options and the implicit operand '.' as path operands; file tests of test, [ and [[ ]]; possible directories over cd/pushd/popd/chdir with the unresolvable forms of C001-IF-011 §5; start directory from the Bash tool's ShellState through GateRequest. TS-07521, TS-07528, TS-07530, TS-07531 failed test-first and pass now; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-027",
+          "ref": "C001-REQ-0727",
+          "summary": "Allow rules decide on subcommands only, so [[ ]], (( )) and arithmetic for constructs that evaluate hidden code are approved by an unrelated allow rule: with Bash(ls), [[ 'a[$(cmd)]' -eq 0 ]] && ls runs cmd with no prompt (C001-REQ-0727, C001-IF-011 §4.2, §5). Found by the architect 2026-12-04; P-01 Q-evalallow-01: the construct becomes a subcommand only an exact allow rule approves, and that rule is suggested",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): evaluating constructs ([[ ]], (( )), arithmetic for) are subcommands only an equal allow rule approves, and that rule is suggested (C001-IF-011 §4.2, §5)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-028",
+          "ref": "C001-REQ-0736",
+          "summary": "Redirections attached to compound commands ({ }, ( ), loops, if) and function bodies are never checked: { echo hi; } > .git/hooks/pre-commit is approved with no prompt (C001-REQ-0736, C001-IF-011 §4.6). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 1: fix in the path-resolution task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): redirections of compound commands and function bodies are checked as file accesses (C001-IF-011 §4.6)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-029",
+          "ref": "C001-REQ-0734",
+          "summary": "Option spellings (grouped letters, attached values, long-option prefixes, wrapper options) and missing exclusions let read-only commands write or run programs with no prompt: sort -uo .git/hooks/pre-commit in.txt, git grep --open='sh -c id' x, rg --hostname-bin, tree -R, file -C, sort -T, git --bare, rg --files; deny Bash(rm -rf *) misses nice -n5 rm -rf build (C001-REQ-0734, C001-REQ-0730, C001-IF-011 §4.3, §5). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 2: fix in the read-path task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: model::option_words (grouped short options, attached and next-word values, unique long-option prefixes) for every wrapper of C001-IF-011 §4.3; readonly.rs table scanner applying §5 option spellings, new exclusions (rg --hostname-bin/-L, tree -R/-l, file -C/-f, sort -T, git --bare) and rg --files operands. Test-first rows failed on the code as built and pass now; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-030",
+          "ref": "C001-REQ-0728",
+          "summary": "A bare Bash or Bash(*) deny or ask rule misses a command with no matching text (only assignments, no subcommand): FOO=bar is not denied (C001-REQ-0728, C001-IF-011 §2). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 3: fix in the path-resolution task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): bare Bash and * deny or ask rules match every parsed command, Bash(*) the empty text (C001-IF-011 §2, §4.4); C001-TS-07519",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-031",
+          "ref": "C001-REQ-0729",
+          "summary": "Suspected: no nesting bound in the Bash analysis; a deeply nested command (10 000 levels) may overflow the stack and abort the host process instead of being treated as unparseable (C001-REQ-0729, C001-IF-011 §4.1, C001-NFR-009). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 4: fix in the path-resolution task, test first",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (0e311e5): a scan before any parse counts the nesting levels over the whole text, and a text past 64 levels is unparseable with no stack overflow (C001-IF-011 §4.1); parse time of nested case is D-040",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-032",
+          "ref": "C001-REQ-0736",
+          "summary": "Redirection targets the shell does not open as files (/dev/tcp/h/p, /dev/udp/h/p, zsh >!) are checked as ordinary file names instead of being unresolvable (ask with an empty suggestion list) (C001-REQ-0736, C001-IF-011 §4.6). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 5: fix in the path-resolution task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): /dev/tcp, /dev/udp and zsh >! targets are unresolvable (C001-IF-011 §4.6)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-033",
+          "ref": "C001-REQ-0738",
+          "summary": "On Windows, path components are not normalised as Windows opens them (trailing dots and spaces removed, stream suffix :x): a Write of .claude.\\settings.json is not protected and deny Edit(//C:/work/proj/secret.txt) misses secret.txt:x (C001-REQ-0738, C001-IF-011 §8). Found in the architect's full walk 2026-12-04; P-01 Q-bashgapsfix-01 item 6: fix in the read-path task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: on Windows, stream suffixes and trailing dots and spaces are removed from each path component in both forms before rules, protected paths and working-directory membership (path.rs). TC-116 write_windows_names.rs (TS-07536) failed test-first on rows 1, 2, 4, 5 and passes now; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-034",
+          "ref": "C001-REQ-0742",
+          "summary": "The protected-path list lacks the shell start-up files .bash_aliases and .bashrc.d/ (C001-REQ-0742, C001-IF-011 §6); the spec list is updated in the 2026-12-04 revision and the code must follow. Found in the architect's full walk; P-01 Q-bashgapsfix-01 item 7: fix in the read-path task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: .bash_aliases and .bashrc.d/ added to the protected names (protected.rs), compared after the D-033 normalisation. The two D-034 rows of TS-0756 failed test-first and pass now; the rest of TC-039 still passes; CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-035",
+          "ref": "C001-REQ-0735",
+          "summary": "Read-only git commands run programs named by repository config (core.fsmonitor, diff.external, textconv, gpg.program) and fetch in partial clones; a model-written bare repository makes git -C x status run any program with no prompt in acceptEdits (C001-REQ-0734, C001-REQ-0735, C001-IF-011 §5, §7). Found in the architect's full walk 2026-12-04; P-01 Q-gitconfig-01: repository check in the engine, in the read-path task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-135 377c966: repository check for read-only git subcommands without a git process (GIT_DIR/GIT_COMMON_DIR, -C in both forms, the .git walk, promisor/partialclone/[include in config and config.worktree, *.promisor packs, HEAD targets). TS-07532 rows 4-12 and TS-07533 (W/marker appeared) failed test-first and pass now; row 9's red run was invalid (test bug, fixed before the fix ran); the recording proxy saw no request. CI green on the three platforms. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-036",
+          "ref": "C001-REQ-0730",
+          "summary": "Deny and ask rules match the command text as written, so Bash(rm -rf *) misses \"rm\" -rf build, exec rm -rf build and env rm -rf build (C001-REQ-0728, C001-REQ-0730, C001-IF-011 §4.3, §4.4; RK-6). P-01 Q-denyrewrite-01 (2026-12-04): deny and ask rules also match the text with quotes removed and strip exec and env; fix in the path-resolution task",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): deny and ask rules also match the unquoted text with exec and env stripped (C001-IF-011 §4.3, §4.4)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-037",
+          "ref": "C001-REQ-0736",
+          "summary": ">&WORD (no descriptor number, WORD neither digits nor -) writes standard output and standard error to the file WORD, but C001-IF-011 §4.6 treats it as a descriptor duplication, so echo hi >&.git/hooks/pre-commit can run with no prompt in every mode (C001-REQ-0736, C001-REQ-0741). Found by the critic (CR-76) 2026-12-04; P-01 Q-dupredirect-01: fix in C001-T-134, test first",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Fixed in C001-T-134 (081be51): >&WORD and <&WORD are decided on the value of WORD, a file target unless digits or - (C001-IF-011 §4.6)",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-038",
+          "ref": "C001-IF-011",
+          "summary": "IF-011 §8 'Git Bash paths without a drive' item 3 does not match Git for Windows (bash 5.2.26 msys, local win-gb run of C001-T-134 step 1c): /proc/mounts writes spaces inside a field raw, not as \\040 ('C:/Program Files/Git / ntfs binary,noacl,auto 1 1' has 7 space-separated fields), and the /tmp mount (option usertemp) stays the user temp directory when TMP/TEMP of the started shell's environment name another directory, against 'Git Bash mounts /tmp on the temporary directory that environment gives'; the parser of the mount lines (field split, escapes) and C001-TS-07537/07540 data need an answer; /cygdrive/c/... is not opened as C:\\... and /cygdrive is not listed (no drive form)",
+          "reporter": "C001-T-134",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Spec revised (G2 2ba3b31, Round 39 Q-mountparse-01) and code fixed in C001-T-134 e3087ef: mount lines parsed with the four fixed fields taken from the right, one split at ' /' with a drive or UNC path on the left, escapes decoded after the split, more than one split or no '/' entry gives no output; /cygdrive maps through the root entry. win-gb confirmed raw spaces, /tmp from usertemp, /cygdrive not listed. TS-07545 and TS-07537 rows 6-7 pass on win-gb, CI green on 1e3b0b2. Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-039",
+          "ref": "C001-IF-011",
+          "summary": "IF-011 §4.2 'Evaluating subcommands' item 3 example unset 'a[$(id)]': in bash 5.2.26 (Git Bash, C001-T-134 step 1a shell_confirm_) unset runs the subscript's command substitution only when a is already an indexed or associative array; with no such variable it does not. The rule (treat it as evaluating) stays safe, since the same command can create the array first; the D-023 confirmation records the as-written form as not running in bash; the spec text 'such a builtin evaluates the subscript of the name it is given' needs the condition or an accepted note",
+          "reporter": "C001-T-134",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-05 (Round 39): C001-IF-011 §4.2 item 3 says a builtin that takes a name may evaluate the subscript (bash 5.2.26 only when the array exists; the same command can create it); the rule is unchanged, no code change; G2 2ba3b31, G3 67d9bc7",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-040",
+          "ref": "C001-IF-011",
+          "summary": "IF-011 §4.1 'Nesting bound' (C001-REQ-0729, C001-NFR-009): brush-parser 0.5.0 parse time is exponential in nested case items: '( case x in a) …;; esac )' nested 12 levels takes 0.36 s, 16 levels 3.1 s, 20 levels 50 s, 22 levels > 30 s (debug, C001-T-134 bound test); every other kind parses 64 levels in about 0.2 s. The 64-level bound admits 32 such levels, so one Bash call can hang the permission check for hours; the bound needs a lower count for case nesting (or every case counted as several levels), or a time limit on the analysis with the unparseable outcome; C001-TS-07520 row 8 passes only because 10 000 levels exceed the bound",
+          "reporter": "C001-T-134",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Spec revised (G2 2ba3b31, Round 39 Q-casenesting-01) and code fixed in C001-T-134 e3087ef: each case counts 8 levels in nesting.rs; TS-07520 row 19 failed with weight 1 before the fix, rows 18 and 19 pass. C001-RISK-032 times: 8 nested case 1.8 ms debug / 0.5 ms release; 7 steps of ( case ... ) 8 ms / 1.6 ms, far under the 1 s trigger, so no new defect. brush-parser 0.5.0 parses no case inside a subshell at any depth: such commands ask, which matches C001-IF-011 (unparseable asks; TS-07520 row 8). Verified by the conductor on 2026-12-05.",
+          "closed_at": "2026-12-05"
+        },
+        {
+          "id": "D-041",
+          "ref": "C001-TS-07518",
+          "summary": "C001-TS-07518 rows 2 and 3 expect the suggestion to hold \"Bash(id)\", but id is in the read-only table of C001-IF-011 §5 (row echo, pwd, true, false, which, type, whoami, id, uname; none operands), so the read-only set approves it at step 5 and no rule is suggested for it (§9 item 1 names only subcommands not yet approved): row 2 gets [\"Bash(for ((i = $(id); i < 1; i++)))\"] and row 3 (case x in $(id)) ls;; esac under Bash(echo *)) runs silently with no callback, so its outline step cannot hold; use a command that is not read-only in the substitution (for example make) or change the expected lists",
+          "reporter": "C001-T-134",
+          "date": "2026-12-04",
+          "status": "closed",
+          "resolution": "Spec revision 2026-12-05 (Q-ts07518rows-01, Round 39): C001-TS-07518 rows 2 and 3 use $(make) and expect Bash(make); the read-only set is unchanged; C001-T-134 removes the ignore marks (G2 2ba3b31, G3 67d9bc7)",
+          "closed_at": "2026-12-05"
         }
       ],
       "waivers": []

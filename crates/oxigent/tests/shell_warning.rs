@@ -28,6 +28,8 @@ async fn start_query(tools: Option<Vec<&str>>) -> Seen {
     let cwd = std::env::temp_dir().join(format!("oxigent-shell-warning-{}", std::process::id()));
     std::fs::create_dir_all(&cwd).unwrap();
     let mut builder = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
         .cwd(cwd)
         .api_key("sk-ant-test")
         .base_url(api.base_url())
