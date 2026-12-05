@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: done
 depends_on: [C001-T-078]
 implements: [C001-REQ-1242]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-084]
 components: [C001-COMP-015]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 6a9379a, completed_at: 2026-12-05, notes: "src/escape.rs escape() over the IF-004 classes as \\u{hex} and StderrText (fixed &'static texts and escaped values only); main.rs write_err(&StderrText) is the only stderr writer; usage errors and SDK errors switched; tests/escape.rs 8 unit/property tests and cli_escape.rs usage-error case pass on 3 platforms (CI 47507427879); red: escape tests could not build without src/escape.rs, cli_escape saw a raw ESC on stderr" }
 ---
 
 # C001-T-082 — Escape untrusted text written to standard error

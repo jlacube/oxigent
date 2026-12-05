@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: in-progress
+status: blocked
 depends_on: [C001-T-029, C001-T-036, C001-T-066, C001-T-072, C001-T-077, C001-T-078]
 implements: [C001-REQ-1201, C001-REQ-1202, C001-REQ-1203, C001-REQ-1204, C001-REQ-1205, C001-REQ-0810, C001-REQ-1241, C001-REQ-1247]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1201, C001-TS-1202, C001-TS-1203, C001-TS-1204, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "blocked: D-042: TS-1203, TS-1205, TS-1208, TS-1292, TS-1211 and the TS-1306 warning need parts of T-081, T-084, T-087; the other 18 scenarios pass on 3 platforms (9c15103, 3cad978, CI 47507427879)" }
 ---
 
 # C001-T-079 — CLI single-turn run, text output, settings layers and environment variables
