@@ -5,8 +5,9 @@ mod escape;
 mod help;
 mod output;
 mod run;
+mod stdin;
 
-use std::io::{IsTerminal, Read, Write};
+use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use args::{CliArgs, Command, Detail, UsageError};
@@ -14,9 +15,6 @@ use escape::StderrText;
 
 /// Exit status of a usage error (C001-IF-004 "Exit codes").
 const USAGE_ERROR: u8 = 2;
-
-/// Piped input limit (C001-REQ-1238); one byte more is read to tell "more" from "exactly".
-const STDIN_LIMIT: u64 = 10_485_760;
 
 fn write_out(text: &str) {
     let mut out = std::io::stdout().lock();
@@ -49,8 +47,9 @@ fn sdk_error(error: &oxigent::Error) -> StderrText {
 
 /// The usage checks that need I/O, run right after the parse step and before any SDK call
 /// (C001-ADR-007 rule 2): the working directory exists; `--interactive` and a missing prompt
-/// need a terminal, or text, on standard input (ERR-CLI-005). Returns the piped prompt, if any.
-fn check_environment(args: &CliArgs) -> Result<Option<Vec<u8>>, UsageError> {
+/// need a terminal, or text, on standard input (ERR-CLI-005). Returns what a non-terminal
+/// standard input held (C001-T-080), `None` for a terminal.
+fn check_environment(args: &CliArgs) -> Result<Option<stdin::Piped>, UsageError> {
     if let Some(dir) = &args.cwd
         && !dir.is_dir()
     {
@@ -65,16 +64,21 @@ fn check_environment(args: &CliArgs) -> Result<Option<Vec<u8>>, UsageError> {
     if args.interactive && !terminal {
         return Err(UsageError::InteractiveNeedsTerminal);
     }
-    if args.prompt.is_some() || terminal {
+    if terminal {
         return Ok(None);
     }
-    let mut piped = Vec::new();
-    // A read error counts as no text: the run cannot get a prompt either way.
-    let _ = stdin.lock().take(STDIN_LIMIT + 1).read_to_end(&mut piped);
-    if String::from_utf8_lossy(&piped).trim().is_empty() {
+    // A read error counts as no text.
+    let piped = stdin::read(stdin.lock()).unwrap_or(stdin::Piped::Blank);
+    if args.prompt.is_none() && piped == stdin::Piped::Blank {
         return Err(UsageError::NoPromptOnStdin);
     }
     Ok(Some(piped))
+}
+
+/// `error: standard input exceeds 10 MiB` (ERR-CLI-004), exit 3 before any model request.
+fn too_large() -> ExitCode {
+    write_err(&StderrText::fixed("error: standard input exceeds 10 MiB\n"));
+    ExitCode::from(SDK_ERROR)
 }
 
 fn main() -> ExitCode {
@@ -90,13 +94,14 @@ fn main() -> ExitCode {
         Ok(Command::Run(args)) => args,
         Err(error) => return usage_error(&error),
     };
-    let _piped = match check_environment(&args) {
-        Ok(piped) => piped,
+    let piped = match check_environment(&args) {
+        Ok(Some(stdin::Piped::TooLarge)) => return too_large(),
+        Ok(Some(stdin::Piped::Text(text))) => Some(text),
+        Ok(Some(stdin::Piped::Blank) | None) => None,
         Err(error) => return usage_error(&error),
     };
-    // Piped input as the prompt comes with C001-T-080, the line-based conversation with
-    // C001-T-084.
-    let Some(prompt) = args.prompt.clone() else {
+    // Without a prompt and with a terminal, the line-based conversation comes with C001-T-084.
+    let Some(prompt) = stdin::prompt(piped, args.prompt.clone()) else {
         return ExitCode::SUCCESS;
     };
     single_turn(&args, prompt)
