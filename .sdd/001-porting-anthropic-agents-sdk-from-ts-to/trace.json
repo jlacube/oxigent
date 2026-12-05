@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-05T19:54:33.235Z",
+  "generated_at": "2026-12-05T20:27:42.545Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4922,7 +4922,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 102,
       "title": "CLI app",
-      "content_hash": "sha256:0e76dd9fe4f69f7981eda190543f00ecc39759a807fbf46e169fa362e470efc0"
+      "content_hash": "sha256:7366b62079a8592ef2e487723c53b6a9d3042d8a67191d084ec231ea073004d4"
     },
     {
       "id": "C001-M-07",
@@ -5273,7 +5273,7 @@
       "id": "C001-RB-001",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 146,
+      "line": 155,
       "title": "A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed)",
       "content_hash": "sha256:ab1f26d6a9b58f2160a07e993523ebd1c60ae21e2df2659d73f0ebf9b4e230c1"
     },
@@ -5281,7 +5281,7 @@
       "id": "C001-RB-002",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 147,
+      "line": 156,
       "title": "A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned",
       "content_hash": "sha256:afe9168ed01d526bcd2bb050719efb41ea00d4bb49a72fc17b2012e85d583531"
     },
@@ -5289,7 +5289,7 @@
       "id": "C001-RB-003",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 148,
+      "line": 157,
       "title": "P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100)",
       "content_hash": "sha256:4515919212357e4f856ebea63e5b06b6c61b8515ea3461112ab5264d133be6d1"
     },
@@ -5297,7 +5297,7 @@
       "id": "C001-RB-004",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 149,
+      "line": 158,
       "title": "A RustSec advisory or licence problem appears on a pinned crate after a pre-release",
       "content_hash": "sha256:8a8d899137671226c39cf4d78e090b0ab33bb28cffdb14225d2cde388032fe0b"
     },
@@ -5305,7 +5305,7 @@
       "id": "C001-RB-005",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 150,
+      "line": 159,
       "title": "A crate is published to crates.io by mistake (the guard was bypassed)",
       "content_hash": "sha256:db698a1fdc1ae44014160e1b74afba77133c17723ed4fda2ead0b07f93602cab"
     },
@@ -9226,8 +9226,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 49,
-      "title": "An L task that P-01 kept as one task at the top of, or above, the sizing rule of `10-strategy.md` §6 outgrows its 2-day estimate. Before C001-M-06 these were the Bash defect tasks: C001-T-134 carried seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself), 24 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, and the D-023, D-031 and session-query confirmation runs could change the work. In C001-M-06, P-01 kept C001-T-087 as one L task at 26 scenario entries, above the split threshold, under the same rule (Q-t087size-01, 20-plan questions-log Round 9; D-042). D-043 (Q-t081placement-01, 20-plan questions-log Round 11) added the standard-error steps of C001-TS-1215 and C001-TS-1223, Q-ts1215exit-01 (Round 12) the exit-status step of C001-TS-1215, and D-044 added the `<F>` part of check (5) of the note under C001-TS-1332. C001-T-087 now holds 28 entries (25 whole scenarios and three partial entries) and one Windows unit check. All of them assert code that its steps build anyway. P-01 kept it one L task at that count under the same rule (Q-t087size-02, 20-plan questions-log Round 12, \"Keep one L task\"). Under serial milestones an overrun of C001-T-134 or C001-T-135 delays C001-M-06, and an overrun of C001-T-087 delays C001-M-07, day for day. Status on 2026-12-05: C001-T-134 is done (1e3b0b2; in progress from 2026-12-04 at 17:37 to 2026-12-05 at 02:27) and C001-T-135 is done (377c966), each within its 2 days, and the split rule was not used. The trigger fired once during C001-T-134 (the session-query output differed from C001-IF-011 §8; D-038 to D-041, answered by P-01 in 10-spec Round 39) without an overrun. D-012, D-013 and D-019 to D-041 are closed, the last of them in 2a54fed. The rule now covers C001-T-087 only (todo)",
-      "content_hash": "sha256:681e5e9e0814a1a89d673ed5f294866fae43833935eddbb8b9c2b816a2d8de85"
+      "title": "An L task that P-01 kept as one task at the top of, or above, the sizing rule of `10-strategy.md` §6 outgrows its 2-day estimate. Before C001-M-06 these were the Bash defect tasks: C001-T-134 carried seventeen defects (D-037 added by the critic's re-review, D-038 to D-041 by the task itself), 24 whole scenarios and 20 rows of six earlier scenarios, and C001-T-135 five defects with a large implementation, both at the top of the 2-day L cap; P-01 kept C001-T-134 as one task with this overrun rule (Q-t134size-01, 10-spec Round 36). Each earlier walk of the Bash analysis found new gaps, and the D-023, D-031 and session-query confirmation runs could change the work. In C001-M-06, P-01 kept C001-T-087 as one L task at 26 scenario entries, above the split threshold, under the same rule (Q-t087size-01, 20-plan questions-log Round 9; D-042). D-043 (Q-t081placement-01, 20-plan questions-log Round 11) added the standard-error steps of C001-TS-1215 and C001-TS-1223, Q-ts1215exit-01 (Round 12) the exit-status step of C001-TS-1215, and D-044 added the `<F>` part of check (5) of the note under C001-TS-1332. C001-T-087 now holds 28 entries (25 whole scenarios and three partial entries) and two Windows unit checks (the restore check of check (5) with its `<F>` and exit-3 runs, and the escaping check of D-045 with two inputs; test code only). All of them assert code that its steps build anyway. P-01 kept it one L task at 28 entries plus one unit check (Q-t087size-02, 20-plan questions-log Round 12, \"Keep one L task\"); the planner keeps L after D-045 under the same rule (critic CR-58). Under serial milestones an overrun of C001-T-134 or C001-T-135 delays C001-M-06, and an overrun of C001-T-087 delays C001-M-07, day for day. Status on 2026-12-05: C001-T-134 is done (1e3b0b2; in progress from 2026-12-04 at 17:37 to 2026-12-05 at 02:27) and C001-T-135 is done (377c966), each within its 2 days, and the split rule was not used. The trigger fired once during C001-T-134 (the session-query output differed from C001-IF-011 §8; D-038 to D-041, answered by P-01 in 10-spec Round 39) without an overrun. D-012, D-013 and D-019 to D-041 are closed, the last of them in 2a54fed. The rule now covers C001-T-087 only (todo)",
+      "content_hash": "sha256:4f566a4f675dbed154995824d2c7a90951b28c4b4d8c2f3cfba75e5a577ca4bd"
     },
     {
       "id": "C001-RISK-032",
@@ -9242,8 +9242,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 51,
-      "title": "On Windows the test harness sees a terminal through ConPTY, which renders output instead of passing its bytes on (D-044, found in C001-T-083). Two consequences. First, C001-REQ-1248 has no binary-level evidence on Windows: the restore-sequence scenarios C001-TS-1326 to C001-TS-1331 and C001-TS-1333 are `@unix`, and a call site of the restore writer that is missing in the binary but present in the unit tests would go unseen there. Second, C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 still run on Windows and check for no raw control character on a terminal or captured pseudo-terminal standard error. ConPTY may add escape sequences of its own or drop characters (critic observation, not measured), so their Windows legs may fail for a reason outside the app, and C001-T-087 or C001-T-106 would block mid-task. The same holds for standard output read with a terminal: the `pty` harness of C001-T-077 gives the terminal to all three streams, so the standard-output steps of C001-TS-1216 (C001-T-084) and C001-TS-1224 (C001-T-085) and the records of the interrupted JSON-lines run (C001-T-088, ConPTY mode on Windows) cannot be read apart from the terminal transcript; C001-T-084, on the critical path, C001-T-085 or C001-T-088 would block mid-task (critic CR-53)",
-      "content_hash": "sha256:431b2c8a74a08b4220b3f6a05c151e46235c846e498ef2a7dfc31f56b09410b5"
+      "title": "On Windows the test harness sees a terminal through ConPTY, which renders output instead of passing its bytes on (D-044, found in C001-T-083). Two consequences. First, C001-REQ-1248 has no binary-level evidence on Windows: the restore-sequence scenarios C001-TS-1326 to C001-TS-1331 and C001-TS-1333 are `@unix`, and a call site of the restore writer that is missing in the binary but present in the unit tests would go unseen there. Second, C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 checked for no raw control character on a terminal or captured pseudo-terminal standard error on Windows. The ConPTY probe of C001-T-083 (a2a3d48) measured that ConPTY adds raw U+001B and U+0007 of its own to every transcript (part (b)), so these Windows legs could not pass; the probe raised D-045 before C001-T-087 and C001-T-106 started. D-045 is answered: the four are `@unix` and, on Windows, C001-REQ-1242 rests on the Windows escaping check under C001-TS-1321 (writer capture, terminal check injected; Q-ctrlwindows-01, spec G2 cabdf92), the escape-module tests of C001-TC-084 and C001-TS-1304. The residual risk is the same kind as for C001-REQ-1248: a writer that escapes in the unit check but is bypassed in the binary would go unseen on Windows. The same held for standard output read with a terminal: the `pty` harness of C001-T-077 gives the terminal to all three streams, so the standard-output steps of C001-TS-1216 (C001-T-084) and C001-TS-1224 (C001-T-085) and the records of the interrupted JSON-lines run (C001-T-088, ConPTY mode on Windows) could not be read apart from the terminal transcript, and C001-T-084, on the critical path, C001-T-085 or C001-T-088 would have blocked mid-task (critic CR-53); the `pty` capture mode of C001-T-083 answers it, and probe part (a) passed, so C001-T-084 and C001-T-085 proceed (Q-continuet084-01, 10-spec questions-log Round 42)",
+      "content_hash": "sha256:b53e195168c4e76c7444bfd04b785e0491d2ed5d01feffdd78442e5d921c046f"
     },
     {
       "id": "C001-SC-01",
@@ -10036,7 +10036,7 @@
       "file": "20-plan/50-tasks/T-082-cli-stderr-escaping.md",
       "line": 1,
       "title": "Escape untrusted text written to standard error",
-      "content_hash": "sha256:d7077f096f1a2ae197364a9b9093a60e4ab5ab2bc4f4be09a3903106d326bc65",
+      "content_hash": "sha256:06eb899e5fde36e67c65497481efefa09ed9f1e530082cdefd54146081a86632",
       "status": "done"
     },
     {
@@ -10045,7 +10045,7 @@
       "file": "20-plan/50-tasks/T-083-cli-terminal-module.md",
       "line": 1,
       "title": "Terminal module: discard typed-ahead input and restore terminal state",
-      "content_hash": "sha256:aed7d9e62d41d107bc63603a85c554331084840984f34ce60c66e0e0935b57be",
+      "content_hash": "sha256:dce75aded090899d8b6aa61a3cd0d3b10342b94803db80a02eae5e30b1480b82",
       "status": "done"
     },
     {
@@ -10054,7 +10054,7 @@
       "file": "20-plan/50-tasks/T-084-cli-line-conversation.md",
       "line": 1,
       "title": "CLI line-based conversation and the type-ahead queue",
-      "content_hash": "sha256:999b18219598ec09f5600e012dc80574c407add7a59b4d9d0d29878e3e336585",
+      "content_hash": "sha256:3ef07dcade4d6ad9831d6f457da7997aa19ee7006f3a2a9ca82ba64093dbb0c4",
       "status": "todo"
     },
     {
@@ -10063,7 +10063,7 @@
       "file": "20-plan/50-tasks/T-085-cli-permission-prompts.md",
       "line": 1,
       "title": "CLI permission prompts at the terminal",
-      "content_hash": "sha256:aa3ac6b73030120f79808e56422c2127e5841a28bdd19973fdd484f27ddd6245",
+      "content_hash": "sha256:3c99eb6f3191b7ab980cd27c580be163f9023e0e3728e54b73f885587f116b6d",
       "status": "todo"
     },
     {
@@ -10072,7 +10072,7 @@
       "file": "20-plan/50-tasks/T-086-cli-trust-prompts.md",
       "line": 1,
       "title": "CLI trust prompts at the terminal",
-      "content_hash": "sha256:bfc2a2fe19cced52154c9cc29474222b0e81c6c45eab5e16d872f23bd9432073",
+      "content_hash": "sha256:53df85ac4f8e4b48ad24551b37f96c655cecd79c5e8289173246cd238a982a39",
       "status": "todo"
     },
     {
@@ -10081,7 +10081,7 @@
       "file": "20-plan/50-tasks/T-087-cli-sessions-exit-codes.md",
       "line": 1,
       "title": "CLI session flags, exit codes and standard-error reporting",
-      "content_hash": "sha256:2c36ed274bc6da9840ebb15cbee61499e90b897915c969d9e53198163c187e82",
+      "content_hash": "sha256:c3d86007d55c570a97c352fad9363967d83fe9761a390268548b99c11bdbd331",
       "status": "todo"
     },
     {
@@ -10252,7 +10252,7 @@
       "file": "20-plan/50-tasks/T-106-cli-approval-prompt-terminal-checks.md",
       "line": 1,
       "title": "Approval prompts end to end: escaping, typed-ahead discard and restore sequence",
-      "content_hash": "sha256:4651283e60f429ac010f72a94afce1fd488f5b2d9d38eba0b5491ca4b66d5cd1",
+      "content_hash": "sha256:5945fc6624043b04a0266ef06ef2f96945b42302ef6f84184e2375ac514d17ee",
       "status": "todo"
     },
     {
@@ -11178,7 +11178,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 219,
       "title": "C001-TS-1214",
-      "content_hash": "sha256:b2fefeb035435798301ee5f2736b28872eb4d73c510c92e3ecce0dba26563253"
+      "content_hash": "sha256:d9e0262e4edd6634d1ee8caefa7dd043489dd33aceb3afdac5bed3b66145963d"
     },
     {
       "id": "C001-TC-084",
@@ -11186,7 +11186,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 220,
       "title": "C001-TS-1301",
-      "content_hash": "sha256:4eabb2750dd93d69507a15a2844d77a35552058d10124694eae56851da1147b6"
+      "content_hash": "sha256:98a038de55fc6baa831ffac67f5a194829b5c49d9f834cb14612d0b7a6898154"
     },
     {
       "id": "C001-TC-085",
@@ -11194,7 +11194,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 221,
       "title": "C001-TS-1311",
-      "content_hash": "sha256:6ce33f1afe05475cf75a6837679434d721e2687db7b9096d6cfe9eb718d841ef"
+      "content_hash": "sha256:be194fc009abf8f07b04d16c02c9c04238a79463a7f810c66eb6a593b9fa4f9c"
     },
     {
       "id": "C001-TC-086",
@@ -36278,6 +36278,36 @@
     },
     {
       "from": "C001-M-06",
+      "to": "C001-TS-1301",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1302",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1303",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1318",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1320",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
+      "to": "C001-TS-1321",
+      "relation": "references"
+    },
+    {
+      "from": "C001-M-06",
       "to": "C001-TS-1326",
       "relation": "references"
     },
@@ -50413,6 +50443,11 @@
     },
     {
       "from": "C001-RISK-033",
+      "to": "C001-REQ-1242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
       "to": "C001-REQ-1248",
       "relation": "references"
     },
@@ -50463,6 +50498,11 @@
     },
     {
       "from": "C001-RISK-033",
+      "to": "C001-TC-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
       "to": "C001-TS-1216",
       "relation": "references"
     },
@@ -50484,6 +50524,21 @@
     {
       "from": "C001-RISK-033",
       "to": "C001-TS-1302",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1303",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1304",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-033",
+      "to": "C001-TS-1318",
       "relation": "references"
     },
     {
@@ -68528,6 +68583,16 @@
     },
     {
       "from": "C001-T-082",
+      "to": "C001-DOD-037",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-082",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-082",
       "to": "C001-IF-004",
       "relation": "references"
     },
@@ -68565,6 +68630,11 @@
       "from": "C001-T-082",
       "to": "C001-T-106",
       "relation": "references"
+    },
+    {
+      "from": "C001-T-082",
+      "to": "C001-TC-084",
+      "relation": "covers"
     },
     {
       "from": "C001-T-082",
@@ -69503,6 +69573,16 @@
     },
     {
       "from": "C001-T-085",
+      "to": "C001-TS-1301",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1302",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-085",
       "to": "C001-TS-1316",
       "relation": "verified-by"
     },
@@ -69520,6 +69600,11 @@
       "from": "C001-T-085",
       "to": "C001-TS-1318",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-085",
+      "to": "C001-TS-1321",
+      "relation": "references"
     },
     {
       "from": "C001-T-085",
@@ -69759,6 +69844,11 @@
     {
       "from": "C001-T-086",
       "to": "C001-TS-1303",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-086",
+      "to": "C001-TS-1303",
       "relation": "references"
     },
     {
@@ -69780,6 +69870,11 @@
       "from": "C001-T-086",
       "to": "C001-TS-1319",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-086",
+      "to": "C001-TS-1321",
+      "relation": "references"
     },
     {
       "from": "C001-T-086",
@@ -70008,6 +70103,16 @@
     },
     {
       "from": "C001-T-087",
+      "to": "C001-T-086",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-T-106",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-087",
       "to": "C001-T-134",
       "relation": "references"
     },
@@ -70214,12 +70319,22 @@
     {
       "from": "C001-T-087",
       "to": "C001-TS-1320",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1320",
       "relation": "references"
     },
     {
       "from": "C001-T-087",
       "to": "C001-TS-1320",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-087",
+      "to": "C001-TS-1321",
+      "relation": "covers"
     },
     {
       "from": "C001-T-087",
@@ -73543,6 +73658,16 @@
     },
     {
       "from": "C001-T-106",
+      "to": "C001-T-086",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-T-087",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-106",
       "to": "C001-TC-084",
       "relation": "references"
     },
@@ -73554,6 +73679,11 @@
     {
       "from": "C001-T-106",
       "to": "C001-TS-1301",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-TS-1301",
       "relation": "references"
     },
     {
@@ -73564,6 +73694,11 @@
     {
       "from": "C001-T-106",
       "to": "C001-TS-1302",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-TS-1302",
       "relation": "references"
     },
     {
@@ -73600,6 +73735,16 @@
       "from": "C001-T-106",
       "to": "C001-TS-1312",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-TS-1318",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-TS-1318",
+      "relation": "references"
     },
     {
       "from": "C001-T-106",
@@ -73625,6 +73770,11 @@
       "from": "C001-T-106",
       "to": "C001-TS-1327",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-106",
+      "to": "C001-TS-1331",
+      "relation": "references"
     },
     {
       "from": "C001-T-106",
@@ -85833,6 +85983,11 @@
     },
     {
       "from": "C001-TC-083",
+      "to": "C001-TC-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
       "to": "C001-TS-1205",
       "relation": "references"
     },
@@ -85924,6 +86079,16 @@
     {
       "from": "C001-TC-083",
       "to": "C001-TS-1306",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-083",
+      "to": "C001-TS-1321",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-DOD-037",
       "relation": "references"
     },
     {
@@ -86019,6 +86184,11 @@
     {
       "from": "C001-TC-084",
       "to": "C001-TS-1304",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-084",
+      "to": "C001-TS-1318",
       "relation": "references"
     },
     {

@@ -30,7 +30,8 @@ status: draft
 6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–12; Rounds 8 to 10 answer defect D-042
    and its critic findings, Round 11 answers defect D-043, Round 12 answers the planner and test-designer
    hand-backs of D-043 and D-044). The D-044 follow-ups come from 10-spec questions-log Rounds 40 and 41
-   (`handoff.md`, rule "Restore sequence on Windows").
+   (`handoff.md`, rule "Restore sequence on Windows"); the D-045 follow-ups from 10-spec questions-log
+   Round 42 (`handoff.md`, rule "Escaping on Windows"; `10-strategy.md`, "The plan update for D-045").
 7. `60-test-plan.md`, [70-risks.md](70-risks.md), [75-rollout.md](75-rollout.md),
    [78-observability.md](78-observability.md) and [handoff.md](handoff.md).
 8. `90-critic-report.md`: plan review findings.

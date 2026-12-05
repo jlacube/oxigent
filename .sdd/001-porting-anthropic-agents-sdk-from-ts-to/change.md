@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 10-spec
+phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:33808b3d0317659ddeafbae7f63a74dfa8dc2fe7bb0e5b41be3bcfcfc428176d", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
-  20-plan: { status: stale, approved_hash: "sha256:f502f5755951dc6feeab2a30f81a67eb68cc2a5446134fdfc3181465809f00a5", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:442e7925a14f84e875f74c9c350a0ba560c67408ad5325641b57af2d30710d8e", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -105,3 +105,5 @@ waivers: []
 | 2026-12-05 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-05 | G2 (spec) | **Revise** | "D-045: ConPTY adds raw control sequences of its own (window title with a raw BEL, ESC[6n, cursor moves) to every Windows terminal transcript (ConPTY probe of C001-T-083), so the 'standard error holds no raw U+001B / U+0007' steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 cannot be observed on Windows as written" | none | unavailable |
 | 2026-12-05 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-05 | G3 (plan) | **Revise** | "D-045 follow-ups of spec G2 cabdf92: C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 @unix; Windows escaping check (writer capture, inputs of the four plus C001-TS-1303 folder path and C001-TS-1318 update line) split over C001-T-106 and C001-T-087; CR before LF on the Unix pty (CR-108); exit status 3 in the Windows restore check (5); C001-T-082 tests cfg(unix)" | none | unavailable |
+| 2026-12-05 | G3 (plan) | **Approved** | "Approve" | none | unavailable |

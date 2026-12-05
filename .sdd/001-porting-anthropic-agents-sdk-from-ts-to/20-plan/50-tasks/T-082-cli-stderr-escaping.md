@@ -26,7 +26,8 @@ fixed texts excepted, keeping line feeds only at layout breaks.
 
 - **Interfaces:** C001-IF-004 "Escaping of untrusted text".
 - **Verification split:** this task owns the module-level part of C001-TC-084 (unit and property tests of the escape function and the wrapper type in `crates/oxigent-cli/tests/escape.rs`). The binary-level scenarios of C001-REQ-1242 need prompts and reporting built later; their tasks write them in `crates/oxigent-it/tests/cli_escape.rs`: C001-TS-1301, C001-TS-1302 and C001-TS-1304 in C001-T-106, C001-TS-1303 in C001-T-086, C001-TS-1320 and C001-TS-1321 in C001-T-087.
-- **DoD:** C001-DOD-012 (feeds).
+- **`@unix` since D-045 (Q-ctrlwindows-01, 10-spec questions-log Round 42; spec G2 cabdf92):** C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 are `@unix`, as C001-TS-1303 already was. As built by this task (6a9379a), `cli_escape.rs` holds only the usage-error test, which runs without a terminal and stays on the three platforms; no test of the four exists yet. Their home tasks write them under `#[cfg(unix)]`: C001-TS-1301 and C001-TS-1302 in C001-T-106, C001-TS-1320 and C001-TS-1321 in C001-T-087, and C001-TS-1303 in C001-T-086. C001-TS-1304 stays on the three platforms. The Windows escaping check of the note under C001-TS-1321 is split over C001-T-106, C001-T-086 and C001-T-087 (C001-DOD-037). This task needs no change and stays done.
+- **DoD:** C001-DOD-012 (feeds); C001-DOD-037 (the escape-module tests of C001-TC-084 on Linux, macOS and Windows, already passing in CI 47507427879).
 
 ## Targets
 

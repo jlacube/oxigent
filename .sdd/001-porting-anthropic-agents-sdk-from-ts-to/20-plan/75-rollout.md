@@ -122,10 +122,19 @@ the CHANGELOG section of `0.1.0-alpha.6` names, besides the CLI app itself:
   C001-TS-1332 stand in for them (C001-DOD-037). The same point goes into `docs/parity-notes.md`,
   with the outcome of the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01,
   Q-ctrlmeasureprobe-01).
+- **How C001-REQ-1242 is evidenced on Windows (D-045).** The ConPTY probe of C001-T-083
+  (a2a3d48) passed parts (a) and (c); part (b) showed that ConPTY adds raw control sequences of its
+  own to every Windows terminal transcript, and raised D-045. So C001-TS-1301, C001-TS-1302,
+  C001-TS-1320 and C001-TS-1321 run on Linux and macOS only. On Windows, the escaping check of the
+  note under C001-TS-1321 (unit level, standard error captured by a writer; C001-T-086, C001-T-087
+  and C001-T-106), the escape-module tests of C001-TC-084 and C001-TS-1304 stand in for them
+  (Q-ctrlwindows-01; C001-DOD-037). The same point goes into `docs/parity-notes.md` beside the
+  probe record.
 
-The milestone report of step 5 states that D-043 and D-044 are closed, and names any defect that
-the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01) raised, with its
-answer. C001-RB-001 applies to this tag as to any other.
+The milestone report of step 5 states that D-043, D-044 and D-045 are closed. It names D-045 as
+the defect that the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01)
+raised, with its answer (Q-ctrlwindows-01, spec G2 cabdf92). C001-RB-001 applies to this tag as
+to any other.
 
 ## Feature flags
 

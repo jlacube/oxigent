@@ -41,7 +41,7 @@ character, on Windows only while virtual terminal processing is on for standard 
   - **C001-T-084:** check (5) at each return to the input prompt;
   - **C001-T-106:** check (5) before an approval prompt (built by C001-T-085), with the ERR-CLI-009 notice after discarded typed-ahead lines and with the first prompt line otherwise. It sits beside the `@unix` approval-prompt scenarios of that task;
   - **C001-T-086:** check (5) before a trust prompt, in the same two forms;
-  - **C001-T-087:** check (5) before exit with the failed-run status `<F>`;
+  - **C001-T-087:** check (5) before exit with the failed-run status `<F>` and with status 3 (status 3 added by the D-045 spec revision);
   - **C001-T-088:** check (5) before exit with 130 and with 143.
 
   Each later task adds its own part to C001-TC-085 with the "Plain." counter-case of its write points. They are `#[cfg(windows)]` unit tests in `crates/oxigent-cli`, beside the code of their write point, with names that start with `win_restore_`. They run in the `win-gb` leg (`60-test-plan.md`, C001-TC-085). The injection seams that these tasks use (the console-mode query result and the terminal check of standard error) are built here.
@@ -91,6 +91,8 @@ character, on Windows only while virtual terminal processing is on for standard 
    - (c) whether escaped text written by the binary reaches the transcript unchanged. The escaped error report of C001-TS-1321 is built by C001-T-087, so (c) uses a run whose standard error already holds escaped text in this build, for example a usage error naming a flag value that holds U+001B (escaping of C001-T-082).
 
    Outcome: if (a) to (c) show that the parsed-output step and the "no raw U+001B or U+0007" steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 can be observed on Windows, record "passed". If not, raise a defect (`sdd defect add --ref C001-TS-1321`) that names the four scenarios and the measured bytes, before C001-T-087 and C001-T-106 start. If part (a) fails (standard output is not captured apart in the `pty` capture mode, or the captured `json` record does not parse), the defect also names the standard-output steps of C001-TS-1216 and C001-TS-1224, the records of the interrupted JSON-lines run of C001-T-088, and the other runs that use the mode (C001-TS-1205, C001-TS-1208 and C001-TS-1258), and it is raised before C001-T-084 starts. Record its ID in the report. A failed probe does not block this task.
+
+   **Recorded outcome (a2a3d48):** (a) passed and (c) passed; (b) found raw U+001B and U+0007 that ConPTY adds to every transcript, so the probe raised D-045 on C001-TS-1321. The spec revision approved at G2 (cabdf92; Q-ctrlwindows-01, 10-spec questions-log Round 42) made C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 `@unix` and added the Windows escaping check under C001-TS-1321. The plan revision for D-045 places that check in C001-T-106, C001-T-086 and C001-T-087. The outcome rule of this step is met by D-045. Part (a) passing let C001-T-084 and C001-T-085 proceed (Q-continuet084-01, Round 42).
 
 ## Verification
 

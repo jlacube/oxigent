@@ -4,9 +4,130 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-081, C001-T-083, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-088, C001-T-106, C001-T-077, C001-T-079, C001-T-082, C001-TC-080, C001-TC-081, C001-TC-083, C001-TC-084, C001-TC-085, C001-TS-1205, C001-TS-1208, C001-TS-1209, C001-TS-1210, C001-TS-1215, C001-TS-1216, C001-TS-1219, C001-TS-1223, C001-TS-1224, C001-TS-1258, C001-TS-1290, C001-TS-1301, C001-TS-1302, C001-TS-1306, C001-TS-1320, C001-TS-1321, C001-TS-1326, C001-TS-1327, C001-TS-1328, C001-TS-1329, C001-TS-1330, C001-TS-1331, C001-TS-1332, C001-TS-1333, C001-AC-1206.1, C001-AC-1208.1, C001-AC-1239.1, C001-AC-1242.1, C001-AC-1248.1, C001-REQ-1206, C001-REQ-1207, C001-REQ-1208, C001-REQ-1209, C001-REQ-1231, C001-REQ-1232, C001-REQ-1239, C001-REQ-1242, C001-REQ-1244, C001-REQ-1248, C001-NFR-011, C001-DOD-012, C001-DOD-026, C001-DOD-037, C001-IF-004, C001-IF-005, C001-IF-006, C001-ADR-011, C001-COMP-015, C001-M-06, C001-RISK-016, C001-RISK-031, C001-RISK-033, C001-RB-001]
+reviewed_ids: [C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-106, C001-T-081, C001-T-088, C001-TC-079, C001-TC-080, C001-TC-083, C001-TC-084, C001-TC-085, C001-TC-087, C001-TS-1205, C001-TS-1208, C001-TS-1215, C001-TS-1216, C001-TS-1223, C001-TS-1224, C001-TS-1258, C001-TS-1301, C001-TS-1302, C001-TS-1303, C001-TS-1304, C001-TS-1318, C001-TS-1320, C001-TS-1321, C001-TS-1332, C001-AC-1242.1, C001-REQ-1242, C001-REQ-1248, C001-DOD-012, C001-DOD-037, C001-IF-004, C001-COMP-015, C001-M-06, C001-RISK-031, C001-RISK-033, C001-RB-001]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — D-045 follow-ups (2026-12-05)
+
+### Scope and checks
+
+**Scope.** This is a focused re-review of the 20-plan revision that follows the spec approved again at G2 in cabdf92 (D-045; 10-spec questions-log Round 42: Q-ctrlwindows-01 and Q-continuet084-01). The basis is the "Downstream (20-plan)" list of `10-spec/90-critic-report.md:177-182`, plus the CR-111 additions and the status-3 observation (`:116`, `:129-133`). P-01's answers are taken as final.
+- Changed, all in the working tree. `git diff --stat` gives 14 plan files, 201 insertions and 72 deletions; `80-traceability.md` and `trace.json` are generated.
+- Tasks: C001-T-082 to C001-T-087 and C001-T-106, body only. No frontmatter line changed, so no `depends_on`, `verified_by` or estimate changed.
+- `60-test-plan.md`: C001-TC-084 and C001-TC-085 rows, §5 `@unix` row and paragraphs, §8 placement and C001-M-06 exit, §11 item 77.
+- Other plan files: C001-RISK-033; `10-strategy.md` (§3 C001-M-06 row and "The plan update for D-045"); `handoff.md`; `75-rollout.md`; `00-index.md`.
+- Linked IDs and the IDs read to verify CR-53 to CR-55 are in the frontmatter set.
+
+**Checks run.**
+- `sdd lint 001 --phase 20-plan --json`: 0 errors, 0 warnings, 0 info.
+- `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 459 REQ, 16 NFR, 135 tasks, 1012 of 1012 TS). The task graph is acyclic, with 4 open items.
+- Git: `git diff` of every changed plan file.
+- Read in full: C001-T-083, C001-T-086, C001-T-087 and C001-T-106. Read in part: C001-T-082 (diff and lines 16-38), C001-T-084 and C001-T-085 (Intent, Targets, Preconditions), C001-T-088 (`:30`, `:44`). Plan files at the lines cited below.
+- Spec, read only: CAP-12 `acceptance.md:18-25`, `:565-580`, `:734-851`, `:940-988`; `70-dod.md:85`; `10-spec/90-critic-report.md:11-182`; 10-spec `questions-log.md:1181-1201`; `change.md:59-60`, `:106-108`; 20-plan `questions-log.md:343-351`.
+- Code (data, read-only): `crates/oxigent-it/tests/cli_escape.rs` (whole file); `crates/oxigent-it/src/cli/harness.rs:14-29`, `:428-441` and the `pty_capture` lines.
+- Not verifiable here: CI runs 47557241085 and 47507427879 (`gh` is not an allowed command). No cargo command was run.
+
+### Status of the earlier findings
+
+| Finding | Status |
+|---|---|
+| CR-1 to CR-52 | as recorded in the D-043 and D-044 section |
+| CR-53 to CR-55 | verified 2026-12-05 by this re-review (status lines in their section) |
+
+### Summary
+
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 3 |
+
+| Finding | Severity | Owner |
+|---|---|---|
+| CR-56 | minor | planner; test designer |
+| CR-57 | minor | planner |
+| CR-58 | minor | planner |
+
+### CR-56 — C001-TS-1321 reads the `json` object on standard output with a terminal, but neither its home target nor the C001-TC-084 data names the `pty` capture mode
+- **Severity:** minor
+- **Refs:** C001-TS-1321, C001-T-087, C001-TC-084, C001-TC-083, C001-T-083
+- **Evidence:**
+  - The scenario: "When the user runs oxigent "Go" with the output-format flag "json" and a terminal" and "And the JSON object on standard output, parsed, holds the message with the raw U+001B and U+0007 characters" — `10-spec/20-capabilities/CAP-12-cli-app/acceptance.md:814`, `:816`.
+  - The CAP-12 setup: "**With a terminal**: standard input and standard error are attached to a pseudo-terminal, and standard output is captured separately." — `acceptance.md:21-22`.
+  - The home target names only the gate: "C001-TS-1320 and C001-TS-1321 under `#[cfg(unix)]` (D-045); the usage-error test of C001-T-082 stays on the three platforms" — `20-plan/50-tasks/T-087-cli-sessions-exit-codes.md:56`.
+  - In the same task only C001-TS-1258 gets the mode (`:33`). The capture rule lists other runs only (`60-test-plan.md:219`; the list at `handoff.md:236-240` is the same).
+  - The harness (data): "Standard output; in pseudo-terminal mode the whole terminal transcript; in the `pty` capture mode the captured standard output only." — `crates/oxigent-it/src/cli/harness.rs:434-435`.
+- **Why it matters:** since D-045, Linux and macOS are the only platforms where the second Then step of C001-TS-1321 runs against the binary. In the plain `pty` mode, standard output is the terminal transcript, which also holds the error report and the input echo, so the record cannot be parsed as one object: the same stall CR-53 removed for the other runs. Probe part (a) measured this exact setup in the capture mode, but no plan text carries that choice into the test.
+- **Suggested fix:**
+  - **Planner:** at `T-087…:56`, add "C001-TS-1321 in the `pty` capture mode of C001-T-083 (standard input and standard error on the terminal, standard output captured apart), its `json` object read from the captured standard output". Add C001-TS-1321 (C001-T-087) to the run list at `handoff.md:239-240`.
+  - **Test designer:** name C001-TS-1321 in the capture sentence of the C001-TC-083 row or in the C001-TC-084 Data.
+  - No edge. C001-T-083, which is done, needs no change.
+- **Status:** fixed 2026-12-05 by the planner (C001-T-087 `cli_escape.rs` Targets row: C001-TS-1321 in the `pty` capture mode, `json` read from the captured standard output; `handoff.md` capture-mode run list; C001-RISK-033 run list) and the test designer (capture sentence of the C001-TC-083 row, `60-test-plan.md:219`); not re-verified
+
+### CR-57 — C001-T-086 gains a D-045 part, but the hand-off order, its preconditions, the D-045 closing rule and the C001-RISK-033 owner leave it out
+- **Severity:** minor
+- **Refs:** C001-T-086, C001-T-087, C001-T-106, C001-RISK-033, C001-TS-1303, C001-DOD-037
+- **Evidence:**
+  - C001-T-086 gains the part: "**Folder path escaped on Windows (D-045; …; critic CR-111; C001-DOD-037):**" — `T-086-cli-trust-prompts.md:30`, with a Targets row (`:41`), step 7 (`:58`) and a Done-when item (`:72`).
+  - Its only start condition is "C001-T-035, C001-T-084 and C001-T-085 done." (`:48`).
+  - The hand-off rule: "C001-T-087 and C001-T-106 start only after this plan revision is approved (G3). The conductor closes D-045 when C001-T-087 and C001-T-106 are done with these checks." — `handoff.md:263-266`; the same closing rule is in `T-087…:44`, `T-106…:34` and C001-RISK-033 (`70-risks.md:51`).
+  - P-01 let only two tasks go ahead: "Yes, T-084 and T-085 (Recommended) — … C001-T-087 and C001-T-106 wait until the D-045 revision is approved (G2, G3)." — `10-spec/questions-log.md:1197`, `:1200`.
+- **Why it matters:** once C001-T-084 and C001-T-085 are done, nothing stops C001-T-086 from starting before G3, from the approved text without its step 7; D-045 can also close while the folder-path part of its answer is not built. The C001-M-06 exit and C001-DOD-037 still catch it, so no evidence is lost.
+- **Suggested fix (planner):** `handoff.md:264-266`: "C001-T-106, C001-T-086 and C001-T-087 start only after this plan revision is approved (G3). The conductor closes D-045 when C001-T-086, C001-T-087 and C001-T-106 are done with these checks." Add the same G3 sentence to the Preconditions of C001-T-086. Use the same closing rule in `T-087…:44`, `T-106…:34` and C001-RISK-033 (mitigation and owner).
+- **Status:** fixed 2026-12-05 by the planner (`handoff.md` Order rule names C001-T-106, C001-T-086 and C001-T-087 after G3 and closes D-045 when all three are done; C001-T-086 Preconditions; the same closing rule in C001-T-087, C001-T-106 and C001-RISK-033 mitigation and owner); not re-verified
+
+### CR-58 — C001-RISK-031 still describes C001-T-087 with one Windows unit check, the count P-01 approved in Q-t087size-02; the task now carries two
+- **Severity:** minor
+- **Refs:** C001-RISK-031, C001-T-087, C001-M-06
+- **Evidence:**
+  - "C001-T-087 now holds 28 entries (25 whole scenarios and three partial entries) and one Windows unit check. … P-01 kept it one L task at that count under the same rule (Q-t087size-02 …)." — `20-plan/70-risks.md:49`.
+  - "Two Windows unit checks come on top: the restore check of check (5), with the exit-3 run beside the `<F>` run since D-045, and the escaping check with two inputs. … the planner keeps L under the overrun rule below." — `T-087-cli-sessions-exit-codes.md:45`.
+  - "### Q-t087size-02 — Keep C001-T-087 as one task at 28 entries plus one Windows unit check?" — `20-plan/questions-log.md:343`.
+- **Why it matters:** the planner's judgement is sound (the sizing rule counts scenarios, and the additions are test code), but C001-T-087 is the one task P-01 kept above the split threshold, and its risk record now gives a lower count than the plan does. An overrun of C001-T-087 delays C001-M-07.
+- **Suggested fix (planner):** in the C001-RISK-031 description: "… and two Windows unit checks (the restore check of check (5) with its `<F>` and exit-3 runs, and the escaping check of D-045 with two inputs; test code only). P-01 kept it one L task at 28 entries plus one unit check (Q-t087size-02); the planner keeps L after D-045 under the same rule." The conductor lists the new count at the gate. No new question is needed.
+- **Status:** fixed 2026-12-05 by the planner (C001-RISK-031 description: 28 entries plus two Windows unit checks, as worded in the fix); not re-verified
+
+### Brief-specific checks
+
+1. **`@unix` (pass).** The four scenarios are `@unix` in their home tasks, C001-T-106 and C001-T-087, and in the test plan (§5 row `60-test-plan.md:252`, C001-TC-084 Environment `:220`, §8 exit `:554`), matching the spec tags.
+2. **Windows escaping check split and closures (pass; CR-57 for when C001-T-086 may start).** C001-T-106: the nine C001-TS-1301 rows, the tool name and the update line (permission handler; closure C001-T-085 → C001-T-084 → C001-T-083 → C001-T-082). C001-T-086: the folder path (trust handler; reaches C001-T-083 through C001-T-084). C001-T-087: the key name and the error message (diagnostics sink; reaches C001-T-083 through C001-T-085, direct edge to C001-T-082). Each part has a Targets row, a step, a `win_escape_` Verification line and a Done-when item.
+3. **CR-108 means (pass, identical everywhere).** Output processing stays on, and every U+000D directly before a line feed is removed before the count: C001-T-106 (`:33`, `:42`, step 1 `:55`, Done-when `:72`), C001-TC-084 Data (`60-test-plan.md:220`), §8 exit (`:554`), §11 item 77 (`:1704-1706`), `handoff.md:262-263`.
+4. **Exit status 3 (pass).** In C001-T-087 (Intent, step 2, step 9, Targets, Verification, Done-when), the C001-TC-085 row, §5, the §8 exit, `10-strategy.md:102`, `handoff.md:232-233` and C001-RISK-033.
+5. **C001-T-087 size (planner's judgement accepted; CR-58 for the record).** 28 entries plus two Windows unit checks, no scenario and no production code added.
+6. **Hand-off state (pass, except CR-57).**
+7. **Records (pass, except CR-57).** C001-RISK-033 records the probe outcome and the remaining risk for C001-REQ-1242; §3, the §8 exit and the hand-off gate row name the same set; `75-rollout.md:125-137` and `00-index.md:30-34` are updated.
+8. **`cli_escape.rs` ruling (no file must change).** The code holds one test, `cli_escape_a_usage_error_shows_the_escape_of_u_001b` (`crates/oxigent-it/tests/cli_escape.rs:11-24`, no pty); its header leaves the scenarios to their home tasks (`:2-3`). No test of the four exists, C001-T-082 stays done, and the planner's text is right. §11 item 77 claims no existing test, so it agrees with the code. The reading "tests written by C001-T-082" appears only in `10-spec/90-critic-report.md:181` and the CLI-written Gate log row `change.md:108`.
+9. **Spec critic's Downstream list (pass).** Every item, the CR-111 additions and status 3 have their plan line.
+10. **CR-53 to CR-55: all verified** (status lines in their section).
+11. **Not raised:** the C001-T-083 Intent line on the four running on Windows (task done, outcome recorded at `:95` supersedes it); the §5 "of the same paragraph" pointer; the C001-TC-084 phrase "every other step reads the same bytes"; C001-T-106's reason "expect CR LF" for a file whose only test runs without a pty (reason, not means); "unit tests" versus "one table-driven test" in C001-T-106; the §5 qualifier "through C001-T-085" given at `:510`; C001-T-086 lacking C001-RISK-033 in `risk_refs` (back-references are not kept both ways elsewhere).
+
+### Rubric
+
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 Every requirement covered by a task | pass: TR-06 459 / 459; no `implements` changed |
+| plan | P2 Each task has targets, verification and done-checks | CR-56; otherwise every new Windows part and the exit-3 run has a Targets row, a step, a Verification line and a Done-when item |
+| plan | P3 Dependency graph acyclic, milestones coherent | pass: no edge, no frontmatter change, TR-11 acyclic, critical path 40.5 days unchanged; CR-57 for when C001-T-086 may start relative to G3 |
+| plan | P4 Every scenario maps to a planned test | pass: TR-08 1012 / 1012 |
+| plan | P5 Risks cover the hotspots touched | CR-57, CR-58; otherwise C001-RISK-033 records the probe outcome and the remaining risk for C001-REQ-1242 |
+| plan | P6 Rollout and rollback stated | pass: `75-rollout.md:125-137`; C001-RB-001 applies |
+| plan | P7 ADRs for every remaining technical decision | pass: no new crate or mechanism |
+| brief | 1–10 | as in "Brief-specific checks" |
+
+### Why no further findings
+
+- **Plan rubric.** Every new Windows part was checked against the writer the note names and the `depends_on` closure of its task; each closure holds its writer, C001-T-082 and C001-T-083. No frontmatter changed, so counts, edges and estimates stand. C001-RISK-033 and the alpha.6 rollout section were read against Q-ctrlwindows-01 and the probe record. The only gaps found are CR-56 to CR-58.
+- **Brief checks.** The four scenarios, the CR-108 means, status 3 and the hand-off state were followed through every file that names them; the `cli_escape.rs` ruling was checked against the code; each fix of CR-53 to CR-55 was re-read at the cited lines and in the harness code.
+
+### G3 readiness
+
+This supersedes the "G3 readiness" of the D-043 and D-044 section.
+- **Blockers:** none. **Majors:** none.
+- **Minors:** CR-56 to CR-58 are plan-text edits with no edge and no estimate change. CR-57 should be fixed before C001-T-085 is done.
+- **At the approval, P-01 sees:**
+  - C001-T-087 holds 28 entries plus two Windows unit checks; Q-t087size-02 named one. The planner keeps L under the overrun rule of C001-RISK-031; an overrun delays C001-M-07.
+  - On Windows, C001-REQ-1242 now rests on unit-level evidence (the Windows escaping check, the escape-module tests and C001-TS-1304); a writer bypassed only in the Windows binary would go unseen (C001-RISK-033).
+  - C001-T-084 and C001-T-085 proceed now (Q-continuet084-01). C001-T-087 and C001-T-106 start after this G3, and so does C001-T-086 once CR-57 is fixed. D-045 closes when they are done.
+  - The critical path (40.5 days) and the calendar (190 person-days) do not change.
 
 ## Revision re-review — D-043 and D-044 follow-ups (2026-12-05)
 
@@ -68,7 +189,7 @@ Round 11 is already in HEAD; Round 12 is new. The changes are in the working tre
 - **Suggested fix:**
   - **Planner:** name one way to capture standard output apart from the pseudo-terminal while standard input and standard error stay on it, on the three platforms (a harness mode in `crates/oxigent-it/src/cli/harness.rs`, or the shell-redirection wrapper of the C001-TS-1332 test). Preferably C001-T-083 builds it (Targets row and step 6 or 9), so probe part (a) measures the mechanism the later tasks will use; otherwise C001-T-084, the first task that needs it. C001-T-084, C001-T-085, C001-T-088 (and C001-T-087 for C001-TS-1258) name it in their Targets rows. Extend the outcome rule of C001-T-083 step 9 and the second consequence of C001-RISK-033 to the standard-output steps of C001-TS-1216 and C001-TS-1224 and to the records of the interrupted JSON-lines run; a failed part (a) is raised before C001-T-084 starts. No edge, no calendar change.
   - **Test designer:** name the capture in the C001-TC-083 row (Data column) for the C001-T-084, C001-T-085 and C001-T-088 extensions. Extend the C001-TC-084 note's defect rule to the same runs.
-- **Status:** fixed 2026-12-05 (conductor's choice: C001-T-083 builds the capture) by the planner (C001-T-083 `pty` capture mode in `crates/oxigent-it/src/cli/harness.rs`, Targets rows, step 6, step 9 (a) and outcome rule, Verification, "Done when", estimate M kept; C001-T-084, C001-T-085, C001-T-087, C001-T-088 Targets and Intent; C001-T-084 probe precondition; C001-RISK-033 consequence, mitigation, trigger and tasks) and the test designer (C001-TC-083 Data and Environment, C001-TC-080 and C001-TC-079 Data, C001-TC-084 note defect rule raised before C001-T-084); not re-verified
+- **Status:** resolved at the 2026-12-05 D-045 plan re-review; C001-T-083 builds the `pty` capture mode (Targets `T-083-cli-terminal-module.md:63-64`, step 6 `:80`, step 9 (a) and outcome rule `:89`, `:93`, Verification `:101`, Done when `:106`). The code has it (`crates/oxigent-it/src/cli/harness.rs:23-26`, `:434-438`), its self-test passed on the three platforms (a2a3d48 report), and probe part (a) passed. C001-T-084, C001-T-085, C001-T-087 and C001-T-088 use the mode, as do C001-RISK-033, the C001-TC-079, C001-TC-080 and C001-TC-083 Data and the C001-TC-084 defect rule. C001-TS-1321, which was not in this finding's list, is raised as CR-56. Earlier record: fixed 2026-12-05 (conductor's choice: C001-T-083 builds the capture) by the planner (C001-T-083 `pty` capture mode in `crates/oxigent-it/src/cli/harness.rs`, Targets rows, step 6, step 9 (a) and outcome rule, Verification, "Done when", estimate M kept; C001-T-084, C001-T-085, C001-T-087, C001-T-088 Targets and Intent; C001-T-084 probe precondition; C001-RISK-033 consequence, mitigation, trigger and tasks) and the test designer (C001-TC-083 Data and Environment, C001-TC-080 and C001-TC-079 Data, C001-TC-084 note defect rule raised before C001-T-084); not re-verified
 
 ### CR-54 — The ConPTY probe parses the `json` record of C001-T-081, which is outside the `depends_on` closure of C001-T-083, and the task states no such precondition
 - **Severity:** minor
@@ -80,7 +201,7 @@ Round 11 is already in HEAD; Round 12 is new. The changes are in the working tre
   - In practice the renderer exists: C001-T-081 comes before C001-T-083 in the hand-off list (`handoff.md:403`, `:405`); "Once this revision is approved (G3), it is reported `done` as built" (`handoff.md:224-225`); e48a65e adds `crates/oxigent-cli/src/output/json.rs`.
 - **Why it matters:** probe part (a) relies on a task that the dependency graph does not put before C001-T-083. It holds only because of the list order and the build state. Checked by closure ("the first task whose `depends_on` closure has every part its steps need", `60-test-plan.md:18-19`), the probe is missing a part.
 - **Suggested fix (planner):** add to the Preconditions of C001-T-083: "C001-T-081 done (e48a65e; the parse check of step 9 (a) reads its `json` record). No edge: the probe is a record, not a scenario." An edge C001-T-081 → C001-T-083 is not needed and would add one day to the dependency view.
-- **Status:** fixed 2026-12-05 by the planner (C001-T-083 Preconditions, wording as suggested); not re-verified
+- **Status:** resolved at the 2026-12-05 D-045 plan re-review; `T-083-cli-terminal-module.md:71` reads "C001-T-081 done (e48a65e; the parse check of step 9 (a) reads its `json` record). No edge: the probe is a record, not a scenario.", as suggested.
 
 ### CR-55 — Records lag this revision: the index stops at Round 11, the hand-off keeps the D-042 resume state of C001-T-079, the hand-off gate and the §8 exit differ from §3 on the probe, and C001-T-083 leaves out checks (1) to (3) of C001-DOD-037
 - **Severity:** minor
@@ -92,7 +213,7 @@ Round 11 is already in HEAD; Round 12 is new. The changes are in the working tre
   - **C001-T-083 and C001-DOD-037.** "**DoD:** C001-DOD-012 (feeds), C001-DOD-037 (check 4 and the exit-0 part of check 5)." — `T-083-cli-terminal-module.md:51`; likewise `handoff.md:236`. C001-DOD-037 also covers checks (1) to (3) (`10-spec/70-dod.md:85`), and only C001-T-083 runs them (`60-test-plan.md:221`).
 - **Why it matters:** the index sends readers to a log without the Round 12 answers; the hand-off sends the implementer back to two done tasks; under "§8 wins" the C001-M-06 exit loses "any defect it raised answered", and a gate check against the hand-off row misses the probe; counting C001-DOD-037 evidence by DoD lines misses checks (1) to (3).
 - **Suggested fix (planner; test designer for `60-test-plan.md:534`):** `00-index.md:30`: "Rounds 1–12; … Round 12 answers the planner and test-designer hand-backs of D-043 and D-044". `handoff.md:204-211`: "C001-T-079 is done (c02ac3d), C001-T-080 is done (53096e2), and D-042 is closed". `60-test-plan.md:534`: add "and any defect it raised answered"; `handoff.md:288`: add "the ConPTY probe of C001-T-083 recorded, and any defect it raised answered". `T-083…:51` and `handoff.md:236`: "checks (1) to (4) and the exit-0 part of check (5)".
-- **Status:** fixed 2026-12-05 by the planner (`00-index.md` Rounds 1–12; `handoff.md` D-042 state, C001-M-06 gate row with the probe and "any defect it raised answered", D-044 list; C001-T-083 DoD line) and the test designer (`60-test-plan.md` C001-M-06 exit "and any defect it raised answered"); not re-verified
+- **Status:** resolved at the 2026-12-05 D-045 plan re-review; `00-index.md:30` "Rounds 1–12"; `handoff.md:204-205` "C001-T-079 is done (c02ac3d), C001-T-080 is done (53096e2), and D-042 is closed"; `handoff.md:228` and `T-083-cli-terminal-module.md:52` name checks (1) to (4) and the exit-0 part of check (5). The probe at the gate reads the same in §3 (`10-strategy.md:102`), the §8 exit (`60-test-plan.md:554`) and the hand-off gate row (`handoff.md:303`); each now names D-045 as the defect the probe raised and Q-ctrlwindows-01 as its answer. Earlier record: fixed 2026-12-05 by the planner (`00-index.md` Rounds 1–12; `handoff.md` D-042 state, C001-M-06 gate row with the probe and "any defect it raised answered", D-044 list; C001-T-083 DoD line) and the test designer (`60-test-plan.md` C001-M-06 exit "and any defect it raised answered"); not re-verified
 
 ### Brief-specific checks
 
@@ -137,6 +258,8 @@ This supersedes the "G3 readiness" of the D-042 section.
   - On Windows, C001-REQ-1248 has unit-level evidence only (C001-DOD-037, spread over six tasks); as C001-RISK-033 states, a call site missing in the binary would go unseen there.
   - `v0.1.0-alpha.6` reverses the compaction order shipped in `v0.1.0-alpha.5`, named in its CHANGELOG (Q-compactorder-01).
   - C001-T-081 is reported `done` as built at G3, and D-043 closes then. D-044 closes when C001-T-083 is done. The ConPTY probe can raise a defect that P-01 decides before C001-T-087 and C001-T-106 start, and also before C001-T-084 once CR-53 is fixed.
+
+**Reviewed set of the D-043 and D-044 follow-ups re-review (2026-12-05).** The frontmatter now holds the set of the D-045 follow-ups re-review, so this set is reproduced here: [C001-T-081, C001-T-083, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-088, C001-T-106, C001-T-077, C001-T-079, C001-T-082, C001-TC-080, C001-TC-081, C001-TC-083, C001-TC-084, C001-TC-085, C001-TS-1205, C001-TS-1208, C001-TS-1209, C001-TS-1210, C001-TS-1215, C001-TS-1216, C001-TS-1219, C001-TS-1223, C001-TS-1224, C001-TS-1258, C001-TS-1290, C001-TS-1301, C001-TS-1302, C001-TS-1306, C001-TS-1320, C001-TS-1321, C001-TS-1326, C001-TS-1327, C001-TS-1328, C001-TS-1329, C001-TS-1330, C001-TS-1331, C001-TS-1332, C001-TS-1333, C001-AC-1206.1, C001-AC-1208.1, C001-AC-1239.1, C001-AC-1242.1, C001-AC-1248.1, C001-REQ-1206, C001-REQ-1207, C001-REQ-1208, C001-REQ-1209, C001-REQ-1231, C001-REQ-1232, C001-REQ-1239, C001-REQ-1242, C001-REQ-1244, C001-REQ-1248, C001-NFR-011, C001-DOD-012, C001-DOD-026, C001-DOD-037, C001-IF-004, C001-IF-005, C001-IF-006, C001-ADR-011, C001-COMP-015, C001-M-06, C001-RISK-016, C001-RISK-031, C001-RISK-033, C001-RB-001]
 
 ## Revision re-review — D-042 (2026-12-05)
 
