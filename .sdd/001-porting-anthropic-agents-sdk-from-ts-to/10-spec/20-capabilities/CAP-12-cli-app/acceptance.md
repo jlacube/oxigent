@@ -39,7 +39,8 @@ Test setup shared by every scenario of this file:
   Q-typeahead-02 (C001-TS-1294, C001-TS-1295, C001-TS-1310 to C001-TS-1314, C001-TS-1324),
   Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323), Q-clistarrule-01
   (C001-TS-1335, the last two rows of C001-TS-1282), Q-ts1331windows-01 (C001-TS-1331),
-  Q-restorewindows-01 (C001-TS-1326 to C001-TS-1330, C001-TS-1333), Q-resumecwd-01
+  Q-restorewindows-01 (C001-TS-1326 to C001-TS-1330, C001-TS-1333), Q-ctrlwindows-01
+  (C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321), Q-resumecwd-01
   (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
@@ -735,6 +736,7 @@ decide before the trust record (C001-REQ-0825, critic CR-1).
 #### C001-AC-1242.1 — Control and bidirectional formatting characters in values written to standard error (prompts, warnings, error reports) are shown as visible escape sequences
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1301 — Approval prompt for a tool input holding <char>
   Given the permission mode is "default" and no rule allows Bash
   And the mock answers with a Bash call whose command is "touch safe" followed by <char> and "x.txt && rm -rf ~"
@@ -758,12 +760,21 @@ Scenario Outline: C001-TS-1301 — Approval prompt for a tool input holding <cha
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1302 — A tool name is escaped too
   Given the CLI app's terminal permission handler (C001-IF-004) writing to a captured pseudo-terminal
   When it receives an approval request whose tool name is "look" followed by U+001B, "]0;pwned", U+0007 and "up", with the input {"q": "x"}
   Then the prompt it writes shows visible escape sequences in place of U+001B and U+0007
   And the captured output holds neither raw U+001B nor raw U+0007
 ```
+TS-1301 and TS-1302 are `@unix` (D-045, Q-ctrlwindows-01). On Windows the captured
+pseudo-terminal of TS-1302 is a ConPTY pseudo console too, like the one of TS-1328. The note under
+TS-1321 gives the reason and the Windows coverage.
+
+In the bytes of TS-1301, a U+000D that the pseudo-terminal's output processing puts directly
+before a line feed is not a byte of standard error and is not counted as a raw `<char>`. A raw
+U+000D written by the app itself in the U+000D row would be followed by "x.txt", not by a line
+feed. 20-plan chooses the means (critic CR-108).
 
 ```gherkin
 @unix
@@ -786,6 +797,7 @@ each call reaches the approval prompt in mode `default`; the answer "n" keeps th
 running.
 
 ```gherkin
+@unix
 Scenario: C001-TS-1320 — A settings key name holding ESC is escaped in the skipped-entry warning
   Given the trust record holds "<home>/repo"
   And "<home>/repo/.claude/settings.json" holds an "env" entry whose name is "A" followed by U+001B and "[2J" and whose value is the number 5
@@ -796,6 +808,7 @@ Scenario: C001-TS-1320 — A settings key name holding ESC is escaped in the ski
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1321 — An error report on standard error is escaped while the json record keeps the raw text
   Given the mock answers the request with HTTP 400 "invalid_request_error" and the message "bad" followed by U+001B, "]0;x", U+0007 and "input"
   When the user runs oxigent "Go" with the output-format flag "json" and a terminal
@@ -806,6 +819,36 @@ In TS-1301, TS-1302, TS-1303, TS-1318, TS-1320 and TS-1321 standard output recei
 character that triggers the restore sequence (in TS-1321 the JSON serialiser writes U+001B and
 U+0007 as escapes), so no restore sequence is written and their checks for raw U+001B hold
 (C001-REQ-1248, TS-1331).
+
+TS-1301, TS-1302, TS-1320 and TS-1321 are `@unix` (D-045, Q-ctrlwindows-01). On Windows a
+terminal standard error is a ConPTY pseudo console, and so is the captured pseudo-terminal of
+TS-1302. ConPTY adds raw control sequences of its own to every transcript, U+001B and U+0007
+among them (ConPTY probe of C001-T-083, part (b), recorded in `docs/parity-notes.md`). Their steps
+that read the raw bytes of standard error therefore cannot be observed there. A tag applies to a
+whole scenario, so each of the four is `@unix` as a whole. C001-REQ-1242 still holds on Windows,
+where these cover it:
+
+- the **Windows escaping check**: on Windows, in a fresh run per input, standard error is a writer
+  capture, the terminal check of standard error is injected and answers that standard error is a
+  terminal, and nothing has been written through the app's standard-output path before. The part
+  of the CLI app that the scenario names then writes the text of each input: the permission handler
+  writes the approval prompt for each TS-1301 row, for the tool name of TS-1302 and with the update
+  line for the rule text of TS-1318; the trust handler writes the trust question for the folder
+  path of TS-1303; the app writes the ERR-DIAG-001 `warning:` line for the settings key name of
+  TS-1320 and the error report for the API error message of TS-1321. For each input, the captured bytes show the visible escape
+  sequences that the scenario's Then steps name, and the TS-1301 prompts show "rm -rf ~". The
+  captured bytes hold no raw U+001B, no raw U+0007 and no other character of the escape form of
+  C001-IF-004 "Escaping of untrusted text"; line feeds where that layout starts a new line are
+  the only exception. They hold no restore sequence either;
+- the escape-module tests of C001-TC-084, on Linux, macOS and Windows;
+- TS-1304, which shows an approval prompt with a terminal on Windows; the escaped text passes
+  ConPTY unchanged (probe part (c)).
+
+The other steps of the four run on Windows in other scenarios: the denied Bash call of TS-1301 in
+TS-1240; a settings warning and an error report on standard error, as in TS-1320 and TS-1321, in
+TS-1223 (without a terminal); and the `json` record of an API failure in TS-1215. Probe part (a) recorded the parsed
+`json` record of TS-1321 on Windows, with the raw U+001B and U+0007 in its message. C001-DOD-037
+records the Windows escaping check.
 
 ## C001-REQ-1248
 
@@ -940,7 +983,7 @@ and the result text "A" followed by U+001B, "[8m" and "B" written first, the cap
 the restore sequence at each write point of "Terminal state": before an approval prompt and
 before a trust prompt, directly followed by the ERR-CLI-009 notice when typed-ahead lines were
 discarded and by the first line of the prompt otherwise; once at each return to the input prompt
-of a line-based conversation; once before exit with status 0, with `<F>`, with 130 and with 143; with the
+of a line-based conversation; once before exit with status 0, with `<F>`, with 3, with 130 and with 143; with the
 result text "Plain." written instead, the captured bytes hold no restore sequence at any of these
 write points (Q-restorewindows-01). C001-DOD-037 records these checks.
 
@@ -1691,4 +1734,8 @@ Notes on the n/a cells:
   that P-01 set for C001-NFR-002 (Q-nfr-01, questions-log Round 3).
 - The C001-REQ-1248 row is Unix-only at binary level: all its scenarios but TS-1332 are `@unix`
   (Q-ts1331windows-01, Q-restorewindows-01). On Windows, the checks in the note under TS-1332 and
+  C001-DOD-037 cover it.
+- The C001-REQ-1242 row is Unix-only at binary level except TS-1304: TS-1301, TS-1302, TS-1320
+  and TS-1321 are `@unix` (Q-ctrlwindows-01, D-045), and so are TS-1303 and TS-1318. On Windows,
+  the Windows escaping check in the note under TS-1321, the escape-module tests of C001-TC-084 and
   C001-DOD-037 cover it.

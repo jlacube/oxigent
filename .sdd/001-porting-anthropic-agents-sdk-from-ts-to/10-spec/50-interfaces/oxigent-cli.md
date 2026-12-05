@@ -313,6 +313,6 @@ SIGTERM on Linux and macOS, Ctrl+Break on Windows: cancel the running query, the
   - the type-ahead notice of ERR-CLI-009 (see "Terminal input").
 - Every value on a standard error line, prompts included, is escaped; only the app's own fixed
   texts are written as they are (see "Escaping of untrusted text").
-- No colour codes are written when standard error is not a terminal. The restore sequence of
-  "Terminal state" is written only to a terminal, and only after standard output has received a
-  control character other than line feed and tab.
+- The app writes no colour codes or other control sequences of its own to standard error; the
+  restore sequence of "Terminal state" is the only one. It is written only to a terminal, and only
+  after standard output has received a control character other than line feed and tab.

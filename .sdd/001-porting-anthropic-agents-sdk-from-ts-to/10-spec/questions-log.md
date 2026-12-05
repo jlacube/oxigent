@@ -1173,3 +1173,29 @@ Spec critic findings CR-100 and an observation of the D-044 re-review (`90-criti
 - **Sources:** D-044 re-review, "Observation outside the reviewed set"
 - **Answer:** Measure before T-087 (Recommended)
 - **Extracted instructions:** none
+
+## Round 42 — 2026-12-05
+
+Defect D-045 (raised by the implementer from the ConPTY probe of C001-T-083).
+
+### Q-ctrlwindows-01 — How does the spec cover Windows for the "standard error holds no raw U+001B / U+0007" steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5
+- **Why it matters:** the ConPTY probe (C001-T-083, part (b)) showed that ConPTY adds raw control sequences of its own to every Windows terminal transcript (ESC[6n, ESC[?9001h, ESC[?1004h, the window title ending in a raw BEL, cursor moves in place of line feeds), so these steps cannot be observed on Windows as written; C001-T-087 and C001-T-106 hold the four scenarios.
+- **Options:**
+  1. @unix + Windows unit checks (Recommended) — the steps run on Linux and macOS; on Windows, the escape-module tests and a unit check with standard error captured to a writer assert no raw control byte; probe part (c) showed escaped text survives ConPTY.
+  2. Filter ConPTY's sequences — assert on the transcript minus a fixed list of ConPTY-added sequences; depends on the ConPTY version and could hide a sequence the binary wrote.
+  3. @unix + parity note only — no extra Windows check beyond the existing escape-module tests.
+- **Rejected:** keep the steps on Windows unchanged — the probe shows they cannot pass; capture standard error to a file on Windows inside the scenario — the scenarios test a terminal standard error, which is what the steps are about.
+- **Sources:** D-045; ConPTY probe of C001-T-083 (a2a3d48, docs/parity-notes.md); C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321, C001-REQ-1242; Q-ts1331windows-01, Q-restorewindows-01
+- **Answer:** @unix + Windows unit checks (Recommended)
+- **Extracted instructions:** none
+
+### Q-continuet084-01 — May the implementer continue with C001-T-084 and C001-T-085 while D-045 is revised?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** probe part (a) passed; the four scenarios of D-045 are planned only in C001-T-087 and C001-T-106; the implementer stopped before C001-T-084.
+- **Options:**
+  1. Yes, T-084 and T-085 (Recommended) — neither holds the four scenarios; C001-T-087 and C001-T-106 wait until the D-045 revision is approved (G2, G3).
+  2. Wait for the revision — the critical path idles for the revision's duration.
+- **Sources:** D-045 hand-off; C001-T-083 step 9 outcome rule
+- **Answer:** Yes, T-084 and T-085 (Recommended)
+- **Extracted instructions:** none

@@ -4,9 +4,182 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-TS-1331, C001-TS-1332, C001-DOD-037, C001-AC-1248.1, C001-REQ-1248, C001-TS-1326, C001-TS-1327, C001-TS-1328, C001-TS-1329, C001-TS-1330, C001-TS-1333, C001-US-1204, C001-US-1205, C001-IF-004, C001-REQ-1244, C001-DOD-012, C001-COMP-015, C001-ADR-010, C001-ADR-011, C001-REQ-1004, C001-REQ-1005, C001-AC-1004.1, C001-AC-1005.1, C001-TS-1012, C001-TS-1015, C001-TS-1219, C001-REQ-1207, C001-AC-1207.1, C001-COMP-008, C001-IF-011, C001-REQ-0773, C001-REQ-0774, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07545, C001-TS-07518, C001-AC-0728.1, C001-COMP-016]
+reviewed_ids: [C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321, C001-DOD-037, C001-AC-1242.1, C001-REQ-1242, C001-TS-1303, C001-TS-1304, C001-TS-1318, C001-US-1204, C001-US-1205, C001-IF-004, C001-DOD-012, C001-TS-1332, C001-TS-1328, C001-TS-1240, C001-TS-1223, C001-TS-1215, C001-REQ-1248, C001-REQ-1244, C001-TC-084, C001-T-083]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-045 (2026-12-05)
+
+**Scope.** This is a focused re-review of the 10-spec revision for D-045 (Gate log 2026-12-05: "ConPTY adds raw control sequences of its own … so the 'standard error holds no raw U+001B / U+0007' steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 cannot be observed on Windows as written"). P-01 decided it in Round 42 (Q-ctrlwindows-01, "@unix + Windows unit checks (Recommended)"). It also verifies CR-107. The basis is `git diff -- 10-spec` against HEAD: the four `@unix` tags, the "Answers applied" header entry, the notes under C001-TS-1302 and C001-TS-1321 (the Windows escaping check), the C001-REQ-1242 coverage note, C001-DOD-037 and questions-log Round 42. P-01's answers are final; only their consequences are reviewed.
+
+- Changed: C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321, C001-DOD-037.
+- Linked IDs read:
+  - C001-AC-1242.1 and C001-REQ-1242 with C001-TS-1303, C001-TS-1304 and C001-TS-1318.
+  - C001-US-1204 and C001-US-1205.
+  - C001-IF-004: "Escaping of untrusted text", "Terminal state", "Output" and the exit codes.
+  - C001-DOD-012.
+  - The note under C001-TS-1332 (checks (1)–(5)) and C001-TS-1328.
+  - C001-TS-1240, C001-TS-1223 and C001-TS-1215, which the note cites for Windows.
+  - C001-REQ-1248 and C001-REQ-1244, which C001-DOD-037 covers.
+- Read only: C001-TC-084 and C001-T-083 (20-plan), `docs/parity-notes.md:179`, and the Unix harness `crates/oxigent-it/tests/cli_terminal.rs`.
+
+The set replaces the frontmatter list. The D-044 set is reproduced at the end of its section. Not in the set: the rest of 20-plan (see "Downstream"), `change.md`, and earlier findings other than CR-107.
+
+**Checks run.**
+1. **Lint and trace.** `sdd lint 001 --phase 10-spec --json` gives 0 errors, 0 warnings, 0 info. `sdd trace 001` gives TR-01 to TR-08 and TR-11 at 100 % (74 US, 459 REQ, 459 AC, 16 NFR, 135 tasks, 1012 TS). No new ID was added.
+2. **Tag form and decision.**
+   - `@unix` sits on its own line inside the fence (`acceptance.md:739, 763, 795, 806`), as for C001-TS-1303 (`:775`).
+   - The header names Q-ctrlwindows-01 with the four IDs (`:42-43`).
+   - Option 1 (`questions-log.md:1185`) is applied as worded: the tags, the escape-module tests and a writer-capture unit check, with probe part (c) cited.
+3. **Windows coverage of C001-REQ-1242.**
+   - The Windows escaping check covers the tool input (9 rows), the tool name, the diagnostic text and the error report (`acceptance.md:829-832`). The escape-module tests of C001-TC-084 cover the escape function. C001-TS-1304 covers the "unchanged characters" side at binary level.
+   - The check is observable: a writer capture, named inputs and named expected bytes, with no ConPTY involved.
+   - Gap: the folder path and the update lines (CR-111).
+4. **The other steps of the four on Windows.**
+   - "the Bash call does not run" is covered by C001-TS-1240 (`:586-592`, untagged, with a terminal).
+   - "the mock receives the first request" is covered by C001-TS-1223, a run that reaches the mock after a settings warning (`:291-296`). The skipped-entry rule itself is C001-REQ-0817.
+   - The `json` record is covered by C001-TS-1215 (`:210-215`) and by probe part (a) (`parity-notes.md:179`). The probe ran once. JSON escaping is done by the serialiser and does not depend on the platform, so this is accepted.
+   - Exit status: none of the four asserts one, and C001-TS-1215 asserts `<F>` on Windows. Coverage is complete apart from CR-111.
+   - Unix observability: CR-108.
+5. **Windows check against C001-IF-004 and checks (1)–(5).**
+   - The escape form agrees with C001-IF-004: `\u{hex}`, and the serialiser's `\u00XX` inside the tool input (`oxigent-cli.md:203-213`). The line-feed exception agrees too (`:206-210`).
+   - "no restore sequence" follows from "nothing has been written through the app's standard-output path" (`:250-252`).
+   - The setup matches check (4): the terminal check of standard error is injected. No console-mode query result is needed, because nothing reaches standard output.
+   - A failed console drain before the prompt is the best effort of check (3), so the prompt is still written.
+   - Conflict with the colour sentence of C001-IF-004: CR-109.
+6. **C001-DOD-037 against C001-DOD-012.**
+   - C001-DOD-012 runs `@unix` scenarios on Linux and macOS only, and still names C001-TS-1302 as a handler test (`70-dod.md:60`). There is no conflict.
+   - C001-DOD-037 now also covers C001-REQ-1242, which is inside C001-DOD-012's range. The restatement is CR-110.
+7. **Other 10-spec text.** No NFR, architecture text (`architecture.md:249`), interface or other capability names the four scenarios with a platform. The notes at `acceptance.md:813-816` and `:887-890` make no platform claim.
+8. **Was the C001-TS-1302 tag necessary?** Yes, as written. Its Given is "writing to a captured pseudo-terminal" (`:765`), which on Windows is a ConPTY pseudo console (`:770-771`), and probe part (b) shows such transcripts hold raw controls. A writer-capture Given would turn C001-TS-1302 into the TS-1302 part of the Windows check. The tag plus the check gives the same coverage, so this is not raised.
+9. **CR-107:** verified (status updated in its entry).
+
+**Limitations.** ConPTY behaviour rests on the probe recorded in `docs/parity-notes.md:179`. The Unix pty behaviour rests on the harness comment cited in CR-108. Only `sdd lint` and `sdd trace` were run; no cargo command, build or test.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 1 | 4 |
+
+- The tags, the header entry and C001-DOD-012 follow the conventions. The Windows check agrees with C001-IF-004's escape form and with checks (1)–(5).
+- **Major:** CR-108 (test designer).
+- **Minors:** CR-109 (architect), CR-110 and CR-111 (test designer), CR-112 (conductor).
+- CR-107 is verified.
+
+### CR-108 — The U+000D row of C001-TS-1301 cannot pass as written on the Unix pseudo-terminal, whose output processing turns each line feed of the prompt into CR LF
+- **Severity:** major
+- **Refs:** C001-TS-1301, C001-AC-1242.1, C001-REQ-1242
+- **Evidence:**
+  - "And the bytes standard error holds for the prompt contain no raw <char>" — `10-spec/20-capabilities/CAP-12-cli-app/acceptance.md:745`; the row "| U+000D (carriage return)                    |" — `:752`
+  - "**With a terminal**: standard input and standard error are attached to a pseudo-terminal" — `acceptance.md:21`
+  - The prompt spans several lines: "Tool: <tool name>", "Input:", "<tool input as indented JSON>", … "Allow? [y] once, [n] deny, [a] always:" — `10-spec/50-interfaces/oxigent-cli.md:139-144`
+  - The `cfg(unix)` harness of C001-T-083: "the pty's output processing writes each line feed as CR LF." — `crates/oxigent-it/tests/cli_terminal.rs:67-68`
+- **Why it matters:**
+  - The bytes read from the pty hold a raw U+000D before every line feed of the prompt, and the app did not write them. The input's carriage return reaches the prompt as the JSON escape `\r` (`oxigent-cli.md:211-213`).
+  - After D-045, the Linux and macOS jobs are the only binary-level home of this step. C001-T-106 would stop on a defect of the D-045 kind. The issue predates D-045.
+- **Suggested fix (owner: test designer):**
+  - In the note under C001-TS-1302, state that a U+000D the pseudo-terminal's output processing puts directly before a line feed is not a byte of standard error and is not counted. The app's own raw CR, if a defect wrote one, would be followed by "x.txt".
+  - 20-plan chooses the means: output processing off for the run, or CR-before-LF removed from the transcript.
+  - The Windows check needs no change: a writer capture has no output processing.
+- **Status:** fixed 2026-12-05 by the test designer (paragraph after the C001-TS-1302 note, `acceptance.md:774-777`: a U+000D the pseudo-terminal puts directly before a line feed is not counted; the app's own raw U+000D would be followed by "x.txt"; 20-plan chooses the means); not re-verified
+
+### CR-109 — C001-IF-004 implies colour codes on a terminal standard error, which the Windows escaping check and C001-TS-1320/C001-TS-1321 forbid
+- **Severity:** minor
+- **Refs:** C001-IF-004, C001-REQ-1242, C001-TS-1320, C001-TS-1321, C001-DOD-037
+- **Evidence:**
+  - "No colour codes are written when standard error is not a terminal." — `10-spec/50-interfaces/oxigent-cli.md:316`
+  - The fixed texts are "(labels, prompt questions, `warning: `, `error: `, the directory suffix of the permission handler and the restore sequence of "Terminal state") are written as they are" — `oxigent-cli.md:199-200`. Colour codes are not among them.
+  - Windows check: "the terminal check of standard error is injected and answers that standard error is a terminal" — `acceptance.md:827-828`; "The captured bytes hold no raw U+001B" — `:834`. C001-TS-1320, run with a terminal: "And standard error holds no raw U+001B" — `:801`
+- **Why it matters:** Line 316 reads as permission to colour terminal output, but the fixed-text list rules colour codes out, so C001-IF-004 can be read two ways. An implementer who colours `error:` on a terminal follows line 316 and fails the Windows check, C001-DOD-037, C001-TS-1320 and C001-TS-1321.
+- **Suggested fix (owner: architect):** Replace the sentence with "The app writes no colour codes or other control sequences of its own to standard error; the restore sequence of "Terminal state" is the only one."
+- **Status:** fixed 2026-12-05 by the architect (`oxigent-cli.md:316-318`, sentence as suggested; the next sentence starts "It is written only to a terminal, …"); not re-verified
+
+### CR-110 — C001-DOD-037 restates the Windows escaping check and leaves out two of its parts
+- **Severity:** minor
+- **Refs:** C001-DOD-037, C001-TS-1321, C001-TS-1301, C001-REQ-1242
+- **Evidence:**
+  - The note: "and nothing has been written through the app's standard-output path before" — `acceptance.md:828`; "and the TS-1301 prompts show "rm -rf ~"" — `:833`
+  - C001-DOD-037: "the Windows escaping check under C001-TS-1321 passes: standard error is a writer capture, the terminal check of standard error is injected and answers that standard error is a terminal, and each input of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 gets a fresh run. The captured bytes show the visible escape sequences of that scenario's Then steps. Apart from the line feeds where the layout starts a new line, …" — `10-spec/70-dod.md:85`. Neither part appears.
+- **Why it matters:** The text after the colon reads as the definition of "passes", so the DoD item asks less than the note. CR-107 was the same kind of drift. "rm -rf ~" is the anti-spoofing point of C001-TS-1301, and on Windows only this check covers it.
+- **Suggested fix (owner: test designer):** Reduce the clause to "the Windows escaping check under C001-TS-1321 passes as worded there" and drop the restatement, or add the two parts.
+- **Status:** fixed 2026-12-05 by the test designer (first option: C001-DOD-037 reads "the Windows escaping check under C001-TS-1321 passes as worded there", `70-dod.md:85`); not re-verified
+
+### CR-111 — The Windows escaping check leaves out the trust-prompt folder path and the update lines, yet the coverage note says it covers the C001-REQ-1242 row on Windows
+- **Severity:** minor
+- **Refs:** C001-REQ-1242, C001-AC-1242.1, C001-TS-1303, C001-TS-1318, C001-DOD-037
+- **Evidence:**
+  - "TS-1301, TS-1302, TS-1320 and TS-1321 are `@unix` (Q-ctrlwindows-01, D-045), and so are TS-1303 and TS-1318. On Windows, the Windows escaping check in the note under TS-1321, the escape-module tests of C001-TC-084 and C001-DOD-037 cover it." — `acceptance.md:1732-1735`
+  - The check's inputs are only those of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 — `acceptance.md:829-832`
+  - C001-REQ-1242: "a tool name, tool input, folder path or permission update in a prompt" — `20-capabilities/CAP-12-cli-app/requirements.md:228`. C001-TS-1303 checks the folder path of the trust question (`acceptance.md:779`) and C001-TS-1318 the update line (`:576`).
+- **Why it matters:** On Windows, the folder path shown by the trust handler and the update lines of the permission handler are checked only through the escape function of C001-TC-084, never through the writer that shows them. Both were Unix-only before D-045, but the note now claims Windows coverage of the whole row. The check runs at writer level and needs no file, so both values could be added at the same level.
+- **Suggested fix (owner: test designer):** Add to the Windows escaping check and to C001-DOD-037 the folder path of C001-TS-1303, written by the trust handler, and the update line of C001-TS-1318, written by the permission handler. Alternatively, narrow the coverage note to say that on Windows these two values rest on C001-TC-084 alone. Both fit option 1 of Q-ctrlwindows-01, so no P-01 question is needed.
+- **Status:** fixed 2026-12-05 by the test designer (first option: the Windows escaping check adds the update line of C001-TS-1318 written by the permission handler and the folder path of C001-TS-1303 written by the trust handler, `acceptance.md:835-838`); not re-verified. Also applied, conductor's choice on the observation below: exit status 3 added to check (5) (`acceptance.md:986`) and to C001-DOD-037
+
+### CR-112 — Round 42 logs "Candidates considered: 4" but lists five candidates
+- **Severity:** minor
+- **Refs:** C001-REQ-1242, C001-TS-1321
+- **Evidence:**
+  - "- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4" — `10-spec/questions-log.md:1182`
+  - It lists three options (`:1185-1187`) and two rejected candidates: "keep the steps on Windows unchanged … capture standard error to a file on Windows inside the scenario" — `:1188`
+  - Round 41 records the same shape (3 options, 2 rejected) as 5 — `:1156, 1159-1162`
+- **Why it matters:** The record of a material decision misstates how many candidates P-01 saw.
+- **Suggested fix (owner: conductor):** Change the count to 5.
+- **Status:** fixed 2026-12-05 by the conductor (`questions-log.md:1182`, count 5); not re-verified
+
+**Observation outside the D-045 changes (not a finding).**
+- Check (5) asks for the restore sequence "once before exit with status 0, with `<F>`, with 130 and with 143" (`acceptance.md:980`). The C001-TS-1330 rows check statuses 0 and 143 (`:911-913`).
+- C001-IF-004 writes the sequence "before the app exits, whatever its exit code" (`oxigent-cli.md:234`). Exit code 3 is "The app ended because of an SDK error before or during a run" (`:289`).
+- A line-based conversation whose later turn hits a storage failure can exit with status 3 after a control character. No check covers that exit on any platform.
+- Suggestion (test designer): add status 3 to check (5) and C001-DOD-037 at the next C001-REQ-1248 revision, or record the gap as accepted.
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1–S3, S5, S6 | n/a: no story changed |
+| stories | S4 At least one requirement per story | pass: C001-US-1204 and C001-US-1205 list C001-REQ-1242 (`stories.md:54, 64`); TR-01 at 74 of 74 |
+| requirements | R1 Singular outcome | pass: C001-REQ-1242 unchanged, one SHALL |
+| requirements | R2 Testable | CR-108; CR-111 (binary level on Unix, unit level on Windows per Q-ctrlwindows-01) |
+| requirements | R3 Unambiguous | pass: escape form and fixed texts defined in C001-IF-004 |
+| requirements | R4 Correct EARS pattern | pass: ubiquitous, unchanged |
+| requirements | R5 Implementation-free | pass: the statement points to C001-IF-004 |
+| requirements | R6 Complete | pass: values, escape form and line-feed exception in C001-IF-004 (`oxigent-cli.md:188-216`) |
+| requirements | R7 Consistent | CR-109 |
+| requirements | R8 Feasible | pass: the Windows check needs no console and no ConPTY |
+| requirements | R9 Necessary | pass: each change answers D-045 |
+| requirements | R10 Units and limits | n/a: no measurable value changed |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority | pass: Must, unchanged |
+| NFRs | N1–N5 | n/a: no NFR names C001-REQ-1242 or the four scenarios |
+| acceptance | A1 Every REQ has AC, every AC has TS | pass: TR-02 and TR-03 at 459 of 459; the C001-REQ-1242 coverage row (`:1693`) is unchanged and still correct |
+| acceptance | A2 Observable and concrete | CR-108 (Unix); the Windows check names inputs, setup and expected bytes |
+| acceptance | A3 One behaviour per scenario | pass: the tags change no step |
+| acceptance | A4 Error and abuse cases | pass: C0, C1, DEL and bidi rows of C001-TS-1301 and the OSC title of C001-TS-1302, all run by the Windows check |
+| acceptance | A5 `n/a` justified | pass: "n/a: escaping has no failure path" (`:1693`) is credible |
+| domain, interfaces, architecture | D1, D2 | n/a: no entity or lifecycle linked |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | CR-109 |
+| domain, interfaces, architecture | D4 Components | n/a: no component changed |
+| domain, interfaces, architecture | D5 Decisions recorded | CR-112 |
+| DoD and index | O1 Every REQ and NFR covered | pass: TR-05 at 459 of 459; C001-REQ-1242 is in C001-DOD-012 and now C001-DOD-037 |
+| DoD and index | O2 Evidence types fit | pass on type (test-report); CR-110 on the wording |
+| DoD and index | O3 Global items referenced | pass: unchanged (`70-dod.md:26-39`) |
+| DoD and index | X1 Index is navigation only | n/a: 00-index unchanged |
+
+### Why no further findings
+- **Acceptance.** The four tags match the header and P-01's option. The note's reason matches probe part (b) (`parity-notes.md:179`). The "other steps" mapping holds (check 4). Two wording points are not raised because their meaning is clear in context:
+  - In the C001-TS-1304 bullet (`acceptance.md:838-839`), the second clause rests on probe part (c), which ran once, on a usage error. Option 1 accepted that probe as the Windows evidence that escaped text survives ConPTY.
+  - "writer capture" (note) and "redirected to a capture" (check 4) name the same setup.
+- **Interfaces.** Apart from CR-109, the Windows check uses only rules that C001-IF-004 states.
+- **DoD.** Apart from CR-110, C001-DOD-037 and C001-DOD-012 split the work without overlap or conflict.
+
+### G2 readiness
+No blocker. CR-108 should be fixed before G2; the fix is one sentence by the test designer. CR-109 to CR-112 can be fixed in the same pass or accepted at the gate. Q-ctrlwindows-01 is applied as answered, and no P-01 question is open.
+
+### Downstream (20-plan)
+- `60-test-plan.md:252`: add C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 to the `@unix` list.
+- C001-TC-084 row (`:220`): add the Windows escaping check (unit level, Windows leg of `OS3`) and name its answer source for the handler runs (end of input or an injected reader), so no run waits on the console. Mark the probe outcome rule as met by D-045.
+- C001-T-106 Done-when (`T-106-cli-approval-prompt-terminal-checks.md:66`) and C001-T-087 Done-when (`T-087-cli-sessions-exit-codes.md:87`): exempt the four as `@unix`. Split the Windows check: the C001-TS-1301 and C001-TS-1302 inputs in C001-T-106, the C001-TS-1320 and C001-TS-1321 inputs in C001-T-087. Tie each to C001-DOD-037.
+- C001-T-082 verification split (`T-082-cli-stderr-escaping.md:28`): the four tests in `cli_escape.rs` become `#[cfg(unix)]`.
+- After CR-108 is fixed: C001-T-106 adds the handling of a CR directly before a LF for the U+000D row.
 
 ## Revision re-review — D-044 (2026-12-05)
 
@@ -183,7 +356,7 @@ The set is in the frontmatter. The set of the D-038 to D-041 re-review is reprod
   - An auditor can either accept a three-status test as proof of "whatever the exit status", which claims more than was tested, or reject it and ask for tests that the note does not name.
   - Status 130 can follow a control character on standard output. A JSON-lines run writes each message as it is produced, and the serialiser writes U+007F to U+009F as they are (`oxigent-cli.md:226-227, 301`).
 - **Suggested fix (owner: test designer):** In C001-DOD-037, replace "before exit whatever the exit status" with "before exit with status 0, with the failed-run status and with 143". Or, if the Windows evidence should also cover the interrupt exit, add 130 to check (5) ("once before exit with status 0, with `<F>`, with 130 and with 143") and keep C001-DOD-037 in step.
-- **Status:** fixed 2026-12-05 by the test designer (second option, conductor's choice): check (5) "once before exit with status 0, with `<F>`, with 130 and with 143" (`acceptance.md:943`); C001-DOD-037 "once before exit with status 0, with the failed-run exit status, with 130 and with 143" (`70-dod.md:85`); not re-verified
+- **Status:** resolved at the 2026-12-05 D-045 re-review; fixed 2026-12-05 by the test designer (second option, conductor's choice); verified 2026-12-05: check (5) reads "once before exit with status 0, with `<F>`, with 130 and with 143" (`acceptance.md:980`) and C001-DOD-037 "once before exit with status 0, with the failed-run exit status, with 130 and with 143" (`70-dod.md:85`); both name the same four statuses and neither says "whatever the exit status", so the DoD item no longer claims more than check (5) asks. Exit status 3 is in neither (observation in the D-045 section)
 
 ### Rubric (this revision's set)
 | Rubric | Item | Result |
@@ -249,6 +422,8 @@ The set is in the frontmatter. The set of the D-038 to D-041 re-review is reprod
 - C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 check for no raw control character on standard error, either with a terminal or with a captured pseudo-terminal, and they run on Windows.
 - ConPTY writes escape sequences of its own when it renders. This is the critic's knowledge, not measured. ConPTY also drops or re-renders control characters (D-044).
 - Their Windows legs may therefore hit the same limit in C001-T-087 and C001-T-106. A measurement of one of them with the C001-T-083 harness before those tasks start would settle it.
+
+**Reviewed set of the D-044 re-review (2026-12-05).** The frontmatter now holds the set of the D-045 re-review, so this set is reproduced here: [C001-TS-1331, C001-TS-1332, C001-DOD-037, C001-AC-1248.1, C001-REQ-1248, C001-TS-1326, C001-TS-1327, C001-TS-1328, C001-TS-1329, C001-TS-1330, C001-TS-1333, C001-US-1204, C001-US-1205, C001-IF-004, C001-REQ-1244, C001-DOD-012, C001-COMP-015, C001-ADR-010, C001-ADR-011, C001-REQ-1004, C001-REQ-1005, C001-AC-1004.1, C001-AC-1005.1, C001-TS-1012, C001-TS-1015, C001-TS-1219, C001-REQ-1207, C001-AC-1207.1, C001-COMP-008, C001-IF-011, C001-REQ-0773, C001-REQ-0774, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07545, C001-TS-07518, C001-AC-0728.1, C001-COMP-016]
 
 ## Revision re-review — D-038 to D-041 (2026-12-05)
 

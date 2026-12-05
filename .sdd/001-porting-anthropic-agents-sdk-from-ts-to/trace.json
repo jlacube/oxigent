@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-05T18:36:27.262Z",
+  "generated_at": "2026-12-05T19:54:33.235Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -3294,7 +3294,7 @@
       "id": "C001-AC-1201.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 54,
+      "line": 55,
       "title": "A prompt argument runs one turn and the app exits",
       "content_hash": "sha256:a870a5040b6e1a70831a29406ba64b1efdfe2931352d2891a4b39f76ed1bf7e5"
     },
@@ -3302,7 +3302,7 @@
       "id": "C001-AC-1202.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 83,
+      "line": 84,
       "title": "The text format writes the result text and a newline of each turn whose result is not an error",
       "content_hash": "sha256:e751241bef61ae00eeadc991d1af2df2e436066fe1ede7b4e1b106be70b11710"
     },
@@ -3310,7 +3310,7 @@
       "id": "C001-AC-1203.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 117,
+      "line": 118,
       "title": "The app's queries use the preset system prompt",
       "content_hash": "sha256:00642381b482eefc2417eeff1ae4cc08e85de1a35bc830993ca69061c4b0c0fd"
     },
@@ -3318,7 +3318,7 @@
       "id": "C001-AC-1204.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 134,
+      "line": 135,
       "title": "The user, project, local and saved-permissions layers are loaded",
       "content_hash": "sha256:3ff7eb962338e3539abe2d8da1247b379e6646b3ff5c138ac5846a0c3ddc0ce8"
     },
@@ -3326,7 +3326,7 @@
       "id": "C001-AC-1205.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 176,
+      "line": 177,
       "title": "A missing credential ends the run before any request",
       "content_hash": "sha256:1db809c38a6fb1fe51972f71b27d82db62e8c6a973652ddd3fad1ad1544082a6"
     },
@@ -3334,7 +3334,7 @@
       "id": "C001-AC-1206.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 198,
+      "line": 199,
       "title": "The json format writes one JSON object per turn",
       "content_hash": "sha256:23de403b52df03cdc5a1eb2534219ba9090fef10a2ddabb5f3fbf54bf2884b8b"
     },
@@ -3342,7 +3342,7 @@
       "id": "C001-AC-1207.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 243,
+      "line": 244,
       "title": "The JSON-lines format streams every SDK message in order",
       "content_hash": "sha256:4015660cdffb21cb6d7a0243c2280a3e5d203e176202c7ca6626e9403f722cce"
     },
@@ -3350,7 +3350,7 @@
       "id": "C001-AC-1208.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 287,
+      "line": 288,
       "title": "Standard output holds only JSON records in the JSON formats",
       "content_hash": "sha256:1046e9dd8f7015a1efcd2194a360ad9b9ef94dc328840abb8262c5abd30d0808"
     },
@@ -3358,7 +3358,7 @@
       "id": "C001-AC-1209.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 320,
+      "line": 321,
       "title": "Without a prompt argument at a terminal a line-based conversation starts",
       "content_hash": "sha256:35c794220afc077ad1395182edbdeca05c530058942190bb7221029480ca7040"
     },
@@ -3366,7 +3366,7 @@
       "id": "C001-AC-1210.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 334,
+      "line": 335,
       "title": "The interactive flag keeps the conversation open after the prompt argument",
       "content_hash": "sha256:349c3a55d010fd63f94bb2c2caa771b5d1059fab78e0e6d989c3e5bdd56f627a"
     },
@@ -3374,7 +3374,7 @@
       "id": "C001-AC-1211.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 353,
+      "line": 354,
       "title": "End of input, the word exit or an interrupt at the input prompt ends the conversation",
       "content_hash": "sha256:126b8f6231571079458101703c734b5ef0d60a4293121dc107e246bdd0181152"
     },
@@ -3382,7 +3382,7 @@
       "id": "C001-AC-1212.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 379,
+      "line": 380,
       "title": "Empty and white-space lines send nothing",
       "content_hash": "sha256:6fc80ede468030a78561e5b813e560c7a86332e81e708c4302f0ffe866e53867"
     },
@@ -3390,7 +3390,7 @@
       "id": "C001-AC-1213.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 403,
+      "line": 404,
       "title": "A failed turn keeps the conversation open",
       "content_hash": "sha256:189532fc67ae57253e81745bc66f6f1dd128f39db107645e8824bd2d36ec889f"
     },
@@ -3398,7 +3398,7 @@
       "id": "C001-AC-1214.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 459,
+      "line": 460,
       "title": "With a terminal, the app shows the call and asks for a choice",
       "content_hash": "sha256:1b5467f026756f5a331a8d16a1061d94bc645e54d3e021a3970fbec59a6480cf"
     },
@@ -3406,7 +3406,7 @@
       "id": "C001-AC-1215.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 500,
+      "line": 501,
       "title": "Allow once allows this call only",
       "content_hash": "sha256:048adf11b4dc891ee9a6c7a8f2b80f08b087d23541cc14584fcb05fa17b17d2e"
     },
@@ -3414,7 +3414,7 @@
       "id": "C001-AC-1216.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 514,
+      "line": 515,
       "title": "Allow always saves the suggested rule for this project",
       "content_hash": "sha256:5e798da39449b4bb5d389332f699a035d422207587da2fc613d5b4c92dee7c2e"
     },
@@ -3422,7 +3422,7 @@
       "id": "C001-AC-1217.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 582,
+      "line": 583,
       "title": "Deny refuses the call and says that the user denied it",
       "content_hash": "sha256:52c93bef182d0f94d42f4632ea44d2a682c682e164e4a963ed09214acd33c1fa"
     },
@@ -3430,7 +3430,7 @@
       "id": "C001-AC-1218.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 596,
+      "line": 597,
       "title": "With a terminal, an untrusted folder with sensitive keys is asked about once, before the first request",
       "content_hash": "sha256:1fffcfaaedf7b2d22420b58ac2138b23f40c867b5d33db15a311a4a0553a97fb"
     },
@@ -3438,7 +3438,7 @@
       "id": "C001-AC-1219.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 646,
+      "line": 647,
       "title": "A trust answer is remembered and not asked for again; any other answer is not recorded and the next run asks again",
       "content_hash": "sha256:d2cb68ab701bcb8a3e16e30930c4a96c37c4004bd97d497791a4dcbe2aafda0a"
     },
@@ -3446,7 +3446,7 @@
       "id": "C001-AC-1220.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 683,
+      "line": 684,
       "title": "Without a terminal, the trust handler answers do not trust: an untrusted folder stays untrusted, a folder in the trust record stays trusted, nothing is recorded",
       "content_hash": "sha256:53314245ea95a0efbc52519f712f9e6a2d87cd97c2158e2834747a4d5e516f4a"
     },
@@ -3454,7 +3454,7 @@
       "id": "C001-AC-1221.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1014,
+      "line": 1057,
       "title": "The model flag selects the model",
       "content_hash": "sha256:e8cfd161e08bb202de683fe452a2bef0a1ec5c30afb1277f208a987635fa2b31"
     },
@@ -3462,7 +3462,7 @@
       "id": "C001-AC-1222.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1039,
+      "line": 1082,
       "title": "The permission-mode flag sets the starting mode",
       "content_hash": "sha256:c10e2884f78fe9f227ae5c7bb6960ce8f4ca0c1c01553aa50c12d1b093142a5a"
     },
@@ -3470,7 +3470,7 @@
       "id": "C001-AC-1223.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1065,
+      "line": 1108,
       "title": "bypassPermissions needs the opt-in flag",
       "content_hash": "sha256:2f6c878ffab7bbd1425832bd8bab80883cb944c4f180355aa4c6ee5fba87445c"
     },
@@ -3478,7 +3478,7 @@
       "id": "C001-AC-1224.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1086,
+      "line": 1129,
       "title": "Allowed-tools and disallowed-tools flags add command-line rules",
       "content_hash": "sha256:40effdbd6b601a407637340e601fd9cd7ee24dfde6af4b3356446e0033e05b42"
     },
@@ -3486,7 +3486,7 @@
       "id": "C001-AC-1225.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1128,
+      "line": 1171,
       "title": "The max-turns flag limits the turn",
       "content_hash": "sha256:f2d90dba31123149cbbd1f6863353d19dc03b237558562707714bbc2450c361e"
     },
@@ -3494,7 +3494,7 @@
       "id": "C001-AC-1226.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1160,
+      "line": 1203,
       "title": "The working-directory flag sets the session's working directory",
       "content_hash": "sha256:e4127fd96feb0611e811576875218a584c78609013590813767777010b6e01b3"
     },
@@ -3502,7 +3502,7 @@
       "id": "C001-AC-1227.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1259,
+      "line": 1302,
       "title": "The continue flag continues the folder's most recent session",
       "content_hash": "sha256:a3ee2d4bc310cc9adc41f9f48fa30902f82f8bd95733e5b4bb0a19f9882ce6a4"
     },
@@ -3510,7 +3510,7 @@
       "id": "C001-AC-1228.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1279,
+      "line": 1322,
       "title": "The resume flag resumes the named session",
       "content_hash": "sha256:be4c7ea23083f5c0dc40f00044ac9b4dda03e96db0fbb6a9b64a42fc3f92b38a"
     },
@@ -3518,7 +3518,7 @@
       "id": "C001-AC-1229.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1311,
+      "line": 1354,
       "title": "No session to continue or resume ends the run before any request",
       "content_hash": "sha256:96a8192915eb4875afaac31be171be86a5812828d5fe060d2b035d91abbd013e"
     },
@@ -3526,7 +3526,7 @@
       "id": "C001-AC-1230.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1338,
+      "line": 1381,
       "title": "A non-error result exits with status 0",
       "content_hash": "sha256:98b75e48c76c7bce52dc5b72f65f91dccd8fdcf10067153b93622d7880249cd9"
     },
@@ -3534,7 +3534,7 @@
       "id": "C001-AC-1231.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1354,
+      "line": 1397,
       "title": "An error result or an app error exits with a non-zero status",
       "content_hash": "sha256:b317ec8df6e9a64a8cb39f5949903d4333789d912e6133d085e2729c0d2601eb"
     },
@@ -3542,7 +3542,7 @@
       "id": "C001-AC-1232.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1398,
+      "line": 1441,
       "title": "Errors and warnings go to standard error",
       "content_hash": "sha256:4a18e1be863449684ce77e5cbd0c323d23d45b09cb4ccfcdb0fca8a5b5732104"
     },
@@ -3550,7 +3550,7 @@
       "id": "C001-AC-1233.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1432,
+      "line": 1475,
       "title": "Without a terminal, approval requests are denied",
       "content_hash": "sha256:2d9d09c70cdff665d8d307763b52ab244975b4ebe153e9890d77bac1cb589441"
     },
@@ -3558,7 +3558,7 @@
       "id": "C001-AC-1234.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1477,
+      "line": 1520,
       "title": "A termination signal cancels the query and exits with 143",
       "content_hash": "sha256:011b8b034817cce5894c1a738f38fbf3291d4e7b69672df0189e1ad37d145f2d"
     },
@@ -3566,7 +3566,7 @@
       "id": "C001-AC-1235.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1502,
+      "line": 1545,
       "title": "Unknown flags and invalid values are usage errors",
       "content_hash": "sha256:69c36ad8d978e83a17684fc1082974520dc5ede7b9062563eb9a7e4b92e291a0"
     },
@@ -3574,7 +3574,7 @@
       "id": "C001-AC-1236.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1542,
+      "line": 1585,
       "title": "Piped input without a prompt argument becomes the prompt",
       "content_hash": "sha256:4dd5df3be9d83b4baae99fc6b700cb41226c75452ac4bae1e44a8a2c7739e301"
     },
@@ -3582,7 +3582,7 @@
       "id": "C001-AC-1237.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1560,
+      "line": 1603,
       "title": "Piped input and a prompt argument are combined",
       "content_hash": "sha256:942618db24bdafa0077ac2229d342a52d94a49f58f4274cfc1cfad6526119fae"
     },
@@ -3590,7 +3590,7 @@
       "id": "C001-AC-1238.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1576,
+      "line": 1619,
       "title": "Piped input above 10 MiB is rejected",
       "content_hash": "sha256:906ecf595e6b5b9dd111e4e811e29d5a767b72736abe8cfbf0fea7b02d703e49"
     },
@@ -3598,7 +3598,7 @@
       "id": "C001-AC-1239.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1595,
+      "line": 1638,
       "title": "Ctrl+C interrupts the running turn and records it",
       "content_hash": "sha256:4cc3bf583a3cb1c35aac667fde2b05c5f970979d1072ec7b8f095c37452f714c"
     },
@@ -3606,7 +3606,7 @@
       "id": "C001-AC-1240.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1619,
+      "line": 1662,
       "title": "After an interrupted turn the conversation waits for the next line",
       "content_hash": "sha256:b42e15aacc5c6c2aa8a63617aeee92b90734f6fed8efda363fd18d5a4f13ff8f"
     },
@@ -3614,7 +3614,7 @@
       "id": "C001-AC-1241.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1183,
+      "line": 1226,
       "title": "A non-empty OXIGENT_GIT_BASH_PATH becomes the Git Bash path option of the app's queries",
       "content_hash": "sha256:b286dbf8b0d0ed5387a37e8cfcf1452b9282938d14451299e7d4161f598793d1"
     },
@@ -3622,15 +3622,15 @@
       "id": "C001-AC-1242.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 735,
+      "line": 736,
       "title": "Control and bidirectional formatting characters in values written to standard error (prompts, warnings, error reports) are shown as visible escape sequences",
-      "content_hash": "sha256:2a347802c83254e5aea4e92362dd602ccc8ad37a5ccd770cbc3ffb259fb40451"
+      "content_hash": "sha256:6dbfcc089040db70af1faba843f06b308109649a4125920ad8ead8d14765897d"
     },
     {
       "id": "C001-AC-1243.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 416,
+      "line": 417,
       "title": "Lines entered while a turn runs and no prompt is shown become later turns, one per line, in entry order, unless an approval or trust prompt is shown before they are sent",
       "content_hash": "sha256:3934d8243b4147a55d462cca6502e70937137adc7d30d66193793155c2f2f787"
     },
@@ -3638,7 +3638,7 @@
       "id": "C001-AC-1244.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 960,
+      "line": 1003,
       "title": "Input entered before an approval or trust prompt appears is discarded and never answers it",
       "content_hash": "sha256:c61dee1cd0ab800e91a1b6d0ac736207c78ca7cf0445363b16080e175c3770b8"
     },
@@ -3646,7 +3646,7 @@
       "id": "C001-AC-1245.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 994,
+      "line": 1037,
       "title": "A line read as a prompt answer is never sent as a user message",
       "content_hash": "sha256:3614821fc3200c86b63e60f2d08abf56776b9f5b9510bbf71e42078117bb9349"
     },
@@ -3654,7 +3654,7 @@
       "id": "C001-AC-1246.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 548,
+      "line": 549,
       "title": "When allow always is offered, the prompt shows each update that it would save",
       "content_hash": "sha256:a2558f1b85636886d27e626d5743b225ebef9d005c55b3042c40f2b77a138327"
     },
@@ -3662,7 +3662,7 @@
       "id": "C001-AC-1247.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1225,
+      "line": 1268,
       "title": "A non-empty OXIGENT_WEBFETCH_PROXY gives the WebFetch proxy opt-in to the app's queries",
       "content_hash": "sha256:fc1f8bc700be045f25505651e19ebd2f223e9b36f0cbb4d5934349755ca7a077"
     },
@@ -3670,9 +3670,9 @@
       "id": "C001-AC-1248.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 812,
+      "line": 855,
       "title": "After result text with a control character other than line feed and tab, the terminal restore sequence precedes each later prompt, each return to the input prompt and the exit; without one, no sequence is written",
-      "content_hash": "sha256:9ea107a453989edd3d6504d61d97ed4da4476bf02bef1f15b5bfacbad28d5aa4"
+      "content_hash": "sha256:e262f512d684635751c0bc5e2cf8e3e747c21ce3bebb6ff1a5e0a79d397aa959"
     },
     {
       "id": "C001-ADR-001",
@@ -4585,8 +4585,8 @@
       "type": "DOD",
       "file": "10-spec/70-dod.md",
       "line": 85,
-      "title": "The unit-level tests of the CLI app's Windows terminal rules, named in the note under C001-TS-1332, pass in CI: a console-mode query that fails on a terminal standard-error handle leads to the restore sequence before the next prompt, a query that succeeds with virtual terminal processing off leads to no restore sequence, a failed input flush neither fails nor skips the prompt; and on the Windows CI job, with standard error redirected to a capture and both the console-mode query result and the terminal check of standard error injected, a fresh run per case: the bytes that the part of the CLI app writing the restore sequence (C001-IF-004 \"Terminal state\") writes before exit hold the restore sequence exactly once per result text holding a control character that triggers it and none for the other rows when the query fails on a terminal handle and when it succeeds with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set, and none for any row when it succeeds with virtual terminal processing off (check 4); with the mode set, the restore sequence is captured at each write point, before an approval or trust prompt, at each return to the input prompt and once before exit with status 0, with the failed-run exit status, with 130 and with 143, and not at all when standard output received no such character (check 5) (D-044, Q-restorewindows-01)",
-      "content_hash": "sha256:b796454343534235e8b8f9c08cd5ecceb8f810649cd62a155433535b834ac609"
+      "title": "The unit-level tests of the CLI app's Windows terminal rules, named in the notes under C001-TS-1332 and C001-TS-1321, pass in CI: a console-mode query that fails on a terminal standard-error handle leads to the restore sequence before the next prompt, a query that succeeds with virtual terminal processing off leads to no restore sequence, a failed input flush neither fails nor skips the prompt; and on the Windows CI job, with standard error redirected to a capture and both the console-mode query result and the terminal check of standard error injected, a fresh run per case: the bytes that the part of the CLI app writing the restore sequence (C001-IF-004 \"Terminal state\") writes before exit hold the restore sequence exactly once per result text holding a control character that triggers it and none for the other rows when the query fails on a terminal handle and when it succeeds with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set, and none for any row when it succeeds with virtual terminal processing off (check 4); with the mode set, the restore sequence is captured at each write point, before an approval or trust prompt, at each return to the input prompt and once before exit with status 0, with the failed-run exit status, with 3, with 130 and with 143, and not at all when standard output received no such character (check 5) (D-044, Q-restorewindows-01); on the Windows CI job, the Windows escaping check under C001-TS-1321 passes as worded there. The escape-module tests of C001-TC-084 pass on Linux, macOS and Windows (D-045, Q-ctrlwindows-01)",
+      "content_hash": "sha256:b5e4635ccb687088e97852ad886aa5fbb46140914da7af5dc80be13c8a6ae94f"
     },
     {
       "id": "C001-GOAL-01",
@@ -10028,7 +10028,7 @@
       "line": 1,
       "title": "CLI json and JSON-lines output formats",
       "content_hash": "sha256:1d35d1340c24eb85c2b0fa846825cc9ad3d9f02ef64fb2626bd46d0fd2ad0b73",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-082",
@@ -10046,7 +10046,7 @@
       "line": 1,
       "title": "Terminal module: discard typed-ahead input and restore terminal state",
       "content_hash": "sha256:aed7d9e62d41d107bc63603a85c554331084840984f34ce60c66e0e0935b57be",
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": "C001-T-084",
@@ -16816,7 +16816,7 @@
       "id": "C001-TS-1201",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 57,
+      "line": 58,
       "title": "One-shot prompt",
       "content_hash": "sha256:8b4838f838b5bbf147d8dafbdab64d42d85f263569afa14668c75f5d4f27a774"
     },
@@ -16824,7 +16824,7 @@
       "id": "C001-TS-1202",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 65,
+      "line": 66,
       "title": "One-shot prompt with a tool call",
       "content_hash": "sha256:53098cfd34d7d7559cc2f8ee476050e49cb10b97433112db449a76788be44935"
     },
@@ -16832,7 +16832,7 @@
       "id": "C001-TS-1203",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 74,
+      "line": 75,
       "title": "Two one-shot runs in the same folder at the same time",
       "content_hash": "sha256:bdf5f1315d342b34f28f6c6158d69dd8a6e18ad46a8e066577cae9eabc2970df"
     },
@@ -16840,7 +16840,7 @@
       "id": "C001-TS-1204",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 86,
+      "line": 87,
       "title": "Default format is text",
       "content_hash": "sha256:218f016117f54140cd9e4adf2e312fef63c1dd0c9f470f1de3ac5542a2534913"
     },
@@ -16848,7 +16848,7 @@
       "id": "C001-TS-1205",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 93,
+      "line": 94,
       "title": "Each turn of a conversation writes its own line",
       "content_hash": "sha256:a7f43915417f33ba7c3a55cba90bd06d03845a29ddf1b6248b6a9f65ca629b4a"
     },
@@ -16856,7 +16856,7 @@
       "id": "C001-TS-1206",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 100,
+      "line": 101,
       "title": "Multi-line result text is written unchanged",
       "content_hash": "sha256:54e1bb8fedf2d32b95bc04b34d1d6f0f3b9d2e470d37c019d02d0ea1fb5e1e87"
     },
@@ -16864,7 +16864,7 @@
       "id": "C001-TS-1207",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 120,
+      "line": 121,
       "title": "Preset prompt in a one-shot run",
       "content_hash": "sha256:fb0522937bace6755cded57eedf03591532b0f4fa3e7460ea2afda200b15067c"
     },
@@ -16872,7 +16872,7 @@
       "id": "C001-TS-1208",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 127,
+      "line": 128,
       "title": "Preset prompt in a line-based conversation",
       "content_hash": "sha256:2eeca9cf99f7c384946a7be697e575aac886e07b25770ea23ad9cc60358572db"
     },
@@ -16880,7 +16880,7 @@
       "id": "C001-TS-1209",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 137,
+      "line": 138,
       "title": "An allow rule from each app layer applies",
       "content_hash": "sha256:3e7760ea6e3fff1e7bf2117f9986c6480bf1af1dd105e536dc6c960918b95d30"
     },
@@ -16888,7 +16888,7 @@
       "id": "C001-TS-1210",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 157,
+      "line": 158,
       "title": "Claude Code's user settings file is not loaded",
       "content_hash": "sha256:b93df2c39ec9cce2f278fee7af1e6af6f1d9a8c089323e5b50ada5485aefb044"
     },
@@ -16896,7 +16896,7 @@
       "id": "C001-TS-1211",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 166,
+      "line": 167,
       "title": "An invalid user settings file is skipped with a warning",
       "content_hash": "sha256:62170e3be78214f93036670ecf97c69959dd32c0faafeb7cfb3f81512c6172b0"
     },
@@ -16904,7 +16904,7 @@
       "id": "C001-TS-1212",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 179,
+      "line": 180,
       "title": "No credential source available",
       "content_hash": "sha256:a487848c03f533aeb6550f3e0e5afa53a9a1a32a33b5d6cacabba78a7e3eb7e5"
     },
@@ -16912,7 +16912,7 @@
       "id": "C001-TS-1213",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 188,
+      "line": 189,
       "title": "A key helper in an untrusted project file is no credential source",
       "content_hash": "sha256:39ca375b53fad15179c82c6570fca9d641d77e3865f569a55fc664b5a61c6dea"
     },
@@ -16920,7 +16920,7 @@
       "id": "C001-TS-1214",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 201,
+      "line": 202,
       "title": "One-shot run writes exactly one result object",
       "content_hash": "sha256:000a410d0ec1f2a04ffd171eb9a87c277f8a31d6abd8e704c061a6ab81fb3c88"
     },
@@ -16928,7 +16928,7 @@
       "id": "C001-TS-1215",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 209,
+      "line": 210,
       "title": "An API failure result is written as one object",
       "content_hash": "sha256:3b6d862bffc1c4c0593c7a23aa16f50896e46c6f9e1c654a8e38b24140d690ae"
     },
@@ -16936,7 +16936,7 @@
       "id": "C001-TS-1216",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 226,
+      "line": 227,
       "title": "Each turn of a conversation writes one object with the same session ID",
       "content_hash": "sha256:e5c1b3e16bbe1e48e77b98f732c37373730f87c615d9f2ec027c24c9e920642e"
     },
@@ -16944,7 +16944,7 @@
       "id": "C001-TS-1217",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 234,
+      "line": 235,
       "title": "Result text with newlines and quotes stays on one line",
       "content_hash": "sha256:e87b641d1cb27c74f52190e5dba8334be9bdd69b1244a406fbe331fe8e5b449d"
     },
@@ -16952,7 +16952,7 @@
       "id": "C001-TS-1218",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 246,
+      "line": 247,
       "title": "Messages of a run with a tool call",
       "content_hash": "sha256:b2b1869f884e46402898ae6cf1b9a1cd9a72f6a978747bcf353562a47b5f0906"
     },
@@ -16960,7 +16960,7 @@
       "id": "C001-TS-1219",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 254,
+      "line": 255,
       "title": "Compaction messages appear in the stream",
       "content_hash": "sha256:a294b8df0d60a67f3f107a2646e428d3818a93db72a51ee09c9ab6aedde91608"
     },
@@ -16968,7 +16968,7 @@
       "id": "C001-TS-1220",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 261,
+      "line": 262,
       "title": "A permission denial appears in the stream",
       "content_hash": "sha256:7fa189064e3f2d36d6e9bf36e5a5b5d41536bd475352a84c44ac3b63ab7a0472"
     },
@@ -16976,7 +16976,7 @@
       "id": "C001-TS-1221",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 269,
+      "line": 270,
       "title": "A tool result of 1 MiB with newlines is one line",
       "content_hash": "sha256:819196f33b8a571bc79ffb4c839a7664433140c096fb713829073c4a0295fed3"
     },
@@ -16984,7 +16984,7 @@
       "id": "C001-TS-1222",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 278,
+      "line": 279,
       "title": "Model text that looks like a JSON record cannot forge a record",
       "content_hash": "sha256:046ea6294044c9a270f01c3263c2665f5a13cbc80796cd85727d1e9ba630ef38"
     },
@@ -16992,7 +16992,7 @@
       "id": "C001-TS-1223",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 290,
+      "line": 291,
       "title": "Warnings and errors stay off standard output",
       "content_hash": "sha256:7bb8f9b800cc2c47f8bc15d1e1df0ce0e5af4e6af73a41a5a53237cf943f0a4d"
     },
@@ -17000,7 +17000,7 @@
       "id": "C001-TS-1224",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 304,
+      "line": 305,
       "title": "The permission prompt goes to standard error in a JSON format",
       "content_hash": "sha256:14fc7fcb793c886d489c542f698b686567b6cae3b6ec57cd22656e6798a021a7"
     },
@@ -17008,7 +17008,7 @@
       "id": "C001-TS-1225",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 312,
+      "line": 313,
       "title": "A usage error writes nothing to standard output",
       "content_hash": "sha256:2ce82b1d9571bc28e981d062a530f35dd6fc23fb36f5baeeced7e2d7b6f62879"
     },
@@ -17016,7 +17016,7 @@
       "id": "C001-TS-1226",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 323,
+      "line": 324,
       "title": "Lines become messages of one session",
       "content_hash": "sha256:89bd18a67a9c8c6757405b95a7011a076d84b78e245aae387c93510e4632df26"
     },
@@ -17024,7 +17024,7 @@
       "id": "C001-TS-1227",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 337,
+      "line": 338,
       "title": "Prompt argument then follow-up line",
       "content_hash": "sha256:96542c00a3cd13891cac4f5271a8f95c42f5b8ff72aff57ce4e955603062c801"
     },
@@ -17032,7 +17032,7 @@
       "id": "C001-TS-1228",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 345,
+      "line": 346,
       "title": "Without the interactive flag the app does not wait for input",
       "content_hash": "sha256:5aa39b83b0b222a2d583bf3432a2aa3efef86552eed92cba4af8a0c5dcd515e8"
     },
@@ -17040,7 +17040,7 @@
       "id": "C001-TS-1229",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 356,
+      "line": 357,
       "title": "Ending the conversation at the input prompt",
       "content_hash": "sha256:d3dd525dcbc9fc53ad0678a2c713be117a71f6392b938bbfbf8d52bcf70f6b64"
     },
@@ -17048,7 +17048,7 @@
       "id": "C001-TS-1230",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 370,
+      "line": 371,
       "title": "A line that holds more than the word exit is a message",
       "content_hash": "sha256:a5039c77210b7f16f7c650894ce66030907b509a0b23930646ce298e23f2711a"
     },
@@ -17056,7 +17056,7 @@
       "id": "C001-TS-1231",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 382,
+      "line": 383,
       "title": "Blank line is ignored",
       "content_hash": "sha256:0c7525a7b6a1da83ba9a7467ffef96b5da9c6a26877d14db3ac92bb9a29ead9e"
     },
@@ -17064,7 +17064,7 @@
       "id": "C001-TS-1232",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 395,
+      "line": 396,
       "title": "The next non-blank line is sent alone",
       "content_hash": "sha256:e11295a15a7336d4f3087bb77b4e3635317f3510bfbad3d42895f648192e29c2"
     },
@@ -17072,7 +17072,7 @@
       "id": "C001-TS-1233",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 406,
+      "line": 407,
       "title": "Error result then a successful follow-up",
       "content_hash": "sha256:9bac8161b2b49a026562f73f829ec8a59b9c43d571601dc99e606d5ac9379a13"
     },
@@ -17080,7 +17080,7 @@
       "id": "C001-TS-1234",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 462,
+      "line": 463,
       "title": "Prompt with a suggested permission update offers 3 choices",
       "content_hash": "sha256:de5fcdb001e0f57d38eecfc95bf55262e2166bb447bd1fd69567623a50a74504"
     },
@@ -17088,7 +17088,7 @@
       "id": "C001-TS-1235",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 471,
+      "line": 472,
       "title": "Prompt without a suggestion withholds allow always",
       "content_hash": "sha256:451a8c638299cf1311c81069ad447b6fd587fc33dc93cb6fa3d2d855daff730d"
     },
@@ -17096,7 +17096,7 @@
       "id": "C001-TS-1236",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 480,
+      "line": 481,
       "title": "A web call in acceptEdits mode reaches the prompt",
       "content_hash": "sha256:817c4ccf6bcaec92d21a851a384e40a48f03dffa1eeebad9db7ff3f2855b8ea7"
     },
@@ -17104,7 +17104,7 @@
       "id": "C001-TS-1237",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 503,
+      "line": 504,
       "title": "Allow once runs the call and asks again next time",
       "content_hash": "sha256:2bbf954018fbfb926255e98d7b28c12feb6676ed0109f146a5d9f8f61f364dc6"
     },
@@ -17112,7 +17112,7 @@
       "id": "C001-TS-1238",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 517,
+      "line": 518,
       "title": "Allow always saves the rule and later runs do not ask",
       "content_hash": "sha256:63d344db944a8392a3efe63741e716cee6d1a80996eff292192774a5a6366597"
     },
@@ -17120,7 +17120,7 @@
       "id": "C001-TS-1239",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 528,
+      "line": 529,
       "title": "A saved rule does not apply in another project",
       "content_hash": "sha256:659111989d6b5a94c39dd65dd33d72b3a6abd688001c12f9dfb4558634bec0f0"
     },
@@ -17128,7 +17128,7 @@
       "id": "C001-TS-1240",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 585,
+      "line": 586,
       "title": "Deny keeps the file system unchanged and informs the model",
       "content_hash": "sha256:dde1cee4f5e172898dcbfded320c01ea6cfddbddbc9402ff4d341d854c2ac928"
     },
@@ -17136,7 +17136,7 @@
       "id": "C001-TS-1241",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 599,
+      "line": 600,
       "title": "Trust question for each sensitive key",
       "content_hash": "sha256:2fc896cd8bbf52aa1118dee04ff14055b8665f91421d74f1e7a1d1c0029bc856"
     },
@@ -17144,7 +17144,7 @@
       "id": "C001-TS-1242",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 615,
+      "line": 616,
       "title": "No question without a sensitive key",
       "content_hash": "sha256:99e33fb44462a5405637f92df3c6ad20a6197d2b8b7c947699ca5467496180cc"
     },
@@ -17152,7 +17152,7 @@
       "id": "C001-TS-1243",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 623,
+      "line": 624,
       "title": "No question for a folder already in the trust record",
       "content_hash": "sha256:37f8f33ef0acc9076a8880ce91d9610bdb9daa5e16a89127cfd8e126b8423be6"
     },
@@ -17160,7 +17160,7 @@
       "id": "C001-TS-1244",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 649,
+      "line": 650,
       "title": "Trust answered yes",
       "content_hash": "sha256:55c97e8cd28eb90cdcd1ae8e1863762ae665a36e9571184695e2ec5776a4fd69"
     },
@@ -17168,7 +17168,7 @@
       "id": "C001-TS-1246",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 673,
+      "line": 674,
       "title": "The record holds the canonical path for a folder reached through a link",
       "content_hash": "sha256:1ad32b30733be27a1551f8d9f0fe91c865a56645a2ee1a89a0c52fd937cb5e74"
     },
@@ -17176,7 +17176,7 @@
       "id": "C001-TS-1247",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 686,
+      "line": 687,
       "title": "Sensitive keys are withheld in an unattended run",
       "content_hash": "sha256:9877620a66b57c860efb4d0851a8aaf616da4cd60d4a5e9c5e090a1ad80548c9"
     },
@@ -17184,7 +17184,7 @@
       "id": "C001-TS-1248",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 696,
+      "line": 697,
       "title": "A later run with a terminal asks the question",
       "content_hash": "sha256:7758d61a19b9a0087aaf2e8f5429aeeea0b80e268b55341346cb339cd806131d"
     },
@@ -17192,7 +17192,7 @@
       "id": "C001-TS-1249",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 703,
+      "line": 704,
       "title": "A committed env key cannot redirect API traffic in CI",
       "content_hash": "sha256:db4824477b83c8e02383a6134b8fa9454608fed39857021382a4bc50991898ca"
     },
@@ -17200,7 +17200,7 @@
       "id": "C001-TS-1250",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1017,
+      "line": 1060,
       "title": "Model flag sets the request model",
       "content_hash": "sha256:124526f1c63c6edb3ba904422be2a779459f374a4f659866045fd7358cdb2a16"
     },
@@ -17208,7 +17208,7 @@
       "id": "C001-TS-1251",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1023,
+      "line": 1066,
       "title": "Model flag takes precedence over the user settings file",
       "content_hash": "sha256:412e9ddd2420793c66d5f558fa51faa58e7dea6dabaa0ec3e76605cb51df328b"
     },
@@ -17216,7 +17216,7 @@
       "id": "C001-TS-1252",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1030,
+      "line": 1073,
       "title": "A model the API does not know fails the run",
       "content_hash": "sha256:d303dea2cedf2ba574f162001c187d7a08ecdac605868c03a0cd4b044d22b2d0"
     },
@@ -17224,7 +17224,7 @@
       "id": "C001-TS-1253",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1042,
+      "line": 1085,
       "title": "Mode decides whether an edit runs without a terminal",
       "content_hash": "sha256:eef938cd847932f883f222f0e03ad94ee48f8f34af1b5088467e028b16b4f7b7"
     },
@@ -17232,7 +17232,7 @@
       "id": "C001-TS-1254",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1056,
+      "line": 1099,
       "title": "An unknown mode name is a usage error",
       "content_hash": "sha256:6a8f0ce1767af586d92155a70942eeb9cce915371dfc960ceb58760e69b98f7a"
     },
@@ -17240,7 +17240,7 @@
       "id": "C001-TS-1255",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1068,
+      "line": 1111,
       "title": "bypassPermissions without opt-in is refused",
       "content_hash": "sha256:bd173f5327e50b4484bb781ba547e080e6601f0f6001450c03dec618c82039d5"
     },
@@ -17248,7 +17248,7 @@
       "id": "C001-TS-1256",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1076,
+      "line": 1119,
       "title": "bypassPermissions with opt-in runs calls without asking",
       "content_hash": "sha256:2dc871832c50c3a73f915c6e04d2ff5621236b12087090dff9351525c52d2a37"
     },
@@ -17256,7 +17256,7 @@
       "id": "C001-TS-1257",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1089,
+      "line": 1132,
       "title": "Allowed-tools flag allows a call without a terminal",
       "content_hash": "sha256:0757c9867ab9bc9474f15fb465529449a6757d6cb4398bc57a6dd9a1fc7dce4e"
     },
@@ -17264,7 +17264,7 @@
       "id": "C001-TS-1258",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1096,
+      "line": 1139,
       "title": "Disallowed-tools flag denies a call without prompting",
       "content_hash": "sha256:b425ba646b1367d99aefcea7b800005b9f696d19187b4b66189fbe5c5c329d5d"
     },
@@ -17272,7 +17272,7 @@
       "id": "C001-TS-1259",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1104,
+      "line": 1147,
       "title": "A disallowed-tools flag overrides an allow rule from the user settings file",
       "content_hash": "sha256:0e49d5a34ae242dfefe855d17c33b58ea55ae85cd4a3c2f867ca15aad033b844"
     },
@@ -17280,7 +17280,7 @@
       "id": "C001-TS-1260",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1131,
+      "line": 1174,
       "title": "Limit reached while the model keeps calling tools",
       "content_hash": "sha256:ba08744141e071cbe7e5785a9f68d7b9fe2e2645ed30aa0b46deaf7370a57c8f"
     },
@@ -17288,7 +17288,7 @@
       "id": "C001-TS-1261",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1140,
+      "line": 1183,
       "title": "A turn that ends at the limit succeeds",
       "content_hash": "sha256:a2bce97d31cc9677e3e185037e87a5e01d3a8f0f40a4f3149d1355d30b5d182d"
     },
@@ -17296,7 +17296,7 @@
       "id": "C001-TS-1262",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1147,
+      "line": 1190,
       "title": "Invalid max-turns values are usage errors",
       "content_hash": "sha256:098056d1cd1291f28069baa8ee500c9ce2e098a054b179b324faa3b4e107daef"
     },
@@ -17304,7 +17304,7 @@
       "id": "C001-TS-1263",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1163,
+      "line": 1206,
       "title": "Flag directory decides prompt, project context and settings",
       "content_hash": "sha256:25c858b595a43cb46b03f11288fd12909a538360c3f63deb8d8f1de0f1f4d083"
     },
@@ -17312,7 +17312,7 @@
       "id": "C001-TS-1264",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1174,
+      "line": 1217,
       "title": "A missing directory is a usage error",
       "content_hash": "sha256:45391badd3c254f017d165d2fb5c66f6814c20819a950f163387d038836ba5e1"
     },
@@ -17320,7 +17320,7 @@
       "id": "C001-TS-1265",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1262,
+      "line": 1305,
       "title": "Most recent session of the folder is continued",
       "content_hash": "sha256:4c74b518f70f0115f2788a14530f9f222623a438400f2407c5ef9f0e2887f95a"
     },
@@ -17328,7 +17328,7 @@
       "id": "C001-TS-1266",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1271,
+      "line": 1314,
       "title": "The working-directory flag decides which folder's session is continued",
       "content_hash": "sha256:6f8569d15e20131208cc1c7178d641f2327029c93903675f58b077e1e9a45d5e"
     },
@@ -17336,7 +17336,7 @@
       "id": "C001-TS-1267",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1282,
+      "line": 1325,
       "title": "Resume an older session by ID",
       "content_hash": "sha256:e4947567674a25ac3dee8200112b33740014d2cf949c45259217a65950b2f1a4"
     },
@@ -17344,7 +17344,7 @@
       "id": "C001-TS-1268",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1290,
+      "line": 1333,
       "title": "A session ID with path characters does not reach files outside the storage",
       "content_hash": "sha256:9ef239d0eb502b3b4fcc5992cc45051e0fd251f29eacf3b1db6036a836130ae5"
     },
@@ -17352,7 +17352,7 @@
       "id": "C001-TS-1269",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1314,
+      "line": 1357,
       "title": "Nothing to continue or resume",
       "content_hash": "sha256:280d3ae1f33396eb1e12f0ad83bd1608972cd5679a90c8e0870bf66ae3844759"
     },
@@ -17360,7 +17360,7 @@
       "id": "C001-TS-1270",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1329,
+      "line": 1372,
       "title": "A Claude Code session of the folder is not continued",
       "content_hash": "sha256:f75d64a6d2444059d3db191d3aa581f9be4812a14c75387f6f03f08e8dd3b687"
     },
@@ -17368,7 +17368,7 @@
       "id": "C001-TS-1271",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1341,
+      "line": 1384,
       "title": "Success results exit with 0",
       "content_hash": "sha256:ce017aab70e98553b3c770dd04f455f7a88fb1265f5b4b774833254ba4b93232"
     },
@@ -17376,7 +17376,7 @@
       "id": "C001-TS-1272",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1357,
+      "line": 1400,
       "title": "Error results exit with the failed-run status",
       "content_hash": "sha256:34990fec6d5daa9918cca89b08cac992fdb5c3b669418e23e928ff695fcb4866"
     },
@@ -17384,7 +17384,7 @@
       "id": "C001-TS-1273",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1370,
+      "line": 1413,
       "title": "A usage error and a failed run have different statuses",
       "content_hash": "sha256:542a23303f74f911de79effc553795f25ce12c736faefcafe9c99fe75ab49139"
     },
@@ -17392,7 +17392,7 @@
       "id": "C001-TS-1274",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1401,
+      "line": 1444,
       "title": "Warning and error in the text format",
       "content_hash": "sha256:fa48deff73c134203430b58a2af8e89952c4305f062fc379fcdb6ad5668bcc1a"
     },
@@ -17400,7 +17400,7 @@
       "id": "C001-TS-1275",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1423,
+      "line": 1466,
       "title": "A withheld-key notice goes to standard error",
       "content_hash": "sha256:421cd22e66adc3d15e5227de4f0387209c185b6b30766e61e3e209ffd5b4964d"
     },
@@ -17408,7 +17408,7 @@
       "id": "C001-TS-1276",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1435,
+      "line": 1478,
       "title": "Unattended run denies a call that needs approval",
       "content_hash": "sha256:d81e8c0050d31adcb92e0fb0ef91edf1ac3700d0ff80c4092f7c7bfcb7cb654c"
     },
@@ -17416,7 +17416,7 @@
       "id": "C001-TS-1277",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1445,
+      "line": 1488,
       "title": "A half-attached terminal counts as no terminal",
       "content_hash": "sha256:0c8ccb507cb9611c3a0735fac415418e98d187673c3d8fcb32cbb2e3d1fd733d"
     },
@@ -17424,7 +17424,7 @@
       "id": "C001-TS-1278",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1459,
+      "line": 1502,
       "title": "Piped \"y\" does not approve a call",
       "content_hash": "sha256:c0a378a51c2153f6d2aa48991c219568e691ef3b28ea0158782b61454025d2bf"
     },
@@ -17432,7 +17432,7 @@
       "id": "C001-TS-1279",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1467,
+      "line": 1510,
       "title": "Concurrent web calls are each denied",
       "content_hash": "sha256:f81157ee724d68d63922608eec0160af8c88f103804d6338f34f33d08aa60e4e"
     },
@@ -17440,7 +17440,7 @@
       "id": "C001-TS-1280",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1480,
+      "line": 1523,
       "title": "Termination during a running Bash command",
       "content_hash": "sha256:42173d3fd59b88eb63f145787a7e6fc16b75f038f77a8f9a9ff90e927b2b28aa"
     },
@@ -17448,7 +17448,7 @@
       "id": "C001-TS-1281",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1494,
+      "line": 1537,
       "title": "Termination while waiting for input",
       "content_hash": "sha256:67cb93d5bbdc320f94612f36cf7f03b045c444dd1eaf3a51dc65665a97a4e754"
     },
@@ -17456,7 +17456,7 @@
       "id": "C001-TS-1282",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1505,
+      "line": 1548,
       "title": "Usage errors end before any request",
       "content_hash": "sha256:118aee2f51d3bbd94b986bfd6923063529ab1b5cf77cf0edada10bde6884d9c4"
     },
@@ -17464,7 +17464,7 @@
       "id": "C001-TS-1283",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1545,
+      "line": 1588,
       "title": "Piped text is the prompt",
       "content_hash": "sha256:8eb17d3f20e9b5692af4f5657c47d221c1ecba5a721b22dccb400c486339f237"
     },
@@ -17472,7 +17472,7 @@
       "id": "C001-TS-1284",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1553,
+      "line": 1596,
       "title": "Piped input of exactly 10 485 760 bytes is accepted",
       "content_hash": "sha256:e0657f4dbb497ade06f846f307e47d7e477e1a5dd82ffce89a7ffc0ea814dfc3"
     },
@@ -17480,7 +17480,7 @@
       "id": "C001-TS-1285",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1563,
+      "line": 1606,
       "title": "Piped text, a blank line, then the prompt",
       "content_hash": "sha256:08c7f41538de73f8a65c7aebbeba6c57c4377271751b6206fcccf854e3141c17"
     },
@@ -17488,7 +17488,7 @@
       "id": "C001-TS-1286",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1569,
+      "line": 1612,
       "title": "Empty piped input leaves the prompt argument alone",
       "content_hash": "sha256:cf9bd7d691927db004c69a8dfcaaab32ae70e18f93de6965aa58497fba32efcc"
     },
@@ -17496,7 +17496,7 @@
       "id": "C001-TS-1287",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1579,
+      "line": 1622,
       "title": "One byte over the limit",
       "content_hash": "sha256:f098ea0c094cbda59346816d9d0e0fafed3854cc41e42d4603b05d0ee7b12591"
     },
@@ -17504,7 +17504,7 @@
       "id": "C001-TS-1288",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1587,
+      "line": 1630,
       "title": "An endless input stream ends with the same error",
       "content_hash": "sha256:1884653d7cbfcbb26bf90bf8c18d0b7295f96528c460b90b6a6775c141a64d66"
     },
@@ -17512,7 +17512,7 @@
       "id": "C001-TS-1289",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1598,
+      "line": 1641,
       "title": "Interrupt during a Bash command in a one-shot run",
       "content_hash": "sha256:e4d3578b0bc00922098b012910c54e928742944128435e4b4fde7eb9ffce0cf4"
     },
@@ -17520,7 +17520,7 @@
       "id": "C001-TS-1290",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1607,
+      "line": 1650,
       "title": "Interrupt while the model response streams",
       "content_hash": "sha256:e6ecfc2fdf45971de5b53c7b7e1d14aa87e2967773dc87231d39e5c96ebcdd9d"
     },
@@ -17528,7 +17528,7 @@
       "id": "C001-TS-1291",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1622,
+      "line": 1665,
       "title": "Interrupted turn then a follow-up in the same session",
       "content_hash": "sha256:6dbaacd20b30e1b9604be47b001d1283f1bf601ded247d3d15e5562b678a8f3e"
     },
@@ -17536,7 +17536,7 @@
       "id": "C001-TS-1292",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 107,
+      "line": 108,
       "title": "An error result writes nothing to standard output",
       "content_hash": "sha256:6629143b5edcb4de5088628ef24e252e869464f5abcd0e07bdb0ce82a498f350"
     },
@@ -17544,7 +17544,7 @@
       "id": "C001-TS-1293",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 218,
+      "line": 219,
       "title": "An error subtype is written with its errors list",
       "content_hash": "sha256:bb4a7445b38569225f129bccac671485dbefacbed066f3cf71671a9198020bdf"
     },
@@ -17552,7 +17552,7 @@
       "id": "C001-TS-1294",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 419,
+      "line": 420,
       "title": "Lines typed while a turn runs become later turns in entry order",
       "content_hash": "sha256:0670cd3bb4e0c66e5b50158ccd2abf588276f943c72f5caf293f0029e2f92961"
     },
@@ -17560,7 +17560,7 @@
       "id": "C001-TS-1295",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 430,
+      "line": 431,
       "title": "A typed-ahead \"exit\" ends the conversation after the running turn",
       "content_hash": "sha256:4a20c137879a81fc68adc1c75d74baec05048e49b79c60f4a89fba42a54145d1"
     },
@@ -17568,7 +17568,7 @@
       "id": "C001-TS-1296",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 489,
+      "line": 490,
       "title": "Concurrent approval requests are shown one at a time",
       "content_hash": "sha256:45f5efd43d0387b26ec50af7da58d25d6b689292ad94f84ce657b97961d86ab2"
     },
@@ -17576,7 +17576,7 @@
       "id": "C001-TS-1297",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 630,
+      "line": 631,
       "title": "A sensitive key in the local file alone raises the question",
       "content_hash": "sha256:5c967e4d7fbdf43d868e6741dd6a71c177da43e4d56cbf8b9b2c2794a0bf6672"
     },
@@ -17584,7 +17584,7 @@
       "id": "C001-TS-1298",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 638,
+      "line": 639,
       "title": "The question is asked at most once per run",
       "content_hash": "sha256:af0d3499757c7ae66a0356ca79ac9aaa2d9c4a3082625a73fc0b385453d80f6a"
     },
@@ -17592,7 +17592,7 @@
       "id": "C001-TS-1299",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 657,
+      "line": 658,
       "title": "A refusal (<answer>) is not remembered and the next run asks again",
       "content_hash": "sha256:37315473decf8c301c3169055f5623a5f3ea2b5520448b4741f7f858e317e2c8"
     },
@@ -17600,7 +17600,7 @@
       "id": "C001-TS-1300",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 712,
+      "line": 713,
       "title": "A sensitive key in the local file alone is withheld without a terminal",
       "content_hash": "sha256:f6638d7fa1b3af4ff473d5d559facbc57c9941e759de8794cc9acba2be6bcd15"
     },
@@ -17608,23 +17608,23 @@
       "id": "C001-TS-1301",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 738,
+      "line": 740,
       "title": "Approval prompt for a tool input holding <char>",
-      "content_hash": "sha256:d16eac4b29192e94bf5fa06dbd63147a701e1bbc9b3a328776d8f7af61d9825b"
+      "content_hash": "sha256:86b5dd5411572e2298da8015904d90f204e4771872766107e9e620f1e9bef4cd"
     },
     {
       "id": "C001-TS-1302",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 761,
+      "line": 764,
       "title": "A tool name is escaped too",
-      "content_hash": "sha256:30ae9e43b819158cf0516eca287f65af4b9bf68b251bd1a2c7dccf82003649f4"
+      "content_hash": "sha256:ba98f351b6114e4ff55c079cd59830ee124e9de58998234b2f6e2451c8528160"
     },
     {
       "id": "C001-TS-1303",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 770,
+      "line": 781,
       "title": "A folder path in the trust question is escaped",
       "content_hash": "sha256:839aac4dd3820ededbd6134bdfef4774c120a4cb9d5583bc47305e445e7f6698"
     },
@@ -17632,7 +17632,7 @@
       "id": "C001-TS-1304",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 778,
+      "line": 789,
       "title": "Ordinary characters next to the escaped ranges are shown unchanged",
       "content_hash": "sha256:75e8135bd4951ad93da389d6a355115fea5d2ebd3ee3def261929f0fab173a56"
     },
@@ -17640,7 +17640,7 @@
       "id": "C001-TS-1305",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1187,
+      "line": 1230,
       "title": "The variable selects a portable Git Bash",
       "content_hash": "sha256:7d85f67306ec71ac17678238bdb067b9263aa2708024cb024a679c799d54d19c"
     },
@@ -17648,7 +17648,7 @@
       "id": "C001-TS-1306",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1197,
+      "line": 1240,
       "title": "A variable naming no file gives the shell-not-found result naming it",
       "content_hash": "sha256:624586b46c2574db12e010e4af16a68e298524e1be8998cfba2c9c57a26d6133"
     },
@@ -17656,7 +17656,7 @@
       "id": "C001-TS-1307",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1206,
+      "line": 1249,
       "title": "<case>",
       "content_hash": "sha256:460ba2df54e11b79fcf4fe4af84dea6f89b7fbdc6fd6eccf57365939bec0dcd4"
     },
@@ -17664,7 +17664,7 @@
       "id": "C001-TS-1308",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1410,
+      "line": 1453,
       "title": "Report of an error result <case>",
       "content_hash": "sha256:7fc4e85129a68fac222057fc4f79f14605b2e5b1694312064b24fdb34e2f57b6"
     },
@@ -17672,7 +17672,7 @@
       "id": "C001-TS-1309",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1525,
+      "line": 1568,
       "title": "<case> is a usage error",
       "content_hash": "sha256:5a3dc8f3a96b87af20b9c7c8ea5482f830511f9fffc81772d4327f5e35008e33"
     },
@@ -17680,7 +17680,7 @@
       "id": "C001-TS-1310",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 438,
+      "line": 439,
       "title": "A line typed after a prompt answer, while the same turn runs, is queued again",
       "content_hash": "sha256:c2bba79857814290cca4fe600f3127216f120028e585d355da6e15ff1a643a99"
     },
@@ -17688,7 +17688,7 @@
       "id": "C001-TS-1311",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 963,
+      "line": 1006,
       "title": "A typed-ahead \"a\" never answers the approval prompt",
       "content_hash": "sha256:2cc4e6d82886c4b86630980cc4ffbbe4b412c4415729333ef066aab7f5ae1fac"
     },
@@ -17696,7 +17696,7 @@
       "id": "C001-TS-1312",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 974,
+      "line": 1017,
       "title": "A partial line typed before the approval prompt is discarded",
       "content_hash": "sha256:5caa55e17299ae24978f1532a0235818457e5e9bf5230bd5e73d5316e3c388ef"
     },
@@ -17704,7 +17704,7 @@
       "id": "C001-TS-1313",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 983,
+      "line": 1026,
       "title": "Input waiting before the trust question is discarded",
       "content_hash": "sha256:94f8e44c7b9d7c52339f8211bf8b0c540c1a63243ad9f6d7ce04617d5b44a307"
     },
@@ -17712,7 +17712,7 @@
       "id": "C001-TS-1314",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 997,
+      "line": 1040,
       "title": "The answer \"<answer>\" to the <prompt> stays out of the conversation",
       "content_hash": "sha256:ea4ac8db056a69a8a2f35bdf10029b243a9ec51c9f19b6cfbba3b85893210c32"
     },
@@ -17720,7 +17720,7 @@
       "id": "C001-TS-1316",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 536,
+      "line": 537,
       "title": "Allow always for a read outside the folder saves the shown file rule, never a working directory",
       "content_hash": "sha256:583ffde1dafd0b3c72bf10ebc117b1ee68c635a9c46d5b036f840a994cdc6282"
     },
@@ -17728,7 +17728,7 @@
       "id": "C001-TS-1317",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 551,
+      "line": 552,
       "title": "The prompt lists the update of <call>",
       "content_hash": "sha256:5777024ae8ed919de1f77aacf8444b5fb237fe39706da4894ed5e7688f028e0c"
     },
@@ -17736,7 +17736,7 @@
       "id": "C001-TS-1318",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 571,
+      "line": 572,
       "title": "The rule text of a shown update is escaped, the saved rule is not",
       "content_hash": "sha256:5ab2e51dac48bb11665b188e76cac7af3f6cbff2faf993b6dd0112f56602269a"
     },
@@ -17744,7 +17744,7 @@
       "id": "C001-TS-1319",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 721,
+      "line": 722,
       "title": "A folder trusted earlier keeps its sensitive keys in an unattended run",
       "content_hash": "sha256:252961ff8cd6827a9142db2cc8018951b8303ab40f65de198d709de60b6305f2"
     },
@@ -17752,23 +17752,23 @@
       "id": "C001-TS-1320",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 789,
+      "line": 801,
       "title": "A settings key name holding ESC is escaped in the skipped-entry warning",
-      "content_hash": "sha256:da3c909c94543d4d0935024633bbbf6a92dfc242ad39f7def32062dacfb9ebd5"
+      "content_hash": "sha256:4fb10505c52693681c55fbc45d633314382b8b365fb7835761a6d7b4a417011b"
     },
     {
       "id": "C001-TS-1321",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 799,
+      "line": 812,
       "title": "An error report on standard error is escaped while the json record keeps the raw text",
-      "content_hash": "sha256:9e82db9f1a0499b69c17253a10c99a9cb393c770746a53af41e5bfc6777fa7c9"
+      "content_hash": "sha256:ecd040e562b061b6a391a6259082d51202260ebb242212505c5e5760c1c19369"
     },
     {
       "id": "C001-TS-1322",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1228,
+      "line": 1271,
       "title": "WebFetch page request with OXIGENT_WEBFETCH_PROXY <state>",
       "content_hash": "sha256:c101515d0a12bfa91d6e3e8f57cff4b6a580911c65bd68e5ece65c8476ea27a7"
     },
@@ -17776,7 +17776,7 @@
       "id": "C001-TS-1323",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1248,
+      "line": 1291,
       "title": "A trusted project settings file cannot give the opt-in",
       "content_hash": "sha256:7d68d57ceba16022490a97cc3217e789c78a0d34273861289860258401cda453"
     },
@@ -17784,7 +17784,7 @@
       "id": "C001-TS-1324",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 446,
+      "line": 447,
       "title": "A line typed before a prompt of the running turn is discarded, a line typed after the answer is sent",
       "content_hash": "sha256:ab46a4d0695b053856da50c02967f0023584719fefa55927b89f9f1a14b08939"
     },
@@ -17792,7 +17792,7 @@
       "id": "C001-TS-1325",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1298,
+      "line": 1341,
       "title": "Resuming a session whose recorded folder was removed fails before any request",
       "content_hash": "sha256:e2416171fd615d3939f196458804678182d03725edc8b7f0756f740d4769fd68"
     },
@@ -17800,7 +17800,7 @@
       "id": "C001-TS-1326",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 816,
+      "line": 859,
       "title": "Result text that sets <state> is reset before the next approval prompt",
       "content_hash": "sha256:1ab9ddd45e3044a32b8c7e91d3d67b97cb1a03b287f46e1b91ff9156d8ca33b3"
     },
@@ -17808,7 +17808,7 @@
       "id": "C001-TS-1327",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 834,
+      "line": 877,
       "title": "The restore sequence comes before the type-ahead notice",
       "content_hash": "sha256:4ba827c6b4dbcf3b14a751a0ccfe71a5462b823d2089c1656825a1f9602a79fd"
     },
@@ -17816,7 +17816,7 @@
       "id": "C001-TS-1328",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 844,
+      "line": 887,
       "title": "The trust handler writes the restore sequence before the trust question",
       "content_hash": "sha256:8a60f9a76039ee3b06b4b7430584e03d59cfad0e2ad1b1a6bbd7471d73885a55"
     },
@@ -17824,7 +17824,7 @@
       "id": "C001-TS-1329",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 857,
+      "line": 900,
       "title": "Each later return to the input prompt writes the restore sequence",
       "content_hash": "sha256:35476b05079f8fa1214a30a0b5eae8717ca3197404435441d44c7ecaa712512d"
     },
@@ -17832,7 +17832,7 @@
       "id": "C001-TS-1330",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 866,
+      "line": 909,
       "title": "The restore sequence is written before exit with status <status>",
       "content_hash": "sha256:9e0f2d68b43df3d6eaca955a796689b16e13a2834ce5dc2b1eb30f82f3311b52"
     },
@@ -17840,7 +17840,7 @@
       "id": "C001-TS-1331",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 884,
+      "line": 927,
       "title": "A result text holding <char> writes the restore sequence <count> time(s)",
       "content_hash": "sha256:3bbe0c2d2fe1c24ef55c5358094f746bf46d79d7023d8481c61540538dc573ef"
     },
@@ -17848,7 +17848,7 @@
       "id": "C001-TS-1332",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 912,
+      "line": 955,
       "title": "Standard error that is not a terminal receives no restore sequence",
       "content_hash": "sha256:e05b4c2a30fc33378d175151a0bd47940fb5e143038ba1812dbc83130fbf5270"
     },
@@ -17856,7 +17856,7 @@
       "id": "C001-TS-1333",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 949,
+      "line": 992,
       "title": "Two approval prompts of one response each get the restore sequence",
       "content_hash": "sha256:b860ab85c82b2f250897cad4746fd5b1f1df7902abe791cbacd7d52c4fac108a"
     },
@@ -17864,7 +17864,7 @@
       "id": "C001-TS-1334",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1378,
+      "line": 1421,
       "title": "A proxy variable holding <value> ends the run with the start-error status before any request",
       "content_hash": "sha256:5b171f07aa928eba573c3dcb7977d765d2365d8e406af39be910089b34997cac"
     },
@@ -17872,7 +17872,7 @@
       "id": "C001-TS-1335",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
-      "line": 1112,
+      "line": 1155,
       "title": "An allowed-tools value with a star in its tool name is ignored with one warning",
       "content_hash": "sha256:79db4d649bed7c85f5dff26e2a365cd9434bd805c8d2826672bad1eff4fe1470"
     },
@@ -26208,12 +26208,52 @@
     },
     {
       "from": "C001-AC-1242.1",
+      "to": "C001-DOD-037",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
+      "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
       "to": "C001-IF-011",
       "relation": "references"
     },
     {
       "from": "C001-AC-1242.1",
+      "to": "C001-REQ-1242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
       "to": "C001-REQ-1248",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
+      "to": "C001-TC-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
+      "to": "C001-TS-1215",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
+      "to": "C001-TS-1223",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-1242.1",
+      "to": "C001-TS-1240",
       "relation": "references"
     },
     {
@@ -26280,6 +26320,11 @@
       "from": "C001-AC-1242.1",
       "to": "C001-TS-1321",
       "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-1242.1",
+      "to": "C001-TS-1328",
+      "relation": "references"
     },
     {
       "from": "C001-AC-1242.1",
@@ -32198,12 +32243,27 @@
     },
     {
       "from": "C001-DOD-037",
+      "to": "C001-REQ-1242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-037",
       "to": "C001-REQ-1244",
       "relation": "references"
     },
     {
       "from": "C001-DOD-037",
       "to": "C001-REQ-1248",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-037",
+      "to": "C001-TC-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-037",
+      "to": "C001-TS-1321",
       "relation": "references"
     },
     {
