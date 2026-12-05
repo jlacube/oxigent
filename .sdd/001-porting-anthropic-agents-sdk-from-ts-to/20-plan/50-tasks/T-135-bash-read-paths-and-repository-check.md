@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-05"
-status: todo
+status: done
 depends_on: [C001-T-134]
 implements: [C001-REQ-0730, C001-REQ-0734, C001-REQ-0735, C001-REQ-0736, C001-REQ-0738, C001-REQ-0740, C001-REQ-0742, C001-REQ-0749]
 satisfies_ac: [C001-AC-0730.1, C001-AC-0734.1, C001-AC-0735.1, C001-AC-0738.1, C001-AC-0742.1]
@@ -13,7 +13,7 @@ verified_by: [C001-TS-07521, C001-TS-07528, C001-TS-07529, C001-TS-07530, C001-T
 components: [C001-COMP-005, C001-COMP-012]
 risk_refs: [C001-RISK-006, C001-RISK-029, C001-RISK-031]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 377c966, completed_at: 2026-12-05, notes: "Done (377c966; CI green on the three platforms). Test-first on the code as built (Windows): TS-07521 rows 1-6 failed (asked, not denied), rows 7-8 already passed; TS-07528 rows 1-5, 7-10, 13-15 ran silently and rows 16-17 got suggestions (rows 6, 11, 12 already asked); TS-07529 all 5 rows already passed; TS-07530 rows 1, 2, 4 had no suggestion and row 3 lacked Edit(/src/out.txt); TS-07531 rows 1-4 and 6-12 ran silently, row 5 (sort -T /tmp) already asked since /tmp was read as an outside operand, rows 13-15 passed; TS-07532 rows 4-12 ran without the callback (rows 1-3 passed), but the red result of row 9 is invalid: the test removed GIT_DIR with env_unset, which applies after the env option (fixed before the fix ran); TS-07533: W/marker APPEARED and the callback was never asked (git -C x status ran silently); TS-07536 rows 1, 2, 4, 5 failed (row 1 created .claude), rows 3 and 6 passed; TS-0756 D-034 rows failed. The T-134 matcher module test now expects the Kind::FileTests entry of a plain [[ -f x ]] (still no construct). The repository check reads the file system only; the recording proxy saw no request in any TS-07532 row." }
 ---
 
 # C001-T-135 — Read-only Bash paths: hidden inputs, directory changes, option spellings, repository check and Windows names
