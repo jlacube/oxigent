@@ -287,8 +287,12 @@ mod tests {
         assert_eq!(kinds("echo ${x:='a[$(id)]'}")[0].0, Kind::Evaluating);
         assert_eq!(kinds("echo ${x:-y} $HOME")[0].0, Kind::Simple);
         assert_eq!(kinds("ls {PATH}>/dev/null")[0].0, Kind::Evaluating);
-        // No construct for a plain `[[ … ]]`.
-        assert_eq!(kinds("[[ -f Cargo.toml ]]"), []);
+        // No construct for a plain `[[ … ]]`: only its file-test operands, which no rule matches
+        // (§5 "File tests of `[[ … ]]`"; defect D-026).
+        assert_eq!(
+            kinds("[[ -f Cargo.toml ]]"),
+            [(Kind::FileTests, String::new())]
+        );
     }
 
     /// Literal words (§5 "Literal words"; defect D-025).

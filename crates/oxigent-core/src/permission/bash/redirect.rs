@@ -68,6 +68,13 @@ pub fn file_accesses(sub: &SubCommand) -> Vec<FileAccess> {
         && words.first().is_some_and(|w| w.text == "tee")
     {
         let mut options_done = false;
+        // A `tee` run by a bare `xargs` writes files that `xargs` reads from standard input
+        // (§4.6 "`tee` run by `xargs`"; defect D-026).
+        if sub.runs_under_xargs() {
+            out.push(FileAccess::Unresolvable {
+                target: "the operands that xargs reads".to_owned(),
+            });
+        }
         // A process substitution word is a pipe, not a file (§5 "Literal words"; D-025).
         for word in words[1..].iter().filter(|w| !w.substitution) {
             let text = word.text.as_str();

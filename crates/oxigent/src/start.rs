@@ -637,6 +637,9 @@ fn prepare_with(
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // The environment of the Bash tool's commands, for `CDPATH` and the repository check
+    // (C001-IF-011 §5; defects D-026, D-035).
+    let gate_engine = gate_engine.with_tool_env(subprocess_env.clone());
     // Windows: the Git Bash session query gives `HOME` and the mount table (C001-IF-011 §8;
     // defects D-021, D-022, D-038); it runs at the first Bash check that needs it.
     let gate_engine = if cfg!(windows) {

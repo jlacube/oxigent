@@ -2,6 +2,8 @@
 //! pointed at the mock Messages API server, scripted responses and the "echo" tool.
 #![allow(dead_code)]
 
+pub mod calls;
+
 use std::path::PathBuf;
 
 use futures_util::StreamExt;

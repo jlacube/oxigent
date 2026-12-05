@@ -191,7 +191,8 @@ impl Project {
             callback,
             diagnostics: diagnostics.clone(),
         })
-        .with_storage(self.storage.clone());
+        .with_storage(self.storage.clone())
+        .with_tool_env(opts.env.iter().map(|(k, v)| (k.into(), v.into())).collect());
         let warnings = seen.lock().unwrap().clone();
         Started {
             engine,
@@ -234,6 +235,8 @@ pub struct Opts {
     pub home: Option<PathBuf>,
     /// The shell session's `HOME` (`Some(None)`: unset); `None` takes `home` as it.
     pub shell_home: Option<Option<String>>,
+    /// The environment of the Bash tool's commands (C001-IF-001 §11): `CDPATH`, `GIT_DIR`.
+    pub env: Vec<(String, String)>,
     /// The bypass opt-in is not given (it is by default).
     pub no_opt_in: bool,
 }

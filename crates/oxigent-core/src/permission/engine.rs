@@ -28,6 +28,7 @@
 //! against the later steps nor the callback (C001-SPEC-STATES §3). Dispatch abandons the wait
 //! when the turn is interrupted or the query cancelled (C001-REQ-0755).
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
@@ -39,7 +40,7 @@ use oxigent_protocol::{
 use serde_json::Value;
 
 use super::bash::matcher::{all_approved, approved_by_rules, restriction_matches};
-use super::bash::model::Purpose;
+use super::bash::model::{Kind, Purpose, literal, path_literal};
 use super::bash::readonly::{is_network_git, is_unc, read_only_operands};
 use super::bash::redirect::{Access, FileAccess, file_accesses};
 use super::bash::{Analysis, SubCommand, analyse};
@@ -207,6 +208,203 @@ struct Shared {
     mode_change: Mutex<Option<PermissionMode>>,
     /// The Git Bash session query (Windows; C001-IF-011 §8 "Git Bash paths without a drive").
     query: Option<Arc<SessionQuery>>,
+    /// The environment of the Bash tool's commands (C001-IF-001 §11): `CDPATH` for directory
+    /// changes, `GIT_DIR` and `GIT_COMMON_DIR` for the repository check (C001-IF-011 §5).
+    tool_env: Arc<Vec<(OsString, OsString)>>,
+}
+
+/// What a Bash check knows of the tool's shell session.
+struct Shell {
+    /// Its paths: the Windows session query's output.
+    paths: Session,
+    /// The directory the command starts in (C001-IF-011 §5 "Directory changes" item 1).
+    start: PathBuf,
+    /// The environment of its commands (C001-IF-001 §11).
+    env: Arc<Vec<(OsString, OsString)>>,
+}
+
+/// The possible directories of one subcommand (C001-IF-011 §5 "Directory changes").
+#[derive(Debug, Clone, Default)]
+struct Dirs {
+    /// The directories the shell can be in when it runs; `None` when one cannot be resolved.
+    possible: Option<Vec<PathBuf>>,
+    /// Not a directory change, or one whose target can be resolved.
+    change_ok: bool,
+    /// Every `[[ … ]]` file test of the command is literal and inside.
+    tests_ok: bool,
+    /// The command has a redirection or `tee` target named `HEAD` (§5 "Repository check" item 6).
+    head_target: bool,
+}
+
+/// Whether `name` is `wanted` under the case rule of the platform (C001-IF-011 §6): without
+/// regard to case on Windows and macOS (the stricter outcome), exactly elsewhere.
+fn same_name(name: &str, wanted: &str) -> bool {
+    if cfg!(any(windows, target_os = "macos")) {
+        name.eq_ignore_ascii_case(wanted)
+    } else {
+        name == wanted
+    }
+}
+
+/// The entry `name` of `dir`: `Ok(None)` when it does not exist, `Err` when it cannot be read.
+fn entry(dir: &Path, name: &str) -> Result<Option<std::fs::Metadata>, ()> {
+    match std::fs::symlink_metadata(dir.join(name)) {
+        Ok(meta) => Ok(Some(meta)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(_) => Err(()),
+    }
+}
+
+/// Items 3 to 5 of C001-IF-011 §5 "Repository check" from `start` (defect D-035): `false` when
+/// a folder on the way can be a bare repository, the repository found through a `.git` entry has
+/// a git or common directory outside a `.git` component, is a partial clone or includes other
+/// files, or a file of these items cannot be read; `true` when the walk reaches the root.
+fn repository_walk(start: &Path) -> bool {
+    let mut dir = Some(start);
+    while let Some(current) = dir {
+        let named_git = current
+            .file_name()
+            .is_some_and(|n| same_name(&n.to_string_lossy(), ".git"));
+        // `.git` before the directory itself.
+        let found = if named_git {
+            match entry(current, "HEAD") {
+                Ok(Some(_)) => Some(current.to_path_buf()),
+                Ok(None) => None,
+                Err(()) => return false,
+            }
+        } else {
+            None
+        };
+        let found = match found {
+            Some(git_dir) => Some(Ok(git_dir)),
+            None => match entry(current, ".git") {
+                Err(()) => return false,
+                Ok(None) => None,
+                Ok(Some(meta)) if meta.file_type().is_symlink() => Some(Ok(current.join(".git"))),
+                Ok(Some(meta)) if meta.is_file() => Some(gitdir_of_file(&current.join(".git"))),
+                Ok(Some(_)) => match entry(&current.join(".git"), "HEAD") {
+                    Ok(Some(_)) => Some(Ok(current.join(".git"))),
+                    // A `.git` directory without `HEAD` does not end the walk (critic CR-84).
+                    Ok(None) => None,
+                    Err(()) => return false,
+                },
+            },
+        };
+        match found {
+            Some(Ok(git_dir)) => return git_dir_passes(&git_dir),
+            Some(Err(())) => return false,
+            None => {}
+        }
+        match entry(current, "HEAD") {
+            Ok(Some(_)) | Err(()) => return false,
+            Ok(None) => {}
+        }
+        dir = current.parent();
+    }
+    true
+}
+
+/// The git directory that a `.git` file's `gitdir:` line names, relative to the file's directory
+/// when relative (item 4).
+fn gitdir_of_file(file: &Path) -> Result<PathBuf, ()> {
+    let text = std::fs::read_to_string(file).map_err(|_| ())?;
+    let line = text
+        .lines()
+        .find_map(|l| l.strip_prefix("gitdir:"))
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .ok_or(())?;
+    let named = PathBuf::from(line);
+    Ok(if named.is_absolute() {
+        named
+    } else {
+        file.parent().map_or(named.clone(), |d| d.join(&named))
+    })
+}
+
+/// Items 4 and 5 for the git directory `git_dir` and its common directory.
+fn git_dir_passes(git_dir: &Path) -> bool {
+    let common = match std::fs::read_to_string(git_dir.join("commondir")) {
+        Ok(text) => {
+            let named = PathBuf::from(text.trim());
+            Some(if named.is_absolute() {
+                named
+            } else {
+                git_dir.join(named)
+            })
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(_) => return false,
+    };
+    std::iter::once(git_dir.to_path_buf())
+        .chain(common)
+        .all(|dir| below_git_component(&dir) && no_promisor_or_include(&dir))
+}
+
+/// Whether both forms of `dir` hold a component named `.git` (item 4).
+fn below_git_component(dir: &Path) -> bool {
+    let forms = forms(dir, dir);
+    std::iter::once(forms.lexical())
+        .chain(forms.resolved())
+        .all(|text| text.split('/').any(|c| same_name(c, ".git")))
+}
+
+/// Item 5: no `promisor`, `partialclone` or `[include` in `config` or `config.worktree`, compared
+/// without regard to case, and no `*.promisor` file in `objects/pack/`; an unreadable one fails.
+fn no_promisor_or_include(dir: &Path) -> bool {
+    for name in ["config", "config.worktree"] {
+        match std::fs::read(dir.join(name)) {
+            Ok(bytes) => {
+                let text = String::from_utf8_lossy(&bytes).to_lowercase();
+                if ["promisor", "partialclone", "[include"]
+                    .iter()
+                    .any(|w| text.contains(w))
+                {
+                    return false;
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => return false,
+        }
+    }
+    match std::fs::read_dir(dir.join("objects").join("pack")) {
+        Ok(entries) => {
+            for entry in entries {
+                let Ok(entry) = entry else {
+                    return false;
+                };
+                if entry
+                    .file_name()
+                    .to_string_lossy()
+                    .to_lowercase()
+                    .ends_with(".promisor")
+                {
+                    return false;
+                }
+            }
+            true
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => true,
+        Err(_) => false,
+    }
+}
+
+/// The words of a directory change (`cd`, `pushd`, `popd`, `chdir`) after §4.3, as literal
+/// text where they are literal (C001-IF-011 §5 "Directory changes" item 2); `None` for any other
+/// subcommand. A word that is not literal is kept as written, so that its target cannot be
+/// resolved.
+fn change_words(sub: &SubCommand) -> Option<Vec<String>> {
+    if sub.kind != Kind::Simple && sub.kind != Kind::Evaluating {
+        return None;
+    }
+    let words = sub.stripped(Purpose::Restriction)?;
+    let name = literal(&words.first()?.text)?;
+    if !matches!(name.as_str(), "cd" | "pushd" | "popd" | "chdir") {
+        return None;
+    }
+    let mut out: Vec<String> = words.iter().map(|w| w.text.clone()).collect();
+    out[0] = name;
+    Some(out)
 }
 
 /// What a check knows of the shell session's paths.
@@ -243,6 +441,7 @@ impl PermissionEngine {
                 failed: Mutex::new(Vec::new()),
                 mode_change: Mutex::new(None),
                 query: None,
+                tool_env: Arc::default(),
             }),
         }
     }
@@ -250,8 +449,7 @@ impl PermissionEngine {
     /// The engine saving file-destination updates under `storage` (C001-REQ-0759, C001-REQ-0760).
     #[must_use]
     pub fn with_storage(self, storage: PathBuf) -> Self {
-        let query = self.shared.query.clone();
-        self.rebuilt(Some(storage), query)
+        self.rebuilt(|s| s.storage = Some(storage))
     }
 
     /// The engine using `query` for Git Bash paths without a drive and for `HOME` on Windows
@@ -259,26 +457,35 @@ impl PermissionEngine {
     /// output: such paths, and `~` words unless `shell_home` is configured, cannot be resolved.
     #[must_use]
     pub fn with_session_query(self, query: Arc<SessionQuery>) -> Self {
-        let storage = self.shared.storage.clone();
-        self.rebuilt(storage, Some(query))
+        self.rebuilt(|s| s.query = Some(query))
     }
 
-    fn rebuilt(self, storage: Option<PathBuf>, query: Option<Arc<SessionQuery>>) -> Self {
-        let current = Arc::clone(&self.snapshot());
+    /// The engine reading `env`, the environment of the Bash tool's commands (C001-IF-001 §11),
+    /// for `CDPATH` and the repository check (C001-IF-011 §5; defects D-026, D-035).
+    #[must_use]
+    pub fn with_tool_env(self, env: Vec<(OsString, OsString)>) -> Self {
+        self.rebuilt(|s| s.tool_env = Arc::new(env))
+    }
+
+    fn rebuilt(self, change: impl FnOnce(&mut Shared)) -> Self {
+        let mut shared = Shared {
+            current: RwLock::new(Arc::clone(&self.snapshot())),
+            storage: self.shared.storage.clone(),
+            failed: Mutex::new(Vec::new()),
+            mode_change: Mutex::new(None),
+            query: self.shared.query.clone(),
+            tool_env: Arc::clone(&self.shared.tool_env),
+        };
+        change(&mut shared);
         Self {
-            shared: Arc::new(Shared {
-                current: RwLock::new(current),
-                storage,
-                failed: Mutex::new(Vec::new()),
-                mode_change: Mutex::new(None),
-                query,
-            }),
+            shared: Arc::new(shared),
         }
     }
 
-    /// What a check knows of the session's paths now.
-    fn session(&self) -> Session {
-        if cfg!(windows) {
+    /// What a Bash check knows of the tool's shell session now, the command starting in `start`
+    /// (the primary working directory when `None`).
+    fn shell(&self, inner: &Inner, start: Option<PathBuf>) -> Shell {
+        let paths = if cfg!(windows) {
             Session::Windows(
                 self.shared
                     .query
@@ -288,6 +495,11 @@ impl PermissionEngine {
             )
         } else {
             Session::Native
+        };
+        Shell {
+            paths,
+            start: start.unwrap_or_else(|| inner.config.cwd.clone()),
+            env: Arc::clone(&self.shared.tool_env),
         }
     }
 
@@ -498,17 +710,25 @@ impl PermissionEngine {
     /// callback context. Reads the file system (path forms); call it off the async threads.
     #[must_use]
     pub fn decide(&self, tool_name: &str, input: &Value) -> Outcome {
-        self.snapshot()
-            .decide(tool_name, input, Steps::All, &self.session())
+        self.decide_in(tool_name, input, None)
+    }
+
+    /// [`PermissionEngine::decide`] for a Bash command that starts in `start`, the Bash tool's
+    /// session directory (C001-IF-011 §5 "Directory changes" item 1; defect D-026); the primary
+    /// working directory when `None`.
+    #[must_use]
+    pub fn decide_in(&self, tool_name: &str, input: &Value, start: Option<PathBuf>) -> Outcome {
+        let inner = self.snapshot();
+        let shell = self.shell(&inner, start);
+        inner.decide(tool_name, input, Steps::All, &shell)
     }
 
     /// Step 1 only, for a changed input (C001-REQ-0767): the denial reason, if any.
     #[must_use]
     pub fn deny_reason(&self, tool_name: &str, input: &Value) -> Option<String> {
-        match self
-            .snapshot()
-            .decide(tool_name, input, Steps::DenyOnly, &self.session())
-        {
+        let inner = self.snapshot();
+        let shell = self.shell(&inner, None);
+        match inner.decide(tool_name, input, Steps::DenyOnly, &shell) {
             Outcome::Deny(reason) => Some(reason),
             _ => None,
         }
@@ -686,7 +906,7 @@ fn bash_rule(spec: Option<&str>) -> String {
 }
 
 impl Inner {
-    fn decide(&self, tool_name: &str, input: &Value, steps: Steps, session: &Session) -> Outcome {
+    fn decide(&self, tool_name: &str, input: &Value, steps: Steps, shell: &Shell) -> Outcome {
         let mode = self.config.mode.current();
         let mut bash = None;
         let outcome = match tool_name {
@@ -707,7 +927,7 @@ impl Inner {
             }
             "Bash" => match input["command"].as_str() {
                 Some(command) => {
-                    let (outcome, parts) = self.bash_call(command, &mode, steps, session);
+                    let (outcome, parts) = self.bash_call(command, &mode, steps, shell);
                     bash = Some(parts);
                     outcome
                 }
@@ -919,11 +1139,77 @@ impl Inner {
             .collect()
     }
 
-    /// Whether `sub` is approved by an allow rule or the read-only set.
-    fn sub_approved(&self, sub: &SubCommand, allow: &[Option<&str>], session: &Session) -> bool {
+    /// Whether `sub` is approved by an allow rule or the read-only set: a directory change whose
+    /// target cannot be resolved, or any subcommand of a command whose `[[ … ]]` file test is not
+    /// inside, is not read-only (C001-IF-011 §5; defect D-026); a read-only `git` subcommand also
+    /// passes the repository check (§5 "Repository check"; defect D-035).
+    fn sub_approved(
+        &self,
+        sub: &SubCommand,
+        allow: &[Option<&str>],
+        shell: &Shell,
+        dirs: &Dirs,
+    ) -> bool {
         approved_by_rules(sub, allow)
-            || read_only_operands(sub)
-                .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p, session)))
+            || (dirs.change_ok
+                && dirs.tests_ok
+                && read_only_operands(sub)
+                    .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p, shell, dirs)))
+                && self.repository_check(sub, shell, dirs))
+    }
+
+    /// Items 1, 2 and 6 of C001-IF-011 §5 "Repository check" for a `git` subcommand (true for
+    /// any other subcommand), then the walk of items 3 to 5 from each start directory in both
+    /// forms (defect D-035). Reads the file system; starts no process.
+    fn repository_check(&self, sub: &SubCommand, shell: &Shell, dirs: &Dirs) -> bool {
+        let Some(words) = sub.stripped(Purpose::Approval) else {
+            return true;
+        };
+        let texts: Vec<String> = words.iter().filter_map(|w| path_literal(&w.text)).collect();
+        if texts.first().map(String::as_str) != Some("git") {
+            return true;
+        }
+        // Item 1: git takes the repository from these without a walk.
+        if shell
+            .env
+            .iter()
+            .any(|(k, _)| k == "GIT_DIR" || k == "GIT_COMMON_DIR")
+        {
+            return false;
+        }
+        // Item 6: a write named `HEAD` in the same command.
+        if dirs.head_target {
+            return false;
+        }
+        // Item 2: the possible directories, each changed by the `-C` options in order.
+        let Some(possible) = &dirs.possible else {
+            return false;
+        };
+        let mut starts = possible.clone();
+        let mut args = texts[1..].iter();
+        while let Some(arg) = args.next() {
+            if !arg.starts_with('-') {
+                break;
+            }
+            if arg == "-C" {
+                let Some(path) = args.next().and_then(|v| self.word_path(v, shell)) else {
+                    return false;
+                };
+                starts = starts
+                    .into_iter()
+                    .map(|dir| match &path {
+                        Ok(absolute) => absolute.clone(),
+                        Err(relative) => dir.join(relative),
+                    })
+                    .collect();
+            }
+        }
+        starts.iter().all(|start| {
+            let forms = forms(start, &self.config.cwd);
+            std::iter::once(forms.lexical())
+                .chain(forms.resolved())
+                .all(|text| repository_walk(Path::new(text)))
+        })
     }
 
     /// Whether the Bash `command` needs the session query to be checked (C001-IF-011 §8 "Git
@@ -951,7 +1237,7 @@ impl Inner {
         command: &str,
         mode: &PermissionMode,
         steps: Steps,
-        session: &Session,
+        shell: &Shell,
     ) -> (Outcome, BashParts) {
         let analysis = analyse(command);
         let mut parts = BashParts {
@@ -972,30 +1258,76 @@ impl Inner {
             let denied = format!("denied by the rule {}", bash_rule(spec.as_deref()));
             return (Outcome::Deny(denied), parts);
         }
-        // File accesses of redirections and `tee`, each decided as a Read or Edit call.
+        // The possible directories of each subcommand, and the `[[ … ]]` file tests (§5
+        // "Directory changes", "File tests of `[[ … ]]`"; D-026).
+        let dirs: Vec<Dirs> = match &analysis {
+            Analysis::Parsed(subs) => {
+                let mut dirs = self.directories(subs, shell);
+                let tests_ok = subs.iter().zip(&dirs).all(|(s, d)| {
+                    s.kind != Kind::FileTests
+                        || s.words.iter().all(|w| {
+                            path_literal(&w.text).is_some_and(|p| self.operand_inside(&p, shell, d))
+                        })
+                });
+                // §5 "Repository check" item 6: a redirection or `tee` target named `HEAD`.
+                let head_target = subs.iter().flat_map(file_accesses).any(|a| match a {
+                    FileAccess::Path { path, .. } => path
+                        .rsplit(['/', '\\'])
+                        .next()
+                        .is_some_and(|name| same_name(name, "HEAD")),
+                    FileAccess::Unresolvable { .. } => false,
+                });
+                for d in &mut dirs {
+                    d.tests_ok = tests_ok;
+                    d.head_target = head_target;
+                }
+                dirs
+            }
+            Analysis::Unparseable => Vec::new(),
+        };
+        let dirs_of = |sub: &SubCommand| -> Dirs {
+            match &analysis {
+                Analysis::Parsed(subs) => subs
+                    .iter()
+                    .position(|s| std::ptr::eq(s, sub))
+                    .and_then(|i| dirs.get(i).cloned())
+                    .unwrap_or_default(),
+                Analysis::Unparseable => Dirs::default(),
+            }
+        };
+        // File accesses of redirections and `tee`, each decided as a Read or Edit call; a
+        // relative target once per possible directory.
         let mut files = Outcome::Allow;
         if let Analysis::Parsed(subs) = &analysis {
-            for access in subs.iter().flat_map(file_accesses) {
-                // A `~` target under an unusable `HOME` cannot be resolved (§8 "`~` in Bash
-                // words" item 5; D-022).
+            for (access, sub_dirs) in subs
+                .iter()
+                .zip(&dirs)
+                .flat_map(|(s, d)| file_accesses(s).into_iter().map(move |a| (a, d)))
+            {
+                // A target whose file §8 cannot determine (a `~` under an unusable `HOME`, D-022;
+                // a relative target after a change that cannot be resolved, D-026).
                 let resolved = match access {
-                    FileAccess::Path { path, access } => match self.operand_path(&path, session) {
-                        Some(resolved) => Ok((resolved, access)),
-                        None => Err(path),
-                    },
+                    FileAccess::Path { path, access } => {
+                        match self.operand_paths(&path, shell, sub_dirs) {
+                            Some(paths) => Ok((paths, access)),
+                            None => Err(path),
+                        }
+                    }
                     FileAccess::Unresolvable { target } => Err(target),
                 };
                 let outcome = match resolved {
-                    Ok((path, access)) => {
+                    Ok((paths, access)) => {
                         let kinds: &[FileKind] = match access {
                             Access::Read => &[FileKind::Read],
                             Access::Write => &[FileKind::Write],
                             Access::ReadWrite => &[FileKind::Read, FileKind::Write],
                         };
                         let mut strictest = Outcome::Allow;
-                        for kind in kinds {
+                        for (path, kind) in
+                            paths.iter().flat_map(|p| kinds.iter().map(move |k| (p, k)))
+                        {
                             let check =
-                                self.file_access(*kind, &path, mode, &Bare::default(), steps);
+                                self.file_access(*kind, path, mode, &Bare::default(), steps);
                             // §9 "Excluded Bash calls": a target that an ask rule or a protected
                             // path sent to the ask outcome.
                             if let Outcome::Ask(context) = &check
@@ -1059,10 +1391,9 @@ impl Inner {
             let allow = self.bash_specs(RuleBehavior::Allow);
             let allow = spec_refs(&allow);
             if let Analysis::Parsed(subs) = &analysis {
-                for sub in subs
-                    .iter()
-                    .filter(|s| s.needs_approval() && !self.sub_approved(s, &allow, session))
-                {
+                for sub in subs.iter().filter(|s| {
+                    s.needs_approval() && !self.sub_approved(s, &allow, shell, &dirs_of(s))
+                }) {
                     if let Some(text) = sub.matching_text(Purpose::Approval)
                         && !parts.unapproved.contains(&text)
                     {
@@ -1070,7 +1401,9 @@ impl Inner {
                     }
                 }
             }
-            if all_approved(&analysis, |sub| self.sub_approved(sub, &allow, session)) {
+            if all_approved(&analysis, |sub| {
+                self.sub_approved(sub, &allow, shell, &dirs_of(sub))
+            }) {
                 Outcome::Allow
             } else {
                 match &analysis {
@@ -1097,8 +1430,8 @@ impl Inner {
 
     /// The shell session's `HOME` (C001-IF-011 §8 "`~` in Bash words" item 3): the configured
     /// value, else on Windows the `HOME` record of the session query; `None` when unusable.
-    fn shell_home(&self, session: &Session) -> Option<String> {
-        let home = match (&self.config.shell_home, session) {
+    fn shell_home(&self, shell: &Shell) -> Option<String> {
+        let home = match (&self.config.shell_home, &shell.paths) {
             (Some(home), _) => Some(home.clone()),
             (None, Session::Windows(Some(paths))) => paths.home.clone(),
             (None, _) => None,
@@ -1106,41 +1439,163 @@ impl Inner {
         home.filter(|h| usable_home(h))
     }
 
-    /// A Bash path word, as [`path_literal`](super::bash::model::path_literal) gives it, as a
-    /// path: a leading `~` is the session's `HOME` (`None` when that is unusable; C001-IF-011 §8
-    /// "`~` in Bash words"); on Windows, a Git Bash path without a drive maps through the
-    /// session's mount table (`None` without one; "Git Bash paths without a drive") and a drive
-    /// form to its drive; relative to the primary working directory.
-    fn operand_path(&self, operand: &str, session: &Session) -> Option<PathBuf> {
+    /// A Bash path word, as [`path_literal`](super::bash::model::path_literal) gives it, as an
+    /// absolute path, or `Err` with its relative path: a leading `~` is the session's `HOME`
+    /// (C001-IF-011 §8 "`~` in Bash words"); on Windows, a Git Bash path without a drive maps
+    /// through the session's mount table ("Git Bash paths without a drive") and a drive form to
+    /// its drive. `None` when §8 cannot determine its file.
+    fn word_path(&self, operand: &str, shell: &Shell) -> Option<Result<PathBuf, PathBuf>> {
         let text = match operand.strip_prefix('~') {
-            Some(rest) => format!("{}{rest}", self.shell_home(session)?),
+            Some(rest) => format!("{}{rest}", self.shell_home(shell)?),
             None => operand.to_owned(),
         };
-        if let Session::Windows(paths) = session
+        if let Session::Windows(paths) = &shell.paths
             && needs_table(&text)
         {
-            return paths.as_ref()?.map(&text).map(PathBuf::from);
+            return paths.as_ref()?.map(&text).map(|p| Ok(PathBuf::from(p)));
         }
         let path = PathBuf::from(native(&text));
         Some(if path.is_absolute() {
-            path
+            Ok(path)
         } else {
-            self.config.cwd.join(path)
+            Err(path)
         })
     }
 
-    /// Whether a Bash path operand lies inside the working directories; one that cannot be
-    /// resolved counts as outside (C001-IF-011 §8 "`~` in Bash words" item 5).
-    fn operand_inside(&self, operand: &str, session: &Session) -> bool {
+    /// A Bash path word as the paths it can name: an absolute path once, a relative one against
+    /// each possible directory (C001-IF-011 §5 "Directory changes" item 5; defect D-026). `None`
+    /// when §8 cannot determine its file, or it is relative and a possible directory cannot be
+    /// resolved.
+    fn operand_paths(&self, operand: &str, shell: &Shell, dirs: &Dirs) -> Option<Vec<PathBuf>> {
+        match self.word_path(operand, shell)? {
+            Ok(path) => Some(vec![path]),
+            Err(relative) => Some(
+                dirs.possible
+                    .as_ref()?
+                    .iter()
+                    .map(|d| d.join(&relative))
+                    .collect(),
+            ),
+        }
+    }
+
+    /// Whether a Bash path operand lies inside the working directories against each possible
+    /// directory; one that cannot be resolved counts as outside (C001-IF-011 §8 "`~` in Bash
+    /// words" item 5, §5 "Directory changes" item 5).
+    fn operand_inside(&self, operand: &str, shell: &Shell, dirs: &Dirs) -> bool {
         // A `~` under a UNC `HOME` gives a UNC path, excluded on Windows as written ones are (§5).
         let unc_home = cfg!(windows)
             && operand.starts_with('~')
-            && self.shell_home(session).as_deref().is_some_and(is_unc);
+            && self.shell_home(shell).as_deref().is_some_and(is_unc);
         !unc_home
-            && self.operand_path(operand, session).is_some_and(|path| {
-                let forms = forms(&path, &self.config.cwd);
-                self.config.dirs.contains(&forms, case_rule_at(&path))
+            && self
+                .operand_paths(operand, shell, dirs)
+                .is_some_and(|paths| {
+                    paths.iter().all(|path| {
+                        let forms = forms(path, &self.config.cwd);
+                        self.config.dirs.contains(&forms, case_rule_at(path))
+                    })
+                })
+    }
+
+    /// The possible directories of each subcommand of `subs` (C001-IF-011 §5 "Directory
+    /// changes"; defect D-026): the start directory, the target of each directory change before
+    /// it in the text, and the target of each change in a loop or function body. Also whether
+    /// each subcommand that is a directory change has a target that can be resolved.
+    fn directories(&self, subs: &[SubCommand], shell: &Shell) -> Vec<Dirs> {
+        let cdpath = shell
+            .env
+            .iter()
+            .any(|(k, v)| k == "CDPATH" && !v.is_empty());
+        let mut changes: Vec<(usize, bool, Option<PathBuf>)> = Vec::new();
+        for (i, sub) in subs.iter().enumerate() {
+            let Some(words) = change_words(sub) else {
+                continue;
+            };
+            let prior = !changes.is_empty();
+            let target = self.change_target(&words, sub.in_body || prior, cdpath, shell);
+            changes.push((i, sub.in_body, target));
+        }
+        subs.iter()
+            .enumerate()
+            .map(|(j, _)| {
+                let mut possible = Some(vec![shell.start.clone()]);
+                for (i, in_body, target) in &changes {
+                    if *i < j || *in_body {
+                        match (target, possible.as_mut()) {
+                            (Some(t), Some(list)) => {
+                                if !list.contains(t) {
+                                    list.push(t.clone());
+                                }
+                            }
+                            _ => possible = None,
+                        }
+                    }
+                }
+                let change_ok = changes
+                    .iter()
+                    .find(|(i, _, _)| *i == j)
+                    .is_none_or(|(_, _, t)| t.is_some());
+                Dirs {
+                    possible,
+                    change_ok,
+                    tests_ok: true,
+                    head_target: false,
+                }
             })
+            .collect()
+    }
+
+    /// The target of a directory change with the words `words` after its command name (§5
+    /// "Directory changes" item 3), `None` when it cannot be resolved.
+    fn change_target(
+        &self,
+        words: &[String],
+        after_change: bool,
+        cdpath: bool,
+        shell: &Shell,
+    ) -> Option<PathBuf> {
+        let (name, args) = words.split_first()?;
+        if name == "popd" {
+            return None;
+        }
+        let mut operands = Vec::new();
+        let mut options_done = false;
+        for arg in args {
+            if options_done {
+                operands.push(arg.as_str());
+            } else if arg == "--" {
+                options_done = true;
+            } else if matches!(arg.as_str(), "-L" | "-P" | "-e") {
+            } else if arg.starts_with('-') || arg.starts_with('+') {
+                // `-`, `-N`, `+N`, `-@` and any other option.
+                return None;
+            } else {
+                operands.push(arg.as_str());
+            }
+        }
+        let operand = match operands.as_slice() {
+            [] if name == "pushd" => return None,
+            [] => "~",
+            [one] => one,
+            _ => return None,
+        };
+        let literal = super::bash::model::path_literal(operand)?;
+        let target = match self.word_path(&literal, shell)? {
+            Ok(path) => path,
+            Err(relative) => {
+                let first = relative.components().next();
+                let dotted = matches!(
+                    first,
+                    Some(std::path::Component::CurDir | std::path::Component::ParentDir)
+                );
+                if (cdpath && !dotted) || after_change {
+                    return None;
+                }
+                shell.start.join(relative)
+            }
+        };
+        target.is_dir().then_some(target)
     }
 
     /// Steps 1 to 6 for any other tool: bare rules and `param:value` rules (C001-REQ-0724).
@@ -1308,9 +1763,12 @@ impl PermissionGate for PermissionEngine {
             let decide = engine.clone();
             let tool = request.tool_name.clone();
             let input = request.input.clone();
-            let outcome = tokio::task::spawn_blocking(move || decide.decide(&tool, &input))
-                .await
-                .unwrap_or_else(|_| Outcome::Deny("the permission check failed".to_owned()));
+            // A Bash command starts in the tool's session directory (D-026).
+            let start = request.start_dir.clone();
+            let outcome =
+                tokio::task::spawn_blocking(move || decide.decide_in(&tool, &input, start))
+                    .await
+                    .unwrap_or_else(|_| Outcome::Deny("the permission check failed".to_owned()));
             match outcome {
                 Outcome::Allow => GateDecision::Allow {
                     updated_input: None,
@@ -1600,5 +2058,160 @@ mod tests {
         );
         let rules = accepted(&e, "Read", &read(&balanced));
         assert!(rules[0].ends_with("/a(1).txt)"), "{rules:?}");
+    }
+
+    /// The possible directories per directory-change form (C001-IF-011 §5 "Directory changes";
+    /// defect D-026): `None` where one cannot be resolved.
+    #[test]
+    fn possible_directories_per_change_form() {
+        let w = project("dirs");
+        std::fs::create_dir_all(w.join("src")).unwrap();
+        std::fs::create_dir_all(w.join("docs")).unwrap();
+        let e = engine(&w, &[]);
+        let possible = |command: &str, env: &[(&str, &str)]| -> Vec<Option<Vec<PathBuf>>> {
+            let Analysis::Parsed(subs) = analyse(command) else {
+                panic!("{command} parses");
+            };
+            let e = e.clone().with_tool_env(
+                env.iter()
+                    .map(|(k, v)| (OsString::from(k), OsString::from(v)))
+                    .collect(),
+            );
+            let inner = e.snapshot();
+            let shell = e.shell(&inner, None);
+            inner
+                .directories(&subs, &shell)
+                .into_iter()
+                .map(|d| d.possible)
+                .collect()
+        };
+        let both = Some(vec![w.clone(), w.join("src")]);
+        assert_eq!(
+            possible("cd src && ls", &[]),
+            [Some(vec![w.clone()]), both.clone()]
+        );
+        assert_eq!(
+            possible("cd src; ls", &[]),
+            [Some(vec![w.clone()]), both.clone()]
+        );
+        assert_eq!(
+            possible("cd ./src || ls", &[]),
+            [
+                Some(vec![w.clone()]),
+                Some(vec![w.clone(), w.join("./src")])
+            ]
+        );
+        // A change counts whether or not it runs.
+        assert_eq!(possible("(cd src); ls", &[])[1], both);
+        // Targets that cannot be resolved.
+        for command in [
+            "cd - && ls",
+            "cd -1 && ls",
+            "cd +1 && ls",
+            "cd a b && ls",
+            "cd -@ x && ls",
+            "cd $D && ls",
+            "cd nosuch && ls",
+            "popd && ls",
+            "pushd && ls",
+            "cd src && cd docs && ls",
+        ] {
+            assert_eq!(possible(command, &[]).last(), Some(&None), "{command}");
+        }
+        // A relative target under `CDPATH`, unless it starts with `.` or `..`.
+        assert_eq!(possible("cd src && ls", &[("CDPATH", "/srv")])[1], None);
+        assert!(possible("cd ./src && ls", &[("CDPATH", "/srv")])[1].is_some());
+        // A change in a loop or function body counts everywhere; relative there, it cannot be
+        // resolved.
+        assert_eq!(possible("ls; for i in 1; do cd src; done", &[])[0], None);
+        assert_eq!(possible("ls; f() { cd src; }", &[])[0], None);
+        // An absolute target in a body counts before it too.
+        let abs = format!(
+            "ls; while false; do cd {}; done",
+            slash_text(&w.join("docs"))
+        );
+        assert_eq!(
+            possible(&abs, &[])[0],
+            Some(vec![w.clone(), PathBuf::from(slash_text(&w.join("docs")))])
+        );
+        // `cd` alone goes to `~`, unresolvable without a usable `HOME`.
+        assert_eq!(possible("cd && ls", &[])[1], None);
+    }
+
+    /// The repository walk per folder layout (C001-IF-011 §5 "Repository check" items 3 to 5;
+    /// defect D-035; critic CR-84, CR-86).
+    #[test]
+    fn repository_walk_per_folder_layout() {
+        let root = project("walk");
+        let fresh = |name: &str| {
+            let dir = root.join(name);
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            dir
+        };
+        let git_dir = |dir: &Path| {
+            std::fs::create_dir_all(dir.join(".git").join("objects")).unwrap();
+            std::fs::write(dir.join(".git").join("HEAD"), "ref: refs/heads/main\n").unwrap();
+            std::fs::write(dir.join(".git").join("config"), "[core]\n").unwrap();
+        };
+        // A normal repository, from its top and from below.
+        let repo = fresh("repo");
+        git_dir(&repo);
+        std::fs::create_dir_all(repo.join("src")).unwrap();
+        assert!(repository_walk(&repo));
+        assert!(repository_walk(&repo.join("src")));
+        assert!(repository_walk(&repo.join(".git")));
+        // A folder holding `HEAD` inside the repository: a possible bare repository.
+        std::fs::create_dir_all(repo.join("x")).unwrap();
+        std::fs::write(repo.join("x").join("HEAD"), "ref: refs/heads/main\n").unwrap();
+        assert!(!repository_walk(&repo.join("x")));
+        // An empty `.git/` beside `HEAD` does not end the walk (CR-84).
+        std::fs::create_dir_all(repo.join("x").join(".git")).unwrap();
+        assert!(!repository_walk(&repo.join("x")));
+        // A `.git` file naming a git directory elsewhere, or with no `gitdir:` line.
+        let sep = fresh("sep");
+        let elsewhere = fresh("elsewhere");
+        std::fs::write(sep.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+        std::fs::write(
+            elsewhere.join(".git"),
+            format!("gitdir: {}\n", slash_text(&sep)),
+        )
+        .unwrap();
+        assert!(!repository_walk(&elsewhere));
+        std::fs::write(elsewhere.join(".git"), "nothing\n").unwrap();
+        assert!(!repository_walk(&elsewhere));
+        // A `.git` file naming a directory below a `.git` component (a submodule) passes.
+        let sub = fresh("withsub");
+        git_dir(&sub);
+        let modules = sub.join(".git").join("modules").join("m");
+        std::fs::create_dir_all(&modules).unwrap();
+        std::fs::write(modules.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+        std::fs::create_dir_all(sub.join("m")).unwrap();
+        std::fs::write(sub.join("m").join(".git"), "gitdir: ../.git/modules/m\n").unwrap();
+        assert!(repository_walk(&sub.join("m")));
+        // Partial clones and includes, in `config` and `config.worktree`, in every case (CR-86).
+        for (file, text) in [
+            ("config", "[remote \"origin\"]\n\tpromisor = true\n"),
+            ("config", "[extensions]\n\tpartialClone = origin\n"),
+            ("config", "[include]\n\tpath = extra.inc\n"),
+            ("config", "[includeIf \"gitdir:/work/\"]\n\tpath = x\n"),
+            ("config", "[INCLUDE]\n\tpath = x\n"),
+            ("config.worktree", "[include]\n\tpath = x\n"),
+            (
+                "config.worktree",
+                "[IncludeIf \"onbranch:main\"]\n\tpath = x\n",
+            ),
+        ] {
+            let dir = fresh("partial");
+            git_dir(&dir);
+            std::fs::write(dir.join(".git").join(file), text).unwrap();
+            assert!(!repository_walk(&dir), "{file}: {text:?}");
+        }
+        let dir = fresh("promisorpack");
+        git_dir(&dir);
+        let pack = dir.join(".git").join("objects").join("pack");
+        std::fs::create_dir_all(&pack).unwrap();
+        std::fs::write(pack.join("pack-1.promisor"), "").unwrap();
+        assert!(!repository_walk(&dir));
     }
 }

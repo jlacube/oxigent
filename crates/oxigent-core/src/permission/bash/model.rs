@@ -30,6 +30,9 @@ pub struct SubCommand {
     pub redirects: Vec<(String, String)>,
     /// What the subcommand is.
     pub kind: Kind,
+    /// Whether it stands in a loop body or a function body, which can run it more than once or
+    /// before the subcommands that precede it (§5 "Directory changes", defect D-026).
+    pub in_body: bool,
 }
 
 /// The kind of a subcommand (C001-IF-011 §4.2; defect D-027).
@@ -46,6 +49,10 @@ pub enum Kind {
     /// The redirections of a compound command or function body (§4.6, defect D-028): no
     /// subcommand for any rule, only file accesses.
     Redirections,
+    /// The file-test operands of a `[[ … ]]` that is no evaluating construct, as its words (§5
+    /// "File tests of `[[ … ]]`", defect D-026): no subcommand for any rule; the read-only set
+    /// approves no subcommand of the command unless each is literal and inside.
+    FileTests,
 }
 
 /// The result of analysing a command text.
@@ -135,6 +142,31 @@ impl SubCommand {
         }
     }
 
+    /// Whether a bare `xargs` is among the wrappers stripped from this subcommand: it then runs
+    /// with arguments that `xargs` reads from standard input, which the analysis does not see, so
+    /// it is never read-only and the operands of a `tee` so run cannot be resolved (C001-IF-011
+    /// §4.3 "`xargs`"; defect D-026).
+    #[must_use]
+    pub fn runs_under_xargs(&self) -> bool {
+        let mut rest = self.words.as_slice();
+        while let Some((first, tail)) = rest.split_first() {
+            if !first.assignment {
+                break;
+            }
+            rest = tail;
+        }
+        loop {
+            let skip = wrapper_len(rest);
+            if skip == 0 || skip >= rest.len() {
+                return false;
+            }
+            if rest[0].text == "xargs" {
+                return true;
+            }
+            rest = &rest[skip..];
+        }
+    }
+
     /// The matching text of §4.4 for `purpose`: the words that [`SubCommand::stripped`] leaves,
     /// each as written, joined by one space; no redirection is part of it, wherever it stands
     /// (defect D-019). For [`Purpose::Approval`] and a subcommand that keeps its leading
@@ -147,7 +179,7 @@ impl SubCommand {
     pub fn matching_text(&self, purpose: Purpose) -> Option<String> {
         match self.kind {
             Kind::Construct => return Some(self.text.clone()),
-            Kind::Redirections => return None,
+            Kind::Redirections | Kind::FileTests => return None,
             Kind::Simple | Kind::Evaluating => {}
         }
         if purpose == Purpose::Approval && self.keeps_assignments() {
@@ -270,7 +302,7 @@ impl SubCommand {
     pub fn needs_approval(&self) -> bool {
         match self.kind {
             Kind::Construct | Kind::Evaluating => true,
-            Kind::Redirections => false,
+            Kind::Redirections | Kind::FileTests => false,
             Kind::Simple => !self.words.is_empty(),
         }
     }
@@ -309,31 +341,140 @@ fn wrapper_len(words: &[Word]) -> usize {
     wrapper_len_texts(&texts)
 }
 
-/// [`wrapper_len`] on word texts (or values, for the unquoted matching text).
+/// The options a command accepts, for [`option_words`].
+pub(crate) struct OptionSpec<'a> {
+    /// One-letter options without a value.
+    pub short_flags: &'a str,
+    /// One-letter options with a value, attached (`-k5`) or in the next word (`-k 5`).
+    pub short_valued: &'a str,
+    /// Long options without a value.
+    pub long_flags: &'a [&'a str],
+    /// Long options with a value, after `=` or in the next word.
+    pub long_valued: &'a [&'a str],
+    /// `-N` with digits is an option (`nice -5`).
+    pub numeric: bool,
+}
+
+/// One option word, as [`option_words`] reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum OptionWord {
+    /// A one-letter option, with its value if it takes one.
+    Short(char, Option<String>),
+    /// A long option by its full name, with its value if it takes one.
+    Long(String, Option<String>),
+    /// `-N`.
+    Numeric,
+}
+
+/// The options at the start of `args` in every spelling (C001-IF-011 §4.3 "Spellings of wrapper
+/// options", §5 "Spellings of options"; defect D-029): grouped one-letter options, a value
+/// attached to its one-letter option or in the next word, a long option with `=value` or the
+/// value in the next word, and a unique prefix of a long option. Returns the options read and the
+/// number of words they take, `--` included; `None` when a word that starts with `-` is no option
+/// of `spec`, or an option lacks its value.
+pub(crate) fn option_words(
+    args: &[&str],
+    spec: &OptionSpec<'_>,
+) -> Option<(Vec<OptionWord>, usize)> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while let Some(arg) = args.get(i) {
+        if *arg == "--" {
+            return Some((out, i + 1));
+        }
+        if let Some(long) = arg.strip_prefix("--") {
+            let (name, value) = match long.split_once('=') {
+                Some((n, v)) => (n, Some(v.to_owned())),
+                None => (long, None),
+            };
+            let full = long_name(name, spec)?;
+            if spec.long_valued.contains(&full) {
+                let value = match value {
+                    Some(v) => v,
+                    None => {
+                        i += 1;
+                        (*args.get(i)?).to_owned()
+                    }
+                };
+                out.push(OptionWord::Long(full.to_owned(), Some(value)));
+            } else if value.is_some() {
+                return None;
+            } else {
+                out.push(OptionWord::Long(full.to_owned(), None));
+            }
+            i += 1;
+            continue;
+        }
+        let Some(group) = arg.strip_prefix('-').filter(|g| !g.is_empty()) else {
+            break;
+        };
+        if spec.numeric && group.bytes().all(|b| b.is_ascii_digit()) {
+            out.push(OptionWord::Numeric);
+            i += 1;
+            continue;
+        }
+        for (at, c) in group.char_indices() {
+            if spec.short_flags.contains(c) {
+                out.push(OptionWord::Short(c, None));
+            } else if spec.short_valued.contains(c) {
+                let rest = &group[at + c.len_utf8()..];
+                let value = if rest.is_empty() {
+                    i += 1;
+                    (*args.get(i)?).to_owned()
+                } else {
+                    rest.to_owned()
+                };
+                out.push(OptionWord::Short(c, Some(value)));
+                break;
+            } else {
+                return None;
+            }
+        }
+        i += 1;
+    }
+    Some((out, i))
+}
+
+/// The long option that `name` names exactly or as a unique prefix.
+fn long_name<'a>(name: &str, spec: &OptionSpec<'a>) -> Option<&'a str> {
+    let all = spec.long_flags.iter().chain(spec.long_valued);
+    if let Some(exact) = all.clone().find(|l| **l == name) {
+        return Some(exact);
+    }
+    let mut matches = all.filter(|l| !name.is_empty() && l.starts_with(name));
+    let first = matches.next()?;
+    matches.next().is_none().then_some(*first)
+}
+
+/// [`wrapper_len`] on word texts (or values, for the unquoted matching text): the wrapper and its
+/// options in every spelling (§4.3 item 2; defect D-029), 0 when the first word is no wrapper or a
+/// word that starts with `-` is no option of it (the wrapper is then kept).
 fn wrapper_len_texts(texts: &[&str]) -> usize {
     let Some((name, args)) = texts.split_first() else {
         return 0;
     };
-    let options = |takes_value: &[&str], flags: &[&str], long_valued: &[&str]| -> usize {
-        let mut i = 0;
-        while let Some(arg) = args.get(i) {
-            if takes_value.contains(arg) {
-                i += 2;
-            } else if flags.contains(arg) || long_valued.iter().any(|l| arg.starts_with(l)) {
-                i += 1;
-            } else {
-                break;
-            }
-        }
-        i
+    let with = |spec: OptionSpec<'_>| option_words(args, &spec).map_or(0, |(_, n)| 1 + n);
+    let none = OptionSpec {
+        short_flags: "",
+        short_valued: "",
+        long_flags: &[],
+        long_valued: &[],
+        numeric: false,
     };
     match *name {
         "timeout" => {
-            let n = options(
-                &["-s", "-k"],
-                &["--preserve-status", "--foreground", "-v"],
-                &["--signal=", "--kill-after="],
-            );
+            let Some((_, n)) = option_words(
+                args,
+                &OptionSpec {
+                    short_flags: "v",
+                    short_valued: "sk",
+                    long_flags: &["preserve-status", "foreground", "verbose"],
+                    long_valued: &["signal", "kill-after"],
+                    ..none
+                },
+            ) else {
+                return 0;
+            };
             // Then its duration.
             if args.get(n).is_some_and(|d| !d.starts_with('-')) {
                 n + 2
@@ -341,56 +482,31 @@ fn wrapper_len_texts(texts: &[&str]) -> usize {
                 0
             }
         }
-        "time" => 1 + options(&[], &["-p"], &[]),
-        "nice" => {
-            let mut i = 0;
-            while let Some(arg) = args.get(i) {
-                if *arg == "-n" {
-                    i += 2;
-                } else if arg.starts_with("--adjustment=")
-                    || arg
-                        .strip_prefix('-')
-                        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-                {
-                    i += 1;
-                } else {
-                    break;
-                }
-            }
-            1 + i
-        }
+        "time" => with(OptionSpec {
+            short_flags: "p",
+            ..none
+        }),
+        "nice" => with(OptionSpec {
+            short_valued: "n",
+            long_valued: &["adjustment"],
+            numeric: true,
+            ..none
+        }),
         "nohup" | "builtin" | "noglob" => 1,
-        "stdbuf" => {
-            let mut i = 0;
-            while let Some(arg) = args.get(i) {
-                if ["-i", "-o", "-e"].contains(arg) {
-                    i += 2;
-                } else if ["-i", "-o", "-e", "--input=", "--output=", "--error="]
-                    .iter()
-                    .any(|p| arg.starts_with(p) && arg.len() > p.len())
-                {
-                    i += 1;
-                } else {
-                    break;
-                }
-            }
-            1 + i
-        }
-        "command" => {
-            // `command -v NAME` and `command -V NAME` are lookups, not wrappers.
-            if args.first().is_some_and(|a| *a == "-v" || *a == "-V") {
-                0
-            } else {
-                1 + options(&[], &["-p"], &[])
-            }
-        }
-        "xargs" => {
-            if args.first().is_some_and(|a| a.starts_with('-')) {
-                0
-            } else {
-                1
-            }
-        }
+        "stdbuf" => with(OptionSpec {
+            short_valued: "ioe",
+            long_valued: &["input", "output", "error"],
+            ..none
+        }),
+        // `command -v NAME` and `command -V NAME` are lookups, not wrappers.
+        "command" if args.first().is_some_and(|a| *a == "-v" || *a == "-V") => 0,
+        "command" => with(OptionSpec {
+            short_flags: "p",
+            ..none
+        }),
+        // A bare `xargs` only: any option keeps it.
+        "xargs" if args.first().is_some_and(|a| a.starts_with('-')) => 0,
+        "xargs" => 1,
         _ => 0,
     }
 }
@@ -831,7 +947,45 @@ fn is_name(text: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::path_literal;
+    use super::{path_literal, wrapper_len_texts};
+
+    /// C001-IF-011 §4.3 "Spellings of wrapper options" (defect D-029): the words each wrapper
+    /// spelling takes before the command; 0 keeps the wrapper.
+    #[test]
+    fn every_wrapper_spelling_is_stripped() {
+        let rows: [(&str, usize); 26] = [
+            ("timeout 5 rm", 2),
+            ("timeout -s KILL 5 rm", 4),
+            ("timeout -sKILL 5 rm", 3),
+            ("timeout --signal KILL 5 rm", 4),
+            ("timeout --signal=KILL 5 rm", 3),
+            ("timeout --sig=KILL 5 rm", 3),
+            ("timeout -k 5 5 rm", 4),
+            ("timeout -k5 5 rm", 3),
+            ("timeout --kill-after=5 5 rm", 3),
+            ("timeout -vk 5 5 rm", 4),
+            ("timeout --preserve-status --foreground 5 rm", 4),
+            ("timeout -z 5 rm", 0),
+            ("timeout -k", 0),
+            ("time -p rm", 2),
+            ("nice rm", 1),
+            ("nice -n 5 rm", 3),
+            ("nice -n5 rm", 2),
+            ("nice -5 rm", 2),
+            ("nice --adjustment 5 rm", 3),
+            ("nice --adjustment=5 rm", 2),
+            ("nice -x rm", 0),
+            ("stdbuf -o L rm", 3),
+            ("stdbuf -oL -eL rm", 3),
+            ("stdbuf --output=L rm", 2),
+            ("xargs rm", 1),
+            ("xargs -0 rm", 0),
+        ];
+        for (command, expected) in rows {
+            let texts: Vec<&str> = command.split(' ').collect();
+            assert_eq!(wrapper_len_texts(&texts), expected, "{command}");
+        }
+    }
 
     /// C001-IF-011 §8 "`~` in Bash words" item 2 (defect D-022): the classification of a word
     /// as written.

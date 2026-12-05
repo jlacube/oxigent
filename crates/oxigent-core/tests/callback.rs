@@ -641,6 +641,7 @@ fn request(tool: &str, input: Value) -> GateRequest {
         input,
         tool_use_id: "t1".into(),
         session_id: SessionId::new_random(),
+        start_dir: None,
     }
 }
 

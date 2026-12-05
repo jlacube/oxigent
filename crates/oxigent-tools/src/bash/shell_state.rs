@@ -57,6 +57,15 @@ impl ShellState {
             .unwrap_or_else(|| primary.to_path_buf())
     }
 
+    /// The carried-over directory, if any.
+    #[must_use]
+    pub fn current(&self) -> Option<PathBuf> {
+        self.current
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     /// Sets the directory the next command starts in.
     pub fn set(&self, dir: PathBuf) {
         *self.current.lock().unwrap_or_else(PoisonError::into_inner) = Some(dir);

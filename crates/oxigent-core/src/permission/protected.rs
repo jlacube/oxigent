@@ -10,8 +10,8 @@
 use super::case_rule::CaseRule;
 use super::path::PathForms;
 
-/// Directory names whose every path is protected.
-pub const PROTECTED_DIRS: [&str; 8] = [
+/// Directory names whose every path is protected; `.bashrc.d` since defect D-034.
+pub const PROTECTED_DIRS: [&str; 9] = [
     ".git",
     ".vscode",
     ".idea",
@@ -20,16 +20,18 @@ pub const PROTECTED_DIRS: [&str; 8] = [
     ".devcontainer",
     ".claude",
     ".oxigent",
+    ".bashrc.d",
 ];
 
-/// Protected file names.
-pub const PROTECTED_FILES: [&str; 27] = [
+/// Protected file names; `.bash_aliases` since defect D-034.
+pub const PROTECTED_FILES: [&str; 28] = [
     ".mcp.json",
     ".claude.json",
     ".bashrc",
     ".bash_profile",
     ".bash_login",
     ".bash_logout",
+    ".bash_aliases",
     ".profile",
     ".zshrc",
     ".zshenv",
@@ -105,4 +107,19 @@ pub fn is_protected(forms: &PathForms, case: CaseRule) -> bool {
                 .iter()
                 .any(|lower| is_protected_text(text, *lower))
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_protected_text;
+
+    /// Defect D-034: the start-up files that Debian, Ubuntu, Fedora and RHEL `~/.bashrc` source.
+    #[test]
+    fn bash_aliases_and_bashrc_d_are_protected() {
+        assert!(is_protected_text("/home/u/.bash_aliases", false));
+        assert!(is_protected_text("/home/u/.bashrc.d/10-path.sh", false));
+        assert!(is_protected_text("/home/u/.bashrc.d", false));
+        assert!(!is_protected_text("/home/u/bash_aliases", false));
+        assert!(!is_protected_text("/home/u/.bashrc.dx/a", false));
+    }
 }

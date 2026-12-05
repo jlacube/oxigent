@@ -44,6 +44,7 @@ fn subcommands_at(src: &str, depth: usize) -> Result<Vec<SubCommand>, String> {
     let mut walker = Walker {
         src,
         depth,
+        bodies: 0,
         out: Vec::new(),
     };
     for complete in &program.complete_commands {
@@ -55,10 +56,20 @@ fn subcommands_at(src: &str, depth: usize) -> Result<Vec<SubCommand>, String> {
 struct Walker<'a> {
     src: &'a str,
     depth: usize,
+    /// How many loop or function bodies enclose the current command (§5 "Directory changes").
+    bodies: usize,
     out: Vec<SubCommand>,
 }
 
 impl Walker<'_> {
+    /// Walks `list` as a loop or function body: its subcommands are marked `in_body`.
+    fn body(&mut self, list: &CompoundList) -> Result<(), String> {
+        self.bodies += 1;
+        let walked = self.compound_list(list);
+        self.bodies -= 1;
+        walked
+    }
+
     fn compound_list(&mut self, list: &CompoundList) -> Result<(), String> {
         for item in &list.0 {
             let and_or = &item.0;
@@ -88,7 +99,10 @@ impl Walker<'_> {
             }
             // A function's redirections are checked once, whether or not it is called (D-028).
             Command::Function(def) => {
-                self.compound(&def.body.0)?;
+                self.bodies += 1;
+                let walked = self.compound(&def.body.0);
+                self.bodies -= 1;
+                walked?;
                 self.attached(def.body.1.as_ref().map(|l| l.0.as_slice()))
             }
         }
@@ -106,6 +120,7 @@ impl Walker<'_> {
             text: String::new(),
             redirects: redirects.iter().map(describe_redirect).collect(),
             kind: Kind::Redirections,
+            in_body: self.bodies > 0,
         });
         for r in redirects {
             if let Some(text) = redirect_construct(r) {
@@ -133,6 +148,7 @@ impl Walker<'_> {
             text,
             redirects: Vec::new(),
             kind: Kind::Construct,
+            in_body: self.bodies > 0,
         });
     }
 
@@ -169,7 +185,7 @@ impl Walker<'_> {
                 for w in values {
                     self.word_nested(&w.value)?;
                 }
-                self.compound_list(&f.body.list)
+                self.body(&f.body.list)
             }
             CompoundCommand::ArithmeticForClause(f) => {
                 // Item 2: the header, from `for` to the `))` that closes it.
@@ -184,7 +200,7 @@ impl Walker<'_> {
                 {
                     self.arith_nested(&expr.value)?;
                 }
-                self.compound_list(&f.body.list)
+                self.body(&f.body.list)
             }
             CompoundCommand::CaseClause(c) => {
                 if word_evaluates(&c.value.value) {
@@ -221,9 +237,10 @@ impl Walker<'_> {
                 }
                 Ok(())
             }
+            // The condition runs again with each pass, as the body does.
             CompoundCommand::WhileClause(w) | CompoundCommand::UntilClause(w) => {
-                self.compound_list(&w.0)?;
-                self.compound_list(&w.1.list)
+                self.body(&w.0)?;
+                self.body(&w.1.list)
             }
             CompoundCommand::Coprocess(c) => {
                 // Item 7: `coproc` or `coproc NAME`.
@@ -241,6 +258,27 @@ impl Walker<'_> {
             CompoundCommand::ExtendedTest(t) => {
                 if test_evaluates(&t.expr) {
                     self.construct(self.span_text(&t.loc));
+                } else {
+                    // §5 "File tests of `[[ … ]]`" (defect D-026).
+                    let mut operands = Vec::new();
+                    file_test_operands(&t.expr, &mut operands);
+                    if !operands.is_empty() {
+                        self.out.push(SubCommand {
+                            words: operands
+                                .into_iter()
+                                .map(|text| Word {
+                                    text,
+                                    start: 0,
+                                    assignment: false,
+                                    substitution: false,
+                                })
+                                .collect(),
+                            text: self.span_text(&t.loc),
+                            redirects: Vec::new(),
+                            kind: Kind::FileTests,
+                            in_body: self.bodies > 0,
+                        });
+                    }
                 }
                 self.test_expr(&t.expr)
             }
@@ -289,6 +327,7 @@ impl Walker<'_> {
             text,
             redirects: collected.redirects,
             kind: Kind::Simple,
+            in_body: self.bodies > 0,
         };
         // A named file descriptor: a word `{name}` followed directly by a redirection operator
         // in the source text (§5 item 2; the simple command's own span can end before it).
@@ -578,6 +617,46 @@ fn param_evaluates(expr: &ParameterExpr) -> bool {
 
 /// Whether a `[[ … ]]` is an evaluating construct (§4.2 item 3): `-v` or `-R`, an arithmetic
 /// operator beside a word that is no number word, or an operand with an evaluating expansion.
+/// The operands of the file tests of a `[[ … ]]` expression, as written: the word of each unary
+/// file test and both words of `-ef`, `-nt` and `-ot` (§5 table, `test` row).
+fn file_test_operands(expr: &ast::ExtendedTestExpr, out: &mut Vec<String>) {
+    use ast::{BinaryPredicate as B, UnaryPredicate as U};
+    match expr {
+        ast::ExtendedTestExpr::And(a, b) | ast::ExtendedTestExpr::Or(a, b) => {
+            file_test_operands(a, out);
+            file_test_operands(b, out);
+        }
+        ast::ExtendedTestExpr::Not(e) | ast::ExtendedTestExpr::Parenthesized(e) => {
+            file_test_operands(e, out);
+        }
+        ast::ExtendedTestExpr::UnaryTest(predicate, w) => {
+            let file = !matches!(
+                predicate,
+                U::FdIsOpenTerminal
+                    | U::ShellOptionEnabled
+                    | U::ShellVariableIsSetAndAssigned
+                    | U::ShellVariableIsSetAndNameRef
+                    | U::StringHasZeroLength
+                    | U::StringHasNonZeroLength
+            );
+            if file {
+                out.push(w.value.clone());
+            }
+        }
+        ast::ExtendedTestExpr::BinaryTest(predicate, a, b) => {
+            if matches!(
+                predicate,
+                B::FilesReferToSameDeviceAndInodeNumbers
+                    | B::LeftFileIsNewerOrExistsWhenRightDoesNot
+                    | B::LeftFileIsOlderOrDoesNotExistWhenRightDoes
+            ) {
+                out.push(a.value.clone());
+                out.push(b.value.clone());
+            }
+        }
+    }
+}
+
 fn test_evaluates(expr: &ast::ExtendedTestExpr) -> bool {
     match expr {
         ast::ExtendedTestExpr::And(a, b) | ast::ExtendedTestExpr::Or(a, b) => {

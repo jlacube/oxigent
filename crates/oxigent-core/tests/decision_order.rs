@@ -269,6 +269,7 @@ async fn decision_order_the_ask_outcome_per_mode_and_callback() {
         input: json!({"command": "make release"}),
         tool_use_id: "t1".into(),
         session_id: SessionId::new_random(),
+        start_dir: None,
     };
     let with_callback = engine(&p, &[], DEFAULT, Some(Arc::clone(&callback)));
     assert!(matches!(

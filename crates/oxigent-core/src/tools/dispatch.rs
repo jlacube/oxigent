@@ -57,6 +57,12 @@ pub trait ToolHandler: Send + Sync + 'static {
         input: Value,
         ctx: CallContext,
     ) -> BoxFuture<'static, Result<CallOutput, String>>;
+    /// The directory a call would start in, for its permission check (C001-IF-011 §5 "Directory
+    /// changes" item 1; defect D-026): only the Bash tool answers, with its session directory as
+    /// the start-directory check would leave it; `None` for every other tool.
+    fn start_dir(&self) -> Option<std::path::PathBuf> {
+        None
+    }
 }
 
 /// A tool the dispatcher can run: its handler and its compiled input schema.
@@ -242,6 +248,7 @@ impl Dispatcher {
             input: call.input.clone(),
             tool_use_id: call.id.clone(),
             session_id: self.session_id,
+            start_dir: tool.handler.start_dir(),
         });
         let decision = tokio::select! {
             biased;
