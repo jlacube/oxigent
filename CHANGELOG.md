@@ -8,6 +8,81 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the `o
 
 ## [Unreleased]
 
+## [0.1.0-alpha.5] - 2026-12-05
+
+C001-M-05 pre-release: sessions, system prompt, project context and client-side compaction, and
+the fix of the Bash permission defects D-012, D-013 and D-019 to D-041 (10-spec questions-log
+Rounds 27 to 39). No crate is published (`publish = false`).
+
+### Added
+
+- Session transcripts in a documented JSON Lines format under the storage directory
+  (`~/.oxigent` by default): `project.json`, `sessions/`, a session lock and one transcript per
+  session, created at the first turn's setup. A failure there ends that turn with
+  `turn_setup_failed`, and the next turn tries again; a session closed or killed before then
+  leaves no transcript and cannot be resumed or forked (C001-T-067; D-016 to D-018).
+- Continue, resume and fork. Resume restores the history, system prompt, recorded working
+  directory, model, mode and usage totals; a dangling tool call gets an interrupted result; a
+  session used by another writer is a typed session-in-use error; continue with the
+  require-existing-session option and no session is a typed session-not-found error. A fork reads
+  the original read-only and writes its own transcript with `forked_from` (C001-T-068 to
+  C001-T-070).
+- `Error::Storage` at start covers a storage directory that cannot be resolved and the storage
+  failures at start of a resumed or continued session (ERR-STO-001; Q-resumestorage-01).
+- Persistence off: no transcript, and spilled tool output goes to a per-query temporary directory
+  `oxigent-spill-<16 hex>`, owner-only, removed at the end of the session (C001-T-071).
+- System prompt: custom text, the preset with an appended text, or the base prompt, each followed
+  by the environment block (working directory, platform, OS version and the Bash shell); prompts
+  written from scratch with version headers (`base/1`, `preset/1`); resume reuses the recorded
+  prompt only when its configuration digest matches (C001-T-072).
+- Project context: the user memory file, then `CLAUDE.md`, `.claude/CLAUDE.md` and
+  `CLAUDE.local.md` from the root to the working directory for each enabled settings source,
+  with block comments stripped; subdirectory context added after successful Read, Write and Edit
+  calls (C001-T-073).
+- Client-side compaction at the context threshold (window minus 33 000 tokens, or the
+  `autoCompactWindow` setting): status `compacting`, an `auto` boundary with `pre_tokens`, the
+  summary with the recent tail, a compaction record, then the rebuilt system prompt, re-read
+  project context and up to 5 recently used files. A prompt-too-long rejection compacts once and
+  resends; endings `prompt_too_long`, `rapid_refill_breaker` (after 3 refilling compactions in a
+  turn) and `api_error` on a failed summary (C001-T-074 to C001-T-076, C001-T-124).
+
+### Changed
+
+- `transcript-record.schema.json`: revised description (C001-T-067).
+- The kill-injection method of C001-NFR-008 starts after the first reported record.
+- Bash permission analysis follows the spec revision for D-012, D-013 and D-019 to D-041
+  (C001-T-133 to C001-T-135). Suggestions now approve Bash calls with redirection or `tee`
+  targets and with leading assignments. Users of `0.1.0-alpha.4.1` see these changes:
+  - Some Bash commands that ran without a prompt now ask: evaluating constructs and subcommands
+    need an allow rule equal to their text; read-only approval is narrower (option spellings,
+    `xargs` inputs, path-valued options, directory changes inside a command and the directories a
+    relative path can name are checked); `git` is read-only only in a normal repository, checked
+    without starting git, and never in a partial clone; `>&WORD` with a file name is a checked
+    write.
+  - Deny and ask rules match more commands (the unquoted text, without `exec` and `env`; a bare
+    `Bash` or `*` rule matches every Bash call). A Bash rule that names a redirection, such as
+    `Bash(curl * > *)`, no longer matches by it and is reported with a warning; write such rules
+    as Edit and Read rules.
+  - On Windows, Git Bash paths without a drive and `~` words follow the session's Git Bash mount
+    table and `HOME` (one extra Git Bash start in a session that meets such a word; on Unix `~`
+    follows the tool environment's `HOME`). When a mount-table line fits more than one split, the
+    session has neither table nor `HOME`, and such words cannot be resolved (D-038).
+  - A command with more than 8 nested `case` commands is unparseable and asks in every mode but
+    `bypassPermissions` (a `case` counts 8 nesting levels; D-040).
+  - On Windows, path components are compared as Windows opens them (trailing dots and spaces,
+    stream suffixes; D-033); `.bash_aliases` and `.bashrc.d` are protected (D-034).
+- Confirmation runs recorded by C001-T-134: Git Bash 5.2.26 runs every form the spec lists as
+  evaluating, except `printf %d` and `test -eq` (zsh only), and `unset 'a[$(…)]'` evaluates only
+  when `a` is an array (D-023, D-039); a parser stack overflow occurs at 10 000 nesting levels on
+  a 2 MiB stack, far above the bound (D-031).
+
+### Known issues
+
+- brush-parser 0.5.0 parses no `case` command inside a subshell, so such commands are
+  unparseable and ask for permission (spec-compliant; D-040 closure).
+- Recently used files are not restored after a resume: the compaction record has no field for
+  them (C001-T-075).
+
 ## [0.1.0-alpha.4.1] - 2026-12-02
 
 C001-M-04 revision pre-release: the spec revision of 2026-12-02 (10-spec questions-log Rounds 17
