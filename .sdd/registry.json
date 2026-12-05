@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-05T18:48:15Z",
+  "generated_at": "2026-12-05T19:02:42Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -476,6 +476,16 @@
           "ref": "C001-TS-1331",
           "summary": "TS-1331 asserts 'standard output is the result text unchanged' and 'the bytes of standard error hold the restore sequence exactly <count> time(s)' with a terminal; T-083 Done-when and the CAP-12 conventions run it on Linux, macOS and Windows through the C001-ADR-011 harness. On Windows the terminal is ConPTY, which re-renders output instead of passing bytes: for 'A'+U+0008+'B' the transcript holds only 'B', U+001F/U+007F/U+009F vanish, and the restore sequence written by the binary is interpreted and never reaches the harness (measured with portable-pty 0.9.0 on Windows 11, T-083). No safe way exists to make stderr a terminal yet capture its bytes on Windows. Linux and macOS ptys pass bytes and the rows hold. Proposed: run TS-1331 on Linux and macOS only (@unix), and cover Windows by the module-level checks of C001-TC-085 (console mode on/off/failed decides the write) plus a Windows byte test of the restore writer with stderr redirected and the mode query injected; or accept a Windows parity note.",
           "reporter": "implementer",
+          "date": "2026-12-05",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-045",
+          "ref": "C001-TS-1321",
+          "summary": "ConPTY probe of C001-T-083 step 9 (a2a3d48): the Windows terminal transcript always holds raw controls ConPTY adds (ESC[6n, ESC[?9001h, ESC[?1004h, ESC[m, title ESC]0;<program path>BEL with a raw U+0007, ESC[?25h/l, cursor moves like ESC[3;1H for line feeds, ESC[?9001l, ESC[?1004l), so the 'no raw U+001B or U+0007 on standard error' steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 cannot be observed on Windows as written; (a) passed (stdout captured apart, json record parses with raw U+001B and U+0007) and (c) passed (escaped text unchanged), so the runs reading captured stdout (TS-1205, TS-1208, TS-1216, TS-1224, TS-1258, interrupted JSON-lines run) are not affected",
+          "reporter": "implementer (C001-T-083)",
           "date": "2026-12-05",
           "status": "open",
           "resolution": null,
