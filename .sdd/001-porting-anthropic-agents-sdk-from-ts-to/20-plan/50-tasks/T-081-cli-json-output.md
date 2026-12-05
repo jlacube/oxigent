@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: blocked
+status: done
 depends_on: [C001-T-008, C001-T-079]
 implements: [C001-REQ-1206, C001-REQ-1207, C001-REQ-1208, C001-NFR-011]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1214, C001-TS-1215, C001-TS-1217, C001-TS-1218, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: "blocked: D-043: TS-1216 needs T-084, TS-1224 needs T-085, the stderr steps of TS-1215 and TS-1223 need T-087; the other scenarios pass on 3 platforms (e48a65e, CI 47515371811)" }
+report: { commit: e48a65e, completed_at: 2026-12-05, notes: "15 entries of C001-TC-083 pass on the three platforms (CI 47515371811); TS-1216 to T-084, TS-1224 to T-085, stderr and <F> steps of TS-1215 and TS-1223 to T-087 (D-043); compaction-order fix in crates/oxigent-core/src/session/mod.rs: status cleared before the compact boundary (Q-compactorder-01; named in the alpha.6 CHANGELOG)" }
 ---
 
 # C001-T-081 — CLI json and JSON-lines output formats
