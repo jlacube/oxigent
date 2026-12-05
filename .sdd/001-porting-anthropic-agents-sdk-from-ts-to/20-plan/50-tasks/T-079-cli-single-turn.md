@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: blocked
+status: done
 depends_on: [C001-T-029, C001-T-036, C001-T-066, C001-T-072, C001-T-077, C001-T-078]
 implements: [C001-REQ-1201, C001-REQ-1202, C001-REQ-1203, C001-REQ-1204, C001-REQ-1205, C001-REQ-0810, C001-REQ-1241, C001-REQ-1247]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1201, C001-TS-1202, C001-TS-1204, C001-TS-1206, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: []
 estimate: L
-report: { commit: null, completed_at: null, notes: "blocked: D-042: TS-1203, TS-1205, TS-1208, TS-1292, TS-1211 and the TS-1306 warning need parts of T-081, T-084, T-087; the other 18 scenarios pass on 3 platforms (9c15103, 3cad978, CI 47507427879)" }
+report: { commit: c02ac3d, completed_at: 2026-12-05, notes: "17 entries pass on Linux, macOS, Windows (CI 47513033946): TS-1201, 1202, 1204, 1206, 1207, 1212, 1213, 0811, 1305, 1306 (tool-result step), 1307 (win empty and unix rows), 1322 (4 rows), 1323 in cli_single_turn.rs; TS-1250, 1251, 1256, 1261 in cli_args.rs; TS-1306 test renamed nogitbash_ (CR-50) and passes in win-nogb; TS-1322/1323 check the connector fact by the proxy request count (Q-connectorrecords-01): proxy rows route no docs address so a direct attempt is refused, 1 proxy request; direct rows 0; red: all failed on the T-078 binary; TS-1209/1210 tests written without the json denial step (T-081); harness fixes: OXIGENT_TEST_CONNECTOR names a table file, developer proxy/Git Bash/WebFetch variables removed; commits 9c15103 3cad978 c02ac3d" }
 ---
 
 # C001-T-079 — CLI single-turn run, text output, settings layers and environment variables
