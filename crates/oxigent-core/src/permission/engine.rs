@@ -49,6 +49,7 @@ use super::gate::{
     AskContext, AskReason, CallbackDecision, CallbackRequest, GateCallback, GateDecision,
     GateRequest, PermissionGate,
 };
+use super::gitbash::{SessionPaths, SessionQuery, needs_table};
 use super::mode::{AskResolution, ModeCall, ModeState, ask_resolution, mode_approves};
 use super::path::{PathForms, forms, from_git_bash, slash_text};
 use super::pattern::{PathMatcher, PatternBase, approved_by};
@@ -204,6 +205,16 @@ struct Shared {
     failed: Mutex<Vec<PermissionUpdate>>,
     /// The mode a set-mode update changed to, not yet announced (C001-REQ-0712).
     mode_change: Mutex<Option<PermissionMode>>,
+    /// The Git Bash session query (Windows; C001-IF-011 §8 "Git Bash paths without a drive").
+    query: Option<Arc<SessionQuery>>,
+}
+
+/// What a check knows of the shell session's paths.
+enum Session {
+    /// Linux and macOS: no mapping, `HOME` from the configuration (C001-IF-011 §8 item 8).
+    Native,
+    /// Windows: the session query's output, `None` when it has none (yet).
+    Windows(Option<Arc<SessionPaths>>),
 }
 
 struct Inner {
@@ -231,6 +242,7 @@ impl PermissionEngine {
                 storage: None,
                 failed: Mutex::new(Vec::new()),
                 mode_change: Mutex::new(None),
+                query: None,
             }),
         }
     }
@@ -238,14 +250,44 @@ impl PermissionEngine {
     /// The engine saving file-destination updates under `storage` (C001-REQ-0759, C001-REQ-0760).
     #[must_use]
     pub fn with_storage(self, storage: PathBuf) -> Self {
+        let query = self.shared.query.clone();
+        self.rebuilt(Some(storage), query)
+    }
+
+    /// The engine using `query` for Git Bash paths without a drive and for `HOME` on Windows
+    /// (C001-IF-011 §8; defects D-021, D-022). Without one, a Windows engine has no session
+    /// output: such paths, and `~` words unless `shell_home` is configured, cannot be resolved.
+    #[must_use]
+    pub fn with_session_query(self, query: Arc<SessionQuery>) -> Self {
+        let storage = self.shared.storage.clone();
+        self.rebuilt(storage, Some(query))
+    }
+
+    fn rebuilt(self, storage: Option<PathBuf>, query: Option<Arc<SessionQuery>>) -> Self {
         let current = Arc::clone(&self.snapshot());
         Self {
             shared: Arc::new(Shared {
                 current: RwLock::new(current),
-                storage: Some(storage),
+                storage,
                 failed: Mutex::new(Vec::new()),
                 mode_change: Mutex::new(None),
+                query,
             }),
+        }
+    }
+
+    /// What a check knows of the session's paths now.
+    fn session(&self) -> Session {
+        if cfg!(windows) {
+            Session::Windows(
+                self.shared
+                    .query
+                    .as_ref()
+                    .and_then(|q| q.cached())
+                    .flatten(),
+            )
+        } else {
+            Session::Native
         }
     }
 
@@ -456,13 +498,17 @@ impl PermissionEngine {
     /// callback context. Reads the file system (path forms); call it off the async threads.
     #[must_use]
     pub fn decide(&self, tool_name: &str, input: &Value) -> Outcome {
-        self.snapshot().decide(tool_name, input, Steps::All)
+        self.snapshot()
+            .decide(tool_name, input, Steps::All, &self.session())
     }
 
     /// Step 1 only, for a changed input (C001-REQ-0767): the denial reason, if any.
     #[must_use]
     pub fn deny_reason(&self, tool_name: &str, input: &Value) -> Option<String> {
-        match self.snapshot().decide(tool_name, input, Steps::DenyOnly) {
+        match self
+            .snapshot()
+            .decide(tool_name, input, Steps::DenyOnly, &self.session())
+        {
             Outcome::Deny(reason) => Some(reason),
             _ => None,
         }
@@ -640,7 +686,7 @@ fn bash_rule(spec: Option<&str>) -> String {
 }
 
 impl Inner {
-    fn decide(&self, tool_name: &str, input: &Value, steps: Steps) -> Outcome {
+    fn decide(&self, tool_name: &str, input: &Value, steps: Steps, session: &Session) -> Outcome {
         let mode = self.config.mode.current();
         let mut bash = None;
         let outcome = match tool_name {
@@ -661,7 +707,7 @@ impl Inner {
             }
             "Bash" => match input["command"].as_str() {
                 Some(command) => {
-                    let (outcome, parts) = self.bash_call(command, &mode, steps);
+                    let (outcome, parts) = self.bash_call(command, &mode, steps, session);
                     bash = Some(parts);
                     outcome
                 }
@@ -874,10 +920,28 @@ impl Inner {
     }
 
     /// Whether `sub` is approved by an allow rule or the read-only set.
-    fn sub_approved(&self, sub: &SubCommand, allow: &[Option<&str>]) -> bool {
+    fn sub_approved(&self, sub: &SubCommand, allow: &[Option<&str>], session: &Session) -> bool {
         approved_by_rules(sub, allow)
             || read_only_operands(sub)
-                .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p)))
+                .is_some_and(|paths| paths.iter().all(|p| self.operand_inside(p, session)))
+    }
+
+    /// Whether the Bash `command` needs the session query to be checked (C001-IF-011 §8 "Git
+    /// Bash paths without a drive" item 5): a file access or read-only path operand that is a
+    /// Git Bash path without a drive or whose `~` stands for `HOME` (unless `HOME` is configured).
+    fn needs_session(&self, command: &str) -> bool {
+        let Analysis::Parsed(subs) = analyse(command) else {
+            return false;
+        };
+        let needs = |path: &str| {
+            (path.starts_with('~') && self.config.shell_home.is_none()) || needs_table(path)
+        };
+        subs.iter().any(|sub| {
+            file_accesses(sub).iter().any(|access| match access {
+                FileAccess::Path { path, .. } => needs(path),
+                FileAccess::Unresolvable { .. } => false,
+            }) || read_only_operands(sub).is_some_and(|paths| paths.iter().any(|p| needs(p)))
+        })
     }
 
     /// Steps 1 to 6 for a Bash call: the command, then each file access; the strictest wins. Also
@@ -887,6 +951,7 @@ impl Inner {
         command: &str,
         mode: &PermissionMode,
         steps: Steps,
+        session: &Session,
     ) -> (Outcome, BashParts) {
         let analysis = analyse(command);
         let mut parts = BashParts {
@@ -914,7 +979,7 @@ impl Inner {
                 // A `~` target under an unusable `HOME` cannot be resolved (§8 "`~` in Bash
                 // words" item 5; D-022).
                 let resolved = match access {
-                    FileAccess::Path { path, access } => match self.operand_path(&path) {
+                    FileAccess::Path { path, access } => match self.operand_path(&path, session) {
                         Some(resolved) => Ok((resolved, access)),
                         None => Err(path),
                     },
@@ -996,7 +1061,7 @@ impl Inner {
             if let Analysis::Parsed(subs) = &analysis {
                 for sub in subs
                     .iter()
-                    .filter(|s| s.needs_approval() && !self.sub_approved(s, &allow))
+                    .filter(|s| s.needs_approval() && !self.sub_approved(s, &allow, session))
                 {
                     if let Some(text) = sub.matching_text(Purpose::Approval)
                         && !parts.unapproved.contains(&text)
@@ -1005,7 +1070,7 @@ impl Inner {
                     }
                 }
             }
-            if all_approved(&analysis, |sub| self.sub_approved(sub, &allow)) {
+            if all_approved(&analysis, |sub| self.sub_approved(sub, &allow, session)) {
                 Outcome::Allow
             } else {
                 match &analysis {
@@ -1030,22 +1095,32 @@ impl Inner {
         (command_outcome.stricter(files), parts)
     }
 
+    /// The shell session's `HOME` (C001-IF-011 §8 "`~` in Bash words" item 3): the configured
+    /// value, else on Windows the `HOME` record of the session query; `None` when unusable.
+    fn shell_home(&self, session: &Session) -> Option<String> {
+        let home = match (&self.config.shell_home, session) {
+            (Some(home), _) => Some(home.clone()),
+            (None, Session::Windows(Some(paths))) => paths.home.clone(),
+            (None, _) => None,
+        };
+        home.filter(|h| usable_home(h))
+    }
+
     /// A Bash path word, as [`path_literal`](super::bash::model::path_literal) gives it, as a
     /// path: a leading `~` is the session's `HOME` (`None` when that is unusable; C001-IF-011 §8
-    /// "`~` in Bash words"); relative to the primary working directory; Git Bash drive paths on
-    /// Windows.
-    fn operand_path(&self, operand: &str) -> Option<PathBuf> {
+    /// "`~` in Bash words"); on Windows, a Git Bash path without a drive maps through the
+    /// session's mount table (`None` without one; "Git Bash paths without a drive") and a drive
+    /// form to its drive; relative to the primary working directory.
+    fn operand_path(&self, operand: &str, session: &Session) -> Option<PathBuf> {
         let text = match operand.strip_prefix('~') {
-            Some(rest) => {
-                let home = self
-                    .config
-                    .shell_home
-                    .as_deref()
-                    .filter(|h| usable_home(h))?;
-                format!("{home}{rest}")
-            }
+            Some(rest) => format!("{}{rest}", self.shell_home(session)?),
             None => operand.to_owned(),
         };
+        if let Session::Windows(paths) = session
+            && needs_table(&text)
+        {
+            return paths.as_ref()?.map(&text).map(PathBuf::from);
+        }
         let path = PathBuf::from(native(&text));
         Some(if path.is_absolute() {
             path
@@ -1056,13 +1131,13 @@ impl Inner {
 
     /// Whether a Bash path operand lies inside the working directories; one that cannot be
     /// resolved counts as outside (C001-IF-011 §8 "`~` in Bash words" item 5).
-    fn operand_inside(&self, operand: &str) -> bool {
+    fn operand_inside(&self, operand: &str, session: &Session) -> bool {
         // A `~` under a UNC `HOME` gives a UNC path, excluded on Windows as written ones are (§5).
         let unc_home = cfg!(windows)
             && operand.starts_with('~')
-            && self.config.shell_home.as_deref().is_some_and(is_unc);
+            && self.shell_home(session).as_deref().is_some_and(is_unc);
         !unc_home
-            && self.operand_path(operand).is_some_and(|path| {
+            && self.operand_path(operand, session).is_some_and(|path| {
                 let forms = forms(&path, &self.config.cwd);
                 self.config.dirs.contains(&forms, case_rule_at(&path))
             })
@@ -1213,6 +1288,23 @@ impl PermissionGate for PermissionEngine {
     fn check(&self, request: GateRequest) -> BoxFuture<'static, GateDecision> {
         let engine = self.clone();
         Box::pin(async move {
+            // The session query, run at the first Bash check that needs it; that check waits for
+            // it (C001-IF-011 §8 "Git Bash paths without a drive" item 5). Dropping this future
+            // (an interrupted turn) stops the run and keeps nothing.
+            if cfg!(windows)
+                && request.tool_name == "Bash"
+                && let Some(query) = engine.shared.query.clone()
+                && query.cached().is_none()
+                && let Some(command) = request.input["command"].as_str().map(str::to_owned)
+            {
+                let inner = engine.snapshot();
+                let needs = tokio::task::spawn_blocking(move || inner.needs_session(&command))
+                    .await
+                    .unwrap_or(false);
+                if needs {
+                    query.get().await;
+                }
+            }
             let decide = engine.clone();
             let tool = request.tool_name.clone();
             let input = request.input.clone();

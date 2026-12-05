@@ -17,6 +17,7 @@ use oxigent_core::permission::case_rule::case_rule_at;
 use oxigent_core::permission::dirs::{DirForms, OutsideBlocks, WorkingDirs};
 use oxigent_core::permission::engine::{EngineConfig, PermissionEngine};
 use oxigent_core::permission::gate::{AskReason, CallbackDecision, CallbackRequest, GateCallback};
+use oxigent_core::permission::gitbash::SessionQuery;
 use oxigent_core::permission::mode::ModeState;
 use oxigent_core::permission::rules::{Layer, RuleSet};
 use oxigent_core::process::shell::{HostEnv, SessionShell};
@@ -636,6 +637,18 @@ fn prepare_with(
         Arc::clone(&mode),
         gate_diagnostics,
     );
+    // Windows: the Git Bash session query gives `HOME` and the mount table (C001-IF-011 §8;
+    // defects D-021, D-022, D-038); it runs at the first Bash check that needs it.
+    let gate_engine = if cfg!(windows) {
+        gate_engine.with_session_query(Arc::new(SessionQuery::new(
+            Arc::clone(&shell),
+            subprocess_env.clone(),
+            o.cwd.clone(),
+            diagnostics.clone(),
+        )))
+    } else {
+        gate_engine
+    };
     // C001-T-066: the eight built-in tools by default, or those the tool selection names
     // (C001-REQ-0312, C001-REQ-0313); the file tools share one read state per session.
     let read_state = Arc::new(oxigent_tools::read_state::ReadState::default());

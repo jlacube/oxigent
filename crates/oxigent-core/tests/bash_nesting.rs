@@ -46,6 +46,8 @@ fn nested_with(kind: &str, n: usize, inner: &str) -> String {
         "test-paren" => format!("[[ {} ]]", wrap("( ", inner, " )")),
         "test-paren-echo" => format!("[[ {} ]] && echo hi", wrap("( ", inner, " )")),
         "case" => wrap("( case x in a) ", inner, " ;; esac )"),
+        // Rows 18 and 19 of C001-TS-07520: `case` commands alone (defect D-040).
+        "case-plain" => wrap("case x in a) ", inner, " ;; esac"),
         "spread-unquoted" => wrap("( ", &format!("echo $({})", wrap("( ", inner, " )")), " )"),
         "spread-quoted" => wrap(
             "( ",
@@ -159,12 +161,14 @@ fn nesting_confirmation_no_case_overflows_the_stack() {
 }
 
 /// The level of `kind` nested `n` deep: the kinds that hold one level per nesting, plus one for
-/// the `[[ … ]]` around the parentheses and for the substitution of `$( ( … ) )`.
+/// the `[[ … ]]` around the parentheses and for the substitution of `$( ( … ) )`; a `case` counts
+/// 8 levels (defect D-040).
 fn total(kind: &str, n: usize) -> usize {
     match kind {
         "test-paren" => n + 1,
         "subst-subshell" => 2 * n,
-        "case" => 2 * n,
+        "case" => 9 * n,
+        "case-plain" => 8 * n,
         _ => n,
     }
 }
@@ -175,9 +179,15 @@ fn total(kind: &str, n: usize) -> usize {
 #[test]
 fn nesting_at_the_bound_for_each_kind() {
     let mut failures = Vec::new();
-    // Nested `case` items parse in exponential time in brush-parser 0.5.0 (defect D-040, raised by
-    // C001-T-134): their bound waits for the defect's answer.
-    for kind in KINDS.iter().filter(|k| **k != "case") {
+    // A `case` counts 8 levels, so at most 8 nested `case` commands are parsed, whose time
+    // brush-parser 0.5.0 bounds (defect D-040, Q-casenesting-01). The bound is checked on plain
+    // `case` commands: brush-parser 0.5.0 parses no `case` inside a subshell `( … )` at any
+    // depth (the pattern's `)`), so that kind is unparseable on both sides of the bound.
+    for kind in KINDS
+        .iter()
+        .filter(|k| **k != "case")
+        .chain(&["case-plain"])
+    {
         let deepest = (1..=64).rev().find(|n| total(kind, *n) <= 64).unwrap();
         for (n, want) in [
             (deepest, "passed: parsed"),
@@ -191,6 +201,39 @@ fn nesting_at_the_bound_for_each_kind() {
         }
     }
     assert!(failures.is_empty(), "{failures:#?}");
+}
+
+/// The analysis times that the task report records (defect D-040, C001-RISK-032): 8 nested
+/// `case` commands, the deepest that the bound admits, and 7 steps of `( case x in a) …;; esac )`
+/// (63 levels), the deepest of that nesting handed to the parser. Printed, not asserted: a time
+/// above 1 s in the release build is the trigger of C001-RISK-032.
+#[test]
+fn nesting_case_analysis_times() {
+    let build = if cfg!(debug_assertions) {
+        "debug"
+    } else {
+        "release"
+    };
+    for (kind, n) in [("case-plain", 8), ("case", 7)] {
+        let command = nested(kind, n);
+        let (outcome, elapsed) = std::thread::Builder::new()
+            .stack_size(STACK)
+            .spawn(move || {
+                let start = std::time::Instant::now();
+                let outcome = match analyse(&command) {
+                    Analysis::Parsed(_) => "parsed",
+                    Analysis::Unparseable => "unparseable",
+                };
+                (outcome, start.elapsed())
+            })
+            .unwrap()
+            .join()
+            .unwrap();
+        println!(
+            "case time | {build} | {kind} {n} ({} levels) | {outcome} | {elapsed:?}",
+            total(kind, n)
+        );
+    }
 }
 
 // ---- C001-TS-07520, row 5 of C001-TS-0711 and row 4 of C001-TS-0712 ---------------------------
@@ -253,6 +296,9 @@ fn rows() -> Vec<Row> {
     // Rows 16 and 17: 40 + 1 + 40 levels over two texts (critic CR-80).
     rows.push(row("spread-unquoted", 40, "echo hi", "asked"));
     rows.push(row("spread-quoted", 40, "echo hi", "asked"));
+    // Rows 18 and 19: 8 nested `case` commands count 64 levels, 9 count 72 (defect D-040).
+    rows.push(row("case-plain", 8, "echo hi", "silent"));
+    rows.push(row("case-plain", 9, "echo hi", "asked"));
     // Q-bypassunresolved-01: row 5 of C001-TS-0711 and row 4 of C001-TS-0712.
     let bypass = Some(PermissionMode::BypassPermissions);
     rows.push(Row {

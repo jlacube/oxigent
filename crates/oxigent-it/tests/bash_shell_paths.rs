@@ -146,7 +146,7 @@ mod windows {
 /// for each call through `query()`, against the mock Messages API server, with the session's real
 /// Bash tool. `/srv/h`, `/home/u` and the like stand for directories under the temporary root,
 /// outside W; the runtime's home directory is the host's.
-#[cfg_attr(windows, allow(dead_code))] // the Windows blocks need the session query (D-021)
+#[allow(dead_code)] // each platform's blocks use a part
 mod tilde {
     use std::path::{Path, PathBuf};
     use std::sync::{Arc, Mutex};
@@ -158,7 +158,17 @@ mod tilde {
     use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
     use serde_json::{Value, json};
 
-    use crate::support::{against, run, temp_dir, text_response, tool_call};
+    use crate::support::{SCRUBBED, against, run, temp_dir, text_response, tool_call};
+
+    /// `builder` with programmatic settings holding `permissions` (ask rules among them), the
+    /// host's credential, base-URL and proxy variables still emptied as [`against`] does.
+    pub fn with_permissions(builder: OptionsBuilder, permissions: &Value) -> OptionsBuilder {
+        let env: serde_json::Map<String, Value> = SCRUBBED
+            .iter()
+            .map(|k| ((*k).to_owned(), json!("")))
+            .collect();
+        builder.settings_json(json!({"env": env, "permissions": permissions}).to_string())
+    }
 
     /// The recording permission callback: with `accept_first`, it answers the first call with
     /// allow and its suggestions; every other call is denied.
@@ -508,6 +518,406 @@ mod unix {
             for rule in &expected {
                 assert!(rules.contains(rule), "{command}: {rule} in {rules:?}");
             }
+        }
+    }
+}
+
+/// The `@windows` scenarios of C001-AC-0773.1 and C001-AC-0774.1 that start the runner's real Git
+/// Bash (`gitbash_`): C001-TS-07537, C001-TS-07538, C001-TS-07541 to C001-TS-07545 (C001-IF-011
+/// §8 "Git Bash paths without a drive", "`~` in Bash words"; defects D-021, D-022, D-038).
+/// `<T>` is `cygpath -m /tmp` and `<G>` is `cygpath -m /`, upper-case drive letter.
+#[cfg(windows)]
+mod windows_paths {
+    use std::path::{Path, PathBuf};
+    use std::process::{Command, Stdio};
+
+    use oxigent::{DecisionReason, OptionsBuilder};
+    use oxigent_core::process::shell::{HostEnv, locate};
+    use serde_json::{Value, json};
+
+    use crate::tilde::{
+        Asked, AskedNoSuggestion, Callback, Denied, Outcome, Silent, bash, calls, check, suggested,
+        with_permissions, workdir,
+    };
+
+    const GIT_LINE: &str = "C:/Program Files/Git / ntfs binary,noacl,auto 1 1";
+    const AMBIGUOUS: &str = "C:/oxi-a /b /c ntfs binary,noacl 1 1";
+
+    fn git_bash() -> PathBuf {
+        locate(None, &HostEnv::from_process())
+            .expect("Git Bash")
+            .path
+    }
+
+    /// `cygpath <args>` through the runner's Git Bash, upper-case drive letter.
+    fn cygpath(args: &str) -> String {
+        let output = Command::new(git_bash())
+            .args([
+                "--noprofile",
+                "--norc",
+                "-c",
+                &format!("/usr/bin/cygpath {args}"),
+            ])
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        // `cygpath -m /` ends with `/`; the placeholders do not.
+        let text = String::from_utf8(output.stdout)
+            .unwrap()
+            .trim()
+            .trim_end_matches('/')
+            .to_owned();
+        let mut chars = text.chars();
+        let first = chars.next().unwrap().to_ascii_uppercase();
+        format!("{first}{}", chars.as_str())
+    }
+
+    /// `<U>`: unique to the scenario, its row and the process.
+    fn unique(scenario: &str, row: usize) -> String {
+        format!("oxi-{scenario}-{row}-{}", std::process::id())
+    }
+
+    /// A directory with a name unique per run directly under `C:\`.
+    fn c_dir(name: &str) -> PathBuf {
+        let dir = PathBuf::from(format!(r"C:\oxi-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// The options naming the recording wrapper as the Git Bash path, with its log file and its
+    /// mode for the session query.
+    fn recorder(b: OptionsBuilder, log: Option<&Path>, query: Option<&str>) -> OptionsBuilder {
+        let mut b = b
+            .git_bash_path(env!("CARGO_BIN_EXE_gitbash-recorder"))
+            .env("OXI_GBR_BASH", git_bash().to_string_lossy());
+        if let Some(log) = log {
+            b = b.env("OXI_GBR_LOG", log.to_string_lossy());
+        }
+        if let Some(query) = query {
+            b = b.env("OXI_GBR_QUERY", query);
+        }
+        b
+    }
+
+    fn rules(behavior: &str, rule: &str) -> Value {
+        json!({ behavior: [rule] })
+    }
+
+    fn assert_absent(out: &str, row: &str) {
+        assert!(!Path::new(out).exists(), "{row}: {out} exists");
+    }
+
+    #[tokio::test]
+    async fn gitbash_ts_07537_a_path_without_a_drive_is_checked_as_the_file_its_mount_table_names()
+    {
+        let (t, g) = (cygpath("-m /tmp"), cygpath("-m /"));
+        for row in 1..=7 {
+            let u = unique("07537", row);
+            let out = format!("{t}/{u}-out");
+            let input = format!("{t}/{u}-in.txt");
+            let (perms, added, command, outcome): (Value, bool, String, Outcome) = match row {
+                1 => (
+                    rules("deny", &format!("Edit(//{t}/**)")),
+                    false,
+                    format!("echo hi > /tmp/{u}-out"),
+                    Denied,
+                ),
+                2 => (
+                    rules("deny", &format!("Edit(//{g}/**)")),
+                    false,
+                    format!("echo hi > /tmp/../{u}-out"),
+                    Denied,
+                ),
+                3 => (
+                    rules("ask", &format!("Edit(//{t}/{u}-out)")),
+                    false,
+                    format!("echo hi > /tmp/{u}-out"),
+                    AskedNoSuggestion,
+                ),
+                4 => (
+                    rules("deny", "Edit(//C:/tmp/**)"),
+                    false,
+                    format!("echo hi > /tmp/{u}-out"),
+                    Asked,
+                ),
+                5 => (json!({}), true, format!("cat /tmp/{u}-in.txt"), Silent),
+                6 => (
+                    rules("deny", &format!("Edit(//{g}/cygdrive/**)")),
+                    false,
+                    format!("echo hi > /cygdrive/c/oxi-deny/{u}-out"),
+                    Denied,
+                ),
+                _ => (
+                    rules("deny", "Edit(//C:/oxi-deny/**)"),
+                    false,
+                    format!("echo hi > /cygdrive/c/oxi-deny/{u}-out"),
+                    Asked,
+                ),
+            };
+            if row == 5 {
+                std::fs::write(&input, "in\n").unwrap();
+            }
+            assert_absent(&out, &command);
+            let w = workdir("07537");
+            let tmp = t.clone();
+            let ran = bash(&w, &command, |b| {
+                let b = with_permissions(b, &perms);
+                if added { b.add_dir(tmp) } else { b }
+            })
+            .await;
+            check(&ran, outcome, &format!("row {row}: {command}"));
+            if row == 3 {
+                let expected = format!("Edit(//{t}/{u}-out)");
+                assert!(
+                    matches!(&ran.calls[0].decision_reason,
+                        DecisionReason::AskRule { rule } if rule.to_string() == expected),
+                    "row 3: {:?}",
+                    ran.calls[0].decision_reason
+                );
+            }
+            assert_absent(&out, &command);
+            let _ = std::fs::remove_file(&input);
+        }
+    }
+
+    #[tokio::test]
+    async fn gitbash_ts_07538_a_leading_tilde_stands_for_the_git_bash_home() {
+        let g = cygpath("-m /");
+        // Row 1: HOME written as a Windows path, held by Git Bash as `/c/…`.
+        let h = c_dir("h1");
+        let text = h.to_string_lossy().into_owned();
+        let rule = format!("Edit(//{}/**)", text.replace('\\', "/"));
+        let w = workdir("07538");
+        let home = text.clone();
+        let ran = bash(&w, "echo hi > ~/x", |b| {
+            with_permissions(b, &rules("deny", &rule)).env("HOME", home)
+        })
+        .await;
+        check(&ran, Denied, "row 1");
+        assert!(!h.join("x").exists());
+        let _ = std::fs::remove_dir_all(&h);
+        // Row 2: a HOME without a drive maps through the mount table.
+        let rule = format!("Edit(//{g}/home/oxi/**)");
+        let ran = bash(&w, "echo hi > ~/x", |b| {
+            with_permissions(b, &rules("deny", &rule)).env("HOME", "/home/oxi")
+        })
+        .await;
+        check(&ran, Denied, "row 2");
+        // Row 3: a UNC HOME, also an additional working directory, gives a UNC operand.
+        let h = c_dir("h3");
+        std::fs::write(h.join("a.txt"), "a\n").unwrap();
+        let name = h.file_name().unwrap().to_string_lossy().into_owned();
+        let share = format!(r"\\localhost\C$\{name}");
+        assert!(
+            std::fs::read_to_string(format!(r"{share}\a.txt")).is_ok(),
+            "the administrative share {share} cannot be reached"
+        );
+        let home = share.clone();
+        let ran = bash(&w, "cat ~/a.txt", |b| b.env("HOME", home).add_dir(share)).await;
+        check(&ran, Asked, "row 3");
+        let _ = std::fs::remove_dir_all(&h);
+    }
+
+    #[tokio::test]
+    async fn gitbash_ts_07541_accepting_the_suggestion_for_a_tilde_target_approves_the_same_call() {
+        let h = c_dir("h41");
+        let text = h.to_string_lossy().into_owned();
+        let expected = format!("Edit(//{}/x)", text.replace('\\', "/"));
+        let w = workdir("07541w");
+        let call = ("Bash", json!({"command": "echo hi > ~/x"}));
+        let ran = calls(&w, &[call.clone(), call], Callback::accepting(), |b| {
+            b.env("HOME", text)
+        })
+        .await;
+        assert_eq!(ran.calls.len(), 1, "the second call is approved");
+        let rules = suggested(&ran.calls[0]);
+        assert!(rules.contains(&expected), "{expected} in {rules:?}");
+        let _ = std::fs::remove_dir_all(&h);
+    }
+
+    /// The query starts in the wrapper's log.
+    fn query_starts(log: &Path) -> usize {
+        std::fs::read_to_string(log)
+            .unwrap_or_default()
+            .lines()
+            .filter(|l| {
+                let args: Vec<&str> = l.split('\u{1f}').collect();
+                args.starts_with(&["--noprofile", "--norc", "-c"])
+                    && args.iter().any(|a| a.contains("/proc/mounts"))
+            })
+            .count()
+    }
+
+    #[tokio::test]
+    async fn gitbash_ts_07542_the_session_asks_its_git_bash_once_and_only_when_needed() {
+        let u = unique("07542", 1);
+        let rows = [
+            (format!("echo hi > /tmp/{u}-out"), "cat ~/oxi-b.txt", 1),
+            ("make > out.txt".to_owned(), "cat /c/oxi/x.txt", 0),
+        ];
+        for (row, (call1, call2, n)) in rows.into_iter().enumerate() {
+            let w = workdir("07542");
+            let log = w.parent().unwrap().join(format!("{u}-{row}.log"));
+            let _ = std::fs::remove_file(&log);
+            let ran = calls(
+                &w,
+                &[
+                    ("Bash", json!({"command": call1})),
+                    ("Bash", json!({"command": call2})),
+                ],
+                Callback::default(),
+                |b| recorder(b, Some(&log), None),
+            )
+            .await;
+            assert_eq!(
+                ran.calls.len(),
+                2,
+                "row {row}: the callback is asked for each call"
+            );
+            assert_eq!(query_starts(&log), n, "row {row}");
+            let _ = std::fs::remove_file(&log);
+        }
+    }
+
+    #[tokio::test]
+    async fn gitbash_ts_07543_a_word_the_mount_table_cannot_give_is_never_another_file() {
+        let t = cygpath("-m /tmp");
+        let u = unique("07543", 1);
+        let input = format!("{t}/{u}-in.txt");
+        std::fs::write(&input, "in\n").unwrap();
+        let w = workdir("07543");
+        for (command, outcome) in [
+            ("echo hi > /dev/tty".to_owned(), AskedNoSuggestion),
+            ("cat < /proc/version".to_owned(), AskedNoSuggestion),
+        ] {
+            let ran = bash(&w, &command, |b| b).await;
+            check(&ran, outcome, &command);
+        }
+        for (command, outcome) in [
+            (format!("echo hi > /tmp/{u}-out"), AskedNoSuggestion),
+            (format!("cat /tmp/{u}-in.txt"), Asked),
+            ("echo hi > ~/x".to_owned(), AskedNoSuggestion),
+        ] {
+            let ran = bash(&w, &command, |b| recorder(b, None, Some("fail"))).await;
+            check(&ran, outcome, &format!("failed query: {command}"));
+        }
+        let ran = bash(&w, "echo hi > /c/oxi-deny/x", |b| {
+            recorder(
+                with_permissions(b, &rules("deny", "Edit(//C:/oxi-deny/**)")),
+                None,
+                Some("fail"),
+            )
+        })
+        .await;
+        check(&ran, Denied, "failed query: drive form");
+        assert_absent(&format!("{t}/{u}-out"), "failed query");
+        let _ = std::fs::remove_file(&input);
+    }
+
+    #[tokio::test]
+    async fn gitbash_ts_07544_accepting_the_suggestion_for_a_target_without_a_drive() {
+        let (t, long) = (cygpath("-m /tmp"), cygpath("-m -l /tmp"));
+        for (row, (command, expected)) in [
+            ("echo hi > /tmp/{u}-out", vec!["Edit(//{t}/{u}-out)"]),
+            (
+                "make > /tmp/{u}-out",
+                vec!["Bash(make)", "Edit(//{t}/{u}-out)"],
+            ),
+            ("cat < /tmp/{u}-in.txt", vec!["Read(//{t}/{u}-in.txt)"]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let u = unique("07544", row);
+            let fill = |text: &str, t: &str| text.replace("{u}", &u).replace("{t}", t);
+            let command = fill(command, &t);
+            let input = format!("{t}/{u}-in.txt");
+            let out = format!("{t}/{u}-out");
+            std::fs::write(&input, "in\n").unwrap();
+            assert_absent(&out, &command);
+            let w = workdir("07544");
+            let call = ("Bash", json!({"command": command}));
+            let ran = calls(&w, &[call.clone(), call], Callback::accepting(), |b| b).await;
+            assert_eq!(ran.calls.len(), 1, "{command}: the second call is approved");
+            let rules = suggested(&ran.calls[0]);
+            for rule in &expected {
+                assert!(
+                    rules.contains(&fill(rule, &t)),
+                    "{command}: {rule} in {rules:?}"
+                );
+                if long != t {
+                    assert!(rules.contains(&fill(rule, &long)), "{command}: long form");
+                }
+            }
+            let _ = std::fs::remove_file(&input);
+            let _ = std::fs::remove_file(&out);
+        }
+    }
+
+    #[tokio::test]
+    async fn gitbash_ts_07545_mount_lines_split_from_the_right_an_ambiguous_line_leaves_no_table() {
+        let git = "Edit(//C:/Program Files/Git/oxi-deny/**)";
+        let rows: [(&[&str], &str, &str, Outcome); 7] = [
+            (&[GIT_LINE], git, "echo hi > /oxi-deny/x", Denied),
+            (
+                &[r"C:/Program\040Files/Git / ntfs binary,noacl,auto 1 1"],
+                git,
+                "echo hi > /oxi-deny/x",
+                Denied,
+            ),
+            (
+                &[GIT_LINE, "C:/oxi-m /my dir ntfs binary,noacl 1 1"],
+                "Edit(//C:/oxi-m/**)",
+                "echo hi > \"/my dir/x\"",
+                Denied,
+            ),
+            (
+                &[GIT_LINE, AMBIGUOUS],
+                git,
+                "echo hi > /oxi-deny/x",
+                AskedNoSuggestion,
+            ),
+            (
+                &[GIT_LINE, AMBIGUOUS],
+                "",
+                "echo hi > /tmp/x",
+                AskedNoSuggestion,
+            ),
+            (
+                &[GIT_LINE, "none /oxi-n ntfs binary 0 0"],
+                "Edit(//C:/Program Files/Git/oxi-n/**)",
+                "echo hi > /oxi-n/x",
+                Denied,
+            ),
+            (
+                &[GIT_LINE, AMBIGUOUS],
+                "",
+                "echo hi > ~/x",
+                AskedNoSuggestion,
+            ),
+        ];
+        for (row, (lines, rule, command, outcome)) in rows.into_iter().enumerate() {
+            let w = workdir("07545");
+            let answer = w.parent().unwrap().join(unique("07545", row));
+            let mut bytes = b"H/c/oxi-h\0".to_vec();
+            for line in lines {
+                bytes.extend_from_slice(line.as_bytes());
+                bytes.push(b'\n');
+            }
+            std::fs::write(&answer, bytes).unwrap();
+            let mode = format!("answer:{}", answer.display());
+            let ran = bash(&w, command, |b| {
+                let b = if rule.is_empty() {
+                    b
+                } else {
+                    with_permissions(b, &rules("deny", rule))
+                };
+                recorder(b, None, Some(&mode))
+            })
+            .await;
+            check(&ran, outcome, &format!("row {}: {command}", row + 1));
+            let _ = std::fs::remove_file(&answer);
         }
     }
 }

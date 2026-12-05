@@ -7,11 +7,17 @@
 //! arithmetic), over the whole text: a substitution starts at the level where it stands, quoted
 //! or not. Quoted text, comments and here-document bodies hold no level, apart from the
 //! substitutions in an unquoted body. An `if` counts once up to its `fi`; a closer that does not
-//! match the innermost opener lowers nothing (a `case` pattern's `)`). The scan may count more
-//! levels than the shell sees, never fewer: an over-count only makes a command unparseable.
+//! match the innermost opener lowers nothing (a `case` pattern's `)`). A `case` counts
+//! [`CASE_LEVELS`] levels up to its `esac`, because the parser's time grows exponentially with
+//! nested `case` commands (defect D-040). The scan may count more levels than the shell sees,
+//! never fewer: an over-count only makes a command unparseable.
 
 /// The bound: a command that nests more levels in all is unparseable without being parsed.
 pub const MAX_LEVELS: usize = 64;
+
+/// The levels one `case` command counts (C001-IF-011 §4.1; defect D-040, Q-casenesting-01): at
+/// most 8 nested `case` commands fit in [`MAX_LEVELS`].
+pub const CASE_LEVELS: usize = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Open {
@@ -66,8 +72,19 @@ impl Scan {
         }
     }
 
+    /// The levels open: a quote holds none, a `case` counts [`CASE_LEVELS`] (defect D-040),
+    /// every other kind one.
     fn level(&self) -> usize {
-        self.base + self.stack.iter().filter(|o| **o != Open::Quote).count()
+        self.base
+            + self
+                .stack
+                .iter()
+                .map(|o| match o {
+                    Open::Quote => 0,
+                    Open::Case => CASE_LEVELS,
+                    _ => 1,
+                })
+                .sum::<usize>()
     }
 
     fn top(&self) -> Option<Open> {
@@ -407,8 +424,28 @@ mod tests {
         assert_eq!(levels("( ( echo hi ) )"), 2);
         assert_eq!(
             levels("( case x in a) ( case x in a) echo;; esac );; esac )"),
-            4
+            18
         );
+        // Defect D-040: 8 nested `case` commands fit in the bound, 9 do not.
+        let cases = |n: usize| {
+            format!(
+                "{}echo hi{}",
+                "case x in a) ".repeat(n),
+                ";; esac".repeat(n)
+            )
+        };
+        assert_eq!(levels(&cases(8)), 64);
+        let pairs = |n: usize| {
+            format!(
+                "{}echo hi{}",
+                "( case x in a) ".repeat(n),
+                " ;; esac )".repeat(n)
+            )
+        };
+        assert_eq!(levels(&pairs(1)), 9, "one pair");
+        assert_eq!(levels(&pairs(7)), 63, "seven pairs");
+        assert!(!too_deep(&cases(8), 0, MAX_LEVELS));
+        assert!(too_deep(&cases(9), 0, MAX_LEVELS));
     }
 
     #[test]

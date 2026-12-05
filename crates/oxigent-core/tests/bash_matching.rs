@@ -244,17 +244,16 @@ async fn bash_matching_a_hidden_substitution_needs_its_own_rule_ts_07518() {
     }
 }
 
-/// Rows 2 and 3 of C001-TS-07518 expect `Bash(id)`, but `id` is read-only (C001-IF-011 §5):
-/// defect D-041, raised by C001-T-134; the rows run as written once it is answered.
+/// Rows 2 and 3 of C001-TS-07518, with `$(make)` since the Round 39 revision (defect D-041:
+/// `id` is read-only, C001-IF-011 §5).
 #[tokio::test]
-#[ignore = "D-041"]
 async fn bash_matching_a_hidden_substitution_rows_2_and_3_ts_07518() {
     let rows: [(&str, &[&str]); 2] = [
         (
-            "for ((i = $(id); i < 1; i++)); do ls; done",
-            &["Bash(for ((i = $(id); i < 1; i++)))", "Bash(id)"],
+            "for ((i = $(make); i < 1; i++)); do ls; done",
+            &["Bash(for ((i = $(make); i < 1; i++)))", "Bash(make)"],
         ),
-        ("case x in $(id)) ls;; esac", &["Bash(id)"]),
+        ("case x in $(make)) ls;; esac", &["Bash(make)"]),
     ];
     for (command, expected) in rows {
         let got = accepted_bash(&[(Allow, "Bash(echo *)")], command).await;

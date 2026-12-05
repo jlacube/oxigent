@@ -27,6 +27,12 @@ futures-util.workspace = true
 # The mock Messages API server as a process, for CLI tests (C001-T-012, C001-T-077).
 name = "mock-api"
 path = "src/mock_api/standalone.rs"
+
+[[bin]]
+# The recording Git Bash wrapper of C001-TC-113 (C001-T-134): logs each start, can fail or
+# answer the session query, and runs the real Git Bash for every other start.
+name = "gitbash-recorder"
+path = "src/bin/gitbash_recorder.rs"
 test = false
 
 [dev-dependencies]
