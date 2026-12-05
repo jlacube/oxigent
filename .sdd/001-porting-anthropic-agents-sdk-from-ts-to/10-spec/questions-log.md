@@ -1122,3 +1122,54 @@ Revision for the defects C001-T-134 raised (D-038, D-039, D-040, D-041). Facts t
 - **Sources:** D-041, C001-TS-07518, C001-IF-011 §5, §9
 - **Answer:** Use make in rows 2 and 3 (Recommended)
 - **Extracted instructions:** none
+
+## Round 40 — 2026-12-05
+
+Defect D-044 (raised by the implementer on C001-T-083) and an implementer note from C001-T-081.
+
+### Q-ts1331windows-01 — How does the spec cover Windows for C001-TS-1331, whose terminal bytes ConPTY does not pass through?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-TS-1331 asserts the bytes of standard output and standard error with a terminal; on Windows the ConPTY pseudo-console re-renders output (U+0008, U+001F, U+007F, U+009F lost) and interprets the restore sequence, so the bytes never reach the harness (portable-pty 0.9.0, Windows 11, C001-T-083). C001-T-083 is blocked and later C001-M-06 tasks depend on it.
+- **Options:**
+  1. @unix + Windows unit tests (Recommended) — tag C001-TS-1331 `@unix`; Windows covered by the unit checks of the console-mode decision (C001-TC-085, C001-DOD-037) plus a Windows byte test of the restore writer with standard error redirected and the mode query injected; matches the note under C001-TS-1332.
+  2. @unix + parity note only — tag `@unix`, record the Windows gap as a parity note; the writer's bytes are never checked on Windows.
+- **Rejected:** keep Windows in the binary-level scenario through mintty — the CI runners have no mintty (note under C001-TS-1332, Q-mintty-01); make standard error a terminal and still capture its bytes on Windows — no safe mechanism exists (C001-T-083 measurement).
+- **Sources:** D-044; C001-TS-1331, C001-TS-1332 note, C001-REQ-1248, C001-IF-004 "Terminal state", C001-DOD-037, C001-ADR-011
+- **Answer:** @unix + Windows unit tests (Recommended)
+- **Extracted instructions:** none
+
+### Q-compactorder-01 — Keep the C001-T-074 order fix found by C001-TS-1219 (status message with the cleared status before the compact-boundary message)?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the fix changes behaviour shipped in `v0.1.0-alpha.5`; C001-REQ-1004, C001-REQ-1005, C001-TS-1012 and C001-TS-1015 fix no relative order, C001-TS-1219 puts the cleared status first.
+- **Options:**
+  1. Keep, name in CHANGELOG (Recommended) — keep the fix and its core test; the alpha.6 CHANGELOG names the changed order.
+  2. Revert to the old order — boundary first; adapt the C001-TS-1219 test instead.
+- **Sources:** implementer note on C001-T-081 (e48a65e); C001-T-074, C001-TS-1219
+- **Answer:** Keep, name in CHANGELOG (Recommended)
+- **Extracted instructions:** none
+
+## Round 41 — 2026-12-05
+
+Spec critic findings CR-100 and an observation of the D-044 re-review (`90-critic-report.md`).
+
+### Q-restorewindows-01 — How does the spec cover Windows for C001-TS-1326 to C001-TS-1330 and C001-TS-1333, which assert restore-sequence bytes on a terminal standard error?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5
+- **Why it matters:** the cause of D-044 applies to them: ConPTY interprets the restore sequence written to a terminal standard error, so these scenarios cannot pass on Windows, and C001-T-084, C001-T-086, C001-T-088 and C001-T-106 would each block on a defect like D-044 (CR-100).
+- **Options:**
+  1. @unix + unit checks (Recommended) — tag the six `@unix`; unit-level Windows checks of each write point (before an approval or trust prompt, at each return to the input prompt, before exit) and of the mode-on outcome in the note under C001-TS-1332 and C001-DOD-037.
+  2. Screen-state check via ConPTY — a Windows variant that renders the ConPTY output in a terminal emulator and checks the restored prompt state; a new test dependency and per-scenario variants.
+  3. @unix + parity note — no new tests; the write points are never checked on Windows.
+- **Rejected:** keep the scenarios on Windows unchanged — D-044 measured that the bytes never reach the harness; run them under mintty — the CI runners have no mintty (Q-mintty-01).
+- **Sources:** critic CR-100; D-044, C001-TS-1326 to C001-TS-1330, C001-TS-1333, C001-REQ-1248, C001-DOD-012, C001-DOD-037, Q-ts1331windows-01
+- **Answer:** @unix + unit checks (Recommended)
+- **Extracted instructions:** none
+
+### Q-ctrlwindowsmeasure-01 — Should the implementer measure now whether C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 hit the same ConPTY limit on Windows?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** they check for no raw control character on a terminal standard error and run on Windows; ConPTY may add or drop control characters (critic observation, not measured), which would block C001-T-087 and C001-T-106 mid-task.
+- **Options:**
+  1. Measure before T-087 (Recommended) — one of them run on Windows with the C001-T-083 harness while C001-T-083 is finished; any further defect is raised before C001-T-087 and C001-T-106 start.
+  2. Wait until they run — a defect, if any, is raised when C001-T-087 or C001-T-106 reaches them.
+- **Sources:** D-044 re-review, "Observation outside the reviewed set"
+- **Answer:** Measure before T-087 (Recommended)
+- **Extracted instructions:** none

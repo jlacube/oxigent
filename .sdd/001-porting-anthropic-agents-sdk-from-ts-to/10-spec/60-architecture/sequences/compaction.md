@@ -34,8 +34,8 @@ sequenceDiagram
   C001_COMP_008->>C001_COMP_008: re-inject up to 5 recent files (over 20 000 bytes as path)
   C001_COMP_008->>C001_COMP_009: forget loaded subdirectory context
   C001_COMP_008-->>C001_COMP_003: compacted conversation
+  C001_COMP_003-->>APP: status message with no status
   C001_COMP_003-->>APP: compact boundary (trigger auto, pre_tokens)
   C001_COMP_003->>C001_COMP_007: append compaction and system_prompt records
-  C001_COMP_003-->>APP: status message with no status
   C001_COMP_003->>C001_COMP_002: continuation request from the compacted conversation
 ```

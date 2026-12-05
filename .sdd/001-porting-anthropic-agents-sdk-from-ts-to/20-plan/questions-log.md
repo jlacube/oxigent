@@ -301,3 +301,17 @@ Plan critic finding CR-49 (D-042 re-review, `90-critic-report.md`).
 - **Sources:** critic CR-49; C001-T-079, C001-T-081, C001-TC-080, C001-TS-1209, C001-TS-1210, C001-TS-1259, Q-connectorrecords-01
 - **Answer:** Move both to T-081 (Recommended)
 - **Extracted instructions:** none
+
+## Round 11 — 2026-12-05
+
+Defect D-043 (raised by the implementer on C001-T-081); asked with 10-spec questions-log Round 40.
+
+### Q-t081placement-01 — Where do the four C001-T-081 scenarios whose steps need later tasks run?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-081 (C001-TC-083, `cli_json.rs`) holds C001-TS-1216 (line-based conversation, C001-T-084), C001-TS-1224 (terminal permission prompt, C001-T-085) and the standard-error steps of C001-TS-1215 and C001-TS-1223 (error report and warning sink, C001-T-087), outside its `depends_on` closure (placement rule of `60-test-plan.md`); C001-T-081 is blocked.
+- **Options:**
+  1. Move as proposed (Recommended) — C001-TS-1216 to C001-T-084, C001-TS-1224 to C001-T-085, the standard-error steps of C001-TS-1215 and C001-TS-1223 to C001-T-087, all as C001-TC-083 extensions in `cli_json.rs`; C001-T-081 keeps the rest and is accepted as built.
+  2. Keep, check stdout only — the standard-error and terminal steps stay untested at CLI level.
+- **Sources:** D-043; C001-T-081, C001-T-084, C001-T-085, C001-T-087, C001-TC-083; precedent D-042 (Rounds 8 and 10)
+- **Answer:** Move as proposed (Recommended)
+- **Extracted instructions:** none

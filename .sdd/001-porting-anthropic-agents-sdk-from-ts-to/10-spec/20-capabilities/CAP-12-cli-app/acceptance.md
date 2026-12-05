@@ -38,7 +38,8 @@ Test setup shared by every scenario of this file:
   `@unix` = Linux and macOS jobs only. Answers applied: Q-trustno-01 (C001-TS-1299),
   Q-typeahead-02 (C001-TS-1294, C001-TS-1295, C001-TS-1310 to C001-TS-1314, C001-TS-1324),
   Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323), Q-clistarrule-01
-  (C001-TS-1335, the last two rows of C001-TS-1282), Q-resumecwd-01
+  (C001-TS-1335, the last two rows of C001-TS-1282), Q-ts1331windows-01 (C001-TS-1331),
+  Q-restorewindows-01 (C001-TS-1326 to C001-TS-1330, C001-TS-1333), Q-resumecwd-01
   (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
@@ -811,6 +812,7 @@ U+0007 as escapes), so no restore sequence is written and their checks for raw U
 #### C001-AC-1248.1 — After result text with a control character other than line feed and tab, the terminal restore sequence precedes each later prompt, each return to the input prompt and the exit; without one, no sequence is written
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1326 — Result text that sets <state> is reset before the next approval prompt
   Given a line-based conversation with a terminal whose mock answers the first turn with the end_turn text "A" followed by <bytes> and "B"
   And the mock answers the second turn with a Bash call "touch x" that needs approval
@@ -828,6 +830,7 @@ Scenario Outline: C001-TS-1326 — Result text that sets <state> is reset before
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1327 — The restore sequence comes before the type-ahead notice
   Given a line-based conversation with a terminal, started with the allowed-tools flag "Bash(sleep *)", whose first turn has written the result text "A" followed by U+001B, "[8m" and "B"
   And the mock answers the second turn "Q2" with a Bash call "sleep 2", then a Bash call "touch x" that needs approval
@@ -837,6 +840,7 @@ Scenario: C001-TS-1327 — The restore sequence comes before the type-ahead noti
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1328 — The trust handler writes the restore sequence before the trust question
   Given the CLI app's terminal trust handler (C001-IF-004) in a process whose standard output has received the text "A" followed by U+000E (shift out) and "B", and whose standard error is a captured pseudo-terminal
   When the handler receives a trust request for "<home>/repo" with the sensitive key "env"
@@ -849,6 +853,7 @@ pseudo-terminal, as TS-1302 does for the permission handler, and TS-1303 shows a
 without a restore sequence.
 
 ```gherkin
+@unix
 Scenario: C001-TS-1329 — Each later return to the input prompt writes the restore sequence
   Given a line-based conversation with a terminal whose mock answers the first turn with the end_turn text "A" followed by U+001B, "[?25l" and "B", and the second turn with the end_turn text "Plain."
   When the user enters "First", waits for the first result, enters "Second" and waits for "Plain."
@@ -857,6 +862,7 @@ Scenario: C001-TS-1329 — Each later return to the input prompt writes the rest
 ```
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1330 — The restore sequence is written before exit with status <status>
   Given the mock answers the first turn with the end_turn text <text>
   When the user <run>
@@ -874,6 +880,7 @@ In the `json` row the serialiser writes U+009B as it is, so it reaches standard 
 input prompt.
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1331 — A result text holding <char> writes the restore sequence <count> time(s)
   Given the mock answers the next request with the end_turn text "A" followed by <char> and "B"
   When the user runs oxigent "Say it" with the output-format flag "text" and a terminal
@@ -894,7 +901,12 @@ Scenario Outline: C001-TS-1331 — A result text holding <char> writes the resto
     | U+202E (right-to-left override)      | 0     |
 ```
 The rows with count 0 also show that a run without such a character writes no restore sequence, so
-its standard error holds no raw U+001B from "Terminal state".
+its standard error holds no raw U+001B from "Terminal state". TS-1331, like TS-1326 to TS-1330
+and TS-1333, is `@unix` (D-044, Q-ts1331windows-01, Q-restorewindows-01): the ConPTY
+pseudo-console of Windows interprets the restore sequence written to a terminal standard error
+instead of passing its bytes on, and no safe way exists to make standard error a terminal and
+capture its bytes (D-044). C001-REQ-1248 still holds on Windows; checks (4) and (5) of the note
+under TS-1332 cover it there.
 
 ```gherkin
 Scenario: C001-TS-1332 — Standard error that is not a terminal receives no restore sequence
@@ -913,10 +925,27 @@ questions-log Round 5): (1) a console-mode query that fails while standard error
 counts as interpreting control sequences, so the restore sequence precedes the next prompt;
 (2) a query that succeeds with virtual terminal processing off writes no restore sequence;
 (3) an input flush or drain that fails, as under mintty, neither fails nor skips the prompt, and
-the app still drops its own queued lines with the ERR-CLI-009 notice. C001-DOD-037 records that
-check.
+the app still drops its own queued lines with the ERR-CLI-009 notice; (4) on Windows, for each
+TS-1331 row in a fresh run: the result text "A" followed by the row's character and "B" written
+through the app's standard-output path, standard error redirected to a capture, the console-mode
+query result and the terminal check of standard error both injected (the terminal check answering
+that standard error is a terminal), then the write before exit of the part of the CLI app that
+writes the restore sequence (C001-IF-004 "Terminal state"): when the query fails, and when the
+query succeeds with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set, the captured bytes hold the restore
+sequence exactly once per result text holding a control character that triggers it and none for
+the other rows; when the query succeeds with virtual terminal processing off, they hold no restore
+sequence for any row (D-044, Q-ts1331windows-01); (5) on Windows, in a fresh run per write point
+with the setup of check (4), the query succeeding with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set
+and the result text "A" followed by U+001B, "[8m" and "B" written first, the captured bytes hold
+the restore sequence at each write point of "Terminal state": before an approval prompt and
+before a trust prompt, directly followed by the ERR-CLI-009 notice when typed-ahead lines were
+discarded and by the first line of the prompt otherwise; once at each return to the input prompt
+of a line-based conversation; once before exit with status 0, with `<F>`, with 130 and with 143; with the
+result text "Plain." written instead, the captured bytes hold no restore sequence at any of these
+write points (Q-restorewindows-01). C001-DOD-037 records these checks.
 
 ```gherkin
+@unix
 Scenario: C001-TS-1333 — Two approval prompts of one response each get the restore sequence
   Given the permission mode is "default" and "/etc/hosts" and "/etc/passwd" lie outside the working directories
   And a line-based conversation with a terminal whose first turn has written the result text "A" followed by U+001B, "[8m" and "B"
@@ -1660,3 +1689,6 @@ Notes on the n/a cells:
 - **abuse** (n/a without text): the requirement handles no input that a third party controls.
 - The interrupt and termination scenarios (TS-1280, TS-1289, TS-1290) use the 1-second threshold
   that P-01 set for C001-NFR-002 (Q-nfr-01, questions-log Round 3).
+- The C001-REQ-1248 row is Unix-only at binary level: all its scenarios but TS-1332 are `@unix`
+  (Q-ts1331windows-01, Q-restorewindows-01). On Windows, the checks in the note under TS-1332 and
+  C001-DOD-037 cover it.

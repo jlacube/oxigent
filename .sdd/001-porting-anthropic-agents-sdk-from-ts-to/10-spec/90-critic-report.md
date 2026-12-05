@@ -4,9 +4,251 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-IF-011, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0749, C001-REQ-0773, C001-REQ-0774, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07518, C001-TS-07520, C001-TS-07537, C001-TS-07542, C001-TS-07543, C001-TS-07544, C001-TS-07545, C001-US-0704, C001-US-0705, C001-NFR-009, C001-DOD-007, C001-DOD-024, C001-COMP-005, C001-COMP-016, C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509]
+reviewed_ids: [C001-TS-1331, C001-TS-1332, C001-DOD-037, C001-AC-1248.1, C001-REQ-1248, C001-TS-1326, C001-TS-1327, C001-TS-1328, C001-TS-1329, C001-TS-1330, C001-TS-1333, C001-US-1204, C001-US-1205, C001-IF-004, C001-REQ-1244, C001-DOD-012, C001-COMP-015, C001-ADR-010, C001-ADR-011, C001-REQ-1004, C001-REQ-1005, C001-AC-1004.1, C001-AC-1005.1, C001-TS-1012, C001-TS-1015, C001-TS-1219, C001-REQ-1207, C001-AC-1207.1, C001-COMP-008, C001-IF-011, C001-REQ-0773, C001-REQ-0774, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07545, C001-TS-07518, C001-AC-0728.1, C001-COMP-016]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-044 (2026-12-05)
+
+**Scope.** Focused re-review of the 10-spec revision for D-044 (Gate log 2026-12-05: "D-044: C001-TS-1331 asserts the bytes of standard output and standard error with a terminal on every platform, but on Windows the ConPTY pseudo-console re-renders output and interprets the restore sequence, so the bytes never reach the harness (measured in C001-T-083)"), decided by P-01 in Round 40 of the questions log (Q-ts1331windows-01, "@unix + Windows unit tests (Recommended)"). The review also covers Q-compactorder-01 of the same round, and checks the fixes of CR-97 to CR-99. Basis: `git diff -- 10-spec` against HEAD (3 files, +40/−5): the `@unix` tag of C001-TS-1331 and its note, check (4) in the note under C001-TS-1332, the "Answers applied" line of the CAP-12 header, C001-DOD-037, and questions-log Round 40. P-01's answers are final; only their consequences are reviewed.
+
+- Changed: C001-TS-1331, the note under C001-TS-1332, C001-DOD-037.
+- Linked IDs read: C001-AC-1248.1 and C001-REQ-1248 with C001-TS-1326 to C001-TS-1330 and C001-TS-1333; C001-US-1204, C001-US-1205; C001-IF-004 "Terminal state"; C001-REQ-1244 (C001-DOD-037 covers it); C001-DOD-012; C001-COMP-015. C001-ADR-010 and C001-ADR-011 (20-plan) were read only.
+- For Q-compactorder-01: C001-REQ-1004, C001-REQ-1005, C001-AC-1004.1, C001-AC-1005.1, C001-TS-1012, C001-TS-1015, C001-TS-1219 (C001-AC-1207.1); C001-COMP-008 (state-machines §6), architecture §3, `sequences/compaction.md`.
+- For CR-97 to CR-99: C001-IF-011 §8, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07545, C001-TS-07518, C001-AC-0728.1, the C001-REQ-0773 coverage row.
+
+The set is in the frontmatter. The set of the D-038 to D-041 re-review is reproduced at the end of its section. Not in the set: 20-plan (see "Downstream" below), `change.md`, and earlier findings other than CR-97 to CR-99, which keep their last recorded status.
+
+**Checks run.**
+1. **Lint and trace.** `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (74 US, 459 REQ, 459 AC, 16 NFR, 135 tasks, 1012 TS). No new ID, so the index counts are unchanged.
+2. **Tag form.** `@unix` sits on its own line above the outline, inside the fence (`acceptance.md:877`), as for C001-TS-1318 (`:569`) and C001-TS-1303 (`:768`). The header defines `@unix` as "Linux and macOS jobs only" (`:38`) and names "Q-ts1331windows-01 (C001-TS-1331)" under "Answers applied" (`:41`). P-01's option 1 (`questions-log.md:1134`) is applied as worded: the tag, plus a byte test of the restore writer with standard error redirected and the mode query injected.
+3. **Coverage of C001-REQ-1248 per platform.**
+   - Unix: C001-TS-1326 to C001-TS-1333 cover it at binary level.
+   - Windows: checks (1)–(4) under C001-TS-1332 cover it at unit level, except the mode-on outcome (CR-101). The six other byte scenarios cannot be observed on Windows (CR-100).
+4. **Check (4) against checks (1)–(3), IF-004 and the TS-1331 rows.**
+   - Row counts match "exactly once per result text holding a control character that triggers it and none for the other rows": U+0008, U+000B, U+000D, U+001F, U+007F and U+009F give 1; U+000A, U+0009, U+00A0 and U+202E give 0. The trigger classes match `acceptance.md:47-49` and `oxigent-cli.md:224-226`.
+   - The query-failed and mode-off outcomes match checks (1) and (2) and `oxigent-cli.md:258-264`.
+   - The setup is open on three points (CR-104), and the stdout reason in the TS-1331 note conflicts with the setup (CR-105).
+5. **Coverage table, C001-REQ-1248 row (`acceptance.md:1638`).** Still correct. It lists scenarios without platform marks, as the C001-REQ-1242 row (C001-TS-1303) and the C001-REQ-1246 row (C001-TS-1318) already do for `@unix`. On Windows, the boundary class now lives in check (4).
+6. **Other 10-spec text that assumes TS-1331 runs on Windows.**
+   - C001-DOD-012 does (CR-102).
+   - The note at `acceptance.md:804-807` cites TS-1331 for scenarios that run on Windows. Its statement is about behaviour and still holds by C001-REQ-1248; on Windows, the count-0 rows of check (4) support it. Not raised.
+   - Architecture §6.1 (`architecture.md:249`) and IF-004 make no platform claim about the tests.
+   - C001-ADR-011 names no TS-1331. It says only "Every CAP-12 scenario drives the real `oxigent` binary through the harness … a Unix pty, or ConPTY on Windows" (`ADR-011:12-14`).
+7. **Q-compactorder-01.**
+   - C001-REQ-1004 (`CAP-10 requirements.md:51`), C001-REQ-1005 (`:59`), C001-TS-1012 (`CAP-10 acceptance.md:153-154`) and C001-TS-1015 (`:183`) fix no relative order.
+   - C001-TS-1219 (`CAP-12 acceptance.md:256`) puts the cleared status first, as decided.
+   - No order is given in the protocol API doc comment (`oxigent-protocol-api.md:290-291`), the glossary "Compact boundary" (`glossary-delta.md:34`) or the CAP-10 parity table (`requirements.md:183`).
+   - Three architecture and domain artifacts give the opposite order: CR-103.
+8. **CR-97 to CR-99.** All three fixes verified (statuses updated in their entries).
+
+**Limitations.** ConPTY behaviour rests on D-044's measurement (`change.md:59`) and on the critic's knowledge; nothing was run. 20-plan was not reviewed. No cargo, build or test was run.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 1 | 3 | 4 |
+
+- The tag and header follow the CAP-12 convention. Check (4) agrees with checks (1)–(3), with IF-004 and with the TS-1331 rows on the outcomes it names.
+- **Blocker CR-100 (P-01, then test designer):** the cause of D-044 applies to six more scenarios that still run on Windows. Q-restorewindows-01 asks P-01 how to cover them.
+- **Majors:** CR-101 (test designer), CR-102 (test designer), CR-103 (architect; one optional step for the test designer).
+- **Minors:** CR-104, CR-105 (test designer), CR-106 (architect), CR-107 (test designer, fix verification).
+- CR-97 to CR-99 are verified.
+
+### CR-100 — Six other scenarios assert restore-sequence bytes on a terminal standard error and still run on Windows, where the D-044 measurement says those bytes never reach the harness
+- **Severity:** blocker
+- **Refs:** C001-REQ-1248, C001-AC-1248.1, C001-TS-1326, C001-TS-1327, C001-TS-1328, C001-TS-1329, C001-TS-1330, C001-TS-1333, C001-DOD-012
+- **Evidence:**
+  - The new note states the cause in general terms: "it interprets the restore sequence instead of passing its bytes on" — `10-spec/20-capabilities/CAP-12-cli-app/acceptance.md:900-901`. D-044: "No safe way exists to make stderr a terminal yet capture its bytes on Windows." — `change.md:59`
+  - "**With a terminal**: standard input and standard error are attached to a pseudo-terminal" — `acceptance.md:21`
+  - None of these six scenarios carries a tag:
+    - C001-TS-1326: "And the bytes of standard error hold the restore sequence directly followed by the line "Tool: Bash" of the approval prompt" — `acceptance.md:819`
+    - C001-TS-1327: "Then the bytes of standard error hold the restore sequence directly followed by "warning: discarded 1 line(s) typed during the turn"" — `:835`
+    - C001-TS-1328: "whose standard error is a captured pseudo-terminal" — `:841`; "Then the captured standard error holds the restore sequence before the folder path" — `:843`
+    - C001-TS-1329: "Then the bytes of standard error hold the restore sequence once between the first result and the request of the second turn" — `:855`
+    - C001-TS-1330: "And the bytes of standard error hold the restore sequence exactly <count> time(s)" — `:864`
+  - C001-TS-1333: "Then the bytes of standard error hold the restore sequence directly followed by the line "Tool: Read"" — `:935`
+  - C001-DOD-012: "passes as an automated test of the `oxigent` binary in CI on Linux, macOS and Windows" — `70-dod.md:60`
+- **Why it matters:**
+  - The six scenarios need standard error to be a terminal, because the sequence is written only then. They also need its bytes captured. Per D-044, both cannot hold on Windows, and the spec now states that fact itself (`:900-901`). The spec therefore contradicts itself: six of its scenarios cannot pass on a platform where they must.
+  - They are planned in C001-T-106 (TS-1326, TS-1327, TS-1333), C001-T-084 (TS-1329), C001-T-086 (TS-1328) and C001-T-088 (TS-1330). Each would block on a defect identical to D-044 and need another G2 revision.
+  - The answer to Q-ts1331windows-01 covered only C001-TS-1331, so the way forward needs P-01.
+- **Suggested fix (owner: test designer, after P-01 answers Q-restorewindows-01):**
+  - With the recommended option, tag C001-TS-1326 to C001-TS-1330 and C001-TS-1333 `@unix`, and add them to "Answers applied".
+  - Widen the TS-1331 note to name them.
+  - Extend the note under C001-TS-1332 with unit-level Windows checks of each write point: before an approval or trust prompt, after the ERR-CLI-009 notice; at each return to the input prompt; before exit, whatever the status. Add the mode-on outcome (CR-101).
+  - Under the coverage table, add one sentence: the C001-REQ-1248 row is Unix-only at binary level, and on Windows the checks under C001-TS-1332 and C001-DOD-037 cover it.
+- **Status:** resolved at the 2026-12-05 D-044 fix verification; fixed 2026-12-05 (Q-restorewindows-01, Round 41: "@unix + unit checks (Recommended)") by the test designer: the six scenarios tagged `@unix` (CAP-12 `acceptance.md:815, 833, 843, 856, 865, 948`), header "Answers applied" (`:42`), TS-1331 note (`:904-909`), check (5) per write point under C001-TS-1332 (`:933-945`; the prompt write point placed directly before the ERR-CLI-009 notice, per C001-IF-004 and C001-TS-1327), coverage-table sentence (`:1692-1694`); verified 2026-12-05 in the D-044 fix verification: C001-TS-1326 to C001-TS-1330 and C001-TS-1333 carry `@unix` (CAP-12 `acceptance.md:815, 833, 843, 856, 865, 948`) and are named under "Answers applied" (`:42`); the TS-1331 note names them (`:904-909`); check (5) (`:937-945`) covers each write point of C001-IF-004 "Terminal state" with the mode on, and the case without a triggering character, as option 1 of Q-restorewindows-01 words it; the coverage-table note (`:1692-1694`) agrees with the C001-REQ-1248 row (`:1657`). The prompt write point, "directly followed by the ERR-CLI-009 notice when typed-ahead lines were discarded" (`:941`), departs from the suggested fix ("after the ERR-CLI-009 notice"); the suggested fix was wrong and the new text is right: IF-004 writes the sequence "before the first line of the prompt, the ERR-CLI-009 notice included" (`oxigent-cli.md:231-232`), and C001-TS-1327 expects the restore sequence "directly followed by "warning: discarded 1 line(s) typed during the turn"", then "Tool: Bash" (`acceptance.md:838-839`). The C001-DOD-037 summary of check (5) is CR-107
+
+### CR-101 — Check (4) and C001-DOD-037 leave out the mode-on outcome of C001-IF-004, the one Windows path that C001-TS-1331 covered
+- **Severity:** major
+- **Refs:** C001-REQ-1248, C001-IF-004, C001-TS-1332, C001-DOD-037
+- **Evidence:**
+  - IF-004 has three outcomes. The first is "query succeeds, `ENABLE_VIRTUAL_TERMINAL_PROCESSING` (0x0004) set: the terminal interprets control sequences;" — `10-spec/50-interfaces/oxigent-cli.md:258-259`
+  - "the pseudo-console of the Windows CI job turns virtual terminal processing on" — `acceptance.md:914`. So on Windows, C001-TS-1331 exercised the mode-on path.
+  - Check (4) names only two outcomes: "when the query fails on a handle that counts as a terminal, … when the query succeeds with virtual terminal processing off, they hold no restore sequence" — `acceptance.md:923-926`. Checks (1) and (2) cover the same two (`:917-919`).
+  - "C001-REQ-1248 still holds on Windows; check (4) of the note under TS-1332 covers it there." — `acceptance.md:901-902`
+  - C001-DOD-037 likewise names only "when the query fails on a terminal handle, and none when the query succeeds with virtual terminal processing off" — `70-dod.md:85`
+- **Why it matters:** Mode on is the path a Windows Terminal or ConPTY user takes. After the revision, no check in 10-spec observes the restore bytes on Windows with the mode on. An implementation that writes the sequence only when the query fails would pass checks (1)–(4) and C001-DOD-037. The plan's unit test injects "mode on" (`20-plan/60-test-plan.md:265`), but the spec and its DoD item do not require it, so "covers it there" claims more than the checks hold.
+- **Suggested fix (owner: test designer):**
+  - In check (4), add: "when the query succeeds with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set, the captured bytes hold the restore sequence exactly once per result text holding a control character that triggers it and none for the other rows".
+  - Add the same clause to C001-DOD-037.
+  - Together with CR-100, add the write-point check (5).
+- **Status:** resolved at the 2026-12-05 D-044 fix verification; fixed 2026-12-05 by the test designer; verified 2026-12-05 in the D-044 fix verification: check (4) gives the mode-on outcome together with the query-failed one, "when the query fails, and when the query succeeds with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set, the captured bytes hold the restore sequence exactly once per result text holding a control character that triggers it and none for the other rows" (`acceptance.md:933-936`); C001-DOD-037 carries the same clause (`70-dod.md:85`); check (5) adds the mode-on outcome at each write point (`:937-945`), so "checks (4) and (5) of the note under TS-1332 cover it there" (`:908-909`) no longer claims more than the checks hold
+
+### CR-102 — C001-DOD-012 requires every non-`@oracle` CAP-12 scenario, C001-TS-1331 included, to pass on Windows
+- **Severity:** major
+- **Refs:** C001-DOD-012, C001-TS-1331, C001-REQ-1248
+- **Evidence:**
+  - "Every acceptance scenario of C001-CAP-12 that is not tagged `@oracle` passes as an automated test of the `oxigent` binary in CI on Linux, macOS and Windows, the scenarios tagged `@windows-no-gitbash` in the Windows job without Git Bash" — `70-dod.md:60`
+  - Compare C001-DOD-002: "the `@unix` examples on Linux and macOS" — `70-dod.md:50`
+  - CAP-12 has `@unix` at `acceptance.md:569, 768, 877` and `@windows-gitbash` at `:1167`
+- **Why it matters:** As written, the item can be met only if C001-TS-1331 passes on Windows, which D-044 shows cannot happen. The final DoD check would fail. The Done-when of C001-T-078 to C001-T-106 copies "on Linux, macOS and Windows (C001-DOD-012)". The gap already existed for C001-TS-1303, C001-TS-1318 and C001-TS-1305; the D-044 decision now rests on it too.
+- **Suggested fix (owner: test designer):** "…passes as an automated test in CI on Linux, macOS and Windows, the scenarios and examples tagged `@unix` on Linux and macOS only, those tagged `@windows-gitbash` in the Windows job with Git Bash, and those tagged `@windows-no-gitbash` in the Windows job without Git Bash". C001-TS-1302 and C001-TS-1328 test a handler, not the binary. Either drop "of the `oxigent` binary" or name these two as exceptions.
+- **Status:** resolved at the 2026-12-05 D-044 fix verification; fixed 2026-12-05 by the test designer; verified 2026-12-05 in the D-044 fix verification: C001-DOD-012 runs the `@unix` scenarios and examples on Linux and macOS only, and the `@windows-gitbash` and `@windows-no-gitbash` ones in their Windows jobs. It names C001-TS-1302 and C001-TS-1328 as the tests that drive the terminal handlers (`70-dod.md:60`); they are the only CAP-12 scenarios whose Given names a handler instead of the binary (`acceptance.md:762, 845`). The tags it names are the ones the file uses (`@unix` from `:570`, `@windows-gitbash` at `:1186, 1212`, `@windows-no-gitbash` at `:1196`)
+
+### CR-103 — Architecture §3, the compaction sequence and the compaction state table give the boundary-first order that P-01 declined in Q-compactorder-01
+- **Severity:** major
+- **Refs:** C001-REQ-1004, C001-REQ-1005, C001-TS-1219, C001-TS-1012, C001-COMP-008
+- **Evidence:**
+  - "6 compact boundary emitted and recorded; 7 status cleared; 8 next request" — `10-spec/60-architecture/architecture.md:193`
+  - "C001_COMP_003-->>APP: compact boundary (trigger auto, pre_tokens)" — `10-spec/60-architecture/sequences/compaction.md:37`, then "C001_COMP_003-->>APP: status message with no status" — `:39`. The diagram "realizes C001-TS-1001, C001-TS-1009, C001-TS-1012, C001-TS-1015" — `:8`
+  - "emit compact boundary `auto` with pre-compaction context size (C001-REQ-1005); status cleared;" — `10-spec/40-domain/state-machines.md:296`
+  - "Then the stream holds a status message "compacting", then a status message without a status, then a compact-boundary message with trigger "auto", before the result message" — `20-capabilities/CAP-12-cli-app/acceptance.md:256`
+  - "C001-REQ-1004, C001-REQ-1005, C001-TS-1012 and C001-TS-1015 fix no relative order, C001-TS-1219 puts the cleared status first." — `questions-log.md:1143`. The option not taken: "Revert to the old order — boundary first" — `:1146`. Answer: "Keep, name in CHANGELOG (Recommended)" — `:1148`
+- **Why it matters:**
+  - The question's premise missed these three artifacts. They state the alpha.5 order, which P-01 declined, while C001-TS-1219 and the answer state the opposite (R7, D2).
+  - An implementer or reviewer who follows the architecture would restore boundary first and fail C001-TS-1219.
+  - Only that CLI scenario pins the order. The SDK-level scenarios of CAP-10 would not catch the change, though library users see the same stream.
+- **Suggested fix:**
+  - Owner architect:
+    - `architecture.md:193`: "6 status cleared; 7 compact boundary emitted and recorded; 8 next request".
+    - `sequences/compaction.md`: move line 39 above line 37.
+    - `state-machines.md:296`: "…; status cleared; emit compact boundary `auto` …; append boundary and summary records …".
+  - Optional, owner test designer: in C001-TS-1012 add "And the status message without a status comes before the compact-boundary message", so CAP-10 pins the SDK order kept by Q-compactorder-01.
+- **Status:** resolved at the 2026-12-05 D-044 fix verification; fixed 2026-12-05 by the architect (`architecture.md:193`, `sequences/compaction.md:37-39`, `state-machines.md:296`, status cleared before the boundary) and the test designer (optional step: C001-TS-1012 last step, CAP-10 `acceptance.md:155`); verified 2026-12-05 in the D-044 fix verification: architecture §3 reads "6 status cleared (Q-compactorder-01); 7 compact boundary emitted and recorded" (`architecture.md:193`); the sequence sends "status message with no status" before "compact boundary" (`sequences/compaction.md:37-38`); state-machines §6 clears the status before it emits the boundary (`state-machines.md:296`), and its diagram edge "Rebuilding --> Normal : boundary emitted" (`:281`) agrees. The optional step "And the status message without a status comes before the compact-boundary message" (CAP-10 `acceptance.md:155`) agrees with C001-TS-1219 (CAP-12 `acceptance.md:257`); C001-TS-1015 and C001-TS-1016 fix no order (CAP-10 `acceptance.md:184, 192`), and C001-REQ-1004 and C001-REQ-1005 tie both messages to the end of the compaction (CAP-10 `requirements.md:51, 59`), so no scenario or requirement contradicts the step
+
+### CR-104 — Check (4) leaves its setup open: no terminal answer is injected, no write point is named, and no fresh run per row is required
+- **Severity:** minor
+- **Refs:** C001-TS-1332, C001-DOD-037, C001-IF-004
+- **Evidence:**
+  - "the bytes of the restore writer, with standard error redirected to a capture and the console-mode query injected, for result texts holding the characters of the TS-1331 rows: when the query fails on a handle that counts as a terminal, the captured bytes hold the restore sequence exactly once per result text" — `acceptance.md:921-925`
+  - "query fails while standard error is a terminal (`is_terminal()` true)" — `oxigent-cli.md:261`
+  - "The app therefore records, for the run, whether any character it has written to standard output is a control character" — `oxigent-cli.md:224-225`
+  - C001-DOD-037 drops "none for the other rows" from the query-failed case — `70-dod.md:85`
+  - "restore writer" occurs in 10-spec only at `acceptance.md:922` and `70-dod.md:85`; it is a 20-plan term.
+- **Why it matters:**
+  - With standard error redirected, `is_terminal()` is false. If only the query is injected, the IF-004 rule writes nothing, and "exactly once" cannot hold.
+  - TS-1331's count of 1 comes from the single write before exit. Check (4) names no write point.
+  - The record is per run and stays set. If rows share one state, the count-0 rows write the sequence too.
+  - Two implementers could build different tests.
+- **Suggested fix (owner: test designer):** "(4) on Windows, for each TS-1331 row in a fresh run: the result text written through the app's standard-output path, standard error redirected to a capture, the console-mode query result and the terminal check of standard error both injected, then the write before exit: …". Name the writer by function, "the part of the CLI app that writes the restore sequence (C001-IF-004 'Terminal state')". In C001-DOD-037, add "and none for the other rows".
+- **Status:** resolved at the 2026-12-05 D-044 fix verification; fixed 2026-12-05 by the test designer; verified 2026-12-05 in the D-044 fix verification: check (4) runs each TS-1331 row in a fresh run, writes the result text through the app's standard-output path, injects both the console-mode query result and the terminal check ("the terminal check answering that standard error is a terminal"), names the write point ("the write before exit"), and names the writer by its function with C001-IF-004 "Terminal state" (`acceptance.md:928-933`); C001-DOD-037 adds "and none for the other rows" to the query-failed case (`70-dod.md:85`); outside this report, "restore writer" occurs in 10-spec only in P-01's verbatim option text (`questions-log.md:1134`)
+
+### CR-105 — The TS-1331 note says ConPTY re-renders standard output, while the file's setup captures standard output apart from the terminal
+- **Severity:** minor
+- **Refs:** C001-TS-1331, C001-AC-1248.1
+- **Evidence:**
+  - "standard input and standard error are attached to a pseudo-terminal, and standard output is captured separately" — `acceptance.md:21-22`
+  - "the ConPTY pseudo-console of Windows re-renders standard output, so U+0008, U+001F, U+007F and U+009F do not reach the harness" — `acceptance.md:899-900`
+  - C001-TS-1332, which checks standard output "with U+001B unchanged" (`:909`), passes on Windows: "TS-1332 (3 platforms) … pass" — `20-plan/50-tasks/T-083-cli-terminal-module.md:16`
+- **Why it matters:** Under the file's own setup, standard output never passes through the pseudo-console, so the first reason cannot hold as written. A reader cannot tell which of two things is true:
+  - The Windows harness does not capture standard output separately while standard error is a terminal. Then the standard-output steps of C001-TS-1326 (`:818`) and C001-TS-1330 fail on Windows too.
+  - Or the stated reason is wrong.
+- **Suggested fix (owner: test designer, with the C001-T-083 measurement):**
+  - Either keep only the standard-error reason: "the ConPTY pseudo-console interprets the restore sequence written to a terminal standard error instead of passing its bytes on, and no safe way exists to make standard error a terminal and capture its bytes (D-044)".
+  - Or, if the harness cannot separate standard output on Windows, state this in the "With a terminal" bullet and handle the standard-output steps under CR-100.
+- **Status:** resolved at the 2026-12-05 D-044 fix verification; fixed 2026-12-05 by the test designer (first option); verified 2026-12-05 in the D-044 fix verification: the TS-1331 note keeps only the standard-error reason, "the ConPTY pseudo-console of Windows interprets the restore sequence written to a terminal standard error instead of passing its bytes on" (`acceptance.md:905-907`), which agrees with "standard output is captured separately" (`:21-22`). Limitation: the C001-T-083 report ("TS-1332 (3 platforms) … pass", `T-083-cli-terminal-module.md:16`) shows standard output captured separately while standard error is a file, not while it is a pseudo-terminal. No Windows scenario of the reviewed set now depends on the second case. A Windows run of C001-TS-1321 (a terminal and a parsed standard output), one candidate for the measurement agreed in Q-ctrlwindowsmeasure-01 (`questions-log.md:1167-1175`), would confirm it
+
+### CR-106 — C001-COMP-015 does not list C001-REQ-1248 among the requirements it realizes
+- **Severity:** minor
+- **Refs:** C001-COMP-015, C001-REQ-1248
+- **Evidence:**
+  - "resets terminal state before prompts and at exit once standard output has received a control character" — `architecture.md:173`
+  - The Realizes list runs "… C001-REQ-1246, C001-REQ-1247, C001-NFR-005 …" with no C001-REQ-1248 — `architecture.md:174`
+  - The first runtime flow lists "terminal state restored when earlier standard output held a control character" in step 7, but its Realizes cell lists "C001-REQ-1244, C001-REQ-1246" and not C001-REQ-1248 — `architecture.md:191`
+- **Why it matters:** D4: no component realizes C001-REQ-1248. The component view, and any task-to-component check built on it, has no owner for the rule that D-044 changes.
+- **Suggested fix (owner: architect):** add C001-REQ-1248 to the Realizes list of C001-COMP-015 and to the Realizes cell of the "Query with tool use and permission prompt" flow.
+- **Status:** resolved at the 2026-12-05 D-044 fix verification; fixed 2026-12-05 by the architect; verified 2026-12-05 in the D-044 fix verification: C001-REQ-1248 is in the Realizes list of C001-COMP-015 (`architecture.md:174`) and in the Realizes cell of the "Query with tool use and permission prompt" flow (`:191`)
+
+### CR-107 — C001-DOD-037 says the restore sequence is captured before exit "whatever the exit status", while check (5) asks for three statuses
+- **Severity:** minor
+- **Refs:** C001-DOD-037, C001-TS-1332, C001-REQ-1248, C001-IF-004
+- **Evidence:**
+  - "with the mode set, the restore sequence is captured at each write point, before an approval or trust prompt, at each return to the input prompt and before exit whatever the exit status, and not at all when standard output received no such character (check 5)" — `10-spec/70-dod.md:85`
+  - Check (5): "once before exit with status 0, with `<F>` and with 143" — `10-spec/20-capabilities/CAP-12-cli-app/acceptance.md:943`
+  - "3. before the app exits, whatever its exit code." — `10-spec/50-interfaces/oxigent-cli.md:234`; the exit codes include "130 | Single-turn run interrupted with Ctrl+C" — `oxigent-cli.md:290`
+- **Why it matters:**
+  - On Windows, C001-DOD-037 is the only evidence item for the write points of C001-REQ-1248. It cites check (5) as its source but states a wider outcome than check (5) asks for.
+  - An auditor can either accept a three-status test as proof of "whatever the exit status", which claims more than was tested, or reject it and ask for tests that the note does not name.
+  - Status 130 can follow a control character on standard output. A JSON-lines run writes each message as it is produced, and the serialiser writes U+007F to U+009F as they are (`oxigent-cli.md:226-227, 301`).
+- **Suggested fix (owner: test designer):** In C001-DOD-037, replace "before exit whatever the exit status" with "before exit with status 0, with the failed-run status and with 143". Or, if the Windows evidence should also cover the interrupt exit, add 130 to check (5) ("once before exit with status 0, with `<F>`, with 130 and with 143") and keep C001-DOD-037 in step.
+- **Status:** fixed 2026-12-05 by the test designer (second option, conductor's choice): check (5) "once before exit with status 0, with `<F>`, with 130 and with 143" (`acceptance.md:943`); C001-DOD-037 "once before exit with status 0, with the failed-run exit status, with 130 and with 143" (`70-dod.md:85`); not re-verified
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S1–S3, S5, S6 | n/a: no story changed |
+| stories | S4 At least one requirement per story | pass: C001-US-1204 and C001-US-1205 list C001-REQ-1248 (`stories.md:54, 64`); TR-01 at 74 of 74 |
+| requirements | R1 Singular outcome | pass: C001-REQ-1248, 1244, 1004 and 1005 unchanged, one SHALL each |
+| requirements | R2 Testable | pass: binary level on Unix, unit level on Windows (Q-ts1331windows-01); the gaps of the Windows evidence are CR-100 and CR-101 |
+| requirements | R3 Unambiguous | pass: "restore sequence" and "control character that triggers it" defined (`acceptance.md:46-49`) |
+| requirements | R4 Correct EARS pattern | pass: unchanged |
+| requirements | R5 Implementation-free | pass: the requirements point to C001-IF-004 |
+| requirements | R6 Complete | pass: IF-004 names the three console-mode outcomes and the state left unreset |
+| requirements | R7 Consistent | CR-103 |
+| requirements | R8 Feasible | pass: the Windows checks need no terminal and no console change |
+| requirements | R9 Necessary | pass: each change answers D-044 |
+| requirements | R10 Units and limits | n/a: no measurable value changed |
+| requirements | R11 Delta and evidence | n/a: greenfield change |
+| requirements | R12 Priority | pass: Must, unchanged |
+| NFRs | N1–N5 | n/a: no NFR is linked to the changed IDs |
+| acceptance | A1 Every REQ has AC, every AC has TS | CR-101 (TR-02 and TR-03 at 459 of 459; the C001-REQ-1248 coverage row is still correct, check 5) |
+| acceptance | A2 Observable and concrete | CR-100, CR-104, CR-105 |
+| acceptance | A3 One behaviour per scenario | pass |
+| acceptance | A4 Error and abuse cases | pass: C001-TS-1332 (standard error not a terminal); checks (1) and (3) (failed query, failed flush) |
+| acceptance | A5 `n/a` justified | pass: the authorization cell of C001-REQ-1248 is unchanged and credible |
+| domain, interfaces, architecture | D1 | n/a: no entity changed |
+| domain, interfaces, architecture | D2 Lifecycles | CR-103 (state-machines §6, Rebuilding row) |
+| domain, interfaces, architecture | D3 Interfaces parse and name their errors | pass: IF-004 "Terminal state" unchanged |
+| domain, interfaces, architecture | D4 Components | CR-106 |
+| domain, interfaces, architecture | D5 Decisions with alternatives | pass: Q-ts1331windows-01 with 2 options and 2 rejected candidates (`questions-log.md:1133-1136`) |
+| DoD and index | O1 Every REQ and NFR covered | pass: C001-REQ-1248 is covered by C001-DOD-012 and C001-DOD-037; TR-05 at 100 % |
+| DoD and index | O2 Evidence fits the statements | CR-102, CR-101 (C001-DOD-037) |
+| DoD and index | O3 Global items | pass: unchanged |
+| DoD and index | X1 Index is navigation only | pass: unchanged |
+| plan | P1–P7 | n/a: 10-spec review; downstream items below |
+
+### Why no further findings
+- **Stories and requirements.** No story or requirement text changed. C001-REQ-1248 still points to IF-004 for the Windows condition. P-01's choice to drop Windows from TS-1331 is final and not re-argued.
+- **Acceptance.**
+  - The tag, the header line and the TS-1331 rows agree with the convention. Check (4) agrees with checks (1)–(3) on the two outcomes it names.
+  - The note at `:804-807` was checked and not raised (check 6).
+  - The gaps are CR-100, CR-101, CR-104 and CR-105.
+- **Domain, interfaces, architecture.** IF-004 is unchanged and consistent with the checks. Architecture §6.1 makes no claim about the tests. The disagreements are CR-103 and CR-106.
+- **DoD and index.** C001-DOD-037 keeps its evidence type and Covers cell. The index is unchanged.
+
+### G2 readiness (this revision)
+**Ready for re-approval** (fix verification, 2026-12-05): no blocker or major is open. This supersedes "G2 readiness (this revision)" of the D-038 to D-041 section.
+
+- **Verified:** CR-100 to CR-106 (statuses in their entries). P-01 answered Q-restorewindows-01 in Round 41, and the test designer applied the answer.
+- **Before re-approval (recommended):** CR-107 (test designer, minor): align the exit clause of C001-DOD-037 with check (5). It needs no decision from P-01.
+- **Checks:** `sdd lint 001 --phase 10-spec --json`: 0 errors, 0 warnings, 0 info. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (459 REQ, 1012 TS); no new ID.
+- **Defects:** D-044 stays open in `change.md` until C001-T-083 records its fix.
+- No blocker or major is open among CR-76 to CR-107. Earlier findings keep their last recorded status.
+- **Additions to the Downstream list below:** `60-test-plan.md` §5 also needs check (5). The alpha.6 CHANGELOG entry that Q-compactorder-01 asks for has no task or step in 20-plan: no 20-plan file names Q-compactorder-01.
+
+**Downstream (20-plan, not reviewed; for the plan revision that also carries D-043):**
+- `60-test-plan.md` §5: the `@unix` row lacks C001-TS-1331. The paragraph at `:263-267` names three outcomes; add check (4), and the mode-on outcome once CR-101 is fixed.
+- C001-TC-085: environment `unix` for C001-TS-1331.
+- C001-T-083: step 7 (`T-083-cli-terminal-module.md:57`) and Done-when "C001-TS-1331 and C001-TS-1332 pass against the binary on the three platforms" (`:67`).
+- The Done-when items of C001-T-084, C001-T-086, C001-T-088 and C001-T-106, per the answer to CR-100.
+- C001-ADR-011 "Consequences": could record that ConPTY does not pass terminal output bytes through (D-044).
+
+**Observation outside the reviewed set (no finding).**
+- C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 check for no raw control character on standard error, either with a terminal or with a captured pseudo-terminal, and they run on Windows.
+- ConPTY writes escape sequences of its own when it renders. This is the critic's knowledge, not measured. ConPTY also drops or re-renders control characters (D-044).
+- Their Windows legs may therefore hit the same limit in C001-T-087 and C001-T-106. A measurement of one of them with the C001-T-083 harness before those tasks start would settle it.
 
 ## Revision re-review — D-038 to D-041 (2026-12-05)
 
@@ -50,7 +292,7 @@ The set is in the frontmatter; the set of the D-012 to D-036 re-review is reprod
   - Source is one run: "(bash 5.2.26 msys, local win-gb run of C001-T-134 step 1c)" — `change.md:53` (D-038)
 - **Why it matters:** the MSYS2 runtime may build its mount table once and share it among the running processes of the same user and installation (critic's knowledge of the Cygwin runtime, not verified by a run); a shell started while another Git Bash runs may keep that process's `/tmp`, while one started alone may take its own `TMP`. D-038 does not say whether another Git Bash was running. No rule depends on the fact, but item 4 states a checkable claim no scenario checks, and architecture §6.2 presents it as a guarantee.
 - **Suggested fix (owner: architect for C001-IF-011 and architecture §6.2; test designer for the C001-AC-0773.1 note):** §8 item 3: "In the run of C001-T-134 step 1c (D-038), Git for Windows' `/tmp` mount (option `usertemp`) named the Windows user's temporary directory although the started shell's `TMP` and `TEMP` named another directory. The mapping does not depend on where `/tmp` is mounted: it takes every mount as the table gives it." §8 item 4: drop "also when the session's environment sets `TMP` and `TEMP` to another directory (item 3)", or add "as observed in D-038". Architecture §6.2 and the C001-AC-0773.1 note: "as observed in D-038"; keep "the test neither sets TMP or TEMP nor reads them to choose `<T>`".
-- **Status:** fixed 2026-12-05 by the architect (C001-IF-011 §8 items 3 and 4, `permission-rules.md:1249-1261`; architecture §6.2 D-038 bullet, `architecture.md:920-923`) and the test designer (C001-AC-0773.1 note, `acceptance.md:1700-1704`); questions-log Round 39 intro qualified by the conductor; not re-verified
+- **Status:** fixed 2026-12-05 by the architect (C001-IF-011 §8 items 3 and 4, `permission-rules.md:1249-1261`; architecture §6.2 D-038 bullet, `architecture.md:920-923`) and the test designer (C001-AC-0773.1 note, `acceptance.md:1700-1704`); questions-log Round 39 intro qualified by the conductor; verified 2026-12-05 in the D-044 re-review: the four places state the `/tmp` mount as observed in D-038's single run, item 4 no longer says the mapping holds whatever `TMP` and `TEMP` name, and item 3 says the mapping does not depend on where `/tmp` is mounted
 
 ### CR-98 — C001-TS-07545 has no row for a skipped mount line, nor for the `HOME` that an ambiguous line removes with the table
 - **Severity:** minor
@@ -62,7 +304,7 @@ The set is in the frontmatter; the set of the D-012 to D-036 re-review is reprod
   - "Given the Git Bash path option names a wrapper that answers the session query with the HOME record "/c/oxi-h", then the mount lines <lines>" — `acceptance.md:1922`; every line of the five rows starts with a drive path and has seven fields, and no row's command holds a `~` (`acceptance.md:1930-1934`).
 - **Why it matters:** A4: the skip branch is the error case of the new parser and no row covers it; a parser that keeps `none /oxi-n ntfs binary 0 0` maps `/oxi-n/x` to the relative text `none/x`, and one that treats it as ambiguous leaves every session that lists it without a table. Item 6 drops `HOME` with the table; a parser that kept the `HOME` record would map `~/x` to `C:/oxi-h/x` and suggest a rule, while the spec expects an empty list.
 - **Suggested fix (owner: test designer):** two rows in C001-TS-07545: lines `"C:/Program Files/Git / ntfs binary,noacl,auto 1 1"` and `"none /oxi-n ntfs binary 0 0"`, deny "Edit(//C:/Program Files/Git/oxi-n/**)", `echo hi > /oxi-n/x` → denied; the lines of rows 4–5, no rule, `echo hi > ~/x` → asks with no suggestion.
-- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07545 rows 6 and 7 and note, `acceptance.md:1936-1951`; C001-REQ-0773 error cell; C001-TC-113 data in 60-test-plan.md); not re-verified
+- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07545 rows 6 and 7 and note, `acceptance.md:1936-1951`; C001-REQ-0773 error cell; C001-TC-113 data in 60-test-plan.md); verified 2026-12-05 in the D-044 re-review: row 6 (`none /oxi-n`, no drive or UNC path left of its only split, so the line is skipped and `/oxi-n/x` maps through the root entry and is denied) and row 7 (the ambiguous output of rows 4 and 5; `~/x` asks with no suggestion) follow C001-IF-011 §8 items 3 and 6 (`permission-rules.md:1240-1244, 1274-1278`); the C001-REQ-0773 error cell and the coverage note count row 7 (`acceptance.md:2906, 2966-2969`)
 
 ### CR-99 — The new note of C001-TS-07518 says that no suggestion names the substituted command, while rows 2 and 3 expect `Bash(make)`
 - **Severity:** minor
@@ -72,7 +314,7 @@ The set is in the frontmatter; the set of the D-012 to D-036 re-review is reprod
   - Rows 2 and 3 expect "Bash(make)" — `acceptance.md:836-837`
 - **Why it matters:** read in order, "so that no suggestion names it" applies to the substituted command, the opposite of what the rows expect; the sentence is the record of D-041.
 - **Suggested fix (owner: test designer):** "The substituted command of every row is outside the read-only set of C001-IF-011 §5. A read-only command there, such as `id`, would be approved at step 5 without a rule, and no suggestion would name it (§9 item 1; defect D-041; Q-ts07518rows-01, Round 39). `ls` is read-only and gets no rule."
-- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07518 note replaced with the suggested wording, `acceptance.md:843-846`); not re-verified
+- **Status:** fixed 2026-12-05 by the test designer (C001-TS-07518 note replaced with the suggested wording, `acceptance.md:843-846`); verified 2026-12-05 in the D-044 re-review: the note reads as suggested and agrees with rows 2 and 3, which expect `Bash(make)` (`acceptance.md:836-837`)
 
 ### Rubric (this revision's set)
 | Rubric | Item | Result |
@@ -119,6 +361,8 @@ The set is in the frontmatter; the set of the D-012 to D-036 re-review is reprod
 - **Before the re-approval (recommended):** CR-97 to CR-99, small edits, none needs P-01.
 - **Defects:** D-038 to D-041 stay open in `change.md` until `sdd defect close` records their fixes in C001-T-134.
 - Earlier findings keep their last recorded status.
+
+**Reviewed set of the D-038 to D-041 re-review (2026-12-05).** The frontmatter now holds the set of the D-044 re-review, so this set is reproduced here: [C001-IF-011, C001-REQ-0727, C001-REQ-0728, C001-REQ-0729, C001-REQ-0749, C001-REQ-0773, C001-REQ-0774, C001-AC-0728.1, C001-AC-0729.1, C001-AC-0773.1, C001-AC-0774.1, C001-TS-07518, C001-TS-07520, C001-TS-07537, C001-TS-07542, C001-TS-07543, C001-TS-07544, C001-TS-07545, C001-US-0704, C001-US-0705, C001-NFR-009, C001-DOD-007, C001-DOD-024, C001-COMP-005, C001-COMP-016, C001-REQ-0732, C001-AC-0732.1, C001-TS-0743, C001-TS-07509]
 
 ## Revision re-review — D-012, D-013, D-019 to D-036 (2026-12-04)
 

@@ -152,6 +152,7 @@ Scenario: C001-TS-1012 — Status compacting at the start and an empty status at
   When the runtime compacts the conversation
   Then the message stream holds a status message with status "compacting" before the mock receives the summary request
   And the message stream holds a status message without a status after the mock has answered the summary request
+  And the status message without a status comes before the compact-boundary message
 ```
 
 ```gherkin
