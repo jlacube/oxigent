@@ -25,6 +25,9 @@ oxigent.workspace = true
 oxigent-protocol.workspace = true
 # The parse step (C001-ADR-007, C001-T-078).
 lexopt.workspace = true
+# The app's own multi-thread runtime and the message stream (C001-T-079).
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+futures-util.workspace = true
 
 [dev-dependencies]
 # Property tests of the parse step (C001-T-078).

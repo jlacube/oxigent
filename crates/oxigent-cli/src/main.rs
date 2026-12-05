@@ -2,6 +2,8 @@
 
 mod args;
 mod help;
+mod output;
+mod run;
 
 use std::io::{IsTerminal, Read, Write};
 use std::process::ExitCode;
@@ -78,6 +80,57 @@ fn main() -> ExitCode {
         Ok(piped) => piped,
         Err(error) => return usage_error(&error),
     };
-    // The single-turn run and the line-based conversation come with C001-T-079 and C001-T-080.
-    ExitCode::SUCCESS
+    // Piped input as the prompt comes with C001-T-080, the line-based conversation with
+    // C001-T-084.
+    let Some(prompt) = args.prompt.clone() else {
+        return ExitCode::SUCCESS;
+    };
+    single_turn(&args, prompt)
+}
+
+/// Exit status of a failed run (C001-IF-004 "Exit codes").
+const FAILED_RUN: u8 = 1;
+
+/// Exit status of an SDK error before or during a run (ERR-CLI-003).
+const SDK_ERROR: u8 = 3;
+
+/// The single-turn run on the app's own multi-thread runtime (C001-T-079).
+fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(e) => {
+            write_err(&format!("error: cannot start the runtime: {e}\n"));
+            return ExitCode::from(SDK_ERROR);
+        }
+    };
+    let env = run::AppEnv::from_process();
+    let outcome = runtime.block_on(async {
+        let options = run::options(args, &env)?;
+        run::single_turn(options, prompt).await
+    });
+    match outcome {
+        Ok(Some(result)) => {
+            if let Some(text) = output::text::render(&result) {
+                write_out(&text);
+            }
+            // The error report of an error result comes with C001-T-087.
+            if result.is_error {
+                ExitCode::from(FAILED_RUN)
+            } else {
+                ExitCode::SUCCESS
+            }
+        }
+        Ok(None) => {
+            write_err("error: the run ended without a result\n");
+            ExitCode::from(FAILED_RUN)
+        }
+        Err(error) => {
+            // ERR-CLI-003; the text is escaped once C001-T-082 adds the escape function.
+            write_err(&format!("error: {error} ({})\n", error.code()));
+            ExitCode::from(SDK_ERROR)
+        }
+    }
 }

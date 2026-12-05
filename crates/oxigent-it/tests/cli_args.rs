@@ -1,17 +1,120 @@
 //! Usage errors of the `oxigent` binary that end before any request (C001-T-078, C001-TC-079):
 //! C001-TS-1254, C001-TS-1255, C001-TS-1262, C001-TS-1264, C001-TS-1282 and C001-TS-1309.
 //!
-//! The flag scenarios that need a real run are added to this file by C001-T-079, C001-T-081 and
-//! C001-T-087.
+//! The flag scenarios that need a real run are added to this file by C001-T-079 (C001-TS-1250,
+//! C001-TS-1251, C001-TS-1256, C001-TS-1261), C001-T-081 and C001-T-087.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
+mod support;
+
+use std::path::Path;
 use std::time::Duration;
 
 use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::MockApi;
+use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use serde_json::json;
+use support::{text_response, tool_call};
 
 const WAIT: Duration = Duration::from_secs(30);
+
+/// Runs the binary with `args` against a mock answering `responses`, after `setup` wrote files
+/// under the temporary home; returns the output and the requests.
+async fn flag_run(
+    responses: Vec<String>,
+    setup: impl FnOnce(&Path) + Send + 'static,
+    args: &[&str],
+) -> (CliOutput, Vec<RecordedRequest>) {
+    let mock = MockApi::start().await.unwrap();
+    for r in &responses {
+        mock.push(Response::sse(r));
+    }
+    let url = mock.base_url();
+    let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+    let out = tokio::task::spawn_blocking(move || {
+        let cli = CliRun::new(oxigent_binary());
+        setup(cli.home());
+        cli.base_url(&url)
+            .args(args)
+            .stdin(StdinMode::Closed)
+            .run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    (out, mock.requests())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_args_ts_1250_model_flag_sets_the_request_model() {
+    let (out, requests) = flag_run(
+        vec![text_response("msg_1", "Hello.")],
+        |_| {},
+        &["Say hello", "--model", "test-model-1m"],
+    )
+    .await;
+    assert_eq!(requests[0].body["model"], "test-model-1m", "{out:?}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_args_ts_1251_model_flag_takes_precedence_over_the_user_settings_file() {
+    let (out, requests) = flag_run(
+        vec![text_response("msg_1", "Hello.")],
+        |home| {
+            let file = home.join(".oxigent").join("settings.json");
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, json!({"model": "test-model-200k"}).to_string()).unwrap();
+        },
+        &["Say hello", "--model", "test-model-1m"],
+    )
+    .await;
+    assert_eq!(requests[0].body["model"], "test-model-1m", "{out:?}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_args_ts_1256_bypass_permissions_with_opt_in_runs_calls_without_asking() {
+    let (out, _) = flag_run(
+        vec![
+            tool_call(
+                "msg_1",
+                "toolu_1",
+                "Bash",
+                &json!({"command": "rm -rf build"}),
+            ),
+            text_response("msg_2", "Done."),
+        ],
+        |home| std::fs::create_dir_all(home.join("repo").join("build")).unwrap(),
+        &[
+            "Delete build",
+            "--permission-mode",
+            "bypassPermissions",
+            "--allow-bypass-permissions",
+        ],
+    )
+    .await;
+    assert!(!out.home().join("repo").join("build").exists(), "{out:?}");
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_args_ts_1261_a_turn_that_ends_at_the_limit_succeeds() {
+    let (out, requests) = flag_run(
+        vec![
+            tool_call(
+                "msg_1",
+                "toolu_1",
+                "Read",
+                &json!({"file_path": "notes.txt"}),
+            ),
+            text_response("msg_2", "Done."),
+        ],
+        |home| std::fs::write(home.join("repo").join("notes.txt"), "x").unwrap(),
+        &["Read once", "--max-turns", "2", "--allowed-tools", "Read"],
+    )
+    .await;
+    assert_eq!(requests.len(), 2, "{out:?}");
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+}
 
 /// The usage-error status `<U>` of the CAP-12 conventions (C001-IF-004 "Exit codes").
 const U: i32 = 2;

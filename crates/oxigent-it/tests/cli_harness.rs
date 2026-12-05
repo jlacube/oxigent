@@ -131,10 +131,6 @@ fn cli_harness_base_url_and_test_connector_reach_the_child() {
             "ANTHROPIC_BASE_URL",
             "ENV:ANTHROPIC_BASE_URL=http://127.0.0.1:9",
         ),
-        (
-            "OXIGENT_TEST_CONNECTOR",
-            "ENV:OXIGENT_TEST_CONNECTOR={\"hosts\":{}}",
-        ),
         ("OXI_HARNESS_EXTRA", "ENV:OXI_HARNESS_EXTRA=x y"),
         ("ANTHROPIC_AUTH_TOKEN", "ENV:ANTHROPIC_AUTH_TOKEN unset"),
     ] {
@@ -145,6 +141,13 @@ fn cli_harness_base_url_and_test_connector_reach_the_child() {
     p.type_line("env ANTHROPIC_API_KEY").unwrap();
     let line = p.wait_for_line("ENV:ANTHROPIC_API_KEY", WAIT).unwrap();
     assert!(line.starts_with("ENV:ANTHROPIC_API_KEY=sk-ant-"), "{line}");
+    // The variable names a file that holds the table (C001-ADR-009 point 6).
+    p.type_line("env OXIGENT_TEST_CONNECTOR").unwrap();
+    let line = p
+        .wait_for_line("ENV:OXIGENT_TEST_CONNECTOR=", WAIT)
+        .unwrap();
+    let path = &line["ENV:OXIGENT_TEST_CONNECTOR=".len()..];
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "{\"hosts\":{}}");
 }
 
 #[test]

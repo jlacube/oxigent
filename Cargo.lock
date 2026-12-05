@@ -1646,10 +1646,12 @@ dependencies = [
 name = "oxigent-cli"
 version = "0.1.0-alpha.5"
 dependencies = [
+ "futures-util",
  "lexopt",
  "oxigent",
  "oxigent-protocol",
  "proptest",
+ "tokio",
 ]
 
 [[package]]

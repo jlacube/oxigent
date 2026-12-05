@@ -1,0 +1,703 @@
+//! C001-TC-080 (C001-T-079): the single-turn run of the `oxigent` binary, its text output, the
+//! settings layers and the app's environment variables, against the mock Messages API server
+//! without a terminal on standard input.
+//!
+//! Not here, pending defect D-042 (scenarios placed before the task that builds their parts):
+//! C001-TS-1203 (`json` format, C001-T-081), C001-TS-1205 and C001-TS-1208 (line-based
+//! conversation, C001-T-084), C001-TS-1292 (error report and failed-run exit status, C001-T-087),
+//! C001-TS-1211 and the start-up warning of C001-TS-1306 (standard-error warning sink,
+//! C001-T-087).
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+mod support;
+
+use std::net::{IpAddr, SocketAddr};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use oxigent_core::prompt::system;
+use oxigent_core::store::key::{canonical_path, project_dir_blocking};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
+use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use oxigent_it::recording_proxy::RecordingProxy;
+use serde_json::{Value, json};
+use support::{text_response, tool_call, tool_calls};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+const WAIT: Duration = Duration::from_secs(90);
+
+/// One run of the binary: its output, the requests the mock received, and its home.
+struct Run {
+    out: CliOutput,
+    requests: Vec<RecordedRequest>,
+}
+
+impl Run {
+    fn home(&self) -> &Path {
+        self.out.home()
+    }
+}
+
+/// Runs the binary against a fresh mock server answering `responses` in order. `setup` writes
+/// files under the temporary home before the start; `configure` adds arguments and variables.
+async fn run(
+    responses: Vec<String>,
+    setup: impl FnOnce(&Path) + Send + 'static,
+    configure: impl FnOnce(CliRun, &str) -> CliRun + Send + 'static,
+) -> Run {
+    let mock = MockApi::start().await.unwrap();
+    for r in &responses {
+        mock.push(Response::sse(r));
+    }
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        let cli = CliRun::new(oxigent_binary());
+        setup(cli.home());
+        configure(cli.stdin(StdinMode::Closed), &url).run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    Run {
+        out,
+        requests: mock.requests(),
+    }
+}
+
+/// `configure` for a run with the mock as base URL and these arguments.
+fn args(list: &[&str]) -> impl FnOnce(CliRun, &str) -> CliRun + Send + 'static {
+    let list: Vec<String> = list.iter().map(|a| (*a).to_owned()).collect();
+    move |cli, url| cli.base_url(url).args(list)
+}
+
+fn no_setup(_: &Path) {}
+
+/// A labelled row whose setup writes files under the home.
+type SetupRow = (&'static str, fn(&Path));
+
+fn write(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+fn allow(rule: &str) -> String {
+    json!({"permissions": {"allow": [rule]}}).to_string()
+}
+
+/// The user settings file under `<home>/.oxigent`.
+fn user_settings(home: &Path) -> PathBuf {
+    home.join(".oxigent").join("settings.json")
+}
+
+/// Adds `dir` to the trust record under `<home>/.oxigent` (C001-IF-008).
+fn trust(home: &Path, dir: &Path) {
+    let entry = json!({"path": canonical_path(dir).unwrap(), "trusted_at": "2026-12-05T00:00:00Z"});
+    write(
+        &home.join(".oxigent").join("trust.json"),
+        &json!({"version": 1, "entries": [entry]}).to_string(),
+    );
+}
+
+/// The saved-permission file of `dir` (C001-IF-010 §1, §3).
+fn saved_permissions(home: &Path, dir: &Path) -> PathBuf {
+    let project =
+        project_dir_blocking(&home.join(".oxigent"), &canonical_path(dir).unwrap()).unwrap();
+    project.join("permissions.json")
+}
+
+/// The text of the last user message of a request (a string or text blocks).
+fn last_user_text(request: &RecordedRequest) -> String {
+    let messages = request.body["messages"].as_array().unwrap();
+    let last = messages.iter().rev().find(|m| m["role"] == "user").unwrap();
+    match &last["content"] {
+        Value::String(s) => s.clone(),
+        Value::Array(blocks) => blocks
+            .iter()
+            .filter_map(|b| b["text"].as_str())
+            .collect::<Vec<_>>()
+            .join(""),
+        other => panic!("{other}"),
+    }
+}
+
+/// The tool result blocks of the last request, by tool-use ID.
+fn tool_results(requests: &[RecordedRequest]) -> Vec<Value> {
+    let last = requests.last().expect("a request");
+    last.body["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["content"].as_array().cloned().unwrap_or_default())
+        .filter(|c| c["type"] == "tool_result")
+        .collect()
+}
+
+/// The text of a tool result block.
+fn result_text(block: &Value) -> String {
+    match &block["content"] {
+        Value::String(s) => s.clone(),
+        Value::Array(parts) => parts
+            .iter()
+            .filter_map(|p| p["text"].as_str())
+            .collect::<Vec<_>>()
+            .join(""),
+        _ => String::new(),
+    }
+}
+
+fn is_error(block: &Value) -> bool {
+    block["is_error"] == true
+}
+
+fn system_of(request: &RecordedRequest) -> String {
+    match &request.body["system"] {
+        Value::String(s) => s.clone(),
+        Value::Array(blocks) => blocks
+            .iter()
+            .filter_map(|b| b["text"].as_str())
+            .collect::<Vec<_>>()
+            .join(""),
+        other => panic!("no system prompt: {other}"),
+    }
+}
+
+fn bash(command: &str) -> String {
+    tool_call("msg_1", "toolu_1", "Bash", &json!({"command": command}))
+}
+
+fn done() -> String {
+    text_response("msg_2", "Done.")
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1201_one_shot_prompt() {
+    let r = run(
+        vec![text_response("msg_1", "Hello.")],
+        no_setup,
+        args(&["Say hello"]),
+    )
+    .await;
+    assert_eq!(r.requests.len(), 1, "{:?}", r.out);
+    assert_eq!(last_user_text(&r.requests[0]), "Say hello");
+    assert_eq!(r.out.exit.code, Some(0), "{:?}", r.out);
+    assert_eq!(r.out.stdout, "Hello.\n");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1202_one_shot_prompt_with_a_tool_call() {
+    let r = run(
+        vec![
+            tool_call(
+                "msg_1",
+                "toolu_1",
+                "Read",
+                &json!({"file_path": "notes.txt"}),
+            ),
+            text_response("msg_2", "Done."),
+        ],
+        |home| write(&home.join("repo").join("notes.txt"), "buy milk"),
+        args(&["Read notes.txt", "--allowed-tools", "Read"]),
+    )
+    .await;
+    assert_eq!(r.requests.len(), 2, "{:?}", r.out);
+    let results = tool_results(&r.requests);
+    assert!(
+        results.iter().any(|b| result_text(b).contains("buy milk")),
+        "{results:?}"
+    );
+    assert_eq!(r.out.exit.code, Some(0), "{:?}", r.out);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1204_default_format_is_text() {
+    let r = run(
+        vec![text_response("msg_1", "Hello.")],
+        no_setup,
+        args(&["Say hello"]),
+    )
+    .await;
+    assert_eq!(r.out.stdout, "Hello.\n", "{:?}", r.out);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1206_multi_line_result_text_is_written_unchanged() {
+    let r = run(
+        vec![text_response("msg_1", "line 1\nline 2  ")],
+        no_setup,
+        args(&["Two lines please", "--output-format", "text"]),
+    )
+    .await;
+    assert_eq!(r.out.stdout, "line 1\nline 2  \n", "{:?}", r.out);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1207_preset_prompt_in_a_one_shot_run() {
+    let r = run(
+        vec![text_response("msg_1", "Hello.")],
+        no_setup,
+        args(&["Say hello"]),
+    )
+    .await;
+    let system = system_of(&r.requests[0]);
+    assert!(system.starts_with(system::preset_text()), "{system}");
+    let (_, block) = system.rsplit_once("\n\n").unwrap();
+    assert!(
+        block.starts_with("<environment>") && block.ends_with("</environment>"),
+        "{block}"
+    );
+    let repo = canonical_path(&r.home().join("repo")).unwrap();
+    assert!(block.contains(&repo), "{block} does not state {repo}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1209_an_allow_rule_from_each_app_layer_applies() {
+    let rows: [SetupRow; 4] = [
+        ("user settings file", |home| {
+            write(&user_settings(home), &allow("Bash(touch hi.txt)"));
+        }),
+        ("local project file, trusted", |home| {
+            let repo = home.join("repo");
+            write(
+                &repo.join(".claude").join("settings.local.json"),
+                &allow("Bash(touch hi.txt)"),
+            );
+            trust(home, &repo);
+        }),
+        ("saved-permission file", |home| {
+            let file = saved_permissions(home, &home.join("repo"));
+            write(&file, &allow("Bash(touch hi.txt)"));
+        }),
+        ("shared project file, trusted", |home| {
+            let repo = home.join("repo");
+            write(
+                &repo.join(".claude").join("settings.json"),
+                &allow("Bash(touch hi.txt)"),
+            );
+            trust(home, &repo);
+        }),
+    ];
+    let mut failed = Vec::new();
+    for (label, setup) in rows {
+        let r = run(
+            vec![bash("touch hi.txt"), done()],
+            setup,
+            args(&["Make hi.txt in the shell"]),
+        )
+        .await;
+        let results = tool_results(&r.requests);
+        let made = r.home().join("repo").join("hi.txt").is_file();
+        if !made || results.iter().any(is_error) || r.out.exit.code != Some(0) {
+            failed.push(format!(
+                "{label}: hi.txt made {made}, results {results:?}\n{:?}",
+                r.out
+            ));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1210_claude_codes_user_settings_file_is_not_loaded() {
+    let r = run(
+        vec![bash("touch hi.txt"), done()],
+        |home| {
+            write(
+                &home.join(".claude").join("settings.json"),
+                &allow("Bash(touch hi.txt)"),
+            )
+        },
+        args(&["Make hi.txt in the shell"]),
+    )
+    .await;
+    assert!(
+        !r.home().join("repo").join("hi.txt").exists(),
+        "{:?}",
+        r.out
+    );
+    let results = tool_results(&r.requests);
+    assert_eq!(results.len(), 1, "{results:?}");
+    assert!(
+        is_error(&results[0]),
+        "the Bash call is denied: {results:?}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1212_no_credential_source_available() {
+    let r = run(vec![], no_setup, |cli, url| {
+        cli.env("ANTHROPIC_BASE_URL", url).arg("Say hello")
+    })
+    .await;
+    for name in ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "apiKeyHelper"] {
+        assert!(r.out.stderr.contains(name), "{name}: {:?}", r.out);
+    }
+    assert_ne!(r.out.exit.code, Some(0), "{:?}", r.out);
+    assert!(r.requests.is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1213_a_key_helper_in_an_untrusted_project_file_is_no_credential_source() {
+    let r = run(
+        vec![],
+        |home| {
+            write(
+                &home.join("repo").join(".claude").join("settings.json"),
+                &json!({"apiKeyHelper": "echo k"}).to_string(),
+            );
+        },
+        |cli, url| cli.env("ANTHROPIC_BASE_URL", url).arg("Say hello"),
+    )
+    .await;
+    for name in ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "apiKeyHelper"] {
+        assert!(r.out.stderr.contains(name), "{name}: {:?}", r.out);
+    }
+    assert!(r.requests.is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_0811_cli_run_applies_user_project_and_local_layers() {
+    let calls = tool_calls(
+        "msg_1",
+        &[
+            ("toolu_u", "Bash", json!({"command": "make user"})),
+            ("toolu_p", "Bash", json!({"command": "make project"})),
+            ("toolu_l", "Bash", json!({"command": "make local"})),
+        ],
+        "tool_use",
+    );
+    let r = run(
+        vec![calls, done()],
+        |home| {
+            let repo = home.join("repo");
+            trust(home, &repo);
+            write(&user_settings(home), &allow("Bash(make user)"));
+            write(
+                &repo.join(".claude").join("settings.json"),
+                &allow("Bash(make project)"),
+            );
+            write(
+                &repo.join(".claude").join("settings.local.json"),
+                &allow("Bash(make local)"),
+            );
+        },
+        args(&["Run the three builds"]),
+    )
+    .await;
+    let results = tool_results(&r.requests);
+    assert_eq!(results.len(), 3, "{results:?}\n{:?}", r.out);
+    // A call that ran carries the command's own outcome; a denied one carries the denial text.
+    for block in &results {
+        assert!(
+            !result_text(block).to_lowercase().contains("permission"),
+            "the call ran without a permission prompt: {block}"
+        );
+    }
+}
+
+/// C001-TS-1307 (unix): the variable has no effect outside Windows.
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1307_the_variable_is_ignored_on_linux_or_macos() {
+    let r = run(vec![bash("echo ok"), done()], no_setup, |cli, url| {
+        cli.base_url(url)
+            .env("OXIGENT_GIT_BASH_PATH", "/nope/bash.exe")
+            .args(["Say ok", "--allowed-tools", "Bash"])
+    })
+    .await;
+    let results = tool_results(&r.requests);
+    assert_eq!(result_text(&results[0]).trim(), "ok", "{results:?}");
+}
+
+#[cfg(windows)]
+mod windows {
+    use super::*;
+
+    fn program_files() -> PathBuf {
+        PathBuf::from(
+            std::env::var_os("ProgramFiles").unwrap_or_else(|| r"C:\Program Files".into()),
+        )
+    }
+
+    fn walk(dir: &Path) -> Vec<PathBuf> {
+        let mut out = Vec::new();
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                out.extend(walk(&path));
+            } else {
+                out.push(path);
+            }
+        }
+        out
+    }
+
+    /// A portable Git for Windows in its own directory P: the parts of the installed one that
+    /// `bin\bash.exe` and `cygpath` need (as in `oxigent-core/tests/shell_location.rs`).
+    fn portable_git(p: &Path) {
+        let src = program_files().join("Git");
+        for dir in ["bin", "cmd", "usr/bin", "mingw64/bin", "etc"] {
+            std::fs::create_dir_all(p.join(dir)).unwrap();
+        }
+        std::fs::copy(src.join("bin/bash.exe"), p.join("bin/bash.exe")).unwrap();
+        std::fs::copy(src.join("cmd/git.exe"), p.join("cmd/git.exe")).unwrap();
+        let mingw_git = src.join("mingw64/bin/git.exe");
+        if mingw_git.exists() {
+            std::fs::copy(&mingw_git, p.join("mingw64/bin/git.exe")).unwrap();
+        }
+        for entry in std::fs::read_dir(src.join("usr/bin")).unwrap() {
+            let path = entry.unwrap().path();
+            let name = path.file_name().unwrap().to_string_lossy().to_lowercase();
+            if name.ends_with(".dll")
+                || ["bash.exe", "cygpath.exe", "uname.exe"].contains(&name.as_str())
+            {
+                std::fs::copy(&path, p.join("usr/bin").join(&name)).unwrap();
+            }
+        }
+        for entry in walk(&src.join("etc")) {
+            let target = p
+                .join("etc")
+                .join(entry.strip_prefix(src.join("etc")).unwrap());
+            std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+            std::fs::copy(&entry, target).unwrap();
+        }
+    }
+
+    fn git_installed() -> bool {
+        program_files()
+            .join("Git")
+            .join("bin")
+            .join("bash.exe")
+            .is_file()
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn cli_ts_1305_the_variable_selects_a_portable_git_bash() {
+        if !git_installed() {
+            eprintln!("skip: Git for Windows is not installed");
+            return;
+        }
+        let p =
+            std::env::temp_dir().join(format!("oxigent-cli-portable-git-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        portable_git(&p);
+        let bash = p.join("bin").join("bash.exe");
+        let r = run(
+            vec![bash_call("cygpath -w /"), done()],
+            no_setup,
+            move |cli, url| {
+                cli.base_url(url).env("OXIGENT_GIT_BASH_PATH", &bash).args([
+                    "Where is root?",
+                    "--allowed-tools",
+                    "Bash",
+                ])
+            },
+        )
+        .await;
+        let results = tool_results(&r.requests);
+        let text = result_text(&results[0]);
+        let _ = std::fs::remove_dir_all(&p);
+        if text.contains("Top-level not found") {
+            eprintln!("notice: this Git launcher cannot start the partial portable copy: {text}");
+            return;
+        }
+        let root = text.trim().trim_end_matches('\\').to_lowercase();
+        let expected = p
+            .display()
+            .to_string()
+            .trim_end_matches('\\')
+            .to_lowercase();
+        assert_eq!(root, expected, "{results:?}");
+    }
+
+    fn bash_call(command: &str) -> String {
+        bash(command)
+    }
+
+    /// C001-TS-1306 without its start-up warning, which waits for the standard-error warning sink
+    /// of C001-T-087 (D-042).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn cli_ts_1306_a_variable_naming_no_file_gives_the_shell_not_found_result() {
+        let r = run(vec![bash("echo hi"), done()], no_setup, |cli, url| {
+            cli.base_url(url)
+                .env("OXIGENT_GIT_BASH_PATH", r"C:\nope\bash.exe")
+                .args(["Say hi", "--allowed-tools", "Bash"])
+        })
+        .await;
+        let results = tool_results(&r.requests);
+        assert!(is_error(&results[0]), "{results:?}");
+        assert!(
+            result_text(&results[0]).contains(r"C:\nope\bash.exe"),
+            "{results:?}"
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn cli_ts_1307_an_empty_variable_uses_discovery() {
+        if !git_installed() {
+            eprintln!("skip: Git for Windows is not installed");
+            return;
+        }
+        let r = run(vec![bash("echo ok"), done()], no_setup, |cli, url| {
+            cli.base_url(url).env("OXIGENT_GIT_BASH_PATH", "").args([
+                "Say ok",
+                "--allowed-tools",
+                "Bash",
+            ])
+        })
+        .await;
+        let results = tool_results(&r.requests);
+        assert_eq!(result_text(&results[0]).trim(), "ok", "{results:?}");
+    }
+}
+
+// C001-TS-1322 and C001-TS-1323: the WebFetch page request with and without the proxy opt-in.
+
+const DOCS: &str = "192.0.2.10";
+
+struct PageServer {
+    addr: SocketAddr,
+    requests: Arc<Mutex<Vec<String>>>,
+}
+
+async fn page_server(body: &'static str) -> PageServer {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let requests: Arc<Mutex<Vec<String>>> = Arc::default();
+    let seen = Arc::clone(&requests);
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            let seen = Arc::clone(&seen);
+            tokio::spawn(async move {
+                let mut buf = Vec::new();
+                let mut chunk = [0u8; 1024];
+                while !buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match socket.read(&mut chunk).await {
+                        Ok(0) | Err(_) => return,
+                        Ok(n) => buf.extend_from_slice(&chunk[..n]),
+                    }
+                }
+                seen.lock()
+                    .unwrap()
+                    .push(String::from_utf8_lossy(&buf).into_owned());
+                let answer = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = socket.write_all(answer.as_bytes()).await;
+                let _ = socket.shutdown().await;
+            });
+        }
+    });
+    PageServer { addr, requests }
+}
+
+/// The user text of the WebFetch secondary request (no tools, its own prompt).
+fn secondary(requests: &[RecordedRequest]) -> String {
+    requests
+        .iter()
+        .find(|r| r.body.get("tools").is_none())
+        .map(|r| r.body["messages"].to_string())
+        .unwrap_or_default()
+}
+
+/// One WebFetch run: the binary with the test connector, the forwarding proxy in `HTTP_PROXY`,
+/// `OXIGENT_WEBFETCH_PROXY` as `opt_in` (`None`: unset) and, with `route_docs`, the address of
+/// "docs.example.test" routed to the page server (otherwise a direct attempt is refused).
+/// Returns the proxy's request count, the page server's request count and the secondary text.
+async fn fetch_run(
+    opt_in: Option<&'static str>,
+    route_docs: bool,
+    setup: impl FnOnce(&Path) + Send + 'static,
+) -> (usize, usize, String, CliOutput) {
+    let page = page_server("page-1").await;
+    let proxy = RecordingProxy::forwarding_to(vec![("docs.example.test:80".to_owned(), page.addr)])
+        .unwrap();
+    let mock = MockApi::start().await.unwrap();
+    mock.push(Response::sse(&tool_call(
+        "msg_1",
+        "toolu_wf",
+        "WebFetch",
+        &json!({"url": "http://docs.example.test/page", "prompt": "Summarise"}),
+    )));
+    mock.push(Response::sse(&text_response("msg_2", "summary")));
+    mock.push(Response::sse(&text_response("msg_3", "Done.")));
+    let docs: IpAddr = DOCS.parse().unwrap();
+    let mut routes = serde_json::Map::new();
+    for addr in [mock.address(), proxy.address()] {
+        routes.insert(addr.to_string(), json!(addr.to_string()));
+    }
+    if route_docs {
+        routes.insert(
+            SocketAddr::new(docs, 80).to_string(),
+            json!(page.addr.to_string()),
+        );
+    }
+    let table = json!({"hosts": {"docs.example.test": [DOCS]}, "routes": routes}).to_string();
+    let (url, proxy_url) = (mock.base_url(), proxy.url());
+    let out = tokio::task::spawn_blocking(move || {
+        let cli = CliRun::new(oxigent_binary());
+        setup(cli.home());
+        let mut cli = cli
+            .base_url(&url)
+            .test_connector(&table)
+            .env("HTTP_PROXY", &proxy_url)
+            .args(["Fetch it", "--allowed-tools", "WebFetch"])
+            .stdin(StdinMode::Closed);
+        if let Some(value) = opt_in {
+            cli = cli.env("OXIGENT_WEBFETCH_PROXY", value);
+        }
+        cli.run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    let proxied = proxy.requests().len();
+    let direct = page.requests.lock().unwrap().len();
+    (proxied, direct, secondary(&mock.requests()), out)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1322_webfetch_page_request_with_oxigent_webfetch_proxy() {
+    // Proxy rows: no route for "docs.example.test", so a direct attempt would be refused and
+    // the page would not reach the secondary request; the proxy records the one request.
+    // Direct rows: the route leads to the page server and the proxy records nothing.
+    let rows: [(&str, Option<&'static str>, bool); 4] = [
+        ("is \"1\"", Some("1"), true),
+        ("is \"no\"", Some("no"), true),
+        ("is \"\"", Some(""), false),
+        ("is unset", None, false),
+    ];
+    let mut failed = Vec::new();
+    for (state, value, via_proxy) in rows {
+        let (proxied, direct, secondary, out) = fetch_run(value, !via_proxy, no_setup).await;
+        let expected = if via_proxy { 1 } else { 0 };
+        if proxied != expected || direct != 1 || !secondary.contains("page-1") {
+            failed.push(format!(
+                "{state}: proxy {proxied} (expected {expected}), page server {direct}, page-1 in secondary {}\n{out:?}",
+                secondary.contains("page-1")
+            ));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n\n"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1323_a_trusted_project_settings_file_cannot_give_the_opt_in() {
+    let (proxied, direct, secondary, out) = fetch_run(None, true, |home| {
+        let repo = home.join("repo");
+        trust(home, &repo);
+        write(
+            &repo.join(".claude").join("settings.json"),
+            &json!({"env": {"OXIGENT_WEBFETCH_PROXY": "1"}}).to_string(),
+        );
+    })
+    .await;
+    assert_eq!(proxied, 0, "{out:?}");
+    assert_eq!(
+        direct, 1,
+        "one direct connection reached the page server: {out:?}"
+    );
+    assert!(secondary.contains("page-1"), "{out:?}");
+}

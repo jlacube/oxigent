@@ -98,11 +98,23 @@ impl Drop for TempDir {
 }
 
 /// Variables of the developer's environment that the harness never passes to a child: the
-/// credentials and endpoints of the Messages API and the test seams of the binary.
-const REMOVED: [&str; 5] = [
+/// credentials and endpoints of the Messages API, the proxy variables, the app's own variables
+/// (C001-IF-004 "Environment") and the test seams of the binary. A test sets any of them with
+/// [`CliRun::env`].
+const REMOVED: [&str; 15] = [
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_AUTH_TOKEN",
     "ANTHROPIC_BASE_URL",
+    "HTTPS_PROXY",
+    "https_proxy",
+    "HTTP_PROXY",
+    "http_proxy",
+    "ALL_PROXY",
+    "all_proxy",
+    "NO_PROXY",
+    "no_proxy",
+    "OXIGENT_GIT_BASH_PATH",
+    "OXIGENT_WEBFETCH_PROXY",
     "OXIGENT_TEST_CONNECTOR",
     "OXIGENT_CWD_FILE",
 ];
@@ -209,10 +221,17 @@ impl CliRun {
             .env("NO_PROXY", "127.0.0.1,localhost,::1")
     }
 
-    /// Sets `OXIGENT_TEST_CONNECTOR` to the JSON `table` (C001-ADR-009 point 6; read by a test
-    /// build of the binary only).
+    /// Writes the JSON `table` of the test connector to `<home>/test-connector.json` and names
+    /// that file in `OXIGENT_TEST_CONNECTOR` (C001-ADR-009 point 6; read once by a test build of
+    /// the binary only).
+    ///
+    /// # Panics
+    ///
+    /// When the file cannot be written.
     pub fn test_connector(self, table: &str) -> Self {
-        self.env("OXIGENT_TEST_CONNECTOR", table)
+        let path = self.home.0.join("test-connector.json");
+        std::fs::write(&path, table).expect("write the test connector table");
+        self.env("OXIGENT_TEST_CONNECTOR", path)
     }
 
     fn environment(&self) -> Vec<(OsString, Option<OsString>)> {
