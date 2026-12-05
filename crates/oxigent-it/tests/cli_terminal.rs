@@ -1,7 +1,7 @@
 //! Terminal state after control characters in the result text (C001-T-083; C001-REQ-1248,
 //! C001-IF-004 "Terminal state"): C001-TS-1331 (`@unix`, D-044) and C001-TS-1332 with a pseudo
-//! terminal, and the ConPTY probe of C001-T-083 step 9 on Windows. Later tasks add C001-TS-1329
-//! (C001-T-084), C001-TS-1330 (C001-T-088) and the prompt scenarios.
+//! terminal, and the ConPTY probe of C001-T-083 step 9 on Windows; C001-TS-1329 (`@unix`) from
+//! C001-T-084. Later tasks add C001-TS-1330 (C001-T-088) and the prompt scenarios.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -74,6 +74,52 @@ async fn cli_terminal_ts_1331_control_characters_write_the_restore_sequence() {
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// C001-TS-1329 (C001-T-084; `@unix`, D-044): a line-based conversation in the `pty` capture
+/// mode, so the terminal holds standard error (and the echo of typed lines) apart from standard
+/// output. On Windows the input-prompt part of check (5) under C001-TS-1332 covers C001-REQ-1248
+/// (`win_restore_` test of the cli crate's conversation loop).
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1329_each_later_return_to_the_input_prompt_writes_the_restore_sequence() {
+    let mock = std::sync::Arc::new(MockApi::start().await.unwrap());
+    mock.push(Response::sse(&text_response("msg_1", "A\u{1b}[?25lB")));
+    mock.push(Response::sse(&text_response("msg_2", "Plain.")));
+    let url = mock.base_url();
+    let shared = std::sync::Arc::clone(&mock);
+    let (requests_at_first, out) = tokio::task::spawn_blocking(move || {
+        let mut process = CliRun::new(oxigent_binary())
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        process.type_line("First").unwrap();
+        process.wait_for_stdout("A\u{1b}[?25lB\n", WAIT).unwrap();
+        // Once between the first result and the request of the second turn.
+        process.wait_for_stderr(RESTORE, WAIT).unwrap();
+        let requests_at_first = shared.requests().len();
+        process.type_line("Second").unwrap();
+        process.wait_for_stdout("Plain.\n", WAIT).unwrap();
+        // Once more after "Plain.", before the app reads the next line.
+        process.wait_for_stderr(RESTORE, WAIT).unwrap();
+        process.close_stdin().unwrap();
+        (requests_at_first, process.wait(WAIT).unwrap())
+    })
+    .await
+    .unwrap();
+    assert_eq!(requests_at_first, 1, "{out:?}");
+    assert_eq!(mock.requests().len(), 2, "{out:?}");
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    // The two returns to the input prompt, then the write before exit (item 3).
+    assert_eq!(
+        out.terminal.matches(RESTORE).count(),
+        3,
+        "{:?}",
+        out.terminal
+    );
+    assert_eq!(out.stdout, "A\u{1b}[?25lB\nPlain.\n");
 }
 
 /// The raw U+001B sequences and U+0007 characters of a terminal transcript, each as text.

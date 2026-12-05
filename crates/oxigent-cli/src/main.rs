@@ -1,8 +1,10 @@
 //! The `oxigent` command-line app (C001-COMP-015), built on the `oxigent` facade (C001-IF-004).
 
 mod args;
+mod conversation;
 mod escape;
 mod help;
+mod input;
 mod output;
 mod run;
 mod stdin;
@@ -108,17 +110,90 @@ fn main() -> ExitCode {
         Ok(Command::Run(args)) => args,
         Err(error) => return usage_error(&error),
     };
-    let piped = match check_environment(&args) {
+    let (piped, terminal) = match check_environment(&args) {
         Ok(Some(stdin::Piped::TooLarge)) => return too_large(),
-        Ok(Some(stdin::Piped::Text(text))) => Some(text),
-        Ok(Some(stdin::Piped::Blank) | None) => None,
+        Ok(Some(stdin::Piped::Text(text))) => (Some(text), false),
+        Ok(Some(stdin::Piped::Blank)) => (None, false),
+        Ok(None) => (None, true),
         Err(error) => return usage_error(&error),
     };
-    // Without a prompt and with a terminal, the line-based conversation comes with C001-T-084.
+    // A terminal on standard input without a prompt argument, or with `--interactive`: the
+    // line-based conversation (C001-REQ-1209, C001-REQ-1210).
+    if terminal && (args.prompt.is_none() || args.interactive) {
+        return line_based(&args);
+    }
     let Some(prompt) = stdin::prompt(piped, args.prompt.clone()) else {
         return ExitCode::SUCCESS;
     };
     single_turn(&args, prompt)
+}
+
+/// The app's own multi-thread runtime; on failure the exit status of the error.
+fn runtime() -> Result<tokio::runtime::Runtime, ExitCode> {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| {
+            let mut text = StderrText::fixed("error: cannot start the runtime: ");
+            text.push_value(&e.to_string());
+            text.push_fixed("\n");
+            write_err(&text);
+            ExitCode::from(SDK_ERROR)
+        })
+}
+
+/// The line-based conversation (C001-T-084), its exit status and, before the app exits, the
+/// restore sequence once standard output has received a control character (C001-IF-004
+/// "Terminal state", item 3).
+fn line_based(args: &CliArgs) -> ExitCode {
+    let runtime = match runtime() {
+        Ok(runtime) => runtime,
+        Err(code) => return code,
+    };
+    let env = run::AppEnv::from_process();
+    let state = terminal::StderrState::of_process();
+    let mut tracker = ControlTracker::default();
+    let end = runtime.block_on(async {
+        let options = run::options(args, &env)?;
+        let mut session = conversation::ClientSession::connect(options).await?;
+        let mut signals = conversation::Signals::install();
+        let mut lines = input::LineReader::stdin();
+        let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
+        let mut writers = conversation::Writers {
+            format: args.output_format,
+            out: &mut out,
+            err: &mut err,
+            state,
+            tracker: &mut tracker,
+        };
+        Ok::<_, oxigent::Error>(
+            conversation::converse(
+                &mut session,
+                &mut lines,
+                &mut signals,
+                args.prompt.clone(),
+                &mut writers,
+            )
+            .await,
+        )
+    });
+    let err = &mut std::io::stderr().lock();
+    let code = match end {
+        Ok(conversation::End::Closed) => ExitCode::SUCCESS,
+        Ok(conversation::End::Failed(error)) | Err(error) => {
+            write_err_to(err, &sdk_error(&error));
+            ExitCode::from(SDK_ERROR)
+        }
+        Ok(conversation::End::NoResult) => {
+            write_err_to(
+                err,
+                &StderrText::fixed("error: the run ended without a result\n"),
+            );
+            ExitCode::from(FAILED_RUN)
+        }
+    };
+    let _ = terminal::write_restore(tracker.armed(), state, err);
+    code
 }
 
 /// Exit status of a failed run (C001-IF-004 "Exit codes").
@@ -129,18 +204,9 @@ const SDK_ERROR: u8 = 3;
 
 /// The single-turn run on the app's own multi-thread runtime (C001-T-079).
 fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
-    let runtime = match tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .build()
-    {
+    let runtime = match runtime() {
         Ok(runtime) => runtime,
-        Err(e) => {
-            let mut text = StderrText::fixed("error: cannot start the runtime: ");
-            text.push_value(&e.to_string());
-            text.push_fixed("\n");
-            write_err(&text);
-            return ExitCode::from(SDK_ERROR);
-        }
+        Err(code) => return code,
     };
     let env = run::AppEnv::from_process();
     let format = args.output_format;
@@ -190,7 +256,8 @@ mod win_restore_tests {
     use args::OutputFormat;
     use terminal::{ModeQuery, RESTORE, StderrState};
 
-    fn result(text: &str) -> oxigent::Message {
+    /// A success result message with `text` (also used by the conversation loop's checks).
+    pub(crate) fn result(text: &str) -> oxigent::Message {
         oxigent::Message::from_json(serde_json::json!({
             "type": "result", "subtype": "success",
             "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",

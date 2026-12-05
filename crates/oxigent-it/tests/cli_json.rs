@@ -1,10 +1,10 @@
 //! C001-TC-083 (C001-T-081): the `json` and JSON-lines output formats of the `oxigent` binary.
 //! Every record of every run is validated against C001-IF-005 or C001-IF-006 (C001-NFR-011).
 //!
-//! Not here, pending defect D-043 (steps whose parts later tasks build): C001-TS-1216
-//! (line-based conversation, C001-T-084), C001-TS-1224 (permission prompt, C001-T-085), and the
-//! standard-error steps of C001-TS-1215 and C001-TS-1223 (error report and warning sink,
-//! C001-T-087). Their standard-output steps run here.
+//! Later tasks extend this file (D-043): C001-T-084 adds C001-TS-1216 (line-based conversation),
+//! C001-T-085 adds C001-TS-1224 (permission prompt), and C001-T-087 adds the standard-error steps
+//! of C001-TS-1215 and C001-TS-1223 (error report and warning sink), whose standard-output steps
+//! run here.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -396,4 +396,38 @@ async fn cli_json_ts_1293_an_error_subtype_is_written_with_its_errors_list() {
     assert!(r["errors"].to_string().contains("future_reason"), "{r}");
     assert!(r.get("result").is_none_or(Value::is_null), "{r}");
     assert!(r.get("terminal_reason").is_none_or(Value::is_null), "{r}");
+}
+
+/// C001-TS-1216 (C001-T-084 extension of C001-TC-083, D-043): a line-based conversation with a
+/// terminal in the `pty` capture mode of C001-T-083, standard output captured apart.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_json_ts_1216_each_turn_of_a_conversation_writes_one_object_with_the_same_session_id() {
+    let mock = MockApi::start().await.unwrap();
+    mock.push(sse(&text_response("msg_1", "One")));
+    mock.push(sse(&text_response("msg_2", "Two")));
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        let mut process = CliRun::new(oxigent_binary())
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .args(["--output-format", "json"])
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        process.type_line("First").unwrap();
+        process.wait_for_stdout("\"One\"", WAIT).unwrap();
+        process.type_line("Second").unwrap();
+        process.wait_for_stdout("\"Two\"", WAIT).unwrap();
+        process.close_stdin().unwrap();
+        process.wait(WAIT).unwrap()
+    })
+    .await
+    .unwrap();
+    let all = records(&out, RESULT);
+    assert_eq!(all.len(), 2, "exactly 2 lines: {out:?}");
+    assert_eq!(all[0]["session_id"], all[1]["session_id"], "{all:?}");
+    assert!(all[0]["session_id"].is_string(), "{all:?}");
+    assert_eq!(all[0]["result"], "One");
+    assert_eq!(all[1]["result"], "Two");
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
 }

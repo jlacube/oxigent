@@ -765,3 +765,59 @@ async fn cli_ts_1323_a_trusted_project_settings_file_cannot_give_the_opt_in() {
     );
     assert!(secondary.contains("page-1"), "{out:?}");
 }
+
+/// A line-based conversation with a terminal in the `pty` capture mode of C001-T-083 (standard
+/// input and standard error on the terminal, standard output captured apart; C001-T-084, D-042):
+/// types each line after the previous answer appeared, then ends the input.
+async fn line_based(answers: &[&str], lines: &[&str]) -> Run {
+    let mock = MockApi::start().await.unwrap();
+    for (n, a) in answers.iter().enumerate() {
+        mock.push(Response::sse(&text_response(&format!("msg_{n}"), a)));
+    }
+    let url = mock.base_url();
+    let pairs: Vec<(String, String)> = lines
+        .iter()
+        .zip(answers)
+        .map(|(l, a)| ((*l).to_owned(), format!("{a}\n")))
+        .collect();
+    let out = tokio::task::spawn_blocking(move || {
+        let mut process = CliRun::new(oxigent_binary())
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        for (line, answer) in pairs {
+            process.type_line(&line).unwrap();
+            process.wait_for_stdout(&answer, WAIT).unwrap();
+        }
+        process.close_stdin().unwrap();
+        process.wait(WAIT).unwrap()
+    })
+    .await
+    .unwrap();
+    Run {
+        out,
+        requests: mock.requests(),
+    }
+}
+
+/// C001-TS-1205 (C001-T-084 extension of C001-TC-080, D-042).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1205_each_turn_of_a_conversation_writes_its_own_line() {
+    let r = line_based(
+        &["Answer one", "Answer two"],
+        &["Question one", "Question two"],
+    )
+    .await;
+    assert_eq!(r.out.stdout, "Answer one\nAnswer two\n", "{:?}", r.out);
+    assert_eq!(r.out.exit.code, Some(0), "{:?}", r.out);
+}
+
+/// C001-TS-1208 (C001-T-084 extension of C001-TC-080, D-042).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1208_preset_prompt_in_a_line_based_conversation() {
+    let r = line_based(&["Hello."], &["Hi"]).await;
+    let system = system_of(&r.requests[0]);
+    assert!(system.starts_with(system::preset_text()), "{system}");
+}
