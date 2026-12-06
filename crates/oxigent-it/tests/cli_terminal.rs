@@ -335,7 +335,9 @@ async fn restore_before_exit(
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_terminal_ts_1330_the_restore_sequence_is_written_before_exit() {
-    let rows: [(&str, &str, &'static [&'static str], bool, i32, usize); 3] = [
+    /// Name, result text, arguments, line-based, exit status, restore count.
+    type Row = (&'static str, &'static str, &'static [&'static str], bool, i32, usize);
+    let rows: [Row; 3] = [
         ("text", "A\u{1b}[8mB", &["Say it"], false, 0, 1),
         (
             "json",
