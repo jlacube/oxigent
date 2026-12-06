@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 10-spec
+phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:b22c8840b72c8a087f6b5c16a7ee221eefa22d5124f25f7a5be68ddd4881c752", approved_at: 2026-12-06, approved_by: "Jerome LACUBE" }
-  20-plan: { status: in-revision, approved_hash: "sha256:442e7925a14f84e875f74c9c350a0ba560c67408ad5325641b57af2d30710d8e", approved_at: 2026-12-05, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:8e3475b401a10d74efefae5eefa4168eb371bef54816732989a3108359d17b6b", approved_at: 2026-12-06, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -113,3 +113,4 @@ waivers: []
 | 2026-12-05 | G3 (plan) | **Revise** | "D-046: C001-T-084 verified_by holds C001-TS-1310, C001-TS-1314 and C001-TS-1324 whose parts come from C001-T-085, C001-T-086 and C001-T-106 (cycle); P-01 Round 13: sweep every open task for the same placement fault, then fix all in one revision" | none | unavailable |
 | 2026-12-05 | G2 (spec) | **Revise** | "D-047 (C001-TS-1289 exit status 130, Q-ts1289exit-01) and D-048 (C001-TS-0823 CLI run with local updates only, Q-ts0823cli-01), found by the D-046 placement sweep" | none | unavailable |
 | 2026-12-06 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-06 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
