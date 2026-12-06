@@ -36,7 +36,7 @@
           "total": 138,
           "done": 124,
           "blocked": 1,
-          "in_progress": 1
+          "in_progress": 2
         },
         "last_report": "2026-12-06T00:00:00Z"
       },
@@ -565,6 +565,16 @@
           "id": "D-053",
           "ref": "C001-T-093",
           "summary": "NFR-007/REQ-0907 violated: the Bash tool's spilled output file gets mode 0644 under umask 0022 (oxigent-tools/src/bash/output.rs bounded() writes with std::fs::write instead of the owner-only SpillDir::write); found by nfr007_modes on Linux and macOS, CI 47700308703; TS-0911 in core passed only because it spills through a custom tool",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-06",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-054",
+          "ref": "C001-TS-01015",
+          "summary": "TS-01015 Given 'the SDK uses a maximum of 16 output tokens' cannot be set up: no SDK option, CLI flag or variable sets max_tokens (messages-api-usage.md: always the model table's max_output_tokens); Claude Code has CLAUDE_CODE_MAX_OUTPUT_TOKENS. Options: gateway rewrites max_tokens to 16 on both sides (driver-format change), or a new max-output-tokens option (scope change). Blocks the TS-01015 driver of C001-T-096 only",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-06",
           "status": "open",
