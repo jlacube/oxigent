@@ -192,7 +192,15 @@ fn rule_path(path: &Path) -> String {
             format!("{parent}/{name}")
         }
     };
-    format!("//{}", text.replace('\\', "/").trim_start_matches('/'))
+    let mut rule = String::from("//");
+    for c in text.replace('\\', "/").trim_start_matches('/').chars() {
+        // The pattern characters are escaped with `\` (IF-011 §9).
+        if matches!(c, '*' | '?' | '[' | ']' | '{' | '}' | '\\') {
+            rule.push('\\');
+        }
+        rule.push(c);
+    }
+    rule
 }
 
 /// The canonical path of `path` as the call names it.
@@ -863,7 +871,8 @@ async fn cli_permission_ts_1318_the_rule_text_of_a_shown_update_is_escaped_the_s
     let start = t.find(SAVED).unwrap();
     let end = t[start..].find(WITH_ALWAYS).unwrap() + start;
     let prompt = &t[..end];
-    assert!(t[start..end].contains("a\\u{1b}[2Kb.txt"), "{t:?}");
+    // U+001B escaped for the terminal; `[` escaped as a pattern character (IF-011 §9).
+    assert!(t[start..end].contains("a\\u{1b}\\[2Kb.txt"), "{t:?}");
     assert!(
         !prompt.contains('\u{1b}'),
         "raw U+001B in the prompt: {prompt:?}"
