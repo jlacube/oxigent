@@ -123,6 +123,13 @@ jobs:
           name: canary-report-${{ matrix.os }}
           path: target/nfr-reports/canary-report/
           if-no-files-found: ignore
+      - name: Keep the C001-NFR-006 network report (C001-DOD-020)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: network-report-${{ matrix.os }}
+          path: target/nfr-reports/network-report/
+          if-no-files-found: ignore
       - name: Keep the test report of a tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
@@ -236,9 +243,20 @@ jobs:
         # rustls CryptoProvider (C001-T-011).
         run: python3 scripts/ci/no_process_wide_provider.py
       - name: release-features
-        # C001-ADR-009 point 6: `cargo tree -e features` on the release binary shows no
-        # `test-connector`. Switched on by C001-T-092.
-        run: echo "release-features check not yet enabled (C001-T-092)"
+        # C001-ADR-009 point 6 (C001-T-092): `cargo tree -e features` on the release binary (the
+        # normal dependencies of oxigent-cli, default features, every target) shows no
+        # `test-connector`; the job fails otherwise. The second tree, with the feature switched
+        # on, must show it, so the check cannot pass by matching nothing.
+        shell: bash
+        run: |
+          tree() { cargo tree -p oxigent-cli -e features,normal --target all --prefix none --format '{p} [{f}]' "$@"; }
+          found=$(tree | grep 'test-connector' || true)
+          if [ -n "$found" ]; then
+            echo "error: the release binary resolves with test-connector:"; echo "$found"; exit 1
+          fi
+          tree --features test-connector | grep -q 'test-connector' \
+            || { echo "error: the check does not see test-connector when it is on"; exit 1; }
+          echo "release binary resolves without test-connector"
 
   coverage:
     name: coverage

@@ -134,6 +134,52 @@ impl RecordingProxy {
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
     }
+
+    /// The target host of every request received so far, in order: the host of a `CONNECT`
+    /// target or of an absolute URL, without the port and the IPv6 brackets. A request sent
+    /// through the proxy counts under this host (C001-NFR-006, SW-B-09).
+    #[must_use]
+    pub fn target_hosts(&self) -> Vec<String> {
+        self.requests()
+            .iter()
+            .map(ProxyRequest::target_host)
+            .collect()
+    }
+
+    /// The report of one scripted session for the `network-report` artifact (C001-T-092): the
+    /// session's name, the proxy URL and every request with its method, target and target host.
+    #[must_use]
+    pub fn session_report(&self, session: &str) -> serde_json::Value {
+        let requests: Vec<serde_json::Value> = self
+            .requests()
+            .iter()
+            .map(|r| {
+                serde_json::json!({
+                    "method": r.method,
+                    "target": r.target,
+                    "target_host": r.target_host(),
+                })
+            })
+            .collect();
+        serde_json::json!({"session": session, "proxy": self.url(), "requests": requests})
+    }
+}
+
+impl ProxyRequest {
+    /// The target host: the host of a `CONNECT` target (`host:port`) or of an absolute URL,
+    /// without the port and the IPv6 brackets.
+    #[must_use]
+    pub fn target_host(&self) -> String {
+        let authority = match self.target.split_once("://") {
+            Some((_, rest)) => rest.split(['/', '?', '#']).next().unwrap_or_default(),
+            None => self.target.as_str(),
+        };
+        let authority = authority.rsplit('@').next().unwrap_or_default();
+        if let Some(rest) = authority.strip_prefix('[') {
+            return rest.split(']').next().unwrap_or_default().to_owned();
+        }
+        authority.split(':').next().unwrap_or_default().to_owned()
+    }
 }
 
 impl Drop for RecordingProxy {
@@ -315,6 +361,33 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn recording_proxy_reports_the_target_host_of_each_request() {
+        let proxy = RecordingProxy::start().expect("starts");
+        send(
+            &proxy,
+            "CONNECT docs.example.test:443 HTTP/1.1\r\nHost: docs.example.test:443\r\n\r\n",
+        );
+        send(
+            &proxy,
+            "GET http://docs.example.test:8080/page HTTP/1.1\r\nHost: docs.example.test\r\n\r\n",
+        );
+        send(
+            &proxy,
+            "CONNECT [2001:db8::1]:443 HTTP/1.1\r\nHost: [2001:db8::1]:443\r\n\r\n",
+        );
+        assert_eq!(
+            proxy.target_hosts(),
+            ["docs.example.test", "docs.example.test", "2001:db8::1"]
+        );
+        let report = proxy.session_report("web tools denied");
+        assert_eq!(report["session"], "web tools denied");
+        assert_eq!(report["proxy"], proxy.url());
+        assert_eq!(report["requests"].as_array().unwrap().len(), 3);
+        assert_eq!(report["requests"][1]["method"], "GET");
+        assert_eq!(report["requests"][1]["target_host"], "docs.example.test");
     }
 
     #[test]
