@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: in-progress
 depends_on: [C001-T-034, C001-T-047]
 implements: [C001-REQ-0815, C001-REQ-0836]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-045]
 components: [C001-COMP-014, C001-COMP-006, C001-COMP-002]
 risk_refs: [C001-RISK-024]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: started }
 ---
 
 # C001-T-136 — Turn-start proxy merge compares variable names without regard to case on Windows
