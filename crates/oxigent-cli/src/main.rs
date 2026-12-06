@@ -244,28 +244,6 @@ fn finish(
     code
 }
 
-/// Messages shared by the unit tests.
-#[cfg(test)]
-mod test_support {
-    #![allow(clippy::unwrap_used)] // test code (C001-T-018)
-
-    /// A success result message with `text`.
-    pub(crate) fn result(text: &str) -> oxigent::Message {
-        oxigent::Message::from_json(serde_json::json!({
-            "type": "result", "subtype": "success",
-            "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",
-            "session_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-            "is_error": false, "terminal_reason": "completed", "result": text,
-            "duration_ms": 1, "duration_api_ms": 1, "num_turns": 1,
-            "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 0,
-                      "cache_creation_input_tokens": 0, "web_search_requests": 0},
-            "model_usage": {}, "total_cost_usd": 0.0,
-            "permission_denials": [], "user_message_uuids": []
-        }))
-        .unwrap()
-    }
-}
-
 /// Windows checks (4) and (5) of the note under C001-TS-1332 for the write before exit with
 /// status 0 (C001-T-083; D-044, Q-ts1331windows-01, Q-restorewindows-01; C001-DOD-037): each a
 /// fresh run of the app's standard-output path and its exit write point, with the terminal check
@@ -394,5 +372,27 @@ fn exit_of(
             write_err_to(err, &sdk_error(&error));
             ExitCode::from(SDK_ERROR)
         }
+    }
+}
+
+/// Messages shared by the unit tests.
+#[cfg(test)]
+mod test_support {
+    #![allow(clippy::unwrap_used)] // test code (C001-T-018)
+
+    /// A success result message with `text`.
+    pub(crate) fn result(text: &str) -> oxigent::Message {
+        oxigent::Message::from_json(serde_json::json!({
+            "type": "result", "subtype": "success",
+            "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",
+            "session_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "is_error": false, "terminal_reason": "completed", "result": text,
+            "duration_ms": 1, "duration_api_ms": 1, "num_turns": 1,
+            "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 0,
+                      "cache_creation_input_tokens": 0, "web_search_requests": 0},
+            "model_usage": {}, "total_cost_usd": 0.0,
+            "permission_denials": [], "user_message_uuids": []
+        }))
+        .unwrap()
     }
 }
