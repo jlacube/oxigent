@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-06T06:17:41Z",
+  "generated_at": "2026-12-06T07:39:25Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -9,7 +9,7 @@
       "kind": "greenfield",
       "profile": "full",
       "status": "active",
-      "phase": "20-plan",
+      "phase": "10-spec",
       "phases": {
         "00-ideation": {
           "status": "approved",
@@ -19,24 +19,24 @@
         },
         "10-spec": {
           "status": "approved",
-          "approved_hash": "sha256:ed0758b21985c98a5e6db682fc74b9ba074e56b1d4224d3e89ef7ebdf6b56400",
+          "approved_hash": "sha256:55747070dff1b18e638eb84f50da23473d82ceb80428048da592b2664f23e59d",
           "approved_at": "2026-12-06",
           "approved_by": "Jerome LACUBE"
         },
         "20-plan": {
-          "status": "approved",
+          "status": "stale",
           "approved_hash": "sha256:8e3475b401a10d74efefae5eefa4168eb371bef54816732989a3108359d17b6b",
           "approved_at": "2026-12-06",
           "approved_by": "Jerome LACUBE"
         }
       },
       "implementation": {
-        "status": "in-progress",
+        "status": "blocked",
         "tasks": {
           "total": 135,
-          "done": 114,
-          "blocked": 0,
-          "in_progress": 1
+          "done": 115,
+          "blocked": 2,
+          "in_progress": 0
         },
         "last_report": "2026-12-06T00:00:00Z"
       },
@@ -526,6 +526,16 @@
           "ref": "C001-TS-1296",
           "summary": "TS-1296 expects the prompt for the first Read (/etc/hosts) before the second, but the SDK calls the permission handler for concurrent read-only calls at the same time and no requirement (REQ-1214, REQ-0748, IF-001 §8, IF-004 permission handler) orders those calls; the CLI serialises the prompts but sees them in arrival order, so the first prompt is either call (observed: /etc/passwd first on Windows). Needs an ordering rule (SDK calls the handler in call order, or the CLI orders by call position) or an order-free scenario",
           "reporter": "implementer",
+          "date": "2026-12-06",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-050",
+          "ref": "C001-TS-1302",
+          "summary": "C001-T-106 and C001-T-086 place C001-TS-1302 and C001-TS-1328 (handler-driven, captured pseudo-terminal) in the binary tests cli_escape.rs and cli_terminal.rs, but oxigent-cli has no library target, so oxigent-it cannot call its handlers, and a tool name sent by the model never reaches the permission handler; built as cfg(unix) unit tests of each handler (prompts/permission.rs handler_ts_1302, prompts/trust.rs handler_ts_1328) with a writer capture standing for the pty (its output processing only adds CR before LF); placement and capture form need a decision",
+          "reporter": "Jerome LACUBE",
           "date": "2026-12-06",
           "status": "open",
           "resolution": null,

@@ -536,10 +536,14 @@ Scenario: C001-TS-01041 — A response without content blocks gives no assistant
 ```gherkin
 Scenario: C001-TS-01042 — A downstream crate survives an added variant
   Given a fixture crate outside the workspace that matches on the public message, system-subtype and error enums with a wildcard arm
-  When a test branch adds one variant to each of the three enums
-  Then the fixture crate compiles without changes
-  And cargo-semver-checks classifies the change as minor
+  When a probe build adds one variant to each of the three enums, visible in the public API when the probe cfg is set
+  Then the fixture crate compiles without changes against the probe build
+  And cargo-semver-checks, run with "--release-type minor" to compare the normal build with the probe build, reports no failure
 ```
+cargo-semver-checks prints no "minor" verdict; a run with `--release-type minor` that reports no
+failure shows that the added variants need no major release. The probe variants are hidden from
+the public API without the probe cfg, so the cfg makes them visible to the check
+(Q-semverminor-01).
 ```gherkin
 Scenario: C001-TS-01043 — An exhaustive downstream match without a wildcard is refused
   Given a compile-fail test in a crate outside the workspace that matches the public message enum without a wildcard arm
@@ -756,10 +760,12 @@ Scenario Outline: C001-TS-01054 — <trigger> yields terminal reason <reason>
 ```
 ```gherkin
 Scenario: C001-TS-01055 — No other terminal reason appears in the acceptance suite
-  Given the result messages produced by every non-oracle acceptance scenario of CHG-001, including those of C001-CAP-10
+  Given the Linux coverage run of the acceptance suite of CHG-001 has ended and its test helpers have recorded the result messages (20-plan lists the test helpers that record them)
   When the test collects their terminal reasons
   Then every terminal reason is one of completed, max_turns, budget_exhausted, aborted_streaming, aborted_tools, api_error, turn_setup_failed, prompt_too_long and rapid_refill_breaker
 ```
+
+This scenario runs in the Linux coverage job only (C001-DOD-001).
 
 ## C001-REQ-0131 — Flag error outcomes
 
@@ -1147,20 +1153,24 @@ Scenario: C001-TS-01089 — A failure after the first model request
 ```gherkin
 @mock-model
 Scenario Outline: C001-TS-01090 — <condition> causes no panic
-  Given a panic hook that counts panics in the test process and the session is set up for "<condition>"
-  When the developer runs the session to the end of its stream
+  Given a panic hook that counts every panic in the test process except the panic that the "boom" custom tool handler raises itself
+  And the session is set up for "<condition>"
+  When the developer builds the options and runs the session to the end of its stream
   Then the panic count is 0
-  And the stream ends with a result message or a typed error item
+  And <outcome>
 
   Examples:
-    | condition                                                         |
-    | the mock model client returns a tool call whose input is "not json" |
-    | the mock model client returns a stream cut after message_start      |
-    | the options set max_turns to 0                                    |
-    | a "boom" custom tool handler panics                               |
-    | the model calls Read on a file that does not exist                |
-    | the model calls Bash with the shell path pointing to a missing file |
+    | condition                                                           | outcome                                                                                      |
+    | the mock model client returns a tool call whose input is "not json" | the stream ends with a result message or a typed error item                                  |
+    | the mock model client returns a stream cut after message_start      | the stream ends with a result message or a typed error item                                  |
+    | the options set max_turns to 0                                      | building the options returns the typed configuration error naming "max_turns" and no stream starts |
+    | a "boom" custom tool handler panics                                 | the stream ends with a result message or a typed error item                                  |
+    | the model calls Read on a file that does not exist                  | the stream ends with a result message or a typed error item                                  |
+    | the model calls Bash with the shell path pointing to a missing file | the stream ends with a result message or a typed error item                                  |
 ```
+The hook leaves out only the panic of the "boom" handler itself, so every other panic, the
+runtime's included, still counts (Q-panichook-01). The `max_turns` 0 row ends at the build, as
+C001-REQ-0135 and C001-TS-01066 require (Q-maxturnszero-01).
 
 ## C001-REQ-0147 — Reject missing directories
 

@@ -25,11 +25,11 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 ### C001-NFR-001 — SDK overhead per agent step
 - **Category:** Performance efficiency / time behaviour
 - **Statement:** WHEN the runtime processes an agent step, THE runtime SHALL add no more SDK-side processing time than the threshold.
-- **Metric:** SDK-side wall-clock time per agent step, p95 over the benchmark samples. An agent step is one model request–response cycle plus the SDK-side work it triggers: message production, permission evaluation, tool dispatch, settings and session I/O, compaction bookkeeping (ideation G-6). Model and network latency are mocked to zero; tools are no-op tools, so a tool's own process run time and I/O are excluded.
-- **Threshold:** ≤ 5 ms p95 per agent step.
+- **Metric:** SDK-side wall-clock time per agent step, p95 over the criterion samples, each sample being a batch mean of agent-step durations. An agent step is one model request–response cycle plus the SDK-side work it triggers: message production, permission evaluation, tool dispatch, settings and session I/O, compaction bookkeeping (ideation G-6). Model and network latency are mocked to zero; tools are no-op tools, so a tool's own process run time and I/O are excluded.
+- **Threshold:** ≤ 5 ms per agent step, p95 over the criterion samples.
 - **Method:** criterion benchmark with the mocked model client, release build, session persistence on, rules from three settings layers loaded, in four scenarios: (a) a text-only step; (b) a step with one tool call that passes permission evaluation and dispatch; (c) a step with 4 read-only tool calls run concurrently; (d) a step in which the compaction threshold check runs without a summary request. Each scenario reports its own p95.
 - **Environment:** CI Linux runner of the CI matrix; macOS and Windows runners report the same benchmark for information.
-- **Rationale:** NFR-D-02 (v2 method, C001-DEC-003); ideation G-6; C001-GOAL-06; C001-SC-05.
+- **Rationale:** NFR-D-02 (v2 method, C001-DEC-003); ideation G-6; C001-GOAL-06; C001-SC-05. Criterion records batch means, not single steps, so the p95 is taken over its samples (scenario sweep 2026-12-06, SW-B-02).
 - **DoD:** C001-DOD-014 — evidence type: benchmark-report.
 
 ### C001-NFR-002 — Cancellation and interrupt latency
@@ -49,9 +49,9 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 - **Statement:** THE runtime SHALL NOT write a secret value to its diagnostics, `Debug` or `Display` output, error values, session transcripts or the messages it produces, within the threshold.
 - **Metric:** number of occurrences of a canary secret value, or of any substring of 8 or more characters of it, in the captured outputs. Secret values: the API key (option and `ANTHROPIC_API_KEY`), the bearer token (option and `ANTHROPIC_AUTH_TOKEN`), the key-helper output, and the values of the `env` option and of the `env` settings key (C001-US-0201, C001-US-0202, C001-US-0503).
 - **Threshold:** 0 occurrences.
-- **Method:** automated test with random canary values for every secret kind, run through the SDK and through the CLI app with the mocked model client in these runs: success, retried request, authentication failure, key-helper failure and key-helper timeout; diagnostics switched to the most detailed level (C001-US-0111). Captured outputs: the diagnostics sink, `{:?}` and `{}` of every public options, settings, credential and error type, session transcript files, spilled tool-output files, and the CLI app's standard output and standard error in the `text`, `json` and JSON-lines formats. Code review checks every new logging site (NFR-D-03 method).
+- **Method:** automated test with random canary values for every secret kind, run through the SDK and through the CLI app with the mocked model client in these runs: success, retried request, authentication failure, key-helper failure and a slow key helper that answers after 11 s, so that the warning of C001-REQ-0209 is captured; diagnostics switched to the most detailed level (C001-US-0111). Captured outputs: the diagnostics sink, `{:?}` and `{}` of every public options, settings, credential and error type, session transcript files, spilled tool-output files, and the CLI app's standard output and standard error in the `text`, `json` and JSON-lines formats. Code review checks every new logging site (NFR-D-03 method).
 - **Environment:** CI matrix: Linux, macOS, Windows.
-- **Rationale:** NFR-D-03; C001-CON-06; C001-US-0111.
+- **Rationale:** NFR-D-03; C001-CON-06; C001-US-0111. The key helper has no timeout; the slow-helper run follows Q-helpertimeout-01 (questions-log Round 45).
 - **DoD:** C001-DOD-016 — evidence type: test-report; C001-DOD-017 — evidence type: review-record.
 
 ### C001-NFR-004 — TLS through rustls only, with one crypto provider that no crate installs process-wide
@@ -124,12 +124,12 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 ### C001-NFR-010 — Minimum supported Rust version
 - **Category:** Compatibility
 - **Statement:** THE workspace SHALL build and pass its tests on the toolchain of the threshold.
-- **Metric:** build and test result on the latest stable Rust release minus 2 releases at the time of the CI run; `rust-version` declared in each crate manifest.
-- **Threshold:** build succeeds, 100 % of tests pass, and every `rust-version` equals that toolchain version.
-- **Method:** CI job pinned to the MSRV toolchain on every pull request.
-- **Environment:** CI Linux runner.
-- **Rationale:** NFR-D-01; constitution, Forbidden technologies (no nightly toolchain for published crates).
-- **DoD:** C001-DOD-025 — evidence type: command-output.
+- **Metric:** build and test result on the toolchain of the `rust-version` declared in the crate manifests; at each release, the declared `rust-version` compared with the latest stable Rust release minus 2 releases on the day the release is prepared, re-checked on the day of the release tag (a stable release in between requires a new check).
+- **Threshold:** build succeeds and 100 % of tests pass on the declared version; at each release, every `rust-version` equals the latest stable Rust release minus 2 releases.
+- **Method:** the MSRV CI job, pinned to the declared `rust-version`, on every pull request; the equality is checked when a release is prepared and re-checked on the day of the release tag, each check recorded, dated, in the release record.
+- **Environment:** CI Linux runner (MSRV job); release preparation and tagging (equality check).
+- **Rationale:** NFR-D-01; constitution, Forbidden technologies (no nightly toolchain for published crates). The equality is checked at release, since it turns false at each new stable release without a code change: Q-msrvdrift-01 (questions-log Round 46).
+- **DoD:** C001-DOD-025 — evidence type: command-output, review-record.
 
 ### C001-NFR-011 — Machine-readable output matches its documented schema
 - **Category:** Compatibility / interoperability
@@ -190,9 +190,9 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 ### C001-NFR-016 — Task success of the prompts written from scratch
 - **Category:** Functional suitability / functional correctness
 - **Statement:** WHEN the evaluation scenarios run with the preset prompt, the runtime's tool descriptions and its compaction prompt, THE runtime SHALL complete the share of scenarios of the threshold.
-- **Metric:** scenarios that the runtime completes, run through the CLI app, divided by the scenarios that the opt-in oracle (Claude Code CLI 2.1.332) completes, with the same model and the same scenario repositories. The scenarios exercise the slice's tools, a run with at least one compaction, and an instruction from a project CLAUDE.md file. Results are recorded with the prompt versions.
+- **Metric:** share of the scenarios that the opt-in oracle (Claude Code CLI 2.1.332) completes that the runtime, run through the CLI app, also completes, with the same model and the same scenario repositories. The scenarios exercise the slice's tools, a run with at least one compaction, and an instruction from a project CLAUDE.md file. Results are recorded with the prompt versions.
 - **Threshold:** ≥ 80 % of the scenarios that the oracle completes, per evaluation run.
 - **Method:** opt-in evaluation suite (not in the default CI run; it needs an API key and the oracle) run before each milestone that changes a prompt and before gate approval of the implementation. Sample: at least 20 scenarios, each run 3 times on each side; a scenario counts as completed on a side when at least 2 of its 3 runs complete. The scenario set is defined in the test plan (20-plan).
 - **Environment:** developer machine or opt-in CI job with secrets; model pinned per run.
-- **Rationale:** RK-9 mitigation (evaluation scenarios against the opt-in oracle; prompts versioned and reviewed); C001-CON-07; C001-DEC-003 (oracle opt-in only); C001-REQ-1102, C001-REQ-1003; threshold per Q-nfr-02 (questions-log Round 3: catches clear regressions while tolerating drift, RK-3). Under the majority rule a single flaky run changes no scenario's outcome, and the minimum of 20 scenarios limits the weight of one scenario in the ratio (critic CR-17); recommended option of Q-evalsample-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12).
+- **Rationale:** RK-9 mitigation (evaluation scenarios against the opt-in oracle; prompts versioned and reviewed); C001-CON-07; C001-DEC-003 (oracle opt-in only); C001-REQ-1102, C001-REQ-1003; threshold per Q-nfr-02 (questions-log Round 3: catches clear regressions while tolerating drift, RK-3). Under the majority rule a single flaky run changes no scenario's outcome, and the minimum of 20 scenarios limits the weight of one scenario in the ratio (critic CR-17); recommended option of Q-evalsample-01 applied under the fatigue rule (Q-fatigue-01) and confirmed by P-01, Q-assumptions-01 (10-spec Round 12). Metric as a share of the oracle's completed scenarios, matching the threshold and C001-DOD-031: Q-evalratio-01 (questions-log Round 45).
 - **DoD:** C001-DOD-031 — evidence type: test-report (evaluation report).

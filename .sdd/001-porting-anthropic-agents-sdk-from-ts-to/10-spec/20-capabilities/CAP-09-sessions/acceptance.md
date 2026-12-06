@@ -17,7 +17,10 @@ and macOS and `TerminateProcess` on Windows, sent by a parent test process to a 
 that runs the session; the child reports to the parent each transcript record whose append has
 returned (C001-NFR-008 method). "Session T" is an existing persisted session created with the
 primary working directory `/work/a`, whose transcript records `/work/a`; `/work/a` and `/work/b`
-are distinct existing directories.
+are distinct existing directories. A `/tmp/<name>` path in a Bash command and in the steps that
+check it (C001-TS-0922) means the file `<name>` in the test's own temporary directory, written with
+forward slashes in the command: under Git Bash on Windows `/tmp` is `%TEMP%`, not a directory the
+test controls, so the test does not use the literal `/tmp`.
 
 Tags: `@oracle` = needs the opt-in Claude Code oracle (C001-DEC-003), is not part of the default CI
 run, and the parity notes (DOD-G-07) record any difference from Claude Code 2.1.332. `@unit` =

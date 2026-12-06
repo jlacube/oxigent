@@ -143,8 +143,11 @@ Scenario: C001-TS-03046 — A 64-character tool name and a draft-07 schema are a
   Given the SDK runs against the real Messages API with a custom tool whose name has 64 characters and whose input schema uses the draft-07 meta-schema URI
   When the developer runs query() with the prompt "Hi"
   Then the request is answered with HTTP 200
-  And the outcome is recorded as a match or as a parity note
+  And the SDK's real-API outcome is recorded in the parity notes with the statement "no oracle counterpart"
 ```
+Claude Code offers custom tools only through MCP servers, so TS-03046 has no oracle side to
+compare with. It keeps the `@oracle` tag because it needs an API key and runs in the opt-in oracle
+job, outside the default CI run.
 
 ## C001-REQ-0325 — Reject an external schema reference without fetching it
 

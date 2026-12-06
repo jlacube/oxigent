@@ -261,8 +261,9 @@ Scenario: C001-TS-04505 — allow_large on a 1 MB file with little remaining spa
 ```gherkin
 @oracle
 Scenario: C001-TS-04506 — Compare the over-limit allow_large outcome with Claude Code
-  Given a session whose remaining space is smaller than the token estimate of the file "W/mid.txt"
-  When the runtime and Claude Code 2.1.332 each run Read on "W/mid.txt" with allow_large true
+  Given the file "W/dump.txt" of 1 048 576 bytes of text, whose token estimate is above 262144
+  And the runtime and Claude Code 2.1.332 each run a fresh session with the compaction threshold "autoCompactWindow" set to 100000, so the remaining space is below 100 000 tokens
+  When the runtime and Claude Code each run Read on "W/dump.txt" with allow_large true
   Then the outcome kinds (error result or partial view) are compared
   And any difference is recorded as a parity note
 ```

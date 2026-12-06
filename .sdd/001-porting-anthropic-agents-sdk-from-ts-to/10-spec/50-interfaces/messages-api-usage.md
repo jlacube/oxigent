@@ -32,6 +32,15 @@ reaches through the model-client seam of §1. Facts about the API are from the s
   request, the summary request and the secondary requests of the web tools included.
   - Each name is accepted in upper or lower case; the lower-case name wins when both are set. An
     empty value counts as not set.
+  - **Windows**, where names that differ only in letter case are one variable (`http_proxy` and
+    `HTTP_PROXY` are the same variable): each proxy variable is read under the name its entry in
+    the merged environment carries, compared letter for letter as on the other systems. An entry
+    `http_proxy` is read as `http_proxy`, and the case rule above then counts `HTTP_PROXY` as not
+    set; an entry spelled another way, such as `Http_Proxy`, is not read. "The other proxy
+    variables" (as in "the other three unset") means that no entry exists under any of the other
+    names, compared letter for letter; on Windows a case variant of the set name names that same
+    variable, so it is not unset once the set name is written. ERR-CFG-021 names the variable as its entry
+    spells it ("Outcome" below).
   - `NO_PROXY` is a comma-separated list of host names or domain suffixes; `*` excludes every host.
   - Values come from the host process environment merged with the applied `env` settings key
     (C001-REQ-0815; C001-IF-001 §11). At each turn start the proxy variables of the `env` key,
@@ -55,7 +64,8 @@ reaches through the model-client seam of §1. Facts about the API are from the s
     `ftp://…`), a value without a scheme (`proxy.local:3128`, `127.0.0.1:3128`), or text that does
     not parse as a URL.
   - **Outcome:** one configuration error, ERR-CFG-021, naming the first rejected variable in the
-    order above as it is set (for example `https_proxy`) and never its value. It is never retried
+    order above as its entry in the merged environment spells it (for example `https_proxy`, on
+    Windows too; the environment block's spelling for a host value) and never its value. It is never retried
     under §7: no request is sent and no API retry message appears.
   - **Where it runs:** in the proxy rule function, at every evaluation of the merged proxy
     variables:

@@ -15,6 +15,17 @@ Test setup shared by every scenario of this file:
   responses and records every request, `ANTHROPIC_API_KEY` to `test-key`, and the home directory
   (`HOME`, `USERPROFILE`) to a fresh temporary directory `<home>`; the working directory is
   `<home>/repo` unless a scenario says otherwise.
+- `<home>` is the canonical absolute path of that directory (C001-IF-010 §3: symbolic links
+  resolved, so under `/private/var` on macOS, and without 8.3 short names on Windows). The harness
+  sets `HOME`, `USERPROFILE` and the working directory in that form, and every `<home>`-based path
+  in a step names that form: in a Given, in a tool call of the mock, in a settings file and in an
+  expected value. A `<home>`-based path that a trust question, a trust record, a saved rule, an
+  environment block or an error message is expected to hold is therefore the canonical absolute
+  path that the app writes.
+- After the responses scripted for a run of oxigent, and in a run that has none, the mock answers
+  each further request of that run with the end_turn text "OK"; in a scenario with several runs,
+  each run has its own script. A scenario that scripts the answer to every
+  request (for example TS-1203, TS-1260) replaces this rule.
 - Flags are named by function, as in `requirements.md`; their exact spelling comes from the
   interface step (C001-DEC-010). `oxigent "<text>"` means the binary started with that prompt
   argument.
@@ -209,9 +220,9 @@ Scenario: C001-TS-1214 — One-shot run writes exactly one result object
 
 ```gherkin
 Scenario: C001-TS-1215 — An API failure result is written as one object
-  Given the mock answers the next request with HTTP 400 "invalid_request_error"
+  Given the mock answers the next request with HTTP 400 "invalid_request_error" and the message "max_tokens too large"
   When the user runs oxigent "Say hello" with the output-format flag "json"
-  Then standard output is exactly one line holding one JSON object with the subtype "success", the error flag true, the terminal reason "api_error" and a result text that describes the failure
+  Then standard output is exactly one line holding one JSON object with the subtype "success", the error flag true, the terminal reason "api_error" and a result text that holds "max_tokens too large"
   And standard error also holds the report of that result
   And the process exits with status <F>
 ```
@@ -291,10 +302,10 @@ Scenario: C001-TS-1222 — Model text that looks like a JSON record cannot forge
 ```gherkin
 Scenario Outline: C001-TS-1223 — Warnings and errors stay off standard output
   Given the user settings file under "<home>/.oxigent" holds the text "{ not json"
-  And the mock answers the next request with HTTP 400 "invalid_request_error"
+  And the mock answers the next request with HTTP 400 "invalid_request_error" and the message "max_tokens too large"
   When the user runs oxigent "Say hello" with the output-format flag "<format>"
   Then every line of standard output parses as one JSON object
-  And standard error holds the settings warning and the error text
+  And standard error holds the settings warning and the text "max_tokens too large"
 
   Examples:
     | format     |
@@ -471,7 +482,7 @@ Scenario: C001-TS-1234 — Prompt with a suggested permission update offers 3 ch
 
 ```gherkin
 Scenario: C001-TS-1235 — Prompt without a suggestion withholds allow always
-  Given the permission mode is "default" and the permission engine suggests no update for the call
+  Given the permission mode is "default" and the user settings file under "<home>/.oxigent" holds the ask rule "Bash(rm -rf build)", so the permission engine suggests no update for the call (C001-REQ-0772)
   And the mock answers with a Bash call "rm -rf build"
   When the user runs oxigent "Clean the build" with a terminal
   Then the prompt offers allow once and deny only
@@ -525,12 +536,12 @@ Scenario: C001-TS-1238 — Allow always saves the rule and later runs do not ask
   Then the Bash call runs
   And the saved-permission file of "<home>/repo" under "<home>/.oxigent" holds the allow rule "Bash(npm test)"
   And "<home>/repo/.claude/settings.local.json" does not exist
-  And a later run of oxigent "Run the tests" in "<home>/repo" with a terminal runs "npm test" without a prompt
+  And a later run of oxigent "Run the tests" in "<home>/repo" with a terminal, whose mock answers with a Bash call "npm test" and then with the end_turn text "Done.", runs "npm test" without a prompt
 ```
 
 ```gherkin
 Scenario: C001-TS-1239 — A saved rule does not apply in another project
-  Given the saved-permission file of "<home>/repo" holds the allow rule "Bash(npm test)"
+  Given the saved-permission file of "<home>/repo" holds the allow rule "Bash(npm test)" and the directory "<home>/other" exists
   And the mock answers with a Bash call "npm test"
   When the user runs oxigent "Run the tests" with a terminal in "<home>/other"
   Then the app shows the permission prompt for "npm test"
@@ -546,6 +557,9 @@ Scenario: C001-TS-1316 — Allow always for a read outside the folder saves the 
   And the saved-permission file of "<home>/repo" holds exactly the allow rule "Read(//<home>/notes.txt)" and no "additionalDirectories" entry
   And a later run of oxigent "Read the other file" in "<home>/repo" whose mock answers with a Read call on "<home>/other.txt" shows an approval prompt
 ```
+The calls of TS-1316 and TS-1317 name canonical paths (`<home>` rule of the test setup above), so
+the lexical and the resolved form of each path have the same text and the suggested update holds
+one rule per path ("Both forms" of C001-IF-011 §9); "exactly the line" holds on every platform.
 
 ## C001-REQ-1246
 
@@ -654,7 +668,7 @@ Scenario: C001-TS-1244 — Trust answered yes
   Given "<home>/repo/.claude/settings.json" holds "permissions.allow": ["Bash(make)"] and no trust record exists
   When the user runs oxigent "Say hello" with a terminal and answers that the folder is trusted
   Then the trust record under "<home>/.oxigent" holds the canonical absolute path of "<home>/repo"
-  And a second run of oxigent "Run make" in "<home>/repo" with a terminal asks no trust question and runs "make" without a permission prompt
+  And a second run of oxigent "Run make" in "<home>/repo" with a terminal, whose mock answers with a Bash call "make" and then with the end_turn text "Done.", asks no trust question and runs "make" without a permission prompt
 ```
 
 ```gherkin
@@ -674,8 +688,9 @@ Scenario Outline: C001-TS-1299 — A refusal (<answer>) is not remembered and th
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1246 — The record holds the canonical path for a folder reached through a link
-  Given "<home>/link" is a symbolic link to "<home>/repo" (Linux and macOS runners)
+  Given "<home>/link" is a symbolic link to "<home>/repo"
   And "<home>/repo/.claude/settings.json" holds "permissions.allow": ["Bash(make)"] and no trust record exists
   When the user runs oxigent "Say hello" in "<home>/link" with a terminal and answers that the folder is trusted
   Then the trust record holds the canonical absolute path of "<home>/repo"
@@ -698,7 +713,8 @@ Scenario: C001-TS-1247 — Sensitive keys are withheld in an unattended run
 
 ```gherkin
 Scenario: C001-TS-1248 — A later run with a terminal asks the question
-  Given an earlier run without a terminal in "<home>/repo" withheld "permissions.allow"
+  Given "<home>/repo/.claude/settings.json" holds "permissions.allow": ["Bash(make)"] and no trust record exists
+  And an earlier run of oxigent "Say hello" without a terminal in "<home>/repo" withheld "permissions.allow"
   When the user runs oxigent "Say hello" in "<home>/repo" with a terminal
   Then standard error asks whether to trust "<home>/repo"
 ```
@@ -880,6 +896,7 @@ Scenario Outline: C001-TS-1326 — Result text that sets <state> is reset before
 Scenario: C001-TS-1327 — The restore sequence comes before the type-ahead notice
   Given a line-based conversation with a terminal, started with the allowed-tools flag "Bash(sleep *)", whose first turn has written the result text "A" followed by U+001B, "[8m" and "B"
   And the mock answers the second turn "Q2" with a Bash call "sleep 2", then a Bash call "touch x" that needs approval
+  And the user has entered "Q2" after the first result
   When the user enters "Q3" while "sleep 2" runs
   Then the bytes of standard error hold the restore sequence directly followed by "warning: discarded 1 line(s) typed during the turn"
   And the line "Tool: Bash" of the approval prompt follows that notice
@@ -1076,9 +1093,9 @@ Scenario: C001-TS-1251 — Model flag takes precedence over the user settings fi
 
 ```gherkin
 Scenario: C001-TS-1252 — A model the API does not know fails the run
-  Given the mock answers requests for "no-such-model" with HTTP 404 "not_found_error"
+  Given the mock answers requests for "no-such-model" with HTTP 404 "not_found_error" and the message "model: no-such-model"
   When the user runs oxigent "Say hello" with the model flag "no-such-model"
-  Then standard error holds the API error text
+  Then standard error holds the text "model: no-such-model"
   And the process exits with status <F>
 ```
 
@@ -1089,7 +1106,7 @@ Scenario: C001-TS-1252 — A model the API does not know fails the run
 ```gherkin
 Scenario Outline: C001-TS-1253 — Mode decides whether an edit runs without a terminal
   Given "<home>/repo/a.txt" holds "old"
-  And the mock answers with an Edit call that replaces "old" by "new" in "a.txt" and then with the end_turn text "Done."
+  And the mock answers with a Read call for "a.txt", then an Edit call that replaces "old" by "new" in "a.txt", and then with the end_turn text "Done."
   When the user runs oxigent "Edit a.txt" with the permission-mode flag "<mode>" without a terminal
   Then "<home>/repo/a.txt" holds "<content>"
 
@@ -1097,8 +1114,10 @@ Scenario Outline: C001-TS-1253 — Mode decides whether an edit runs without a t
     | mode        | content |
     | default     | old     |
     | acceptEdits | new     |
-    | plan        | old     |
+    | dontAsk     | old     |
 ```
+The Read call comes first so that the Edit call does not depend on the default model's prior-read
+rule. The permission-mode flag accepts no `plan` value (C001-IF-004), so `plan` is not a row here.
 
 ```gherkin
 Scenario: C001-TS-1254 — An unknown mode name is a usage error
@@ -1210,7 +1229,7 @@ Scenario Outline: C001-TS-1262 — Invalid max-turns values are usage errors
 ```gherkin
 Scenario: C001-TS-1263 — Flag directory decides prompt, project context and settings
   Given "<home>/work/CLAUDE.md" holds "WORK-RULE" and "<home>/work/.claude/settings.local.json" holds the allow rule "Bash(touch hi.txt)"
-  And the trust record holds "<home>/work" and does not hold "<home>/elsewhere"
+  And the directory "<home>/elsewhere" exists, and the trust record holds "<home>/work" and does not hold "<home>/elsewhere"
   And the mock answers with a Bash call "touch hi.txt" and then with the end_turn text "Done."
   When the user runs oxigent "Make hi.txt" from "<home>/elsewhere" with the working-directory flag "<home>/work" without a terminal
   Then the environment block of the first request states the working directory "<home>/work"
@@ -1317,7 +1336,7 @@ Scenario: C001-TS-1265 — Most recent session of the folder is continued
 
 ```gherkin
 Scenario: C001-TS-1266 — The working-directory flag decides which folder's session is continued
-  Given the app's session storage holds session S3 with "S3-TEXT" for "<home>/other"
+  Given the directory "<home>/other" exists and the app's session storage holds session S3 with "S3-TEXT" for "<home>/other"
   When the user runs oxigent "Go on" with the continue flag and the working-directory flag "<home>/other" from "<home>/repo"
   Then the first request holds "S3-TEXT"
 ```
@@ -1347,7 +1366,7 @@ Scenario: C001-TS-1325 — Resuming a session whose recorded folder was removed 
   Given the app's session storage holds session S1 with "S1-TEXT", created in "<home>/gone"
   And "<home>/gone" was removed after S1 was created
   When the user runs oxigent "Go on" with the resume flag and the ID of S1 in "<home>/repo"
-  Then standard error holds "resume: <home>/gone does not exist or is not a directory" (ERR-CFG-004)
+  Then standard error holds "resume: <home>/gone does not exist or is not a directory" (ERR-CFG-004), with "<home>/gone" in the canonical form that the transcript of S1 records
   And the process exits with status 3
   And the mock receives no request and the transcript of S1 is unchanged
 ```
@@ -1439,7 +1458,11 @@ Scenario Outline: C001-TS-1334 — A proxy variable holding <value> ends the run
 The proxy value check fails the start of the run (C001-REQ-0239, ERR-CFG-021), which the app
 reports as ERR-CLI-003. The first row also shows that the check runs although the mock's `http`
 base URL would not use `HTTPS_PROXY`; the second row is the O-3 case (Q-proxyscheme-03). The URL
-of the first row is written out only in the test code.
+of the first row is written out only in the test code. On Windows, where environment variable names
+are not case-sensitive, the run's environment stores the variable under exactly the row's name
+(`http_proxy`, not `HTTP_PROXY`), "the other three proxy variables" means that no entry exists under
+any of the other three names, and the expected line names the variable as stored (C001-IF-014 §2,
+"Outcome").
 
 ## C001-REQ-1232
 
@@ -1448,10 +1471,10 @@ of the first row is written out only in the test code.
 ```gherkin
 Scenario: C001-TS-1274 — Warning and error in the text format
   Given the user settings file under "<home>/.oxigent" holds the text "{ not json"
-  And the mock answers the next request with HTTP 400 "invalid_request_error"
+  And the mock answers the next request with HTTP 400 "invalid_request_error" and the message "max_tokens too large"
   When the user runs oxigent "Say hello" with the output-format flag "text"
-  Then standard error holds the settings warning and a report that names the terminal reason "api_error" followed by the result's text
-  And standard output holds neither the settings warning nor the error text
+  Then standard error holds the settings warning and a report that names the terminal reason "api_error" followed by the result's text, which holds "max_tokens too large"
+  And standard output holds neither the settings warning nor "max_tokens too large"
 ```
 
 ```gherkin
@@ -1751,3 +1774,5 @@ Notes on the n/a cells:
   and TS-1321 are `@unix` (Q-ctrlwindows-01, D-045), and so are TS-1303 and TS-1318. On Windows,
   the Windows escaping check in the note under TS-1321, the escape-module tests of C001-TC-084 and
   C001-DOD-037 cover it.
+- TS-1246 is `@unix` because its Given creates a symbolic link; on Windows the boundary cell of
+  C001-REQ-1219 is covered by TS-1299, and its abuse cell has no binary-level scenario.

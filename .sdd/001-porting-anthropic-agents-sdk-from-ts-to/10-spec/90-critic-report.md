@@ -4,9 +4,110 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-TS-1296, C001-TS-1333, C001-AC-1214.1, C001-REQ-1214, C001-AC-1248.1, C001-REQ-1248, C001-AC-1244.1, C001-REQ-1244, C001-US-1204, C001-US-1205, C001-IF-004, C001-DOD-012, C001-DOD-037, C001-REQ-0318, C001-REQ-0319, C001-REQ-0320]
+reviewed_ids: [C001-TS-1215, C001-TS-1223, C001-TS-1235, C001-TS-1238, C001-TS-1239, C001-TS-1244, C001-TS-1246, C001-TS-1248, C001-TS-1252, C001-TS-1253, C001-TS-1263, C001-TS-1266, C001-TS-1274, C001-TS-1316, C001-TS-1317, C001-TS-1325, C001-TS-1327, C001-TS-1334, C001-TS-1201, C001-TS-1202, C001-TS-1203, C001-TS-1207, C001-TS-1219, C001-TS-1224, C001-TS-1229, C001-TS-1230, C001-TS-1232, C001-TS-1241, C001-TS-1243, C001-TS-1260, C001-TS-1264, C001-TS-1283, C001-TS-1284, C001-TS-1291, C001-TS-1295, C001-TS-1297, C001-TS-1299, C001-TS-1314, C001-TS-1322, C001-TS-01042, C001-TS-01055, C001-TS-01090, C001-TS-01066, C001-TS-03046, C001-TS-04506, C001-TS-04505, C001-TS-0922, C001-AC-1206.1, C001-REQ-1206, C001-AC-1208.1, C001-REQ-1208, C001-AC-1214.1, C001-REQ-1214, C001-REQ-0772, C001-AC-1216.1, C001-REQ-1216, C001-AC-1246.1, C001-REQ-1246, C001-AC-1219.1, C001-REQ-1219, C001-AC-1220.1, C001-REQ-1220, C001-AC-1248.1, C001-REQ-1248, C001-AC-1221.1, C001-REQ-1221, C001-AC-1222.1, C001-REQ-1222, C001-REQ-0705, C001-AC-1226.1, C001-REQ-1226, C001-AC-1228.1, C001-REQ-1228, C001-AC-1231.1, C001-REQ-1231, C001-AC-1232.1, C001-REQ-1232, C001-AC-0122.1, C001-REQ-0122, C001-AC-0130.1, C001-REQ-0130, C001-AC-0146.1, C001-REQ-0146, C001-REQ-0135, C001-AC-0303.1, C001-REQ-0303, C001-AC-0453.1, C001-REQ-0453, C001-REQ-1017, C001-REQ-1003, C001-AC-0917.1, C001-REQ-0917, C001-REQ-0209, C001-REQ-0239, C001-NFR-001, C001-NFR-003, C001-NFR-010, C001-NFR-012, C001-NFR-016, C001-IF-014, C001-IF-010, C001-IF-011, C001-IF-004, C001-DOD-001, C001-DOD-012, C001-DOD-013, C001-DOD-014, C001-DOD-016, C001-DOD-025, C001-DOD-031, C001-DOD-034, C001-DOD-035]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — scenario sweep (2026-12-06)
+
+*Written by the conductor from the critic's hand-back (the critic run had no Edit tool); scope, checks, findings and wording are the critic's, condensed; statuses are the conductor's.*
+
+**Scope.** Focused re-review of the 10-spec revision for the scenario-wording sweep (`.sdd/_notes/chg001-scenario-sweep-2026-12-06.md`, spec-owned rows). P-01's answers: Round 45 (Q-evalratio-01, Q-panichook-01, Q-maxturnszero-01, Q-helpertimeout-01, Q-semverminor-01) and Round 46 (Q-msrvdrift-01). Basis: `git diff -- 10-spec` against HEAD. Changed: the CAP-12 test-setup preamble (canonical `<home>`; default end_turn "OK"), C001-TS-1215, 1223, 1235, 1238, 1239, 1244, 1246, 1248, 1252, 1253, 1263, 1266, 1274, 1316, 1317, 1325, 1327, 1334 notes; C001-TS-01042, 01055, 01090; C001-TS-03046; C001-TS-04506; the CAP-09 `/tmp` convention; C001-NFR-001, 003, 010, 016; C001-IF-014 §2; C001-DOD-013, 025, 034, 035. Linked IDs: the frontmatter set, including unchanged CAP-12 scenarios checked against the two preamble rules.
+
+**Checks run.**
+1. `sdd lint 001 --phase 10-spec`: 0/0/0; `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 %; no ID added or retired.
+2. Every spec-owned sweep row is applied as its row and P-01's answer say (including the blocker SW-B-14); consequences raised below for SW-A-06, A-07, A-08, SW-B-21, B-22, SW-C-18.
+3. Canonical `<home>` rule against C001-IF-010 §3 and C001-IF-011 §8–§9: one rule per path in C001-TS-1316 and C001-TS-1317 holds on all three platforms; C001-TS-1325 names the recorded form.
+4. Default "OK" answer against unchanged scenarios: request counts unchanged (C001-TS-1201, 1202, 1232, 1283, 1284, 1260, 1203); "no further request" steps unaffected (C001-TS-1229, 1295, 1314); C001-TS-1219's summary request completes; no CAP-12 scenario relies on the mock running out of answers. Several-run scenarios: CR-122.
+5. C001-TS-01090 matches C001-TS-01066 and C001-REQ-0135; the hook exception covers only the "boom" handler's own panic.
+6. C001-DOD-013 exemption agrees with C001-TS-03046, the CAP-03 conventions, DOD-G-07 and C001-REQ-0303.
+7. NFRs: C001-NFR-001 consistent with C001-DOD-014; C001-NFR-003's 11 s is above the 10 s warning; C001-NFR-016 and C001-DOD-031 state the same share.
+8. CAP-09 `/tmp` rule matches C001-TS-0922; C001-TS-04506 with `autoCompactWindow` 100000 meets the Given in a fresh session; C001-TS-1253 `dontAsk` gives `old` with no terminal (C001-REQ-0705).
+9. Questions log Rounds 45 and 46 verbatim; material questions show 4 candidates.
+
+**Limitations.** Only `sdd lint`, `sdd trace` and read-only `git diff`; no cargo command.
+
+**Out of the reviewed set.** C001-TS-1233 has the SW-A-10 pattern ("the error text of the first turn", HTTP 400 with no message); its task C001-T-084 is done and was not swept. Not raised.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 2 | 5 |
+
+### CR-120 — C001-TS-01055 now depends on the Linux coverage run, but C001-DOD-001 required it on three platforms
+- **Severity:** major
+- **Refs:** C001-TS-01055, C001-AC-0130.1, C001-REQ-0130, C001-DOD-001, C001-NFR-012
+- **Evidence:** CAP-01 `acceptance.md:763` (Linux coverage run Given, untagged); `70-dod.md:49` ("on Linux, macOS and Windows"); `nfr.md:152` (coverage on the CI Linux runner).
+- **Suggested fix:** DOD-001 exception "C001-TS-01055 in the Linux coverage job only", a note under the scenario, and a Given saying the run has ended.
+- **Status:** resolved — conductor added the exception to C001-DOD-001, the note under C001-TS-01055 and the reworded Given.
+
+### CR-121 — C001-NFR-010 and C001-DOD-025 compared the declared version on different days
+- **Severity:** major
+- **Refs:** C001-NFR-010, C001-DOD-025, C001-DOD-035
+- **Evidence:** `nfr.md:127` ("on the release date"); `70-dod.md:73` ("on the day the release is prepared"); next stable expected about 2026-12-24.
+- **Suggested fix:** one reference in both texts: the day the release is prepared, re-checked on the day of the release tag (the C001-DOD-035 pattern), within Q-msrvdrift-01.
+- **Status:** resolved — conductor applied that wording to the NFR-010 Metric and Method and to C001-DOD-025.
+
+### CR-122 — The default "OK" rule counted scripted answers per scenario, while C001-TS-1238 and C001-TS-1244 script a later run
+- **Severity:** minor
+- **Refs:** C001-TS-1238, C001-TS-1244, C001-REQ-1216, C001-REQ-1219
+- **Evidence:** CAP-12 `acceptance.md:25-26`; C001-TS-1244 second run and C001-TS-1238 later run each with their own script.
+- **Suggested fix:** the rule applies per run of oxigent; each run has its own script.
+- **Status:** resolved — conductor reworded the CAP-12 setup rule.
+
+### CR-123 — C001-IF-014 §2 could be read as leaving `HTTP_PROXY` out of "the other three"
+- **Severity:** minor
+- **Refs:** C001-IF-014, C001-TS-1334, C001-REQ-0239
+- **Evidence:** `messages-api-usage.md:39-41` against the C001-TS-1334 note (CAP-12 `acceptance.md:1460-1464`).
+- **Suggested fix:** "no entry exists under any of the other names, compared letter for letter; on Windows a case variant of the set name names that same variable".
+- **Status:** resolved — conductor applied the suggested sentence to C001-IF-014 §2.
+
+### CR-124 — The release-time check of C001-NFR-010 had no environment and an evidence type that did not fit a record entry
+- **Severity:** minor
+- **Refs:** C001-NFR-010, C001-DOD-025
+- **Evidence:** `nfr.md:130` ("CI Linux runner."), `nfr.md:132` and `70-dod.md:73` (command-output only).
+- **Suggested fix:** Environment adds release preparation; evidence "command-output, review-record".
+- **Status:** resolved — conductor updated the NFR-010 Environment and DoD line and the C001-DOD-025 evidence type.
+
+### CR-125 — The C001-DOD-034 link check showed no broken link, not that the five links exist
+- **Severity:** minor
+- **Refs:** C001-DOD-034, C001-REQ-0151, C001-REQ-0905, C001-REQ-0411, C001-REQ-0732, C001-NFR-011
+- **Evidence:** `70-dod.md:82` ("reports no broken link to these targets").
+- **Suggested fix:** the check finds a link to each of the five targets; say how targets outside the built HTML count.
+- **Status:** resolved — conductor reworded C001-DOD-034 (a link to each target found, none broken; a `docs/` or `schemas/` target counts when the file exists at the linked path).
+
+### CR-126 — With C001-TS-1246 tagged `@unix`, the Windows link case of C001-REQ-1219 has no scenario
+- **Severity:** minor (optional)
+- **Refs:** C001-TS-1246, C001-AC-1219.1, C001-REQ-1219, C001-DOD-012, C001-IF-010
+- **Evidence:** CAP-12 `acceptance.md:690-692` and the coverage note at `:1776-1777`; CAP-07 junction form at `acceptance.md:2214`.
+- **Suggested fix (optional):** the junction form and drop `@unix`, or keep the note.
+- **Status:** resolved — kept as is: the coverage note records the Windows gap, as sweep row SW-A-06's first option; shown to P-01 at the gate.
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| acceptance | A1, A3, A5 | pass |
+| acceptance | A2 | CR-120, CR-122 |
+| acceptance | A4 | CR-126 |
+| requirements | R3 | CR-123 |
+| requirements | R7 | CR-120, CR-121 |
+| requirements | other items | n/a: no requirement statement changed |
+| NFR | N1, N2, N5 | pass |
+| NFR | N3 | CR-121 |
+| NFR | N4 | CR-124 |
+| interfaces | D3 | CR-123 |
+| decisions | D5 | pass: Rounds 45 and 46 |
+| DoD | O1, O3 | pass |
+| DoD | O2 | CR-120, CR-124, CR-125 |
+
+### G2 readiness
+No blocker; CR-120 to CR-126 resolved in this revision; no P-01 question open from this review.
+
+### Downstream (20-plan)
+- C001-T-095: release-record entries on preparation and tag days (CR-121, CR-124); C001-TS-01055 in the `coverage` job (CR-120).
+- C001-T-098: the C001-DOD-034 check finds each of the five links (CR-125).
+- CLI harness (C001-T-085, T-086, T-087, T-106, C001-TC-079): one script per run (CR-122), canonical `<home>`, default "OK"; the C001-TS-1246 `@unix` list.
+- NFR plan rows: as the sweep note says.
 
 ## Revision re-review — D-049 (2026-12-06)
 
@@ -69,6 +170,8 @@ No blocker and no major; CR-118 and CR-119 resolved in this revision. No P-01 qu
 ### Downstream (20-plan)
 - C001-T-085: the C001-TS-1296 test puts the files under `<home>` with contents "alpha" and "beta" and accepts either order. No target, edge or estimate changes.
 - C001-T-106: the C001-TS-1333 test accepts either order. No target, edge or estimate changes.
+
+**Reviewed set of the D-049 re-review (2026-12-06).** The frontmatter now holds the set of the scenario-sweep re-review, so this set is reproduced here: [C001-TS-1296, C001-TS-1333, C001-AC-1214.1, C001-REQ-1214, C001-AC-1248.1, C001-REQ-1248, C001-AC-1244.1, C001-REQ-1244, C001-US-1204, C001-US-1205, C001-IF-004, C001-DOD-012, C001-DOD-037, C001-REQ-0318, C001-REQ-0319, C001-REQ-0320]
 
 ## Revision re-review — D-046 to D-048 (2026-12-06)
 

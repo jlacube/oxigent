@@ -1240,3 +1240,83 @@ Defect D-049, raised by the implementer of C001-T-085 (7325600).
 - **Answer:** Any order (Recommended)
 - **Extracted instructions:** none
 - **Applied to:** C001-TS-1296 (either order; files under the run's home so it runs on Windows) and C001-TS-1333 (same pair of prompts, either order).
+
+## Round 45 — 2026-12-06
+
+Scenario-wording sweep of the 22 open tasks (`.sdd/_notes/chg001-scenario-sweep-2026-12-06.md`), asked before this revision opened. Q-oraclebudget-01 and Q-oracleceiling-01 of the same rounds concern the plan and are logged in 20-plan.
+
+### Q-evalratio-01 — Which ratio decides C001-NFR-016 and C001-DOD-031?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (critic SW-C-01)
+- **Why it matters:** the NFR-016 metric line (count ratio) and its threshold line and C001-DOD-031 (share of the oracle's scenarios) give different verdicts; C001-T-111 must compute one number.
+- **Options:**
+  1. Share of oracle's (Recommended) — matches the threshold line and DOD-031; cannot exceed 100 %; only the metric line changes.
+  2. Count ratio — matches the metric line and C001-T-111; a runtime success where the oracle fails can offset a miss.
+- **Rejected:** both must reach 80 % — doubles the criterion; agreement over the union — penalises runtime successes, not intended.
+- **Sources:** SW-C-01; C001-NFR-016, C001-DOD-031, C001-T-111
+- **Answer:** Share of oracle's (Recommended)
+- **Extracted instructions:** none
+
+### Q-panichook-01 — C001-TS-01090 row "boom": the panic hook also counts the handler's own panic. Which wording?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** as written the row cannot pass on any platform (SW-B-14, blocker).
+- **Options:**
+  1. Hook ignores boom (Recommended) — every other panic still counts.
+  2. Expect count 1 — a runtime panic would hide behind the 1.
+- **Sources:** SW-B-14; C001-TS-01090, C001-T-094
+- **Answer:** Hook ignores boom (Recommended)
+- **Extracted instructions:** none
+
+### Q-maxturnszero-01 — C001-TS-01090 row "max_turns 0" expects a stream, but C001-REQ-0135 rejects the options at build. What should the row state?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the row contradicts C001-REQ-0135 and C001-TS-01066 (SW-B-15).
+- **Options:**
+  1. Build error, 0 panics (Recommended) — matches C001-REQ-0135, keeps a no-panic check.
+  2. Remove the row — the no-panic check for this input is lost.
+- **Sources:** SW-B-15; C001-TS-01090, C001-REQ-0135, C001-TS-01066
+- **Answer:** Build error, 0 panics (Recommended)
+- **Extracted instructions:** none
+
+### Q-helpertimeout-01 — C001-NFR-003 lists a key-helper timeout run, but no timeout exists (C001-REQ-0209 warns after 10 s). What should the canary method run?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-091 cannot build a run for a behaviour that does not exist (SW-B-06).
+- **Options:**
+  1. 11 s slow helper (Recommended) — scans the C001-REQ-0209 warning for the canary.
+  2. Drop the run — the warning output is never scanned.
+- **Sources:** SW-B-06; C001-NFR-003, C001-REQ-0209, C001-T-091
+- **Answer:** 11 s slow helper (Recommended)
+- **Extracted instructions:** none
+
+### Q-semverminor-01 — C001-TS-01042 expects cargo-semver-checks to "classify the change as minor", which the tool does not print; the probe is doc(hidden). How should the last step read?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the C001-T-095 assertion has no matching tool output (SW-B-18, SW-C-19, merged).
+- **Options:**
+  1. --release-type minor (Recommended) — no failure expected; probe variants visible under the probe cfg.
+  2. Drop the clause — only the fixture compile check remains.
+- **Sources:** SW-B-18, SW-C-19 (merged); C001-TS-01042, C001-T-095
+- **Answer:** --release-type minor (Recommended)
+- **Extracted instructions:** none
+
+## Round 46 — 2026-12-06
+
+### Q-msrvdrift-01 — C001-NFR-010 requires rust-version to equal stable minus 2 "at the time of the CI run". When should the equality be checked?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (critic SW-B-22)
+- **Why it matters:** the equality turns false at the next stable release (about 2026-12-24) with no code change.
+- **Options:**
+  1. At release (Recommended) — C001-T-095 records the dated equality in the release record; the msrv job tests the declared version.
+  2. In CI — always current; needs network access and a bump every six weeks.
+- **Rejected:** at most stable minus 2 — departs from constitution default NFR-D-01; keep the wording — fails after the next release.
+- **Sources:** SW-B-22; C001-NFR-010, C001-T-095
+- **Answer:** At release (Recommended)
+- **Extracted instructions:** none
+
+## Round 47 — 2026-12-06
+
+### Q-mixedcaseproxy-01 — On Windows `Http_Proxy` is the same variable as `HTTP_PROXY`, but the SDK reads only the all-upper and all-lower spellings. Keep this or match Windows?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** raised by the architect while applying SW-A-07 to C001-IF-014 §2; parity with the reference ("upper or lower case") against the OS behaviour.
+- **Options:**
+  1. Keep as built (Recommended) — matches the reference and the built code and tests; no change.
+  2. Match Windows — any spelling counts on Windows; changes C001-IF-014 §2 and the proxy code.
+- **Sources:** architect hand-back (SW-A-07); C001-IF-014 §2; test `proxy_other_variables_are_ignored`
+- **Answer:** Keep as built (Recommended)
+- **Extracted instructions:** none

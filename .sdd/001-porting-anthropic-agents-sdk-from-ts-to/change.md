@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:ed0758b21985c98a5e6db682fc74b9ba074e56b1d4224d3e89ef7ebdf6b56400", approved_at: 2026-12-06, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:8e3475b401a10d74efefae5eefa4168eb371bef54816732989a3108359d17b6b", approved_at: 2026-12-06, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:55747070dff1b18e638eb84f50da23473d82ceb80428048da592b2664f23e59d", approved_at: 2026-12-06, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:8e3475b401a10d74efefae5eefa4168eb371bef54816732989a3108359d17b6b", approved_at: 2026-12-06, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -119,3 +119,5 @@ waivers: []
 | 2026-12-06 | G2 (spec) | **Revise** | "D-049: C001-TS-1296 expects the /etc/hosts prompt before the /etc/passwd prompt, but nothing orders concurrent approval requests and C001-REQ-1214 serves them in arrival order; P-01 Q-d049order-01: Any order (one prompt at a time, either order)" | none | unavailable |
 | 2026-12-06 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-06 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-06 | G2 (spec) | **Revise** | "Scenario-wording sweep of the 22 open tasks (.sdd/_notes/chg001-scenario-sweep-2026-12-06.md): spec findings SW-A-01 to SW-A-12, SW-B-02, -06, -12, -14, -15, -18, -21, -22, SW-C-01, -07, -10, -18, -22; P-01 answers Q-evalratio-01, Q-panichook-01, Q-maxturnszero-01, Q-helpertimeout-01, Q-semverminor-01, Q-msrvdrift-01" | none | unavailable |
+| 2026-12-06 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
