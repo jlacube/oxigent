@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-06T15:43:18Z",
+  "generated_at": "2026-12-06T17:01:11Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -547,9 +547,9 @@
           "summary": "slow-tests job of scheduled.yml (C001-T-102) runs cargo test --workspace -- --ignored, which also runs the opt-in #[ignore] real-API smoke tests of C001-T-105 (real_api_smoke.rs); without ANTHROPIC_API_KEY they panic at the key check (no request sent), so slow-tests fails on the 3 platforms (dispatched run 47645197056 on c001-m-06-cli) and the M-06 exit criterion (latest slow-tests green, 75-rollout step 1) cannot be met; last green slow-tests run 46349202144 predates C001-T-105. Proposed: skip real_api_ in the slow-tests command (--skip real_api_), or gate the smoke tests by an env check that returns early instead of #[ignore]",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-06",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Plan G3 d2f7256 (Q-d051-01 Skip real_api_, Q-slownfr-01 nfr_loop): C001-T-138 done (8303409, reported in 7a9fd7e); slow-tests 47665839219 green on the three platforms with C001-TS-0506, 0508 and 0631 passing and no real_api_ or nfr_loop test run; nfr 47665881821 green with the renamed C001-TS-0906 loop",
+          "closed_at": "2026-12-06"
         }
       ],
       "waivers": []
