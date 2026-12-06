@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: done
 depends_on: [C001-T-069, C001-T-102, C001-T-105]
 implements: [C001-REQ-0503, C001-REQ-0504, C001-REQ-0616]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-051, C001-TC-064, C001-TC-070]
 components: [C001-COMP-014]
 risk_refs: [C001-RISK-021]
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: "8303409", completed_at: 2026-12-06, notes: "Run 47645197056: all 3 slow-tests legs stopped at real_api_smoke (3 key-check panics each, no other failure; resume and oxigent-tools never ran). Dispatched scheduled 47665839219: slow-tests green x3, TS-0506/0508/0631 passed on each leg (first 3-platform pass), no real_api_/nfr_loop test run. Dispatched ci 47665881821: nfr green x3, renamed loop 200 kills inside the run, nfr002/nfr008 skip notices as before." }
 ---
 
 # C001-T-138 — The slow-tests job skips the real-API tests
