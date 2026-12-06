@@ -63,6 +63,8 @@ test = false
 [dev-dependencies]
 # Downstream-compatibility suite C001-TC-001 (C001-T-006).
 trybuild.workspace = true
+# The C001-NFR-009 generators of C001-TC-097 (C001-T-094).
+proptest.workspace = true
 # Paused-clock self-tests of the mock Messages API server (C001-T-012).
 tokio = { workspace = true, features = ["test-util"] }
 # Transport tests of the HTTPS model client (C001-T-013); the mocked model client of the

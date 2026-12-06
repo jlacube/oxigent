@@ -1704,6 +1704,7 @@ dependencies = [
  "oxigent-model",
  "oxigent-protocol",
  "portable-pty",
+ "proptest",
  "rcgen",
  "rustls",
  "serde_json",
