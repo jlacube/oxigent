@@ -123,4 +123,5 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
 - [ ] The spend ledger holds every dispatch of this task, and the ceiling check stops a dispatch that would pass $80
 - [ ] No recorded file holds a header value or a key (gateway check on a dummy key)
 - [ ] No published crate depends on the Claude Code CLI
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported

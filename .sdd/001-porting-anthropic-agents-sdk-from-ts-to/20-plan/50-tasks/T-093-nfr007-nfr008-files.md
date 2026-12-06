@@ -30,6 +30,10 @@ restored history with the records the child reported complete, 200 runs per plat
 - **Scenario sweep 2026-12-06:**
   - SW-B-10: the `nfr008_kill` step of the `nfr` job runs the ignored 200-run loop with
     `-- --ignored`; without it the loop never ran.
+  - Q-slownfr-01 (20-plan questions-log Round 20): the 200-run loop's test name contains `nfr_loop`,
+    and no other test of `nfr008_kill.rs` or `nfr007_modes.rs` has it (`handoff.md` rule "NFR loop
+    test names (Q-slownfr-01)"). The `slow-tests` job skips the loop with `--skip nfr_loop`
+    (C001-T-138); the `nfr008_kill` step selects the file, so it still runs it.
   - SW-B-11: a bin target cannot use the dev-dependencies of `oxigent-it` (the mocked model
     client). So the child is the test binary itself, re-run with a child-mode environment variable,
     as the kill-and-resume child of `crates/oxigent-it/tests/resume.rs` (C001-T-069) is. There is
@@ -43,7 +47,7 @@ restored history with the records the child reported complete, 200 runs per plat
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-it/tests/nfr007_modes.rs` › mode walk | Transcripts, spill files, saved permissions, trust record; C001-TS-0911 under `#[cfg(unix)]` |
-| add | `crates/oxigent-it/tests/nfr008_kill.rs` › kill-injection loop and child mode | The 200-run loop `#[ignore = "nfr"]`; the child is this test binary re-run in child mode (mocked model client, tool calls, completed records reported to the parent; SW-B-11) |
+| add | `crates/oxigent-it/tests/nfr008_kill.rs` › kill-injection loop and child mode | The 200-run loop `#[ignore = "nfr"]`, with `nfr_loop` in its test name (Q-slownfr-01); the child is this test binary re-run in child mode (mocked model client, tool calls, completed records reported to the parent; SW-B-11) |
 | modify | `.github/workflows/ci.yml` › job `nfr`, step `nfr008_kill` | `cargo test --release -p oxigent-it --test nfr008_kill -- --ignored` (SW-B-10) |
 
 ## Preconditions
@@ -66,4 +70,5 @@ restored history with the records the child reported complete, 200 runs per plat
 - [ ] All modes are owner-only on Linux and macOS (C001-DOD-022)
 - [ ] 200 of 200 runs resume with every completed record on each platform, and the report of each platform counts 200 kills that fell inside the run (C001-DOD-023)
 - [ ] The `nfr` job runs the 200-run loop of `nfr008_kill` (`-- --ignored`) on all three platforms instead of its skip notice
+- [ ] The 200-run loop's test name contains `nfr_loop` and no other test name of the two files does (`handoff.md` rule "NFR loop test names (Q-slownfr-01)"), so `slow-tests` does not run the loop
 - [ ] Progress reported

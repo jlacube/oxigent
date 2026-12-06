@@ -92,4 +92,5 @@ C001-T-112.
 - [ ] The self-test scenario runs 3 times per side and the report shows the majority per side, the versions and the spend
 - [ ] The scenario format is documented in `eval/FORMAT.md` for C001-T-109 and C001-T-110, with both compact-boundary records, the normalisation rules, the proof rule (at least 3 solved variants in different accepted forms and 1 wrong answer, kept beside the check), git bundles for repositories with history, and the expected-token field (CR-79, CR-81)
 - [ ] The ceiling check stops a dispatch that would pass $80 and writes the partial report
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported

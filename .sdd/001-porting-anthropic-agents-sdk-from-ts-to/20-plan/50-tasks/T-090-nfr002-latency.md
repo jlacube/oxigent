@@ -33,6 +33,10 @@ paths.
   - SW-B-04: the 50-run loop is `#[ignore = "nfr"]`, so the debug and coverage jobs run only a smoke
     run (one run per variant, not ignored). The `nfr` job runs the loop with `-- --ignored` in both
     of its `nfr002_latency` steps.
+  - Q-slownfr-01 (20-plan questions-log Round 20): the 50-run loop's test name contains `nfr_loop`
+    and the smoke run's name does not (`handoff.md` rule "NFR loop test names (Q-slownfr-01)"). The
+    `slow-tests` job skips it with `--skip nfr_loop` (C001-T-138); the `nfr` steps select the file,
+    so they still run it.
   - SW-B-05: on Windows a `tasklist` poll takes longer than 10 ms. The exit time of a process is
     the end of the first poll that no longer lists its PID, an upper bound. Each poll's duration is
     recorded as the resolution, and the report states the tolerance. On Linux and macOS the check is
@@ -63,7 +67,7 @@ paths.
 
 | Kind | Target | Change |
 |---|---|---|
-| add | `crates/oxigent-it/tests/nfr002_latency.rs` › SDK and CLI variants | Process existence checked by PID (Unix `kill(pid, 0)`; Windows `tasklist` polls with each poll's duration recorded, SW-B-05); on Windows the children's Windows PIDs read from `/proc/<pid>/winpid` and checked with `tasklist` before the interrupt (critic note 3); the decision rule for runs near 1 s with one repeat (CR-75); Windows CLI variants in ConPTY mode; the Ctrl+C preflight of C001-T-077 before the CLI Ctrl+C variant; the 50-run loop `#[ignore = "nfr"]` beside a smoke run of one run per variant without the threshold (SW-B-04, CR-75) |
+| add | `crates/oxigent-it/tests/nfr002_latency.rs` › SDK and CLI variants | Process existence checked by PID (Unix `kill(pid, 0)`; Windows `tasklist` polls with each poll's duration recorded, SW-B-05); on Windows the children's Windows PIDs read from `/proc/<pid>/winpid` and checked with `tasklist` before the interrupt (critic note 3); the decision rule for runs near 1 s with one repeat (CR-75); Windows CLI variants in ConPTY mode; the Ctrl+C preflight of C001-T-077 before the CLI Ctrl+C variant; the 50-run loop `#[ignore = "nfr"]`, with `nfr_loop` in its test name, beside a smoke run of one run per variant without the threshold and without `nfr_loop` in its name (SW-B-04, CR-75, Q-slownfr-01) |
 | modify | `.github/workflows/ci.yml` › job `nfr`, step `nfr002_latency` | A Windows-only step (`if: runner.os == 'Windows'`) with `shell: pwsh`; the bash step stays for Linux and macOS (C001-ADR-011 rule 5); both steps run `cargo test --release -p oxigent-it --test nfr002_latency -- --ignored` (SW-B-04) |
 
 ## Preconditions
@@ -87,6 +91,7 @@ paths.
 
 - [ ] Every run of every variant passes the decision rule (at or under 1 000 ms, or its one repeat at or under 1 000 ms), so the maximum of every variant is ≤ 1 s on each platform (C001-DOD-015); the report lists each repeat with both measurements (CR-75)
 - [ ] The `nfr` job runs the 50-run loop of `nfr002_latency` (`-- --ignored`) on all three platforms instead of its skip notice, and the default test jobs run only its smoke run, which checks the stream end and the tree exit without the threshold
+- [ ] The 50-run loop's test name contains `nfr_loop` and the smoke run's does not (`handoff.md` rule "NFR loop test names (Q-slownfr-01)"), so `slow-tests` does not run the loop
 - [ ] The Windows report states the poll resolution and the tolerance of the exit times (SW-B-05), and the Windows runs poll the children's Windows PIDs from `/proc/<pid>/winpid`, each checked as a running `sleep.exe` before the interrupt (critic note 3)
 - [ ] The Windows leg runs `nfr002_latency` from PowerShell (`shell: pwsh`), the CLI variants in ConPTY mode, and the preflight passes before the CLI Ctrl+C variant
 - [ ] Progress reported

@@ -110,8 +110,24 @@ The milestone report also states whether D-016, D-017 and D-018 are closed.
 
 ### C001-M-06 pre-release (`v0.1.0-alpha.6`)
 
-Steps 1 to 5 above apply, with the C001-M-06 exit of `10-strategy.md` §3 in step 1. In step 3,
-the CHANGELOG section of `0.1.0-alpha.6` names, besides the CLI app itself:
+Steps 1 to 5 above apply, with the C001-M-06 exit of `10-strategy.md` §3 in step 1.
+
+**Order of the last steps (D-051, Q-d051-01, Q-slownfr-01).** Steps 2 and 3 are done
+(0fcc8bc, on the milestone branch). C001-T-138 comes next, before the step 1 check: the
+`slow-tests` job then runs
+`cargo test --workspace --no-fail-fast -- --ignored --skip real_api_ --skip nfr_loop`, and the
+200-run loop of C001-TS-0906 runs in `nfr` under its `nfr_loop` name. For this tag the step 1 check
+reads the milestone branch before the merge, not the head of the main branch: its latest
+`slow-tests` run is the run that C001-T-138 dispatched on the milestone branch, or a later one
+there, green on the three platforms with C001-TS-0506, C001-TS-0508 and C001-TS-0631 passed and no
+`real_api_` or `nfr_loop` test run; its latest `nfr` run is the `nfr` run that C001-T-138
+dispatched there, or a later one, green on the three platforms with the renamed loop. The weekly
+`slow-tests` runs on `main` still use the old command until #11 merges, so they stay red, as
+expected, and do not count for this check. Only then is the milestone pull request (#11) merged and
+the tag `v0.1.0-alpha.6` created (step 4). C001-T-138 changes no shipped behaviour, so the
+CHANGELOG section of step 3 needs no entry for it.
+
+In step 3, the CHANGELOG section of `0.1.0-alpha.6` names, besides the CLI app itself:
 - **The changed compaction order (Q-compactorder-01, 10-spec questions-log Round 40).** In a
   compaction, the status message with the cleared status now comes before the compact-boundary
   message; `v0.1.0-alpha.5` wrote the boundary first. The fix was made in the module of C001-T-074
@@ -142,7 +158,8 @@ The milestone report of step 5 states that D-043, D-044 and D-045 are closed. It
 the defect that the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01)
 raised, with its answer (Q-ctrlwindows-01, spec G2 cabdf92). It also states that D-050 is closed:
 C001-TS-1302 and C001-TS-1328 run as handler unit tests (Q-d050-01; `handoff.md`, rule "Handler
-tests of D-050"). C001-RB-001 applies to this tag as to any other.
+tests of D-050"), and that D-051 is closed (C001-T-138). C001-RB-001 applies to this tag as to any
+other.
 
 ### C001-M-07 pre-release (`v0.1.0-alpha.7`)
 

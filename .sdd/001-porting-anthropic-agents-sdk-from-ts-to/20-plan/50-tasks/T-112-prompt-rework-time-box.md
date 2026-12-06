@@ -63,4 +63,5 @@ at once with the note "no rework needed".
 
 - [ ] The latest report shows a ratio of at least 80 % (C001-DOD-031), or the slot is spent and a defect against C001-NFR-016 is open for P-01
 - [ ] Every changed prompt or description has a new version identifier
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported

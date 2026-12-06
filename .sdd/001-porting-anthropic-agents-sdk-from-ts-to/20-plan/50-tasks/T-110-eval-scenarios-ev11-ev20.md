@@ -77,4 +77,5 @@ require a compact-boundary record in the transcript.
 - [ ] ev19 is a git bundle, marked `binary`, that the self-test clones from a fresh checkout (CR-77)
 - [ ] The ev13 pattern check shows that no tried pattern finds a file's value without a decoy (critic note 2)
 - [ ] The format run of ev13 and ev14 shows a compact boundary on each side
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported

@@ -70,4 +70,5 @@ against both sides and record every outcome as a match or a parity note.
 
 - [ ] Every scenario in `verified_by` has a recorded outcome in `docs/parity-notes.md` (C001-DOD-013), C001-TS-03046 with "no oracle counterpart"
 - [ ] The spend ledger holds every dispatch of this task
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported

@@ -496,3 +496,32 @@ Plan critic CR-74 (scenario-sweep re-review) and defect D-050 (implementer, 0c42
 - **Sources:** D-050; C001-TS-1302, C001-TS-1328, C001-T-086, C001-T-106
 - **Answer:** Accept as built (Recommended)
 - **Extracted instructions:** none
+
+## Round 19 — 2026-12-06
+
+Defect D-051 (implementer, 93d63ee).
+
+### Q-d051-01 — The slow-tests job of C001-T-102 runs every ignored test, so it also runs the two real-API smoke tests of C001-T-105, which fail without a key on the three platforms and block the C001-M-06 exit criterion. Which fix should the plan revision specify?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the M-06 exit criterion (latest slow-tests green, 75-rollout step 1) cannot be met; nothing is spent (the tests fail at the key check).
+- **Options:**
+  1. Skip real_api_ (Recommended) — slow-tests runs with `--skip real_api_`, and the plan adds a rule that every real-API test name starts with `real_api_`; one CI line, the smoke tests stay as they are, and M-07's oracle tests follow the same rule.
+  2. Cargo feature gate — the real-API tests compile only with a `real-api` feature, which api-smoke enables; changes T-105's test file and workflow, and M-07 needs the same feature.
+  3. Return early without key — smallest code change, but an api-smoke run with a missing secret would show green while testing nothing.
+- **Sources:** D-051; C001-T-102, C001-T-105, 60-test-plan §7
+- **Answer:** Skip real_api_ (Recommended)
+- **Extracted instructions:** none
+
+## Round 20 — 2026-12-06
+
+Test-designer question raised by the D-051 revision.
+
+### Q-slownfr-01 — The slow-tests job also runs the #[ignore = "nfr"] loops (the 200-run loop of C001-TS-0906 today; the loops of C001-T-090 and C001-T-093 in M-07) in a debug build. Should slow-tests skip them too?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the loops are timed for the release build of the nfr job; in a debug build the 1000 ms threshold of C001-TC-092 may fail in slow-tests and block a milestone tag, as D-051 did.
+- **Options:**
+  1. Second rule nfr_loop (Recommended) — every NFR loop test name contains nfr_loop and slow-tests adds --skip nfr_loop; C001-T-138 renames the TS-0906 loop test and adjusts the nfr job filter in ci.yml.
+  2. Keep as built — C001-T-090 and C001-T-093 must show their loops also pass in a debug build, or a defect is raised when they land.
+- **Sources:** D-051, Q-d051-01, C001-T-102, C001-T-090, C001-T-093, C001-TC-092, C001-TC-096
+- **Answer:** Second rule nfr_loop (Recommended)
+- **Extracted instructions:** none

@@ -65,4 +65,5 @@ hand-made solved and unsolved copy.
 
 - [ ] Ten scenarios exist and every check passes its solved and unsolved self-test from a fresh checkout; the ev04 and ev05 checks pass at least 3 solved variants in different accepted forms and reject 1 wrong answer, with that proof kept beside each check (CR-79)
 - [ ] ev08 is a git bundle, marked `binary`, that the self-test clones from a fresh checkout (CR-77)
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported

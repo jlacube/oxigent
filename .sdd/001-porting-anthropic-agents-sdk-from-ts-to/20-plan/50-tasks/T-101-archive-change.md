@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: todo
-depends_on: [C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132, C001-T-136, C001-T-137]
+depends_on: [C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132, C001-T-136, C001-T-137, C001-T-138]
 implements: [C001-REQ-0102]
 satisfies_ac: []
 verified_by: [C001-TS-01003]
@@ -40,7 +40,7 @@ its own status does not block the archive.
 
 ## Preconditions
 
-- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-137) is `done`.
+- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-138) is `done`.
 - `70-dod.md` evidence is filled for every DoD item. The one exception allowed is C001-DOD-031:
   when C001-T-112 ends with a ratio below 80 % (or the $80 ceiling stopped the evaluation) and
   P-01 accepts that, the acceptance is a waiver of C001-DOD-031 recorded at the implementation gate

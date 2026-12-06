@@ -4,9 +4,73 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-086, C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-099, C001-T-101, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-136, C001-T-137, C001-T-085, C001-T-087, C001-T-106, C001-T-034, C001-T-047, C001-T-053, C001-TC-001, C001-TC-003, C001-TC-045, C001-TC-079, C001-TC-084, C001-TC-085, C001-TC-087, C001-TC-088, C001-TC-089, C001-TC-091, C001-TC-092, C001-TC-093, C001-TC-094, C001-TC-095, C001-TC-096, C001-TC-097, C001-TC-098, C001-TC-099, C001-TC-100, C001-TC-101, C001-TS-1246, C001-TS-1253, C001-TS-1302, C001-TS-1328, C001-TS-01042, C001-TS-01043, C001-TS-01055, C001-TS-01090, C001-TS-01096, C001-TS-0534, C001-TS-03046, C001-TS-04506, C001-REQ-0815, C001-REQ-0836, C001-IF-014, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-006, C001-NFR-009, C001-NFR-010, C001-NFR-012, C001-NFR-016, C001-DOD-001, C001-DOD-025, C001-DOD-027, C001-DOD-031, C001-DOD-034, C001-DOD-035, C001-RISK-002, C001-RISK-015, C001-RISK-021, C001-RISK-024, C001-M-06, C001-M-07]
+reviewed_ids: [C001-T-138, C001-T-090, C001-T-093, C001-T-096, C001-T-097, C001-T-101, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-102, C001-T-105, C001-T-065, C001-T-069, C001-T-051, C001-T-063, C001-T-137, C001-TC-051, C001-TC-064, C001-TC-070, C001-TC-092, C001-TC-096, C001-TC-099, C001-TC-100, C001-TS-0506, C001-TS-0508, C001-TS-0631, C001-TS-0906, C001-TS-02001, C001-REQ-0503, C001-REQ-0504, C001-REQ-0616, C001-NFR-002, C001-NFR-008, C001-DOD-006, C001-DOD-014, C001-DOD-015, C001-DOD-023, C001-COMP-014, C001-RISK-021, C001-RB-001, C001-M-06, C001-M-07]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — D-051 and Q-slownfr-01 (2026-12-06)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool); scope, checks, findings and wording are the critic's, condensed; statuses and the post-fix check are the conductor's.*
+
+**Scope.** Focused re-review of the 20-plan revision for D-051: Q-d051-01 "Skip real_api_" (Round 19), Q-slownfr-01 "Second rule nfr_loop" (Round 20) and the new task C001-T-138. Basis: `git diff HEAD -- .sdd`, the new task file, `.github/workflows/scheduled.yml` and `ci.yml`, `crates/oxigent-it/tests/resume.rs` and `real_api_smoke.rs`, `crates/oxigent-tools/tests/bash_run.rs` and `web_fetch_fetch.rs`.
+
+**Checks run (critic).**
+1. Lint 0/0/0; trace TR-06 459/459, TR-07 138/138, TR-08 1012/1012, acyclic.
+2. Command consistency: differed in `handoff.md` and `75-rollout.md` (CR-83).
+3. Substring matching: today the two skips remove exactly the three real-API tests and the one nfr loop; no `@slow` or smoke name contains either string; libtest applies `--skip` before `--list`: pass (rule gaps CR-84, CR-88).
+4. Exact filter and `spawn_child` entry point after the rename (smoke name unchanged): pass.
+5. Order and dependencies: hand-off item 120, C001-T-101 depends on C001-T-138: pass (CR-86, CR-87).
+6. Todo tasks C001-T-090, T-093, T-096, T-097, T-107 to T-112 cite the right hand-off rule: pass.
+7. Counts: 138 tasks (18 S, 56 M, 64 L), 193 person-days, critical path 41.5 days unchanged: pass.
+
+**Post-fix check (conductor, after the planner and test-designer passes).** Slow-tests command everywhere: `cargo test --workspace --no-fail-fast -- --ignored --skip real_api_ --skip nfr_loop` (CR-85 option 4 taken). `sdd lint 001 --phase 20-plan` 0/0/0; `sdd trace 001` TR-07 138/138, TR-08 1012/1012, acyclic; critical path 41.5 days. Left for later (done-task files, outside this revision): stale paths in the C001-TC-063 row, `T-063-webfetch-redirects-deadline-proxy.md` (lines 41, 56) and `T-069-resume.md` (lines 44, 72).
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 1 | 5 |
+
+### CR-83 — The slow-tests command and the scope of C001-T-138 stated two ways
+- **Severity:** minor · **Refs:** C001-T-138, C001-M-06, C001-T-090, C001-T-093
+- **Evidence:** `handoff.md:324` and `75-rollout.md:116` lacked `--skip nfr_loop`; M-06 exit, gate row, strategy §6, work breakdown and index named D-051 only; `handoff.md:341` claimed the nfr steps pass `-- --ignored`, but `ci.yml:349`, `:356` do not.
+- **Status:** resolved — full command in `handoff.md` and `75-rollout.md`; M-06 exit (`10-strategy.md` §3) and gate row cover the nfr_loop half; Round 20 named in strategy §6, work breakdown and index; `handoff.md` states what `ci.yml` does as built.
+
+### CR-84 — The real-API name rule binds only the prefix
+- **Severity:** minor · **Refs:** C001-T-138, C001-T-096, C001-T-097, C001-T-107, C001-TC-099, C001-TC-100
+- **Evidence:** `handoff.md:321-329` has no converse; `--skip` matches anywhere in the path.
+- **Status:** resolved — hand-off rule adds "no other test has `real_api_` anywhere in its name, module path included"; C001-T-138 Done-when and an `--include-ignored --list` check.
+
+### CR-85 — C001-TS-0631 kept on Linux in the plan; no slow-tests run ever showed the @slow tests passing
+- **Severity:** major · **Refs:** C001-T-138, C001-TC-064, C001-TS-0631, C001-REQ-0616, C001-DOD-006, C001-T-063, C001-TC-051
+- **Evidence:** `60-test-plan.md:205`, `:392` and `scheduled.yml:37-38` say Linux; `10-spec/70-dod.md:54` (C001-DOD-006), `T-063…:60` and `web_fetch_fetch.rs:208-210` run it on three platforms; every slow-tests run since C001-T-105 failed and cargo stops at the first failing binary.
+- **Status:** resolved — C001-TC-064, §5 and §7 at `OS3` (C001-DOD-006); C001-T-138 drops the Linux-only comment, first reads the per-leg results of run 47645197056 (a failure the skips do not remove becomes a defect naming the leg), names C001-TS-0506, 0508 and 0631 as expected to pass on three platforms; `--no-fail-fast` added everywhere.
+
+### CR-86 — C001-T-138 renames a C001-T-069 test without depending on it
+- **Severity:** minor · **Refs:** C001-T-138, C001-T-069, C001-TC-070, C001-TS-0906
+- **Status:** resolved — C001-T-069 in depends_on, table row, graph edge and edge sentences; critical path unchanged.
+
+### CR-87 — Order statements around C001-T-138 disagree with each other and the branch history
+- **Severity:** minor · **Refs:** C001-T-138, C001-M-06, C001-RB-001
+- **Evidence:** "before the C001-M-06 release steps" while steps 2 and 3 are in 0fcc8bc; rollout step 1 reads main; the weekly run on main stays red until #11 merges.
+- **Status:** resolved — "after rollout steps 2 and 3 (0fcc8bc), before the step 1 check, the merge of #11 and the tag" in C001-T-138, work breakdown and hand-off; `75-rollout.md` M-06: step 1 reads the runs C001-T-138 dispatched on the milestone branch; weekly runs on main before the merge do not count.
+
+### CR-88 — Test-case rows name files and ignore reasons that do not exist as built
+- **Severity:** minor · **Refs:** C001-TC-051, C001-TC-064, C001-TC-070, C001-T-138
+- **Status:** resolved — C001-TC-064 at `crates/oxigent-tools/tests/web_fetch_fetch.rs`, C001-TC-070 at `crates/oxigent-it/tests/resume.rs` (§4 and §12); ignore reason as built (`@slow: the scheduled job runs it`); C001-T-138 `--list` names the three `@slow` tests in and the three `real_api_` tests and the renamed loop out.
+
+### Rubric
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 | pass: TR-06 459/459 |
+| plan | P2 | CR-84, CR-85, CR-88 |
+| plan | P3 | CR-86; otherwise pass: acyclic, 41.5 days |
+| plan | P4 | CR-85; TR-08 1012/1012 |
+| plan | P5 | pass: C001-RISK-021; name-filter hazard handled by the two rules |
+| plan | P6 | CR-83, CR-87; rollback C001-RB-001: pass |
+| plan | P7 | pass: Q-d051-01 and Q-slownfr-01 non-material, logged |
+
+### G3 readiness
+CR-83 to CR-88 resolved. No P-01 question open.
 
 ## Revision re-review — scenario sweep (2026-12-06)
 
@@ -111,6 +175,8 @@ reviewed_ids: [C001-T-086, C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-
 
 ### G3 readiness
 CR-74 to CR-82 resolved; D-050 applied (Q-d050-01). No P-01 question open.
+
+**Reviewed set of the scenario-sweep re-review (2026-12-06).** The frontmatter now holds the set of the D-051 re-review, so this set is reproduced here: [C001-T-086, C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-099, C001-T-101, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-136, C001-T-137, C001-T-085, C001-T-087, C001-T-106, C001-T-034, C001-T-047, C001-T-053, C001-TC-001, C001-TC-003, C001-TC-045, C001-TC-079, C001-TC-084, C001-TC-085, C001-TC-087, C001-TC-088, C001-TC-089, C001-TC-091, C001-TC-092, C001-TC-093, C001-TC-094, C001-TC-095, C001-TC-096, C001-TC-097, C001-TC-098, C001-TC-099, C001-TC-100, C001-TC-101, C001-TS-1246, C001-TS-1253, C001-TS-1302, C001-TS-1328, C001-TS-01042, C001-TS-01043, C001-TS-01055, C001-TS-01090, C001-TS-01096, C001-TS-0534, C001-TS-03046, C001-TS-04506, C001-REQ-0815, C001-REQ-0836, C001-IF-014, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-006, C001-NFR-009, C001-NFR-010, C001-NFR-012, C001-NFR-016, C001-DOD-001, C001-DOD-025, C001-DOD-027, C001-DOD-031, C001-DOD-034, C001-DOD-035, C001-RISK-002, C001-RISK-015, C001-RISK-021, C001-RISK-024, C001-M-06, C001-M-07]
 
 ## Revision re-review — D-046 to D-048 (2026-12-06)
 

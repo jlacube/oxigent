@@ -60,4 +60,5 @@ the 80 % threshold is not its done criterion, so it cannot stay open on an NFR m
 ## Done when
 
 - [ ] The report covers at least 20 scenarios, 3 runs per side, and names the ratio (share of the oracle's completed scenarios that the runtime also completes) and every prompt and description version; or the ceiling stopped the run and the partial report names the scenarios and runs not done and the spend
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported
