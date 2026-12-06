@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: blocked
+status: done
 depends_on: [C001-T-035, C001-T-084, C001-T-085, C001-T-087]
 implements: [C001-REQ-1218, C001-REQ-1219, C001-REQ-1220]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1241, C001-TS-1242, C001-TS-1243, C001-TS-1244, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016]
 estimate: L
-report: { commit: 2902cf3, completed_at: null, notes: "blocked: D-050: placement of C001-TS-1328 (handler test) to decide; every other entry passes on its platforms (CI 47620105483)" }
+report: { commit: 2902cf3, completed_at: 2026-12-06, notes: "D-050 accepted as built (Q-d050-01): handler_ts_1328 cfg(unix) unit test; TS-0823 passes (D-048); all entries pass on their platforms (CI 47620105483)" }
 ---
 
 # C001-T-086 — CLI trust prompts at the terminal
