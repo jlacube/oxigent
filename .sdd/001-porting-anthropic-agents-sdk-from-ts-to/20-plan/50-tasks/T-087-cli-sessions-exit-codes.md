@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: in-progress
+status: done
 depends_on: [C001-T-069, C001-T-073, C001-T-079, C001-T-081, C001-T-082, C001-T-085]
 implements: [C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1230, C001-REQ-1231, C001-REQ-1232]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1265, C001-TS-1266, C001-TS-1267, C001-TS-1268, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-031, C001-RISK-033]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: f18bb6c, completed_at: 2026-12-06, notes: "28/28 entries pass on Linux, macOS and Windows (CI 47618486527; C001-TS-1320/1321 on Linux and macOS); win_restore_ <F> and exit 3, win_escape_ TS-1320 key and TS-1321 message pass on Windows; clippy fix d81cd2a; C001-TS-1334 passed as built; harness: CliRun::in_home_of, Windows env-name case; TS-1253 adds a Read before the Edit (prior-read rule)" }
 ---
 
 # C001-T-087 — CLI session flags, exit codes and standard-error reporting

@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: blocked
 depends_on: [C001-T-085]
 implements: [C001-REQ-1242, C001-REQ-1244, C001-REQ-1248]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1301, C001-TS-1302, C001-TS-1304, C001-TS-1311, C001-TS-13
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-033]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: e3479ed, completed_at: null, notes: "blocked: D-050: placement of C001-TS-1302 (handler test) to decide; every other entry passes on its platforms (CI 47618486527)" }
 ---
 
 # C001-T-106 — Approval prompts end to end: escaping, typed-ahead discard and restore sequence
