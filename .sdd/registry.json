@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-06T10:12:50Z",
+  "generated_at": "2026-12-06T10:13:51Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -507,9 +507,9 @@
           "summary": "C001-TS-1289 expects exit status <F> (failed run) for a single-turn run interrupted with Ctrl+C, while C001-IF-004 (Exit codes, Signals) and C001-T-088 check (5) give 130; as written the step needs the C001-T-087 exit mapping outside the closure of C001-T-088. Found by the D-046 placement sweep (CR-63); P-01 Q-ts1289exit-01: 130",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-05",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revised (G2 ca80778, Q-ts1289exit-01): C001-TS-1289 expects 130. C001-T-088 done (f966617, fixes ad12d3d and de41939, reported in ca078ca): C001-TS-1289 passes on Linux, macOS and Windows.",
+          "closed_at": "2026-12-06"
         },
         {
           "id": "D-048",
@@ -527,9 +527,9 @@
           "summary": "TS-1296 expects the prompt for the first Read (/etc/hosts) before the second, but the SDK calls the permission handler for concurrent read-only calls at the same time and no requirement (REQ-1214, REQ-0748, IF-001 §8, IF-004 permission handler) orders those calls; the CLI serialises the prompts but sees them in arrival order, so the first prompt is either call (observed: /etc/passwd first on Windows). Needs an ordering rule (SDK calls the handler in call order, or the CLI orders by call position) or an order-free scenario",
           "reporter": "implementer",
           "date": "2026-12-06",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec revised (G2 a63c9fb, Q-d049order-01): C001-TS-1296 and C001-TS-1333 accept either prompt order. C001-TS-1296 rewritten and un-ignored in ea34691; C001-T-085 reported done in c8734a9.",
+          "closed_at": "2026-12-06"
         },
         {
           "id": "D-050",
