@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-06T18:11:34Z",
+  "generated_at": "2026-12-06T18:50:27Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -36,7 +36,7 @@
           "total": 138,
           "done": 122,
           "blocked": 0,
-          "in_progress": 0
+          "in_progress": 2
         },
         "last_report": "2026-12-06T00:00:00Z"
       },
@@ -550,6 +550,16 @@
           "status": "closed",
           "resolution": "Plan G3 d2f7256 (Q-d051-01 Skip real_api_, Q-slownfr-01 nfr_loop): C001-T-138 done (8303409, reported in 7a9fd7e); slow-tests 47665839219 green on the three platforms with C001-TS-0506, 0508 and 0631 passing and no real_api_ or nfr_loop test run; nfr 47665881821 green with the renamed C001-TS-0906 loop",
           "closed_at": "2026-12-06"
+        },
+        {
+          "id": "D-052",
+          "ref": "C001-T-086",
+          "summary": "Windows PTY CLI sessions intermittently hang: cli_trust TS-0823 failed twice on windows-latest (ci 47665881821 attempt 1 on 8303409, PR run 47685093259 attempt 2 on beddad2) waiting 90 s for 'One done.' with empty stdout; cli_permission TS-1237 failed once the same way (47685093259 attempt 1: CLI did not exit within 90 s after the second answer, no output); both pass on rerun and locally; cause unknown (CLI or PTY harness); the Windows test job stops before later test binaries, so their Windows evidence (e.g. C001-T-091 nfr003_canary) is missing from that run",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-06",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
         }
       ],
       "waivers": []
