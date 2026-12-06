@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-051, C001-T-088, C001-T-102]
 implements: [C001-NFR-002, C001-REQ-0137, C001-REQ-0140, C001-REQ-0518, C001-REQ-1234, C001-REQ-1239]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0534, C001-TS-1280, C001-TS-1289, C001-TC-092]
 components: [C001-COMP-003, C001-COMP-016, C001-COMP-015]
 risk_refs: [C001-RISK-020, C001-RISK-021]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 2ff666e, completed_at: 2026-12-06, notes: "Dispatched ci 47682083392 (PR run 47682086422 green): nfr x3 green, 50 runs per variant, 0 repeats, 0 failures. Max ms sdk_interrupt/sdk_cancel/cli_ctrl_c/cli_terminate: Linux 7.0/7.4/9.6/10.3; macOS 31.4/30.0/72.3/32.2; Windows 40.9/39.9/44.4/47.3 (tasklist poll resolution max 47.1 ms, children gone at the first poll). Windows step under pwsh, Ctrl+C preflight passed on all three. Reports nfr002_latency-<os>.json in latency-report artifacts. Local smoke green on Windows (PowerShell). No red run: measures built behaviour." }
 ---
 
 # C001-T-090 — NFR-002 interrupt and cancel latency test
