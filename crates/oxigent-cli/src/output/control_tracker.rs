@@ -7,22 +7,27 @@ pub fn is_tracked(c: char) -> bool {
     matches!(c, '\u{0}'..='\u{8}' | '\u{b}'..='\u{1f}' | '\u{7f}'..='\u{9f}')
 }
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
 /// Records, for the run, whether standard output has received a tracked control character.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// Clones share the record, so the prompts of C001-T-085 and C001-T-086 see what the output
+/// path has written.
+#[derive(Debug, Clone, Default)]
 pub struct ControlTracker {
-    armed: bool,
+    armed: Arc<AtomicBool>,
 }
 
 impl ControlTracker {
     /// Looks at text written to standard output.
     pub fn observe(&mut self, text: &str) {
-        if !self.armed {
-            self.armed = text.chars().any(is_tracked);
+        if !self.armed() && text.chars().any(is_tracked) {
+            self.armed.store(true, Ordering::SeqCst);
         }
     }
 
     /// True once a tracked control character was written; it stays true for the run.
     pub fn armed(&self) -> bool {
-        self.armed
+        self.armed.load(Ordering::SeqCst)
     }
 }

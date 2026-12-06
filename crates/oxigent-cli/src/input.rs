@@ -42,7 +42,8 @@ pub(crate) trait Prompts {
     /// pending input; returns the number of discarded lines (ERR-CLI-009).
     fn discard(&mut self) -> usize;
     /// The answer read: the next entered line, taken outside the type-ahead queue. Cancel-safe.
-    async fn answer(&mut self) -> Input;
+    /// `Send`, as the permission handler's future is.
+    fn answer(&mut self) -> impl Future<Output = Input> + Send;
 }
 
 /// The discard the queue hook hands the queued lines to: the terminal's discard of C001-T-083.

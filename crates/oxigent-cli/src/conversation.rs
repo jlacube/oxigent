@@ -56,13 +56,6 @@ impl<R> Clone for SharedLines<R> {
     }
 }
 
-#[cfg_attr(
-    not(test),
-    allow(
-        dead_code,
-        reason = "the prompt handlers of C001-T-085 and C001-T-086 call discard and answer"
-    )
-)]
 impl<R: Prompts> SharedLines<R> {
     /// Shares `reader`.
     pub(crate) fn new(reader: R) -> Self {
@@ -299,18 +292,20 @@ impl Interrupts for Signals {
 mod step3_tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
-    use std::cell::RefCell;
     use std::collections::VecDeque;
-    use std::rc::Rc;
+    use std::sync::Mutex;
 
     use super::*;
     use crate::input::Prompts;
     use crate::terminal::ModeQuery;
 
+    /// Lines entered while a turn runs, shared by the keyboard and the session.
+    type Typed = Arc<Mutex<VecDeque<String>>>;
+
     /// The lines: those entered while a turn runs wait in `typed` (the reader's queue); the
     /// others are entered later, at the input prompt or as a prompt's answer.
     struct Keyboard {
-        typed: Rc<RefCell<VecDeque<String>>>,
+        typed: Typed,
         later: VecDeque<&'static str>,
     }
 
@@ -324,7 +319,7 @@ mod step3_tests {
 
     impl Lines for Keyboard {
         async fn next(&mut self) -> Input {
-            let typed = self.typed.borrow_mut().pop_front();
+            let typed = self.typed.lock().unwrap().pop_front();
             match typed {
                 Some(line) => Input::Line(line),
                 None => self.take_later(),
@@ -334,7 +329,7 @@ mod step3_tests {
 
     impl Prompts for Keyboard {
         fn discard(&mut self) -> usize {
-            terminal::discard_with(&mut self.typed.borrow_mut(), || Ok(0))
+            terminal::discard_with(&mut self.typed.lock().unwrap(), || Ok(0))
         }
         async fn answer(&mut self) -> Input {
             self.take_later()
@@ -346,7 +341,7 @@ mod step3_tests {
     struct Turns {
         sent: Vec<String>,
         pending: VecDeque<Message>,
-        typed: Rc<RefCell<VecDeque<String>>>,
+        typed: Typed,
         lines: SharedLines<Keyboard>,
         prompted: Vec<(usize, Input)>,
     }
@@ -355,7 +350,8 @@ mod step3_tests {
         async fn send(&mut self, line: String) -> Result<(), Error> {
             if self.sent.is_empty() {
                 self.typed
-                    .borrow_mut()
+                    .lock()
+                    .unwrap()
                     .extend(["typed one".to_owned(), "typed two".to_owned()]);
             }
             self.sent.push(line);
@@ -386,7 +382,7 @@ mod step3_tests {
     /// Enters "first", answers the prompt of its turn with "y", enters "second", ends the
     /// input. Returns the session.
     fn run() -> Turns {
-        let typed = Rc::new(RefCell::new(VecDeque::new()));
+        let typed: Typed = Arc::default();
         let mut lines = SharedLines::new(Keyboard {
             typed: typed.clone(),
             later: VecDeque::from(["first", "y", "second"]),

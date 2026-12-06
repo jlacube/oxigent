@@ -3,8 +3,8 @@
 //! uses the `pty` capture mode of C001-T-083 (standard input and standard error on the terminal,
 //! standard output captured apart).
 //!
-//! Not here, pending defect D-046 (prompt parts from C001-T-085, C001-T-086 and C001-T-106):
-//! C001-TS-1310, C001-TS-1314 and C001-TS-1324.
+//! Extended by the tasks that build the prompts (D-046): C001-T-085 adds the approval rows of
+//! C001-TS-1314, C001-T-086 its trust row, and C001-T-106 adds C001-TS-1310 and C001-TS-1324.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -375,4 +375,45 @@ async fn cli_conversation_ts_1295_a_typed_ahead_exit_ends_the_conversation_after
     assert_eq!(out.stdout, "R1\n", "{out:?}");
     assert_eq!(requests.len(), 2, "no further request");
     assert_eq!(out.exit.code, Some(0), "{out:?}");
+}
+
+/// The approval rows of C001-TS-1314 (C001-T-085 extension of C001-TC-086, D-046): the answer
+/// `answer` to the approval prompt of the first turn stays out of the conversation.
+async fn approval_answer_stays_out(answer: &'static str) {
+    let (between, out, requests) = conversation(
+        vec![bash("touch x"), sse("Done."), sse("OK.")],
+        &["--permission-mode", "default"],
+        move |p, mock| {
+            p.type_line("Create x").unwrap();
+            p.wait_for_stderr("Allow? [y] once, [n] deny", WAIT)
+                .unwrap();
+            p.type_line(answer).unwrap();
+            p.wait_for_stdout("Done.\n", WAIT).unwrap();
+            std::thread::sleep(QUIET);
+            let between = mock.requests().len();
+            turn(p, "Next", "OK.\n");
+            between
+        },
+    )
+    .await;
+    assert_eq!(
+        between, 2,
+        "a request between \"Done.\" and \"Next\": {out:?}"
+    );
+    assert_eq!(requests.len(), 3, "{out:?}");
+    for r in &requests {
+        assert!(!holds(r, answer), "{answer}: {:?}", texts(r));
+    }
+    assert_eq!(last_user_text(&requests[2]), "Next");
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_conversation_ts_1314_the_answer_y_to_the_approval_prompt_stays_out() {
+    approval_answer_stays_out("y").await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_conversation_ts_1314_the_answer_a_to_the_approval_prompt_stays_out() {
+    approval_answer_stays_out("a").await;
 }

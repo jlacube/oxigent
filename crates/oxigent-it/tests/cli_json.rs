@@ -431,3 +431,41 @@ async fn cli_json_ts_1216_each_turn_of_a_conversation_writes_one_object_with_the
     assert_eq!(all[1]["result"], "Two");
     assert_eq!(out.exit.code, Some(0), "{out:?}");
 }
+
+/// C001-TS-1224 (C001-T-085 extension of C001-TC-083, D-043): the permission prompt of a run
+/// with a terminal in the `pty` capture mode of C001-T-083, answered with deny.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_json_ts_1224_the_permission_prompt_goes_to_standard_error_in_a_json_format() {
+    let mock = MockApi::start().await.unwrap();
+    mock.push(sse(&tool_call(
+        "msg_1",
+        "toolu_1",
+        "Bash",
+        &json!({"command": "touch x"}),
+    )));
+    mock.push(sse(&text_response("msg_2", "Understood.")));
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        let mut process = CliRun::new(oxigent_binary())
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .args(["Create x", "--output-format", "json"])
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        process
+            .wait_for_stderr("Allow? [y] once, [n] deny", WAIT)
+            .unwrap();
+        process.type_line("n").unwrap();
+        process.wait(WAIT).unwrap()
+    })
+    .await
+    .unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(out.terminal.contains("Tool: Bash"), "{:?}", out.terminal);
+    assert!(out.terminal.contains("touch x"), "{:?}", out.terminal);
+    assert!(!out.stdout.contains("Allow?"), "{out:?}");
+    let all = records(&out, RESULT);
+    assert_eq!(all.len(), 1, "exactly one line: {out:?}");
+    assert_eq!(all[0]["result"], "Understood.");
+}

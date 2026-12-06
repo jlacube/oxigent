@@ -4,7 +4,9 @@
 use std::ffi::OsString;
 
 use futures_util::StreamExt;
-use oxigent::{Client, Error, Message, Options, ResultMessage, SettingSource, SystemPrompt};
+use oxigent::{
+    Client, Error, Message, Options, OptionsBuilder, ResultMessage, SettingSource, SystemPrompt,
+};
 
 use crate::args::CliArgs;
 
@@ -33,14 +35,11 @@ impl AppEnv {
     }
 }
 
-/// The SDK options of a run: the preset system prompt (C001-REQ-1203), the user, project and
-/// local settings sources (C001-REQ-1204, C001-REQ-0810), the app's variables, and every flag
-/// value unchanged.
-///
-/// # Errors
-///
-/// The option checks of C001-IF-001 §3.
-pub fn options(args: &CliArgs, env: &AppEnv) -> Result<Options, Error> {
+/// The SDK options builder of a run: the preset system prompt (C001-REQ-1203), the user, project
+/// and local settings sources (C001-REQ-1204, C001-REQ-0810), the app's variables, and every
+/// flag value unchanged. The app adds its permission handler (C001-T-085) and builds it, which
+/// runs the option checks of C001-IF-001 §3.
+pub fn builder(args: &CliArgs, env: &AppEnv) -> OptionsBuilder {
     let mut builder = Options::builder()
         .system_prompt(SystemPrompt::preset())
         .setting_sources([
@@ -67,7 +66,7 @@ pub fn options(args: &CliArgs, env: &AppEnv) -> Result<Options, Error> {
     if let Some(path) = &env.git_bash_path {
         builder = builder.git_bash_path(path);
     }
-    builder.build()
+    builder
 }
 
 /// Runs `prompt` as one turn, hands every message to `on_message` in production order, and

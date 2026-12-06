@@ -6,6 +6,7 @@ mod escape;
 mod help;
 mod input;
 mod output;
+mod prompts;
 mod run;
 mod stdin;
 mod terminal;
@@ -125,7 +126,38 @@ fn main() -> ExitCode {
     let Some(prompt) = stdin::prompt(piped, args.prompt.clone()) else {
         return ExitCode::SUCCESS;
     };
-    single_turn(&args, prompt)
+    single_turn(&args, prompt, terminal)
+}
+
+/// Sets the permission handler of a run (C001-T-085): the approval prompt reading from `lines`
+/// when standard input and standard error are terminals, otherwise the denial
+/// (C001-REQ-1233). `lines` is `None` when standard input is no terminal.
+fn with_permission_handler(
+    builder: oxigent::OptionsBuilder,
+    args: &CliArgs,
+    lines: Option<conversation::SharedLines<input::LineReader>>,
+    state: terminal::StderrState,
+    tracker: &ControlTracker,
+) -> Result<oxigent::Options, oxigent::Error> {
+    let io = lines.filter(|_| state.is_terminal).map(|lines| {
+        std::sync::Arc::new(prompts::PromptIo::new(
+            lines,
+            std::io::stderr(),
+            state,
+            tracker.clone(),
+        ))
+    });
+    let places = prompts::permission::Places {
+        cwd: args
+            .cwd
+            .clone()
+            .or_else(|| std::env::current_dir().ok())
+            .unwrap_or_default(),
+        home: std::env::home_dir(),
+    };
+    builder
+        .can_use_tool(prompts::permission::handler(io, places))
+        .build()
 }
 
 /// The app's own multi-thread runtime; on failure the exit status of the error.
@@ -154,10 +186,16 @@ fn line_based(args: &CliArgs) -> ExitCode {
     let state = terminal::StderrState::of_process();
     let mut tracker = ControlTracker::default();
     let end = runtime.block_on(async {
-        let options = run::options(args, &env)?;
+        let mut lines = conversation::SharedLines::new(input::LineReader::stdin());
+        let options = with_permission_handler(
+            run::builder(args, &env),
+            args,
+            Some(lines.clone()),
+            state,
+            &tracker,
+        )?;
         let mut session = conversation::ClientSession::connect(options).await?;
         let mut signals = conversation::Signals::install();
-        let mut lines = conversation::SharedLines::new(input::LineReader::stdin());
         let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
         let mut writers = conversation::Writers {
             format: args.output_format,
@@ -202,17 +240,22 @@ const FAILED_RUN: u8 = 1;
 /// Exit status of an SDK error before or during a run (ERR-CLI-003).
 const SDK_ERROR: u8 = 3;
 
-/// The single-turn run on the app's own multi-thread runtime (C001-T-079).
-fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
+/// The single-turn run on the app's own multi-thread runtime (C001-T-079). With a terminal on
+/// standard input, the line reader serves the answers of the approval prompts.
+fn single_turn(args: &CliArgs, prompt: String, stdin_terminal: bool) -> ExitCode {
     let runtime = match runtime() {
         Ok(runtime) => runtime,
         Err(code) => return code,
     };
     let env = run::AppEnv::from_process();
     let format = args.output_format;
+    let state = terminal::StderrState::of_process();
     let mut tracker = ControlTracker::default();
     let outcome = runtime.block_on(async {
-        let options = run::options(args, &env)?;
+        let lines =
+            stdin_terminal.then(|| conversation::SharedLines::new(input::LineReader::stdin()));
+        let options =
+            with_permission_handler(run::builder(args, &env), args, lines, state, &tracker)?;
         // Each line is written and flushed as its message arrives (C001-REQ-1207).
         run::single_turn(options, prompt, |message| {
             if let Some(text) = output::render(format, message) {
@@ -221,12 +264,7 @@ fn single_turn(args: &CliArgs, prompt: String) -> ExitCode {
         })
         .await
     });
-    finish(
-        outcome,
-        &tracker,
-        terminal::StderrState::of_process(),
-        &mut std::io::stderr().lock(),
-    )
+    finish(outcome, &tracker, state, &mut std::io::stderr().lock())
 }
 
 /// The exit write point of a single-turn run: the outcome's standard-error line, then, before
