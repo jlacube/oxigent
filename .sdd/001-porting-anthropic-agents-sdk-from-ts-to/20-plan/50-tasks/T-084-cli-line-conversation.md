@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: blocked
+status: done
 depends_on: [C001-T-028, C001-T-079, C001-T-081, C001-T-083]
 implements: [C001-REQ-1209, C001-REQ-1210, C001-REQ-1211, C001-REQ-1212, C001-REQ-1213, C001-REQ-1243, C001-REQ-1245, C001-REQ-1232]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1226, C001-TS-1227, C001-TS-1228, C001-TS-1229, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-033]
 estimate: L
-report: { commit: b87b7a5, completed_at: null, notes: "14 scenarios pass on 3 platforms (TS-1329 unix) and the win_restore_ input-prompt check 5 with Plain. counter-case, CI 47571529091 green; red recorded (12/13 conversation tests, TS-1205/1208/1216 failed; TS-1228 passed as built); ERR-CLI-006 report written for REQ-1213; blocked: D-046: TS-1310, TS-1314 and TS-1324 need the approval prompt (T-085), the discard warning (T-106) and the trust question (T-086), which depend on T-084" }
+report: { commit: 1b67027, completed_at: 2026-12-06, notes: "Step 3 built (0b6b95e, clippy fix 1b67027): Prompts::discard queue hook into the C001-T-083 discard with its count, Prompts::answer read outside the type-ahead queue (Windows one read on request), SharedLines handle for the prompt handlers; queue_hook_/answer_bypass_ tests in input.rs and conversation.rs pass on 3 platforms (CI 47587683840); red: compile errors (no Prompts/SharedLines); steps 1,2,4-7 as b87b7a5 with 14 scenarios passing" }
 ---
 
 # C001-T-084 — CLI line-based conversation and the type-ahead queue
