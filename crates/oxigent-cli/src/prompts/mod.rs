@@ -8,6 +8,7 @@
 //! ERR-CLI-009 notice when at least one line was discarded (C001-REQ-1244).
 
 pub mod permission;
+pub mod trust;
 
 use std::io::Write;
 use std::sync::{Mutex, PoisonError};

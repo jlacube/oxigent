@@ -121,9 +121,10 @@ fn main() -> ExitCode {
 }
 
 /// Sets the handlers of a run and builds its options: the diagnostics sink on standard error
-/// (C001-T-087, C001-REQ-1232), and the permission handler (C001-T-085): the approval prompt
-/// reading from `lines` when standard input and standard error are terminals, otherwise the
-/// denial (C001-REQ-1233). `lines` is `None` when standard input is no terminal.
+/// (C001-T-087, C001-REQ-1232), the trust handler (C001-T-086) and the permission handler
+/// (C001-T-085). When standard input and standard error are terminals they prompt, reading from
+/// `lines`; otherwise trust is refused (C001-REQ-1220) and calls are denied (C001-REQ-1233).
+/// `lines` is `None` when standard input is no terminal.
 fn with_handlers(
     builder: oxigent::OptionsBuilder,
     args: &CliArgs,
@@ -147,8 +148,10 @@ fn with_handlers(
             .unwrap_or_default(),
         home: std::env::home_dir(),
     };
+    // One prompt at a time, approval and trust alike: both handlers share `io`.
     builder
         .diagnostics(diagnostics::Diagnostics::new(std::io::stderr()))
+        .trust_handler(prompts::trust::handler(io.clone()))
         .can_use_tool(prompts::permission::handler(io, places))
         .build()
 }

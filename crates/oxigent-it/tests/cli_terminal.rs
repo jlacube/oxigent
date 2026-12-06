@@ -557,6 +557,60 @@ async fn cli_terminal_ts_1312_a_partial_line_typed_before_the_approval_prompt_is
     assert!(out.home().join("repo").join("build").is_dir(), "{out:?}");
 }
 
+/// C001-TS-1313 (C001-T-086): "y" and a line feed are written to the terminal right after the
+/// start, before the app reaches the trust question; the question waits for the line entered
+/// after it appears. C001-TS-1328 drives the trust handler, not the binary: it is a `cfg(unix)`
+/// unit test of the handler in `crates/oxigent-cli/src/prompts/trust.rs`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1313_input_waiting_before_the_trust_question_is_discarded() {
+    let mock = Arc::new(MockApi::start().await.unwrap());
+    mock.push(text("Hello."));
+    let url = mock.base_url();
+    let shared = Arc::clone(&mock);
+    let (waited, out) = tokio::task::spawn_blocking(move || {
+        let cli = CliRun::new(oxigent_binary());
+        let settings = cli
+            .home()
+            .join("repo")
+            .join(".claude")
+            .join("settings.json");
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        std::fs::write(
+            &settings,
+            json!({"permissions": {"allow": ["Bash(make)"]}}).to_string(),
+        )
+        .unwrap();
+        let mut p = cli
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .arg("Say hello")
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        p.write(b"y\n").unwrap();
+        p.wait_for_stderr("Trust this folder? [y/N]:", WAIT)
+            .unwrap();
+        // Still waiting: no request, the process still runs.
+        std::thread::sleep(Duration::from_millis(1500));
+        let waited = shared.requests().is_empty() && p.try_wait().unwrap().is_none();
+        p.type_line("n").unwrap();
+        (waited, p.wait(WAIT).unwrap())
+    })
+    .await
+    .unwrap();
+    assert!(waited, "the question did not wait: {out:?}");
+    let record = out.home().join(".oxigent").join("trust.json");
+    let text = std::fs::read_to_string(record).unwrap_or_default();
+    assert!(!text.contains("repo"), "{text}");
+    for r in mock.requests() {
+        assert!(
+            !user_texts(&r).iter().any(|u| u == "y"),
+            "{:?}",
+            user_texts(&r)
+        );
+    }
+}
+
 /// C001-TS-1326 (`@unix`, D-044): on Windows the approval-prompt part of check (5) under
 /// C001-TS-1332 covers C001-REQ-1248 (`win_restore_` tests of the permission handler).
 #[cfg(unix)]

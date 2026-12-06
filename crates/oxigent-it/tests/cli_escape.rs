@@ -2,7 +2,7 @@
 //! the usage-error case of C001-T-082. C001-T-106 (C001-TS-1301, C001-TS-1304), C001-T-086
 //! (C001-TS-1303) and C001-T-087 (C001-TS-1320, C001-TS-1321) add their scenarios. C001-TS-1302
 //! drives the permission handler, not the binary: it is a `cfg(unix)` unit test of the handler in
-//! `crates/oxigent-cli/src/prompts/permission.rs`.
+//! `crates/oxigent-cli/src/prompts/permission.rs` (as C001-TS-1328 is for the trust handler).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -102,6 +102,40 @@ async fn cli_escape_ts_1301_approval_prompt_for_a_tool_input_holding_a_control_c
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// C001-TS-1303 (C001-T-086), `@unix` (D-045): on Windows the `win_escape_` test of the trust
+/// handler covers the folder path.
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_escape_ts_1303_a_folder_path_in_the_trust_question_is_escaped() {
+    let mock = MockApi::start().await.unwrap();
+    mock.push(Response::sse(&text_response("msg_1", "Hello.")));
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        let cli = CliRun::new(oxigent_binary());
+        let dir = cli.home().join("repo\u{202e}txt.gpj");
+        let settings = dir.join(".claude").join("settings.json");
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        std::fs::write(&settings, json!({"env": {"FOO": "bar"}}).to_string()).unwrap();
+        let mut p = cli
+            .current_dir(dir)
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .arg("Say hello")
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        p.wait_for_stderr("Trust this folder? [y/N]:", WAIT)
+            .unwrap();
+        p.type_line("n").unwrap();
+        p.wait(WAIT).unwrap()
+    })
+    .await
+    .unwrap();
+    let t = &out.terminal;
+    assert!(t.contains("repo\\u{202e}txt.gpj"), "{t:?}");
+    assert!(!t.contains('\u{202e}'), "{t:?}");
 }
 
 /// C001-TS-1320 and C001-TS-1321 (C001-T-087), `@unix` (D-045): on Windows the pseudo console

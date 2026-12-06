@@ -420,6 +420,55 @@ async fn cli_conversation_ts_1314_the_answer_a_to_the_approval_prompt_stays_out(
     approval_answer_stays_out("a").await;
 }
 
+/// The trust row `n` of C001-TS-1314 (C001-T-086 extension of C001-TC-086, D-046).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_conversation_ts_1314_the_answer_n_to_the_trust_question_stays_out() {
+    let mock = Arc::new(MockApi::start().await.unwrap());
+    for r in [bash("echo hi"), sse("Done."), sse("OK.")] {
+        mock.push(r);
+    }
+    let url = mock.base_url();
+    let shared = Arc::clone(&mock);
+    let (between, out) = tokio::task::spawn_blocking(move || {
+        let cli = CliRun::new(oxigent_binary());
+        let settings = cli
+            .home()
+            .join("repo")
+            .join(".claude")
+            .join("settings.json");
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        std::fs::write(&settings, json!({"env": {"FOO": "bar"}}).to_string()).unwrap();
+        let mut p = cli
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .args(["Say hello", "--interactive"])
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        p.wait_for_stderr("Trust this folder? [y/N]:", WAIT)
+            .unwrap();
+        p.type_line("n").unwrap();
+        p.wait_for_stdout("Done.\n", WAIT).unwrap();
+        std::thread::sleep(QUIET);
+        let between = shared.requests().len();
+        turn(&mut p, "Next", "OK.\n");
+        let _ = p.close_stdin();
+        (between, p.wait(WAIT).unwrap())
+    })
+    .await
+    .unwrap();
+    let requests = mock.requests();
+    assert_eq!(
+        between, 2,
+        "a request between \"Done.\" and \"Next\": {out:?}"
+    );
+    assert_eq!(requests.len(), 3, "{out:?}");
+    for r in &requests {
+        assert!(!holds(r, "n"), "{:?}", texts(r));
+    }
+    assert_eq!(last_user_text(&requests[2]), "Next");
+}
+
 // C001-T-106 extension of C001-TC-086 (D-046): C001-TS-1310, C001-TS-1324 and the control run of
 // the C001-TS-1294 re-run.
 
