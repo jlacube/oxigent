@@ -16,12 +16,34 @@ oxigent-protocol.workspace = true
 jsonschema.workspace = true
 serde_json.workspace = true
 # Mock Messages API server (C001-T-012).
-tokio = { workspace = true, features = ["rt", "rt-multi-thread", "net", "time", "macros", "sync", "io-util"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "net", "time", "macros", "sync", "io-util", "io-std", "signal"] }
 hyper = { workspace = true, features = ["server", "client", "http1"] }
 hyper-util = { workspace = true, features = ["tokio"] }
 http-body-util.workspace = true
 bytes.workspace = true
 futures-util.workspace = true
+# The CLI test harness of crates/oxigent-it/src/cli/ (C001-T-077): library code, so a normal
+# dependency (C001-ADR-011 rule 1). No other crate adds it; no workspace crate depends on
+# oxigent-it.
+portable-pty.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+# Interrupt and termination of the CLI test harness on Unix (C001-ADR-011 rule 1, "Signals").
+nix = { workspace = true, features = ["signal"] }
+
+[[bin]]
+# The echo probe of the CLI harness self-test (C001-T-077, TC-078): echoes input lines and
+# reports every interrupt and termination it receives.
+name = "cli-probe"
+path = "src/bin/cli_probe.rs"
+test = false
+
+[[bin]]
+# The standard-output wrapper of the `pty` capture mode of the CLI harness (C001-T-083): the
+# program keeps the pseudo terminal on standard input and standard error.
+name = "cli-capture"
+path = "src/bin/cli_capture.rs"
+test = false
 
 [[bin]]
 # The mock Messages API server as a process, for CLI tests (C001-T-012, C001-T-077).

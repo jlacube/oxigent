@@ -137,20 +137,12 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
      D-031, D-032, D-036 to D-041), C001-T-135 (D-026, D-029, D-033, D-034, D-035). None starts
      before the revision is approved (G2 and G3), and each builds only what the revised text
      states. **State on 2026-12-05:**
-     - C001-T-133 is done (44b19d0); D-012, D-013 and D-020 are closed.
-     - C001-T-134 is in progress. Its step 1 (22615f0), the tests of C001-TC-109 to C001-TC-112
-       with the D-031 nesting scan (0e311e5), the fixes of 081be51, and D-022 on Linux and macOS
-       with the Linux and macOS rows of C001-TS-07538 to C001-TS-07541 and the release-build
-       step of `bash_nesting` (124258d) are committed; D-019, D-023 to D-025, D-027, D-028,
-       D-030 to D-032, D-036 and D-037 are closed. Once the
-       Round 39 revision and this plan update are approved (G2 and G3), it resumes in this order:
-       the session query with the D-038 mount-line parsing (C001-IF-011 §8 item 3), which
-       unblocks D-021, D-022 on Windows and the Windows rows of C001-TC-113, among them
-       C001-TS-07545; the D-040 `case` weight (each `case` counts 8 levels, rows 18 and 19 of
-       C001-TS-07520); the D-041 rows (rows 2 and 3 of C001-TS-07518 with `$(make)`, no longer
-       ignored). D-039 needs no code. Its task file lists what is done and what remains.
-     - Then C001-T-135, from the commit that completes C001-T-134; C001-M-06 starts after both.
-     - The task resumes from 124258d on branch `c001-m-05-sessions`.
+     - C001-T-133 is done (44b19d0), C001-T-134 is done (1e3b0b2) and C001-T-135 is done
+       (377c966), each within its estimate; the overrun rule of C001-RISK-031 was not used.
+     - D-012, D-013 and D-019 to D-041 are closed (D-012, D-013 and D-020 with C001-T-133; the
+       last of them on 2026-12-05 in 2a54fed). `c001-m-05-sessions` is merged into `main`
+       (bb4325e) and `v0.1.0-alpha.5` is tagged, so C001-M-05 is closed and C001-M-06 has
+       started. Points 2 to 7 below record the rules these tasks were built under.
   2. Each writes its tests first and records which rows fail on the code as built. C001-T-134 first
      ran the three confirmation runs and the D-037 check of the `>&WORD` forms (its step 1, done;
      D-038 and D-039 came from them), and records their outcomes in its report:
@@ -198,6 +190,110 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   (C001-TS-1250, C001-TS-1251, C001-TS-1256, C001-TS-1261), C001-T-081 (C001-TS-1259) and
   C001-T-087 (C001-TS-1252, C001-TS-1258, C001-TS-1260, C001-TS-1263). C001-TC-079 counts at the
   C001-M-06 gate only with those three tasks done.
+- **C001-T-079 scenarios built by later tasks (D-042; Q-t079placement-01, 20-plan questions-log
+  Round 8).** Six scenarios left C001-T-079 for the task that first has every part, and each runs
+  in `crates/oxigent-it/tests/cli_single_turn.rs`: C001-TS-1203 in C001-T-081, C001-TS-1205 and
+  C001-TS-1208 in C001-T-084, C001-TS-1292, C001-TS-1211 and the start-up warning step of
+  C001-TS-1306 in C001-T-087. C001-TS-1209 and C001-TS-1210 also run in C001-T-081
+  (Q-clidenials-01, Round 10; critic CR-49): their denial-list step needs the `json` result, so
+  C001-T-081 adds `json` runs reading `permission_denials` to the tests that C001-T-079 wrote.
+  C001-TS-1306 keeps its tool-result step in C001-T-079. Nothing of the stderr sink of
+  C001-T-087 is built in C001-T-079. C001-TS-1322 and C001-TS-1323 assert the connector fact
+  through the proxy request count (Q-connectorrecords-01). C001-TC-080 counts at the C001-M-06
+  gate only with C001-T-081, C001-T-084 and C001-T-087 done, and C001-TC-081 only with
+  C001-T-087 done. **State on 2026-12-05:** C001-T-079 is done (c02ac3d), C001-T-080 is done
+  (53096e2), and D-042 is closed. C001-T-082 is done (6a9379a).
+- **C001-T-081 scenarios built by later tasks (D-043; Q-t081placement-01, 20-plan questions-log
+  Round 11).** The rule of D-042 applies to C001-T-081 (C001-TC-083,
+  `crates/oxigent-it/tests/cli_json.rs`), as extensions of C001-TC-083 in that file:
+  - C001-TS-1216 runs in C001-T-084, which depends on C001-T-081 since this revision;
+  - C001-TS-1224 runs in C001-T-085, whose closure reaches the renderer through C001-T-084;
+  - the standard-error steps of C001-TS-1215 and C001-TS-1223, and the exit-status step `<F>` of
+    C001-TS-1215 (Q-ts1215exit-01, 20-plan questions-log Round 12), run in C001-T-087. Only their
+    standard-output steps stay in C001-T-081 and pass.
+
+  The line-based run of the C001-NFR-011 method is C001-TS-1216 (C001-T-084). The interrupted-turn
+  run is added by C001-T-088. C001-TC-083 and C001-DOD-026 count at the C001-M-06 gate only with
+  C001-T-081, C001-T-084, C001-T-085, C001-T-087 and C001-T-088 done. **State on 2026-12-05:**
+  C001-T-081 is done as built (e48a65e, CI 47515371811 green), and D-043 is closed. Commit e48a65e also changed the compaction order in the module of
+  C001-T-074 (Q-compactorder-01, 10-spec questions-log Round 40). That change is kept and is named
+  in the alpha.6 CHANGELOG (`75-rollout.md`, "C001-M-06 pre-release").
+- **Restore sequence on Windows (D-044; Q-ts1331windows-01 and Q-restorewindows-01, 10-spec
+  questions-log Rounds 40 and 41; G2 approved again in 6a38655).** ConPTY interprets the restore
+  sequence written to a terminal standard error instead of passing its bytes on. So C001-TS-1326
+  to C001-TS-1331 and C001-TS-1333 are `@unix` and their tests are gated with `#[cfg(unix)]`.
+  On Windows, checks (4) and (5) of the note under C001-TS-1332 cover C001-REQ-1248
+  (C001-DOD-037). They are `#[cfg(windows)]` unit tests beside the code of each write point, with
+  names that start with `win_restore_`, and they run in `win-gb`:
+  - checks (1) to (4) and the exit-0 part of check (5): C001-T-083;
+  - return to the input prompt: C001-T-084;
+  - approval prompt: C001-T-106;
+  - trust prompt: C001-T-086;
+  - exit with `<F>` and with 3: C001-T-087 (status 3 added to check (5) by the D-045 spec
+    revision; C001-T-087 builds the exit-code mapping that has it);
+  - exit with 130 and with 143: C001-T-088.
+
+  C001-DOD-037 has its evidence only when all six tasks are done. The runs that read standard
+  output with a terminal use the `pty` capture mode of C001-T-083 (standard input and standard
+  error on the pseudo-terminal, standard output captured apart, on the three platforms; critic
+  CR-53): C001-TS-1205, C001-TS-1208 and C001-TS-1216 (C001-T-084), C001-TS-1224 (C001-T-085),
+  C001-TS-1258 and C001-TS-1321 (C001-T-087; C001-TS-1321 on Linux and macOS only, `@unix`,
+  critic CR-56) and the interrupted JSON-lines run (C001-T-088). **State on
+  2026-12-05:** C001-T-083 is done (a2a3d48, CI 47557241085 green) with its ConPTY probe recorded,
+  and D-044 is closed. Probe part (a) passed, so the runs above follow their wording; part (b)
+  raised D-045 (next rule). The architect may record the ConPTY fact under C001-ADR-011
+  "Consequences"; no task waits for that note.
+- **Escaping on Windows (D-045; Q-ctrlwindows-01 and Q-continuet084-01, 10-spec questions-log
+  Round 42; G2 approved again in cabdf92).** ConPTY adds raw U+001B and U+0007 of its own to every
+  Windows terminal transcript (probe part (b) of C001-T-083). So C001-TS-1301, C001-TS-1302,
+  C001-TS-1320 and C001-TS-1321 are `@unix` as whole scenarios, and their tests are gated with
+  `#[cfg(unix)]` by the tasks that write them in `crates/oxigent-it/tests/cli_escape.rs`:
+  C001-TS-1301 and C001-TS-1302 in C001-T-106, C001-TS-1320 and C001-TS-1321 in C001-T-087
+  (C001-TS-1303 in C001-T-086 was `@unix` already). The usage-error test that C001-T-082 wrote
+  there stays on the three platforms. On Windows, the escaping check of the note under
+  C001-TS-1321 covers C001-REQ-1242 (C001-DOD-037): `#[cfg(windows)]` unit tests beside each
+  writer, with names that start with `win_escape_`, run in `win-gb`; a fresh run per input,
+  standard error a writer capture, the terminal check of standard error injected as a terminal:
+  - the nine C001-TS-1301 rows, the C001-TS-1302 tool name and the C001-TS-1318 update line,
+    through the permission handler: C001-T-106;
+  - the C001-TS-1303 folder path, through the trust handler: C001-T-086;
+  - the C001-TS-1320 key name and the C001-TS-1321 error message, through the diagnostics sink:
+    C001-T-087.
+
+  On the Unix pty, the C001-TS-1301 test removes each U+000D that directly precedes a line feed
+  before it counts raw characters (critic CR-108; C001-T-106 step 1). **Order:** C001-T-084 and
+  C001-T-085 proceed now (Q-continuet084-01); neither holds the four scenarios. C001-T-106,
+  C001-T-086 and C001-T-087 start only after this plan revision is approved (G3). The conductor
+  closes D-045 when C001-T-086, C001-T-087 and C001-T-106 are done with these checks (critic
+  CR-57).
+- **Placement sweep (D-046; Q-d046sweep-01 and Q-errreport084-01, Round 13; Q-connectorrecords-02
+  and Q-t086edge-01, Round 15; D-047 and D-048, 10-spec questions-log Round 43).** The rule of D-042
+  was checked against every open task (critic CR-59 to CR-67); `60-test-plan.md` records the
+  requirements that each test row's steps use (Q-needscolumn-01, Round 14). The changes:
+  - C001-TS-1310 and C001-TS-1324 move from C001-T-084 to C001-T-106, the approval rows of
+    C001-TS-1314 to C001-T-085 and its trust row to C001-T-086, all in `cli_conversation.rs` as
+    extensions of C001-TC-086; C001-T-106 re-runs the "no approval prompt" step of C001-TS-1294;
+  - C001-T-085 step 1 builds the prompt preamble with the ERR-CLI-009 notice; C001-T-086 reuses it;
+  - C001-T-086 depends on C001-T-087 for the warning sink, so C001-T-087 comes first in the list
+    below;
+  - C001-TS-1289 expects 130 and stays in C001-T-088 (D-047); with C001-TS-1280 and C001-TS-1291
+    it runs with the permission-mode flag "bypassPermissions" and the bypass opt-in flag (spec
+    CR-116); C001-TS-0823 saves local updates only and stays in C001-T-086 (D-048);
+  - C001-T-106 re-runs C001-TS-1294 once with its allow rule (no approval prompt) and once as a
+    control without it (the prompt appears; critic CR-72);
+  - "no connection" of the CLI binary (C001-TS-1236 in C001-T-085, C001-TS-1249 in C001-T-086, the
+    CLI variant of C001-T-092) is the accepted-connection count of a local recording server that
+    the test-connector table routes the host to, 0 expected;
+  - C001-T-084 builds the ERR-CLI-006 report of a failed turn; C001-T-087 reuses it.
+
+  **State on 2026-12-06:** b87b7a5 (report fcefbc1) built steps 1, 2 and 4 to 7 of C001-T-084
+  with its 14 entries passing. Its step 3 (the queue hook and the prompt-answer bypass,
+  C001-REQ-1245) is not built (critic CR-68), so C001-T-084 stays open until step 3 is built in
+  `input.rs` and `conversation.rs` and its `queue_hook_` and `answer_bypass_` module tests pass
+  on Linux, macOS and Windows (Q-t084step3-01, Round 16). C001-T-085, C001-T-086, C001-T-088 and
+  C001-T-106 wait for it. The conductor closes D-046 when C001-T-084 is done. The conductor
+  closes D-047 when C001-TS-1289 passes in C001-T-088, and D-048 when C001-TS-0823 passes in
+  C001-T-086.
 - **Open spec minors.** The spec critic left minors CR-36 (scenario part) and CR-37 to CR-42 open
   (`10-spec/90-critic-report.md`). C001-T-052, C001-T-122, C001-T-064 and C001-T-123 state the
   reading of C001-IF-012 §9 and §10 they implement; none of them decides a point the spec leaves
@@ -234,7 +330,7 @@ extending tasks of that milestone done.
 | C001-M-03 Permissions, settings and trust | C001-TC-029 to C001-TC-045 with their extensions of this milestone (C001-T-036 and C001-T-046 for C001-TC-029, C001-T-035 and C001-T-036 for C001-TC-030 and C001-TC-031, C001-T-036 for C001-TC-032 and C001-TC-033, C001-T-047 for C001-TC-034 and C001-TC-044, C001-T-119 to C001-T-121 for C001-TC-035 to C001-TC-042, C001-T-046 for C001-TC-043; C001-TC-034 without its key-helper parts, which count in C001-M-04) and the C001-T-120 extension of C001-TC-005 pass; C001-TS-0714 and the root row of C001-TS-0721 pass in `test-linux-root`; the interim permission gate is removed |
 | C001-M-04 Built-in tools | C001-TC-046 to C001-TC-067 with their extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108), C001-TC-102, C001-TC-104 and C001-TC-108 pass, `@windows-no-gitbash` included; the C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 pass; real-API WebSearch check recorded; after the spec revision of 2026-12-02: C001-T-018, C001-T-030, C001-T-046, C001-T-050, C001-T-051 and C001-T-125 to C001-T-132 done, the C001-T-125 to C001-T-132 extensions of C001-TC-002, C001-TC-004, C001-TC-008, C001-TC-012, C001-TC-013, C001-TC-014, C001-TC-016, C001-TC-022 and C001-TC-035 passing on the three platforms (C001-TS-01087 on Linux in the `doc` job), the `metadata` job's schema check passing with the revised `model-table.schema.json` (C001-T-126) and `message.schema.json` (C001-T-125, D-014), D-014 and D-015 closed, and `v0.1.0-alpha.4.1` tagged |
 | C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass; the spec revisions for D-012, D-013 and D-019 to D-037 and for D-038 to D-041 (Round 39) are approved (G2 and G3); C001-T-133, C001-T-134 and C001-T-135 are done, with the C001-T-133 extension of C001-TC-043 (without the rows that C001-TC-112 runs) and of C001-TC-037 (rows 6 and 7 of C001-TS-0743), C001-TC-109 to C001-TC-113 of C001-T-134 (C001-TC-110 also in its release-build step) and C001-TC-114 to C001-TC-116 and the C001-T-135 extension of C001-TC-039 passing on their platforms, the D-023 and D-031 confirmation outcomes, the session-query format and `/cygdrive` outcome on `win-gb`, the D-037 test-first check and the D-040 analysis times (8 nested `case` commands and 7 steps of `( case x in a) …;; esac )`, debug and release) recorded in the report of C001-T-134 and the C001-TS-07533 test-first run in the report of C001-T-135; D-012, D-013 and D-019 to D-041 are closed; C001-T-067 is done against the revision of 10-spec Rounds 27 and 28, the moved scenarios pass in C001-T-069 and C001-T-074, C001-TS-0906 with its 200 runs per platform in the latest `nfr` run, and D-016, D-017 and D-018 are closed; `v0.1.0-alpha.5` is tagged |
-| C001-M-06 CLI app | C001-TC-078 to C001-TC-090 pass through the PTY harness (C001-TC-079 with its C001-T-079, C001-T-081 and C001-T-087 extensions), the Windows leg of the `test` job started from PowerShell; JSON records validate |
+| C001-M-06 CLI app | C001-TC-078 to C001-TC-090 pass through the PTY harness (C001-TC-079 with its C001-T-079, C001-T-081 and C001-T-087 extensions; C001-TC-080 with its C001-T-081, C001-T-084 and C001-T-087 extensions and C001-TC-081 with its C001-T-087 extension, rule D-042; C001-TC-083 with its C001-T-084, C001-T-085, C001-T-087 and C001-T-088 extensions, rule D-043; C001-TC-085 with the `@unix` scenarios on Linux and macOS and checks (4) and (5) in `win-gb`, exit statuses `<F>` and 3 in C001-T-087, rule D-044; C001-TC-084 with C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 on Linux and macOS and the Windows escaping check in `win-gb` from C001-T-086, C001-T-087 and C001-T-106, rule "Escaping on Windows"), the Windows leg of the `test` job started from PowerShell; the ConPTY probe of C001-T-083 recorded (a2a3d48) and D-045, which it raised, answered (Q-ctrlwindows-01); JSON records validate, the line-based and interrupted-turn runs included; C001-TC-086 with its C001-T-085, C001-T-086 and C001-T-106 extensions (rule "Placement sweep"); D-043 to D-048 closed; the alpha.6 CHANGELOG names the compaction order change (Q-compactorder-01) |
 | C001-M-07 Hardening and release readiness | C001-TC-091 to C001-TC-101 and the C001-T-095 extension of C001-TC-003 have recorded evidence; every DoD item has evidence; coverage at least 80 % per library crate; C001-T-101 archives the change |
 
 ## Ordered task list
@@ -355,8 +451,8 @@ Every task once, in dependency order (no task before a task it depends on).
 112. C001-T-084 — CLI line-based conversation and the type-ahead queue — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-084-cli-line-conversation.md`
 113. C001-T-085 — CLI permission prompts at the terminal — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-085-cli-permission-prompts.md`
 114. C001-T-106 — Approval prompts end to end: escaping, typed-ahead discard and restore sequence — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-106-cli-approval-prompt-terminal-checks.md`
-115. C001-T-086 — CLI trust prompts at the terminal — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-086-cli-trust-prompts.md`
-116. C001-T-087 — CLI session flags, exit codes and standard-error reporting — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-087-cli-sessions-exit-codes.md`
+115. C001-T-087 — CLI session flags, exit codes and standard-error reporting — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-087-cli-sessions-exit-codes.md`
+116. C001-T-086 — CLI trust prompts at the terminal — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-086-cli-trust-prompts.md`
 117. C001-T-088 — CLI Ctrl+C, termination signals and return to input — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-088-cli-signals.md`
 118. C001-T-089 — NFR-001 benchmark: SDK overhead per agent step — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-089-nfr001-benchmark.md`
 119. C001-T-090 — NFR-002 interrupt and cancel latency test for the SDK and the CLI — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-090-nfr002-latency.md`

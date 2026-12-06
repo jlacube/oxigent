@@ -1,0 +1,318 @@
+//! Self-tests of the CLI test harness (C001-T-077, C001-TC-078, C001-ADR-011).
+//!
+//! The echo probe `cli-probe` stands in for a CLI binary: pipes and a pseudo terminal, the
+//! temporary home, separate standard output and standard error, and the interrupt and the
+//! termination of the CAP-12 conventions. The skeleton `oxigent` binary, built with
+//! `test-connector` into its own target directory, runs through the same harness (the harness half
+//! of C001-TS-1201; its request assertions come with the one-shot run of C001-T-079).
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+use std::path::Path;
+use std::time::Duration;
+
+use oxigent_it::cli::{CliRun, StdinMode, oxigent_binary, signals};
+use oxigent_it::mock_api::{MockApi, Response, fixtures};
+
+const WAIT: Duration = Duration::from_secs(20);
+
+fn probe(stdin: StdinMode) -> CliRun {
+    CliRun::new(env!("CARGO_BIN_EXE_cli-probe")).stdin(stdin)
+}
+
+const INTERRUPT: &str = if cfg!(windows) {
+    "EVENT:CTRL_C"
+} else {
+    "EVENT:SIGINT"
+};
+const TERMINATION: &str = if cfg!(windows) {
+    "EVENT:CTRL_BREAK"
+} else {
+    "EVENT:SIGTERM"
+};
+
+fn same_dir(reported: &str, expected: &Path) -> bool {
+    let reported = std::fs::canonicalize(reported).unwrap();
+    reported == std::fs::canonicalize(expected).unwrap()
+}
+
+#[test]
+fn cli_harness_pipe_mode_echoes_and_keeps_stdout_and_stderr_apart() {
+    let mut p = probe(StdinMode::Pipe).spawn().unwrap();
+    p.wait_for_stdout(
+        "READY stdin_is_terminal=false stdout_is_terminal=false",
+        WAIT,
+    )
+    .unwrap();
+    p.wait_for_stderr("STDERR:READY", WAIT).unwrap();
+    p.type_line("hello").unwrap();
+    p.wait_for_stdout("GOT:hello", WAIT).unwrap();
+    p.type_line("stderr oops").unwrap();
+    p.wait_for_stderr("ERR:oops", WAIT).unwrap();
+    p.close_stdin().unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(
+        out.stdout.contains("GOT:hello") && out.stdout.contains("EOF"),
+        "{out:?}"
+    );
+    assert!(!out.stdout.contains("ERR:oops"), "{out:?}");
+    assert!(
+        out.stderr.contains("ERR:oops") && !out.stderr.contains("GOT:"),
+        "{out:?}"
+    );
+}
+
+#[test]
+fn cli_harness_pty_mode_gives_the_child_a_terminal() {
+    let mut p = probe(StdinMode::Pty).spawn().unwrap();
+    p.wait_for_stdout("READY stdin_is_terminal=true stdout_is_terminal=true", WAIT)
+        .unwrap();
+    p.type_line("hello").unwrap();
+    p.wait_for_stdout("GOT:hello", WAIT).unwrap();
+    p.type_line("exit 7").unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(7), "{out:?}");
+    assert!(
+        out.stdout.contains("STDERR:READY"),
+        "a terminal merges both streams: {out:?}"
+    );
+}
+
+#[test]
+fn cli_harness_closed_stdin_reads_end_of_input() {
+    let out = probe(StdinMode::Closed).run(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(
+        out.stdout.contains("READY stdin_is_terminal=false"),
+        "{out:?}"
+    );
+    assert!(out.stdout.contains("EOF"), "{out:?}");
+}
+
+#[test]
+fn cli_harness_temporary_home_and_working_directory() {
+    let run = probe(StdinMode::Pipe);
+    let home = run.home().to_path_buf();
+    assert!(
+        home.join("repo").is_dir(),
+        "the default working directory exists"
+    );
+    let mut p = run.spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    let home_var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    p.type_line(&format!("env {home_var}")).unwrap();
+    let line = p.wait_for_line(&format!("ENV:{home_var}="), WAIT).unwrap();
+    assert!(same_dir(&line[home_var.len() + 5..], &home), "{line}");
+    p.type_line("cwd").unwrap();
+    let line = p.wait_for_line("CWD:", WAIT).unwrap();
+    assert!(same_dir(&line[4..], &home.join("repo")), "{line}");
+    p.close_stdin().unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    drop(out);
+    assert!(
+        !home.exists(),
+        "the temporary home is removed after the run"
+    );
+}
+
+#[test]
+fn cli_harness_base_url_and_test_connector_reach_the_child() {
+    let mut p = probe(StdinMode::Pipe)
+        .base_url("http://127.0.0.1:9")
+        .test_connector("{\"hosts\":{}}")
+        .env("OXI_HARNESS_EXTRA", "x y")
+        .spawn()
+        .unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    for (name, expected) in [
+        (
+            "ANTHROPIC_BASE_URL",
+            "ENV:ANTHROPIC_BASE_URL=http://127.0.0.1:9",
+        ),
+        ("OXI_HARNESS_EXTRA", "ENV:OXI_HARNESS_EXTRA=x y"),
+        ("ANTHROPIC_AUTH_TOKEN", "ENV:ANTHROPIC_AUTH_TOKEN unset"),
+    ] {
+        p.type_line(&format!("env {name}")).unwrap();
+        let line = p.wait_for_line(&format!("ENV:{name}"), WAIT).unwrap();
+        assert_eq!(line, expected);
+    }
+    p.type_line("env ANTHROPIC_API_KEY").unwrap();
+    let line = p.wait_for_line("ENV:ANTHROPIC_API_KEY", WAIT).unwrap();
+    assert!(line.starts_with("ENV:ANTHROPIC_API_KEY=sk-ant-"), "{line}");
+    // The variable names a file that holds the table (C001-ADR-009 point 6).
+    p.type_line("env OXIGENT_TEST_CONNECTOR").unwrap();
+    let line = p
+        .wait_for_line("ENV:OXIGENT_TEST_CONNECTOR=", WAIT)
+        .unwrap();
+    let path = &line["ENV:OXIGENT_TEST_CONNECTOR=".len()..];
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "{\"hosts\":{}}");
+}
+
+#[test]
+fn cli_harness_ctrl_c_preflight_passes() {
+    // C001-ADR-011 rule 5: on Windows a failure names the inherited "ignore Ctrl+C" flag.
+    if let Err(message) = signals::ctrl_c_preflight(Path::new(env!("CARGO_BIN_EXE_cli-probe"))) {
+        panic!("{message}");
+    }
+}
+
+#[test]
+fn cli_harness_pty_interrupt_reaches_the_child() {
+    let mut p = probe(StdinMode::Pty).spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    p.interrupt().unwrap();
+    p.wait_for_stdout(INTERRUPT, WAIT).unwrap();
+    p.type_line("after").unwrap();
+    p.wait_for_stdout("GOT:after", WAIT).unwrap();
+}
+
+#[test]
+fn cli_harness_pty_termination_reaches_the_child() {
+    let mut p = probe(StdinMode::Pty).spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    p.terminate().unwrap();
+    p.wait_for_stdout(TERMINATION, WAIT).unwrap();
+    p.type_line("after").unwrap();
+    p.wait_for_stdout("GOT:after", WAIT).unwrap();
+}
+
+/// The `pty` capture mode of C001-T-083: standard input and standard error on the pseudo
+/// terminal, standard output captured apart through the `cli-capture` wrapper.
+fn capture_probe() -> CliRun {
+    CliRun::new(env!("CARGO_BIN_EXE_cli-probe")).pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+}
+
+#[test]
+fn cli_harness_pty_capture_mode_captures_stdout_apart_from_the_terminal() {
+    let mut p = capture_probe().spawn().unwrap();
+    assert!(p.is_pty());
+    p.wait_for_stdout(
+        "READY stdin_is_terminal=true stdout_is_terminal=false stderr_is_terminal=true",
+        WAIT,
+    )
+    .unwrap();
+    p.wait_for_stderr("STDERR:READY", WAIT).unwrap();
+    p.type_line("hello").unwrap();
+    p.wait_for_stdout("GOT:hello", WAIT).unwrap();
+    p.type_line("stderr oops").unwrap();
+    p.wait_for_stderr("ERR:oops", WAIT).unwrap();
+    p.type_line("exit 7").unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(
+        out.exit.code,
+        Some(7),
+        "the exit status passes through: {out:?}"
+    );
+    assert!(
+        out.stdout.contains("READY stdin_is_terminal=true")
+            && out.stdout.contains("GOT:hello")
+            && !out.stdout.contains("STDERR:READY")
+            && !out.stdout.contains("ERR:oops"),
+        "standard output holds only what the child wrote there: {out:?}"
+    );
+    assert!(
+        out.terminal.contains("STDERR:READY")
+            && out.terminal.contains("ERR:oops")
+            && !out.terminal.contains("GOT:hello")
+            && !out.terminal.contains("READY stdin_is_terminal"),
+        "the terminal holds standard error, not standard output: {:?}",
+        out.terminal
+    );
+}
+
+#[test]
+fn cli_harness_pty_capture_mode_delivers_the_interrupt_to_the_child() {
+    // Windows: ConPTY mode with the Ctrl+C preflight (C001-ADR-011 rule 5).
+    if let Err(message) = signals::ctrl_c_preflight(Path::new(env!("CARGO_BIN_EXE_cli-probe"))) {
+        panic!("{message}");
+    }
+    let mut p = capture_probe().spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    p.interrupt().unwrap();
+    p.wait_for_stdout(INTERRUPT, WAIT).unwrap();
+    p.type_line("after").unwrap();
+    p.wait_for_stdout("GOT:after", WAIT).unwrap();
+    p.type_line("exit 0").unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(
+        !out.terminal.contains("Terminate batch job"),
+        "no prompt from a wrapper shell: {:?}",
+        out.terminal
+    );
+}
+
+#[test]
+fn cli_harness_pty_capture_mode_runs_the_oxigent_binary() {
+    let mut p = CliRun::new(oxigent_binary())
+        .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+        .args(["--version"])
+        .spawn()
+        .unwrap();
+    p.wait_for_stdout("oxigent", WAIT).unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(out.stdout.starts_with("oxigent "), "{out:?}");
+    assert!(!out.terminal.contains("oxigent "), "{:?}", out.terminal);
+}
+
+#[cfg(unix)]
+#[test]
+fn cli_harness_pipe_mode_signals_reach_the_child() {
+    let mut p = probe(StdinMode::Pipe).spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    p.interrupt().unwrap();
+    p.wait_for_stdout(INTERRUPT, WAIT).unwrap();
+    p.terminate().unwrap();
+    p.wait_for_stdout(TERMINATION, WAIT).unwrap();
+}
+
+#[cfg(windows)]
+#[test]
+fn cli_harness_pipe_mode_refuses_console_events_on_windows() {
+    // C001-ADR-011 rule 3: no safe API sends a console control event to a piped child.
+    let mut p = probe(StdinMode::Pipe).spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    let error = p.interrupt().unwrap_err();
+    assert!(error.to_string().contains("ConPTY"), "{error}");
+    let error = p.terminate().unwrap_err();
+    assert!(error.to_string().contains("ConPTY"), "{error}");
+}
+
+/// The harness half of C001-TS-1201: the skeleton binary, built with `test-connector`, runs
+/// without a terminal against the mock Messages API and its exit status and streams are captured.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_harness_ts_1201_oxigent_binary_runs_without_a_terminal() {
+    let mock = MockApi::start().await.unwrap();
+    mock.push(Response::sse(fixtures::TEXT));
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        CliRun::new(oxigent_binary())
+            .base_url(&url)
+            .arg("Say hello")
+            .stdin(StdinMode::Closed)
+            .run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_harness_oxigent_binary_runs_in_a_pseudo_terminal() {
+    let mock = MockApi::start().await.unwrap();
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        CliRun::new(oxigent_binary())
+            .base_url(&url)
+            .stdin(StdinMode::Pty)
+            .run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+}

@@ -34,7 +34,7 @@ local file** fixture is the same clone whose `.claude/settings.local.json`, not 
 `.claude/settings.json`, holds that content. Answers applied: Q-settingsdefault-01 and
 Q-policyfiles-01 (C001-TS-0802, C001-TS-0808, C001-TS-0812), Q-ownfiles-01 (C001-TS-0836),
 Q-trustlocal-01 (C001-TS-0847 to C001-TS-0850, C001-TS-0853), Q-trustno-01 (C001-TS-0834,
-C001-TS-0851).
+C001-TS-0851), Q-ts0823cli-01 (C001-TS-0823).
 
 ## C001-REQ-0801
 
@@ -367,13 +367,22 @@ Scenario Outline: C001-TS-0822 — Unparseable settings file at query start
 
 #### C001-AC-0819.1 — Claude Code's folders are never written by the runtime
 ```gherkin
-Scenario: C001-TS-0823 — A full session leaves `.claude` folders untouched
-  Given "/work/proj/.claude" holds settings.json and settings.local.json, and "/home/u/.claude" exists, both snapshotted
-  And the CLI app runs with every source selected and a trust question answered "trust and remember"
-  When the session saves project, local and user permission updates and runs 3 turns
+Scenario: C001-TS-0823 — A full CLI session leaves `.claude` folders untouched
+  Given "/work/proj/.claude/settings.json" holds {"env":{"FOO":"bar"}} and "/work/proj/.claude/settings.local.json" holds {}, so no rule allows Bash, and "/home/u/.claude" exists, both folders snapshotted
+  And the CLI app runs with the test setup of C001-CAP-12, home directory "/home/u" and working directory "/work/proj", as a line-based conversation with a terminal, every source selected
+  And its trust question for "/work/proj", raised by the sensitive key "env", is answered "trust and remember"
+  And the mock answers turn 1 with a Bash call "touch a", turn 2 with a Bash call "touch b" and turn 3 with a Bash call "touch c", each followed by an end_turn text
+  And the user enters the lines "One", "Two" and "Three", each after the result of the previous turn
+  When the user chooses allow always at the approval prompt of each of the 3 turns
   Then no file under "/work/proj/.claude" or "/home/u/.claude" differs from its snapshot
   And no new file exists under either folder
+  And the saved-permission file of "/work/proj" under "/home/u/.oxigent" holds the allow rules "Bash(touch a)", "Bash(touch b)" and "Bash(touch c)"
 ```
+The CLI app saves local updates only, through allow always (C001-REQ-1216, C001-REQ-0757); project
+and user saves keep their coverage at SDK level in C001-TS-0775 (project row: the files under
+"/work/proj/.claude" stay byte-identical) and C001-TS-0776 (user: no file under "/home/u/.claude"
+is created or modified); C001-TS-0795 covers only the effect of each destination on its own layer
+(Q-ts0823cli-01, D-048).
 ```gherkin
 Scenario: C001-TS-0824 — No `.claude` folder is created
   Given "/work/proj/.claude" and "/home/u/.claude" do not exist

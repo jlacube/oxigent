@@ -108,6 +108,34 @@ separate tag is needed. Its CHANGELOG section and milestone report name these po
 
 The milestone report also states whether D-016, D-017 and D-018 are closed.
 
+### C001-M-06 pre-release (`v0.1.0-alpha.6`)
+
+Steps 1 to 5 above apply, with the C001-M-06 exit of `10-strategy.md` §3 in step 1. In step 3,
+the CHANGELOG section of `0.1.0-alpha.6` names, besides the CLI app itself:
+- **The changed compaction order (Q-compactorder-01, 10-spec questions-log Round 40).** In a
+  compaction, the status message with the cleared status now comes before the compact-boundary
+  message; `v0.1.0-alpha.5` wrote the boundary first. The fix was made in the module of C001-T-074
+  by a commit of C001-T-081 (e48a65e), as C001-TS-1219 states. It is a changed behaviour of a
+  C001-M-05 feature, so the entry names both orders.
+- **How C001-REQ-1248 is evidenced on Windows (D-044).** The restore-sequence scenarios run on
+  Linux and macOS only. On Windows, the unit-level checks (4) and (5) of the note under
+  C001-TS-1332 stand in for them (C001-DOD-037). The same point goes into `docs/parity-notes.md`,
+  with the outcome of the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01,
+  Q-ctrlmeasureprobe-01).
+- **How C001-REQ-1242 is evidenced on Windows (D-045).** The ConPTY probe of C001-T-083
+  (a2a3d48) passed parts (a) and (c); part (b) showed that ConPTY adds raw control sequences of its
+  own to every Windows terminal transcript, and raised D-045. So C001-TS-1301, C001-TS-1302,
+  C001-TS-1320 and C001-TS-1321 run on Linux and macOS only. On Windows, the escaping check of the
+  note under C001-TS-1321 (unit level, standard error captured by a writer; C001-T-086, C001-T-087
+  and C001-T-106), the escape-module tests of C001-TC-084 and C001-TS-1304 stand in for them
+  (Q-ctrlwindows-01; C001-DOD-037). The same point goes into `docs/parity-notes.md` beside the
+  probe record.
+
+The milestone report of step 5 states that D-043, D-044 and D-045 are closed. It names D-045 as
+the defect that the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01)
+raised, with its answer (Q-ctrlwindows-01, spec G2 cabdf92). C001-RB-001 applies to this tag as
+to any other.
+
 ## Feature flags
 
 Cargo features and runtime options that change shipped behaviour; their defaults are fixed by the

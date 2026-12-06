@@ -293,4 +293,4 @@ stateDiagram-v2
 | Normal | threshold reached | refilling count = 3 | Breaker | Turn ends, subtype `error_during_execution`, terminal `rapid_refill_breaker` (C001-REQ-1014) |
 | Summarising | summary returned | — | Rebuilding | Replace history with the summary (C001-REQ-1003) |
 | Summarising | non-retryable failure or retries exhausted | — | Failed | Status cleared; turn ends, terminal `api_error`, no boundary (C001-REQ-1015) |
-| Rebuilding | — | — | Normal | Rebuild system prompt (C001-REQ-1006); re-inject project context and up to 5 recent files (C001-REQ-1007, C001-REQ-1008); reset loaded subdirectories (C001-REQ-1009); emit compact boundary `auto` with pre-compaction context size (C001-REQ-1005); status cleared; append boundary and summary records (C001-REQ-1010) |
+| Rebuilding | — | — | Normal | Rebuild system prompt (C001-REQ-1006); re-inject project context and up to 5 recent files (C001-REQ-1007, C001-REQ-1008); reset loaded subdirectories (C001-REQ-1009); status cleared (Q-compactorder-01); emit compact boundary `auto` with pre-compaction context size (C001-REQ-1005); append boundary and summary records (C001-REQ-1010) |

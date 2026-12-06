@@ -96,10 +96,21 @@ jobs:
       # Later tasks add the `test-connector` feature for oxigent-tools web tests and oxigent-it
       # (C001-T-011) to this job.
       - name: cargo test --workspace --all-targets
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           set -o pipefail
           cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | tee test-report.txt
+      - name: cargo test --workspace --all-targets (Windows, from PowerShell)
+        # C001-ADR-011 rule 5 (C001-T-077): the CLI harness targets deliver Ctrl+C, and a process
+        # started from Git Bash inherits its "ignore Ctrl+C" flag, so cargo test starts from
+        # PowerShell, never from shell: bash.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Write-Output "cargo test started from $($PSVersionTable.PSEdition) PowerShell $($PSVersionTable.PSVersion)"
+          cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - run: cargo test --workspace --doc
       - name: Converter gate in a release build (C001-T-005, 10 s bound)
         run: cargo test --release -p oxigent-tools --test markdown_gate

@@ -138,8 +138,8 @@ flowchart TB
     C001_T_084["T-084 Line conversation (L)"]
     C001_T_085["T-085 Permission prompts (L)"]
     C001_T_106["T-106 Approval prompts end to end (M)"]
-    C001_T_086["T-086 Trust prompts (L)"]
     C001_T_087["T-087 Session flags, exit codes (L)"]
+    C001_T_086["T-086 Trust prompts (L)"]
     C001_T_088["T-088 Signals (M)"]
   end
   subgraph C001_M_07["C001-M-07 Hardening and release readiness"]
@@ -405,6 +405,7 @@ flowchart TB
   C001_T_100 --> C001_T_083
   C001_T_028 --> C001_T_084
   C001_T_079 --> C001_T_084
+  C001_T_081 --> C001_T_084
   C001_T_083 --> C001_T_084
   C001_T_045 --> C001_T_085
   C001_T_046 --> C001_T_085
@@ -416,6 +417,7 @@ flowchart TB
   C001_T_035 --> C001_T_086
   C001_T_084 --> C001_T_086
   C001_T_085 --> C001_T_086
+  C001_T_087 --> C001_T_086
   C001_T_069 --> C001_T_087
   C001_T_073 --> C001_T_087
   C001_T_079 --> C001_T_087
@@ -625,11 +627,11 @@ flowchart TB
 | C001-M-06 | C001-T-081 | CLI json and JSON-lines output formats | L | C001-T-008, C001-T-079 |
 | C001-M-06 | C001-T-082 | Escape untrusted text written to standard error | S | C001-T-078 |
 | C001-M-06 | C001-T-083 | Terminal module: discard typed-ahead input and restore terminal state | M | C001-T-003, C001-T-077, C001-T-079, C001-T-082, C001-T-100 |
-| C001-M-06 | C001-T-084 | CLI line-based conversation and the type-ahead queue | L | C001-T-028, C001-T-079, C001-T-083 |
+| C001-M-06 | C001-T-084 | CLI line-based conversation and the type-ahead queue | L | C001-T-028, C001-T-079, C001-T-081, C001-T-083 |
 | C001-M-06 | C001-T-085 | CLI permission prompts at the terminal | L | C001-T-045, C001-T-046, C001-T-084, C001-T-133, C001-T-134, C001-T-135 |
 | C001-M-06 | C001-T-106 | Approval prompts end to end: escaping, typed-ahead discard and restore sequence | M | C001-T-085 |
-| C001-M-06 | C001-T-086 | CLI trust prompts at the terminal | L | C001-T-035, C001-T-084, C001-T-085 |
 | C001-M-06 | C001-T-087 | CLI session flags, exit codes and standard-error reporting | L | C001-T-069, C001-T-073, C001-T-079, C001-T-081, C001-T-082, C001-T-085 |
+| C001-M-06 | C001-T-086 | CLI trust prompts at the terminal | L | C001-T-035, C001-T-084, C001-T-085, C001-T-087 |
 | C001-M-06 | C001-T-088 | CLI Ctrl+C, termination signals and return to input | M | C001-T-030, C001-T-049, C001-T-081, C001-T-084 |
 | C001-M-07 | C001-T-089 | NFR-001 benchmark: SDK overhead per agent step | M | C001-T-043, C001-T-047, C001-T-066, C001-T-069, C001-T-074, C001-T-102, C001-T-104 |
 | C001-M-07 | C001-T-090 | NFR-002 interrupt and cancel latency test for the SDK and the CLI | M | C001-T-051, C001-T-088, C001-T-102 |
@@ -679,7 +681,9 @@ re-estimated C001-T-032 and C001-T-033 (M to S), C001-T-036 (S to L), C001-T-056
 to L) and added the edge C001-T-119 → C001-T-044; the sizing rule is in `10-strategy.md` §6.
 
 ## Critical path
-Longest chain of dependent tasks by estimate (S = 0.5, M = 1, L = 2 days): 39.5 days. It is a
+Longest chain of dependent tasks by estimate (S = 0.5, M = 1, L = 2 days): 40.5 days since the
+D-043 edge C001-T-081 → C001-T-084 (39.5 before), unchanged by D-046 (see the D-043 and D-046
+paragraphs of this section). It is a
 dependency view only: with one implementer the calendar is the sum of all estimates.
 
 1. C001-T-001 — Workspace skeleton (M)
@@ -698,7 +702,7 @@ dependency view only: with one implementer the calendar is the sum of all estima
 14. C001-T-123 — WebFetch body cap, decoding, coding (L)
 15. C001-T-066 — Built-in tool set (M)
 16. C001-T-079 — CLI single-turn run (L)
-17. C001-T-083 — Terminal module (M)
+17. C001-T-081 — json and JSON-lines output (L)
 18. C001-T-084 — Line-based conversation (L)
 19. C001-T-088 — Signals (M)
 20. C001-T-096 — Oracle harness (M)
@@ -723,8 +727,8 @@ on day 19) to C001-T-079 (starts on day 25), so either can stand in the list abo
   C001-T-033 fell to S, `60-test-plan.md` §11 item 63).
 
 The other settings branch, C001-T-034 → C001-T-053 → C001-T-066, now ends on day 24, one day of
-slack. C001-T-056 at L ends on day 15.5 and C001-T-081 at L on day 29, before C001-T-084 on day 30,
-so neither re-estimate touches the chain. The other added edges and tasks are off the chain:
+slack. C001-T-056 at L ends on day 15.5, so its re-estimate does not touch the chain. C001-T-081 at
+L ends on day 29 and was off the chain until D-043 put it before C001-T-084 (last paragraph). The other added edges and tasks are off the chain:
 - edges: C001-T-029 → C001-T-025, C001-T-030 → C001-T-024, C001-T-086 → C001-T-085, C001-T-046 →
   C001-T-035, C001-T-047 → C001-T-036, C001-T-119 → C001-T-044 (C001-T-119 ends on day 27, a leaf
   before C001-T-101);
@@ -773,6 +777,27 @@ The D-016 to D-018 revision does not move the chain. C001-T-070 at M ends half a
 Its only dependant is C001-T-101, which starts on day 39, and C001-T-070 ends long before:
 C001-T-068, its only dependency, follows C001-T-027 (day 14) and C001-T-067. The scenario moves
 change no edge. C001-T-069, C001-T-074 and C001-T-067 keep their estimates.
+
+The D-043 revision (Q-t081placement-01, 20-plan questions-log Round 11) adds the edge C001-T-081 →
+C001-T-084: C001-TS-1216 needs the `json` renderer of C001-T-081 and the conversation loop of
+C001-T-084. C001-T-081 (L) ends on day 29, after C001-T-083 (M), which ends on day 28, so it
+replaces C001-T-083 on the chain above and the chain grows by 1 day, from 39.5 to 40.5. From
+C001-T-084 on, every task of the chain ends one day later than the day numbers of the paragraphs
+above: C001-T-084 on day 31, C001-T-088 on day 32, C001-T-099 on day 40 and C001-T-101 on day 40.5.
+Off the chain, C001-T-085 still starts on day 31 (C001-T-135 and C001-T-084 both end then), so
+C001-T-086, C001-T-087 and C001-T-106 keep their days, now with one more day of slack before
+C001-T-101. The comparisons of the earlier paragraphs keep their margins. The calendar, which is
+the sum of the estimates, does not change, and C001-T-081 is already built (e48a65e). C001-T-083
+stays a dependency of C001-T-084 with one day of slack. The D-044 follow-ups (20-plan
+questions-log Round 12 included) add no edge and change no estimate.
+
+The D-046 revision (20-plan questions-log Rounds 13 to 15) adds one edge, C001-T-087 → C001-T-086
+(C001-T-086 depends on C001-T-087 for the warning sink; Q-t086edge-01), and changes no estimate.
+C001-T-087 still ends on day 35. C001-T-086 now starts there and ends on day 37 instead of day 35,
+with C001-T-101 as its only dependant, which starts on day 40; so it stays off the chain with three
+days of slack, and the critical path stays at 40.5 days. With 130 for C001-TS-1289 (D-047) no edge
+C001-T-087 → C001-T-088 is added, so C001-T-088 keeps day 32. The scenario moves to C001-T-085,
+C001-T-086 and C001-T-106 add no edge: each of them already has C001-T-084 in its closure.
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to
