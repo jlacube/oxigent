@@ -130,6 +130,13 @@ jobs:
           name: network-report-${{ matrix.os }}
           path: target/nfr-reports/network-report/
           if-no-files-found: ignore
+      - name: Keep the C001-NFR-007 mode report (C001-DOD-022)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: modes-report-${{ matrix.os }}
+          path: target/nfr-reports/modes-report/
+          if-no-files-found: ignore
       - name: Keep the test report of a tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
@@ -349,9 +356,8 @@ jobs:
 
   nfr:
     name: nfr (${{ matrix.os }})
-    # C001-NFR-002 and C001-NFR-008 loops in release builds. The nfr008_kill step skips with a
-    # printed notice while its test file does not exist (C001-T-093 adds it). Tests write
-    # their reports under target/nfr-reports/<report-name>/. Every loop this job runs has
+    # C001-NFR-002 and C001-NFR-008 loops in release builds. Tests write their reports under
+    # target/nfr-reports/<report-name>/. Every loop this job runs has
     # `nfr_loop` in its name (handoff.md rule "NFR loop test names (Q-slownfr-01)"), so the
     # slow-tests job of scheduled.yml can leave it out.
     if: github.event_name != 'pull_request'
@@ -380,12 +386,9 @@ jobs:
         shell: pwsh
         run: cargo test --release -p oxigent-it --test nfr002_latency -- --ignored --nocapture
       - name: nfr008_kill (C001-TC-096)
-        run: |
-          if [ ! -f crates/oxigent-it/tests/nfr008_kill.rs ]; then
-            echo "notice: crates/oxigent-it/tests/nfr008_kill.rs does not exist yet (C001-T-093); skipped"
-            exit 0
-          fi
-          cargo test --release -p oxigent-it --test nfr008_kill
+        # The 200-run kill-injection loop is the ignored test (sweep SW-B-10); its report goes to
+        # target/nfr-reports/kill-injection-report/ (C001-DOD-023).
+        run: cargo test --release -p oxigent-it --test nfr008_kill -- --ignored --nocapture
       - name: ts_0906 kill and resume, 200 runs (C001-TC-070)
         run: cargo test --release -p oxigent-it --test resume -- --ignored --exact ts_0906_nfr_loop_killed_process_keeps_every_completed_record_200_runs --nocapture
       - uses: actions/upload-artifact@v4
