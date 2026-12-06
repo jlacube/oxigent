@@ -388,7 +388,8 @@ mod test_support {
     }
 
     /// The `success`-shaped `api_error` result of a failed request, holding `text`
-    /// (C001-REQ-0225).
+    /// (C001-REQ-0225). Used by the Windows checks.
+    #[cfg_attr(not(windows), allow(dead_code))]
     pub(crate) fn error_result(text: &str) -> oxigent::Message {
         oxigent::Message::from_json(serde_json::json!({
             "type": "result", "subtype": "success",
