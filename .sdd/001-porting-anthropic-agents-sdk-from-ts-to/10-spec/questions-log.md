@@ -1223,3 +1223,20 @@ Defects D-047 and D-048, found by the D-046 placement sweep of the 20-plan criti
 - **Sources:** critic CR-65 (20-plan); D-048; C001-TS-0823, C001-REQ-1216, C001-REQ-0757, C001-T-086
 - **Answer:** CLI run, local only (Recommended)
 - **Extracted instructions:** none
+
+## Round 44 — 2026-12-06
+
+Defect D-049, raised by the implementer of C001-T-085 (7325600).
+
+### Q-d049order-01 — The SDK asks for approval of two parallel Read calls at the same moment and the CLI serves them in arrival order; C001-TS-1296 expects the /etc/hosts prompt first, which no requirement says. How should this be settled?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (analysis in the conductor's message)
+- **Why it matters:** C001-T-085 cannot close, and C001-T-087, C001-T-106 and C001-T-086 wait on it.
+- **Options:**
+  1. Any order (Recommended) — only C001-TS-1296 changes; matches C001-REQ-1214 (arrival order).
+  2. SDK asks in call order — serialises parallel approvals; C001-IF-001 §8 and C001-REQ-0748 change, SDK code and a new task.
+  3. CLI sorts by position — the C001-IF-004 handler gets the call position; SDK and CLI code change.
+- **Rejected:** the CLI holds prompts until the earlier calls ask — it cannot know that a call auto-allowed by a rule will never ask.
+- **Sources:** D-049; C001-TS-1296, C001-REQ-1214, C001-REQ-0748, C001-IF-001 §8, C001-IF-004
+- **Answer:** Any order (Recommended)
+- **Extracted instructions:** none
+- **Applied to:** C001-TS-1296 (either order; files under the run's home so it runs on Windows) and C001-TS-1333 (same pair of prompts, either order).

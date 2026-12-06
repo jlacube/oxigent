@@ -4,9 +4,71 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-TS-1289, C001-AC-1239.1, C001-REQ-1239, C001-TS-1290, C001-US-1210, C001-IF-004, C001-REQ-1230, C001-REQ-1231, C001-TS-0823, C001-AC-0819.1, C001-REQ-0819, C001-TS-0824, C001-US-0802, C001-REQ-1216, C001-REQ-0757, C001-TS-0795, C001-TS-0775, C001-TS-0776, C001-DOD-008, C001-DOD-012, C001-DOD-015]
+reviewed_ids: [C001-TS-1296, C001-TS-1333, C001-AC-1214.1, C001-REQ-1214, C001-AC-1248.1, C001-REQ-1248, C001-AC-1244.1, C001-REQ-1244, C001-US-1204, C001-US-1205, C001-IF-004, C001-DOD-012, C001-DOD-037, C001-REQ-0318, C001-REQ-0319, C001-REQ-0320]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-049 (2026-12-06)
+
+*Written by the conductor from the critic's hand-back (the critic run had no Edit tool); findings, checks and wording are the critic's, statuses are the conductor's.*
+
+**Scope.** Focused re-review of the 10-spec revision for D-049 (Gate log 2026-12-06). P-01's answer: Round 44, Q-d049order-01 "Any order (Recommended)". Changed: C001-TS-1296, C001-TS-1333, the CAP-12 acceptance "Answers applied" header and questions-log Round 44. Linked IDs read: C001-AC-1214.1, C001-REQ-1214; C001-AC-1248.1, C001-REQ-1248; C001-AC-1244.1, C001-REQ-1244; C001-US-1204, C001-US-1205; C001-IF-004 "Terminal input", "Permission handler", "Terminal state"; C001-DOD-012, C001-DOD-037; C001-REQ-0318, C001-REQ-0319, C001-REQ-0320. Read only, for the order sweep: C001-IF-001 §8, C001-REQ-0748, C001-TS-0605, the CAP-03 scheduling scenarios, the CAP-07 "first call" callbacks, C001-TS-0640, the architecture runtime flows; C001-T-085 and C001-T-106 (20-plan).
+
+**Checks run.**
+1. `sdd lint 001 --phase 10-spec`: 0/0/0. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 %; no ID added or retired.
+2. Testability of C001-TS-1296. Each Then step can be decided without knowing the order: the first prompt's file is read from its "Input:" lines; the other file must not appear until that prompt is answered; the next request's tool results are tied to the calls by tool-use ID. An app that shows both prompts at once fails step 1; an app that answers the second request without a prompt fails step 2.
+3. Platform. `<home>` is a fresh temporary directory and the working directory is `<home>/repo`, so both files lie outside it on every platform, with no protected component; each Read reaches the ask outcome. The old `/etc` paths do not exist on Windows; the move lets C001-DOD-012 run the scenario on three platforms.
+4. C001-TS-1333 keeps `/etc/hosts` and `/etc/passwd` under `@unix`. Both Then steps still require one restore sequence directly before each prompt.
+5. Against C001-REQ-1214: "once no earlier approval or trust prompt waits for an answer" shows one prompt at a time, ordered by arrival at the app; the note under C001-TS-1296 says the same.
+6. Against C001-REQ-1244 and C001-IF-004 "Terminal input": the answer to the first prompt is never queued, so the discard before the second prompt removes nothing and writes no ERR-CLI-009 notice.
+7. Against C001-IF-004 "Terminal state": the control-character record is kept for the run, so the second prompt of C001-TS-1333 also gets the sequence.
+8. Order sweep of 10-spec: no other scenario or interface text fixes the order of concurrent approval requests (C001-TS-0605 decides by URL; the CAP-03 scheduling scenarios measure run intervals; the CAP-07 "first call" callbacks and C001-TS-0640 are calls in successive turns; C001-IF-001 §8, C001-IF-004 "Permission handler" and the first runtime flow set no order).
+9. Questions log Round 44 complete; answer verbatim.
+
+**Limitations.** Only `sdd lint`, `sdd trace` and `git diff` were run; no cargo command.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 2 |
+
+### CR-118 — C001-TS-1296 names no content for its two files, so its last step has no value to check
+- **Severity:** minor
+- **Refs:** C001-TS-1296, C001-AC-1214.1, C001-REQ-1214
+- **Evidence:** the Given step named the files without content; Read of an empty file returns the notice `<path> is empty.` (`50-interfaces/builtin-tools.md:89`, C001-REQ-0408).
+- **Why it matters:** with an empty file the allowed call's result holds no content to compare (A2).
+- **Suggested fix (test designer):** name the contents "alpha" and "beta" and check for them in the last step.
+- **Status:** resolved — conductor applied the suggested fix in CAP-12 `acceptance.md` (C001-TS-1296 Given and last Then step).
+
+### CR-119 — The C001-REQ-1214 rationale cites the custom-tool scheduling requirement for concurrent Read calls
+- **Severity:** minor
+- **Refs:** C001-REQ-1214, C001-TS-1296, C001-REQ-0318, C001-REQ-0319, C001-REQ-0320
+- **Evidence:** "Read-only calls run concurrently (C001-REQ-0320)" — CAP-12 `requirements.md:161`; C001-REQ-0320 covers custom tools; built-in Read calls run concurrently by C001-REQ-0318 and C001-REQ-0319.
+- **Why it matters:** the reason C001-TS-1296 has two concurrent requests could not be traced to the requirements that cause it.
+- **Suggested fix (spec author):** "(C001-REQ-0318, C001-REQ-0319; custom tools per C001-REQ-0320)", rationale only.
+- **Status:** resolved — conductor applied the suggested wording to the C001-REQ-1214 rationale; statement and C001-AC-1214.1 unchanged.
+
+### Rubric (this revision's set)
+| Rubric | Item | Result |
+|---|---|---|
+| stories | S4 | pass: C001-US-1204 lists C001-REQ-1214, C001-REQ-1244, C001-REQ-1248 |
+| requirements | R1–R6, R8–R9, R12 | pass: unchanged; both scenarios decidable in either order |
+| requirements | R7 Consistent | CR-119 |
+| acceptance | A1, A3–A5 | pass: TR-02 and TR-03 at 459 of 459 |
+| acceptance | A2 Observable and concrete | CR-118 |
+| interfaces | D3 | pass: checks 6–8 |
+| decisions | D5 | pass: Round 44 |
+| DoD | O1, O2 | pass: TR-05 459/459; C001-DOD-012 now runs C001-TS-1296 on three platforms |
+
+### Why no further findings
+The step "no prompt for the other file until that prompt is answered" needs a bounded wait, as the approved text already did. The scenario cannot show both requests pending at once; D-049 measured that the SDK sends them together, and an app showing two prompts at once still fails. C001-REQ-1214, C001-REQ-1244 and C001-REQ-1248 need no change: they hold per prompt, whatever the order. C001-IF-004 serialises prompts without fixing an order.
+
+### G2 readiness
+No blocker and no major; CR-118 and CR-119 resolved in this revision. No P-01 question is open.
+
+### Downstream (20-plan)
+- C001-T-085: the C001-TS-1296 test puts the files under `<home>` with contents "alpha" and "beta" and accepts either order. No target, edge or estimate changes.
+- C001-T-106: the C001-TS-1333 test accepts either order. No target, edge or estimate changes.
 
 ## Revision re-review — D-046 to D-048 (2026-12-06)
 
@@ -82,6 +144,8 @@ Both answers applied as worded. Minors: CR-113, CR-114 (spec author, C001-TS-082
 
 ### G2 readiness
 No blocker and no major. P-01 chose to fix the five minors in this revision (20-plan questions-log Round 16, Q-minorfixes-01).
+
+**Reviewed set of the D-046 to D-048 re-review (2026-12-06).** The frontmatter now holds the set of the D-049 re-review, so this set is reproduced here: [C001-TS-1289, C001-AC-1239.1, C001-REQ-1239, C001-TS-1290, C001-US-1210, C001-IF-004, C001-REQ-1230, C001-REQ-1231, C001-TS-0823, C001-AC-0819.1, C001-REQ-0819, C001-TS-0824, C001-US-0802, C001-REQ-1216, C001-REQ-0757, C001-TS-0795, C001-TS-0775, C001-TS-0776, C001-DOD-008, C001-DOD-012, C001-DOD-015]
 
 ## Revision re-review — D-045 (2026-12-05)
 

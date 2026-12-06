@@ -42,7 +42,7 @@ Test setup shared by every scenario of this file:
   Q-restorewindows-01 (C001-TS-1326 to C001-TS-1330, C001-TS-1333), Q-ctrlwindows-01
   (C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321), Q-resumecwd-01
   (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption),
-  Q-ts1289exit-01 (C001-TS-1289).
+  Q-ts1289exit-01 (C001-TS-1289), Q-d049order-01 (C001-TS-1296, C001-TS-1333).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
   approved without a prompt (C001-REQ-0733).
@@ -489,13 +489,15 @@ Scenario: C001-TS-1236 — A web call in acceptEdits mode reaches the prompt
 
 ```gherkin
 Scenario: C001-TS-1296 — Concurrent approval requests are shown one at a time
-  Given the permission mode is "default" and "/etc/hosts" and "/etc/passwd" lie outside the working directories
-  And the mock answers with one response holding a Read call on "/etc/hosts" and a Read call on "/etc/passwd"
+  Given the permission mode is "default" and the files "<home>/outside/a.txt" holding "alpha" and "<home>/outside/b.txt" holding "beta" lie outside the working directories
+  And the mock answers with one response holding a Read call on "<home>/outside/a.txt" and a Read call on "<home>/outside/b.txt"
   When the user runs oxigent "Read both files" with a terminal
-  Then standard error shows the prompt for "/etc/hosts" and no prompt for "/etc/passwd" until that prompt is answered
-  And after the user answers deny for the first prompt, standard error shows the prompt for "/etc/passwd"
-  And after the user answers allow once, the next request holds an error tool result for "/etc/hosts" and the content of "/etc/passwd"
+  Then standard error shows the prompt for one of the two files and no prompt for the other file until that prompt is answered
+  And after the user answers deny for the first prompt, standard error shows the prompt for the other file
+  And after the user answers allow once, the next request holds an error tool result for the file of the first prompt and a tool result holding the text of the file of the second prompt, and no tool result holds the text of the first
 ```
+
+Either file may be prompted first: concurrent approval requests are served in the order they arrive (C001-REQ-1214), and nothing orders their arrival (Q-d049order-01, D-049). The files lie under the run's home so that the scenario runs on every platform.
 
 ## C001-REQ-1215
 
@@ -995,9 +997,11 @@ Scenario: C001-TS-1333 — Two approval prompts of one response each get the res
   And a line-based conversation with a terminal whose first turn has written the result text "A" followed by U+001B, "[8m" and "B"
   And the mock answers the second turn with one response holding a Read call on "/etc/hosts" and a Read call on "/etc/passwd"
   When the user enters "Read both files" and answers "n" at each approval prompt
-  Then the bytes of standard error hold the restore sequence directly followed by the line "Tool: Read" of the prompt for "/etc/hosts"
-  And they hold it again directly followed by the line "Tool: Read" of the prompt for "/etc/passwd"
+  Then the bytes of standard error hold the restore sequence directly followed by the line "Tool: Read" of the prompt for one of the two files
+  And they hold it again directly followed by the line "Tool: Read" of the prompt for the other file
 ```
+
+The two prompts may come in either order (C001-TS-1296, Q-d049order-01).
 
 ## C001-REQ-1244
 
