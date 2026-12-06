@@ -116,6 +116,13 @@ jobs:
         run: cargo test --release -p oxigent-tools --test markdown_gate
       - name: Bash nesting bound in a release build (C001-TC-110, C001-T-134; defect D-031)
         run: cargo test --release -p oxigent-core --test bash_nesting
+      - name: Keep the C001-NFR-003 canary report (C001-DOD-016)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-report-${{ matrix.os }}
+          path: target/nfr-reports/canary-report/
+          if-no-files-found: ignore
       - name: Keep the test report of a tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
