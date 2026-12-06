@@ -1,1 +1,3 @@
 target/
+# Python bytecode of the oracle harness (C001-T-096).
+__pycache__/

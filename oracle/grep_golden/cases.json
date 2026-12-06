@@ -1,0 +1,32 @@
+{
+  "rg_version": "14.1.1",
+  "rg_common": ["--hidden", "--no-ignore-dot", "--no-require-git", "--no-messages", "--glob", "!.git"],
+  "note": "C001-ADR-006 item 3: the Grep tool reads exactly .gitignore files (parents included), .git/info/exclude and the global git excludes, never .ignore or .rgignore; hidden entries are searched and .git directories skipped; .gitignore applies outside a repository too (require_git(false)). rg_common states that for rg. Each case runs rg in the tree root with `.` as the path; outputs are normalised to /-separated paths relative to the root and compared as sorted sets.",
+  "cases": [
+    {
+      "name": "files_with_matches",
+      "input": {"pattern": "needle", "output_mode": "files_with_matches"},
+      "rg": ["--files-with-matches", "needle", "."]
+    },
+    {
+      "name": "content",
+      "input": {"pattern": "needle", "output_mode": "content"},
+      "rg": ["--line-number", "--with-filename", "--no-heading", "needle", "."]
+    },
+    {
+      "name": "count",
+      "input": {"pattern": "needle", "output_mode": "count"},
+      "rg": ["--count", "--with-filename", "needle", "."]
+    },
+    {
+      "name": "content_case_insensitive_glob",
+      "input": {"pattern": "needle", "output_mode": "content", "-i": true, "glob": "*.rs"},
+      "rg": ["--line-number", "--with-filename", "--no-heading", "--ignore-case", "--glob", "*.rs", "needle", "."]
+    },
+    {
+      "name": "files_with_matches_type_rust",
+      "input": {"pattern": "needle", "output_mode": "files_with_matches", "type": "rust"},
+      "rg": ["--files-with-matches", "--type", "rust", "needle", "."]
+    }
+  ]
+}

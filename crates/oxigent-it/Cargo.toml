@@ -60,6 +60,12 @@ name = "gitbash-recorder"
 path = "src/bin/gitbash_recorder.rs"
 test = false
 
+[[example]]
+# The SDK side of the opt-in Claude Code oracle (C001-T-096, C001-DEC-003): kept under oracle/,
+# built from this unpublished crate so that no published crate depends on it (C001-CON-01).
+name = "oracle_sdk_side"
+path = "../../oracle/sdk_side.rs"
+
 [dev-dependencies]
 # Downstream-compatibility suite C001-TC-001 (C001-T-006).
 trybuild.workspace = true
