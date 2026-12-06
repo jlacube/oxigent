@@ -231,6 +231,33 @@ struct State {
     /// Indexes of the requests whose response the client dropped before it ended.
     dropped: Vec<usize>,
     log: Option<std::path::PathBuf>,
+    /// The answer to a Messages request after the script, when set ([`MockApi::answer_ok_after_script`]).
+    after_script: Option<Response>,
+}
+
+/// An end_turn text response holding "OK", built like a scripted text response (C001-T-137).
+fn ok_response() -> Response {
+    let events = [
+        json!({"type": "message_start", "message": {"id": "msg_ok", "type": "message",
+            "role": "assistant", "model": "claude-opus-5-5", "content": [], "stop_reason": null,
+            "stop_sequence": null, "usage": {"input_tokens": 10, "output_tokens": 1}}}),
+        json!({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}),
+        json!({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "OK"}}),
+        json!({"type": "content_block_stop", "index": 0}),
+        json!({"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null},
+            "usage": {"output_tokens": 5}}),
+        json!({"type": "message_stop"}),
+    ];
+    let sse: String = events
+        .iter()
+        .map(|e| {
+            format!(
+                "event: {}\ndata: {e}\n\n",
+                e["type"].as_str().unwrap_or("x")
+            )
+        })
+        .collect();
+    Response::sse(&sse)
 }
 
 type Shared = Arc<Mutex<State>>;
@@ -328,6 +355,13 @@ impl MockApi {
         lock(&self.state).requests.clone()
     }
 
+    /// Opt-in (C001-T-137, CAP-12 test setup): once the script is exhausted, each further
+    /// Messages request gets an end_turn text "OK" response instead of the HTTP 500
+    /// "mock api: no scripted response left".
+    pub fn answer_ok_after_script(&self) {
+        lock(&self.state).after_script = Some(ok_response());
+    }
+
     /// Scripted responses not served yet.
     #[must_use]
     pub fn remaining(&self) -> usize {
@@ -405,7 +439,10 @@ async fn handle(
         state.requests.push(recorded);
         let index = state.requests.len() - 1;
         let scripted = if method == "POST" && path.starts_with("/v1/messages") {
-            state.script.pop_front()
+            state
+                .script
+                .pop_front()
+                .or_else(|| state.after_script.clone())
         } else {
             Some(Response::error(
                 404,

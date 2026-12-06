@@ -321,7 +321,8 @@ async fn ts_1012_1015_status_compacting_then_cleared_and_one_boundary() {
     assert_eq!(boundaries.len(), 1);
     let (at, pre_tokens, trigger) = &boundaries[0];
     assert_eq!((*pre_tokens, trigger.as_str()), (167_000, "auto"));
-    assert!(statuses[0].0 < *at && *at < statuses[1].0);
+    // C001-TS-1219: "compacting", then the status without a status, then the boundary.
+    assert!(statuses[0].0 < statuses[1].0 && statuses[1].0 < *at);
 }
 
 fn rejected(status: u16, error_type: &str, message: &str) -> Turn {

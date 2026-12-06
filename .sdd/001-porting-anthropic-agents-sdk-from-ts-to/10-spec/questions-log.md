@@ -1122,3 +1122,201 @@ Revision for the defects C001-T-134 raised (D-038, D-039, D-040, D-041). Facts t
 - **Sources:** D-041, C001-TS-07518, C001-IF-011 §5, §9
 - **Answer:** Use make in rows 2 and 3 (Recommended)
 - **Extracted instructions:** none
+
+## Round 40 — 2026-12-05
+
+Defect D-044 (raised by the implementer on C001-T-083) and an implementer note from C001-T-081.
+
+### Q-ts1331windows-01 — How does the spec cover Windows for C001-TS-1331, whose terminal bytes ConPTY does not pass through?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-TS-1331 asserts the bytes of standard output and standard error with a terminal; on Windows the ConPTY pseudo-console re-renders output (U+0008, U+001F, U+007F, U+009F lost) and interprets the restore sequence, so the bytes never reach the harness (portable-pty 0.9.0, Windows 11, C001-T-083). C001-T-083 is blocked and later C001-M-06 tasks depend on it.
+- **Options:**
+  1. @unix + Windows unit tests (Recommended) — tag C001-TS-1331 `@unix`; Windows covered by the unit checks of the console-mode decision (C001-TC-085, C001-DOD-037) plus a Windows byte test of the restore writer with standard error redirected and the mode query injected; matches the note under C001-TS-1332.
+  2. @unix + parity note only — tag `@unix`, record the Windows gap as a parity note; the writer's bytes are never checked on Windows.
+- **Rejected:** keep Windows in the binary-level scenario through mintty — the CI runners have no mintty (note under C001-TS-1332, Q-mintty-01); make standard error a terminal and still capture its bytes on Windows — no safe mechanism exists (C001-T-083 measurement).
+- **Sources:** D-044; C001-TS-1331, C001-TS-1332 note, C001-REQ-1248, C001-IF-004 "Terminal state", C001-DOD-037, C001-ADR-011
+- **Answer:** @unix + Windows unit tests (Recommended)
+- **Extracted instructions:** none
+
+### Q-compactorder-01 — Keep the C001-T-074 order fix found by C001-TS-1219 (status message with the cleared status before the compact-boundary message)?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the fix changes behaviour shipped in `v0.1.0-alpha.5`; C001-REQ-1004, C001-REQ-1005, C001-TS-1012 and C001-TS-1015 fix no relative order, C001-TS-1219 puts the cleared status first.
+- **Options:**
+  1. Keep, name in CHANGELOG (Recommended) — keep the fix and its core test; the alpha.6 CHANGELOG names the changed order.
+  2. Revert to the old order — boundary first; adapt the C001-TS-1219 test instead.
+- **Sources:** implementer note on C001-T-081 (e48a65e); C001-T-074, C001-TS-1219
+- **Answer:** Keep, name in CHANGELOG (Recommended)
+- **Extracted instructions:** none
+
+## Round 41 — 2026-12-05
+
+Spec critic findings CR-100 and an observation of the D-044 re-review (`90-critic-report.md`).
+
+### Q-restorewindows-01 — How does the spec cover Windows for C001-TS-1326 to C001-TS-1330 and C001-TS-1333, which assert restore-sequence bytes on a terminal standard error?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5
+- **Why it matters:** the cause of D-044 applies to them: ConPTY interprets the restore sequence written to a terminal standard error, so these scenarios cannot pass on Windows, and C001-T-084, C001-T-086, C001-T-088 and C001-T-106 would each block on a defect like D-044 (CR-100).
+- **Options:**
+  1. @unix + unit checks (Recommended) — tag the six `@unix`; unit-level Windows checks of each write point (before an approval or trust prompt, at each return to the input prompt, before exit) and of the mode-on outcome in the note under C001-TS-1332 and C001-DOD-037.
+  2. Screen-state check via ConPTY — a Windows variant that renders the ConPTY output in a terminal emulator and checks the restored prompt state; a new test dependency and per-scenario variants.
+  3. @unix + parity note — no new tests; the write points are never checked on Windows.
+- **Rejected:** keep the scenarios on Windows unchanged — D-044 measured that the bytes never reach the harness; run them under mintty — the CI runners have no mintty (Q-mintty-01).
+- **Sources:** critic CR-100; D-044, C001-TS-1326 to C001-TS-1330, C001-TS-1333, C001-REQ-1248, C001-DOD-012, C001-DOD-037, Q-ts1331windows-01
+- **Answer:** @unix + unit checks (Recommended)
+- **Extracted instructions:** none
+
+### Q-ctrlwindowsmeasure-01 — Should the implementer measure now whether C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 hit the same ConPTY limit on Windows?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** they check for no raw control character on a terminal standard error and run on Windows; ConPTY may add or drop control characters (critic observation, not measured), which would block C001-T-087 and C001-T-106 mid-task.
+- **Options:**
+  1. Measure before T-087 (Recommended) — one of them run on Windows with the C001-T-083 harness while C001-T-083 is finished; any further defect is raised before C001-T-087 and C001-T-106 start.
+  2. Wait until they run — a defect, if any, is raised when C001-T-087 or C001-T-106 reaches them.
+- **Sources:** D-044 re-review, "Observation outside the reviewed set"
+- **Answer:** Measure before T-087 (Recommended)
+- **Extracted instructions:** none
+
+## Round 42 — 2026-12-05
+
+Defect D-045 (raised by the implementer from the ConPTY probe of C001-T-083).
+
+### Q-ctrlwindows-01 — How does the spec cover Windows for the "standard error holds no raw U+001B / U+0007" steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5
+- **Why it matters:** the ConPTY probe (C001-T-083, part (b)) showed that ConPTY adds raw control sequences of its own to every Windows terminal transcript (ESC[6n, ESC[?9001h, ESC[?1004h, the window title ending in a raw BEL, cursor moves in place of line feeds), so these steps cannot be observed on Windows as written; C001-T-087 and C001-T-106 hold the four scenarios.
+- **Options:**
+  1. @unix + Windows unit checks (Recommended) — the steps run on Linux and macOS; on Windows, the escape-module tests and a unit check with standard error captured to a writer assert no raw control byte; probe part (c) showed escaped text survives ConPTY.
+  2. Filter ConPTY's sequences — assert on the transcript minus a fixed list of ConPTY-added sequences; depends on the ConPTY version and could hide a sequence the binary wrote.
+  3. @unix + parity note only — no extra Windows check beyond the existing escape-module tests.
+- **Rejected:** keep the steps on Windows unchanged — the probe shows they cannot pass; capture standard error to a file on Windows inside the scenario — the scenarios test a terminal standard error, which is what the steps are about.
+- **Sources:** D-045; ConPTY probe of C001-T-083 (a2a3d48, docs/parity-notes.md); C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321, C001-REQ-1242; Q-ts1331windows-01, Q-restorewindows-01
+- **Answer:** @unix + Windows unit checks (Recommended)
+- **Extracted instructions:** none
+
+### Q-continuet084-01 — May the implementer continue with C001-T-084 and C001-T-085 while D-045 is revised?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** probe part (a) passed; the four scenarios of D-045 are planned only in C001-T-087 and C001-T-106; the implementer stopped before C001-T-084.
+- **Options:**
+  1. Yes, T-084 and T-085 (Recommended) — neither holds the four scenarios; C001-T-087 and C001-T-106 wait until the D-045 revision is approved (G2, G3).
+  2. Wait for the revision — the critical path idles for the revision's duration.
+- **Sources:** D-045 hand-off; C001-T-083 step 9 outcome rule
+- **Answer:** Yes, T-084 and T-085 (Recommended)
+- **Extracted instructions:** none
+
+## Round 43 — 2026-12-05
+
+Defects D-047 and D-048, found by the D-046 placement sweep of the 20-plan critic (CR-63, CR-65). Asked in the same round as 20-plan Round 15.
+
+### Q-ts1289exit-01 — C001-TS-1289 says a single-turn run interrupted with Ctrl+C exits with the failed-run status; C001-IF-004 and C001-T-088's check say 130. Which status holds?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** with `<F>` the scenario needs the exit mapping of C001-T-087, outside the closure of C001-T-088; an edge would lengthen the critical path from 40.5 to 44.5 days.
+- **Options:**
+  1. 130, as IF-004 says (Recommended) — only the scenario changes; no edge, no schedule change.
+  2. Failed-run status (1) — C001-IF-004 and check (5) change; edge C001-T-088 → C001-T-087; +4 days.
+- **Sources:** critic CR-63 (20-plan); D-047; C001-TS-1289, C001-IF-004, C001-T-088, C001-T-087
+- **Answer:** 130, as IF-004 says (Recommended)
+- **Extracted instructions:** none
+
+### Q-ts0823cli-01 — C001-TS-0823 has a CLI session save project, local and user permission updates, but the CLI saves only local updates (C001-REQ-1216). How should the scenario change?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** no task can build a CLI path saving project or user updates without contradicting C001-REQ-1216.
+- **Options:**
+  1. CLI run, local only (Recommended) — local updates through allow always over 3 turns; stays in C001-T-086; project and user saves keep SDK-level coverage (C001-TS-0795).
+  2. SDK run, all three — a permission callback replaces the CLI; an SDK-level test outside the CLI tasks.
+- **Sources:** critic CR-65 (20-plan); D-048; C001-TS-0823, C001-REQ-1216, C001-REQ-0757, C001-T-086
+- **Answer:** CLI run, local only (Recommended)
+- **Extracted instructions:** none
+
+## Round 44 — 2026-12-06
+
+Defect D-049, raised by the implementer of C001-T-085 (7325600).
+
+### Q-d049order-01 — The SDK asks for approval of two parallel Read calls at the same moment and the CLI serves them in arrival order; C001-TS-1296 expects the /etc/hosts prompt first, which no requirement says. How should this be settled?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (analysis in the conductor's message)
+- **Why it matters:** C001-T-085 cannot close, and C001-T-087, C001-T-106 and C001-T-086 wait on it.
+- **Options:**
+  1. Any order (Recommended) — only C001-TS-1296 changes; matches C001-REQ-1214 (arrival order).
+  2. SDK asks in call order — serialises parallel approvals; C001-IF-001 §8 and C001-REQ-0748 change, SDK code and a new task.
+  3. CLI sorts by position — the C001-IF-004 handler gets the call position; SDK and CLI code change.
+- **Rejected:** the CLI holds prompts until the earlier calls ask — it cannot know that a call auto-allowed by a rule will never ask.
+- **Sources:** D-049; C001-TS-1296, C001-REQ-1214, C001-REQ-0748, C001-IF-001 §8, C001-IF-004
+- **Answer:** Any order (Recommended)
+- **Extracted instructions:** none
+- **Applied to:** C001-TS-1296 (either order; files under the run's home so it runs on Windows) and C001-TS-1333 (same pair of prompts, either order).
+
+## Round 45 — 2026-12-06
+
+Scenario-wording sweep of the 22 open tasks (`.sdd/_notes/chg001-scenario-sweep-2026-12-06.md`), asked before this revision opened. Q-oraclebudget-01 and Q-oracleceiling-01 of the same rounds concern the plan and are logged in 20-plan.
+
+### Q-evalratio-01 — Which ratio decides C001-NFR-016 and C001-DOD-031?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (critic SW-C-01)
+- **Why it matters:** the NFR-016 metric line (count ratio) and its threshold line and C001-DOD-031 (share of the oracle's scenarios) give different verdicts; C001-T-111 must compute one number.
+- **Options:**
+  1. Share of oracle's (Recommended) — matches the threshold line and DOD-031; cannot exceed 100 %; only the metric line changes.
+  2. Count ratio — matches the metric line and C001-T-111; a runtime success where the oracle fails can offset a miss.
+- **Rejected:** both must reach 80 % — doubles the criterion; agreement over the union — penalises runtime successes, not intended.
+- **Sources:** SW-C-01; C001-NFR-016, C001-DOD-031, C001-T-111
+- **Answer:** Share of oracle's (Recommended)
+- **Extracted instructions:** none
+
+### Q-panichook-01 — C001-TS-01090 row "boom": the panic hook also counts the handler's own panic. Which wording?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** as written the row cannot pass on any platform (SW-B-14, blocker).
+- **Options:**
+  1. Hook ignores boom (Recommended) — every other panic still counts.
+  2. Expect count 1 — a runtime panic would hide behind the 1.
+- **Sources:** SW-B-14; C001-TS-01090, C001-T-094
+- **Answer:** Hook ignores boom (Recommended)
+- **Extracted instructions:** none
+
+### Q-maxturnszero-01 — C001-TS-01090 row "max_turns 0" expects a stream, but C001-REQ-0135 rejects the options at build. What should the row state?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the row contradicts C001-REQ-0135 and C001-TS-01066 (SW-B-15).
+- **Options:**
+  1. Build error, 0 panics (Recommended) — matches C001-REQ-0135, keeps a no-panic check.
+  2. Remove the row — the no-panic check for this input is lost.
+- **Sources:** SW-B-15; C001-TS-01090, C001-REQ-0135, C001-TS-01066
+- **Answer:** Build error, 0 panics (Recommended)
+- **Extracted instructions:** none
+
+### Q-helpertimeout-01 — C001-NFR-003 lists a key-helper timeout run, but no timeout exists (C001-REQ-0209 warns after 10 s). What should the canary method run?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-091 cannot build a run for a behaviour that does not exist (SW-B-06).
+- **Options:**
+  1. 11 s slow helper (Recommended) — scans the C001-REQ-0209 warning for the canary.
+  2. Drop the run — the warning output is never scanned.
+- **Sources:** SW-B-06; C001-NFR-003, C001-REQ-0209, C001-T-091
+- **Answer:** 11 s slow helper (Recommended)
+- **Extracted instructions:** none
+
+### Q-semverminor-01 — C001-TS-01042 expects cargo-semver-checks to "classify the change as minor", which the tool does not print; the probe is doc(hidden). How should the last step read?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the C001-T-095 assertion has no matching tool output (SW-B-18, SW-C-19, merged).
+- **Options:**
+  1. --release-type minor (Recommended) — no failure expected; probe variants visible under the probe cfg.
+  2. Drop the clause — only the fixture compile check remains.
+- **Sources:** SW-B-18, SW-C-19 (merged); C001-TS-01042, C001-T-095
+- **Answer:** --release-type minor (Recommended)
+- **Extracted instructions:** none
+
+## Round 46 — 2026-12-06
+
+### Q-msrvdrift-01 — C001-NFR-010 requires rust-version to equal stable minus 2 "at the time of the CI run". When should the equality be checked?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (critic SW-B-22)
+- **Why it matters:** the equality turns false at the next stable release (about 2026-12-24) with no code change.
+- **Options:**
+  1. At release (Recommended) — C001-T-095 records the dated equality in the release record; the msrv job tests the declared version.
+  2. In CI — always current; needs network access and a bump every six weeks.
+- **Rejected:** at most stable minus 2 — departs from constitution default NFR-D-01; keep the wording — fails after the next release.
+- **Sources:** SW-B-22; C001-NFR-010, C001-T-095
+- **Answer:** At release (Recommended)
+- **Extracted instructions:** none
+
+## Round 47 — 2026-12-06
+
+### Q-mixedcaseproxy-01 — On Windows `Http_Proxy` is the same variable as `HTTP_PROXY`, but the SDK reads only the all-upper and all-lower spellings. Keep this or match Windows?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** raised by the architect while applying SW-A-07 to C001-IF-014 §2; parity with the reference ("upper or lower case") against the OS behaviour.
+- **Options:**
+  1. Keep as built (Recommended) — matches the reference and the built code and tests; no change.
+  2. Match Windows — any spelling counts on Windows; changes C001-IF-014 §2 and the proxy code.
+- **Sources:** architect hand-back (SW-A-07); C001-IF-014 §2; test `proxy_other_variables_are_ignored`
+- **Answer:** Keep as built (Recommended)
+- **Extracted instructions:** none

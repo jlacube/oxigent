@@ -248,3 +248,280 @@ Plan critic finding CR-23 (revision of 2026-12-02, `90-critic-report.md`).
 - **Sources:** plan critic CR-23; D-012, Q-bashredirsuggest-01, C001-REQ-0749, C001-T-101, C001-T-085
 - **Answer:** Before M-06 (Recommended)
 - **Extracted instructions:** none
+
+## Round 8 — 2026-12-05
+
+Defect D-042 (raised by the implementer on C001-T-079; plan revision of 2026-12-05).
+
+### Q-t079placement-01 — Where do the six C001-T-079 scenarios whose parts later tasks build run?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-079's `verified_by` holds C001-TS-1203, C001-TS-1205, C001-TS-1208, C001-TS-1292, C001-TS-1211 and the warning step of C001-TS-1306, whose parts C001-T-081, C001-T-084 and C001-T-087 build outside its `depends_on` closure (60-test-plan.md placement rule); C001-T-079 is blocked and every later C001-M-06 task except C001-T-082 depends on it.
+- **Options:**
+  1. Move all six (Recommended) — C001-TS-1203 to C001-T-081, C001-TS-1205 and C001-TS-1208 to C001-T-084, C001-TS-1292, C001-TS-1211 and the warning step of C001-TS-1306 to C001-T-087, as extensions of C001-TC-080; nothing of C001-T-087's stderr sink moves.
+  2. Minimal warning writer — C001-T-079 builds a small stderr warning writer so C001-TS-1211 and the C001-TS-1306 warning stay; only four move, but a slice of C001-REQ-1232 is built early.
+- **Sources:** D-042; C001-T-079, C001-T-081, C001-T-084, C001-T-087, C001-TC-080
+- **Answer:** Move all six (Recommended)
+- **Extracted instructions:** none
+
+### Q-connectorrecords-01 — May C001-TS-1322 and C001-TS-1323 observe the connector fact through the proxy's request count?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** the scenarios say "the test connector records …", but the CLI binary runs in its own process, so its connector records cannot be read from the test; the implementer asserts the same fact through the proxy (1 request on the proxy rows, 0 on the direct rows).
+- **Options:**
+  1. Accept proxy count (Recommended) — same fact, recorded in the C001-T-079 report and the C001-TC-080 note; no ADR or spec change.
+  2. Add a record-file field — the binary writes its records to a file named in the test-connector table; amends C001-ADR-009 point 6 and adds work to C001-T-079.
+- **Rejected:** reword the Then steps of C001-TS-1322 and C001-TS-1323 in a spec revision — a G2 revision for wording only, while the asserted fact is the same; run those scenarios in-process through the SDK instead of the binary — they are CLI scenarios and would no longer cover the CLI path.
+- **Sources:** D-042 hand-off notes 1 and 2; C001-ADR-009 point 6
+- **Answer:** Accept proxy count (Recommended)
+- **Extracted instructions:** none
+
+## Round 9 — 2026-12-05
+
+Planner hand-back on D-042 (sizing rule of `10-strategy.md` §6).
+
+### Q-t087size-01 — Keep C001-T-087 as one task at 26 scenario entries, or split it now?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** after D-042, C001-T-087 lists 25 whole scenarios plus the warning step of C001-TS-1306, above the 24-scenario split threshold of the sizing rule; a split adds a task, edges and about 0.5 to 1 person-day.
+- **Options:**
+  1. Keep one L task (Recommended) — the added scenarios assert the error report, warning sink and exit codes that C001-T-087 builds anyway; as Q-t134size-01, stop at a commit boundary and split off the remaining test cases if its 2 days run out.
+  2. Split C001-T-087 now — follows the rule literally; a new task ID, edges and another G3 item.
+- **Sources:** planner hand-back (D-042); Q-t079placement-01, Q-t134size-01, C001-T-087, C001-RISK-031
+- **Answer:** Keep one L task (Recommended)
+- **Extracted instructions:** none
+
+## Round 10 — 2026-12-05
+
+Plan critic finding CR-49 (D-042 re-review, `90-critic-report.md`).
+
+### Q-clidenials-01 — Where are the "result lists … permission denial" steps of C001-TS-1209 and C001-TS-1210 checked?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** only the `json` output built by C001-T-081 shows the result's denial list; C001-T-079's tests check error tool results instead, so reporting C001-T-079 done as built would count two steps no CLI test asserts (CR-49).
+- **Options:**
+  1. Move both to T-081 (Recommended) — placement rule and the C001-TS-1259 precedent; C001-T-081 adds `json` runs reading `permission_denials` to the tests already written; C001-T-079 done with 17 scenarios, C001-T-081 at 17 and still L.
+  2. Accept tool-result check — C001-T-079 done now; the error tool result (or the created file) stands for the denial list, first checked on the CLI by C001-TS-1259.
+- **Sources:** critic CR-49; C001-T-079, C001-T-081, C001-TC-080, C001-TS-1209, C001-TS-1210, C001-TS-1259, Q-connectorrecords-01
+- **Answer:** Move both to T-081 (Recommended)
+- **Extracted instructions:** none
+
+## Round 11 — 2026-12-05
+
+Defect D-043 (raised by the implementer on C001-T-081); asked with 10-spec questions-log Round 40.
+
+### Q-t081placement-01 — Where do the four C001-T-081 scenarios whose steps need later tasks run?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-081 (C001-TC-083, `cli_json.rs`) holds C001-TS-1216 (line-based conversation, C001-T-084), C001-TS-1224 (terminal permission prompt, C001-T-085) and the standard-error steps of C001-TS-1215 and C001-TS-1223 (error report and warning sink, C001-T-087), outside its `depends_on` closure (placement rule of `60-test-plan.md`); C001-T-081 is blocked.
+- **Options:**
+  1. Move as proposed (Recommended) — C001-TS-1216 to C001-T-084, C001-TS-1224 to C001-T-085, the standard-error steps of C001-TS-1215 and C001-TS-1223 to C001-T-087, all as C001-TC-083 extensions in `cli_json.rs`; C001-T-081 keeps the rest and is accepted as built.
+  2. Keep, check stdout only — the standard-error and terminal steps stay untested at CLI level.
+- **Sources:** D-043; C001-T-081, C001-T-084, C001-T-085, C001-T-087, C001-TC-083; precedent D-042 (Rounds 8 and 10)
+- **Answer:** Move as proposed (Recommended)
+- **Extracted instructions:** none
+
+## Round 12 — 2026-12-05
+
+Planner and test-designer hand-backs of the D-043 and D-044 plan revision.
+
+### Q-ctrlmeasureprobe-01 — How does the Windows ConPTY measurement of Q-ctrlwindowsmeasure-01 run, given that none of C001-TS-1301, C001-TS-1302, C001-TS-1320 or C001-TS-1321 can run as written in C001-T-083?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** their standard-error parts are built by C001-T-085 and C001-T-087; as planned, C001-T-083 could not carry out the measurement and would stall.
+- **Options:**
+  1. Probe in T-083 (Recommended) — C001-T-083 runs the C001-TS-1321 setup on the binary as built under its Windows pty harness (a usage error writes escaped text to a terminal standard error) and records whether standard output is captured apart from the terminal, the raw bytes ConPTY adds, and whether escaped text survives; same timing, not a scenario as written.
+  2. Run TS-1302 at T-085 — the first scenario runnable as written; later than decided and adds work to a critical-path task.
+- **Sources:** test-designer hand-back; Q-ctrlwindowsmeasure-01, D-044, C001-TC-084, C001-T-083
+- **Answer:** Probe in T-083 (Recommended)
+- **Extracted instructions:** none
+
+### Q-ts1215exit-01 — Does the exit-status step (`<F>`) of C001-TS-1215 move to C001-T-087 with its standard-error step?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-T-087 builds the exit-code mapping (the reason C001-TS-1292 moved under D-042); Q-t081placement-01 named only the standard-error steps.
+- **Options:**
+  1. Move it to T-087 (Recommended) — placement rule; C001-T-081 keeps only the json/stdout step of C001-TS-1215.
+  2. Keep it in T-081 — only if it already passes as built in e48a65e.
+- **Sources:** test-designer hand-back; D-043, C001-TS-1215, C001-T-081, C001-T-087
+- **Answer:** Move it to T-087 (Recommended)
+- **Extracted instructions:** none
+
+### Q-t087size-02 — Keep C001-T-087 as one task at 28 entries plus one Windows unit check?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** Q-t087size-01 kept it one L task at 26 entries; D-043 and the D-044 check (5) part add more, above the 24-scenario split threshold.
+- **Options:**
+  1. Keep one L task (Recommended) — the added entries assert code C001-T-087 builds anyway; the overrun rule of C001-RISK-031 still applies.
+  2. Split it now — a follow-up task, a new ID, edges and about 0.5 to 1 person-day.
+- **Sources:** planner and test-designer hand-backs; Q-t087size-01, C001-RISK-031
+- **Answer:** Keep one L task (Recommended)
+- **Extracted instructions:** none
+
+## Round 13 — 2026-12-05
+
+D-046, raised by the implementer on C001-T-084; fifth placement defect of the same class (D-004, D-016, D-042, D-043).
+
+### Q-d046sweep-01 — How should D-046 be resolved?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-084 lists C001-TS-1310, C001-TS-1314 and C001-TS-1324, whose parts come from C001-T-085, C001-T-086 and C001-T-106, which depend on C001-T-084; every remaining C001-M-06 task waits on it, and each placement fix so far looked only at the reported task.
+- **Options:**
+  1. Sweep, then one fix (Recommended) — check every scenario of the open tasks against its task's depends_on closure, then fix D-046 and every other finding in one plan revision and one gate.
+  2. Move the three only — the implementer's proposal; quickest, but the same fault may remain in C001-T-085 to C001-T-088.
+- **Sources:** implementer report 2026-12-05 22:45; D-046, C001-T-084
+- **Answer:** Sweep, then one fix (Recommended)
+- **Extracted instructions:** none
+
+### Q-errreport084-01 — Is the ERR-CLI-006 error report built in C001-T-084 for C001-REQ-1213 and C001-TS-1233 acceptable, with C001-T-087 reusing it for single-turn runs?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the plan gives the C001-REQ-1232 format to C001-T-087; C001-T-084 needed it first for the conversation.
+- **Options:**
+  1. Accept as built (Recommended) — the revision records that C001-T-084 builds the report and C001-T-087 reuses it.
+  2. Move it to C001-T-087 — C001-TS-1233 moves too; C001-T-087 grows further.
+- **Sources:** implementer report 2026-12-05 22:45; C001-T-084, C001-T-087
+- **Answer:** Accept as built (Recommended)
+- **Extracted instructions:** none
+
+## Round 14 — 2026-12-05
+
+How to stop the placement defect class (P-01: "anything we can do to fix the tasks thinggy").
+
+### Q-needscolumn-01 — Should each test row in 20-plan/60-test-plan.md list every requirement its steps use, so that placement becomes a simple lookup?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** placement follows the scenario's own requirement; steps that use other requirements (for example C001-TS-1314 rows needing C001-REQ-1214) are recorded nowhere, so neither lint nor the critic can see them.
+- **Options:**
+  1. Add it in this revision (Recommended) — the test designer fills it in for the scenarios of the open tasks during the D-046 fix; the critic and G3 check placement against it.
+  2. No, sweep only — the same fault can come back.
+- **Sources:** conductor analysis of D-004, D-016, D-042, D-043, D-046
+- **Answer:** Add it in this revision (Recommended)
+- **Extracted instructions:** none
+
+### Q-pluginproposal-01 — Should the conductor write a proposal for the architect plugin (a placement check in the sdd tool, plus an always-on placement check in the critic's plan review)?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the plugin is outside this repository; a proposal lets P-01 make the check automatic for future changes.
+- **Options:**
+  1. Write the proposal (Recommended) — one short note under .sdd/.
+  2. Not now — fix this change only.
+- **Sources:** conductor analysis
+- **Answer:** Write the proposal (Recommended)
+- **Extracted instructions:** none
+
+## Round 15 — 2026-12-05
+
+Findings of the D-046 placement sweep (critic CR-59 to CR-67). Q-ts1289exit-01 and Q-ts0823cli-01 of the same round are spec questions, logged in 10-spec questions-log Round 43.
+
+### Q-connectorrecords-02 — How do C001-TS-1236 and C001-TS-1249 (and the CLI variant of C001-T-092) observe that the CLI binary makes no connection?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (as Q-connectorrecords-01)
+- **Why it matters:** the binary runs in its own process, so its connector records cannot be read from the test; C001-T-085 and C001-T-086 would stall as C001-T-079 did (critic CR-66).
+- **Options:**
+  1. Local recording server (Recommended) — the test-connector table routes the host to a local server that counts accepted connections (0 expected); same approach as the accepted proxy count; no spec or ADR change.
+  2. Record-file field — the binary writes its records to a file named in the test-connector table; amends C001-ADR-009 point 6, adds work before C001-T-085.
+- **Rejected:** reword the Then steps in a spec revision — wording only, same fact; run in-process through the SDK — would no longer cover the CLI path.
+- **Sources:** critic CR-66; C001-TS-1236, C001-TS-1249, C001-T-092; Q-connectorrecords-01
+- **Answer:** Local recording server (Recommended)
+- **Extracted instructions:** none
+
+### Q-t086edge-01 — Should C001-T-086 depend on C001-T-087, so that C001-TS-1247, 1249, 1300 and 1319 have the standard-error warning sink?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the sink is built by C001-T-087, outside the closure of C001-T-086 (critic CR-62).
+- **Options:**
+  1. Add the dependency (Recommended) — acyclic; off the critical path; the scenarios stay in C001-T-086.
+  2. Move the four to T-087 — C001-T-087 from 28 to 32 entries, past Q-t087size-02.
+- **Sources:** critic CR-62; C001-T-086, C001-T-087
+- **Answer:** Add the dependency (Recommended)
+- **Extracted instructions:** none
+
+## Round 16 — 2026-12-06
+
+Findings of the D-046 to D-048 re-review (plan critic CR-68 to CR-73, spec critic CR-113 to CR-117).
+
+### Q-t084step3-01 — C001-T-084 (b87b7a5) lacks the queue hook and the prompt-answer bypass of its step 3, which C001-T-085, C001-T-086 and C001-T-106 rely on. Where does that work go?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** on Linux and macOS, a prompt's answer would land in the type-ahead queue and be sent as a message (C001-REQ-1245); no open task's Targets name the work (critic CR-68).
+- **Options:**
+  1. Finish it in T-084 (Recommended) — C001-T-084 stays open until step 3 is built in input.rs and conversation.rs with module-level tests on both platforms.
+  2. Move it to T-085 — C001-T-084 reported done now; C001-T-085 takes the work and C001-REQ-1245.
+- **Sources:** critic CR-68; C001-T-084, C001-T-085
+- **Answer:** Finish it in T-084 (Recommended)
+- **Extracted instructions:** none
+
+### Q-minorfixes-01 — Fix the ten minor findings (spec CR-113 to CR-117, plan CR-70 to CR-73 and note 4) in this revision, before the gates?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** they are wording and reference fixes; leaving them open carries them to a later revision.
+- **Options:**
+  1. Fix all now (Recommended) — one more author pass; the conductor verifies the changes instead of another critic run.
+  2. Fix only the majors — minors stay open in the critic reports.
+- **Sources:** critic CR-68 to CR-73, CR-113 to CR-117
+- **Answer:** Fix all now (Recommended)
+- **Extracted instructions:** none
+
+## Round 17 — 2026-12-06
+
+Scenario-wording sweep of the 22 open tasks (`.sdd/_notes/chg001-scenario-sweep-2026-12-06.md`), asked before this revision opened; the spec questions of the same rounds are in 10-spec Rounds 45 to 47.
+
+### Q-oraclebudget-01 — What spend ceiling applies to the real-API runs of C001-M-07, and does the oracle side bill the API key or the operator's Claude subscription?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-RISK-015 triggers on spend "P-01 accepts" but no value exists; the runners need a ceiling and a stop rule (SW-C-02).
+- **Options:**
+  1. Ceiling, both on key (Recommended) — both sides on the API key; cost estimate before each dispatch; stop at the ceiling.
+  2. Oracle on subscription — roughly halves API spend; another credential path, stated in the parity notes.
+  3. No ceiling — spend recorded per run; credit may run out before C001-T-112.
+- **Sources:** SW-C-02; C001-RISK-015, C001-NFR-016, C001-T-096, C001-T-097, C001-T-112
+- **Answer:** Ceiling, both on key (Recommended)
+- **Extracted instructions:** none
+
+### Q-oracleceiling-01 — Which ceiling should the C001-M-07 runners stop at?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** sets the value of the Q-oraclebudget-01 ceiling and of the C001-RISK-015 trigger.
+- **Options:**
+  1. $80 total (Recommended) — about $20 of the $100 credit kept as a reserve; one shared ceiling for all runners.
+  2. All credit left — most room; nothing left for a later smoke test.
+  3. $50 total — keeps half; may stop the evaluation or the C001-T-112 rework early.
+- **Sources:** SW-C-02; C001-RISK-015
+- **Answer:** $80 total (Recommended)
+- **Extracted instructions:** none
+
+## Round 18 — 2026-12-06
+
+Plan critic CR-74 (scenario-sweep re-review) and defect D-050 (implementer, 0c42371).
+
+### Q-sweepcli-01 — Who updates the done CLI tests to the CAP-12 scenarios revised at G2 (065fd8e) and builds the harness rules (canonical `<home>`, default "OK" answer)?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** no task's Targets hold this work, so the C001-M-06 exit cannot be met as planned (CR-74).
+- **Options:**
+  1. One new M-06 task (Recommended) — after C001-T-085, T-086, T-087 and T-106; done tasks keep their reports; 0.5 to 1 day, off the critical path.
+  2. Reopen T-085 and T-087 — no new task; two done tasks reopen.
+- **Sources:** critic CR-74; C001-T-085, C001-T-086, C001-T-087, C001-T-106, C001-TC-079
+- **Answer:** One new M-06 task (Recommended)
+- **Extracted instructions:** none
+
+### Q-d050-01 — C001-TS-1302 and C001-TS-1328 cannot be driven from oxigent-it (no CLI library target); the implementer built them as cfg(unix) handler unit tests with a writer capture. How is D-050 settled?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-086 and C001-T-106 are blocked on D-050.
+- **Options:**
+  1. Accept as built (Recommended) — the plan names the unit tests in `prompts/permission.rs` and `prompts/trust.rs`; same pattern as the D-045 fix; no code change.
+  2. Add a CLI library target — restructures the CLI crate and its tests.
+- **Sources:** D-050; C001-TS-1302, C001-TS-1328, C001-T-086, C001-T-106
+- **Answer:** Accept as built (Recommended)
+- **Extracted instructions:** none
+
+## Round 19 — 2026-12-06
+
+Defect D-051 (implementer, 93d63ee).
+
+### Q-d051-01 — The slow-tests job of C001-T-102 runs every ignored test, so it also runs the two real-API smoke tests of C001-T-105, which fail without a key on the three platforms and block the C001-M-06 exit criterion. Which fix should the plan revision specify?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the M-06 exit criterion (latest slow-tests green, 75-rollout step 1) cannot be met; nothing is spent (the tests fail at the key check).
+- **Options:**
+  1. Skip real_api_ (Recommended) — slow-tests runs with `--skip real_api_`, and the plan adds a rule that every real-API test name starts with `real_api_`; one CI line, the smoke tests stay as they are, and M-07's oracle tests follow the same rule.
+  2. Cargo feature gate — the real-API tests compile only with a `real-api` feature, which api-smoke enables; changes T-105's test file and workflow, and M-07 needs the same feature.
+  3. Return early without key — smallest code change, but an api-smoke run with a missing secret would show green while testing nothing.
+- **Sources:** D-051; C001-T-102, C001-T-105, 60-test-plan §7
+- **Answer:** Skip real_api_ (Recommended)
+- **Extracted instructions:** none
+
+## Round 20 — 2026-12-06
+
+Test-designer question raised by the D-051 revision.
+
+### Q-slownfr-01 — The slow-tests job also runs the #[ignore = "nfr"] loops (the 200-run loop of C001-TS-0906 today; the loops of C001-T-090 and C001-T-093 in M-07) in a debug build. Should slow-tests skip them too?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the loops are timed for the release build of the nfr job; in a debug build the 1000 ms threshold of C001-TC-092 may fail in slow-tests and block a milestone tag, as D-051 did.
+- **Options:**
+  1. Second rule nfr_loop (Recommended) — every NFR loop test name contains nfr_loop and slow-tests adds --skip nfr_loop; C001-T-138 renames the TS-0906 loop test and adjusts the nfr job filter in ci.yml.
+  2. Keep as built — C001-T-090 and C001-T-093 must show their loops also pass in a debug build, or a defect is raised when they land.
+- **Sources:** D-051, Q-d051-01, C001-T-102, C001-T-090, C001-T-093, C001-TC-092, C001-TC-096
+- **Answer:** Second rule nfr_loop (Recommended)
+- **Extracted instructions:** none

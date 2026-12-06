@@ -23,8 +23,8 @@ report: { commit: null, completed_at: null, notes: null }
 Produce the review-record evidence of the change and finish the user-facing records: logging and
 diagnostic sites emit no secret (C001-DOD-017); no telemetry or update check (C001-DOD-021);
 subprocesses only for the Bash tool and the key helper (C001-DOD-032); extensible enums and the
-error enum's traits (C001-DOD-033); the model table against Anthropic's pages on the release date
-(C001-DOD-035); prompts and descriptions written from scratch with versions (C001-DOD-036); the
+error enum's traits (C001-DOD-033); the model table against Anthropic's pages within the window of
+C001-DOD-035; prompts and descriptions written from scratch with versions (C001-DOD-036); the
 CHANGELOG entry (DOD-G-05) and the parity notes (DOD-G-07). Each review is done by a reviewer other
 than the implementer.
 
@@ -47,7 +47,7 @@ than the implementer.
 1. List every logging and diagnostic site with a grep of the sink calls; review each for secret values.
 2. Review the dependency graph for telemetry or update checks and the code for subprocess starts.
 3. Review the public API of `oxigent` and `oxigent-protocol` (rustdoc JSON) for `#[non_exhaustive]` and error traits.
-4. Check the model table against Anthropic's published pages on the release date.
+4. Check the model table against Anthropic's published pages at most 7 days before the `v0.1.0-alpha.7` tag, as C001-DOD-035 states; the C001-M-07 release procedure re-checks the review date at tagging (`75-rollout.md`).
 5. Review prompt and description texts for copied text; confirm version identifiers.
 6. Write the CHANGELOG entry and finish the parity notes; run `sdd trace 001` for DOD-G-06.
 

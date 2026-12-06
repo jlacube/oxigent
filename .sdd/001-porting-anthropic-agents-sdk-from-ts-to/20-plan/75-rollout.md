@@ -108,6 +108,86 @@ separate tag is needed. Its CHANGELOG section and milestone report name these po
 
 The milestone report also states whether D-016, D-017 and D-018 are closed.
 
+### C001-M-06 pre-release (`v0.1.0-alpha.6`)
+
+Steps 1 to 5 above apply, with the C001-M-06 exit of `10-strategy.md` §3 in step 1.
+
+**Order of the last steps (D-051, Q-d051-01, Q-slownfr-01).** Steps 2 and 3 are done
+(0fcc8bc, on the milestone branch). C001-T-138 comes next, before the step 1 check: the
+`slow-tests` job then runs
+`cargo test --workspace --no-fail-fast -- --ignored --skip real_api_ --skip nfr_loop`, and the
+200-run loop of C001-TS-0906 runs in `nfr` under its `nfr_loop` name. For this tag the step 1 check
+reads the milestone branch before the merge, not the head of the main branch: its latest
+`slow-tests` run is the run that C001-T-138 dispatched on the milestone branch, or a later one
+there, green on the three platforms with C001-TS-0506, C001-TS-0508 and C001-TS-0631 passed and no
+`real_api_` or `nfr_loop` test run; its latest `nfr` run is the `nfr` run that C001-T-138
+dispatched there, or a later one, green on the three platforms with the renamed loop. The weekly
+`slow-tests` runs on `main` still use the old command until #11 merges, so they stay red, as
+expected, and do not count for this check. Only then is the milestone pull request (#11) merged and
+the tag `v0.1.0-alpha.6` created (step 4). C001-T-138 changes no shipped behaviour, so the
+CHANGELOG section of step 3 needs no entry for it.
+
+In step 3, the CHANGELOG section of `0.1.0-alpha.6` names, besides the CLI app itself:
+- **The changed compaction order (Q-compactorder-01, 10-spec questions-log Round 40).** In a
+  compaction, the status message with the cleared status now comes before the compact-boundary
+  message; `v0.1.0-alpha.5` wrote the boundary first. The fix was made in the module of C001-T-074
+  by a commit of C001-T-081 (e48a65e), as C001-TS-1219 states. It is a changed behaviour of a
+  C001-M-05 feature, so the entry names both orders.
+- **How C001-REQ-1248 is evidenced on Windows (D-044).** The restore-sequence scenarios run on
+  Linux and macOS only. On Windows, the unit-level checks (4) and (5) of the note under
+  C001-TS-1332 stand in for them (C001-DOD-037). The same point goes into `docs/parity-notes.md`,
+  with the outcome of the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01,
+  Q-ctrlmeasureprobe-01).
+- **How C001-REQ-1242 is evidenced on Windows (D-045).** The ConPTY probe of C001-T-083
+  (a2a3d48) passed parts (a) and (c); part (b) showed that ConPTY adds raw control sequences of its
+  own to every Windows terminal transcript, and raised D-045. So C001-TS-1301, C001-TS-1302,
+  C001-TS-1320 and C001-TS-1321 run on Linux and macOS only. On Windows, the escaping check of the
+  note under C001-TS-1321 (unit level, standard error captured by a writer; C001-T-086, C001-T-087
+  and C001-T-106), the escape-module tests of C001-TC-084 and C001-TS-1304 stand in for them
+  (Q-ctrlwindows-01; C001-DOD-037). The same point goes into `docs/parity-notes.md` beside the
+  probe record.
+- **The turn-start proxy merge on Windows (C001-T-136).** On Windows, a proxy variable re-applied
+  at a turn start now replaces a host variable whose name differs only in letter case (a reloaded
+  `HTTPS_PROXY` over a host `https_proxy`), as at session start (C001-REQ-0836, C001-IF-014 §2).
+  `v0.1.0-alpha.5` kept the host value in that case. Likewise on Windows, the `env` key of a higher settings
+  layer now removes the entries of lower layers whose names differ only in letter case (plan
+  critic CR-78). It is a changed behaviour of a C001-M-03 feature, found by the scenario sweep of
+  2026-12-06.
+
+The milestone report of step 5 states that D-043, D-044 and D-045 are closed. It names D-045 as
+the defect that the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01)
+raised, with its answer (Q-ctrlwindows-01, spec G2 cabdf92). It also states that D-050 is closed:
+C001-TS-1302 and C001-TS-1328 run as handler unit tests (Q-d050-01; `handoff.md`, rule "Handler
+tests of D-050"), and that D-051 is closed (C001-T-138). C001-RB-001 applies to this tag as to any
+other.
+
+### C001-M-07 pre-release (`v0.1.0-alpha.7`)
+
+Steps 1 to 5 above apply, with the C001-M-07 exit of `10-strategy.md` §3 in step 1, and these
+dated checks (spec G2 065fd8e; scenario sweep 2026-12-06):
+
+- **Preparation day** (steps 1 to 3): run `python3 scripts/ci/msrv_equality.py` (C001-T-095) and
+  write its dated line in `docs/release-record.md`: every `rust-version` equals the latest stable
+  Rust minus 2 releases (C001-NFR-010, C001-DOD-025). If it does not, raise the declared version
+  first, regenerate the compile-fail `.stderr` files under `tests/ui/`
+  (`crates/oxigent-it/tests/ui/compile_fail/`, `crates/oxigent/tests/ui/`) on the new declared
+  toolchain on Linux, which the `msrv` job compares (C001-T-095, plan critic CR-76), let the `msrv`
+  job pass on it, then record the check. The same applies on the tag day when the declared version
+  is raised.
+- **Tag day** (step 4, before the tag): run the check again and write a second dated line. If a
+  stable Rust release came out in between and the check fails, do not tag: raise the declared
+  version, let the `msrv` job pass and record both checks again. Confirm that the model-table
+  review of C001-T-099 is at most 7 days old; if it is older, repeat it before the tag
+  (C001-DOD-035).
+- **Real-API spend:** the milestone report names the recorded spend of the C001-M-07 real-API runs
+  against the shared $80 ceiling (`oracle/spend-ledger.md`, C001-T-096; C001-RISK-015), and any
+  partial report the ceiling caused.
+- **Evaluation result:** the report names the C001-DOD-031 outcome of C001-T-111 or C001-T-112, or
+  the open defect against C001-NFR-016 that P-01 decides at the implementation gate (C001-T-112
+  step 4; a waiver there, C001-T-101).
+
+C001-RB-001 applies to this tag as to any other.
+
 ## Feature flags
 
 Cargo features and runtime options that change shipped behaviour; their defaults are fixed by the

@@ -8,6 +8,77 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the `o
 
 ## [Unreleased]
 
+## [0.1.0-alpha.6] - 2026-12-06
+
+C001-M-06 pre-release: the `oxigent` command-line app (C001-IF-004), built on the public crates
+only, and a Windows fix of the turn-start proxy merge. No crate is published (`publish = false`).
+
+### Added
+
+- The `oxigent` binary (crate `oxigent-cli`): `oxigent [OPTIONS] [PROMPT]` with
+  `--output-format`, `--model`, `--permission-mode`, `--allow-bypass-permissions`,
+  `--allowed-tools`, `--disallowed-tools`, `--max-turns`, `--cwd`, `--continue`, `--resume`,
+  `--interactive`, `--help` and `--version`; an unknown or invalid flag is a usage error before
+  any request (C001-T-078).
+- Single-turn runs: a prompt argument runs one turn with the preset system prompt, the user,
+  project, local and saved-permission settings layers and the SDK's environment variables;
+  piped standard input without a prompt argument is the prompt (C001-T-079, C001-T-080).
+- Output formats `text` (the result text), `json` (one result object per turn) and `jsonl` (every
+  SDK message in order); standard output holds only the records in the JSON formats, and
+  warnings, errors and prompts go to standard error (C001-T-081).
+- A line-based conversation at a terminal, without a prompt argument or with `--interactive`:
+  end of input, the word `exit` or an interrupt at the input prompt ends it, a failed turn keeps
+  it open, and lines typed while a turn runs become later turns in order (C001-T-084).
+- Approval prompts at the terminal: allow once, deny, or allow always when the permission engine
+  suggests an update, with the update shown first (`Saved for this folder if you answer a:`);
+  allow always saves the rule to the saved-permission file of the folder. Without a terminal a
+  call that needs approval is denied; concurrent approval requests are shown one at a time
+  (C001-T-085, C001-T-106).
+- The trust question for a folder whose project settings hold sensitive keys: `y` trusts and
+  remembers it; any other answer, end of input or no terminal does not trust it (C001-T-086).
+- Session flags `--continue` (the most recent session of the working directory; no session is
+  an error) and `--resume <SESSION_ID>`; exit statuses 0 (success), 1 (failed run), 2 (usage
+  error), 3 (SDK error before a run), 130 (interrupt) and 143 (termination); a report of each
+  error result and a `warning:` line for each SDK warning and withheld settings key on standard
+  error (C001-T-087).
+- Ctrl+C interrupts the running turn and returns to the input prompt (at the input prompt it
+  ends the conversation); a termination (SIGTERM, Ctrl+Break) cancels the query (C001-T-088).
+- Terminal safety: untrusted text on standard error (tool names, paths, rule text, API error
+  messages, settings keys) is escaped so it shows no raw control characters; input typed ahead of
+  a prompt is discarded with a notice; the restore sequence of C001-IF-004 is written before a
+  prompt and at exit when model text held a control character that triggers it (C001-T-082,
+  C001-T-083, C001-T-106).
+
+### Changed
+
+- **Compaction order (Q-compactorder-01).** In a compaction, the status message with the cleared
+  status now comes before the compact-boundary message; `0.1.0-alpha.5` wrote the compact-boundary
+  message first (C001-TS-1219; fixed in e48a65e).
+
+### Fixed
+
+- **Turn-start proxy merge on Windows (C001-T-136).** A proxy variable re-applied at a turn start
+  now replaces a host variable whose name differs only in letter case (a reloaded `HTTPS_PROXY`
+  over a host `https_proxy`), as at session start (C001-REQ-0836, C001-IF-014 §2);
+  `0.1.0-alpha.5` kept the host value in that case. Likewise on Windows, the `env` key of a higher
+  settings layer now removes the entries of lower layers whose names differ only in letter case
+  (plan critic CR-78). Linux and macOS compare names letter for letter, as before.
+
+### Notes
+
+- **C001-REQ-1248 on Windows (D-044).** The restore-sequence scenarios run on Linux and macOS
+  only; on Windows the unit-level checks (4) and (5) of the note under C001-TS-1332 stand in for
+  them (C001-DOD-037).
+- **C001-REQ-1242 on Windows (D-045).** The ConPTY probe of C001-T-083 (a2a3d48) showed that
+  ConPTY adds raw control sequences of its own to every Windows terminal transcript, so
+  C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 run on Linux and macOS only; on Windows
+  the unit-level escaping check of the note under C001-TS-1321 (C001-T-086, C001-T-087,
+  C001-T-106), the escape-module tests of C001-TC-084 and C001-TS-1304 stand in for them
+  (Q-ctrlwindows-01).
+- C001-TS-1302 and C001-TS-1328 run as unit tests of the permission and trust handlers on Linux and
+  macOS (D-050, Q-d050-01).
+- See `docs/parity-notes.md` (C001-CAP-12) for the documented differences.
+
 ## [0.1.0-alpha.5] - 2026-12-05
 
 C001-M-05 pre-release: sessions, system prompt, project context and client-side compaction, and

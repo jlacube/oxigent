@@ -10,8 +10,11 @@ use std::collections::BTreeMap;
 
 use crate::secret::Secret;
 
-/// Whether two variable names are the same variable on this platform.
-fn same(a: &str, b: &str) -> bool {
+/// Whether two variable names are the same variable on this platform: without regard to case on
+/// Windows, letter for letter elsewhere. The one name rule of the session environment, the
+/// settings merge and the turn-start reload (C001-T-136).
+#[must_use]
+pub fn same(a: &str, b: &str) -> bool {
     if cfg!(windows) {
         a.eq_ignore_ascii_case(b)
     } else {

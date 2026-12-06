@@ -25,14 +25,23 @@ against both sides and record every outcome as a match or a parity note. C001-TS
 `@slow`; its driver tolerates the length.
 
 - **Scenarios:** the 8 scenarios in `verified_by`; they extend C001-TC-099.
+- **Scenario sweep 2026-12-06:**
+  - SW-C-02: every dispatch goes through the cost estimate and the shared $80 ceiling of
+    C001-T-096; a run stopped by the ceiling leaves a partial report.
+  - SW-C-04: each driver names the tool call its scenario needs. The runner checks both
+    transcripts for it, with up to 2 retries per side, and records "precondition not reached" when
+    it is still missing.
+  - SW-C-08 (C001-TS-0637): both sides refuse a local page server, so the driver uses public HTTPS
+    URLs for the pdf and the png. The URLs and their content hashes on the day of the run are
+    recorded in the parity note.
 - **DoD:** C001-DOD-013 (part).
 
 ## Targets
 
 | Kind | Target | Change |
 |---|---|---|
-| add | `oracle/drivers/` › one driver per scenario in `verified_by` | Fixture repository, invocations, observable outcome |
-| modify | `docs/parity-notes.md` › outcome per scenario | Match or parity note with evidence |
+| add | `oracle/drivers/` › one driver per scenario in `verified_by` | Fixture repository, invocations, observable outcome, needed tool call; C001-TS-0637 with public HTTPS URLs |
+| modify | `docs/parity-notes.md` › outcome per scenario | Match, parity note or "precondition not reached" with evidence; the C001-TS-0637 URLs |
 
 ## Preconditions
 
@@ -40,9 +49,9 @@ against both sides and record every outcome as a match or a parity note. C001-TS
 
 ## Step outline (no production code)
 
-1. Write each driver; reuse fixture repositories where scenarios share one.
-2. Run each driver on both sides through the `oracle` workflow.
-3. Record each outcome; a difference that a requirement does not allow is a defect (`sdd defect add`), not a parity note.
+1. Write each driver; reuse fixture repositories where scenarios share one; name the needed tool call in each.
+2. Run each driver on both sides through the `oracle` workflow, within the shared ceiling.
+3. Record each outcome; a difference that a requirement does not allow is a defect (`sdd defect add`), not a parity note; "precondition not reached" is neither.
 
 ## Verification
 
@@ -52,4 +61,6 @@ against both sides and record every outcome as a match or a parity note. C001-TS
 
 - [ ] Every scenario in `verified_by` has a recorded outcome in `docs/parity-notes.md` (C001-DOD-013)
 - [ ] With C001-T-096 and C001-T-107, all 17 `@oracle` scenarios have a recorded outcome
+- [ ] The spend ledger holds every dispatch of this task
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported

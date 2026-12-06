@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: done
 depends_on: [C001-T-079]
 implements: [C001-REQ-1236, C001-REQ-1237, C001-REQ-1238]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1283, C001-TS-1284, C001-TS-1285, C001-TS-1286, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: []
 estimate: S
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: "53096e2", completed_at: 2026-12-05, notes: "src/stdin.rs bounded read (10 485 760 bytes, one more read so an endless stream ends; blank input is no text); piped text alone is the prompt, with an argument text + blank line + argument; above the limit ERR-CLI-004 'error: standard input exceeds 10 MiB' exit 3 before any request; cli_piped.rs TS-1283..1288 pass on 3 platforms (CI 47514045296); red: 5 of 6 failed on the T-079 binary (TS-1286 already passed: the prompt argument was used alone); invalid UTF-8 in piped input is decoded lossily (spec silent)" }
 ---
 
 # C001-T-080 — CLI piped input as the prompt

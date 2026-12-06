@@ -144,8 +144,12 @@ pub fn merge(
             if out.api_key_helper.is_none() {
                 out.api_key_helper.clone_from(&settings.api_key_helper);
             }
+            // A higher layer already holding the variable wins, its name compared by the
+            // session-environment rule (C001-T-136, CR-78).
             for (name, value) in &settings.env {
-                out.env.entry(name.clone()).or_insert_with(|| value.clone());
+                if !out.env.keys().any(|k| super::env::same(k, name)) {
+                    out.env.insert(name.clone(), value.clone());
+                }
             }
         }
         if out.block_reads.is_none() {
@@ -162,4 +166,38 @@ pub fn merge(
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn env_layer(name: &str, value: &str) -> LayerSettings {
+        LayerSettings {
+            env: BTreeMap::from([(name.to_owned(), value.to_owned())]),
+            ..LayerSettings::default()
+        }
+    }
+
+    /// C001-T-136 (plan critic CR-78): a higher layer's `env` entry and a lower layer's entry
+    /// whose name differs only in letter case are one variable on Windows.
+    #[test]
+    fn env_merge_of_names_that_differ_only_in_case() {
+        let layers = [
+            (Layer::UserSettings, env_layer("https_proxy", "A")),
+            (Layer::LocalSettings, env_layer("HTTPS_PROXY", "B")),
+        ];
+        let merged = merge(&layers, true, false, &Diagnostics::disabled());
+        let expected: Vec<(&str, &str)> = if cfg!(windows) {
+            vec![("HTTPS_PROXY", "B")]
+        } else {
+            vec![("HTTPS_PROXY", "B"), ("https_proxy", "A")]
+        };
+        let got: Vec<(&str, &str)> = merged
+            .env
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(got, expected);
+    }
 }

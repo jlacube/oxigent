@@ -23,6 +23,29 @@ test-connector = ["oxigent/test-connector"]
 [dependencies]
 oxigent.workspace = true
 oxigent-protocol.workspace = true
+# The parse step (C001-ADR-007, C001-T-078).
+lexopt.workspace = true
+# The app's own multi-thread runtime and the message stream (C001-T-079); the line reader's
+# channel, the select over stream, lines and the interrupt signal of the line-based conversation
+# (C001-T-084).
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "sync", "signal"] }
+futures-util.workspace = true
+# The tool input of the permission prompt as indented JSON (C001-T-085).
+serde_json.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+# tcflush of the terminal input queue before prompts (C001-ADR-010, C001-T-083).
+nix = { workspace = true, features = ["term"] }
+
+[target.'cfg(windows)'.dependencies]
+# Event-level drain of the console input buffer and the console-mode query of standard error
+# (C001-ADR-010, C001-T-083).
+crossterm_winapi.workspace = true
+winapi-util.workspace = true
+
+[dev-dependencies]
+# Property tests of the parse step (C001-T-078).
+proptest.workspace = true
 
 [lints]
 workspace = true

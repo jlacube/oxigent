@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: done
 depends_on: [C001-T-001, C001-T-011, C001-T-012, C001-T-103]
 implements: [C001-REQ-1201]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1201]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-027, C001-RISK-028]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 9deb4c6, completed_at: 2026-12-05, notes: "Harness in oxigent-it src/cli (CliRun, CliProcess, pty.rs on portable-pty =0.9.0 safe API, signals.rs, ctrl_c_preflight naming the inherited flag); cli-probe echo binary; oxigent built with test-connector into target/cli-test; cli_harness 11 self-tests pass on Linux, macOS, Windows (CI 47501773361, Windows step under pwsh 7.6); red before the module: E0432 unresolved oxigent_it::cli; locally from Git Bash the preflight fails naming the flag as ADR-011 rule 5 predicts; TS-1201 here is the harness half (binary runs without a terminal, exit captured), request assertions in T-079; nix 0.28 deny skip, cargo tree shows portable-pty->oxigent-it only; CI fix 9deb4c6: probe path from CARGO_BIN_EXE (build-dir layout)" }
 ---
 
 # C001-T-077 — PTY-based CLI test harness

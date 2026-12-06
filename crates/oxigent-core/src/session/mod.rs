@@ -1433,10 +1433,12 @@ impl Session {
             self.spec.session_id,
             CompactMetadata::new(CompactTrigger::Auto, pre_tokens),
         );
+        // The status is cleared first, then the boundary follows (C001-TS-1219: status
+        // "compacting", a status message without a status, then the compact-boundary message).
+        self.emit_status(None).await?;
         self.emit(Message::System(SystemMessage::CompactBoundary(message)))
             .await?;
         let written = self.flush_records().await;
-        self.emit_status(None).await?;
         if let Err(text) = written {
             self.state = TurnState::Ending;
             return Ok(Some(TurnOutcome {

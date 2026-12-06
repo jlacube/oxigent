@@ -59,7 +59,9 @@ acceptance scenario becomes an automated test as soon as its requirement is impl
 - **Oracle and evaluation stay opt-in.** `@oracle` scenarios (C001-T-096, C001-T-107, C001-T-108)
   and the C001-NFR-016 evaluation (C001-T-097, C001-T-109 to C001-T-112) run only in manual jobs with
   secrets; each functional task leaves its `@oracle` scenario to them. C001-T-112 is a time-boxed
-  prompt rework slot, used only when the evaluation falls short.
+  prompt rework slot, used only when the evaluation falls short. Every test that calls the real
+  Messages API follows the `handoff.md` rule "Real-API test names (D-051)", which keeps it out of
+  the `slow-tests` job (C001-T-138; Q-d051-01).
 
 ## 2. Sequencing rationale
 | Decision | Reason | Source |
@@ -99,7 +101,7 @@ milestone's exit. If this table and §8 disagree, §8 wins and the planner corre
 | C001-M-03 | Permissions, settings and workspace trust | The permission engine decides every call in the order of C001-REQ-0715; settings layers and trust apply; updates save atomically | C001-TC-029 to C001-TC-045 pass on the three platforms with their extensions of this milestone (C001-T-036 and C001-T-046 for C001-TC-029, with C001-TS-0809 and C001-TS-0837; C001-T-035 and C001-T-036 for C001-TC-030 and C001-TC-031; C001-T-036 for C001-TC-032 and C001-TC-033; C001-T-047 for C001-TC-034, with C001-TS-0831 and without the key-helper parts, which count in C001-M-04, and for C001-TC-044, with C001-TS-0798; C001-T-119 to C001-T-121 for C001-TC-035 to C001-TC-042, C001-T-119 with C001-TS-0608 and C001-TS-0609 for C001-TC-042; C001-T-046 for C001-TC-043, with C001-TS-0764, C001-TS-0788 and C001-TS-0794), and the C001-T-120 extension of C001-TC-005 passes; the `@case-insensitive-fs` blocks on Windows and macOS and the `@case-sensitive-fs` blocks on Linux, C001-TS-0714 and the root row of C001-TS-0721 in `test-linux-root`; built-in tools of the permission scenarios as stand-ins (`60-test-plan.md` §8 rule 3); the interim gate is removed | C001-T-031, C001-T-037, C001-T-038, C001-T-039, C001-T-040, C001-T-041, C001-T-042, C001-T-043, C001-T-045, C001-T-044, C001-T-032, C001-T-033, C001-T-034, C001-T-035, C001-T-036, C001-T-046, C001-T-119, C001-T-120, C001-T-121, C001-T-047 |
 | C001-M-04 | Built-in tools | The eight built-in tools are offered by default with their C001-IF-013 schemas | C001-TC-046 to C001-TC-067, C001-TC-102, C001-TC-104 and C001-TC-108 pass on the three platforms (C001-TS-0762 in C001-TC-059 included), each with its extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108); the C001-T-125 to C001-T-132 extensions of C001-TC-002, C001-TC-004, C001-TC-013 and C001-TC-022 (C001-T-125), C001-TC-008 (C001-T-126), C001-TC-012 (C001-T-127), C001-TC-014 (C001-T-128), C001-TC-016 (C001-T-132, C001-TS-01087 on Linux in the `doc` job) and C001-TC-035 (C001-T-129) pass; the C001-T-053 extension of C001-TC-045 (C001-TS-0856 and C001-TS-0857 with their Bash-output steps), the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 (the key-helper parts of C001-TS-0830, C001-TS-0832 and C001-TS-0848, with a real script helper) pass; C001-TC-047 and the shell-not-found runs pass in the job without Git Bash; C001-TC-051 and C001-TC-064 pass in the latest `slow-tests` run; the real-API WebSearch run of C001-T-065 is recorded or its defect raised; after the spec revision of 2026-12-02 (§4.4), before C001-M-05 starts: C001-T-018, C001-T-030, C001-T-046, C001-T-050 and C001-T-051 are done against the revised text, C001-T-125 to C001-T-132 are done with their scenarios passing on the three platforms (C001-TS-01087 on Linux), the `metadata` job's schema check passes with the revised `model-table.schema.json` copied by C001-T-126 and the revised `message.schema.json` copied by C001-T-125 (D-014), D-014 and D-015 are closed, and the pre-release `v0.1.0-alpha.4.1` is tagged (`75-rollout.md`) | C001-T-048, C001-T-049, C001-T-050, C001-T-051, C001-T-053, C001-T-052, C001-T-122, C001-T-054, C001-T-055, C001-T-056, C001-T-057, C001-T-058, C001-T-059, C001-T-060, C001-T-061, C001-T-062, C001-T-063, C001-T-064, C001-T-123, C001-T-065, C001-T-066, C001-T-125, C001-T-126, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132 |
 | C001-M-05 | Sessions, compaction and prompts | Sessions persist and resume; compaction works end to end; system prompt and project context are built | C001-TC-068 to C001-TC-077 pass in CI on the three platforms with their extensions of this milestone (C001-T-124 for C001-TC-074), and the C001-T-124 extension of C001-TC-024 passes. Before C001-M-06 starts, C001-T-133, C001-T-134 and C001-T-135 are done (§4.5): the spec revision for D-012, D-013 and D-019 to D-037 and its Round 39 revision for D-038 to D-041 are done with G2 and G3 approved again; the C001-T-133 extension of C001-TC-043 (C001-TS-07509 to C001-TS-07514, without the rows that C001-TC-112 runs) passes on the three platforms; C001-TC-109 to C001-TC-113 (C001-T-134, with the rows of C001-TS-0711, C001-TS-0712, C001-TS-0732, C001-TS-0747, C001-TS-07511 and C001-TS-07512 that `60-test-plan.md` §4 gives them) and C001-TC-114 to C001-TC-116 (C001-T-135) pass on their platforms, C001-TC-110 also in its release-build step of the `test` job; the C001-T-135 extension of C001-TC-039 (the two D-034 rows of C001-TS-0756) passes; C001-TS-0743 passes in C001-TC-037 with its rows 6 and 7 (C001-T-133, critic CR-93); C001-TS-0764, C001-TS-07504, C001-TS-07505 and C001-TS-07507 still pass; the report of C001-T-134 records the outcomes of the D-023 and D-031 confirmation runs (each shell named with its version; nesting kind and form × build × outcome), of the session-query format and `/cygdrive` check on `win-gb` (critic CR-36) and of the D-037 test-first check, and the analysis times of D-040 (8 nested `case` commands and 7 steps of `( case x in a) …;; esac )`, debug and release; C001-RISK-032), and the report of C001-T-135 the test-first run of C001-TS-07533; and the conductor has closed D-012, D-013 and D-019 to D-041 (Q-redirfix-01). For defects D-016 to D-018 (§4.4): C001-T-067 is done against the revised text, C001-TS-0909 and C001-TS-0946 pass in C001-TC-070, C001-TS-0906 passes there as its smoke run in the `test` job and with its 200 runs per platform in the latest `nfr` run (critic CR-32), the compaction-summary part of C001-TS-0908 passes in C001-T-074, and the conductor has closed D-016, D-017 and D-018 | C001-T-067, C001-T-068, C001-T-069, C001-T-070, C001-T-071, C001-T-072, C001-T-073, C001-T-074, C001-T-124, C001-T-075, C001-T-076, C001-T-133, C001-T-134, C001-T-135 |
-| C001-M-06 | CLI app | The `oxigent` binary meets C001-IF-004 on the public crates only | C001-TC-078 to C001-TC-090 pass against the binary through the PTY harness on the three platforms (C001-TS-0811 in C001-TC-080 and C001-TS-0823 in C001-TC-088 included; C001-TC-079, C001-TC-084 and C001-TC-085 with every extending task done, C001-TC-079 extended by C001-T-079, C001-T-081 and C001-T-087), the Windows leg of the `test` job starting `cargo test` from PowerShell (C001-ADR-011 rule 5), C001-TC-081 in the job without Git Bash; 100 % of the `json` and JSON-lines records validate (C001-DOD-026); the metadata check passes (C001-DOD-028) | C001-T-077, C001-T-078, C001-T-079, C001-T-080, C001-T-081, C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-106, C001-T-086, C001-T-087, C001-T-088 |
+| C001-M-06 | CLI app | The `oxigent` binary meets C001-IF-004 on the public crates only | C001-TC-078 to C001-TC-090 pass against the binary through the PTY harness on the three platforms (C001-TS-0811 in C001-TC-080 and C001-TS-0823 in C001-TC-088 included; C001-TC-079, C001-TC-084 and C001-TC-085 with every extending task done, C001-TC-079 extended by C001-T-079, C001-T-081 and C001-T-087; C001-TC-080 extended by C001-T-081, C001-T-084 and C001-T-087, and C001-TC-081 by C001-T-087, rule D-042 in `handoff.md`; C001-TC-083 extended by C001-T-084 (C001-TS-1216), C001-T-085 (C001-TS-1224), C001-T-087 (the standard-error steps of C001-TS-1215 and C001-TS-1223 and the exit-status step of C001-TS-1215) and C001-T-088 (the interrupted-turn run), rule D-043; C001-TC-086 extended by C001-T-085, C001-T-086 and C001-T-106, rule "Placement sweep" in `handoff.md`), the Windows leg of the `test` job starting `cargo test` from PowerShell (C001-ADR-011 rule 5), C001-TC-081 in the job without Git Bash; C001-TS-1326 to C001-TS-1331 and C001-TS-1333 on Linux and macOS (`@unix`, D-044), and on Windows checks (4) and (5) of the note under C001-TS-1332 passing in `win-gb` with every write point covered by C001-T-083, C001-T-084, C001-T-086, C001-T-087 (`<F>` and status 3), C001-T-088 and C001-T-106 (C001-DOD-037); C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 on Linux and macOS (`@unix`, D-045), and on Windows the escaping check of the note under C001-TS-1321 passing in `win-gb` with every input covered by C001-T-106 (C001-TS-1301, C001-TS-1302, C001-TS-1318), C001-T-086 (C001-TS-1303) and C001-T-087 (C001-TS-1320, C001-TS-1321) (C001-DOD-037); the ConPTY probe of C001-T-083 recorded (a2a3d48: parts (a) and (c) passed, part (b) raised D-045, answered by Q-ctrlwindows-01); 100 % of the `json` and JSON-lines records validate, the line-based and the interrupted-turn runs of C001-NFR-011 included (C001-DOD-026); the metadata check passes (C001-DOD-028); D-043 to D-048 closed; C001-T-136 done: the turn-start proxy merge follows the Windows name rule of C001-IF-014 §2, its unit tests pass on the three platforms and its regression test on Windows (C001-TC-045 extension); C001-TS-1302 and C001-TS-1328 pass as `#[cfg(unix)]` handler unit tests on Linux and macOS and D-050 is closed (Q-d050-01, `handoff.md` rule "Handler tests of D-050"); C001-T-137 done: the CLI harness sets the canonical `<home>` and answers end_turn "OK" after a run's script, and the 14 CAP-12 scenarios revised at G2 065fd8e that done tasks hold pass as revised on the three platforms (Q-sweepcli-01); C001-T-138 done before the merge of the milestone pull request and the tag: the `slow-tests` job skips every `real_api_` test (Q-d051-01) and every `nfr_loop` test (Q-slownfr-01), and a run dispatched on the milestone branch is green on the three platforms with C001-TS-0506, C001-TS-0508 and C001-TS-0631 passed and no real-API or NFR loop test run; the 200-run loop of C001-TS-0906 carries `nfr_loop` in its name, and a dispatched `nfr` run is green on the three platforms with it; D-051 is closed | C001-T-077, C001-T-078, C001-T-079, C001-T-080, C001-T-081, C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-106, C001-T-087, C001-T-086, C001-T-088, C001-T-136, C001-T-137, C001-T-138 |
 | C001-M-07 | Hardening, NFR evidence and release readiness | Every NFR and DoD item has its evidence | C001-TC-091 to C001-TC-101 have recorded evidence, C001-TC-092 with the Windows CLI variants run from PowerShell in ConPTY mode (C001-T-090); the C001-T-095 extension of C001-TC-003 (C001-TS-01055) passes; C001-DOD-013 to C001-DOD-036 each have recorded evidence; every library crate has ≥ 80 % line coverage; `sdd trace 001` shows every requirement traced to a passing test; the change is archived (C001-T-101) | C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-095, C001-T-096, C001-T-107, C001-T-108, C001-T-097, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-098, C001-T-099, C001-T-101 |
 
 ## 4. Spec-revision items (recorded by C001-T-100)
@@ -333,15 +335,17 @@ is an ADR choice like the others (plan critic CR-27). It passed the checks of th
 | Windows CTRL_BREAK_EVENT delivery without `unsafe` in the workspace | Win32-input-mode encoding of Ctrl+Break, or a safe crate API; if neither, stop (a test-only helper outside the workspace with a reviewed `unsafe` call needs a C001-CON-16 decision; otherwise the Windows termination scenarios run manually with a recorded result). **Outcome:** the win32-input-mode encoding works (first mechanism; no stop) | fallback; stop: P-01 | only if neither works | C001-T-077, C001-T-088, C001-T-090 |
 
 ## 6. Effort and calendar
-135 tasks: 16 S, 56 M, 63 L, about 190 person-days at S = ½ day, M = 1 day, L = 2 days. Under
+138 tasks: 18 S, 56 M, 64 L, about 193 person-days at S = ½ day, M = 1 day, L = 2 days. Under
 Q-staffing-01 one implementer builds the milestones strictly in sequence, so the calendar is the sum
-of the estimates: about 188 working days (C001-T-100's 2 days are spec-writer and planner effort;
+of the estimates: about 191 working days (C001-T-100's 2 days are spec-writer and planner effort;
 C001-T-112's 2 days are used only when the evaluation falls short). C001-T-100 has a calendar
 allowance of up to 5 working days for the spec critic review and the G2 and G3 re-approvals, of
 which C001-T-006 to C001-T-008 overlap 4; a longer wait adds directly to the calendar
 (C001-RISK-014). The spec revision for defects D-012, D-013 and D-019 to D-037 runs while C001-M-05
 is built. Only a wait for its re-approvals beyond the last other C001-M-05 task adds to the calendar
-(C001-RISK-029); an overrun of C001-T-134 or C001-T-135 adds too (C001-RISK-031).
+(C001-RISK-029); an overrun of C001-T-134, C001-T-135 or C001-T-087 adds too (C001-RISK-031).
+C001-T-134 and C001-T-135 finished within their estimates on 2026-12-05 (1e3b0b2, 377c966); the
+rule still applies to C001-T-087 in C001-M-06.
 
 **Sizing rule.** A task with up to 12 scenarios and ordinary implementation is at most M; 13 to 24
 scenarios, or a large implementation, is L; a task above 24 scenarios, or above 2 days for another
@@ -355,9 +359,9 @@ task, because the hand-off writes every scenario as a test first.
 | Permissions, settings and workspace trust | 20 | 2 | 8 | 10 | 29 |
 | Built-in tools | 29 | 6 | 8 | 15 | 41 |
 | Sessions, compaction and prompts | 14 | 0 | 6 | 8 | 22 |
-| CLI app | 13 | 2 | 5 | 6 | 18 |
-| Hardening, NFR evidence and release readiness | 18 | 1 | 12 | 5 | 22.5 |
-| Total | 135 | 16 | 56 | 63 | 190 |
+| CLI app | 16 | 4 | 6 | 6 | 20 |
+| Hardening, NFR evidence and release readiness | 18 | 1 | 11 | 6 | 23.5 |
+| Total | 138 | 18 | 56 | 64 | 193 |
 
 **History.** The first re-estimation after the plan review raised the figure from about 121 to
 151.5 person-days: tasks with more than 12 scenarios moved from M to L, C001-T-002, C001-T-096 and
@@ -452,5 +456,123 @@ the existing nesting scan and D-039 needs no code. The planner's judgement of 20
 "Size after Round 39") is that the split rule of C001-RISK-031 does not apply yet; the split line,
 if the 2 days run out, is the Windows block of the session query.
 
-The critical path of `40-work-breakdown.md` (39.5 days) shows the dependency chain only. Risks are
+The plan update for D-042 (20-plan questions-log Round 8, Q-t079placement-01; rule in
+`handoff.md`) moves six C001-T-079 scenarios to the tasks that build their parts and changes no
+estimate and no edge. C001-T-079 keeps L at 19 scenarios, built; C001-T-081 keeps L at 15 and
+C001-T-084 at 16. C001-T-087 reaches 26 entries, above the split threshold of the sizing rule;
+P-01 kept it as one L task under the overrun rule of C001-RISK-031 (Q-t087size-01, 20-plan
+questions-log Round 9), so no estimate changes. Critic CR-49 moved C001-TS-1209 and C001-TS-1210
+from C001-T-079 to C001-T-081 as well (Q-clidenials-01, Round 10), with no estimate change:
+C001-T-079 keeps L at 17 scenarios and C001-T-081 keeps L at 17.
+
+The plan update for D-043 (20-plan questions-log Round 11, Q-t081placement-01; rule in
+`handoff.md`) and for the D-044 follow-ups of the spec revision approved at G2 in 6a38655 (10-spec
+questions-log Rounds 40 and 41) changes no estimate:
+- C001-T-081 keeps L at 15 scenarios, built (e48a65e). C001-TS-1216 moves to C001-T-084 and
+  C001-TS-1224 to C001-T-085. The standard-error steps of C001-TS-1215 and C001-TS-1223, and the
+  exit-status step of C001-TS-1215 (Q-ts1215exit-01, Round 12), move to C001-T-087;
+- C001-T-084 keeps L at 17 scenarios. C001-T-085 keeps L at 16;
+- C001-T-087 reaches 28 entries (25 whole scenarios and three partial entries) and one Windows
+  unit check. P-01 kept it one L task at that count (Q-t087size-02, Round 12), as at 26 entries
+  (Q-t087size-01); the added steps and the check assert code that its steps build anyway. The
+  overrun rule of C001-RISK-031 still applies;
+- C001-T-083 keeps M. Its resumed work is test-only: the `#[cfg(unix)]` gate, the injectable
+  terminal check of standard error, the `pty` capture mode of the harness (standard input and
+  standard error on the pseudo-terminal, standard output captured apart; critic CR-53), the Windows
+  checks (4) and (5) and the ConPTY probe on the binary as built (Q-ctrlwindowsmeasure-01;
+  Q-ctrlmeasureprobe-01, Round 12), whose part (a) measures that mode before C001-T-084 uses it;
+- C001-T-086 and C001-T-106 each gain one Windows unit check of check (5), and C001-T-088 gains two
+  such checks plus the interrupted-turn run of C001-NFR-011, all test-only. They keep L, M and M.
+
+One edge is added: C001-T-081 → C001-T-084, because C001-TS-1216 needs the `json` renderer.
+C001-T-085 reaches the renderer through C001-T-084, and C001-T-087 and C001-T-088 already depend
+on C001-T-081. In the dependency view, C001-T-081 (ends on day 29) replaces C001-T-083 (ends on
+day 28) before C001-T-084. The critical path therefore grows from 39.5 to 40.5 days. The calendar
+(sum of estimates) does not change, and C001-T-081 is already built.
+
+The plan update for D-045 (spec revision approved at G2 in cabdf92; Q-ctrlwindows-01 and
+Q-continuet084-01, 10-spec questions-log Round 42; rule "Escaping on Windows" in `handoff.md`)
+changes no estimate and no edge:
+- C001-T-106 keeps M. C001-TS-1301 and C001-TS-1302 become `@unix`; it gains the C001-TS-1301,
+  C001-TS-1302 and C001-TS-1318 inputs of the Windows escaping check (one table-driven unit test)
+  and the CR-before-LF removal of the C001-TS-1301 test (critic CR-108), all test code;
+- C001-T-087 keeps L at 28 entries. C001-TS-1320 and C001-TS-1321 become `@unix`; it gains the
+  C001-TS-1320 and C001-TS-1321 inputs of the escaping check and the exit-3 run of check (5) beside
+  its `<F>` run. Neither adds production code, so the overrun rule of C001-RISK-031 still covers it;
+- C001-T-086 keeps L and gains the C001-TS-1303 input of the escaping check (critic CR-111);
+- C001-T-082 (done) needs no change: its `cli_escape.rs` holds only the usage-error test, and the
+  home tasks write the four scenario tests under `#[cfg(unix)]`.
+
+Every task that writes an input has the writer in its closure: C001-T-106 the permission handler
+through C001-T-085, C001-T-086 the trust handler it builds, C001-T-087 the diagnostics sink and the
+exit-code mapping it builds; the injection seams come from C001-T-083 in each closure.
+
+The plan update for D-046 (20-plan questions-log Rounds 13 to 15; D-047 and D-048, 10-spec
+questions-log Round 43; 20-plan questions-log Round 16; rule "Placement sweep" in `handoff.md`)
+changes no estimate:
+- C001-T-084 keeps L at 14 scenarios: C001-TS-1310 and C001-TS-1324 move to C001-T-106, the
+  approval rows of C001-TS-1314 to C001-T-085 and its trust row to C001-T-086. b87b7a5 built its
+  steps 1, 2 and 4 to 7 with the 14 entries passing; its step 3 (queue hook and prompt-answer
+  bypass, C001-REQ-1245) is not built, so it stays open until step 3 and its module tests are done
+  (Q-t084step3-01; critic CR-68). L always included step 3, so the estimate and the critical path
+  do not change; the conductor closes D-046 when C001-T-084 is done;
+- C001-T-085 keeps L at 17 entries and builds the prompt preamble with the ERR-CLI-009 notice
+  (critic CR-64), which C001-T-086 reuses;
+- C001-T-106 keeps M at 10 scenarios plus the re-run step of C001-TS-1294 (critic CR-67), test
+  code only, with a control run of that re-run without the allow rule (critic CR-72); C001-T-086
+  keeps L at 18 entries; C001-T-088 keeps M (C001-TS-1289 expects 130; C001-TS-1289, C001-TS-1280
+  and C001-TS-1291 run in `bypassPermissions` with the opt-in flag, spec CR-116).
+
+One edge is added: C001-T-087 → C001-T-086 (Q-t086edge-01), off the critical path
+(`40-work-breakdown.md`).
+
+The plan update for the scenario sweep of 2026-12-06 (`.sdd/_notes/chg001-scenario-sweep-2026-12-06.md`;
+20-plan questions-log Round 17; spec G2 065fd8e) adds 1.5 person-days, from 190 to 191.5:
+- C001-T-096 rises from M to L (+1): the forwarding recording gateway, the approval probe, the
+  cost estimate with the shared $80 ceiling and its spend ledger, and the isolated, version-checked
+  oracle setup (SW-C-02, SW-C-03, SW-C-05) are more than one day on top of the runner. It lies on
+  the critical path, which grows from 40.5 to 41.5 days (`40-work-breakdown.md`);
+- C001-T-136 is new at S in C001-M-06 (+0.5): the turn-start proxy merge on Windows (a code fault
+  found during the sweep), with edges C001-T-034 → C001-T-136, C001-T-047 → C001-T-136 and
+  C001-T-136 → C001-T-101, off the critical path.
+
+The other sweep rows change Targets, steps and Done-when only, with no estimate change. C001-T-090,
+C001-T-093 and C001-T-094 gain CI flags and code-level settings. C001-T-095 keeps M: its new items
+are a script, CI steps and the removal of three attributes. C001-T-097 keeps M and reuses the
+budget and isolation parts of C001-T-096. C001-T-107 to C001-T-110 stay at L with new driver and
+check details. C001-T-089, C001-T-091 and C001-T-092 lose scenarios that other tasks run.
+
+The plan critic's re-review of that update (CR-74 to CR-82; 20-plan questions-log Round 18) adds 1
+person-day, from 191.5 to 192.5:
+- C001-T-137 is new at M in C001-M-06 (+1; Q-sweepcli-01, CR-74). It builds the canonical `<home>`
+  and the end_turn "OK" answer of the revised CAP-12 test setup in the shared CLI test support and
+  brings the done tests of 14 revised CAP-12 scenarios to their wording. Its edges are C001-T-085,
+  C001-T-086, C001-T-087 and C001-T-106 → C001-T-137 → C001-T-101, off the critical path
+  (`40-work-breakdown.md`). The done tasks keep their reports;
+- D-050 (Q-d050-01, "Accept as built") moves C001-TS-1302 and C001-TS-1328 to `#[cfg(unix)]` unit
+  tests of the permission and trust handlers, already built. C001-T-086 and C001-T-106 keep their
+  estimates.
+
+The other findings change Targets, steps and Done-when only. C001-T-090 gains the decision rule
+for runs near 1 s and the Windows PID lookup (CR-75). C001-T-095 moves the pinned compile-fail step
+to the `msrv` job (CR-76) and fixes the features and component of `coverage-doctests` (CR-80).
+C001-T-096 gains the bundle attributes and the expected-token field (CR-77, CR-81). C001-T-097,
+C001-T-109 and C001-T-110 gain the check proof of 3 solved variants and 1 wrong answer, with ev08
+and ev19 as bundles (CR-79). C001-T-136 also fixes the `env` merge of `settings/merge.rs` (CR-78).
+None of them changes an estimate.
+
+The plan update for defect D-051 (20-plan questions-log Round 19, Q-d051-01, "Skip real_api_", and
+Round 20, Q-slownfr-01, "Second rule nfr_loop") adds 0.5 person-day, from 192.5 to 193:
+- C001-T-138 is new at S in C001-M-06 (+0.5). The `slow-tests` job skips every test whose name
+  contains `real_api_`, so the opt-in smoke tests of C001-T-105 no longer fail it without a key,
+  and every test whose name contains `nfr_loop`, so the release-timed NFR loops run only in the
+  `nfr` job; it renames the 200-run loop of C001-TS-0906 (C001-T-069) to carry `nfr_loop`. Its
+  edges are C001-T-069, C001-T-102 and C001-T-105 → C001-T-138 → C001-T-101, off the critical path
+  (`40-work-breakdown.md`). C001-T-069, C001-T-102 and C001-T-105 keep their reports;
+- the naming rules are the `handoff.md` rules "Real-API test names (D-051)" and "NFR loop test
+  names (Q-slownfr-01)". C001-T-096, C001-T-097 and C001-T-107 to C001-T-112 name the first in
+  their "Done when"; C001-T-090 and C001-T-093 name the second in their Targets and "Done when";
+  no estimate changes.
+
+The critical path of `40-work-breakdown.md` (41.5 days since C001-T-096 rose to L in the sweep update, unchanged by C001-T-137 and C001-T-138; 40.5 days from the D-043 edge until then) shows the dependency chain only. Risks are
 in `70-risks.md`, pre-releases and rollback in `75-rollout.md`.

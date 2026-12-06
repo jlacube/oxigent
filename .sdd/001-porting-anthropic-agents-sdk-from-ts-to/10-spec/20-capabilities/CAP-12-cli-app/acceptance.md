@@ -15,6 +15,17 @@ Test setup shared by every scenario of this file:
   responses and records every request, `ANTHROPIC_API_KEY` to `test-key`, and the home directory
   (`HOME`, `USERPROFILE`) to a fresh temporary directory `<home>`; the working directory is
   `<home>/repo` unless a scenario says otherwise.
+- `<home>` is the canonical absolute path of that directory (C001-IF-010 §3: symbolic links
+  resolved, so under `/private/var` on macOS, and without 8.3 short names on Windows). The harness
+  sets `HOME`, `USERPROFILE` and the working directory in that form, and every `<home>`-based path
+  in a step names that form: in a Given, in a tool call of the mock, in a settings file and in an
+  expected value. A `<home>`-based path that a trust question, a trust record, a saved rule, an
+  environment block or an error message is expected to hold is therefore the canonical absolute
+  path that the app writes.
+- After the responses scripted for a run of oxigent, and in a run that has none, the mock answers
+  each further request of that run with the end_turn text "OK"; in a scenario with several runs,
+  each run has its own script. A scenario that scripts the answer to every
+  request (for example TS-1203, TS-1260) replaces this rule.
 - Flags are named by function, as in `requirements.md`; their exact spelling comes from the
   interface step (C001-DEC-010). `oxigent "<text>"` means the binary started with that prompt
   argument.
@@ -38,8 +49,11 @@ Test setup shared by every scenario of this file:
   `@unix` = Linux and macOS jobs only. Answers applied: Q-trustno-01 (C001-TS-1299),
   Q-typeahead-02 (C001-TS-1294, C001-TS-1295, C001-TS-1310 to C001-TS-1314, C001-TS-1324),
   Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323), Q-clistarrule-01
-  (C001-TS-1335, the last two rows of C001-TS-1282), Q-resumecwd-01
-  (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption).
+  (C001-TS-1335, the last two rows of C001-TS-1282), Q-ts1331windows-01 (C001-TS-1331),
+  Q-restorewindows-01 (C001-TS-1326 to C001-TS-1330, C001-TS-1333), Q-ctrlwindows-01
+  (C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321), Q-resumecwd-01
+  (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption),
+  Q-ts1289exit-01 (C001-TS-1289), Q-d049order-01 (C001-TS-1296, C001-TS-1333).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
   approved without a prompt (C001-REQ-0733).
@@ -206,9 +220,9 @@ Scenario: C001-TS-1214 — One-shot run writes exactly one result object
 
 ```gherkin
 Scenario: C001-TS-1215 — An API failure result is written as one object
-  Given the mock answers the next request with HTTP 400 "invalid_request_error"
+  Given the mock answers the next request with HTTP 400 "invalid_request_error" and the message "max_tokens too large"
   When the user runs oxigent "Say hello" with the output-format flag "json"
-  Then standard output is exactly one line holding one JSON object with the subtype "success", the error flag true, the terminal reason "api_error" and a result text that describes the failure
+  Then standard output is exactly one line holding one JSON object with the subtype "success", the error flag true, the terminal reason "api_error" and a result text that holds "max_tokens too large"
   And standard error also holds the report of that result
   And the process exits with status <F>
 ```
@@ -288,10 +302,10 @@ Scenario: C001-TS-1222 — Model text that looks like a JSON record cannot forge
 ```gherkin
 Scenario Outline: C001-TS-1223 — Warnings and errors stay off standard output
   Given the user settings file under "<home>/.oxigent" holds the text "{ not json"
-  And the mock answers the next request with HTTP 400 "invalid_request_error"
+  And the mock answers the next request with HTTP 400 "invalid_request_error" and the message "max_tokens too large"
   When the user runs oxigent "Say hello" with the output-format flag "<format>"
   Then every line of standard output parses as one JSON object
-  And standard error holds the settings warning and the error text
+  And standard error holds the settings warning and the text "max_tokens too large"
 
   Examples:
     | format     |
@@ -468,7 +482,7 @@ Scenario: C001-TS-1234 — Prompt with a suggested permission update offers 3 ch
 
 ```gherkin
 Scenario: C001-TS-1235 — Prompt without a suggestion withholds allow always
-  Given the permission mode is "default" and the permission engine suggests no update for the call
+  Given the permission mode is "default" and the user settings file under "<home>/.oxigent" holds the ask rule "Bash(rm -rf build)", so the permission engine suggests no update for the call (C001-REQ-0772)
   And the mock answers with a Bash call "rm -rf build"
   When the user runs oxigent "Clean the build" with a terminal
   Then the prompt offers allow once and deny only
@@ -486,13 +500,15 @@ Scenario: C001-TS-1236 — A web call in acceptEdits mode reaches the prompt
 
 ```gherkin
 Scenario: C001-TS-1296 — Concurrent approval requests are shown one at a time
-  Given the permission mode is "default" and "/etc/hosts" and "/etc/passwd" lie outside the working directories
-  And the mock answers with one response holding a Read call on "/etc/hosts" and a Read call on "/etc/passwd"
+  Given the permission mode is "default" and the files "<home>/outside/a.txt" holding "alpha" and "<home>/outside/b.txt" holding "beta" lie outside the working directories
+  And the mock answers with one response holding a Read call on "<home>/outside/a.txt" and a Read call on "<home>/outside/b.txt"
   When the user runs oxigent "Read both files" with a terminal
-  Then standard error shows the prompt for "/etc/hosts" and no prompt for "/etc/passwd" until that prompt is answered
-  And after the user answers deny for the first prompt, standard error shows the prompt for "/etc/passwd"
-  And after the user answers allow once, the next request holds an error tool result for "/etc/hosts" and the content of "/etc/passwd"
+  Then standard error shows the prompt for one of the two files and no prompt for the other file until that prompt is answered
+  And after the user answers deny for the first prompt, standard error shows the prompt for the other file
+  And after the user answers allow once, the next request holds an error tool result for the file of the first prompt and a tool result holding the text of the file of the second prompt, and no tool result holds the text of the first
 ```
+
+Either file may be prompted first: concurrent approval requests are served in the order they arrive (C001-REQ-1214), and nothing orders their arrival (Q-d049order-01, D-049). The files lie under the run's home so that the scenario runs on every platform.
 
 ## C001-REQ-1215
 
@@ -520,12 +536,12 @@ Scenario: C001-TS-1238 — Allow always saves the rule and later runs do not ask
   Then the Bash call runs
   And the saved-permission file of "<home>/repo" under "<home>/.oxigent" holds the allow rule "Bash(npm test)"
   And "<home>/repo/.claude/settings.local.json" does not exist
-  And a later run of oxigent "Run the tests" in "<home>/repo" with a terminal runs "npm test" without a prompt
+  And a later run of oxigent "Run the tests" in "<home>/repo" with a terminal, whose mock answers with a Bash call "npm test" and then with the end_turn text "Done.", runs "npm test" without a prompt
 ```
 
 ```gherkin
 Scenario: C001-TS-1239 — A saved rule does not apply in another project
-  Given the saved-permission file of "<home>/repo" holds the allow rule "Bash(npm test)"
+  Given the saved-permission file of "<home>/repo" holds the allow rule "Bash(npm test)" and the directory "<home>/other" exists
   And the mock answers with a Bash call "npm test"
   When the user runs oxigent "Run the tests" with a terminal in "<home>/other"
   Then the app shows the permission prompt for "npm test"
@@ -541,6 +557,9 @@ Scenario: C001-TS-1316 — Allow always for a read outside the folder saves the 
   And the saved-permission file of "<home>/repo" holds exactly the allow rule "Read(//<home>/notes.txt)" and no "additionalDirectories" entry
   And a later run of oxigent "Read the other file" in "<home>/repo" whose mock answers with a Read call on "<home>/other.txt" shows an approval prompt
 ```
+The calls of TS-1316 and TS-1317 name canonical paths (`<home>` rule of the test setup above), so
+the lexical and the resolved form of each path have the same text and the suggested update holds
+one rule per path ("Both forms" of C001-IF-011 §9); "exactly the line" holds on every platform.
 
 ## C001-REQ-1246
 
@@ -649,7 +668,7 @@ Scenario: C001-TS-1244 — Trust answered yes
   Given "<home>/repo/.claude/settings.json" holds "permissions.allow": ["Bash(make)"] and no trust record exists
   When the user runs oxigent "Say hello" with a terminal and answers that the folder is trusted
   Then the trust record under "<home>/.oxigent" holds the canonical absolute path of "<home>/repo"
-  And a second run of oxigent "Run make" in "<home>/repo" with a terminal asks no trust question and runs "make" without a permission prompt
+  And a second run of oxigent "Run make" in "<home>/repo" with a terminal, whose mock answers with a Bash call "make" and then with the end_turn text "Done.", asks no trust question and runs "make" without a permission prompt
 ```
 
 ```gherkin
@@ -669,8 +688,9 @@ Scenario Outline: C001-TS-1299 — A refusal (<answer>) is not remembered and th
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1246 — The record holds the canonical path for a folder reached through a link
-  Given "<home>/link" is a symbolic link to "<home>/repo" (Linux and macOS runners)
+  Given "<home>/link" is a symbolic link to "<home>/repo"
   And "<home>/repo/.claude/settings.json" holds "permissions.allow": ["Bash(make)"] and no trust record exists
   When the user runs oxigent "Say hello" in "<home>/link" with a terminal and answers that the folder is trusted
   Then the trust record holds the canonical absolute path of "<home>/repo"
@@ -693,7 +713,8 @@ Scenario: C001-TS-1247 — Sensitive keys are withheld in an unattended run
 
 ```gherkin
 Scenario: C001-TS-1248 — A later run with a terminal asks the question
-  Given an earlier run without a terminal in "<home>/repo" withheld "permissions.allow"
+  Given "<home>/repo/.claude/settings.json" holds "permissions.allow": ["Bash(make)"] and no trust record exists
+  And an earlier run of oxigent "Say hello" without a terminal in "<home>/repo" withheld "permissions.allow"
   When the user runs oxigent "Say hello" in "<home>/repo" with a terminal
   Then standard error asks whether to trust "<home>/repo"
 ```
@@ -734,6 +755,7 @@ decide before the trust record (C001-REQ-0825, critic CR-1).
 #### C001-AC-1242.1 — Control and bidirectional formatting characters in values written to standard error (prompts, warnings, error reports) are shown as visible escape sequences
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1301 — Approval prompt for a tool input holding <char>
   Given the permission mode is "default" and no rule allows Bash
   And the mock answers with a Bash call whose command is "touch safe" followed by <char> and "x.txt && rm -rf ~"
@@ -757,12 +779,21 @@ Scenario Outline: C001-TS-1301 — Approval prompt for a tool input holding <cha
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1302 — A tool name is escaped too
   Given the CLI app's terminal permission handler (C001-IF-004) writing to a captured pseudo-terminal
   When it receives an approval request whose tool name is "look" followed by U+001B, "]0;pwned", U+0007 and "up", with the input {"q": "x"}
   Then the prompt it writes shows visible escape sequences in place of U+001B and U+0007
   And the captured output holds neither raw U+001B nor raw U+0007
 ```
+TS-1301 and TS-1302 are `@unix` (D-045, Q-ctrlwindows-01). On Windows the captured
+pseudo-terminal of TS-1302 is a ConPTY pseudo console too, like the one of TS-1328. The note under
+TS-1321 gives the reason and the Windows coverage.
+
+In the bytes of TS-1301, a U+000D that the pseudo-terminal's output processing puts directly
+before a line feed is not a byte of standard error and is not counted as a raw `<char>`. A raw
+U+000D written by the app itself in the U+000D row would be followed by "x.txt", not by a line
+feed. 20-plan chooses the means (critic CR-108).
 
 ```gherkin
 @unix
@@ -785,6 +816,7 @@ each call reaches the approval prompt in mode `default`; the answer "n" keeps th
 running.
 
 ```gherkin
+@unix
 Scenario: C001-TS-1320 — A settings key name holding ESC is escaped in the skipped-entry warning
   Given the trust record holds "<home>/repo"
   And "<home>/repo/.claude/settings.json" holds an "env" entry whose name is "A" followed by U+001B and "[2J" and whose value is the number 5
@@ -795,6 +827,7 @@ Scenario: C001-TS-1320 — A settings key name holding ESC is escaped in the ski
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1321 — An error report on standard error is escaped while the json record keeps the raw text
   Given the mock answers the request with HTTP 400 "invalid_request_error" and the message "bad" followed by U+001B, "]0;x", U+0007 and "input"
   When the user runs oxigent "Go" with the output-format flag "json" and a terminal
@@ -806,11 +839,42 @@ character that triggers the restore sequence (in TS-1321 the JSON serialiser wri
 U+0007 as escapes), so no restore sequence is written and their checks for raw U+001B hold
 (C001-REQ-1248, TS-1331).
 
+TS-1301, TS-1302, TS-1320 and TS-1321 are `@unix` (D-045, Q-ctrlwindows-01). On Windows a
+terminal standard error is a ConPTY pseudo console, and so is the captured pseudo-terminal of
+TS-1302. ConPTY adds raw control sequences of its own to every transcript, U+001B and U+0007
+among them (ConPTY probe of C001-T-083, part (b), recorded in `docs/parity-notes.md`). Their steps
+that read the raw bytes of standard error therefore cannot be observed there. A tag applies to a
+whole scenario, so each of the four is `@unix` as a whole. C001-REQ-1242 still holds on Windows,
+where these cover it:
+
+- the **Windows escaping check**: on Windows, in a fresh run per input, standard error is a writer
+  capture, the terminal check of standard error is injected and answers that standard error is a
+  terminal, and nothing has been written through the app's standard-output path before. The part
+  of the CLI app that the scenario names then writes the text of each input: the permission handler
+  writes the approval prompt for each TS-1301 row, for the tool name of TS-1302 and with the update
+  line for the rule text of TS-1318; the trust handler writes the trust question for the folder
+  path of TS-1303; the app writes the ERR-DIAG-001 `warning:` line for the settings key name of
+  TS-1320 and the error report for the API error message of TS-1321. For each input, the captured bytes show the visible escape
+  sequences that the scenario's Then steps name, and the TS-1301 prompts show "rm -rf ~". The
+  captured bytes hold no raw U+001B, no raw U+0007 and no other character of the escape form of
+  C001-IF-004 "Escaping of untrusted text"; line feeds where that layout starts a new line are
+  the only exception. They hold no restore sequence either;
+- the escape-module tests of C001-TC-084, on Linux, macOS and Windows;
+- TS-1304, which shows an approval prompt with a terminal on Windows; the escaped text passes
+  ConPTY unchanged (probe part (c)).
+
+The other steps of the four run on Windows in other scenarios: the denied Bash call of TS-1301 in
+TS-1240; a settings warning and an error report on standard error, as in TS-1320 and TS-1321, in
+TS-1223 (without a terminal); and the `json` record of an API failure in TS-1215. Probe part (a) recorded the parsed
+`json` record of TS-1321 on Windows, with the raw U+001B and U+0007 in its message. C001-DOD-037
+records the Windows escaping check.
+
 ## C001-REQ-1248
 
 #### C001-AC-1248.1 — After result text with a control character other than line feed and tab, the terminal restore sequence precedes each later prompt, each return to the input prompt and the exit; without one, no sequence is written
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1326 — Result text that sets <state> is reset before the next approval prompt
   Given a line-based conversation with a terminal whose mock answers the first turn with the end_turn text "A" followed by <bytes> and "B"
   And the mock answers the second turn with a Bash call "touch x" that needs approval
@@ -828,15 +892,18 @@ Scenario Outline: C001-TS-1326 — Result text that sets <state> is reset before
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1327 — The restore sequence comes before the type-ahead notice
   Given a line-based conversation with a terminal, started with the allowed-tools flag "Bash(sleep *)", whose first turn has written the result text "A" followed by U+001B, "[8m" and "B"
   And the mock answers the second turn "Q2" with a Bash call "sleep 2", then a Bash call "touch x" that needs approval
+  And the user has entered "Q2" after the first result
   When the user enters "Q3" while "sleep 2" runs
   Then the bytes of standard error hold the restore sequence directly followed by "warning: discarded 1 line(s) typed during the turn"
   And the line "Tool: Bash" of the approval prompt follows that notice
 ```
 
 ```gherkin
+@unix
 Scenario: C001-TS-1328 — The trust handler writes the restore sequence before the trust question
   Given the CLI app's terminal trust handler (C001-IF-004) in a process whose standard output has received the text "A" followed by U+000E (shift out) and "B", and whose standard error is a captured pseudo-terminal
   When the handler receives a trust request for "<home>/repo" with the sensitive key "env"
@@ -849,6 +916,7 @@ pseudo-terminal, as TS-1302 does for the permission handler, and TS-1303 shows a
 without a restore sequence.
 
 ```gherkin
+@unix
 Scenario: C001-TS-1329 — Each later return to the input prompt writes the restore sequence
   Given a line-based conversation with a terminal whose mock answers the first turn with the end_turn text "A" followed by U+001B, "[?25l" and "B", and the second turn with the end_turn text "Plain."
   When the user enters "First", waits for the first result, enters "Second" and waits for "Plain."
@@ -857,6 +925,7 @@ Scenario: C001-TS-1329 — Each later return to the input prompt writes the rest
 ```
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1330 — The restore sequence is written before exit with status <status>
   Given the mock answers the first turn with the end_turn text <text>
   When the user <run>
@@ -874,6 +943,7 @@ In the `json` row the serialiser writes U+009B as it is, so it reaches standard 
 input prompt.
 
 ```gherkin
+@unix
 Scenario Outline: C001-TS-1331 — A result text holding <char> writes the restore sequence <count> time(s)
   Given the mock answers the next request with the end_turn text "A" followed by <char> and "B"
   When the user runs oxigent "Say it" with the output-format flag "text" and a terminal
@@ -894,7 +964,12 @@ Scenario Outline: C001-TS-1331 — A result text holding <char> writes the resto
     | U+202E (right-to-left override)      | 0     |
 ```
 The rows with count 0 also show that a run without such a character writes no restore sequence, so
-its standard error holds no raw U+001B from "Terminal state".
+its standard error holds no raw U+001B from "Terminal state". TS-1331, like TS-1326 to TS-1330
+and TS-1333, is `@unix` (D-044, Q-ts1331windows-01, Q-restorewindows-01): the ConPTY
+pseudo-console of Windows interprets the restore sequence written to a terminal standard error
+instead of passing its bytes on, and no safe way exists to make standard error a terminal and
+capture its bytes (D-044). C001-REQ-1248 still holds on Windows; checks (4) and (5) of the note
+under TS-1332 cover it there.
 
 ```gherkin
 Scenario: C001-TS-1332 — Standard error that is not a terminal receives no restore sequence
@@ -913,18 +988,37 @@ questions-log Round 5): (1) a console-mode query that fails while standard error
 counts as interpreting control sequences, so the restore sequence precedes the next prompt;
 (2) a query that succeeds with virtual terminal processing off writes no restore sequence;
 (3) an input flush or drain that fails, as under mintty, neither fails nor skips the prompt, and
-the app still drops its own queued lines with the ERR-CLI-009 notice. C001-DOD-037 records that
-check.
+the app still drops its own queued lines with the ERR-CLI-009 notice; (4) on Windows, for each
+TS-1331 row in a fresh run: the result text "A" followed by the row's character and "B" written
+through the app's standard-output path, standard error redirected to a capture, the console-mode
+query result and the terminal check of standard error both injected (the terminal check answering
+that standard error is a terminal), then the write before exit of the part of the CLI app that
+writes the restore sequence (C001-IF-004 "Terminal state"): when the query fails, and when the
+query succeeds with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set, the captured bytes hold the restore
+sequence exactly once per result text holding a control character that triggers it and none for
+the other rows; when the query succeeds with virtual terminal processing off, they hold no restore
+sequence for any row (D-044, Q-ts1331windows-01); (5) on Windows, in a fresh run per write point
+with the setup of check (4), the query succeeding with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set
+and the result text "A" followed by U+001B, "[8m" and "B" written first, the captured bytes hold
+the restore sequence at each write point of "Terminal state": before an approval prompt and
+before a trust prompt, directly followed by the ERR-CLI-009 notice when typed-ahead lines were
+discarded and by the first line of the prompt otherwise; once at each return to the input prompt
+of a line-based conversation; once before exit with status 0, with `<F>`, with 3, with 130 and with 143; with the
+result text "Plain." written instead, the captured bytes hold no restore sequence at any of these
+write points (Q-restorewindows-01). C001-DOD-037 records these checks.
 
 ```gherkin
+@unix
 Scenario: C001-TS-1333 — Two approval prompts of one response each get the restore sequence
   Given the permission mode is "default" and "/etc/hosts" and "/etc/passwd" lie outside the working directories
   And a line-based conversation with a terminal whose first turn has written the result text "A" followed by U+001B, "[8m" and "B"
   And the mock answers the second turn with one response holding a Read call on "/etc/hosts" and a Read call on "/etc/passwd"
   When the user enters "Read both files" and answers "n" at each approval prompt
-  Then the bytes of standard error hold the restore sequence directly followed by the line "Tool: Read" of the prompt for "/etc/hosts"
-  And they hold it again directly followed by the line "Tool: Read" of the prompt for "/etc/passwd"
+  Then the bytes of standard error hold the restore sequence directly followed by the line "Tool: Read" of the prompt for one of the two files
+  And they hold it again directly followed by the line "Tool: Read" of the prompt for the other file
 ```
+
+The two prompts may come in either order (C001-TS-1296, Q-d049order-01).
 
 ## C001-REQ-1244
 
@@ -999,9 +1093,9 @@ Scenario: C001-TS-1251 — Model flag takes precedence over the user settings fi
 
 ```gherkin
 Scenario: C001-TS-1252 — A model the API does not know fails the run
-  Given the mock answers requests for "no-such-model" with HTTP 404 "not_found_error"
+  Given the mock answers requests for "no-such-model" with HTTP 404 "not_found_error" and the message "model: no-such-model"
   When the user runs oxigent "Say hello" with the model flag "no-such-model"
-  Then standard error holds the API error text
+  Then standard error holds the text "model: no-such-model"
   And the process exits with status <F>
 ```
 
@@ -1012,7 +1106,7 @@ Scenario: C001-TS-1252 — A model the API does not know fails the run
 ```gherkin
 Scenario Outline: C001-TS-1253 — Mode decides whether an edit runs without a terminal
   Given "<home>/repo/a.txt" holds "old"
-  And the mock answers with an Edit call that replaces "old" by "new" in "a.txt" and then with the end_turn text "Done."
+  And the mock answers with a Read call for "a.txt", then an Edit call that replaces "old" by "new" in "a.txt", and then with the end_turn text "Done."
   When the user runs oxigent "Edit a.txt" with the permission-mode flag "<mode>" without a terminal
   Then "<home>/repo/a.txt" holds "<content>"
 
@@ -1020,8 +1114,10 @@ Scenario Outline: C001-TS-1253 — Mode decides whether an edit runs without a t
     | mode        | content |
     | default     | old     |
     | acceptEdits | new     |
-    | plan        | old     |
+    | dontAsk     | old     |
 ```
+The Read call comes first so that the Edit call does not depend on the default model's prior-read
+rule. The permission-mode flag accepts no `plan` value (C001-IF-004), so `plan` is not a row here.
 
 ```gherkin
 Scenario: C001-TS-1254 — An unknown mode name is a usage error
@@ -1133,7 +1229,7 @@ Scenario Outline: C001-TS-1262 — Invalid max-turns values are usage errors
 ```gherkin
 Scenario: C001-TS-1263 — Flag directory decides prompt, project context and settings
   Given "<home>/work/CLAUDE.md" holds "WORK-RULE" and "<home>/work/.claude/settings.local.json" holds the allow rule "Bash(touch hi.txt)"
-  And the trust record holds "<home>/work" and does not hold "<home>/elsewhere"
+  And the directory "<home>/elsewhere" exists, and the trust record holds "<home>/work" and does not hold "<home>/elsewhere"
   And the mock answers with a Bash call "touch hi.txt" and then with the end_turn text "Done."
   When the user runs oxigent "Make hi.txt" from "<home>/elsewhere" with the working-directory flag "<home>/work" without a terminal
   Then the environment block of the first request states the working directory "<home>/work"
@@ -1240,7 +1336,7 @@ Scenario: C001-TS-1265 — Most recent session of the folder is continued
 
 ```gherkin
 Scenario: C001-TS-1266 — The working-directory flag decides which folder's session is continued
-  Given the app's session storage holds session S3 with "S3-TEXT" for "<home>/other"
+  Given the directory "<home>/other" exists and the app's session storage holds session S3 with "S3-TEXT" for "<home>/other"
   When the user runs oxigent "Go on" with the continue flag and the working-directory flag "<home>/other" from "<home>/repo"
   Then the first request holds "S3-TEXT"
 ```
@@ -1270,7 +1366,7 @@ Scenario: C001-TS-1325 — Resuming a session whose recorded folder was removed 
   Given the app's session storage holds session S1 with "S1-TEXT", created in "<home>/gone"
   And "<home>/gone" was removed after S1 was created
   When the user runs oxigent "Go on" with the resume flag and the ID of S1 in "<home>/repo"
-  Then standard error holds "resume: <home>/gone does not exist or is not a directory" (ERR-CFG-004)
+  Then standard error holds "resume: <home>/gone does not exist or is not a directory" (ERR-CFG-004), with "<home>/gone" in the canonical form that the transcript of S1 records
   And the process exits with status 3
   And the mock receives no request and the transcript of S1 is unchanged
 ```
@@ -1362,7 +1458,11 @@ Scenario Outline: C001-TS-1334 — A proxy variable holding <value> ends the run
 The proxy value check fails the start of the run (C001-REQ-0239, ERR-CFG-021), which the app
 reports as ERR-CLI-003. The first row also shows that the check runs although the mock's `http`
 base URL would not use `HTTPS_PROXY`; the second row is the O-3 case (Q-proxyscheme-03). The URL
-of the first row is written out only in the test code.
+of the first row is written out only in the test code. On Windows, where environment variable names
+are not case-sensitive, the run's environment stores the variable under exactly the row's name
+(`http_proxy`, not `HTTP_PROXY`), "the other three proxy variables" means that no entry exists under
+any of the other three names, and the expected line names the variable as stored (C001-IF-014 §2,
+"Outcome").
 
 ## C001-REQ-1232
 
@@ -1371,10 +1471,10 @@ of the first row is written out only in the test code.
 ```gherkin
 Scenario: C001-TS-1274 — Warning and error in the text format
   Given the user settings file under "<home>/.oxigent" holds the text "{ not json"
-  And the mock answers the next request with HTTP 400 "invalid_request_error"
+  And the mock answers the next request with HTTP 400 "invalid_request_error" and the message "max_tokens too large"
   When the user runs oxigent "Say hello" with the output-format flag "text"
-  Then standard error holds the settings warning and a report that names the terminal reason "api_error" followed by the result's text
-  And standard output holds neither the settings warning nor the error text
+  Then standard error holds the settings warning and a report that names the terminal reason "api_error" followed by the result's text, which holds "max_tokens too large"
+  And standard output holds neither the settings warning nor "max_tokens too large"
 ```
 
 ```gherkin
@@ -1449,7 +1549,8 @@ Scenario: C001-TS-1279 — Concurrent web calls are each denied
 
 ```gherkin
 Scenario Outline: C001-TS-1280 — Termination during a running Bash command
-  Given the mock answers with a Bash call for the sleeper command and its two child processes have started
+  Given oxigent runs with the permission-mode flag "bypassPermissions" and the bypass opt-in flag, so the sleeper command runs without an approval prompt
+  And the mock answers with a Bash call for the sleeper command and its two child processes have started
   When the test sends a termination to the oxigent process on <platform>
   Then the process exits with status 143
   And within 1 second of the termination the last message has been delivered and both child processes have exited
@@ -1567,12 +1668,18 @@ Scenario: C001-TS-1288 — An endless input stream ends with the same error
 
 ```gherkin
 Scenario: C001-TS-1289 — Interrupt during a Bash command in a one-shot run
-  Given the mock answers with a Bash call for the sleeper command and its two child processes have started
-  When the user sends an interrupt to oxigent "Wait a minute" running with a terminal
+  Given oxigent "Wait a minute" runs with a terminal, the permission-mode flag "bypassPermissions" and the bypass opt-in flag, so the sleeper command runs without an approval prompt
+  And the mock answers with a Bash call for the sleeper command and its two child processes have started
+  When the user sends an interrupt to oxigent
   Then within 1 second the last message has been delivered and both child processes have exited
   And the session transcript ends with a result record whose terminal reason is "aborted_tools"
-  And the process exits with status <F>
+  And the process exits with status 130
 ```
+Status 130 is the interrupted single-turn status of C001-IF-004 "Exit codes" and "Signals" (Q-ts1289exit-01, D-047).
+The sleeper command is outside the read-only command set and needs an allow rule, the mode or the
+user's approval (C001-IF-011 §4 "Commands written another way"); C001-TS-1280, C001-TS-1289 and C001-TS-1291 approve it through the
+mode `bypassPermissions` with its opt-in (C001-REQ-1222, C001-REQ-1223), so no approval prompt is
+shown and none of them depends on the approval prompt of C001-REQ-1214 (critic CR-116).
 
 ```gherkin
 Scenario: C001-TS-1290 — Interrupt while the model response streams
@@ -1591,7 +1698,7 @@ questions-log Round 14; C001-ADR-011 rule 8); no scenario covers it.
 
 ```gherkin
 Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
-  Given a line-based conversation with a terminal whose current turn runs the sleeper command
+  Given a line-based conversation with a terminal, started with the permission-mode flag "bypassPermissions" and the bypass opt-in flag, whose current turn runs the sleeper command without an approval prompt
   When the user sends an interrupt and then enters "Do something else"
   Then the process keeps running after the interrupt
   And the next request holds the interrupted turn's Bash call with its tool result and "Do something else"
@@ -1660,3 +1767,12 @@ Notes on the n/a cells:
 - **abuse** (n/a without text): the requirement handles no input that a third party controls.
 - The interrupt and termination scenarios (TS-1280, TS-1289, TS-1290) use the 1-second threshold
   that P-01 set for C001-NFR-002 (Q-nfr-01, questions-log Round 3).
+- The C001-REQ-1248 row is Unix-only at binary level: all its scenarios but TS-1332 are `@unix`
+  (Q-ts1331windows-01, Q-restorewindows-01). On Windows, the checks in the note under TS-1332 and
+  C001-DOD-037 cover it.
+- The C001-REQ-1242 row is Unix-only at binary level except TS-1304: TS-1301, TS-1302, TS-1320
+  and TS-1321 are `@unix` (Q-ctrlwindows-01, D-045), and so are TS-1303 and TS-1318. On Windows,
+  the Windows escaping check in the note under TS-1321, the escape-module tests of C001-TC-084 and
+  C001-DOD-037 cover it.
+- TS-1246 is `@unix` because its Given creates a symbolic link; on Windows the boundary cell of
+  C001-REQ-1219 is covered by TS-1299, and its abuse cell has no binary-level scenario.

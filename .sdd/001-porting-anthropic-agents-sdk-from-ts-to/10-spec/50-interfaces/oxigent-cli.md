@@ -284,7 +284,7 @@ SIGTERM on Linux and macOS, Ctrl+Break on Windows: cancel the running query, the
 | Code | Meaning |
 |---|---|
 | 0 | Success: single-turn run ended with a result whose `is_error` is false; line-based conversation ended by end of input, `exit` or Ctrl+C at the prompt; `--help`, `--version` |
-| 1 | Failed run: the single-turn run ended with a result whose `is_error` is true (C001-REQ-1231) |
+| 1 | Failed run: the single-turn run ended with a result whose `is_error` is true (C001-REQ-1231), except a run interrupted with Ctrl+C (130) or ended by a termination signal (143) |
 | 2 | Usage error, before any model request: unknown flag, invalid flag value, a rule value that does not parse (an `--allowed-tools` value with `*` in its tool-name part is passed on instead, see "Rule values"), `--continue` with `--resume`, `bypassPermissions` without `--allow-bypass-permissions` (ERR-CLI-001, ERR-CLI-002); `PROMPT` empty or white space only; no `PROMPT` while standard input is not a terminal and holds only white space or nothing; `-i` while standard input is not a terminal (ERR-CLI-005) (C001-REQ-1223, C001-REQ-1235) |
 | 3 | The app ended because of an SDK error before or during a run: missing credential, no session to continue or resume, session in use, invalid configuration, storage failure, piped input above 10 MiB (C001-REQ-1205, C001-REQ-1229, C001-REQ-1238) |
 | 130 | Single-turn run interrupted with Ctrl+C; the interrupted turn's result is recorded (C001-REQ-1239) |
@@ -313,6 +313,6 @@ SIGTERM on Linux and macOS, Ctrl+Break on Windows: cancel the running query, the
   - the type-ahead notice of ERR-CLI-009 (see "Terminal input").
 - Every value on a standard error line, prompts included, is escaped; only the app's own fixed
   texts are written as they are (see "Escaping of untrusted text").
-- No colour codes are written when standard error is not a terminal. The restore sequence of
-  "Terminal state" is written only to a terminal, and only after standard output has received a
-  control character other than line feed and tab.
+- The app writes no colour codes or other control sequences of its own to standard error; the
+  restore sequence of "Terminal state" is the only one. It is written only to a terminal, and only
+  after standard output has received a control character other than line feed and tab.

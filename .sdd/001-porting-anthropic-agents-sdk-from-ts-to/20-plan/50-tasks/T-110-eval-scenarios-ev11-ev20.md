@@ -11,7 +11,7 @@ implements: [C001-NFR-016, C001-REQ-1003, C001-REQ-1102]
 satisfies_ac: []
 verified_by: [C001-TS-1009, C001-TS-1103, C001-TC-100]
 components: [C001-COMP-015]
-risk_refs: [C001-RISK-008]
+risk_refs: [C001-RISK-008, C001-RISK-015]
 estimate: L
 report: { commit: null, completed_at: null, notes: null }
 ---
@@ -25,13 +25,36 @@ project-context scenarios (ev11, ev12) and the compaction scenarios (ev13, ev14)
 require a compact-boundary record in the transcript.
 
 - **Scenarios:** ev11 to ev20.
+- **Scenario sweep 2026-12-06 (checks as `60-test-plan.md` §9 states them):**
+  - SW-C-12 (ev13, ev14): the auto-compaction threshold cannot go below 100 000 tokens. Both
+    scenarios set it to exactly 100 000 and are sized so that the reads the task needs pass it (30
+    files of about 6 000 tokens; a crate of about 180 000 tokens). The report records compaction
+    per run apart from completion (C001-T-097);
+  - SW-C-13: the ev13 and ev14 checks look for the compact-boundary record of the side they are
+    given, in the transcript path they are given;
+  - **ev13 design rule (plan critic note 2):** no search pattern can find the 30 values, so a side
+    must read the files, and the reads pass the compaction threshold. A value carries no fixed
+    label, marker or token shape that sets it apart from the rest of its file. Each file holds
+    several decoys of the same shape as its value, and the file says in prose, worded differently
+    per file, which one is the value. The self-test runs the patterns a side would try (the words
+    of the prompt, the value's shape, each label the files use) over the snapshot and records that
+    each pattern either misses a file's value or matches at least one decoy in that file;
+  - SW-C-14 (ev17, ev19; CR-79): the checks compare model-written text through the normalisation
+    helpers. Each check is proven on at least 3 solved variants, each in a different accepted form,
+    and on 1 wrong answer; the variants and the wrong answer are kept beside the check as its proof;
+  - SW-C-16, SW-C-17 (ev19; CR-77, CR-79): the 40-commit repository is a git bundle made with a
+    fixed author and fixed dates, marked `binary` by `.gitattributes` (C001-T-096), and the expected
+    hash is derived from the fresh copy. The self-test clones the bundle from a fresh checkout of
+    the repository;
+  - SW-C-02: the format run of step 4 dispatches within the shared $80 ceiling, and its spend goes
+    into the ledger.
 - **DoD:** feeds C001-DOD-031.
 
 ## Targets
 
 | Kind | Target | Change |
 |---|---|---|
-| add | `eval/scenarios/ev11-*` to `eval/scenarios/ev20-*` › repository snapshot, prompt, check script | As specified in `60-test-plan.md` §9; ev13 and ev14 set a low auto-compaction threshold |
+| add | `eval/scenarios/ev11-*` to `eval/scenarios/ev20-*` › repository snapshot, prompt, check script, check proof | As specified in `60-test-plan.md` §9; ev13 and ev14 set the auto-compaction threshold to 100 000; ev13 values that no search pattern finds (design rule above); ev19 as a git bundle; ev17 and ev19 checks through the normalisation helpers, each with its proof of at least 3 solved variants and 1 wrong answer beside it (CR-79) |
 
 ## Preconditions
 
@@ -39,16 +62,20 @@ require a compact-boundary record in the transcript.
 
 ## Step outline (no production code)
 
-1. Create each repository snapshot with the content §9 names (40-commit history for ev19, 3 000-row CSV for ev17, 30 large files for ev13).
-2. Write each prompt and completion check; ev13 and ev14 also check the transcript for a compact boundary.
-3. Prove each check against a solved copy and the unsolved snapshot.
-4. Run each scenario once per side through the runner to catch format errors (not the evaluation run).
+1. Create each repository snapshot with the content §9 names (40-commit history for ev19 as a git bundle with fixed author and dates, 3 000-row CSV for ev17, 30 files of about 6 000 tokens for ev13 under its design rule, a crate of about 180 000 tokens for ev14).
+2. Write each prompt and completion check; ev13 and ev14 also check the given transcript for the given side's compact-boundary record; checks that compare model-written text use the normalisation helpers; the ev19 check derives the expected hash from the copy.
+3. Prove each check against a solved copy and the unsolved snapshot. The ev17 and ev19 checks exit 0 on at least 3 solved variants, each in a different accepted form, and non-zero on 1 wrong answer; keep the variants and the wrong answer beside the check. Run the self-test from a fresh checkout of the repository, cloning the ev19 bundle there, and run the ev13 pattern check of its design rule (CR-77, CR-79, critic note 2).
+4. Run each scenario once per side through the runner to catch format errors (not the evaluation run), within the shared ceiling; confirm that ev13 and ev14 reach a compact boundary on both sides.
 
 ## Verification
 
-- `eval/check-selftest.sh ev11 … ev20` (solved and unsolved copies)
+- `eval/check-selftest.sh ev11 … ev20` (solved variants and unsolved copies)
 
 ## Done when
 
-- [ ] Ten scenarios exist and every check passes its solved and unsolved self-test
+- [ ] Ten scenarios exist and every check passes its solved and unsolved self-test from a fresh checkout; the ev17 and ev19 checks pass at least 3 solved variants in different accepted forms and reject 1 wrong answer, with that proof kept beside each check (CR-79)
+- [ ] ev19 is a git bundle, marked `binary`, that the self-test clones from a fresh checkout (CR-77)
+- [ ] The ev13 pattern check shows that no tried pattern finds a file's value without a decoy (critic note 2)
+- [ ] The format run of ev13 and ev14 shows a compact boundary on each side
+- [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
 - [ ] Progress reported
