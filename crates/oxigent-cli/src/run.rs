@@ -37,8 +37,8 @@ impl AppEnv {
 }
 
 /// The SDK options builder of a run: the preset system prompt (C001-REQ-1203), the user, project
-/// and local settings sources (C001-REQ-1204, C001-REQ-0810), the app's variables, and every
-/// flag value unchanged. The app adds its permission handler (C001-T-085) and builds it, which
+/// and local settings sources (C001-REQ-1204, C001-REQ-0810), the app's variables, the session
+/// flags (C001-REQ-1227, C001-REQ-1228), and every flag value unchanged. The app adds its permission handler (C001-T-085) and builds it, which
 /// runs the option checks of C001-IF-001 §3.
 pub fn builder(args: &CliArgs, env: &AppEnv) -> OptionsBuilder {
     let mut builder = Options::builder()
@@ -51,7 +51,13 @@ pub fn builder(args: &CliArgs, env: &AppEnv) -> OptionsBuilder {
         .web_fetch_via_proxy(env.webfetch_proxy)
         .allow_bypass_permissions(args.allow_bypass_permissions)
         .allowed_tools(args.allowed_tools.iter().cloned())
-        .disallowed_tools(args.disallowed_tools.iter().cloned());
+        .disallowed_tools(args.disallowed_tools.iter().cloned())
+        // `--continue` fails when the folder has no session (C001-REQ-1229, C001-REQ-0928).
+        .continue_session(args.continue_session)
+        .require_existing_session(args.continue_session);
+    if let Some(id) = &args.resume {
+        builder = builder.resume(id);
+    }
     if let Some(model) = &args.model {
         builder = builder.model(model);
     }

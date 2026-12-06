@@ -169,6 +169,23 @@ impl CliRun {
         }
     }
 
+    /// A later run of `program` in the home of `earlier` (C001-T-087: sessions that earlier runs
+    /// saved), with the working directory `<home>/repo`. The home is kept until the last run and
+    /// output sharing it is dropped.
+    pub fn in_home_of(program: impl Into<PathBuf>, earlier: &CliOutput) -> Self {
+        let home = Arc::clone(&earlier.home);
+        Self {
+            program: program.into(),
+            args: Vec::new(),
+            env: Vec::new(),
+            cwd: home.0.join("repo"),
+            stdin: StdinMode::Pipe,
+            size: (24, 80),
+            home,
+            wrapper: None,
+        }
+    }
+
     /// Selects the `pty` capture mode (C001-T-083; CAP-12 acceptance preamble, "with a
     /// terminal"): standard input and standard error stay on the pseudo terminal and standard
     /// output is captured apart, on Linux, macOS and Windows. `wrapper` is the `cli-capture`
@@ -268,7 +285,19 @@ impl CliRun {
         {
             env.push(("TERM".into(), Some("xterm-256color".into())));
         }
-        env.extend(self.env.iter().cloned());
+        for (name, value) in &self.env {
+            // A Windows child gets the case of the first entry of a name, which matches others
+            // ignoring case: an earlier entry of the name is dropped, so the child gets the name
+            // as the test set it ("http_proxy", not the scrubbed "HTTP_PROXY").
+            env.retain(|(earlier, _)| {
+                if cfg!(windows) {
+                    !earlier.eq_ignore_ascii_case(name)
+                } else {
+                    earlier != name
+                }
+            });
+            env.push((name.clone(), value.clone()));
+        }
         env
     }
 

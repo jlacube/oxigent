@@ -2,7 +2,9 @@
 
 mod args;
 mod conversation;
+mod diagnostics;
 mod escape;
+mod exit;
 mod help;
 mod input;
 mod output;
@@ -17,10 +19,8 @@ use std::process::ExitCode;
 
 use args::{CliArgs, Command, Detail, UsageError};
 use escape::StderrText;
+use exit::{FAILED_RUN, SDK_ERROR, TERMINATED, USAGE_ERROR, finish, sdk_error};
 use output::control_tracker::ControlTracker;
-
-/// Exit status of a usage error (C001-IF-004 "Exit codes").
-const USAGE_ERROR: u8 = 2;
 
 fn write_out(text: &str) {
     let mut out = std::io::stdout().lock();
@@ -51,16 +51,6 @@ fn write_err_to(err: &mut impl Write, text: &StderrText) {
 fn usage_error(error: &UsageError) -> ExitCode {
     write_err(&error.text());
     ExitCode::from(USAGE_ERROR)
-}
-
-/// `error: <Display text> (<code>)` of an SDK error (ERR-CLI-003), the text escaped.
-fn sdk_error(error: &oxigent::Error) -> StderrText {
-    let mut text = StderrText::fixed("error: ");
-    text.push_value(&error.to_string());
-    text.push_fixed(" (");
-    text.push_fixed(error.code());
-    text.push_fixed(")\n");
-    text
 }
 
 /// The usage checks that need I/O, run right after the parse step and before any SDK call
@@ -130,10 +120,11 @@ fn main() -> ExitCode {
     single_turn(&args, prompt, terminal)
 }
 
-/// Sets the permission handler of a run (C001-T-085): the approval prompt reading from `lines`
-/// when standard input and standard error are terminals, otherwise the denial
-/// (C001-REQ-1233). `lines` is `None` when standard input is no terminal.
-fn with_permission_handler(
+/// Sets the handlers of a run and builds its options: the diagnostics sink on standard error
+/// (C001-T-087, C001-REQ-1232), and the permission handler (C001-T-085): the approval prompt
+/// reading from `lines` when standard input and standard error are terminals, otherwise the
+/// denial (C001-REQ-1233). `lines` is `None` when standard input is no terminal.
+fn with_handlers(
     builder: oxigent::OptionsBuilder,
     args: &CliArgs,
     lines: Option<conversation::SharedLines<input::LineReader>>,
@@ -157,6 +148,7 @@ fn with_permission_handler(
         home: std::env::home_dir(),
     };
     builder
+        .diagnostics(diagnostics::Diagnostics::new(std::io::stderr()))
         .can_use_tool(prompts::permission::handler(io, places))
         .build()
 }
@@ -188,7 +180,7 @@ fn line_based(args: &CliArgs) -> ExitCode {
     let mut tracker = ControlTracker::default();
     let end = runtime.block_on(async {
         let mut lines = conversation::SharedLines::new(input::LineReader::stdin());
-        let options = with_permission_handler(
+        let options = with_handlers(
             run::builder(args, &env),
             args,
             Some(lines.clone()),
@@ -236,18 +228,6 @@ fn line_based(args: &CliArgs) -> ExitCode {
     code
 }
 
-/// Exit status of a failed run (C001-IF-004 "Exit codes").
-const FAILED_RUN: u8 = 1;
-
-/// Exit status of a single-turn run interrupted with Ctrl+C (C001-REQ-1239).
-const INTERRUPTED: u8 = 130;
-
-/// Exit status after a termination signal (C001-REQ-1234).
-const TERMINATED: u8 = 143;
-
-/// Exit status of an SDK error before or during a run (ERR-CLI-003).
-const SDK_ERROR: u8 = 3;
-
 /// The single-turn run on the app's own multi-thread runtime (C001-T-079). With a terminal on
 /// standard input, the line reader serves the answers of the approval prompts.
 fn single_turn(args: &CliArgs, prompt: String, stdin_terminal: bool) -> ExitCode {
@@ -262,33 +242,21 @@ fn single_turn(args: &CliArgs, prompt: String, stdin_terminal: bool) -> ExitCode
     let outcome = runtime.block_on(async {
         let lines =
             stdin_terminal.then(|| conversation::SharedLines::new(input::LineReader::stdin()));
-        let options =
-            with_permission_handler(run::builder(args, &env), args, lines, state, &tracker)?;
-        // Each line is written and flushed as its message arrives (C001-REQ-1207).
+        let options = with_handlers(run::builder(args, &env), args, lines, state, &tracker)?;
+        // Each line is written and flushed as its message arrives (C001-REQ-1207); an
+        // informational message is also a warning on standard error (C001-REQ-1232).
         let mut signals = signals::Signals::install();
         run::single_turn(options, prompt, &mut signals, |message| {
             if let Some(text) = output::render(format, message) {
                 emit(&text, &mut tracker, &mut std::io::stdout().lock());
             }
+            if let Some(notice) = diagnostics::notice(message) {
+                write_err(&notice);
+            }
         })
         .await
     });
     finish(outcome, &tracker, state, &mut std::io::stderr().lock())
-}
-
-/// The exit write point of a single-turn run: the outcome's standard-error line, then, before
-/// the app exits whatever its exit code, the restore sequence once standard output has received
-/// a control character, while standard error interprets control sequences (C001-IF-004
-/// "Terminal state", item 3; C001-REQ-1248).
-fn finish(
-    outcome: Result<run::Turn, oxigent::Error>,
-    tracker: &ControlTracker,
-    state: terminal::StderrState,
-    err: &mut impl Write,
-) -> ExitCode {
-    let code = exit_of(outcome, err);
-    let _ = terminal::write_restore(tracker.armed(), state, err);
-    code
 }
 
 /// Windows checks (4) and (5) of the note under C001-TS-1332 for the write before exit with
@@ -398,45 +366,6 @@ mod win_restore_tests {
     }
 }
 
-/// The exit status of a run's outcome, with its standard-error line.
-fn exit_of(outcome: Result<run::Turn, oxigent::Error>, err: &mut impl Write) -> ExitCode {
-    let outcome = match outcome {
-        // A termination exits 143 and an interrupt 130, whatever the result (C001-IF-004
-        // "Exit codes").
-        Ok(run::Turn {
-            signal: Some(signals::Signal::Termination),
-            ..
-        }) => return ExitCode::from(TERMINATED),
-        Ok(run::Turn {
-            signal: Some(signals::Signal::Interrupt),
-            ..
-        }) => return ExitCode::from(INTERRUPTED),
-        Ok(turn) => Ok(turn.result),
-        Err(error) => Err(error),
-    };
-    match outcome {
-        Ok(Some(result)) => {
-            // The error report of an error result comes with C001-T-087.
-            if result.is_error {
-                ExitCode::from(FAILED_RUN)
-            } else {
-                ExitCode::SUCCESS
-            }
-        }
-        Ok(None) => {
-            write_err_to(
-                err,
-                &StderrText::fixed("error: the run ended without a result\n"),
-            );
-            ExitCode::from(FAILED_RUN)
-        }
-        Err(error) => {
-            write_err_to(err, &sdk_error(&error));
-            ExitCode::from(SDK_ERROR)
-        }
-    }
-}
-
 /// Messages shared by the unit tests.
 #[cfg(test)]
 mod test_support {
@@ -449,6 +378,23 @@ mod test_support {
             "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",
             "session_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
             "is_error": false, "terminal_reason": "completed", "result": text,
+            "duration_ms": 1, "duration_api_ms": 1, "num_turns": 1,
+            "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 0,
+                      "cache_creation_input_tokens": 0, "web_search_requests": 0},
+            "model_usage": {}, "total_cost_usd": 0.0,
+            "permission_denials": [], "user_message_uuids": []
+        }))
+        .unwrap()
+    }
+
+    /// The `success`-shaped `api_error` result of a failed request, holding `text`
+    /// (C001-REQ-0225).
+    pub(crate) fn error_result(text: &str) -> oxigent::Message {
+        oxigent::Message::from_json(serde_json::json!({
+            "type": "result", "subtype": "success",
+            "uuid": "1f8fad5b-d9cb-469f-a165-70867728950e",
+            "session_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "is_error": true, "terminal_reason": "api_error", "result": text,
             "duration_ms": 1, "duration_api_ms": 1, "num_turns": 1,
             "usage": {"input_tokens": 1, "output_tokens": 1, "cache_read_input_tokens": 0,
                       "cache_creation_input_tokens": 0, "web_search_requests": 0},

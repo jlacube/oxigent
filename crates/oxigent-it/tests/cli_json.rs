@@ -124,6 +124,9 @@ async fn cli_json_ts_1215_an_api_failure_result_is_written_as_one_object() {
     assert_eq!(r["is_error"], true);
     assert_eq!(r["terminal_reason"], "api_error");
     assert!(r["result"].as_str().is_some_and(|t| !t.is_empty()), "{r}");
+    // C001-T-087 (D-043): the report of that result on standard error.
+    assert!(out.stderr.contains("error: api_error\n  "), "{out:?}");
+    assert!(out.stderr.contains("max_tokens too large"), "{out:?}");
     assert_eq!(out.exit.code, Some(F), "{out:?}");
 }
 
@@ -359,6 +362,17 @@ async fn cli_json_ts_1223_warnings_and_errors_stay_off_standard_output() {
         .await;
         let all = records(&out, schema);
         assert!(!all.is_empty(), "{format}: {out:?}");
+        // C001-T-087 (D-043): the settings warning and the error text on standard error.
+        let warning = out.stderr.lines().any(|l| {
+            l.starts_with("warning: ")
+                && l.contains("settings.json")
+                && l.contains("not valid JSON")
+        });
+        assert!(warning, "{format}: {out:?}");
+        assert!(
+            out.stderr.contains("max_tokens too large"),
+            "{format}: {out:?}"
+        );
     }
 }
 

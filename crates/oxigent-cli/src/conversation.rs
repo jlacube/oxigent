@@ -168,6 +168,9 @@ pub(crate) async fn converse<O: Write, E: Write>(
                         if let Some(text) = output::render(w.format, &message) {
                             crate::emit(&text, w.tracker, w.out);
                         }
+                        if let Some(notice) = crate::diagnostics::notice(&message) {
+                            crate::write_err_to(w.err, &notice);
+                        }
                         if let Message::Result(result) = &message {
                             if result.is_error {
                                 crate::write_err_to(w.err, &error_report(&message));

@@ -595,6 +595,11 @@ mod windows {
             result_text(&results[0]).contains(r"C:\nope\bash.exe"),
             "{results:?}"
         );
+        // C001-T-087: the start-up warning naming the Git Bash path option (ERR-DIAG-012).
+        let warning = r.out.stderr.lines().any(|l| {
+            l.starts_with("warning: ") && l.contains("OXIGENT_GIT_BASH_PATH") && l.contains("nope")
+        });
+        assert!(warning, "{:?}", r.out);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -820,4 +825,50 @@ async fn cli_ts_1208_preset_prompt_in_a_line_based_conversation() {
     let r = line_based(&["Hello."], &["Hi"]).await;
     let system = system_of(&r.requests[0]);
     assert!(system.starts_with(system::preset_text()), "{system}");
+}
+
+/// C001-TS-1292 (C001-T-087 extension of C001-TC-080, D-042).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1292_an_error_result_writes_nothing_to_standard_output() {
+    let mock = MockApi::start().await.unwrap();
+    mock.push(Response::error(
+        400,
+        "invalid_request_error",
+        "max_tokens too large",
+    ));
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        CliRun::new(oxigent_binary())
+            .base_url(&url)
+            .args(["Say hello", "--output-format", "text"])
+            .stdin(StdinMode::Closed)
+            .run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(out.stdout, "", "{out:?}");
+    assert!(out.stderr.contains("error: api_error\n  "), "{out:?}");
+    assert!(out.stderr.contains("max_tokens too large"), "{out:?}");
+    assert_eq!(out.exit.code, Some(1), "{out:?}");
+}
+
+/// C001-TS-1211 (C001-T-087 extension of C001-TC-080, D-042).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_ts_1211_an_invalid_user_settings_file_is_skipped_with_a_warning() {
+    let r = run(
+        vec![text_response("msg_1", "Hello.")],
+        |home| write(&user_settings(home), "{ not json"),
+        args(&["Say hello"]),
+    )
+    .await;
+    let file = user_settings(r.home()).display().to_string();
+    let warning = r
+        .out
+        .stderr
+        .lines()
+        .any(|l| l.starts_with("warning: ") && l.contains(&file));
+    assert!(warning, "{:?}", r.out);
+    assert_eq!(r.out.stdout, "Hello.\n", "{:?}", r.out);
+    assert_eq!(r.out.exit.code, Some(0), "{:?}", r.out);
 }
