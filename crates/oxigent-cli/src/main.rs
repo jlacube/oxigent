@@ -157,7 +157,7 @@ fn line_based(args: &CliArgs) -> ExitCode {
         let options = run::options(args, &env)?;
         let mut session = conversation::ClientSession::connect(options).await?;
         let mut signals = conversation::Signals::install();
-        let mut lines = input::LineReader::stdin();
+        let mut lines = conversation::SharedLines::new(input::LineReader::stdin());
         let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
         let mut writers = conversation::Writers {
             format: args.output_format,
@@ -244,19 +244,12 @@ fn finish(
     code
 }
 
-/// Windows checks (4) and (5) of the note under C001-TS-1332 for the write before exit with
-/// status 0 (C001-T-083; D-044, Q-ts1331windows-01, Q-restorewindows-01; C001-DOD-037): each a
-/// fresh run of the app's standard-output path and its exit write point, with the terminal check
-/// of standard error and the console-mode query result injected and standard error captured.
-#[cfg(all(test, windows))]
-mod win_restore_tests {
-    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+/// Messages shared by the unit tests.
+#[cfg(test)]
+mod test_support {
+    #![allow(clippy::unwrap_used)] // test code (C001-T-018)
 
-    use super::*;
-    use args::OutputFormat;
-    use terminal::{ModeQuery, RESTORE, StderrState};
-
-    /// A success result message with `text` (also used by the conversation loop's checks).
+    /// A success result message with `text`.
     pub(crate) fn result(text: &str) -> oxigent::Message {
         oxigent::Message::from_json(serde_json::json!({
             "type": "result", "subtype": "success",
@@ -271,6 +264,20 @@ mod win_restore_tests {
         }))
         .unwrap()
     }
+}
+
+/// Windows checks (4) and (5) of the note under C001-TS-1332 for the write before exit with
+/// status 0 (C001-T-083; D-044, Q-ts1331windows-01, Q-restorewindows-01; C001-DOD-037): each a
+/// fresh run of the app's standard-output path and its exit write point, with the terminal check
+/// of standard error and the console-mode query result injected and standard error captured.
+#[cfg(all(test, windows))]
+mod win_restore_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+    use super::*;
+    use args::OutputFormat;
+    use terminal::{ModeQuery, RESTORE, StderrState};
+    use test_support::result;
 
     /// One fresh single-turn run ending with status 0: the result written through the app's
     /// standard-output path in `text` format, then the exit write point. Returns the exit status,

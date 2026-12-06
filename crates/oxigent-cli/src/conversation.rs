@@ -11,15 +11,18 @@
 //!   next line (C001-IF-004 "Signals").
 //! - Each return to the input prompt writes the restore sequence once standard output has
 //!   received a control character (C001-IF-004 "Terminal state", item 2; C001-REQ-1248).
+//! - The prompt handlers reach the reader through [`SharedLines`] while a turn runs: the queue
+//!   hook before the prompt, then the answer read (C001-REQ-1245).
 
 use std::io::Write;
+use std::sync::Arc;
 
 use futures_util::StreamExt;
 use oxigent::{Client, Error, Message, MessageStream, Options};
 
 use crate::args::OutputFormat;
 use crate::escape::StderrText;
-use crate::input::{Input, Lines};
+use crate::input::{Input, Lines, Prompts};
 use crate::output::{self, control_tracker::ControlTracker};
 use crate::terminal::{self, StderrState};
 
@@ -39,6 +42,49 @@ pub(crate) trait Session {
 pub(crate) trait Interrupts {
     /// Completes at the next interrupt. Cancel-safe.
     async fn next(&mut self);
+}
+
+/// The reader shared by the conversation loop and the prompt handlers (C001-T-084 step 3).
+/// The loop reads lines through it only at the input prompt; the prompt preamble of C001-T-085
+/// and the trust prompt of C001-T-086 call [`SharedLines::discard`] and
+/// [`SharedLines::answer`] while a turn runs, when the loop does not hold it.
+pub(crate) struct SharedLines<R>(Arc<tokio::sync::Mutex<R>>);
+
+impl<R> Clone for SharedLines<R> {
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+#[cfg_attr(
+    not(test),
+    allow(
+        dead_code,
+        reason = "the prompt handlers of C001-T-085 and C001-T-086 call discard and answer"
+    )
+)]
+impl<R: Prompts> SharedLines<R> {
+    /// Shares `reader`.
+    pub(crate) fn new(reader: R) -> Self {
+        Self(Arc::new(tokio::sync::Mutex::new(reader)))
+    }
+
+    /// The queue hook: discards the queued lines and the terminal's pending input before a
+    /// prompt; returns their number for the ERR-CLI-009 notice.
+    pub(crate) async fn discard(&self) -> usize {
+        self.0.lock().await.discard()
+    }
+
+    /// The answer read: the prompt's answer, which never enters the type-ahead queue.
+    pub(crate) async fn answer(&self) -> Input {
+        self.0.lock().await.answer().await
+    }
+}
+
+impl<R: Lines> Lines for SharedLines<R> {
+    async fn next(&mut self) -> Input {
+        self.0.lock().await.next().await
+    }
 }
 
 /// How a conversation ended.
@@ -245,6 +291,155 @@ impl Interrupts for Signals {
     }
 }
 
+/// Step 3 in the loop (C001-T-084; C001-REQ-1245; Q-t084step3-01): a prompt stand-in, called
+/// by the session while a turn runs, uses the conversation's [`SharedLines`] handle like the
+/// prompt preamble of C001-T-085 and the trust prompt of C001-T-086: the queue hook, then the
+/// answer read.
+#[cfg(test)]
+mod step3_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+    use std::cell::RefCell;
+    use std::collections::VecDeque;
+    use std::rc::Rc;
+
+    use super::*;
+    use crate::input::Prompts;
+    use crate::terminal::ModeQuery;
+
+    /// The lines: those entered while a turn runs wait in `typed` (the reader's queue); the
+    /// others are entered later, at the input prompt or as a prompt's answer.
+    struct Keyboard {
+        typed: Rc<RefCell<VecDeque<String>>>,
+        later: VecDeque<&'static str>,
+    }
+
+    impl Keyboard {
+        fn take_later(&mut self) -> Input {
+            self.later
+                .pop_front()
+                .map_or(Input::End, |l| Input::Line(l.to_owned()))
+        }
+    }
+
+    impl Lines for Keyboard {
+        async fn next(&mut self) -> Input {
+            let typed = self.typed.borrow_mut().pop_front();
+            match typed {
+                Some(line) => Input::Line(line),
+                None => self.take_later(),
+            }
+        }
+    }
+
+    impl Prompts for Keyboard {
+        fn discard(&mut self) -> usize {
+            terminal::discard_with(&mut self.typed.borrow_mut(), || Ok(0))
+        }
+        async fn answer(&mut self) -> Input {
+            self.take_later()
+        }
+    }
+
+    /// One result per sent line. During the first turn two lines are entered, then the prompt
+    /// stand-in runs before the result arrives.
+    struct Turns {
+        sent: Vec<String>,
+        pending: VecDeque<Message>,
+        typed: Rc<RefCell<VecDeque<String>>>,
+        lines: SharedLines<Keyboard>,
+        prompted: Vec<(usize, Input)>,
+    }
+
+    impl Session for Turns {
+        async fn send(&mut self, line: String) -> Result<(), Error> {
+            if self.sent.is_empty() {
+                self.typed
+                    .borrow_mut()
+                    .extend(["typed one".to_owned(), "typed two".to_owned()]);
+            }
+            self.sent.push(line);
+            self.pending.push_back(crate::test_support::result("Done."));
+            Ok(())
+        }
+        async fn next_message(&mut self) -> Option<Result<Message, Error>> {
+            if self.sent.len() == 1 && self.prompted.is_empty() {
+                // The prompt stand-in: queue hook, then the answer read.
+                let discarded = self.lines.discard().await;
+                let answer = self.lines.answer().await;
+                self.prompted.push((discarded, answer));
+            }
+            self.pending.pop_front().map(Ok)
+        }
+        fn interrupt(&self) {}
+        async fn close(&mut self) {}
+    }
+
+    struct Never;
+
+    impl Interrupts for Never {
+        async fn next(&mut self) {
+            std::future::pending::<()>().await;
+        }
+    }
+
+    /// Enters "first", answers the prompt of its turn with "y", enters "second", ends the
+    /// input. Returns the session.
+    fn run() -> Turns {
+        let typed = Rc::new(RefCell::new(VecDeque::new()));
+        let mut lines = SharedLines::new(Keyboard {
+            typed: typed.clone(),
+            later: VecDeque::from(["first", "y", "second"]),
+        });
+        let mut session = Turns {
+            sent: Vec::new(),
+            pending: VecDeque::new(),
+            typed,
+            lines: lines.clone(),
+            prompted: Vec::new(),
+        };
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let mut tracker = ControlTracker::default();
+        let mut w = Writers {
+            format: OutputFormat::Text,
+            out: &mut out,
+            err: &mut err,
+            state: StderrState {
+                is_terminal: false,
+                mode: ModeQuery::Unix,
+            },
+            tracker: &mut tracker,
+        };
+        let end = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap()
+            .block_on(converse(&mut session, &mut lines, &mut Never, None, &mut w));
+        assert!(matches!(end, End::Closed), "{end:?}");
+        session
+    }
+
+    #[test]
+    fn queue_hook_the_prompt_gets_the_count_and_the_session_never_the_discarded_lines() {
+        let session = run();
+        assert_eq!(session.prompted.len(), 1);
+        assert_eq!(session.prompted[0].0, 2, "count of the discarded lines");
+        assert!(
+            !session.sent.iter().any(|l| l.starts_with("typed")),
+            "{:?}",
+            session.sent
+        );
+        assert_eq!(session.sent, ["first", "second"]);
+    }
+
+    #[test]
+    fn answer_bypass_the_session_never_receives_the_prompt_answer() {
+        let session = run();
+        assert_eq!(session.prompted[0].1, Input::Line("y".to_owned()));
+        assert!(!session.sent.iter().any(|l| l == "y"), "{:?}", session.sent);
+        assert_eq!(session.sent, ["first", "second"]);
+    }
+}
+
 /// The input-prompt part of check (5) of the note under C001-TS-1332 (C001-T-084; D-044,
 /// Q-restorewindows-01; C001-DOD-037): fresh runs of the conversation loop with the terminal
 /// check of standard error and the console-mode query result injected, standard error captured,
@@ -310,8 +505,7 @@ mod win_restore_tests {
     impl Session for Results {
         async fn send(&mut self, _line: String) -> Result<(), Error> {
             let text = self.texts.pop_front().unwrap();
-            self.pending
-                .push_back(crate::win_restore_tests::result(text));
+            self.pending.push_back(crate::test_support::result(text));
             Ok(())
         }
         async fn next_message(&mut self) -> Option<Result<Message, Error>> {

@@ -106,11 +106,8 @@ pub fn discard_with(
 
 /// [`discard_with`] with the platform drain: `tcflush(stdin, TCIFLUSH)` on Linux and macOS
 /// (counts no line: the line discipline holds no complete line once the reader has read it);
-/// the event-level drain of the console input buffer on Windows (counts Enter key-downs).
-#[allow(
-    dead_code,
-    reason = "the approval and trust prompts of C001-T-085 and C001-T-086 call it"
-)]
+/// the event-level drain of the console input buffer on Windows (counts Enter key-downs). The
+/// queue hook of the line reader (C001-T-084) calls it.
 pub fn discard_pending_input(queue: &mut VecDeque<String>) -> usize {
     #[cfg(unix)]
     return discard_with(queue, unix::drain);
