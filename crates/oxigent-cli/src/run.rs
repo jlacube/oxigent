@@ -9,6 +9,7 @@ use oxigent::{
 };
 
 use crate::args::CliArgs;
+use crate::signals::{Signal, SignalSource};
 
 /// The app's own environment variables (C001-IF-004 "Environment").
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -69,8 +70,19 @@ pub fn builder(args: &CliArgs, env: &AppEnv) -> OptionsBuilder {
     builder
 }
 
-/// Runs `prompt` as one turn, hands every message to `on_message` in production order, and
-/// returns the result message; `None` when the stream ended without one.
+/// How a single-turn run ended.
+#[derive(Debug)]
+pub struct Turn {
+    /// The result message; `None` when the stream ended without one.
+    pub result: Option<ResultMessage>,
+    /// The signal that ended or interrupted the turn (C001-T-088): an interrupt exits 130, a
+    /// termination 143.
+    pub signal: Option<Signal>,
+}
+
+/// Runs `prompt` as one turn and hands every message to `on_message` in production order. An
+/// interrupt interrupts the turn, which still yields its result (C001-REQ-1239); a termination
+/// cancels the query and the stream then ends (C001-REQ-1234).
 ///
 /// # Errors
 ///
@@ -78,20 +90,53 @@ pub fn builder(args: &CliArgs, env: &AppEnv) -> OptionsBuilder {
 pub async fn single_turn(
     options: Options,
     prompt: String,
+    signals: &mut impl SignalSource,
     mut on_message: impl FnMut(&Message),
-) -> Result<Option<ResultMessage>, Error> {
+) -> Result<Turn, Error> {
     let (client, mut stream) = Client::connect(options).await?;
     client.send(prompt).await?;
-    let mut result = None;
-    while let Some(item) = stream.next().await {
-        let message = item?;
-        on_message(&message);
-        if let Message::Result(message) = message {
-            result = Some(message);
-            break;
+    let mut turn = Turn {
+        result: None,
+        signal: None,
+    };
+    loop {
+        tokio::select! {
+            biased;
+            item = stream.next() => {
+                let Some(item) = item else { break };
+                let message = match item {
+                    Ok(message) => message,
+                    // After a termination the run exits 143 whatever the stream reports.
+                    Err(_) if turn.signal == Some(Signal::Termination) => break,
+                    Err(e) => return Err(e),
+                };
+                on_message(&message);
+                if let Message::Result(message) = message {
+                    turn.result = Some(message);
+                    break;
+                }
+            }
+            signal = signals.next(), if turn.signal != Some(Signal::Termination) => {
+                match signal {
+                    Signal::Interrupt => {
+                        turn.signal.get_or_insert(Signal::Interrupt);
+                        // The interrupted turn's result arrives through the stream.
+                        let client = client.clone();
+                        tokio::spawn(async move {
+                            let _ = client.interrupt().await;
+                        });
+                    }
+                    Signal::Termination => {
+                        turn.signal = Some(Signal::Termination);
+                        client.cancel();
+                    }
+                }
+            }
         }
     }
-    // The turn is over; a failure to close changes nothing the user sees.
-    let _ = client.close().await;
-    Ok(result)
+    if turn.signal != Some(Signal::Termination) {
+        // The turn is over; a failure to close changes nothing the user sees.
+        let _ = client.close().await;
+    }
+    Ok(turn)
 }

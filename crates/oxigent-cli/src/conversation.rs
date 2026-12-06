@@ -24,6 +24,7 @@ use crate::args::OutputFormat;
 use crate::escape::StderrText;
 use crate::input::{Input, Lines, Prompts};
 use crate::output::{self, control_tracker::ControlTracker};
+use crate::signals::{Signal, SignalSource};
 use crate::terminal::{self, StderrState};
 
 /// The session a conversation runs on; tests inject their own.
@@ -34,14 +35,10 @@ pub(crate) trait Session {
     async fn next_message(&mut self) -> Option<Result<Message, Error>>;
     /// Interrupts the running turn without waiting for it to end.
     fn interrupt(&self);
+    /// Cancels the session: the running query stops and the stream ends (C001-REQ-1234).
+    fn cancel(&self);
     /// Closes the session.
     async fn close(&mut self);
-}
-
-/// The interrupt signal (SIGINT, Ctrl+C); tests inject their own.
-pub(crate) trait Interrupts {
-    /// Completes at the next interrupt. Cancel-safe.
-    async fn next(&mut self);
 }
 
 /// The reader shared by the conversation loop and the prompt handlers (C001-T-084 step 3).
@@ -89,6 +86,8 @@ pub(crate) enum End {
     Failed(Error),
     /// The stream ended while a turn ran, without its result.
     NoResult,
+    /// A termination signal: the session was cancelled; exit status 143.
+    Terminated,
 }
 
 /// Where a conversation writes, and what decides the restore sequence.
@@ -149,7 +148,7 @@ pub fn error_report(message: &Message) -> StderrText {
 pub(crate) async fn converse<O: Write, E: Write>(
     session: &mut impl Session,
     lines: &mut impl Lines,
-    interrupts: &mut impl Interrupts,
+    signals: &mut impl SignalSource,
     first: Option<String>,
     w: &mut Writers<'_, O, E>,
 ) -> End {
@@ -181,12 +180,18 @@ pub(crate) async fn converse<O: Write, E: Write>(
                     Some(Err(e)) => return End::Failed(e),
                     None => return End::NoResult,
                 },
-                () = interrupts.next() => session.interrupt(),
+                signal = signals.next() => match signal {
+                    Signal::Interrupt => session.interrupt(),
+                    Signal::Termination => return terminate(session, w).await,
+                },
             }
         } else {
             tokio::select! {
                 biased;
-                () = interrupts.next() => break,
+                signal = signals.next() => match signal {
+                    Signal::Interrupt => break,
+                    Signal::Termination => return terminate(session, w).await,
+                },
                 input = lines.next() => match input {
                     Input::End => break,
                     Input::Line(line) => {
@@ -208,6 +213,21 @@ pub(crate) async fn converse<O: Write, E: Write>(
     }
     session.close().await;
     End::Closed
+}
+
+/// The termination path (C001-REQ-1234): cancels the session, writes the messages it still
+/// delivers, and ends once its stream has ended.
+async fn terminate<O: Write, E: Write>(
+    session: &mut impl Session,
+    w: &mut Writers<'_, O, E>,
+) -> End {
+    session.cancel();
+    while let Some(Ok(message)) = session.next_message().await {
+        if let Some(text) = output::render(w.format, &message) {
+            crate::emit(&text, w.tracker, w.out);
+        }
+    }
+    End::Terminated
 }
 
 /// The session on a [`Client`] and its message stream.
@@ -245,42 +265,13 @@ impl Session for ClientSession {
         });
     }
 
+    fn cancel(&self) {
+        self.client.cancel();
+    }
+
     async fn close(&mut self) {
         // A failure to close changes nothing the user sees.
         let _ = self.client.close().await;
-    }
-}
-
-/// The interrupt signal of this process: SIGINT on Linux and macOS, Ctrl+C on Windows. Once
-/// installed, an interrupt no longer ends the process by default.
-pub struct Signals {
-    #[cfg(unix)]
-    signal: Option<tokio::signal::unix::Signal>,
-    #[cfg(windows)]
-    signal: Option<tokio::signal::windows::CtrlC>,
-}
-
-impl Signals {
-    /// Installs the handler; without one (installation failed) no interrupt is ever reported.
-    pub fn install() -> Self {
-        #[cfg(unix)]
-        let signal = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt()).ok();
-        #[cfg(windows)]
-        let signal = tokio::signal::windows::ctrl_c().ok();
-        Self { signal }
-    }
-}
-
-impl Interrupts for Signals {
-    async fn next(&mut self) {
-        match &mut self.signal {
-            Some(signal) => {
-                if signal.recv().await.is_none() {
-                    std::future::pending::<()>().await;
-                }
-            }
-            None => std::future::pending::<()>().await,
-        }
     }
 }
 
@@ -368,14 +359,15 @@ mod step3_tests {
             self.pending.pop_front().map(Ok)
         }
         fn interrupt(&self) {}
+        fn cancel(&self) {}
         async fn close(&mut self) {}
     }
 
     struct Never;
 
-    impl Interrupts for Never {
-        async fn next(&mut self) {
-            std::future::pending::<()>().await;
+    impl crate::signals::SignalSource for Never {
+        async fn next(&mut self) -> crate::signals::Signal {
+            std::future::pending().await
         }
     }
 
@@ -508,14 +500,15 @@ mod win_restore_tests {
             self.pending.pop_front().map(Ok)
         }
         fn interrupt(&self) {}
+        fn cancel(&self) {}
         async fn close(&mut self) {}
     }
 
     struct Never;
 
-    impl Interrupts for Never {
-        async fn next(&mut self) {
-            std::future::pending::<()>().await;
+    impl crate::signals::SignalSource for Never {
+        async fn next(&mut self) -> crate::signals::Signal {
+            std::future::pending().await
         }
     }
 

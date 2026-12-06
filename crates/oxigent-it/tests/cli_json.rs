@@ -469,3 +469,46 @@ async fn cli_json_ts_1224_the_permission_prompt_goes_to_standard_error_in_a_json
     assert_eq!(all.len(), 1, "exactly one line: {out:?}");
     assert_eq!(all[0]["result"], "Understood.");
 }
+
+/// The interrupted-turn run of C001-NFR-011 (C001-T-088 extension of C001-TC-083, D-043): a
+/// one-shot run in the JSON-lines format interrupted with Ctrl+C while the model response
+/// streams (the setup of C001-TS-1290), in the `pty` capture mode of C001-T-083; on Windows the
+/// Ctrl+C preflight of C001-T-077 runs first.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_json_nfr_011_an_interrupted_turn_writes_valid_records() {
+    let mock = std::sync::Arc::new(MockApi::start().await.unwrap());
+    mock.push(
+        sse(&text_response("msg_1", &"a".repeat(2000)))
+            .event_delay(std::time::Duration::from_millis(500)),
+    );
+    let url = mock.base_url();
+    let shared = std::sync::Arc::clone(&mock);
+    let out = tokio::task::spawn_blocking(move || {
+        let probe = Path::new(env!("CARGO_BIN_EXE_cli-probe"));
+        if let Err(message) = oxigent_it::cli::signals::ctrl_c_preflight(probe) {
+            panic!("{message}");
+        }
+        let mut process = CliRun::new(oxigent_binary())
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .args(["Write a long text", "--output-format", "jsonl"])
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        let start = std::time::Instant::now();
+        while shared.requests().is_empty() {
+            assert!(start.elapsed() < WAIT, "no request");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        process.interrupt().unwrap();
+        process.wait(WAIT).unwrap()
+    })
+    .await
+    .unwrap();
+    let all = records(&out, RECORD);
+    let last = all.last().expect("records");
+    assert_eq!(last["type"], "result", "{last}");
+    assert_eq!(last["terminal_reason"], "aborted_streaming", "{last}");
+    assert_eq!(out.exit.code, Some(130), "{out:?}");
+}

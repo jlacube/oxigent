@@ -1,7 +1,7 @@
 //! Terminal state after control characters in the result text (C001-T-083; C001-REQ-1248,
 //! C001-IF-004 "Terminal state"): C001-TS-1331 (`@unix`, D-044) and C001-TS-1332 with a pseudo
 //! terminal, and the ConPTY probe of C001-T-083 step 9 on Windows; C001-TS-1329 (`@unix`) from
-//! C001-T-084. Later tasks add C001-TS-1330 (C001-T-088) and the prompt scenarios.
+//! C001-T-084; C001-TS-1330 (`@unix`) from C001-T-088. C001-T-106 adds the prompt scenarios.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -289,4 +289,72 @@ async fn cli_terminal_ts_1332_standard_error_that_is_not_a_terminal_receives_no_
         !captured.contains(&0x1b) && !captured.contains(&0x0f),
         "{captured:?}"
     );
+}
+
+/// One row of C001-TS-1330: the exit status, the restore count and the output.
+#[cfg(unix)]
+async fn restore_before_exit(
+    text: &'static str,
+    args: &'static [&'static str],
+    line_based: bool,
+) -> (Option<i32>, usize, String) {
+    let mock = MockApi::start().await.unwrap();
+    mock.push(Response::sse(&text_response("msg_1", text)));
+    let url = mock.base_url();
+    tokio::task::spawn_blocking(move || {
+        let mut process = CliRun::new(oxigent_binary())
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .args(args)
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        if line_based {
+            process.type_line("Go").unwrap();
+        }
+        // The first result on standard output, then the restore sequence on standard error.
+        process.wait_for_stdout("B", WAIT).unwrap();
+        process.wait_for_stderr(RESTORE, WAIT).unwrap();
+        if line_based {
+            // At the input prompt.
+            process.terminate().unwrap();
+        }
+        let out = process.wait(WAIT).unwrap();
+        (
+            out.exit.code,
+            out.terminal.matches(RESTORE).count(),
+            out.stdout,
+        )
+    })
+    .await
+    .unwrap()
+}
+
+/// C001-TS-1330 (C001-T-088; `@unix`, D-044): on Windows the 130 and 143 parts of check (5)
+/// under C001-TS-1332 cover C001-REQ-1248 (`win_restore_` tests of the cli crate).
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1330_the_restore_sequence_is_written_before_exit() {
+    let rows: [(&str, &str, &'static [&'static str], bool, i32, usize); 3] = [
+        ("text", "A\u{1b}[8mB", &["Say it"], false, 0, 1),
+        (
+            "json",
+            "A\u{9b}8mB",
+            &["Say it", "--output-format", "json"],
+            false,
+            0,
+            1,
+        ),
+        ("line-based", "A\u{1b}[8mB", &[], true, 143, 2),
+    ];
+    let mut failed = Vec::new();
+    for (name, text, args, line_based, status, count) in rows {
+        let (code, seen, stdout) = restore_before_exit(text, args, line_based).await;
+        if code != Some(status) || seen != count {
+            failed.push(format!(
+                "{name}: exit {code:?} (want {status}), restore {seen} (want {count}): {stdout:?}"
+            ));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
 }

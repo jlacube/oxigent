@@ -8,6 +8,7 @@ mod input;
 mod output;
 mod prompts;
 mod run;
+mod signals;
 mod stdin;
 mod terminal;
 
@@ -195,7 +196,7 @@ fn line_based(args: &CliArgs) -> ExitCode {
             &tracker,
         )?;
         let mut session = conversation::ClientSession::connect(options).await?;
-        let mut signals = conversation::Signals::install();
+        let mut signals = signals::Signals::install();
         let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
         let mut writers = conversation::Writers {
             format: args.output_format,
@@ -229,6 +230,7 @@ fn line_based(args: &CliArgs) -> ExitCode {
             );
             ExitCode::from(FAILED_RUN)
         }
+        Ok(conversation::End::Terminated) => ExitCode::from(TERMINATED),
     };
     let _ = terminal::write_restore(tracker.armed(), state, err);
     code
@@ -236,6 +238,12 @@ fn line_based(args: &CliArgs) -> ExitCode {
 
 /// Exit status of a failed run (C001-IF-004 "Exit codes").
 const FAILED_RUN: u8 = 1;
+
+/// Exit status of a single-turn run interrupted with Ctrl+C (C001-REQ-1239).
+const INTERRUPTED: u8 = 130;
+
+/// Exit status after a termination signal (C001-REQ-1234).
+const TERMINATED: u8 = 143;
 
 /// Exit status of an SDK error before or during a run (ERR-CLI-003).
 const SDK_ERROR: u8 = 3;
@@ -257,7 +265,8 @@ fn single_turn(args: &CliArgs, prompt: String, stdin_terminal: bool) -> ExitCode
         let options =
             with_permission_handler(run::builder(args, &env), args, lines, state, &tracker)?;
         // Each line is written and flushed as its message arrives (C001-REQ-1207).
-        run::single_turn(options, prompt, |message| {
+        let mut signals = signals::Signals::install();
+        run::single_turn(options, prompt, &mut signals, |message| {
             if let Some(text) = output::render(format, message) {
                 emit(&text, &mut tracker, &mut std::io::stdout().lock());
             }
@@ -272,7 +281,7 @@ fn single_turn(args: &CliArgs, prompt: String, stdin_terminal: bool) -> ExitCode
 /// a control character, while standard error interprets control sequences (C001-IF-004
 /// "Terminal state", item 3; C001-REQ-1248).
 fn finish(
-    outcome: Result<Option<oxigent::ResultMessage>, oxigent::Error>,
+    outcome: Result<run::Turn, oxigent::Error>,
     tracker: &ControlTracker,
     state: terminal::StderrState,
     err: &mut impl Write,
@@ -312,7 +321,11 @@ mod win_restore_tests {
             is_terminal: true,
             mode,
         };
-        let code = finish(Ok(Some(result)), &tracker, state, &mut err);
+        let turn = run::Turn {
+            result: Some(result),
+            signal: None,
+        };
+        let code = finish(Ok(turn), &tracker, state, &mut err);
         (
             code,
             String::from_utf8(out).unwrap(),
@@ -386,10 +399,21 @@ mod win_restore_tests {
 }
 
 /// The exit status of a run's outcome, with its standard-error line.
-fn exit_of(
-    outcome: Result<Option<oxigent::ResultMessage>, oxigent::Error>,
-    err: &mut impl Write,
-) -> ExitCode {
+fn exit_of(outcome: Result<run::Turn, oxigent::Error>, err: &mut impl Write) -> ExitCode {
+    let outcome = match outcome {
+        // A termination exits 143 and an interrupt 130, whatever the result (C001-IF-004
+        // "Exit codes").
+        Ok(run::Turn {
+            signal: Some(signals::Signal::Termination),
+            ..
+        }) => return ExitCode::from(TERMINATED),
+        Ok(run::Turn {
+            signal: Some(signals::Signal::Interrupt),
+            ..
+        }) => return ExitCode::from(INTERRUPTED),
+        Ok(turn) => Ok(turn.result),
+        Err(error) => Err(error),
+    };
     match outcome {
         Ok(Some(result)) => {
             // The error report of an error result comes with C001-T-087.
