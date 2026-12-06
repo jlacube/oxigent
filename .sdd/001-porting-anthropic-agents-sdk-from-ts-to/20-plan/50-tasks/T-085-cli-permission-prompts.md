@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: in-progress
+status: blocked
 depends_on: [C001-T-045, C001-T-046, C001-T-084, C001-T-133, C001-T-134, C001-T-135]
 implements: [C001-REQ-1214, C001-REQ-1215, C001-REQ-1216, C001-REQ-1217, C001-REQ-1233, C001-REQ-1244, C001-REQ-1246]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1234, C001-TS-1235, C001-TS-1236, C001-TS-1237, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-033]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "blocked: D-049: TS-1296 expects the first call's prompt first; the SDK calls the handler for concurrent reads at once and no requirement orders them (prompts are serialised; 16 of 17 entries pass, TS-1296 ignored on D-049)" }
 ---
 
 # C001-T-085 — CLI permission prompts at the terminal

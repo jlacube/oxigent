@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: done
 depends_on: [C001-T-030, C001-T-049, C001-T-081, C001-T-084]
 implements: [C001-REQ-1234, C001-REQ-1239, C001-REQ-1240]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1280, C001-TS-1281, C001-TS-1289, C001-TS-1290, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-027, C001-RISK-028, C001-RISK-033]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: de41939, completed_at: 2026-12-06, notes: "signals.rs (interrupt/termination), single-turn 130 on interrupt with result kept, 143 on termination after Client::cancel, conversation termination path; TS-1280, 1281, 1289, 1290, 1291 pass on 3 platforms, TS-1330 on Linux/macOS, win_restore_ 130/143 with Plain. on Windows, interrupted JSON-lines run validated (CI 47592962855); red: 0xC000013A kill and no result for 1280/1281/1289/1290 and the jsonl run; TS-1291 passed as built (T-084); sleeper records child PIDs as in T-049; transcript result record is turn_end; parity note RISK-028 added" }
 ---
 
 # C001-T-088 — CLI Ctrl+C, termination signals and return to input
