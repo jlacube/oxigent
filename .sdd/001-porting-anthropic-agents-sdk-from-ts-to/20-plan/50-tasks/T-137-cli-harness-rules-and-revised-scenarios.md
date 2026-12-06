@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-06"
-status: todo
+status: in-progress
 depends_on: [C001-T-085, C001-T-086, C001-T-087, C001-T-106]
 implements: [C001-REQ-1206, C001-REQ-1208, C001-REQ-1214, C001-REQ-1216, C001-REQ-1221, C001-REQ-1222, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1231, C001-REQ-1232, C001-REQ-1246]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1215, C001-TS-1223, C001-TS-1235, C001-TS-1238, C001-TS-12
 components: [C001-COMP-015]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: started }
 ---
 
 # C001-T-137 — CLI test harness rules of the revised CAP-12 setup and the done CLI tests brought to the revised scenarios

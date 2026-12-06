@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-06T10:24:48Z",
+  "generated_at": "2026-12-06T10:50:23Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -34,7 +34,7 @@
         "status": "in-progress",
         "tasks": {
           "total": 137,
-          "done": 117,
+          "done": 118,
           "blocked": 0,
           "in_progress": 1
         },
@@ -487,9 +487,9 @@
           "summary": "ConPTY probe of C001-T-083 step 9 (a2a3d48): the Windows terminal transcript always holds raw controls ConPTY adds (ESC[6n, ESC[?9001h, ESC[?1004h, ESC[m, title ESC]0;<program path>BEL with a raw U+0007, ESC[?25h/l, cursor moves like ESC[3;1H for line feeds, ESC[?9001l, ESC[?1004l), so the 'no raw U+001B or U+0007 on standard error' steps of C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 cannot be observed on Windows as written; (a) passed (stdout captured apart, json record parses with raw U+001B and U+0007) and (c) passed (escaped text unchanged), so the runs reading captured stdout (TS-1205, TS-1208, TS-1216, TS-1224, TS-1258, interrupted JSON-lines run) are not affected",
           "reporter": "implementer (C001-T-083)",
           "date": "2026-12-05",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec G2 cabdf92 (C001-TS-1301, 1302, 1320, 1321 @unix, Windows escaping checks split over C001-T-106 and C001-T-087). C001-T-087 done (f18bb6c, 0c42371), C001-T-106 done (e3479ed) and C001-T-086 done (2902cf3), reported in cdfce26.",
+          "closed_at": "2026-12-06"
         },
         {
           "id": "D-046",
@@ -517,9 +517,9 @@
           "summary": "C001-TS-0823 has a CLI session save project, local and user permission updates, but the CLI saves only local updates (C001-REQ-1216, C001-IF-004 'a' answer), so no task can run it as written in C001-T-086. Found by the D-046 placement sweep (CR-65); P-01 Q-ts0823cli-01: CLI run with local updates only",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-05",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Spec G2 ca80778 (Q-ts0823cli-01): C001-TS-0823 is a CLI run with local updates only. It runs in C001-T-086, done (2902cf3, CI 47620105483 green), reported in cdfce26.",
+          "closed_at": "2026-12-06"
         },
         {
           "id": "D-049",
@@ -537,9 +537,9 @@
           "summary": "C001-T-106 and C001-T-086 place C001-TS-1302 and C001-TS-1328 (handler-driven, captured pseudo-terminal) in the binary tests cli_escape.rs and cli_terminal.rs, but oxigent-cli has no library target, so oxigent-it cannot call its handlers, and a tool name sent by the model never reaches the permission handler; built as cfg(unix) unit tests of each handler (prompts/permission.rs handler_ts_1302, prompts/trust.rs handler_ts_1328) with a writer capture standing for the pty (its output processing only adds CR before LF); placement and capture form need a decision",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-06",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Plan G3 117ac4f (Q-d050-01, accept as built): C001-TS-1302 and C001-TS-1328 run as cfg(unix) handler unit tests handler_ts_1302 and handler_ts_1328. C001-T-086 and C001-T-106 done, reported in cdfce26.",
+          "closed_at": "2026-12-06"
         }
       ],
       "waivers": []
