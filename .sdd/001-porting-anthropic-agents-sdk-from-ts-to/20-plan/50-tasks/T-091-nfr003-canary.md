@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-050, C001-T-067, C001-T-081]
 implements: [C001-NFR-003, C001-REQ-0201, C001-REQ-0202, C001-REQ-0207]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-093]
 components: [C001-COMP-010, C001-COMP-003, C001-COMP-015]
 risk_refs: [C001-RISK-025]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: beddad2, completed_at: 2026-12-06, notes: "PR run 47687779732 green: nfr003_canary_sdk_runs (20 runs: success, retried, auth failure x 6 credential sources, helper failure, 11 s slow helper) and nfr003_canary_cli_runs (42 runs: text/json/jsonl) pass on Linux, macOS and Windows with 0 occurrences and the slow-helper warning captured; scanner self-test passes. Reports in canary-report-<os> artifacts. Earlier Windows attempts of 47685093259 stopped before this binary on D-052." }
 ---
 
 # C001-T-091 — NFR-003 canary secret test
