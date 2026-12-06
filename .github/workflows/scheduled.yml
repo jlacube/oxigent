@@ -33,9 +33,11 @@ jobs:
 
   slow-tests:
     name: slow-tests (${{ matrix.os }})
-    # `cargo test -- --ignored` runs every @slow test (C001-TS-0506, C001-TS-0508 from C001-T-051;
-    # C001-TS-0631 from C001-T-063). C001-TC-064 is Linux-only (60-test-plan.md §7); its owning
-    # task restricts it to Linux.
+    # Runs the @slow tests of C001-TC-051 (C001-TS-0506, C001-TS-0508) and C001-TC-064
+    # (C001-TS-0631) on the three platforms (C001-DOD-006). It leaves out every `real_api_` test
+    # (D-051; handoff.md rule "Real-API test names (D-051)") and every `nfr_loop` test, which the
+    # nfr job of ci.yml runs in a release build (Q-slownfr-01; handoff.md rule "NFR loop test
+    # names (Q-slownfr-01)"). `--no-fail-fast` lets every test binary report.
     strategy:
       fail-fast: false
       matrix:
@@ -45,4 +47,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --workspace -- --ignored
+      - run: cargo test --workspace --no-fail-fast -- --ignored --skip real_api_ --skip nfr_loop

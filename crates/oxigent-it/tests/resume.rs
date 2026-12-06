@@ -1365,7 +1365,7 @@ async fn ts_0906_killed_process_keeps_every_completed_record() {
 
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "nfr"]
-async fn ts_0906_killed_process_keeps_every_completed_record_200_runs() {
+async fn ts_0906_nfr_loop_killed_process_keeps_every_completed_record_200_runs() {
     kill_and_resume(200).await;
 }
 
