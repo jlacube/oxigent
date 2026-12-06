@@ -324,8 +324,8 @@ jobs:
 
   nfr:
     name: nfr (${{ matrix.os }})
-    # C001-NFR-002 and C001-NFR-008 loops in release builds. Each step skips with a printed
-    # notice while its test file does not exist (C001-T-090, C001-T-093 add them). Tests write
+    # C001-NFR-002 and C001-NFR-008 loops in release builds. The nfr008_kill step skips with a
+    # printed notice while its test file does not exist (C001-T-093 adds it). Tests write
     # their reports under target/nfr-reports/<report-name>/. Every loop this job runs has
     # `nfr_loop` in its name (handoff.md rule "NFR loop test names (Q-slownfr-01)"), so the
     # slow-tests job of scheduled.yml can leave it out.
@@ -343,12 +343,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: nfr002_latency (C001-TC-092)
-        run: |
-          if [ ! -f crates/oxigent-it/tests/nfr002_latency.rs ]; then
-            echo "notice: crates/oxigent-it/tests/nfr002_latency.rs does not exist yet (C001-T-090); skipped"
-            exit 0
-          fi
-          cargo test --release -p oxigent-it --test nfr002_latency
+        # Linux and macOS. The 50-run loop is the ignored test; the report goes to
+        # target/nfr-reports/latency-report/ (C001-DOD-015).
+        if: runner.os != 'Windows'
+        run: cargo test --release -p oxigent-it --test nfr002_latency -- --ignored --nocapture
+      - name: nfr002_latency (C001-TC-092, Windows, PowerShell)
+        # C001-ADR-011 rule 5: a process started from Git Bash inherits "ignore Ctrl+C", so the
+        # CLI Ctrl+C variant runs from pwsh; the test's preflight fails with a message naming the
+        # inherited flag if it does not. Git Bash stays installed for the Bash tool.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cargo test --release -p oxigent-it --test nfr002_latency -- --ignored --nocapture
       - name: nfr008_kill (C001-TC-096)
         run: |
           if [ ! -f crates/oxigent-it/tests/nfr008_kill.rs ]; then
