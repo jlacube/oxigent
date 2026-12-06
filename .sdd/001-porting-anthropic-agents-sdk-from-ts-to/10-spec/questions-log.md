@@ -1199,3 +1199,27 @@ Defect D-045 (raised by the implementer from the ConPTY probe of C001-T-083).
 - **Sources:** D-045 hand-off; C001-T-083 step 9 outcome rule
 - **Answer:** Yes, T-084 and T-085 (Recommended)
 - **Extracted instructions:** none
+
+## Round 43 — 2026-12-05
+
+Defects D-047 and D-048, found by the D-046 placement sweep of the 20-plan critic (CR-63, CR-65). Asked in the same round as 20-plan Round 15.
+
+### Q-ts1289exit-01 — C001-TS-1289 says a single-turn run interrupted with Ctrl+C exits with the failed-run status; C001-IF-004 and C001-T-088's check say 130. Which status holds?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** with `<F>` the scenario needs the exit mapping of C001-T-087, outside the closure of C001-T-088; an edge would lengthen the critical path from 40.5 to 44.5 days.
+- **Options:**
+  1. 130, as IF-004 says (Recommended) — only the scenario changes; no edge, no schedule change.
+  2. Failed-run status (1) — C001-IF-004 and check (5) change; edge C001-T-088 → C001-T-087; +4 days.
+- **Sources:** critic CR-63 (20-plan); D-047; C001-TS-1289, C001-IF-004, C001-T-088, C001-T-087
+- **Answer:** 130, as IF-004 says (Recommended)
+- **Extracted instructions:** none
+
+### Q-ts0823cli-01 — C001-TS-0823 has a CLI session save project, local and user permission updates, but the CLI saves only local updates (C001-REQ-1216). How should the scenario change?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** no task can build a CLI path saving project or user updates without contradicting C001-REQ-1216.
+- **Options:**
+  1. CLI run, local only (Recommended) — local updates through allow always over 3 turns; stays in C001-T-086; project and user saves keep SDK-level coverage (C001-TS-0795).
+  2. SDK run, all three — a permission callback replaces the CLI; an SDK-level test outside the CLI tasks.
+- **Sources:** critic CR-65 (20-plan); D-048; C001-TS-0823, C001-REQ-1216, C001-REQ-0757, C001-T-086
+- **Answer:** CLI run, local only (Recommended)
+- **Extracted instructions:** none

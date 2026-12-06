@@ -4,9 +4,288 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-106, C001-T-081, C001-T-088, C001-TC-079, C001-TC-080, C001-TC-083, C001-TC-084, C001-TC-085, C001-TC-087, C001-TS-1205, C001-TS-1208, C001-TS-1215, C001-TS-1216, C001-TS-1223, C001-TS-1224, C001-TS-1258, C001-TS-1301, C001-TS-1302, C001-TS-1303, C001-TS-1304, C001-TS-1318, C001-TS-1320, C001-TS-1321, C001-TS-1332, C001-AC-1242.1, C001-REQ-1242, C001-REQ-1248, C001-DOD-012, C001-DOD-037, C001-IF-004, C001-COMP-015, C001-M-06, C001-RISK-031, C001-RISK-033, C001-RB-001]
+reviewed_ids: [C001-T-079, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-088, C001-T-092, C001-T-106, C001-T-003, C001-T-083, C001-TC-079, C001-TC-080, C001-TC-081, C001-TC-083, C001-TC-084, C001-TC-085, C001-TC-086, C001-TC-087, C001-TC-088, C001-TC-089, C001-TC-090, C001-TC-094, C001-TS-1310, C001-TS-1314, C001-TS-1324, C001-TS-1294, C001-TS-1289, C001-TS-0823, C001-TS-1236, C001-TS-1249, C001-TS-1247, C001-TS-1300, C001-TS-1319, C001-TS-1233, C001-TS-1330, C001-TS-1280, C001-TS-1291, C001-REQ-1230, C001-REQ-1232, C001-REQ-1235, C001-REQ-1244, C001-REQ-1245, C001-NFR-006, C001-M-06]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — D-046 to D-048 (2026-12-06)
+
+### Scope and checks
+
+**Scope.** Focused re-review of the plan revision for D-046 (sweep findings CR-59 to CR-67) with D-047 and D-048. Answers final: 20-plan Rounds 13–15, 10-spec Round 43. Basis: `git diff fcefbc1 -- 20-plan`. Tasks: C001-T-079, T-084, T-085, T-086, T-106 (frontmatter and body); T-087, T-088, T-092 (body). `60-test-plan.md`: §4.6/§4.7 rows with Needs, §8 Needs rule and check paragraph, the C001-T-084 row, edges paragraph, C001-M-06 exit, §11 item 78. Also `40-work-breakdown.md`, `10-strategy.md`, `handoff.md`, `00-index.md`, questions log.
+
+**Checks run.**
+1. `sdd lint 001 --phase 20-plan --json`: 0/0/0. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 %, acyclic, 4 open items.
+2. Closure re-check of each changed task: C001-T-084 14 entries as found by the sweep; C001-T-085 with the approval rows of C001-TS-1314 needs the conversation and answer bypass (C001-T-084 step 3, CR-68), its prompt and the update save (C001-T-046); C001-T-106 with C001-TS-1310, 1324 and the 1294 re-run has every part in its closure (queue hook: CR-68); C001-T-086 now with C001-T-087 gets the warning sink, the trust row and revised C001-TS-0823 have their parts; C001-T-088 gets 130 from its own step 1 (approval route CR-71, spec CR-116); C001-T-079 `implements` adds C001-REQ-1230 (record correction); C001-T-092 CLI variant feasible under C001-ADR-009 point 6 (`ADR-009-webfetch-networking.md:118-122`).
+3. Needs rule applied to every §4.6 entry: all pass as recorded. C001-T-085 complete; C001-T-086 misses C001-REQ-1218 for three scenarios; C001-T-106 misses C001-REQ-1202 for two (CR-71). Earlier-milestone exclusion: CR-69.
+4. Order and schedule: hand-off items 112–117 respect every `depends_on` (`handoff.md:443-448`); edge in `40-work-breakdown.md:420` and `:634`; 26 critical-path items re-added: 40.5 days; C001-T-086 ends day 37, its only dependant C001-T-101 starts day 40; C001-T-088 still ends day 32.
+5. Exit wording: "D-043 to D-048 closed" in `10-strategy.md:102` and `handoff.md:325`; gaps CR-73.
+6. Code (read-only data): `crates/oxigent-cli/src/input.rs`, `conversation.rs` items, `terminal/mod.rs:95-119`, `git grep` for discard callers. No cargo command.
+
+### Status of the earlier findings
+- **CR-59:** resolved at the 2026-12-06 re-review — C001-TS-1310 in C001-T-106 (`verified_by`, note `T-106…:35`, Targets `:48`, step 7 `:64`), gone from C001-T-084 (`T-084…:12`); C001-TC-086 "extended by C001-T-106" (`60-test-plan.md:222`); §8 C001-T-084 row (`:509`). Parts from C001-T-084 subject to CR-68.
+- **CR-60:** resolved at the 2026-12-06 re-review — approval rows in C001-T-085 (`T-085…:35`, `:47`, `:62`, `:72`), trust row in C001-T-086 (`T-086…:34`, step 8, Done when), each with a "rows only" note; rule 4 in the C001-M-06 exit (`60-test-plan.md:585`). Answer bypass subject to CR-68.
+- **CR-61:** resolved at the 2026-12-06 re-review — C001-TS-1324 in C001-T-106, notice from the C001-T-085 step 1 preamble (`T-106…:35`). Queue hook subject to CR-68.
+- **CR-62:** resolved at the 2026-12-06 re-review — edge C001-T-086 → C001-T-087 in frontmatter (`T-086…:9`), Preconditions (`:53`), note (`:32`), §8 edges (`60-test-plan.md:537-541`), `40-work-breakdown.md:420`, `:634`, `:794-800`, hand-off (C001-T-087 at 115, C001-T-086 at 116). Acyclic, off the critical path.
+- **CR-63:** resolved at the 2026-12-06 re-review — C001-TS-1289 expects 130 (D-047), recorded in C001-T-088 (`:31`, step 1 `:53`), C001-TC-090 (`60-test-plan.md:226`), §8 (`:543-544`), `40-work-breakdown.md:798-799`. No edge. Table overlap: spec CR-115.
+- **CR-64:** resolved at the 2026-12-06 re-review — C001-T-085 step 1 builds the preamble with the ERR-CLI-009 notice (`T-085…:34`, `:45`, `:57`), `implements` adds C001-REQ-1244; C001-T-086 step 1 reuses it (`T-086…:58`); C001-T-106 step 6 unchanged (`T-106…:63`); C001-TC-085 data aligned (`60-test-plan.md:221`). The D-046 summary in `change.md:61` still names C001-T-106 (CLI-owned; corrected in the closing resolution). Hook: CR-68.
+- **CR-65:** resolved at the 2026-12-06 re-review — C001-TS-0823 revised (D-048); C001-T-086 (`:31`, Targets) and C001-TC-088 data (`60-test-plan.md:224`) aligned. Spec minors CR-113, CR-114.
+- **CR-66:** resolved at the 2026-12-06 re-review — Q-connectorrecords-02 applied in C001-T-085 (`:36`, Targets, Done when), C001-T-086 ("No connection" note, Targets, Done when), C001-T-092 (`:31`, step 2), data of C001-TC-087, 088, 094. Feasible under C001-ADR-009 point 6.
+- **CR-67:** resolved at the 2026-12-06 re-review — C001-TS-1294 in C001-T-106 for the re-run step (`:36`, `:48`, `:64`, Done when); the C001-M-06 exit counts it after the re-run. Control-run disagreement: CR-72.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 2 | 4 |
+
+| Finding | Severity | Owner |
+|---|---|---|
+| CR-68 | major | planner (P-01: Q-t084step3-01) |
+| CR-69 | major | test designer; planner |
+| CR-70 | minor | test designer |
+| CR-71 | minor | test designer (after spec CR-116) |
+| CR-72 | minor | planner |
+| CR-73 | minor | planner |
+
+### CR-68 — C001-T-084 is to be reported done "as built", but b87b7a5 has neither the queue hook nor the prompt-answer bypass that its step 3 promises and later tasks take from it
+- **Severity:** major
+- **Refs:** C001-T-084, C001-T-085, C001-T-086, C001-T-106, C001-REQ-1245, C001-REQ-1244, C001-TS-1314, C001-TS-1310, C001-TS-1324
+- **Evidence:** "This task provides the parts they exercise: the queue and re-queue (step 2), the prompt-answer bypass and the queue hook of the prompt preamble (step 3)." — `T-084-cli-line-conversation.md:34`; step 3 `:60`; "reported done as built after the G3 approval of the D-046 revision" — `:36`, `handoff.md:286-288`. C001-T-085 "discard the queued lines through the queue hook of C001-T-084" — `T-085…:57`; "the answer bypass of C001-T-084 step 3" — `:35`; C001-T-106 via the preamble — `T-106…:35`. Code: the reader's only method is `async fn next(&mut self) -> Input;` — `crates/oxigent-cli/src/input.rs:26-30`; type-ahead lines in `lines: mpsc::UnboundedReceiver<Input>` (`:34`), filled by a background thread on Linux and macOS (`:4-6`); the C001-T-083 discard takes `queue: &mut VecDeque<String>` and is `#[allow(dead_code, …)]` — `crates/oxigent-cli/src/terminal/mod.rs:110-114`, no caller outside tests. C001-T-085 Targets do not modify `input.rs` or `conversation.rs` — `T-085…:44-48`.
+- **Why it matters:** on Linux and macOS a prompt's answer would land in the type-ahead queue and be sent as a message (C001-REQ-1245); the preamble cannot move the channel's lines into the discard; no open task's Targets name the work; the 14 entries of C001-T-084 do not exercise it.
+- **Suggested fix (planner):** (a) keep C001-T-084 open until step 3 is built in `input.rs` and `conversation.rs` with module-level tests (queued lines discarded with their count through C001-T-083; an answer read that bypasses the queue on both platforms); or (b) move step 3 to C001-T-085. Update `handoff.md:286-288` and §11 item 78.
+- **Status:** resolved at the 2026-12-06 revision — option (a) per P-01 Q-t084step3-01: `T-084-cli-line-conversation.md:36` records step 3 as remaining, Targets `:51-54` (queue hook and answer read in `input.rs`, handle in `conversation.rs`, `queue_hook_` and `answer_bypass_` module tests), step 3 `:65`, Verification `:78-79`; `handoff.md:289-296` keeps C001-T-084 open until step 3 is done; estimate L unchanged, critical path 40.5 days. Verified by the conductor.
+
+### CR-69 — The Needs rule checks whole requirements, so after item 78 it no longer catches the fault class it was made for; read literally, its earlier-milestone exclusion drops C001-REQ-1244 and C001-REQ-1235
+- **Severity:** major
+- **Refs:** C001-M-06, C001-T-084, C001-T-086, C001-T-087, C001-T-079, C001-T-003, C001-REQ-1232, C001-REQ-1230, C001-REQ-1244, C001-REQ-1235, C001-TS-1247
+- **Evidence:** Rule: "A requirement that a task of an earlier milestone implements is not listed, because the milestone entry puts that task in every closure (rule 2)" and "for each requirement in a scenario's own requirement plus its Needs, the home task or a task in the home's `depends_on` closure lists it in `implements`." — `60-test-plan.md:442-446`. Multi-task requirements: C001-REQ-1232 (C001-T-084 `:10`, "ERR-CLI-006 report part only" `:35`; C001-T-087 `:10`); C001-REQ-1230 (C001-T-079, C001-T-087); C001-REQ-1244 (C001-T-003, T-083, T-085, T-106); C001-REQ-1235 (C001-T-003, T-078). Entries listing them anyway: `60-test-plan.md:221`, `:215`, `:225`.
+- **Why it matters:** without the edge C001-T-086 → C001-T-087, C001-TS-1247 would pass the rule through C001-T-084's listing of C001-REQ-1232 although the warning sink is C001-T-087's part — CR-62 would not have been found; likewise a step needing the ERR-CLI-009 notice would pass through C001-T-083. Read literally, C001-T-003 (C001-M-01) drops C001-REQ-1244 and C001-REQ-1235 from every entry. The exclusion is sound only when every implementing task is in an earlier milestone (`60-test-plan.md:580-586`).
+- **Suggested fix (test designer, planner):** (1) exclude only requirements whose implementing tasks are all in earlier milestones; (2) when more than one task lists a requirement, the entry names the part and its building task, and the check looks for that task, e.g. "C001-REQ-1232, warning sink, C001-T-087"; "C001-REQ-1232, ERR-CLI-006 report, C001-T-084"; "C001-REQ-1244, notice, C001-T-085"; "C001-REQ-1230, status 0, C001-T-079". Rewrite the entries naming C001-REQ-1230, 1232, 1235, 1244.
+- **Status:** resolved at the 2026-12-06 revision — `60-test-plan.md` §8 Needs rule rewritten in part-level form with the exclusion limited to requirements whose implementing tasks are all in earlier milestones and a parts table (`:442-474`); check paragraph in the past tense (`:476-483`); part-level re-check passes (`:485`); entries completed (C001-REQ-1218 `:224`, C001-REQ-1202 `:221`, C001-TC-090 route with C001-REQ-1222/1223 `:226`); item 78 updated. Verified by the conductor.
+
+### CR-70 — `60-test-plan.md` still reports two Needs failures and an old entry count after the planner applied item 78, and item 78 leaves out two task-file changes
+- **Severity:** minor
+- **Refs:** C001-TS-1233, C001-TS-1330, C001-T-084, C001-T-085, C001-T-087, C001-T-088, C001-TC-085, C001-TC-086
+- **Evidence:** "every Needs entry passes except two. (a) … (b) …" — `60-test-plan.md:451-457`; entries "fails the Needs rule, §8" — `:222`, `:221`; task files now list both (`T-084…:10`, `T-079…:10`); "so C001-T-085 stays at 16 entries" — `:509` vs "L at 17 entries after D-046" — `T-085…:37`; item 78 omits C001-T-085 `implements` + C001-REQ-1244 (`:1776-1779`) and the C001-T-087 warning-sink note (`:1788-1789`).
+- **Why it matters:** §8 and two rows show closed faults as open.
+- **Suggested fix (test designer):** past tense with the fix named; drop "fails the Needs rule" (or part-level wording of CR-69); `:509` "stays at 16 whole scenarios"; add the two changes to item 78.
+- **Status:** resolved at the 2026-12-06 revision — `60-test-plan.md` §8 Needs rule rewritten in part-level form with the exclusion limited to requirements whose implementing tasks are all in earlier milestones and a parts table (`:442-474`); check paragraph in the past tense (`:476-483`); part-level re-check passes (`:485`); entries completed (C001-REQ-1218 `:224`, C001-REQ-1202 `:221`, C001-TC-090 route with C001-REQ-1222/1223 `:226`); item 78 updated. Verified by the conductor.
+
+### CR-71 — Some Needs entries leave out requirements their steps use, and the C001-TC-090 entry names no approval route for the sleeper call
+- **Severity:** minor
+- **Refs:** C001-TC-088, C001-TC-085, C001-TC-090, C001-TS-1244, C001-TS-1246, C001-TS-1299, C001-TS-1327, C001-TS-1333, C001-TS-1289, C001-TS-1280, C001-TS-1291, C001-T-088
+- **Evidence:** C001-TC-088 gives "C001-REQ-1218 (C001-TS-1248, C001-TS-0823)" (`60-test-plan.md:224`) but C001-TS-1244 (`acceptance.md:652`), C001-TS-1299 (`:661`, `:664`) and C001-TS-1246 (`:677`, `:679`) use the trust question. C001-TC-085 C001-T-106 extension gives "C001-REQ-1202 (C001-TS-1326)" (`:221`) but C001-TS-1327 and C001-TS-1333 start from a written result text (`:878`, `:994`). C001-TC-090 entry (`:226`) and the `cli_signals.rs` target of C001-T-088 (`T-088…:43`) name no approval route (spec CR-116).
+- **Why it matters:** the first two gaps do not change the outcome; for C001-TC-090, answering "y" needs C001-REQ-1215 (C001-T-085, outside the closure), while an allow rule or the bypass mode needs C001-REQ-1224 or 1222 (C001-T-078, inside).
+- **Suggested fix (test designer):** add the missing entries; for C001-TC-090 add the route spec CR-116 fixes; the planner names it in the C001-T-088 target.
+- **Status:** resolved at the 2026-12-06 revision — `60-test-plan.md` §8 Needs rule rewritten in part-level form with the exclusion limited to requirements whose implementing tasks are all in earlier milestones and a parts table (`:442-474`); check paragraph in the past tense (`:476-483`); part-level re-check passes (`:485`); entries completed (C001-REQ-1218 `:224`, C001-REQ-1202 `:221`, C001-TC-090 route with C001-REQ-1222/1223 `:226`); item 78 updated. Verified by the conductor.
+
+### CR-72 — The C001-TC-086 data asks for a control run of the C001-TS-1294 re-run that C001-T-106 does not plan
+- **Severity:** minor
+- **Refs:** C001-TS-1294, C001-T-106, C001-TC-086, C001-REQ-1243
+- **Evidence:** "re-run in C001-T-106 with the allow rule removed from the run as a control that shows the prompt" — `60-test-plan.md:222`; C001-T-106 "re-run with the approval prompt in place, unchanged" — `T-106…:48`; step `:64`.
+- **Why it matters:** without the control, a re-run whose prompt detection never matches passes as before; test plan and task disagree.
+- **Suggested fix (planner):** add the control run to C001-T-106 Targets and step 7, or remove it from the C001-TC-086 data.
+- **Status:** resolved at the 2026-12-06 revision — `T-106…:36`, `:48`, `:64`, `:76`: the C001-TS-1294 re-run with "Bash(sleep *)" (no prompt) and without it (the prompt appears); also in the hand-off rule "Placement sweep". Verified by the conductor from the planner's hand-back.
+
+### CR-73 — The C001-M-06 exit in `10-strategy.md` §3 leaves out the C001-TC-086 extensions, and no rule says when D-047 and D-048 close
+- **Severity:** minor
+- **Refs:** C001-M-06, C001-TC-086, C001-T-085, C001-T-086, C001-T-106, C001-TS-1289, C001-TS-0823
+- **Evidence:** §3 row names the extensions of C001-TC-079 to 085 but not C001-TC-086, ends "D-043 to D-048 closed", lists "C001-T-086, C001-T-087" in that order — `10-strategy.md:102`; other exits include C001-TC-086 (`60-test-plan.md:585`, `handoff.md:325`); "`10-strategy.md` §3 and the hand-off gates name the same set" — `60-test-plan.md:365`; closing rules exist for D-045 (`handoff.md:266-268`) and D-046 (`:286-288`), not D-047/D-048 (`:279-280`).
+- **Why it matters:** the §3 exit no longer matches as §8 promises; no stated condition to close D-047 and D-048.
+- **Suggested fix (planner):** add "C001-TC-086 extended by C001-T-085, C001-T-086 and C001-T-106 (rule "Placement sweep")" to §3, list C001-T-087 before C001-T-086; in "Placement sweep" add "The conductor closes D-047 when C001-TS-1289 passes in C001-T-088, and D-048 when C001-TS-0823 passes in C001-T-086."
+- **Status:** resolved at the 2026-12-06 revision — `10-strategy.md:102` adds the C001-TC-086 extensions and orders C001-T-087 before C001-T-086; `handoff.md:294-296` states the closing rules for D-046, D-047 and D-048. Note 4 also applied (`T-086…:24`, `:59-60`, `Trust this folder? [y/N]:` with two outcomes). Verified by the conductor.
+
+### Notes, not counted
+1. The critical path does not count milestone-entry edges; with them the earliest C001-M-07 start would be day 37 instead of day 32. The plan defines the path as a dependency view (`40-work-breakdown.md:684-687`), so 40.5 days holds in that model.
+2. Arrow direction: `60-test-plan.md:538` writes "C001-T-086 → C001-T-087" (dependent first), `10-strategy.md:517` and `40-work-breakdown.md:794` the reverse; each file is consistent and `40-work-breakdown.md:795` states the direction.
+3. C001-TS-1278 pipes "y\ny\n"; C001-REQ-1237 (C001-T-080, done) handles it but no Then step observes it, so leaving it out of Needs is defensible.
+4. C001-T-086 step 2 says "offer trust, trust and remember, do not trust", while C001-IF-004 has `Trust this folder? [y/N]:` with two outcomes (`oxigent-cli.md:178-181`; C001-REQ-1219); pre-existing text, the planner should align it.
+
+### Rubric
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 | pass: TR-06 459/459 |
+| plan | P2 Targets, verification, done-checks | CR-68, CR-72 |
+| plan | P3 | pass: acyclic; hand-off valid; 40.5 days |
+| plan | P4 | CR-69, CR-70, CR-71; TR-08 1012/1012 |
+| plan | P5, P6 | n/a: unchanged |
+| plan | P7 | pass: Q-connectorrecords-02 fits C001-ADR-009 point 6 |
+
+### G3 readiness
+- **Blockers:** none; CR-59 to CR-67 resolved.
+- **Majors:** CR-68 before C001-T-084 is reported done (P-01 Q-t084step3-01: finish in C001-T-084); CR-69 before C001-T-085 starts.
+- **Minors:** CR-70 to CR-73 (P-01 Q-minorfixes-01: fix now).
+
+## Revision re-review — D-046 placement sweep (2026-12-05)
+
+### Scope and checks
+
+**Scope.** Placement sweep ordered by P-01 (Q-d046sweep-01, 20-plan `questions-log.md:357-365`) over the 24 open tasks: C001-T-084 (blocked), C001-T-085 to C001-T-088, C001-T-106, C001-T-089 to C001-T-099, C001-T-101, C001-T-107 to C001-T-112. For each task, every `verified_by` entry and every extension or Windows unit check that `60-test-plan.md` gives it was read step by step and row by row; for each part a step needs, the building task was named and checked against the task's `depends_on` closure. Done tasks were read only as part providers. Placement only; Q-errreport084-01 taken as final.
+
+**Closures used (frontmatter).** C001-T-084 → T-028, T-079 (T-029, 036, 066, 072, 077, 078), T-081 (T-008), T-083 (T-003, 077, 082, 100). C001-T-085 → T-084, T-045, T-046, T-133 to T-135. C001-T-106 → T-085. C001-T-086 → T-085, T-035. C001-T-087 → T-085, T-069, T-073, T-079, T-081, T-082. C001-T-088 → T-084, T-030, T-049, T-081. None of T-086, T-087, T-088, T-106 has another of them in its closure. C001-M-07 tasks have every C001-M-06 task through the milestone entry (`60-test-plan.md:422-423`).
+
+**Checks run.** `sdd lint 001 --phase 20-plan --json`: 0/0/0. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 % (1012/1012 TS), graph acyclic, 4 open items. `git status`: no task file or `60-test-plan.md` changed since fcefbc1. Read in full: the six open C001-M-06 task files and C001-T-083; CAP-12 `acceptance.md` and `requirements.md`; `oxigent-cli.md:100-319`; CAP-08 `acceptance.md:370-382`. Read in part: Intent of T-079, 081, 082, 091, 092; frontmatter of all C001-M-07 tasks; `60-test-plan.md:1-40, 211-303, 361-555`; `change.md:16-61`; `40-work-breakdown.md:682-791`; `handoff.md:40-47, 410-439`. Not done: no cargo command; test code of b87b7a5 not read.
+
+### Status of the earlier findings
+
+| Finding | Status |
+|---|---|
+| CR-1 to CR-58 | unchanged; outside this sweep (as recorded in the D-045 section) |
+
+### Summary
+
+| blocker | major | minor |
+|---|---|---|
+| 6 | 2 | 1 |
+
+| Finding | Severity | Task | Owner |
+|---|---|---|---|
+| CR-59 | blocker | C001-T-084 (C001-TS-1310) | planner; test designer |
+| CR-60 | blocker | C001-T-084 (C001-TS-1314, three rows) | planner; test designer |
+| CR-61 | blocker | C001-T-084 (C001-TS-1324) | planner; test designer |
+| CR-62 | blocker | C001-T-086 (C001-TS-1247, 1249, 1300; 1319) | planner; test designer |
+| CR-63 | blocker | C001-T-088 (C001-TS-1289) | P-01 (Q-ts1289exit-01); spec author or planner |
+| CR-64 | major | C001-T-086, C001-T-106 (ERR-CLI-009 notice) | planner |
+| CR-65 | blocker | C001-T-086 (C001-TS-0823) | P-01 (Q-ts0823cli-01); spec author |
+| CR-66 | major | C001-T-085 (C001-TS-1236), C001-T-086 (C001-TS-1249); C001-T-092 CLI variant | planner; test designer; conductor |
+| CR-67 | minor | C001-T-084 (C001-TS-1294) | planner; test designer |
+
+### Sweep table
+
+| Task | Scenarios and checks | Findings |
+|---|---|---|
+| C001-T-084 | 17 entries: C001-TS-1226 to 1233 (rows of 1229, 1231), 1294, 1295, 1310, 1314 (3 rows), 1324, 1329, 1205, 1208, 1216; input-prompt part of check (5) | CR-59, CR-60, CR-61 (D-046); CR-67 |
+| C001-T-085 | 16: C001-TS-1234 to 1240, 1276 to 1279, 1296, 1316, 1317 (4 rows), 1318, 1224 | CR-66 (C001-TS-1236) |
+| C001-T-086 | 17: C001-TS-1241 (5 rows), 1242, 1243, 1244, 1246 to 1249, 1297, 1298, 1299 (3 rows), 1300, 1319, 1303, 1313, 1328, 0823; trust-prompt part of check (5), both forms; folder-path escaping input | CR-62, CR-64, CR-65, CR-66 (C001-TS-1249) |
+| C001-T-087 | 28: C001-TS-1265 to 1275, 1308, 1325, 1320, 1321, 1334, 1253, 1257, 1335, 1252, 1258, 1260, 1263, 1292, 1211, warning step of 1306, stderr steps of 1215 and 1223, `<F>` step of 1215; `<F>` and exit-3 parts of check (5); two escaping inputs | none |
+| C001-T-088 | 6: C001-TS-1280 (3 rows), 1281, 1289, 1290, 1291, 1330 (3 rows); interrupted JSON-lines run of C001-NFR-011; 130 and 143 parts of check (5) | CR-63 |
+| C001-T-106 | 8: C001-TS-1301 (9 rows), 1302, 1304, 1311, 1312, 1326 (5 rows), 1327, 1333; approval-prompt part of check (5); 11 escaping inputs | none (receives C001-TS-1310 and C001-TS-1324; see CR-64) |
+| C001-T-089 | C001-TS-1001, 03032 (C001-TC-091) | none |
+| C001-T-090 | C001-TS-01071, 01077, 0534, 1280, 1289 (C001-TC-092) | none (C001-T-087 through the milestone entry) |
+| C001-T-091 | C001-TS-02001, 02003, 02014 (C001-TC-093) | none |
+| C001-T-092 | C001-TS-0603, 0661, 0664 (C001-TC-094); CLI variant of the C001-NFR-006 method | none counted; CLI variant under CR-66 |
+| C001-T-093 | C001-TS-0837, 0911, 0922 | none |
+| C001-T-094 | C001-TS-01090, 1130 | none |
+| C001-T-095 | C001-TS-01042, 01043, 01055 | none |
+| C001-T-096 | C001-TS-01015; C001-TC-099 | none |
+| C001-T-097 | C001-TC-100 | none |
+| C001-T-098 | C001-TS-01097, 0908, 0423, 0742 (C001-TC-101) | none |
+| C001-T-099 | 8 cross-listed scenarios; their C001-M-07 runners (T-095, T-112) in `depends_on`, earlier runners through the milestone entry | none |
+| C001-T-101 | C001-TS-01003 | none |
+| C001-T-107, C001-T-108 | 8 `@oracle` scenarios each (C001-TC-099) | none |
+| C001-T-109 to C001-T-112 | C001-TS-1103, 1009; C001-TC-100 | none |
+
+**Reverse check (pass).** Every CAP-12 scenario C001-TS-1201 to 1335 is listed by a task (`TS-1245` and `TS-1315` are not defined), as is every scenario of C001-TC-091 to C001-TC-101. Only the three D-046 scenarios are listed by a task that lacks their parts among those whose home is open.
+
+### CR-59 — C001-TS-1310 (C001-T-084) needs the approval prompt of C001-T-085 (D-046)
+- **Severity:** blocker
+- **Refs:** C001-T-084, C001-TS-1310, C001-REQ-1243, C001-REQ-1214, C001-REQ-1217, C001-T-085, C001-T-106, C001-TC-086
+- **Evidence:** "whose first turn "Q1" runs a Bash call "touch x" that needs approval…" and "When the user answers "n" at the approval prompt…" — CAP-12 `acceptance.md:440-441`. "depends_on: [C001-T-028, C001-T-079, C001-T-081, C001-T-083]" — `T-084-cli-line-conversation.md:9`. "depends_on: [C001-T-045, C001-T-046, C001-T-084, …]" — `T-085-cli-permission-prompts.md:9` (cycle). C001-TC-086 gives the scenario to C001-T-084 only — `60-test-plan.md:222`.
+- **Parts and builders:** conversation, queue, re-queue: C001-T-084; allowed-tools flag: C001-T-078/079; Bash tool: C001-M-04; approval prompt with deny: **C001-T-085, missing**.
+- **Why it matters:** the scenario cannot run in C001-T-084, so C001-T-084 cannot be reported done.
+- **Suggested fix (home C001-T-106, verified):** C001-T-106's closure has every part; C001-T-085 is the first such task, C001-T-106 is preferred as the split task beside C001-TS-1311/1312 (precedent `60-test-plan.md:416-418`, `:449`), keeping C001-T-085 at 16. Remove from C001-T-084 (`verified_by`, Targets `:43`); add to C001-T-106 (`verified_by`, Targets, a step; 10 scenarios, still M); C001-TC-086 "extended by C001-T-106"; §8 row for C001-T-084 like `:484-485`. No new edge.
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-60 — C001-TS-1314 (C001-T-084): the two approval rows need C001-T-085, the trust row needs C001-T-086 (D-046)
+- **Severity:** blocker
+- **Refs:** C001-T-084, C001-TS-1314, C001-REQ-1245, C001-REQ-1214, C001-REQ-1218, C001-T-085, C001-T-086, C001-TC-086
+- **Evidence:** "When the user answers the <prompt> with "<answer>"…" — `acceptance.md:1043`; approval rows `y` and `a` — `:1050-1051`; trust row `n` — `:1052`. "depends_on: [C001-T-035, C001-T-084, C001-T-085]" — `T-086-cli-trust-prompts.md:9`.
+- **Parts and builders:** approval rows: conversation and answer bypass (C001-T-084 step 3, `T-084…:58`); **approval prompt (C001-T-085, missing)**; for `a`, saved update (C001-T-046, in C001-T-085's closure). Trust row: conversation (C001-T-084); **trust question (C001-T-086, missing)**; read-only command set (C001-T-040).
+- **Why it matters:** no row can run in C001-T-084.
+- **Suggested fix (verified):** approval rows to C001-T-085 (first task; C001-T-106 also qualifies); trust row to C001-T-086 (first and only). The scenario counts once both homes pass (§8 rule 4, `60-test-plan.md:434-436`). List it in both `verified_by` with a "rows only" note, as C001-TS-1306 in C001-T-087 (`T-087…:36`); C001-TC-086 "extended by" both; remove from C001-T-084. No new edge.
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-61 — C001-TS-1324 (C001-T-084) needs the approval prompt and the ERR-CLI-009 notice (D-046)
+- **Severity:** blocker
+- **Refs:** C001-T-084, C001-TS-1324, C001-REQ-1243, C001-REQ-1244, C001-T-085, C001-T-106
+- **Evidence:** "then a Bash call "touch x" that needs approval" — `acceptance.md:448`; "Then standard error holds "warning: discarded 1 line(s) typed during the turn" before the approval prompt" — `:450`; D-046 summary — `change.md:61`.
+- **Parts and builders:** queue and re-queue: C001-T-084; allowed-tools flag: C001-T-078/079; **approval prompt and discard preamble: C001-T-085, missing**; **ERR-CLI-009 notice: no named builder (CR-64)**.
+- **Why it matters:** the scenario cannot run in C001-T-084.
+- **Suggested fix (home C001-T-106, verified):** C001-T-106's closure holds T-083, T-084, T-085 and the task itself, so it has the notice whichever builder CR-64 names. Move as for CR-59 (C001-T-106 then 10 scenarios).
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-62 — Three C001-T-086 scenarios need the warning sink of C001-T-087, outside its closure; a fourth passes its warning step only because no warning can be written
+- **Severity:** blocker
+- **Refs:** C001-T-086, C001-T-087, C001-TS-1247, C001-TS-1249, C001-TS-1300, C001-TS-1319, C001-REQ-1232, C001-REQ-1220
+- **Evidence:** TS-1247 "standard error holds no trust question and a warning that names "permissions.allow"" — `acceptance.md:691`; TS-1249 "standard error holds a warning that names "env"…" — `:709`; TS-1300 — `:717`; TS-1319 "…no warning that names "permissions.allow"" — `:728`. `warning: <content>` — `oxigent-cli.md:305`. Sink: "3. Install a diagnostics sink that writes warnings and errors escaped to standard error … (C001-REQ-1232)" — `T-087-cli-sessions-exit-codes.md:71`; "This task builds no part of the stderr sink of C001-T-087." — `T-079-cli-single-turn.md:32`; same reading in D-042 — `change.md:57`. Closures as above; hand-off runs C001-T-086 before C001-T-087 — `handoff.md:426-427`.
+- **Parts and builders:** trust handler: C001-T-086; no-terminal deny: C001-T-085; withheld-key notice: C001-T-036; **warning sink on standard error: C001-T-087, missing**.
+- **Why it matters:** three warning steps fail in C001-T-086; the negative step of C001-TS-1319 passes vacuously (the plan treats that as a fault, `T-087…:33`).
+- **Suggested fix (planner):** add the edge C001-T-086 → C001-T-087 (C001-T-086 depends on C001-T-087). Acyclic; off the critical path (C001-T-087 ends day 35, `40-work-breakdown.md:767-768`; C001-T-086 then ends day 37; C001-T-101 starts day 40, `:784`). The four scenarios stay in C001-T-086. Update hand-off order, C001-T-086 Preconditions, §8 edges paragraph and `40-work-breakdown.md:632`. Rejected: edge C001-T-087 → C001-T-086 with the four moved (C001-T-087 to 32 entries, against Q-t087size-02).
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-63 — C001-TS-1289 (C001-T-088) asserts the failed-run status, which C001-T-087 maps outside the closure and which contradicts C001-IF-004
+- **Severity:** blocker
+- **Refs:** C001-T-088, C001-TS-1289, C001-REQ-1239, C001-REQ-1231, C001-IF-004, C001-T-087
+- **Evidence:** "When the user sends an interrupt to oxigent "Wait a minute" running with a terminal" — `acceptance.md:1643`; "And the process exits with status <F>" — `:1646`; `<F>` defined at `:26`. Interface: "| 1 | Failed run … (C001-REQ-1231) |", "| 130 | Single-turn run interrupted with Ctrl+C … (C001-REQ-1239) |" — `oxigent-cli.md:287`, `:290`; "a single-turn run then exits 130" — `:274`. Task: "once before exit with 130 (a single-turn run interrupted with Ctrl+C)" — `T-088-cli-signals.md:29`; "depends_on: [C001-T-030, C001-T-049, C001-T-081, C001-T-084]" — `T-088…:9`. Builder of `<F>`: `T-087…:70` (cf. Q-ts1215exit-01, `60-test-plan.md:219`).
+- **Why it matters:** as written the step needs C001-T-087 (not in the closure) and contradicts the interface and C001-T-088's own 130 check. An edge C001-T-088 → C001-T-087 is acyclic but C001-T-088 is on the critical path (`40-work-breakdown.md:705`): 40.5 → 44.5 days.
+- **Suggested fix:** P-01 decides (Q-ts1289exit-01). Recommended: C001-TS-1289 expects 130 through a spec defect; C001-T-088 keeps it, no edge. Otherwise keep `<F>`, revise C001-IF-004 and check (5), add the edge.
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-64 — No task is named as the builder of the ERR-CLI-009 notice; D-046 puts it in C001-T-106, outside the closure of C001-T-086, whose check (5) needs it
+- **Severity:** major
+- **Refs:** C001-REQ-1244, C001-T-083, C001-T-084, C001-T-085, C001-T-086, C001-T-106, C001-DOD-037, C001-TC-085
+- **Evidence:** "When at least one queued line was discarded, the app writes `warning: discarded <n> line(s) typed during the turn` (ERR-CLI-009) before the prompt." — `oxigent-cli.md:110-111`. Candidates: "count discarded lines for ERR-CLI-009" — `T-083-cli-terminal-module.md:25`; C001-T-084 step 3 — `T-084…:58`; C001-T-085 step 1 — `T-085…:52`; C001-T-106 step 6 "Fix any missing preamble call…" — `T-106…:60`, with "implements: [C001-REQ-1242, C001-REQ-1244, C001-REQ-1248]" — `T-106…:10`. Needed in C001-T-086: `T-086…:29`; C001-TC-085 "check (5) before a trust prompt, with and without the notice" — `60-test-plan.md:221`.
+- **Why it matters:** if C001-T-106 writes the notice, the with-notice form of the trust-prompt check (5) cannot pass in C001-T-086, and C001-T-085 could not host C001-TS-1324.
+- **Suggested fix (planner):** name a builder in the closures of both C001-T-086 and C001-T-106: C001-T-085 step 1 builds one prompt preamble (discard through C001-T-083 and C001-T-084's queue hook, restore sequence, notice with count; order of `oxigent-cli.md:231-232`) that C001-T-086 step 1 reuses; or C001-T-084 step 3 if its hook (b87b7a5) already writes the notice. C001-T-106 step 6 unchanged. Correct the D-046 attribution in the revision text.
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-65 — C001-TS-0823 (C001-T-086) needs a CLI run that saves project and user permission updates, which no task can build
+- **Severity:** blocker
+- **Refs:** C001-T-086, C001-TS-0823, C001-REQ-1216, C001-REQ-0757, C001-TC-088
+- **Evidence:** "And the CLI app runs with every source selected and a trust question answered "trust and remember"" and "When the session saves project, local and user permission updates and runs 3 turns" — CAP-08 `acceptance.md:372-373`. "… each with the `local` destination (C001-REQ-0757)." — CAP-12 `requirements.md:176`. "`a` … each destination set to `Local`" — `oxigent-cli.md:168-169`. Plan data "saved project, local and user updates" — `60-test-plan.md:224`; home `T-086…:31`.
+- **Why it matters:** allow always is the only way a CLI run saves an update, and it saves local only; the test would pass with two destinations never exercised, or the implementer blocks.
+- **Suggested fix:** P-01 decides (Q-ts0823cli-01), through a spec defect on C001-TS-0823. No plan edge fixes this.
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-66 — Two CLI steps read the binary's connector records, which no task makes readable; Q-connectorrecords-01 covers only C001-TS-1322 and C001-TS-1323
+- **Severity:** major
+- **Refs:** C001-TS-1236, C001-TS-1249, C001-T-085, C001-T-086, C001-T-092, C001-NFR-006
+- **Evidence:** TS-1236 "the connection-level test seam of C001-NFR-006 records no connection attempt for "example.com" before the user answers" — `acceptance.md:486`; TS-1249 "And no connection is made to "127.0.0.1:9"" — `:708`. "the CLI binary runs in its own process, so its connector records cannot be read from the test" — 20-plan `questions-log.md:268`; substitute recorded only for TS-1322/1323 — `T-079…:34`. C001-T-092 step 1 "set `OXIGENT_TEST_CONNECTOR` (CLI)", step 2 "collect connection attempts and proxy records." — `T-092-nfr006-network-isolation.md:47-48`.
+- **Why it matters:** C001-T-079 stalled on the same kind of step until P-01 answered; C001-T-085, C001-T-086 and the CLI variant of C001-T-092 would stall the same way.
+- **Suggested fix:** before C001-T-085 starts, record an observation method in C001-T-085, C001-T-086, C001-TC-087, C001-TC-088 and C001-T-092 (for example the test-connector table routes "example.com" or 127.0.0.1:9 to a local recording server whose accepted connections are counted). The conductor extends Q-connectorrecords-01 or asks P-01. No new edge.
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### CR-67 — C001-TS-1294 passes its "no approval prompt" step in C001-T-084 only because no prompt exists yet
+- **Severity:** minor
+- **Refs:** C001-TS-1294, C001-T-084, C001-T-085, C001-T-106, C001-REQ-1243
+- **Evidence:** "Then no approval prompt is shown and no request of the first turn holds "Q2" or "Q3"" — `acceptance.md:423`; "The allow rule keeps the Bash call from reaching an approval prompt…" — `:427-428`; "meaningful only once the prompt of C001-T-085 exists" — `T-087…:33`; "Known weak spots…" — `60-test-plan.md:530-531`.
+- **Why it matters:** in C001-T-084 a failing allow rule would go unseen.
+- **Suggested fix:** list C001-TS-1294 in C001-T-106 (or C001-T-085) for that step and re-run the C001-T-084 test once the prompt exists (rule 4), or add it to "Known weak spots" with that re-run. No new edge.
+- **Status:** resolved at the 2026-12-06 re-review (see "Status of the earlier findings" in the D-046 to D-048 section)
+
+### D-046 proposed homes, verified
+
+| Item | Implementer's home | Verdict |
+|---|---|---|
+| C001-TS-1310 | C001-T-106 | correct; C001-T-085 is the first such task |
+| C001-TS-1314, approval rows | C001-T-085 (or C001-T-106) | correct; C001-T-085 is the first |
+| C001-TS-1314, trust row | C001-T-086 | correct; first and only |
+| C001-TS-1324 | C001-T-106 | correct; C001-T-085 first only if CR-64 names C001-T-084 or C001-T-085 |
+
+### Notes, not counted
+1. Q-errreport084-01: the C001-T-087 steps that need the ERR-CLI-006 report (C001-TS-1292, 1215, 1252, 1268, 1274, 1308) reach C001-T-084 through C001-T-085.
+2. C001-TS-1229 interrupt row belongs to C001-T-084 (C001-REQ-1211); C001-T-088 step 1 wording overlaps (`T-088…:52`), not a placement fault.
+3. C001-TS-1277 row 2 (stdin a pipe, stderr a pty) is a harness variant given to C001-T-085 as test code by C001-TC-087 Data (`60-test-plan.md:223`).
+4. C001-TS-1275 in C001-T-087 runs without the trust handler; with no handler the SDK withholds the keys of an untrusted folder, so the notice step is not vacuous.
+5. C001-M-07: C001-TS-01055 (C001-T-095) collects results produced by earlier CI homes; every other C001-M-07 runner has its parts.
+
+### Rubric
+
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 Every requirement covered by a task | n/a: placement-only sweep (TR-06 459/459) |
+| plan | P2 Targets, verification, done-checks | n/a |
+| plan | P3 Graph acyclic, milestones coherent | CR-59 to CR-63; TR-11 acyclic; proposed edge C001-T-086 → C001-T-087 acyclic, off the critical path |
+| plan | P4 Every scenario maps to a planned test | CR-59 to CR-67 (mapped but not runnable as placed); TR-08 1012/1012; reverse check passes |
+| plan | P5–P7 | n/a: placement only |
+
+### G3 readiness
+- **Blockers:** CR-59 to CR-63, CR-65 (CR-63 and CR-65 need P-01's answers).
+- **Majors:** CR-64, CR-66 — fix before C001-T-085 starts. **Minor:** CR-67.
+- **Edges:** one new edge C001-T-086 → C001-T-087, critical path unchanged; with 130 for C001-TS-1289 the critical path stays at 40.5 days.
+- **C001-T-084:** once its three scenarios move it keeps 14 entries, all reported passing (b87b7a5), and can be reported done.
+
+**Reviewed set of the D-046 placement sweep (2026-12-05).** The frontmatter now holds the set of the D-046 to D-048 re-review, so this set is reproduced here: [C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-088, C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-099, C001-T-101, C001-T-106, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-TC-079 to C001-TC-101, C001-TS-1310, C001-TS-1314, C001-TS-1324, C001-TS-1247, C001-TS-1249, C001-TS-1300, C001-TS-1319, C001-TS-1289, C001-TS-0823, C001-TS-1236, C001-TS-1294, C001-REQ-1214, C001-REQ-1216, C001-REQ-1218, C001-REQ-1220, C001-REQ-1232, C001-REQ-1239, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-IF-004, C001-NFR-006, C001-M-06]
 
 ## Revision re-review — D-045 follow-ups (2026-12-05)
 
@@ -128,6 +407,8 @@ This supersedes the "G3 readiness" of the D-043 and D-044 section.
   - On Windows, C001-REQ-1242 now rests on unit-level evidence (the Windows escaping check, the escape-module tests and C001-TS-1304); a writer bypassed only in the Windows binary would go unseen (C001-RISK-033).
   - C001-T-084 and C001-T-085 proceed now (Q-continuet084-01). C001-T-087 and C001-T-106 start after this G3, and so does C001-T-086 once CR-57 is fixed. D-045 closes when they are done.
   - The critical path (40.5 days) and the calendar (190 person-days) do not change.
+
+**Reviewed set of the D-045 follow-ups re-review (2026-12-05).** The frontmatter now holds the set of the D-046 placement sweep, so this set is reproduced here: [C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-106, C001-T-081, C001-T-088, C001-TC-079, C001-TC-080, C001-TC-083, C001-TC-084, C001-TC-085, C001-TC-087, C001-TS-1205, C001-TS-1208, C001-TS-1215, C001-TS-1216, C001-TS-1223, C001-TS-1224, C001-TS-1258, C001-TS-1301, C001-TS-1302, C001-TS-1303, C001-TS-1304, C001-TS-1318, C001-TS-1320, C001-TS-1321, C001-TS-1332, C001-AC-1242.1, C001-REQ-1242, C001-REQ-1248, C001-DOD-012, C001-DOD-037, C001-IF-004, C001-COMP-015, C001-M-06, C001-RISK-031, C001-RISK-033, C001-RB-001]
 
 ## Revision re-review — D-043 and D-044 follow-ups (2026-12-05)
 

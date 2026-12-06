@@ -349,3 +349,100 @@ Planner and test-designer hand-backs of the D-043 and D-044 plan revision.
 - **Sources:** planner and test-designer hand-backs; Q-t087size-01, C001-RISK-031
 - **Answer:** Keep one L task (Recommended)
 - **Extracted instructions:** none
+
+## Round 13 — 2026-12-05
+
+D-046, raised by the implementer on C001-T-084; fifth placement defect of the same class (D-004, D-016, D-042, D-043).
+
+### Q-d046sweep-01 — How should D-046 be resolved?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-084 lists C001-TS-1310, C001-TS-1314 and C001-TS-1324, whose parts come from C001-T-085, C001-T-086 and C001-T-106, which depend on C001-T-084; every remaining C001-M-06 task waits on it, and each placement fix so far looked only at the reported task.
+- **Options:**
+  1. Sweep, then one fix (Recommended) — check every scenario of the open tasks against its task's depends_on closure, then fix D-046 and every other finding in one plan revision and one gate.
+  2. Move the three only — the implementer's proposal; quickest, but the same fault may remain in C001-T-085 to C001-T-088.
+- **Sources:** implementer report 2026-12-05 22:45; D-046, C001-T-084
+- **Answer:** Sweep, then one fix (Recommended)
+- **Extracted instructions:** none
+
+### Q-errreport084-01 — Is the ERR-CLI-006 error report built in C001-T-084 for C001-REQ-1213 and C001-TS-1233 acceptable, with C001-T-087 reusing it for single-turn runs?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the plan gives the C001-REQ-1232 format to C001-T-087; C001-T-084 needed it first for the conversation.
+- **Options:**
+  1. Accept as built (Recommended) — the revision records that C001-T-084 builds the report and C001-T-087 reuses it.
+  2. Move it to C001-T-087 — C001-TS-1233 moves too; C001-T-087 grows further.
+- **Sources:** implementer report 2026-12-05 22:45; C001-T-084, C001-T-087
+- **Answer:** Accept as built (Recommended)
+- **Extracted instructions:** none
+
+## Round 14 — 2026-12-05
+
+How to stop the placement defect class (P-01: "anything we can do to fix the tasks thinggy").
+
+### Q-needscolumn-01 — Should each test row in 20-plan/60-test-plan.md list every requirement its steps use, so that placement becomes a simple lookup?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** placement follows the scenario's own requirement; steps that use other requirements (for example C001-TS-1314 rows needing C001-REQ-1214) are recorded nowhere, so neither lint nor the critic can see them.
+- **Options:**
+  1. Add it in this revision (Recommended) — the test designer fills it in for the scenarios of the open tasks during the D-046 fix; the critic and G3 check placement against it.
+  2. No, sweep only — the same fault can come back.
+- **Sources:** conductor analysis of D-004, D-016, D-042, D-043, D-046
+- **Answer:** Add it in this revision (Recommended)
+- **Extracted instructions:** none
+
+### Q-pluginproposal-01 — Should the conductor write a proposal for the architect plugin (a placement check in the sdd tool, plus an always-on placement check in the critic's plan review)?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the plugin is outside this repository; a proposal lets P-01 make the check automatic for future changes.
+- **Options:**
+  1. Write the proposal (Recommended) — one short note under .sdd/.
+  2. Not now — fix this change only.
+- **Sources:** conductor analysis
+- **Answer:** Write the proposal (Recommended)
+- **Extracted instructions:** none
+
+## Round 15 — 2026-12-05
+
+Findings of the D-046 placement sweep (critic CR-59 to CR-67). Q-ts1289exit-01 and Q-ts0823cli-01 of the same round are spec questions, logged in 10-spec questions-log Round 43.
+
+### Q-connectorrecords-02 — How do C001-TS-1236 and C001-TS-1249 (and the CLI variant of C001-T-092) observe that the CLI binary makes no connection?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4 (as Q-connectorrecords-01)
+- **Why it matters:** the binary runs in its own process, so its connector records cannot be read from the test; C001-T-085 and C001-T-086 would stall as C001-T-079 did (critic CR-66).
+- **Options:**
+  1. Local recording server (Recommended) — the test-connector table routes the host to a local server that counts accepted connections (0 expected); same approach as the accepted proxy count; no spec or ADR change.
+  2. Record-file field — the binary writes its records to a file named in the test-connector table; amends C001-ADR-009 point 6, adds work before C001-T-085.
+- **Rejected:** reword the Then steps in a spec revision — wording only, same fact; run in-process through the SDK — would no longer cover the CLI path.
+- **Sources:** critic CR-66; C001-TS-1236, C001-TS-1249, C001-T-092; Q-connectorrecords-01
+- **Answer:** Local recording server (Recommended)
+- **Extracted instructions:** none
+
+### Q-t086edge-01 — Should C001-T-086 depend on C001-T-087, so that C001-TS-1247, 1249, 1300 and 1319 have the standard-error warning sink?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the sink is built by C001-T-087, outside the closure of C001-T-086 (critic CR-62).
+- **Options:**
+  1. Add the dependency (Recommended) — acyclic; off the critical path; the scenarios stay in C001-T-086.
+  2. Move the four to T-087 — C001-T-087 from 28 to 32 entries, past Q-t087size-02.
+- **Sources:** critic CR-62; C001-T-086, C001-T-087
+- **Answer:** Add the dependency (Recommended)
+- **Extracted instructions:** none
+
+## Round 16 — 2026-12-06
+
+Findings of the D-046 to D-048 re-review (plan critic CR-68 to CR-73, spec critic CR-113 to CR-117).
+
+### Q-t084step3-01 — C001-T-084 (b87b7a5) lacks the queue hook and the prompt-answer bypass of its step 3, which C001-T-085, C001-T-086 and C001-T-106 rely on. Where does that work go?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** on Linux and macOS, a prompt's answer would land in the type-ahead queue and be sent as a message (C001-REQ-1245); no open task's Targets name the work (critic CR-68).
+- **Options:**
+  1. Finish it in T-084 (Recommended) — C001-T-084 stays open until step 3 is built in input.rs and conversation.rs with module-level tests on both platforms.
+  2. Move it to T-085 — C001-T-084 reported done now; C001-T-085 takes the work and C001-REQ-1245.
+- **Sources:** critic CR-68; C001-T-084, C001-T-085
+- **Answer:** Finish it in T-084 (Recommended)
+- **Extracted instructions:** none
+
+### Q-minorfixes-01 — Fix the ten minor findings (spec CR-113 to CR-117, plan CR-70 to CR-73 and note 4) in this revision, before the gates?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** they are wording and reference fixes; leaving them open carries them to a later revision.
+- **Options:**
+  1. Fix all now (Recommended) — one more author pass; the conductor verifies the changes instead of another critic run.
+  2. Fix only the majors — minors stay open in the critic reports.
+- **Sources:** critic CR-68 to CR-73, CR-113 to CR-117
+- **Answer:** Fix all now (Recommended)
+- **Extracted instructions:** none

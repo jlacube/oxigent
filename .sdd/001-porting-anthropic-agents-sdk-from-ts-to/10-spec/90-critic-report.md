@@ -4,9 +4,84 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321, C001-DOD-037, C001-AC-1242.1, C001-REQ-1242, C001-TS-1303, C001-TS-1304, C001-TS-1318, C001-US-1204, C001-US-1205, C001-IF-004, C001-DOD-012, C001-TS-1332, C001-TS-1328, C001-TS-1240, C001-TS-1223, C001-TS-1215, C001-REQ-1248, C001-REQ-1244, C001-TC-084, C001-T-083]
+reviewed_ids: [C001-TS-1289, C001-AC-1239.1, C001-REQ-1239, C001-TS-1290, C001-US-1210, C001-IF-004, C001-REQ-1230, C001-REQ-1231, C001-TS-0823, C001-AC-0819.1, C001-REQ-0819, C001-TS-0824, C001-US-0802, C001-REQ-1216, C001-REQ-0757, C001-TS-0795, C001-TS-0775, C001-TS-0776, C001-DOD-008, C001-DOD-012, C001-DOD-015]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-046 to D-048 (2026-12-06)
+
+**Scope.** Focused re-review of the 10-spec revision for D-047 and D-048, found by the D-046 placement sweep of the plan critic (CR-63, CR-65). P-01's answers are final: Round 43, Q-ts1289exit-01 "130, as IF-004 says (Recommended)" and Q-ts0823cli-01 "CLI run, local only (Recommended)" (`questions-log.md:1207-1225`). Basis: `git diff fcefbc1 -- 10-spec`. Changed: C001-TS-1289 (CAP-12 `acceptance.md:1646-1648`) and C001-TS-0823 (CAP-08 `acceptance.md:370-380`). Linked IDs read: C001-AC-1239.1, C001-REQ-1239, C001-TS-1290, C001-US-1210; C001-IF-004 "Permission handler", "Trust handler", "Signals", "Exit codes"; C001-REQ-1230, 1231; C001-AC-0819.1, C001-REQ-0819, C001-TS-0824, C001-US-0802; C001-REQ-1216, 0757; C001-TS-0795, 0775, 0776; coverage rows of C001-REQ-1239 (`:1724`) and C001-REQ-0819 (CAP-08 `:882`); C001-DOD-008, 012, 015. Read only: C001-TS-1280, 1291, 01056; `permission-rules.md:511-516`; `errors.md:112`.
+
+**Checks run.**
+1. `sdd lint 001 --phase 10-spec --json`: 0/0/0. `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 %; no ID added or retired.
+2. C001-TS-1289 against C001-IF-004: 130 matches "Signals" (`oxigent-cli.md:273-274`), the 130 row (`:290`) and ERR-CLI-007 (`errors.md:112`); meets the "non-zero" of C001-REQ-1231 and the C001-REQ-1239 rationale; check (5) already lists 130 apart from `<F>` (`acceptance.md:986`); the `<F>` definition (`:26-27`) is still used elsewhere. Table overlap: CR-115. Approval route: CR-116.
+3. C001-TS-0823 against C001-REQ-1216, 0757 and C001-IF-004: allow always saves "each destination set to `Local`" (`oxigent-cli.md:168-169`; `requirements.md:176`); expected rules in the saved-permission file under `/home/u/.oxigent` (C001-AC-0759.1); Then steps observable, saved rules a positive control; C001-REQ-0819 stays covered for local updates, trust and transcripts. Coverage citation: CR-113. Given: CR-114.
+4. Coverage and DoD: C001-REQ-1239 and C001-REQ-0819 rows unchanged and true; C001-DOD-008 covers C001-TS-0823 on three platforms (no raw-byte step, no `@unix`); C001-DOD-012, 015 unchanged.
+5. Questions log: Round 43 both Material: no; extracted instructions none. Headers: CR-117.
+
+**Limitations.** Only `sdd lint` and `sdd trace`; no cargo command.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 5 |
+
+Both answers applied as worded. Minors: CR-113, CR-114 (spec author, C001-TS-0823), CR-115 (architect, C001-IF-004), CR-116 (spec author, C001-TS-1289), CR-117 (spec author).
+
+### CR-113 — The note under C001-TS-0823 names C001-TS-0795 for project and user saves, but that scenario has no project row and checks no `.claude` folder
+- **Severity:** minor
+- **Refs:** C001-TS-0823, C001-AC-0819.1, C001-REQ-0819, C001-TS-0795, C001-TS-0775, C001-TS-0776
+- **Evidence:** "project and user saves keep their coverage at SDK level in C001-TS-0795 (Q-ts0823cli-01, D-048)." — CAP-08 `acceptance.md:379-380`. C001-TS-0795 rows: destinations `session`, `user`, `local`, `session`, `session`, `user`, reading only the user settings file or the saved-permission file — CAP-07 `acceptance.md:2779-2784`. C001-TS-0775: "And both files under "/work/proj/.claude" are byte-identical to their known content", rows `project` and `local` — `:2662-2669`; C001-TS-0776: "And no file under "/home/u/.claude" is created or modified" — `:2682`. Same reference in the chosen option (`questions-log.md:1221`) and `20-plan/60-test-plan.md:224`.
+- **Why it matters:** the real coverage exists but is not cited; a reader checking it lands on a scenario without a project row or `.claude` check.
+- **Suggested fix (spec author):** cite C001-TS-0775 (project) and C001-TS-0776 (user); keep C001-TS-0795 only for layer effects; the test designer aligns `60-test-plan.md:224`.
+- **Status:** resolved at the 2026-12-06 revision — the note cites C001-TS-0775 (project) and C001-TS-0776 (user), C001-TS-0795 for layer effects only (CAP-08 `acceptance.md:380-384`); `60-test-plan.md:224` aligned. Verified by the conductor.
+
+### CR-114 — The revised Given of C001-TS-0823 does not set up its trust question, and leaves its fixture and turn lines open
+- **Severity:** minor
+- **Refs:** C001-TS-0823, C001-AC-0819.1, C001-REQ-1218, C001-IF-004
+- **Evidence:** Given: ""/work/proj/.claude" holds settings.json and settings.local.json, no rule of which allows Bash" and "a trust question answered "trust and remember"" — CAP-08 `acceptance.md:371-372`. "The SDK calls it only when no trust option is set, the trust record does not hold the folder and a loaded project file holds a sensitive key" — `oxigent-cli.md:173-175`. CAP-08 fixture: mocked model client and a recording proxy — CAP-08 `acceptance.md:13-15`. "When the user chooses allow always at the approval prompt of each of the 3 turns" — `:374`.
+- **Why it matters:** the trust question needs a sensitive key, none is named (a Bash allow rule or `defaultMode` key would remove the prompts); the CAP-08 fixture cannot drive the binary; the three turn lines are not named. Inferable, so minor (A2).
+- **Suggested fix (spec author):** e.g. "…settings.json holds "env": {"FOO": "bar"} and no rule that allows Bash" and "the CLI app runs with the CAP-12 setup as a line-based conversation with a terminal; the user enters "One", "Two" and "Three"".
+- **Status:** resolved at the 2026-12-06 revision — the Given names the sensitive key "env", settings.local.json `{}`, the CAP-12 test setup as a line-based conversation with a terminal, and the lines "One", "Two", "Three" (CAP-08 `acceptance.md:370-376`). Verified by the conductor.
+
+### CR-115 — Two rows of the C001-IF-004 exit-code table match an interrupted single-turn run, and the table states no precedence
+- **Severity:** minor
+- **Refs:** C001-IF-004, C001-REQ-1239, C001-REQ-1231, C001-TS-1289, C001-TS-01056
+- **Evidence:** "| 1 | Failed run: … `is_error` is true (C001-REQ-1231) |" and "| 130 | Single-turn run interrupted with Ctrl+C; …" — `oxigent-cli.md:287`, `:290`. Interrupted result has `is_error` true: "| error_during_execution | aborted_tools | true |" — CAP-01 `acceptance.md:780`. C001-REQ-1239 rationale "exits with a non-zero status (C001-REQ-1231)" — CAP-12 `requirements.md:431`. Only prose decides: `oxigent-cli.md:273-274`, `acceptance.md:1648`.
+- **Why it matters:** this overlap produced `<F>` (D-047); C001-T-087 builds its mapping from the table (`T-087…:54`) before C001-T-088 (`handoff.md:446-448`).
+- **Suggested fix (architect):** row 1 "… is true, except a run interrupted with Ctrl+C (130)", or "130 and 143 take precedence over 1" under the table; optionally point the C001-REQ-1239 rationale at "130 (C001-IF-004)".
+- **Status:** resolved at the 2026-12-06 revision — row 1 of the C001-IF-004 exit-code table now reads "… (C001-REQ-1231), except a run interrupted with Ctrl+C (130) or ended by a termination signal (143)" (`oxigent-cli.md:287`); the 130 and 143 rows and "Signals" agree. The optional C001-REQ-1239 rationale change is not made. Verified by the conductor.
+
+### CR-116 — C001-TS-1289 does not say how the sleeper Bash call is approved, though with a terminal that call needs approval
+- **Severity:** minor
+- **Refs:** C001-TS-1289, C001-AC-1239.1, C001-REQ-1239
+- **Evidence:** "Given the mock answers with a Bash call for the sleeper command and its two child processes have started" and "… running with a terminal" — `acceptance.md:1642-1643`; sleeper `sh -c "sleep 60 & sleep 60 & wait"` (`:28`). "Scenarios that need an approval prompt use a Bash command outside the read-only command set" — `:45-46`. `sh -c '…'` "needs an allow rule, the mode or the user's approval" — `permission-rules.md:513-516`. C001-TS-1294 names "the allowed-tools flag "Bash(sleep *)"" (`:421`). C001-TS-1280 (`:1524`) and C001-TS-1291 (`:1667`) share the Given.
+- **Why it matters:** answering "y" needs the prompt of C001-T-085, outside the closure of C001-T-088 (the D-046 class); an allow rule's match on `sh -c "…"` depends on C001-IF-011.
+- **Suggested fix (spec author):** name the route in the Given, e.g. "started with the permission-mode flag "bypassPermissions" and its opt-in flag"; same in C001-TS-1280 and C001-TS-1291.
+- **Status:** resolved at the 2026-12-06 revision — C001-TS-1280 (`acceptance.md:1525`), C001-TS-1289 (`:1644`) and C001-TS-1291 run with the permission-mode flag "bypassPermissions" and the bypass opt-in flag (C001-REQ-1222, C001-REQ-1223), with a note at `:1651-1655`; C001-T-088 target aligned. Verified by the conductor.
+
+### CR-117 — The "Answers applied" headers of CAP-12 and CAP-08 do not list Q-ts1289exit-01 and Q-ts0823cli-01
+- **Severity:** minor
+- **Refs:** C001-TS-1289, C001-TS-0823, C001-AC-1239.1, C001-AC-0819.1
+- **Evidence:** CAP-12 header ends "… Q-resumecwd-01 (C001-TS-1325; …)" — `acceptance.md:38-44`; CAP-08 header ends "… Q-trustno-01 (C001-TS-0834, C001-TS-0851)." — CAP-08 `acceptance.md:34-37`.
+- **Why it matters:** the headers index decided wording; the scenario notes cite the answers, so nothing is lost.
+- **Suggested fix (spec author):** add "Q-ts1289exit-01 (C001-TS-1289)" and "Q-ts0823cli-01 (C001-TS-0823)".
+- **Status:** resolved at the 2026-12-06 revision — both headers updated (CAP-12 `acceptance.md:45`, CAP-08 `:37`). Verified by the conductor from the test designer's hand-back.
+
+### Rubric
+| Rubric | Item | Result |
+|---|---|---|
+| acceptance | A1 | pass |
+| acceptance | A2 Observable and concrete | CR-114, CR-116 |
+| acceptance | A3, A4 | pass |
+| acceptance | A5 | pass; cross-reference CR-113 |
+| requirements | R3 Unambiguous | CR-115 (in C001-IF-004) |
+| requirements | R7 Consistent | pass |
+| interfaces | D3 | CR-115 |
+| DoD | O1, O2 | pass (TR-05 459/459) |
+
+### G2 readiness
+No blocker and no major. P-01 chose to fix the five minors in this revision (20-plan questions-log Round 16, Q-minorfixes-01).
 
 ## Revision re-review — D-045 (2026-12-05)
 
@@ -180,6 +255,8 @@ No blocker. CR-108 should be fixed before G2; the fix is one sentence by the tes
 - C001-T-106 Done-when (`T-106-cli-approval-prompt-terminal-checks.md:66`) and C001-T-087 Done-when (`T-087-cli-sessions-exit-codes.md:87`): exempt the four as `@unix`. Split the Windows check: the C001-TS-1301 and C001-TS-1302 inputs in C001-T-106, the C001-TS-1320 and C001-TS-1321 inputs in C001-T-087. Tie each to C001-DOD-037.
 - C001-T-082 verification split (`T-082-cli-stderr-escaping.md:28`): the four tests in `cli_escape.rs` become `#[cfg(unix)]`.
 - After CR-108 is fixed: C001-T-106 adds the handling of a CR directly before a LF for the U+000D row.
+
+**Reviewed set of the D-045 re-review (2026-12-05).** The frontmatter now holds the set of the D-046 to D-048 re-review, so this set is reproduced here: [C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321, C001-DOD-037, C001-AC-1242.1, C001-REQ-1242, C001-TS-1303, C001-TS-1304, C001-TS-1318, C001-US-1204, C001-US-1205, C001-IF-004, C001-DOD-012, C001-TS-1332, C001-TS-1328, C001-TS-1240, C001-TS-1223, C001-TS-1215, C001-REQ-1248, C001-REQ-1244, C001-TC-084, C001-T-083]
 
 ## Revision re-review — D-044 (2026-12-05)
 

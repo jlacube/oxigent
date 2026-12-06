@@ -41,7 +41,8 @@ Test setup shared by every scenario of this file:
   (C001-TS-1335, the last two rows of C001-TS-1282), Q-ts1331windows-01 (C001-TS-1331),
   Q-restorewindows-01 (C001-TS-1326 to C001-TS-1330, C001-TS-1333), Q-ctrlwindows-01
   (C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321), Q-resumecwd-01
-  (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption).
+  (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption),
+  Q-ts1289exit-01 (C001-TS-1289).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
   approved without a prompt (C001-REQ-0733).
@@ -1521,7 +1522,8 @@ Scenario: C001-TS-1279 — Concurrent web calls are each denied
 
 ```gherkin
 Scenario Outline: C001-TS-1280 — Termination during a running Bash command
-  Given the mock answers with a Bash call for the sleeper command and its two child processes have started
+  Given oxigent runs with the permission-mode flag "bypassPermissions" and the bypass opt-in flag, so the sleeper command runs without an approval prompt
+  And the mock answers with a Bash call for the sleeper command and its two child processes have started
   When the test sends a termination to the oxigent process on <platform>
   Then the process exits with status 143
   And within 1 second of the termination the last message has been delivered and both child processes have exited
@@ -1639,12 +1641,18 @@ Scenario: C001-TS-1288 — An endless input stream ends with the same error
 
 ```gherkin
 Scenario: C001-TS-1289 — Interrupt during a Bash command in a one-shot run
-  Given the mock answers with a Bash call for the sleeper command and its two child processes have started
-  When the user sends an interrupt to oxigent "Wait a minute" running with a terminal
+  Given oxigent "Wait a minute" runs with a terminal, the permission-mode flag "bypassPermissions" and the bypass opt-in flag, so the sleeper command runs without an approval prompt
+  And the mock answers with a Bash call for the sleeper command and its two child processes have started
+  When the user sends an interrupt to oxigent
   Then within 1 second the last message has been delivered and both child processes have exited
   And the session transcript ends with a result record whose terminal reason is "aborted_tools"
-  And the process exits with status <F>
+  And the process exits with status 130
 ```
+Status 130 is the interrupted single-turn status of C001-IF-004 "Exit codes" and "Signals" (Q-ts1289exit-01, D-047).
+The sleeper command is outside the read-only command set and needs an allow rule, the mode or the
+user's approval (C001-IF-011 §4 "Commands written another way"); C001-TS-1280, C001-TS-1289 and C001-TS-1291 approve it through the
+mode `bypassPermissions` with its opt-in (C001-REQ-1222, C001-REQ-1223), so no approval prompt is
+shown and none of them depends on the approval prompt of C001-REQ-1214 (critic CR-116).
 
 ```gherkin
 Scenario: C001-TS-1290 — Interrupt while the model response streams
@@ -1663,7 +1671,7 @@ questions-log Round 14; C001-ADR-011 rule 8); no scenario covers it.
 
 ```gherkin
 Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
-  Given a line-based conversation with a terminal whose current turn runs the sleeper command
+  Given a line-based conversation with a terminal, started with the permission-mode flag "bypassPermissions" and the bypass opt-in flag, whose current turn runs the sleeper command without an approval prompt
   When the user sends an interrupt and then enters "Do something else"
   Then the process keeps running after the interrupt
   And the next request holds the interrupted turn's Bash call with its tool result and "Do something else"
