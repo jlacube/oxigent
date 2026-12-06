@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: blocked
 depends_on: [C001-T-035, C001-T-046, C001-T-054, C001-T-069, C001-T-102]
 implements: [C001-NFR-007, C001-NFR-008, C001-REQ-0828, C001-REQ-0907, C001-REQ-0917]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0837, C001-TS-0911, C001-TS-0922]
 components: [C001-COMP-006, C001-COMP-007]
 risk_refs: [C001-RISK-021, C001-RISK-030]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "blocked: D-053: Bash spill file mode 0644 under umask 0022 (production fix outside T-093 targets); nfr008 200-kill loop green on 3 platforms (ci 47700311521); code 22a7c32" }
 ---
 
 # C001-T-093 — NFR-007 file-mode test and NFR-008 kill-injection test
