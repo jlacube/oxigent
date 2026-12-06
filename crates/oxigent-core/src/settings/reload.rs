@@ -34,6 +34,13 @@ pub const PROXY_VARIABLES: [&str; 6] = [
     "no_proxy",
 ];
 
+/// Whether `name` is one of the proxy variables under the name rule of
+/// [`super::env::same`] (on Windows `Http_Proxy` names `http_proxy`; C001-T-136).
+#[must_use]
+pub fn is_proxy_variable(name: &str) -> bool {
+    PROXY_VARIABLES.iter().any(|p| super::env::same(p, name))
+}
+
 /// What a reload gives.
 #[derive(Debug, Clone)]
 pub struct Reloaded {
@@ -154,7 +161,7 @@ impl Reloader {
         let proxy = effective
             .env
             .into_iter()
-            .filter(|(name, _)| PROXY_VARIABLES.contains(&name.as_str()))
+            .filter(|(name, _)| is_proxy_variable(name))
             .collect();
         Reloaded { rules, dirs, proxy }
     }

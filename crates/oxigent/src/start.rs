@@ -31,7 +31,7 @@ use oxigent_core::session::init::InitFacts;
 use oxigent_core::settings::env as settings_env;
 use oxigent_core::settings::load::{Content, Loaded, load_blocking};
 use oxigent_core::settings::merge::{EffectiveSettings, merge};
-use oxigent_core::settings::reload::{PROXY_VARIABLES, Reloader};
+use oxigent_core::settings::reload::{Reloader, is_proxy_variable};
 use oxigent_core::settings::sources::files;
 use oxigent_core::settings::validate::{LayerSettings, file_layer};
 use oxigent_core::store;
@@ -1537,18 +1537,30 @@ impl TurnStart for TurnHooks {
     }
 }
 
-/// The six proxy variables among `vars`.
+/// The six proxy variables among `vars`, names compared by the session-environment rule
+/// (C001-T-136).
 fn proxy_vars<'a>(vars: impl Iterator<Item = (&'a str, &'a str)>) -> BTreeMap<String, String> {
-    vars.filter(|(k, _)| PROXY_VARIABLES.contains(k))
+    vars.filter(|(k, _)| is_proxy_variable(k))
         .map(|(k, v)| (k.to_owned(), v.to_owned()))
         .collect()
 }
 
-/// `layers` overlaid in order, later ones winning per variable.
+/// `pairs` without the proxy variables, every case variant on Windows included.
+fn without_proxy(pairs: &[(String, String)]) -> Vec<(String, String)> {
+    pairs
+        .iter()
+        .filter(|(k, _)| !is_proxy_variable(k))
+        .cloned()
+        .collect()
+}
+
+/// `layers` overlaid in order, later ones winning per variable: a later entry removes every
+/// earlier entry of the same variable under `settings_env::same` before it is added.
 fn overlay_proxy(layers: &[&BTreeMap<String, String>]) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     for layer in layers {
         for (k, v) in *layer {
+            out.retain(|existing: &String, _| !settings_env::same(existing, k));
             out.insert(k.clone(), v.clone());
         }
     }
@@ -1581,12 +1593,7 @@ impl Reload {
         if *last == merged {
             return Ok(());
         }
-        let mut pairs: Vec<(String, String)> = self
-            .start_env
-            .iter()
-            .filter(|(k, _)| !PROXY_VARIABLES.contains(&k.as_str()))
-            .cloned()
-            .collect();
+        let mut pairs = without_proxy(&self.start_env);
         pairs.extend(merged.iter().map(|(k, v)| (k.clone(), v.clone())));
         self.client
             .rebuild(|inputs| inputs.pairs = pairs)
@@ -1671,5 +1678,118 @@ mod tests {
     #[test]
     fn ts_0948_persistence_off_without_a_home_directory_does_not_fail() {
         assert!(prepare_with(&options(false, None), || None).is_ok());
+    }
+
+    // C001-T-136: the turn-start proxy merge follows the name rule of the session environment
+    // (case-insensitive on Windows, letter for letter elsewhere; C001-IF-014 §2).
+
+    const A: &str = "http://a.example:1";
+    const B: &str = "http://b.example:2";
+    const C: &str = "http://c.example:3";
+
+    fn layer(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
+        proxy_vars(pairs.iter().copied())
+    }
+
+    fn entries(map: &BTreeMap<String, String>) -> Vec<(&str, &str)> {
+        map.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect()
+    }
+
+    fn proxy_of(map: &BTreeMap<String, String>, url: &str) -> Option<String> {
+        oxigent_model::proxy::ProxyRules::evaluate(map)
+            .expect("valid values")
+            .proxy_for(&url.parse().expect("url"))
+            .map(ToString::to_string)
+    }
+
+    /// Host `lower` = A under reloaded `upper` = B, and reloaded `lower` = A under option
+    /// `upper` = B: one entry `upper` = B on Windows; both entries elsewhere.
+    fn later_upper_case_entry(lower: &str, upper: &str) -> Vec<BTreeMap<String, String>> {
+        let empty = BTreeMap::new();
+        let merges = [
+            overlay_proxy(&[&layer(&[(lower, A)]), &layer(&[(upper, B)]), &empty]),
+            overlay_proxy(&[&empty, &layer(&[(lower, A)]), &layer(&[(upper, B)])]),
+        ];
+        for merged in &merges {
+            if cfg!(windows) {
+                assert_eq!(entries(merged), [(upper, B)], "{lower}/{upper}");
+            } else {
+                assert_eq!(entries(merged), [(upper, B), (lower, A)], "{lower}/{upper}");
+            }
+        }
+        merges.into()
+    }
+
+    #[test]
+    fn proxy_merge_https_proxy_in_both_cases() {
+        for merged in later_upper_case_entry("https_proxy", "HTTPS_PROXY") {
+            let expected = if cfg!(windows) { B } else { A };
+            assert_eq!(
+                proxy_of(&merged, "https://api.example/").as_deref(),
+                Some(format!("{expected}/").as_str())
+            );
+        }
+    }
+
+    #[test]
+    fn proxy_merge_http_proxy_in_both_cases() {
+        for merged in later_upper_case_entry("http_proxy", "HTTP_PROXY") {
+            let expected = if cfg!(windows) { B } else { A };
+            assert_eq!(
+                proxy_of(&merged, "http://api.example/").as_deref(),
+                Some(format!("{expected}/").as_str())
+            );
+        }
+    }
+
+    #[test]
+    fn proxy_merge_no_proxy_in_both_cases() {
+        later_upper_case_entry("no_proxy", "NO_PROXY");
+    }
+
+    /// Q-mixedcaseproxy-01: a reloaded `Http_Proxy` = C replaces a host `http_proxy` = A on
+    /// Windows and is not read; elsewhere both entries stay and A is read.
+    #[test]
+    fn proxy_merge_mixed_case_name() {
+        let reloaded = BTreeMap::from([("Http_Proxy".to_owned(), C.to_owned())]);
+        let merged = overlay_proxy(&[&layer(&[("http_proxy", A)]), &reloaded, &BTreeMap::new()]);
+        if cfg!(windows) {
+            assert_eq!(entries(&merged), [("Http_Proxy", C)]);
+            assert_eq!(proxy_of(&merged, "http://api.example/"), None);
+        } else {
+            assert_eq!(entries(&merged), [("Http_Proxy", C), ("http_proxy", A)]);
+            assert_eq!(
+                proxy_of(&merged, "http://api.example/").as_deref(),
+                Some(format!("{A}/").as_str())
+            );
+        }
+    }
+
+    /// The proxy entries of a layer are selected by the same rule: `Http_Proxy` names the
+    /// variable `http_proxy` on Windows only.
+    #[test]
+    fn proxy_vars_selects_case_variants_on_windows_only() {
+        let selected = layer(&[("Http_Proxy", C), ("PATH", "x")]);
+        if cfg!(windows) {
+            assert_eq!(entries(&selected), [("Http_Proxy", C)]);
+        } else {
+            assert!(selected.is_empty());
+        }
+    }
+
+    /// The start-environment filter of the reload drops every case variant of a proxy name.
+    #[test]
+    fn start_environment_filter_drops_case_variants_on_windows() {
+        let start = vec![
+            ("Http_Proxy".to_owned(), A.to_owned()),
+            ("http_proxy".to_owned(), A.to_owned()),
+            ("PATH".to_owned(), "x".to_owned()),
+        ];
+        let kept: Vec<String> = without_proxy(&start).into_iter().map(|(k, _)| k).collect();
+        if cfg!(windows) {
+            assert_eq!(kept, ["PATH"]);
+        } else {
+            assert_eq!(kept, ["Http_Proxy", "PATH"]);
+        }
     }
 }

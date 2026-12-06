@@ -295,6 +295,61 @@ async fn reload_a_rejected_proxy_value_fails_that_turn_only_ts_02090_ts_02091() 
     }
 }
 
+/// C001-T-136: the child of the Windows regression test, run with a host `http_proxy`; it
+/// reloads `HTTP_PROXY` = `second` between its two turns.
+#[cfg(windows)]
+const PROXY_CASE_CHILD: &str = "OXIGENT_RELOAD_PROXY_CASE_CHILD";
+
+/// C001-T-136 (C001-REQ-0815, C001-REQ-0836, C001-IF-014 §2): on Windows a reloaded
+/// `HTTP_PROXY` replaces a host `http_proxy`. The host value cannot be set in-process, so the
+/// test runs its own binary again as the child, with `http_proxy` naming the first forwarding
+/// recording proxy; the child reloads `HTTP_PROXY` naming the second one between its turns.
+#[cfg(windows)]
+#[tokio::test]
+async fn reload_a_reloaded_upper_case_proxy_replaces_the_host_lower_case_one_on_windows() {
+    if let Ok(second) = std::env::var(PROXY_CASE_CHILD) {
+        let s = Session::new("t136");
+        write(&s.local(), &json!({"env": {}}));
+        s.trust();
+        let api = MockApi::start().await.unwrap();
+        api.push(Response::sse(fixtures::TEXT));
+        api.push(Response::sse(fixtures::TEXT));
+        let (client, mut stream) = s.connect(&api, &[SettingSource::Local]).await;
+        let (result, _) = turn(&client, &mut stream, "one").await;
+        assert!(!result.is_error, "{result:?}");
+        write(&s.local(), &json!({"env": {"HTTP_PROXY": second}}));
+        let (result, _) = turn(&client, &mut stream, "two").await;
+        assert!(!result.is_error, "{result:?}");
+        assert_eq!(api.requests().len(), 2, "forwarded to the mock server");
+        client.close().await.unwrap();
+        return;
+    }
+    if host_has_proxy() {
+        return;
+    }
+    let first = RecordingProxy::forwarding().unwrap();
+    let second = RecordingProxy::forwarding().unwrap();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "reload_a_reloaded_upper_case_proxy_replaces_the_host_lower_case_one_on_windows",
+            "--exact",
+            "--nocapture",
+            "--test-threads=1",
+        ])
+        .env("http_proxy", first.url())
+        .env(PROXY_CASE_CHILD, second.url())
+        .stdin(std::process::Stdio::null())
+        .status()
+        .unwrap();
+    assert!(status.success(), "the child failed: {status}");
+    assert_eq!(first.requests().len(), 1, "turn 1 through the host proxy");
+    assert_eq!(
+        second.requests().len(),
+        1,
+        "every request of turn 2 through the reloaded proxy only"
+    );
+}
+
 /// The text of the tool result in request `n` of `api`.
 fn tool_result(api: &MockApi, n: usize) -> String {
     let body = &api.requests()[n].body;
