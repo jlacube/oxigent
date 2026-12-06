@@ -12,8 +12,8 @@ mod support;
 use std::path::Path;
 use std::time::Duration;
 
-use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::{MockApi, Response};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, mock_api, oxigent_binary};
+use oxigent_it::mock_api::Response;
 use serde_json::json;
 use support::{text_response, tool_call};
 
@@ -22,7 +22,7 @@ const WAIT: Duration = Duration::from_secs(90);
 /// Runs `oxigent <prompt>` in the `pty` capture mode against a mock answering with a Bash call
 /// `command`, then "Done."; answers "n" at the approval prompt. Returns the output.
 async fn denied_bash(prompt: &'static str, command: String) -> CliOutput {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&tool_call(
         "msg_1",
         "toolu_1",
@@ -109,7 +109,7 @@ async fn cli_escape_ts_1301_approval_prompt_for_a_tool_input_holding_a_control_c
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_escape_ts_1303_a_folder_path_in_the_trust_question_is_escaped() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&text_response("msg_1", "Hello.")));
     let url = mock.base_url();
     let out = tokio::task::spawn_blocking(move || {
@@ -156,7 +156,7 @@ mod reports {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn cli_escape_ts_1320_a_settings_key_name_holding_esc_is_escaped_in_the_skipped_entry_warning()
      {
-        let mock = MockApi::start().await.unwrap();
+        let mock = mock_api().await.unwrap();
         mock.push(Response::sse(&text_response("msg_1", "Hello.")));
         let url = mock.base_url();
         let out = tokio::task::spawn_blocking(move || {
@@ -196,7 +196,7 @@ mod reports {
     async fn cli_escape_ts_1321_an_error_report_is_escaped_while_the_json_record_keeps_the_raw_text()
      {
         const MESSAGE: &str = "bad\u{1b}]0;x\u{7}input";
-        let mock = MockApi::start().await.unwrap();
+        let mock = mock_api().await.unwrap();
         mock.push(Response::error(400, "invalid_request_error", MESSAGE));
         let url = mock.base_url();
         let out = tokio::task::spawn_blocking(move || {

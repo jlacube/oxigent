@@ -13,7 +13,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use oxigent_it::cli::{CliOutput, CliProcess, CliRun, StdinMode, oxigent_binary};
+use oxigent_it::cli::{CliOutput, CliProcess, CliRun, StdinMode, mock_api, oxigent_binary};
 use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
 use serde_json::{Value, json};
 use support::{text_response, tool_call};
@@ -30,7 +30,7 @@ const RESTORE: &str = concat!(
 /// Runs `oxigent "Say it"` with a terminal on all three streams; returns the terminal bytes.
 #[cfg(unix)]
 async fn terminal_run(text: String) -> (Option<i32>, String) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&text_response("msg_1", &text)));
     let url = mock.base_url();
     tokio::task::spawn_blocking(move || {
@@ -87,7 +87,7 @@ async fn cli_terminal_ts_1331_control_characters_write_the_restore_sequence() {
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_terminal_ts_1329_each_later_return_to_the_input_prompt_writes_the_restore_sequence() {
-    let mock = std::sync::Arc::new(MockApi::start().await.unwrap());
+    let mock = std::sync::Arc::new(mock_api().await.unwrap());
     mock.push(Response::sse(&text_response("msg_1", "A\u{1b}[?25lB")));
     mock.push(Response::sse(&text_response("msg_2", "Plain.")));
     let url = mock.base_url();
@@ -181,7 +181,7 @@ fn raw_controls(transcript: &str) -> Vec<String> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_terminal_conpty_probe_of_c001_t_083() {
     let capture = env!("CARGO_BIN_EXE_cli-capture");
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     let message = "bad\u{1b}]0;x\u{7}input";
     mock.push(Response::error(400, "invalid_request_error", message));
     let url = mock.base_url();
@@ -265,7 +265,7 @@ fn redirected(binary: &Path, file: &Path) -> (String, Vec<String>) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_terminal_ts_1332_standard_error_that_is_not_a_terminal_receives_no_restore() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&text_response("msg_1", "A\u{1b}[8mB")));
     let url = mock.base_url();
     let (code, terminal, captured) = tokio::task::spawn_blocking(move || {
@@ -302,7 +302,7 @@ async fn restore_before_exit(
     args: &'static [&'static str],
     line_based: bool,
 ) -> (Option<i32>, usize, String) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&text_response("msg_1", text)));
     let url = mock.base_url();
     tokio::task::spawn_blocking(move || {
@@ -420,7 +420,7 @@ async fn prompted(
     setup: fn(&Path),
     body: impl FnOnce(&mut CliProcess, &MockApi) + Send + 'static,
 ) -> (CliOutput, Vec<RecordedRequest>) {
-    let mock = Arc::new(MockApi::start().await.unwrap());
+    let mock = Arc::new(mock_api().await.unwrap());
     for r in responses {
         mock.push(r);
     }
@@ -563,7 +563,7 @@ async fn cli_terminal_ts_1312_a_partial_line_typed_before_the_approval_prompt_is
 /// unit test of the handler in `crates/oxigent-cli/src/prompts/trust.rs`.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_terminal_ts_1313_input_waiting_before_the_trust_question_is_discarded() {
-    let mock = Arc::new(MockApi::start().await.unwrap());
+    let mock = Arc::new(mock_api().await.unwrap());
     mock.push(text("Hello."));
     let url = mock.base_url();
     let shared = Arc::clone(&mock);

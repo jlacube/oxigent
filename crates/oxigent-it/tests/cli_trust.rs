@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use oxigent_core::store::key::{canonical_path, project_dir_blocking};
-use oxigent_it::cli::{CliOutput, CliProcess, CliRun, StdinMode, oxigent_binary};
+use oxigent_it::cli::{CliOutput, CliProcess, CliRun, StdinMode, mock_api, oxigent_binary};
 use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
 use serde_json::{Value, json};
 use support::{text_response, tool_call};
@@ -89,9 +89,12 @@ fn trusted(home: &Path, dir: &Path) -> bool {
         .is_some_and(|all| all.iter().any(|e| e["path"] == canonical.as_str()))
 }
 
-/// Whether `text` names `dir`, as created or in canonical form.
+/// Whether `text` names `dir` in its canonical form.
 fn names(text: &str, dir: &Path) -> bool {
-    text.contains(&dir.display().to_string()) || text.contains(&canonical_path(dir).unwrap())
+    // Only the canonical form (C001-T-137: `<home>` is canonical, so `dir` already is).
+    let canonical = canonical_path(dir).unwrap();
+    assert_eq!(dir.to_str().unwrap(), canonical, "a canonical folder");
+    text.contains(&canonical)
 }
 
 /// A run with a terminal in the `pty` capture mode, in a new home or the home of `earlier`,
@@ -104,7 +107,7 @@ async fn with_terminal<T: Send + 'static>(
     setup: impl FnOnce(&Path) -> Option<PathBuf> + Send + 'static,
     body: impl FnOnce(&mut CliProcess, &MockApi) -> T + Send + 'static,
 ) -> (T, CliOutput, Vec<RecordedRequest>) {
-    let mock = Arc::new(MockApi::start().await.unwrap());
+    let mock = Arc::new(mock_api().await.unwrap());
     for r in responses {
         mock.push(r);
     }
@@ -144,7 +147,7 @@ async fn without_terminal(
     args: &'static [&'static str],
     setup: impl FnOnce(CliRun) -> CliRun + Send + 'static,
 ) -> (CliOutput, Vec<RecordedRequest>) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for r in responses {
         mock.push(r);
     }
@@ -432,7 +435,7 @@ async fn connection_counter() -> (SocketAddr, Arc<AtomicUsize>) {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_trust_ts_1249_a_committed_env_key_cannot_redirect_api_traffic_in_ci() {
     let (counter, count) = connection_counter().await;
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(text("Hello."));
     let url = mock.base_url();
     let address = mock.address().to_string();

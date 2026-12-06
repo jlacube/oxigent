@@ -8,11 +8,17 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
+mod support;
+
+use std::io::{Read as _, Write as _};
 use std::path::Path;
 use std::time::Duration;
 
-use oxigent_it::cli::{CliRun, StdinMode, oxigent_binary, signals};
+use oxigent_core::store::key::canonical_path;
+use oxigent_it::cli::{CliRun, StdinMode, mock_api, oxigent_binary, signals};
 use oxigent_it::mock_api::{MockApi, Response, fixtures};
+use serde_json::json;
+use support::tool_call;
 
 const WAIT: Duration = Duration::from_secs(20);
 
@@ -30,11 +36,6 @@ const TERMINATION: &str = if cfg!(windows) {
 } else {
     "EVENT:SIGTERM"
 };
-
-fn same_dir(reported: &str, expected: &Path) -> bool {
-    let reported = std::fs::canonicalize(reported).unwrap();
-    reported == std::fs::canonicalize(expected).unwrap()
-}
 
 #[test]
 fn cli_harness_pipe_mode_echoes_and_keeps_stdout_and_stderr_apart() {
@@ -100,13 +101,23 @@ fn cli_harness_temporary_home_and_working_directory() {
     );
     let mut p = run.spawn().unwrap();
     p.wait_for_stdout("READY", WAIT).unwrap();
+    // C001-T-137: `<home>` is canonical, and the child sees it byte for byte.
+    assert_eq!(
+        home.to_str().unwrap(),
+        canonical_path(&home).unwrap(),
+        "<home> is the canonical path"
+    );
     let home_var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
     p.type_line(&format!("env {home_var}")).unwrap();
     let line = p.wait_for_line(&format!("ENV:{home_var}="), WAIT).unwrap();
-    assert!(same_dir(&line[home_var.len() + 5..], &home), "{line}");
+    assert_eq!(
+        &line[home_var.len() + 5..],
+        home.to_str().unwrap(),
+        "{line}"
+    );
     p.type_line("cwd").unwrap();
     let line = p.wait_for_line("CWD:", WAIT).unwrap();
-    assert!(same_dir(&line[4..], &home.join("repo")), "{line}");
+    assert_eq!(&line[4..], home.join("repo").to_str().unwrap(), "{line}");
     p.close_stdin().unwrap();
     let out = p.wait(WAIT).unwrap();
     assert_eq!(out.exit.code, Some(0), "{out:?}");
@@ -285,7 +296,7 @@ fn cli_harness_pipe_mode_refuses_console_events_on_windows() {
 /// without a terminal against the mock Messages API and its exit status and streams are captured.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_harness_ts_1201_oxigent_binary_runs_without_a_terminal() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(fixtures::TEXT));
     let url = mock.base_url();
     let out = tokio::task::spawn_blocking(move || {
@@ -301,9 +312,86 @@ async fn cli_harness_ts_1201_oxigent_binary_runs_without_a_terminal() {
     assert_eq!(out.exit.code, Some(0), "{out:?}");
 }
 
+/// C001-T-137: a run of oxigent against the CLI mock with an empty script gets the end_turn "OK"
+/// answer.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_harness_an_empty_script_gets_ok() {
+    let mock = mock_api().await.unwrap();
+    let url = mock.base_url();
+    let out = tokio::task::spawn_blocking(move || {
+        CliRun::new(oxigent_binary())
+            .base_url(&url)
+            .arg("Say hello")
+            .stdin(StdinMode::Closed)
+            .run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert_eq!(out.stdout.trim_end(), "OK", "{out:?}");
+    assert_eq!(mock.requests().len(), 1);
+}
+
+/// C001-T-137: after one scripted response (a Read call), the next request gets "OK".
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_harness_ok_follows_the_script() {
+    let mock = mock_api().await.unwrap();
+    let url = mock.base_url();
+    let run = CliRun::new(oxigent_binary());
+    let file = run.home().join("repo").join("a.txt");
+    std::fs::write(&file, "alpha").unwrap();
+    mock.push(Response::sse(&tool_call(
+        "msg_1",
+        "toolu_1",
+        "Read",
+        &json!({"file_path": file}),
+    )));
+    let out = tokio::task::spawn_blocking(move || {
+        run.base_url(&url)
+            .arg("Read a.txt")
+            .stdin(StdinMode::Closed)
+            .run(WAIT)
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert_eq!(out.stdout.trim_end(), "OK", "{out:?}");
+    assert_eq!(mock.requests().len(), 2);
+}
+
+/// C001-T-137: a mock built without the CLI constructor still answers HTTP 500 after its script.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_harness_a_plain_mock_answers_500_after_its_script() {
+    let mock = MockApi::start().await.unwrap();
+    let address = mock.address();
+    let response = tokio::task::spawn_blocking(move || {
+        let mut stream = std::net::TcpStream::connect(address).unwrap();
+        let body = "{}";
+        write!(
+            stream,
+            "POST /v1/messages HTTP/1.1\r\nHost: {address}\r\ncontent-type: application/json\r\n\
+             content-length: {}\r\nconnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
+        let mut response = String::new();
+        stream.read_to_string(&mut response).unwrap();
+        response
+    })
+    .await
+    .unwrap();
+    assert!(response.starts_with("HTTP/1.1 500"), "{response}");
+    assert!(
+        response.contains("mock api: no scripted response left"),
+        "{response}"
+    );
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_harness_oxigent_binary_runs_in_a_pseudo_terminal() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     let url = mock.base_url();
     let out = tokio::task::spawn_blocking(move || {
         CliRun::new(oxigent_binary())

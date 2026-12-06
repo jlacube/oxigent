@@ -12,8 +12,8 @@ mod support;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, mock_api, oxigent_binary};
+use oxigent_it::mock_api::{RecordedRequest, Response};
 use serde_json::{Value, json};
 use support::{text_reply, text_response, tool_call};
 
@@ -37,7 +37,7 @@ async fn run(
     responses: Vec<Response>,
     configure: impl FnOnce(CliRun, &Path) -> CliRun + Send + 'static,
 ) -> (CliOutput, Vec<RecordedRequest>) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for r in responses {
         mock.push(r);
     }
@@ -152,7 +152,10 @@ async fn cli_sessions_ts_1265_most_recent_session_of_the_folder_is_continued() {
 async fn cli_sessions_ts_1266_the_working_directory_flag_decides_which_folders_session_is_continued()
  {
     let (s3, _) = save_session(None, Some("other"), "S3-TEXT").await;
-    let (out, requests) = run(Some(&s3), vec![text("Going on.")], |cli, home| {
+    // Revised at G2 065fd8e (SW-A-09): "<home>/other" exists before the run (the run that saved
+    // S3 ran there); the mock's default "OK" answers.
+    assert!(s3.home().join("other").is_dir());
+    let (out, requests) = run(Some(&s3), vec![], |cli, home| {
         let other = home.join("other");
         cli.args(["Go on", "--continue", "--cwd"]).arg(other)
     })
@@ -248,17 +251,21 @@ async fn cli_sessions_ts_1325_resuming_a_session_whose_recorded_folder_was_remov
     let files = transcripts(s1.home());
     assert_eq!(files.len(), 1);
     let before = std::fs::read(&files[0]).unwrap();
-    let (out, requests) = run(Some(&s1), vec![text("Going on.")], move |cli, _| {
+    // Revised at G2 065fd8e (SW-A-03): the message names the folder in the canonical form that
+    // the transcript of S1 records, which is `<home>/gone` since `<home>` is canonical.
+    let recorded = String::from_utf8_lossy(&before)
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .find_map(|r| r["cwd"].as_str().map(str::to_owned))
+        .unwrap();
+    assert_eq!(recorded, s1.home().join("gone").to_str().unwrap());
+    let (out, requests) = run(Some(&s1), vec![], move |cli, _| {
         cli.args(["Go on", "--resume", &id])
     })
     .await;
-    assert!(
-        out.stderr.starts_with("error: resume: ")
-            && out
-                .stderr
-                .contains("gone does not exist or is not a directory (ERR-CFG-004)"),
-        "{out:?}"
-    );
+    let line =
+        format!("error: resume: {recorded} does not exist or is not a directory (ERR-CFG-004)\n");
+    assert!(out.stderr.starts_with(&line), "{out:?}");
     assert_eq!(out.exit.code, Some(SDK_ERROR), "{out:?}");
     assert!(requests.is_empty(), "{requests:?}");
     assert_eq!(std::fs::read(&files[0]).unwrap(), before);
@@ -432,9 +439,11 @@ async fn cli_sessions_ts_1334_a_proxy_variable_ends_the_run_with_the_start_error
         ("http_proxy", "proxy.local:3128", ["proxy.local", "3128"]),
     ];
     for (variable, value, hidden) in rows {
-        let (out, requests) = run(None, vec![text("Hello.")], move |mut cli, _| {
-            for name in ALL {
-                cli = cli.env_remove(name);
+        // Revised at G2 065fd8e (SW-A-07): the row's variable under exactly its name, the other
+        // three names unset (on Windows the harness keeps only the last spelling of a name).
+        let (out, requests) = run(None, vec![], move |mut cli, _| {
+            for name in ALL.iter().filter(|n| **n != variable) {
+                cli = cli.env_remove(*name);
             }
             cli.env(variable, value).arg("Say hello")
         })

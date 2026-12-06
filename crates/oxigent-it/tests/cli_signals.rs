@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use oxigent_it::cli::{CliOutput, CliProcess, CliRun, oxigent_binary, signals};
+use oxigent_it::cli::{CliOutput, CliProcess, CliRun, mock_api, oxigent_binary, signals};
 use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
 use serde_json::{Value, json};
 use support::{text_response, tool_call};
@@ -73,7 +73,7 @@ async fn signalled<T: Send + 'static>(
     args: &[&str],
     body: impl FnOnce(&mut CliProcess, &MockApi, &Path) -> T + Send + 'static,
 ) -> (T, CliOutput, Vec<RecordedRequest>) {
-    let mock = Arc::new(MockApi::start().await.unwrap());
+    let mock = Arc::new(mock_api().await.unwrap());
     for r in responses {
         mock.push(r);
     }

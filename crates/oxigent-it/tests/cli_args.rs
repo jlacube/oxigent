@@ -13,8 +13,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use oxigent_core::store::key::canonical_path;
-use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, mock_api, oxigent_binary};
+use oxigent_it::mock_api::{RecordedRequest, Response};
 use serde_json::json;
 use support::{text_response, tool_call};
 
@@ -27,7 +27,7 @@ async fn flag_run(
     setup: impl FnOnce(&Path) + Send + 'static,
     args: &[&str],
 ) -> (CliOutput, Vec<RecordedRequest>) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for r in &responses {
         mock.push(Response::sse(r));
     }
@@ -163,7 +163,7 @@ const U: i32 = 2;
 /// Runs the binary against a fresh mock server; returns the output and the number of requests
 /// the mock received.
 async fn run_with(configure: impl FnOnce(CliRun) -> CliRun + Send + 'static) -> (CliOutput, usize) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     let url = mock.base_url();
     let out = tokio::task::spawn_blocking(move || {
         configure(CliRun::new(oxigent_binary()).base_url(&url)).run(WAIT)
@@ -234,7 +234,7 @@ async fn cli_args_ts_1262_invalid_max_turns_values_are_usage_errors() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_args_ts_1264_a_missing_directory_is_a_usage_error() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     let url = mock.base_url();
     let out = tokio::task::spawn_blocking(move || {
         let run = CliRun::new(oxigent_binary()).base_url(&url);
@@ -327,7 +327,7 @@ async fn cli_args_ts_1309_prompt_and_terminal_usage_errors() {
     ];
     let mut failed = Vec::new();
     for row in rows {
-        let mock = MockApi::start().await.unwrap();
+        let mock = mock_api().await.unwrap();
         let url = mock.base_url();
         let (args, stdin, piped) = (row.args, row.stdin, row.piped);
         let out = tokio::task::spawn_blocking(move || {
@@ -391,7 +391,12 @@ fn tool_results(request: &RecordedRequest) -> Vec<serde_json::Value> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_args_ts_1253_mode_decides_whether_an_edit_runs_without_a_terminal() {
     let mut failed = Vec::new();
-    for (mode, content) in [("default", "old"), ("acceptEdits", "new"), ("plan", "old")] {
+    // Rows revised at G2 065fd8e (SW-A-05): `dontAsk` replaces `plan`.
+    for (mode, content) in [
+        ("default", "old"),
+        ("acceptEdits", "new"),
+        ("dontAsk", "old"),
+    ] {
         let (out, _) = flag_run(
             vec![
                 tool_call("msg_1", "toolu_1", "Read", &json!({"file_path": "a.txt"})),
@@ -489,7 +494,7 @@ async fn cli_args_ts_1335_an_allowed_tools_value_with_a_star_in_its_tool_name_is
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_args_ts_1252_a_model_the_api_does_not_know_fails_the_run() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::error(
         404,
         "not_found_error",
@@ -517,7 +522,7 @@ const _: () = assert!(F != U && F != 0 && U != 0);
 /// denial in the `json` result read from the captured standard output.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_args_ts_1258_disallowed_tools_flag_denies_a_call_without_prompting() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&tool_call(
         "msg_1",
         "toolu_1",
@@ -584,7 +589,7 @@ async fn cli_args_ts_1260_limit_reached_while_the_model_keeps_calling_tools() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_args_ts_1263_flag_directory_decides_prompt_project_context_and_settings() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&tool_call(
         "msg_1",
         "toolu_1",
@@ -626,11 +631,15 @@ async fn cli_args_ts_1263_flag_directory_decides_prompt_project_context_and_sett
     .unwrap();
     let requests = mock.requests();
     let work = out.home().join("work");
+    // Revised at G2 065fd8e (SW-A-01): the environment block names the canonical path, which
+    // `<home>` already is (C001-T-137).
     let system = requests[0].body["system"].to_string();
-    let named = [work.display().to_string(), canonical_path(&work).unwrap()]
-        .iter()
-        .any(|p| system.contains(json!(p).to_string().trim_matches('"')));
-    assert!(named, "{system}");
+    let canonical = canonical_path(&work).unwrap();
+    assert_eq!(work.to_str().unwrap(), canonical);
+    assert!(
+        system.contains(json!(canonical).to_string().trim_matches('"')),
+        "{system}"
+    );
     assert!(
         requests[0].body.to_string().contains("WORK-RULE"),
         "{requests:?}"

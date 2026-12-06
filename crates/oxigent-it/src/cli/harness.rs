@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use oxigent_core::store::key::canonical_path;
 use portable_pty::CommandBuilder;
 
 use super::pty::{Collector, PtyProcess};
@@ -89,8 +90,17 @@ impl TempDir {
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         );
-        let path = std::env::temp_dir().join(name);
-        std::fs::create_dir(&path)?;
+        let created = std::env::temp_dir().join(name);
+        std::fs::create_dir(&created)?;
+        // `<home>` is the canonical form the app writes (C001-IF-010 §3; C001-T-137): links
+        // resolved, no 8.3 short names, no verbatim prefix.
+        let path = match canonical_path(&created) {
+            Ok(canonical) => PathBuf::from(canonical),
+            Err(e) => {
+                let _ = std::fs::remove_dir_all(&created);
+                return Err(e);
+            }
+        };
         Ok(Self(path))
     }
 }

@@ -15,7 +15,7 @@ mod support;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use oxigent_it::cli::{CliOutput, CliProcess, CliRun, oxigent_binary};
+use oxigent_it::cli::{CliOutput, CliProcess, CliRun, mock_api, oxigent_binary};
 use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
 use serde_json::{Value, json};
 use support::{text_response, tool_call};
@@ -33,7 +33,7 @@ async fn conversation<T: Send + 'static>(
     args: &[&str],
     body: impl FnOnce(&mut CliProcess, &MockApi) -> T + Send + 'static,
 ) -> (T, CliOutput, Vec<RecordedRequest>) {
-    let mock = Arc::new(MockApi::start().await.unwrap());
+    let mock = Arc::new(mock_api().await.unwrap());
     for r in responses {
         mock.push(r);
     }
@@ -423,7 +423,7 @@ async fn cli_conversation_ts_1314_the_answer_a_to_the_approval_prompt_stays_out(
 /// The trust row `n` of C001-TS-1314 (C001-T-086 extension of C001-TC-086, D-046).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_conversation_ts_1314_the_answer_n_to_the_trust_question_stays_out() {
-    let mock = Arc::new(MockApi::start().await.unwrap());
+    let mock = Arc::new(mock_api().await.unwrap());
     for r in [bash("echo hi"), sse("Done."), sse("OK.")] {
         mock.push(r);
     }

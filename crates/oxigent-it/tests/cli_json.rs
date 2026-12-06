@@ -13,8 +13,8 @@ mod support;
 use std::path::Path;
 use std::time::Duration;
 
-use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, mock_api, oxigent_binary};
+use oxigent_it::mock_api::{RecordedRequest, Response};
 use oxigent_it::schema::Schemas;
 use serde_json::{Value, json};
 use support::{text_reply, text_response, tool_call, tool_calls};
@@ -29,7 +29,7 @@ async fn run(
     setup: impl FnOnce(&Path) + Send + 'static,
     args: &[&str],
 ) -> (CliOutput, Vec<RecordedRequest>) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for r in responses {
         mock.push(r);
     }
@@ -104,7 +104,7 @@ async fn cli_json_ts_1214_one_shot_run_writes_exactly_one_result_object() {
     assert_eq!(out.exit.code, Some(0));
 }
 
-/// C001-TS-1215 without its standard-error step (C001-T-087, D-043).
+/// C001-TS-1215, its standard-error step from C001-T-087 (D-043).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_json_ts_1215_an_api_failure_result_is_written_as_one_object() {
     let (out, _) = run(
@@ -123,7 +123,13 @@ async fn cli_json_ts_1215_an_api_failure_result_is_written_as_one_object() {
     assert_eq!(r["subtype"], "success");
     assert_eq!(r["is_error"], true);
     assert_eq!(r["terminal_reason"], "api_error");
-    assert!(r["result"].as_str().is_some_and(|t| !t.is_empty()), "{r}");
+    // Revised at G2 065fd8e (SW-A-10): the result text holds the mock's error message.
+    assert!(
+        r["result"]
+            .as_str()
+            .is_some_and(|t| t.contains("max_tokens too large")),
+        "{r}"
+    );
     // C001-T-087 (D-043): the report of that result on standard error.
     assert!(out.stderr.contains("error: api_error\n  "), "{out:?}");
     assert!(out.stderr.contains("max_tokens too large"), "{out:?}");
@@ -341,8 +347,7 @@ async fn cli_json_ts_1222_model_text_that_looks_like_a_record_cannot_forge_one()
     );
 }
 
-/// C001-TS-1223 without its standard-error step (C001-T-087, D-043): standard output holds JSON
-/// only.
+/// C001-TS-1223: standard output holds JSON only; the standard-error step from C001-T-087 (D-043).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_json_ts_1223_warnings_and_errors_stay_off_standard_output() {
     for (format, schema) in [("json", RESULT), ("jsonl", RECORD)] {
@@ -416,7 +421,7 @@ async fn cli_json_ts_1293_an_error_subtype_is_written_with_its_errors_list() {
 /// terminal in the `pty` capture mode of C001-T-083, standard output captured apart.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_json_ts_1216_each_turn_of_a_conversation_writes_one_object_with_the_same_session_id() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(sse(&text_response("msg_1", "One")));
     mock.push(sse(&text_response("msg_2", "Two")));
     let url = mock.base_url();
@@ -450,7 +455,7 @@ async fn cli_json_ts_1216_each_turn_of_a_conversation_writes_one_object_with_the
 /// with a terminal in the `pty` capture mode of C001-T-083, answered with deny.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_json_ts_1224_the_permission_prompt_goes_to_standard_error_in_a_json_format() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(sse(&tool_call(
         "msg_1",
         "toolu_1",
@@ -490,7 +495,7 @@ async fn cli_json_ts_1224_the_permission_prompt_goes_to_standard_error_in_a_json
 /// Ctrl+C preflight of C001-T-077 runs first.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_json_nfr_011_an_interrupted_turn_writes_valid_records() {
-    let mock = std::sync::Arc::new(MockApi::start().await.unwrap());
+    let mock = std::sync::Arc::new(mock_api().await.unwrap());
     mock.push(
         sse(&text_response("msg_1", &"a".repeat(2000)))
             .event_delay(std::time::Duration::from_millis(500)),

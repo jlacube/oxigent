@@ -17,3 +17,18 @@ pub mod pty;
 pub mod signals;
 
 pub use harness::{CliOutput, CliProcess, CliRun, Exit, StdinMode, TEST_API_KEY, oxigent_binary};
+
+use crate::mock_api::MockApi;
+
+/// The mock Messages API of one run of oxigent (CAP-12 test setup, C001-T-137): each run has its
+/// own script, and once the script is exhausted each further request gets an end_turn text "OK"
+/// answer. A test that needs an error after its script scripts that error.
+///
+/// # Errors
+///
+/// The listener cannot be bound.
+pub async fn mock_api() -> std::io::Result<MockApi> {
+    let mock = MockApi::start().await?;
+    mock.answer_ok_after_script();
+    Ok(mock)
+}

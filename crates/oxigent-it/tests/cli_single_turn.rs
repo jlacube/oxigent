@@ -19,8 +19,8 @@ use std::time::Duration;
 
 use oxigent_core::prompt::system;
 use oxigent_core::store::key::{canonical_path, project_dir_blocking};
-use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, mock_api, oxigent_binary};
+use oxigent_it::mock_api::{RecordedRequest, Response};
 use oxigent_it::recording_proxy::RecordingProxy;
 use serde_json::{Value, json};
 use support::{text_response, tool_call, tool_calls};
@@ -47,7 +47,7 @@ async fn run(
     setup: impl FnOnce(&Path) + Send + 'static,
     configure: impl FnOnce(CliRun, &str) -> CliRun + Send + 'static,
 ) -> Run {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for r in &responses {
         mock.push(Response::sse(r));
     }
@@ -356,7 +356,7 @@ async fn cli_ts_1210_claude_codes_user_settings_file_is_not_loaded() {
 /// C001-TS-1203: two one-shot runs in the same folder at the same time (C001-T-081).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_ts_1203_two_one_shot_runs_in_the_same_folder_at_the_same_time() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for _ in 0..2 {
         mock.push(Response::sse(&text_response("msg_1", "OK")));
     }
@@ -683,7 +683,7 @@ async fn fetch_run(
     let page = page_server("page-1").await;
     let proxy = RecordingProxy::forwarding_to(vec![("docs.example.test:80".to_owned(), page.addr)])
         .unwrap();
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&tool_call(
         "msg_1",
         "toolu_wf",
@@ -775,7 +775,7 @@ async fn cli_ts_1323_a_trusted_project_settings_file_cannot_give_the_opt_in() {
 /// input and standard error on the terminal, standard output captured apart; C001-T-084, D-042):
 /// types each line after the previous answer appeared, then ends the input.
 async fn line_based(answers: &[&str], lines: &[&str]) -> Run {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for (n, a) in answers.iter().enumerate() {
         mock.push(Response::sse(&text_response(&format!("msg_{n}"), a)));
     }
@@ -830,7 +830,7 @@ async fn cli_ts_1208_preset_prompt_in_a_line_based_conversation() {
 /// C001-TS-1292 (C001-T-087 extension of C001-TC-080, D-042).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_ts_1292_an_error_result_writes_nothing_to_standard_output() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::error(
         400,
         "invalid_request_error",

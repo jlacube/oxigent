@@ -7,8 +7,8 @@ mod support;
 
 use std::time::Duration;
 
-use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, mock_api, oxigent_binary};
+use oxigent_it::mock_api::{RecordedRequest, Response};
 use serde_json::Value;
 use support::text_response;
 
@@ -25,7 +25,7 @@ enum Input {
 }
 
 async fn piped(args: &[&str], input: Input) -> (CliOutput, Vec<RecordedRequest>) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(Response::sse(&text_response("msg_1", "Summary.")));
     let url = mock.base_url();
     let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();

@@ -28,7 +28,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use oxigent_core::store::key::{canonical_path, project_dir_blocking};
-use oxigent_it::cli::{CliOutput, CliProcess, CliRun, StdinMode, oxigent_binary};
+use oxigent_it::cli::{CliOutput, CliProcess, CliRun, StdinMode, mock_api, oxigent_binary};
 use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
 use serde_json::{Value, json};
 use support::{text_response, tool_call, tool_calls};
@@ -77,7 +77,7 @@ async fn prompted<T: Send + 'static>(
     prepare: impl FnOnce(CliRun, &MockApi) -> CliRun + Send + 'static,
     body: impl FnOnce(&mut CliProcess, &MockApi) -> T + Send + 'static,
 ) -> (T, CliOutput, Vec<RecordedRequest>) {
-    let mock = Arc::new(MockApi::start().await.unwrap());
+    let mock = Arc::new(mock_api().await.unwrap());
     for r in responses {
         mock.push(r);
     }
@@ -103,7 +103,7 @@ async fn unattended(
     responses: Vec<Response>,
     prepare: impl FnOnce(CliRun) -> CliRun + Send + 'static,
 ) -> (CliOutput, Vec<RecordedRequest>) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     for r in responses {
         mock.push(r);
     }
@@ -319,7 +319,7 @@ async fn cli_permission_ts_1234_prompt_with_a_suggested_update_offers_3_choices(
 async fn cli_permission_ts_1235_prompt_without_a_suggestion_withholds_allow_always() {
     // An ask rule sends the call to the prompt with no suggestion (C001-REQ-0772).
     let ((), out, _) = prompted(
-        vec![bash("rm -rf build"), text("Understood.")],
+        vec![bash("rm -rf build")],
         |cli, _| {
             write(
                 &user_settings(cli.home()),
@@ -434,8 +434,10 @@ fn ran(requests: &[RecordedRequest]) -> bool {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_permission_ts_1238_allow_always_saves_the_rule_and_later_runs_do_not_ask() {
+    // Revised at G2 065fd8e (SW-A-08): each run scripts its Bash call; the first run ends with
+    // the mock's default "OK", the later one with "Done.".
     let ((), first, requests) = prompted(
-        vec![bash("npm test"), text("Done.")],
+        vec![bash("npm test")],
         |cli, _| cli.args(["Run the tests"]),
         |p, _| answer(p, "a"),
     )
@@ -463,7 +465,7 @@ async fn cli_permission_ts_1238_allow_always_saves_the_rule_and_later_runs_do_no
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_permission_ts_1239_a_saved_rule_does_not_apply_in_another_project() {
     let ((), out, _) = prompted(
-        vec![bash("npm test"), text("Understood.")],
+        vec![bash("npm test")],
         |cli, _| {
             let home = cli.home().to_path_buf();
             write(
@@ -525,7 +527,6 @@ async fn cli_permission_ts_1316_allow_always_for_a_read_outside_the_folder_saves
         vec![],
         move |cli, mock| {
             mock.push(read(&canonical(&later_home.join("other.txt"))));
-            mock.push(text("Understood."));
             in_home(cli, &later_home, "repo").args(["Read the other file"])
         },
         |p, _| answer(p, "n"),
@@ -587,7 +588,7 @@ async fn cli_permission_ts_1276_unattended_run_denies_a_call_that_needs_approval
 /// error redirected to a file (`stderr_to_file`) or standard input from an empty pipe. Returns
 /// the output, the redirect file's text and the requests.
 async fn half_attached(stderr_to_file: bool) -> (CliOutput, String, Vec<RecordedRequest>) {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(bash("touch x"));
     mock.push(text("Could not."));
     let url = mock.base_url();
@@ -671,7 +672,7 @@ async fn cli_permission_ts_1277_a_half_attached_terminal_counts_as_no_terminal()
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_permission_ts_1278_piped_y_does_not_approve_a_call() {
-    let mock = MockApi::start().await.unwrap();
+    let mock = mock_api().await.unwrap();
     mock.push(bash("touch x"));
     mock.push(text("Could not."));
     let url = mock.base_url();
@@ -841,8 +842,8 @@ async fn cli_permission_ts_1317_the_prompt_lists_the_update_of_each_call() {
                 let home = cli.home().to_path_buf();
                 std::fs::create_dir(home.join("src")).unwrap();
                 let (response, _) = row(&home);
+                // The mock's default "OK" ends the run (CAP-12 test setup, C001-T-137).
                 mock.push(response);
-                mock.push(text("Understood."));
                 cli.args(["Go", "--permission-mode", "default"])
             },
             |p, _| answer(p, "n"),
@@ -850,8 +851,15 @@ async fn cli_permission_ts_1317_the_prompt_lists_the_update_of_each_call() {
         .await;
         let (_, line) = row(out.home());
         let indented = format!("  {line}");
-        let found = lines_in_order(&out.terminal, &[SAVED, &indented, WITH_ALWAYS]);
-        if found.is_err() || out.exit.code != Some(0) {
+        let t = &out.terminal;
+        let found = lines_in_order(t, &[SAVED, &indented, WITH_ALWAYS]);
+        // Revised at G2 065fd8e (SW-A-02): the listed rule is exactly that one line.
+        let one_line = t.find(SAVED).is_some_and(|start| {
+            t[start..]
+                .find(WITH_ALWAYS)
+                .is_some_and(|end| t[start..start + end].matches("add ").count() == 1)
+        });
+        if found.is_err() || !one_line || out.exit.code != Some(0) {
             failed.push(format!("{name}: {line:?}: {out:?}"));
         }
     }
