@@ -373,9 +373,10 @@ jobs:
 
   bench:
     name: bench (${{ matrix.os }})
-    # C001-NFR-001 benchmark (C001-TC-091). Skips with a printed notice while the benchmark
-    # does not exist (C001-T-104 starts it). Linux is the gate platform once C001-T-089 adds the
-    # p95 reporter and the 5 ms gate; macOS and Windows run for information only.
+    # C001-NFR-001 benchmark (C001-TC-091): four scenarios, persistence on, rules from three
+    # settings layers (C001-T-089). Linux is the gate platform: the p95 of every scenario over the
+    # criterion samples must be at most 5 ms; macOS and Windows run for information only. The
+    # criterion folder with p95.json is the C001-DOD-014 evidence.
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
@@ -397,9 +398,15 @@ jobs:
             exit 0
           fi
           cargo bench -p oxigent-core --bench agent_step
-      - name: agent_step p95 (information only until C001-T-089)
+      - name: agent_step p95 (5 ms gate on Linux, C001-NFR-001)
         if: hashFiles('crates/oxigent-core/benches/agent_step.rs') != ''
-        run: python3 scripts/ci/bench_p95.py || python scripts/ci/bench_p95.py
+        run: |
+          py=python3; command -v python3 >/dev/null || py=python
+          if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
+            "$py" scripts/ci/bench_p95.py --gate
+          else
+            "$py" scripts/ci/bench_p95.py
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
