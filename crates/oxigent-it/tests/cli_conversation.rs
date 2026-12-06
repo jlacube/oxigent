@@ -4,7 +4,9 @@
 //! standard output captured apart).
 //!
 //! Extended by the tasks that build the prompts (D-046): C001-T-085 adds the approval rows of
-//! C001-TS-1314, C001-T-086 its trust row, and C001-T-106 adds C001-TS-1310 and C001-TS-1324.
+//! C001-TS-1314, C001-T-086 its trust row, and C001-T-106 adds C001-TS-1310 and C001-TS-1324 and
+//! re-runs C001-TS-1294 now that the approval prompt exists, with a control run without its allow
+//! rule (critic CR-72).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
@@ -416,4 +418,114 @@ async fn cli_conversation_ts_1314_the_answer_y_to_the_approval_prompt_stays_out(
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_conversation_ts_1314_the_answer_a_to_the_approval_prompt_stays_out() {
     approval_answer_stays_out("a").await;
+}
+
+// C001-T-106 extension of C001-TC-086 (D-046): C001-TS-1310, C001-TS-1324 and the control run of
+// the C001-TS-1294 re-run.
+
+/// The approval prompt's question.
+const ASK: &str = "Allow? [y] once, [n] deny";
+
+/// The ERR-CLI-009 notice for one discarded line.
+const NOTICE: &str = "warning: discarded 1 line(s) typed during the turn";
+
+/// A Bash call `command` with its own tool-use ID.
+fn bash_n(n: usize, command: &str) -> Response {
+    Response::sse(&tool_call(
+        &format!("msg_b{n}"),
+        &format!("toolu_{n}"),
+        "Bash",
+        &json!({"command": command}),
+    ))
+}
+
+/// Waits until the mock has received `n` requests and the answer of the last one, a Bash call
+/// `sleep 2`, has started: no further request comes within 500 ms.
+fn while_nth_sleep_runs(mock: &MockApi, n: usize) {
+    wait_requests(mock, n);
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(mock.requests().len(), n, "the Bash call still runs");
+}
+
+/// The control run of the C001-TS-1294 re-run (critic CR-72): the same conversation without the
+/// allow rule shows the approval prompt, so the re-run's check for no prompt can fail.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_conversation_ts_1294_control_without_the_allow_rule_the_approval_prompt_appears() {
+    let ((), out, _) = conversation(vec![bash("sleep 2"), sse("R1")], &[], |p, _| {
+        p.type_line("Q1").unwrap();
+        p.wait_for_stderr(ASK, WAIT).unwrap();
+        p.type_line("n").unwrap();
+        p.wait_for_stdout("R1\n", WAIT).unwrap();
+    })
+    .await;
+    // The check of the C001-TS-1294 test.
+    assert!(out.terminal.contains("Allow?"), "{:?}", out.terminal);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_conversation_ts_1310_a_line_typed_after_a_prompt_answer_while_the_same_turn_runs_is_queued_again()
+ {
+    let ((), out, requests) = conversation(
+        vec![
+            bash_n(1, "touch x"),
+            bash_n(2, "sleep 2"),
+            sse("R1"),
+            sse("R2"),
+        ],
+        &["--allowed-tools", "Bash(sleep *)"],
+        |p, mock| {
+            p.type_line("Q1").unwrap();
+            p.wait_for_stderr(ASK, WAIT).unwrap();
+            p.type_line("n").unwrap();
+            while_nth_sleep_runs(mock, 2);
+            p.type_line("Q2").unwrap();
+            p.wait_for_stdout("R1\n", WAIT).unwrap();
+            p.wait_for_stdout("R2\n", WAIT).unwrap();
+        },
+    )
+    .await;
+    assert_eq!(requests.len(), 4, "{out:?}");
+    assert_eq!(last_user_text(&requests[3]), "Q2");
+    for r in &requests {
+        assert!(!holds(r, "n"), "{:?}", texts(r));
+    }
+    for r in &requests[..3] {
+        assert!(!holds(r, "Q2"), "{:?}", texts(r));
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_conversation_ts_1324_a_line_typed_before_a_prompt_is_discarded_a_line_typed_after_the_answer_is_sent()
+ {
+    let ((), out, requests) = conversation(
+        vec![
+            bash_n(1, "sleep 2"),
+            bash_n(2, "touch x"),
+            bash_n(3, "sleep 2"),
+            sse("R1"),
+            sse("R2"),
+        ],
+        &["--allowed-tools", "Bash(sleep *)"],
+        |p, mock| {
+            p.type_line("Q1").unwrap();
+            while_nth_sleep_runs(mock, 1);
+            p.type_line("Q2").unwrap();
+            p.wait_for_stderr(ASK, WAIT).unwrap();
+            p.type_line("n").unwrap();
+            while_nth_sleep_runs(mock, 3);
+            p.type_line("Q3").unwrap();
+            p.wait_for_stdout("R1\n", WAIT).unwrap();
+            p.wait_for_stdout("R2\n", WAIT).unwrap();
+        },
+    )
+    .await;
+    let t = &out.terminal;
+    let notice = t.find(NOTICE).unwrap_or_else(|| panic!("no notice: {t:?}"));
+    let prompt = t.find("Tool: Bash").unwrap();
+    assert!(notice < prompt, "{t:?}");
+    assert_eq!(requests.len(), 5, "{out:?}");
+    assert_eq!(last_user_text(&requests[4]), "Q3");
+    for r in &requests {
+        assert!(!holds(r, "Q2") && !holds(r, "n"), "{:?}", texts(r));
+    }
 }

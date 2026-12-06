@@ -1,46 +1,118 @@
 //! Escaped values on the standard error of the `oxigent` binary (C001-REQ-1242, C001-TC-084):
-//! the usage-error case of C001-T-082. C001-T-106 (C001-TS-1301, C001-TS-1302, C001-TS-1304),
-//! C001-T-086 (C001-TS-1303) and C001-T-087 (C001-TS-1320, C001-TS-1321) add their scenarios.
+//! the usage-error case of C001-T-082. C001-T-106 (C001-TS-1301, C001-TS-1304), C001-T-086
+//! (C001-TS-1303) and C001-T-087 (C001-TS-1320, C001-TS-1321) add their scenarios. C001-TS-1302
+//! drives the permission handler, not the binary: it is a `cfg(unix)` unit test of the handler in
+//! `crates/oxigent-cli/src/prompts/permission.rs`.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
+mod support;
+
+#[cfg(unix)]
+use std::path::Path;
 use std::time::Duration;
 
-use oxigent_it::cli::{CliRun, StdinMode, oxigent_binary};
+use oxigent_it::cli::{CliOutput, CliRun, StdinMode, oxigent_binary};
+use oxigent_it::mock_api::{MockApi, Response};
+use serde_json::json;
+use support::{text_response, tool_call};
+
+const WAIT: Duration = Duration::from_secs(90);
+
+/// Runs `oxigent <prompt>` in the `pty` capture mode against a mock answering with a Bash call
+/// `command`, then "Done."; answers "n" at the approval prompt. Returns the output.
+async fn denied_bash(prompt: &'static str, command: String) -> CliOutput {
+    let mock = MockApi::start().await.unwrap();
+    mock.push(Response::sse(&tool_call(
+        "msg_1",
+        "toolu_1",
+        "Bash",
+        &json!({ "command": command }),
+    )));
+    mock.push(Response::sse(&text_response("msg_2", "Done.")));
+    let url = mock.base_url();
+    tokio::task::spawn_blocking(move || {
+        let mut p = CliRun::new(oxigent_binary())
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .args([prompt, "--permission-mode", "default"])
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        p.wait_for_stderr("Allow? [y] once, [n] deny", WAIT)
+            .unwrap();
+        p.type_line("n").unwrap();
+        p.wait(WAIT).unwrap()
+    })
+    .await
+    .unwrap()
+}
+
+/// The names of the files in `<home>/repo`.
+#[cfg(unix)]
+fn repo_files(home: &Path) -> Vec<String> {
+    std::fs::read_dir(home.join("repo"))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect()
+}
+
+/// C001-TS-1304, on the three platforms: the escaped text passes ConPTY unchanged (probe part
+/// (c) of C001-T-083).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_escape_ts_1304_ordinary_characters_next_to_the_escaped_ranges_are_shown_unchanged() {
+    let out = denied_bash("Greet", "touch Grüße\u{a0}→ done.txt".to_owned()).await;
+    let t = &out.terminal;
+    assert!(t.contains("touch Grüße\u{a0}→ done.txt"), "{t:?}");
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+}
+
+/// C001-TS-1301 (C001-T-106), `@unix` (D-045). Output processing of the pty stays on, so each
+/// U+000D directly before a line feed is removed before the raw characters are counted (critic
+/// CR-108); the app's own U+000D in that row is followed by "x.txt" and stays counted.
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_escape_ts_1301_approval_prompt_for_a_tool_input_holding_a_control_character() {
+    let rows: [(&str, char); 9] = [
+        ("\u{1b}[2K", '\u{1b}'),
+        ("\u{d}", '\u{d}'),
+        ("\u{0}", '\u{0}'),
+        ("\u{7f}", '\u{7f}'),
+        ("\u{85}", '\u{85}'),
+        ("\u{9f}", '\u{9f}'),
+        ("\u{202e}", '\u{202e}'),
+        ("\u{2066}", '\u{2066}'),
+        ("\u{61c}", '\u{61c}'),
+    ];
+    let mut failed = Vec::new();
+    for (chars, c) in rows {
+        let out = denied_bash("Do it", format!("touch safe{chars}x.txt && rm -rf ~")).await;
+        let prompt = out.terminal.replace("\r\n", "\n");
+        // The app's escape `\u{..}`, or the JSON string escape of the indented input.
+        let app: String = c.escape_unicode().collect();
+        let json = serde_json::to_string(&c.to_string()).unwrap();
+        let json = json.trim_matches('"');
+        let visible = prompt.contains(&app) || (json.starts_with('\\') && prompt.contains(json));
+        let ran = repo_files(out.home()).iter().any(|f| f.starts_with("safe"));
+        if !visible || prompt.contains(c) || !prompt.contains("rm -rf ~") || ran {
+            failed.push(format!(
+                "{c:?}: visible {visible}, raw {}, ran {ran}: {prompt:?}",
+                prompt.contains(c)
+            ));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
 
 /// C001-TS-1320 and C001-TS-1321 (C001-T-087), `@unix` (D-045): on Windows the pseudo console
 /// adds raw U+001B and U+0007 of its own to the terminal transcript; the `win_escape_` unit tests
 /// of the diagnostics sink check the escaping there.
 #[cfg(unix)]
 mod reports {
-    use std::path::Path;
-
     use oxigent_core::store::key::canonical_path;
-    use oxigent_it::mock_api::{MockApi, Response};
-    use serde_json::{Value, json};
+    use serde_json::Value;
 
     use super::*;
-
-    const WAIT: Duration = Duration::from_secs(90);
-
-    fn text_response(text: &str) -> String {
-        let events = [
-            json!({"type": "message_start", "message": {"id": "msg_1", "type": "message",
-                "role": "assistant", "model": "claude-opus-5-5", "content": [],
-                "stop_reason": null, "stop_sequence": null,
-                "usage": {"input_tokens": 5, "output_tokens": 1}}}),
-            json!({"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}),
-            json!({"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": text}}),
-            json!({"type": "content_block_stop", "index": 0}),
-            json!({"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null},
-                "usage": {"output_tokens": 5}}),
-            json!({"type": "message_stop"}),
-        ];
-        events
-            .iter()
-            .map(|e| format!("event: {}\ndata: {e}\n\n", e["type"].as_str().unwrap()))
-            .collect()
-    }
 
     fn write(path: &Path, text: &str) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -51,7 +123,7 @@ mod reports {
     async fn cli_escape_ts_1320_a_settings_key_name_holding_esc_is_escaped_in_the_skipped_entry_warning()
      {
         let mock = MockApi::start().await.unwrap();
-        mock.push(Response::sse(&text_response("Hello.")));
+        mock.push(Response::sse(&text_response("msg_1", "Hello.")));
         let url = mock.base_url();
         let out = tokio::task::spawn_blocking(move || {
             let cli = CliRun::new(oxigent_binary());

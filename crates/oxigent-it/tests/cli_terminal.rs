@@ -1,18 +1,22 @@
 //! Terminal state after control characters in the result text (C001-T-083; C001-REQ-1248,
 //! C001-IF-004 "Terminal state"): C001-TS-1331 (`@unix`, D-044) and C001-TS-1332 with a pseudo
 //! terminal, and the ConPTY probe of C001-T-083 step 9 on Windows; C001-TS-1329 (`@unix`) from
-//! C001-T-084; C001-TS-1330 (`@unix`) from C001-T-088. C001-T-106 adds the prompt scenarios.
+//! C001-T-084; C001-TS-1330 (`@unix`) from C001-T-088. C001-T-106 adds the approval-prompt
+//! scenarios: C001-TS-1311 and C001-TS-1312 on the three platforms, C001-TS-1326, C001-TS-1327 and
+//! C001-TS-1333 (`@unix`).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 mod support;
 
 use std::path::Path;
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
-use oxigent_it::cli::{CliRun, StdinMode, oxigent_binary};
-use oxigent_it::mock_api::{MockApi, Response};
-use support::text_response;
+use oxigent_it::cli::{CliOutput, CliProcess, CliRun, StdinMode, oxigent_binary};
+use oxigent_it::mock_api::{MockApi, RecordedRequest, Response};
+use serde_json::{Value, json};
+use support::{text_response, tool_call};
 
 const WAIT: Duration = Duration::from_secs(60);
 
@@ -366,4 +370,312 @@ async fn cli_terminal_ts_1330_the_restore_sequence_is_written_before_exit() {
         }
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+// C001-T-106: the approval prompt after typed-ahead input and after terminal-state-setting
+// output (C001-REQ-1244, C001-REQ-1248).
+
+/// The approval prompt's question.
+const ASK: &str = "Allow? [y] once, [n] deny";
+
+/// The ERR-CLI-009 notice for one discarded line.
+const NOTICE: &str = "warning: discarded 1 line(s) typed during the turn";
+
+/// A Bash call `command` with its own tool-use ID.
+fn bash(n: usize, command: &str) -> Response {
+    Response::sse(&tool_call(
+        &format!("msg_b{n}"),
+        &format!("toolu_{n}"),
+        "Bash",
+        &json!({"command": command}),
+    ))
+}
+
+fn text(t: &str) -> Response {
+    Response::sse(&text_response("msg_t", t))
+}
+
+/// Waits until the mock has received `n` requests and the Bash call `sleep 2` its last request
+/// started runs: no further request comes within 500 ms.
+fn while_sleep_runs(mock: &MockApi, n: usize) {
+    let start = Instant::now();
+    while mock.requests().len() < n {
+        assert!(
+            start.elapsed() < WAIT,
+            "{} request(s)",
+            mock.requests().len()
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(mock.requests().len(), n, "the Bash call still runs");
+}
+
+/// Starts `oxigent <args>` in the `pty` capture mode against a fresh mock answering `responses`,
+/// after `setup` wrote files under the home; runs `body`, ends the input if the process still
+/// runs, and returns its output with the requests.
+async fn prompted(
+    responses: Vec<Response>,
+    args: &'static [&'static str],
+    setup: fn(&Path),
+    body: impl FnOnce(&mut CliProcess, &MockApi) + Send + 'static,
+) -> (CliOutput, Vec<RecordedRequest>) {
+    let mock = Arc::new(MockApi::start().await.unwrap());
+    for r in responses {
+        mock.push(r);
+    }
+    let url = mock.base_url();
+    let shared = Arc::clone(&mock);
+    let out = tokio::task::spawn_blocking(move || {
+        let cli = CliRun::new(oxigent_binary());
+        setup(cli.home());
+        let mut process = cli
+            .pty_capture(env!("CARGO_BIN_EXE_cli-capture"))
+            .base_url(&url)
+            .args(args)
+            .terminal_size(50, 200)
+            .spawn()
+            .unwrap();
+        body(&mut process, &shared);
+        if process.try_wait().unwrap().is_none() {
+            let _ = process.close_stdin();
+        }
+        process.wait(WAIT).unwrap()
+    })
+    .await
+    .unwrap();
+    (out, mock.requests())
+}
+
+fn build_dir(home: &Path) {
+    std::fs::create_dir_all(home.join("repo").join("build")).unwrap();
+}
+
+/// The text of the tool result of `tool_use_id` in the last request.
+fn tool_result_text(requests: &[RecordedRequest], tool_use_id: &str) -> String {
+    let last = requests.last().unwrap();
+    last.body["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|m| m["content"].as_array().cloned().unwrap_or_default())
+        .find(|c| c["type"] == "tool_result" && c["tool_use_id"] == tool_use_id)
+        .map(|c| c["content"].to_string())
+        .unwrap_or_else(|| panic!("no tool result {tool_use_id}"))
+}
+
+/// The user-message texts of a request (strings and text blocks).
+fn user_texts(request: &RecordedRequest) -> Vec<String> {
+    let mut found = Vec::new();
+    for m in request.body["messages"].as_array().unwrap() {
+        if m["role"] != "user" {
+            continue;
+        }
+        match &m["content"] {
+            Value::String(s) => found.push(s.clone()),
+            Value::Array(blocks) => found.extend(
+                blocks
+                    .iter()
+                    .filter_map(|b| b["text"].as_str().map(str::to_owned)),
+            ),
+            _ => {}
+        }
+    }
+    found
+}
+
+/// Every file under `dir`, recursively.
+fn files_under(dir: &Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            found.extend(files_under(&path));
+        } else {
+            found.push(path);
+        }
+    }
+    found
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1311_a_typed_ahead_a_never_answers_the_approval_prompt() {
+    let (out, requests) = prompted(
+        vec![bash(1, "sleep 2"), bash(2, "rm -rf build"), text("Done.")],
+        &["--allowed-tools", "Bash(sleep *)"],
+        build_dir,
+        |p, mock| {
+            p.type_line("Clean up").unwrap();
+            while_sleep_runs(mock, 1);
+            p.type_line("a").unwrap();
+            p.wait_for_stderr(ASK, WAIT).unwrap();
+            p.type_line("n").unwrap();
+            p.wait_for_stdout("Done.\n", WAIT).unwrap();
+        },
+    )
+    .await;
+    let t = &out.terminal;
+    let notice = t.find(NOTICE).unwrap_or_else(|| panic!("no notice: {t:?}"));
+    assert!(notice < t.find("Tool: Bash").unwrap(), "{t:?}");
+    assert!(out.home().join("repo").join("build").is_dir(), "{out:?}");
+    let saved: Vec<_> = files_under(&out.home().join(".oxigent"))
+        .into_iter()
+        .filter(|f| f.file_name().is_some_and(|n| n == "permissions.json"))
+        .collect();
+    assert!(saved.is_empty(), "{saved:?}");
+    assert!(
+        tool_result_text(&requests, "toolu_2").contains("denied by the user"),
+        "{requests:?}"
+    );
+    for r in &requests {
+        assert!(
+            !user_texts(r).iter().any(|u| u == "a"),
+            "{:?}",
+            user_texts(r)
+        );
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1312_a_partial_line_typed_before_the_approval_prompt_is_discarded() {
+    let (out, requests) = prompted(
+        vec![bash(1, "sleep 2"), bash(2, "rm -rf build"), text("Done.")],
+        &["Clean up", "--allowed-tools", "Bash(sleep *)"],
+        build_dir,
+        |p, mock| {
+            while_sleep_runs(mock, 1);
+            p.write(b"y").unwrap();
+            p.wait_for_stderr(ASK, WAIT).unwrap();
+            p.type_line("n").unwrap();
+        },
+    )
+    .await;
+    assert!(
+        tool_result_text(&requests, "toolu_2").contains("denied by the user"),
+        "{requests:?}"
+    );
+    assert!(out.home().join("repo").join("build").is_dir(), "{out:?}");
+}
+
+/// C001-TS-1326 (`@unix`, D-044): on Windows the approval-prompt part of check (5) under
+/// C001-TS-1332 covers C001-REQ-1248 (`win_restore_` tests of the permission handler).
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1326_result_text_that_sets_a_state_is_reset_before_the_next_approval_prompt()
+ {
+    let rows: [(&str, &str); 5] = [
+        ("concealed text", "\u{1b}[8m"),
+        ("a one-line scroll region", "\u{1b}[1;1r"),
+        ("the line-drawing character set", "\u{1b}(0"),
+        ("autowrap off", "\u{1b}[?7l"),
+        ("a redefined colour palette", "\u{1b}]4;0;rgb:ff/ff/ff\u{7}"),
+    ];
+    let mut failed = Vec::new();
+    for (state, bytes) in rows {
+        let first = format!("A{bytes}B");
+        let (out, _) = prompted(
+            vec![text(&first), bash(1, "touch x"), text("Done.")],
+            &[],
+            |_| {},
+            |p, _| {
+                p.type_line("Hello").unwrap();
+                p.wait_for_stdout("B\n", WAIT).unwrap();
+                p.type_line("Create x").unwrap();
+                p.wait_for_stderr(ASK, WAIT).unwrap();
+                p.type_line("n").unwrap();
+                p.wait_for_stdout("Done.\n", WAIT).unwrap();
+            },
+        )
+        .await;
+        let restored = out.terminal.contains(&format!("{RESTORE}Tool: Bash"));
+        if !out.stdout.starts_with(&format!("{first}\n")) || !restored {
+            failed.push(format!("{state}: {out:?}"));
+        }
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+/// C001-TS-1327 (`@unix`, D-044).
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1327_the_restore_sequence_comes_before_the_type_ahead_notice() {
+    let (out, _) = prompted(
+        vec![
+            text("A\u{1b}[8mB"),
+            bash(1, "sleep 2"),
+            bash(2, "touch x"),
+            text("Done."),
+        ],
+        &["--allowed-tools", "Bash(sleep *)"],
+        |_| {},
+        |p, mock| {
+            p.type_line("Q1").unwrap();
+            p.wait_for_stdout("B\n", WAIT).unwrap();
+            p.type_line("Q2").unwrap();
+            while_sleep_runs(mock, 2);
+            p.type_line("Q3").unwrap();
+            p.wait_for_stderr(ASK, WAIT).unwrap();
+            p.type_line("n").unwrap();
+            p.wait_for_stdout("Done.\n", WAIT).unwrap();
+        },
+    )
+    .await;
+    let t = out.terminal.replace("\r\n", "\n");
+    let at = t
+        .find(&format!("{RESTORE}{NOTICE}"))
+        .unwrap_or_else(|| panic!("{t:?}"));
+    assert!(t[at..].find("Tool: Bash").is_some(), "{t:?}");
+}
+
+/// C001-TS-1333 (`@unix`, D-044): either file may be prompted first (Q-d049order-01).
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_terminal_ts_1333_two_approval_prompts_of_one_response_each_get_the_restore_sequence() {
+    use support::tool_calls;
+    let reads = tool_calls(
+        "msg_r",
+        &[
+            ("toolu_h", "Read", json!({"file_path": "/etc/hosts"})),
+            ("toolu_p", "Read", json!({"file_path": "/etc/passwd"})),
+        ],
+        "tool_use",
+    );
+    let (out, _) = prompted(
+        vec![text("A\u{1b}[8mB"), Response::sse(&reads), text("Done.")],
+        &["--permission-mode", "default"],
+        |_| {},
+        |p, _| {
+            p.type_line("Q1").unwrap();
+            p.wait_for_stdout("B\n", WAIT).unwrap();
+            p.type_line("Read both files").unwrap();
+            for _ in 0..2 {
+                p.wait_for_stderr(ASK, WAIT).unwrap();
+                p.type_line("n").unwrap();
+            }
+            p.wait_for_stdout("Done.\n", WAIT).unwrap();
+        },
+    )
+    .await;
+    let t = &out.terminal;
+    let starts: Vec<usize> = t
+        .match_indices(&format!("{RESTORE}Tool: Read"))
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(starts.len(), 2, "{t:?}");
+    // Each prompt, up to its question, names one of the two files.
+    let mut files: Vec<&str> = starts
+        .iter()
+        .map(|&i| {
+            let prompt = &t[i..i + t[i..].find(ASK).unwrap()];
+            if prompt.contains("/etc/hosts") {
+                "hosts"
+            } else if prompt.contains("/etc/passwd") {
+                "passwd"
+            } else {
+                "neither"
+            }
+        })
+        .collect();
+    files.sort_unstable();
+    assert_eq!(files, ["hosts", "passwd"], "{t:?}");
 }
