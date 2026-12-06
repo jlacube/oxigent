@@ -26,13 +26,22 @@ streams and model-produced tool inputs (including Bash command text and permissi
 keep failing seeds as regression cases.
 
 - **NFR:** C001-NFR-009 (0 panics).
+- **Scenario sweep 2026-12-06:**
+  - SW-B-17: CI sets no `PROPTEST_CASES`, so each generator sets its case count in code
+    (`ProptestConfig::with_cases(10_000)`).
+  - SW-B-16: on Linux the shell-path row of C001-TC-097 would be an ordinary Bash call. It runs in
+    a child process with `SHELL` removed and a `PATH` that holds no bash, and expects the
+    shell-not-found error result.
+  - C001-TS-01090 as revised at G2 (065fd8e): the panic hook does not count the "boom" handler's
+    own panic (Q-panichook-01), and the `max_turns` 0 row expects the typed configuration error at
+    build with 0 panics (Q-maxturnszero-01).
 - **DoD:** C001-DOD-024.
 
 ## Targets
 
 | Kind | Target | Change |
 |---|---|---|
-| add | `crates/oxigent-it/tests/nfr009_props.rs` › generators and runners | One per input kind |
+| add | `crates/oxigent-it/tests/nfr009_props.rs` › generators and runners | One per input kind, each with `ProptestConfig::with_cases(10_000)` in code (SW-B-17); the shell-path row in a child process without `SHELL` and without bash on `PATH` (SW-B-16) |
 | add | `crates/oxigent-it/proptest-regressions/` › kept seeds | Committed |
 
 ## Preconditions
@@ -43,11 +52,11 @@ keep failing seeds as regression cases.
 
 1. Write generators for each input kind, structured and byte-level.
 2. Drive each parser or entry point; assert typed error, skipped-entry warning or error tool result, never a panic.
-3. Set 10 000 cases per kind in CI; keep regression seeds.
+3. Set 10 000 cases per kind in code, so every CI run uses them; keep regression seeds.
 
 ## Verification
 
-- `PROPTEST_CASES=10000 cargo test -p oxigent-it --test nfr009_props --release`
+- `cargo test -p oxigent-it --test nfr009_props --release` (10 000 cases per kind without any environment variable)
 
 ## Done when
 

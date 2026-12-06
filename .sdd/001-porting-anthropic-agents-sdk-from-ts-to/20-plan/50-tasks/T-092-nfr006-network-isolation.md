@@ -9,7 +9,7 @@ status: todo
 depends_on: [C001-T-050, C001-T-063, C001-T-064, C001-T-079]
 implements: [C001-NFR-006, C001-REQ-0602, C001-REQ-0628, C001-REQ-0629]
 satisfies_ac: []
-verified_by: [C001-TS-0603, C001-TS-0661, C001-TS-0664]
+verified_by: [C001-TS-0603, C001-TS-0661, C001-TC-094]
 components: [C001-COMP-002, C001-COMP-013, C001-COMP-015]
 risk_refs: []
 estimate: M
@@ -29,6 +29,11 @@ credential. Switch on the CI check that the release binary resolves without `tes
 - **NFR:** C001-NFR-006 (0 connections and 0 requests to other hosts).
 - **ADRs:** C001-ADR-009 point 6.
 - **CLI variant (Q-connectorrecords-02, 20-plan questions-log Round 15; critic CR-66):** the CLI binary runs in its own process, so the test cannot read its test-connector records. "No connection" is observed through local recording servers: the test-connector table routes each documentation address the session must not reach to a local recording server that counts accepted connections, 0 expected. C001-ADR-009 point 6 is unchanged.
+- **Scenario sweep 2026-12-06:**
+  - SW-B-08: C001-TS-0664 needs a forwarding proxy, while this method uses a refusing recording
+    proxy, so this task no longer lists it; it runs in C001-T-064 (C001-TC-108).
+  - SW-B-09: connections to the proxy's own address are expected. A request sent through the proxy
+    counts under its target host, as the proxy records it, not under the proxy address.
 - **DoD:** C001-DOD-020.
 
 ## Targets
@@ -47,7 +52,7 @@ credential. Switch on the CI check that the release binary resolves without `tes
 
 1. Install the recording connector (SDK) or set `OXIGENT_TEST_CONNECTOR` (CLI) with documentation addresses routed to local servers.
 2. Run the four scripted sessions; collect connection attempts (SDK: connector records; CLI: accepted-connection counts of the local recording servers) and proxy records.
-3. Assert only the mock API and the approved WebFetch target appear.
+3. Assert only the mock API and the approved WebFetch target appear. Connections to the proxy address are expected and not counted as other hosts; each request recorded by the proxy counts under its target host (SW-B-09).
 4. Switch on the `release-features` step of the required `deny` job.
 
 ## Verification

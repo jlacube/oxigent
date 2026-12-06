@@ -24,14 +24,32 @@ Write one driver per `@oracle` scenario of CAP-01 to CAP-04 in the format of C00
 against both sides and record every outcome as a match or a parity note.
 
 - **Scenarios:** the 8 scenarios in `verified_by`; they extend C001-TC-099.
+- **Scenario sweep 2026-12-06:**
+  - SW-C-02: every dispatch goes through the cost estimate and the shared $80 ceiling of
+    C001-T-096; a run stopped by the ceiling leaves a partial report, and the scenarios not run stay
+    without an outcome.
+  - SW-C-04: each driver names the tool call its scenario needs. The runner checks both
+    transcripts for it, with up to 2 retries per side, and records "precondition not reached" when
+    it is still missing.
+  - SW-C-06 (C001-TS-02016): the environment key would outrank the key helper, so the driver
+    removes `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` on both sides. The gateway records
+    header names and the credential fingerprint, so the outcome shows that the helper's key was sent.
+  - SW-C-07 (C001-TS-02070, C001-TS-03046): Claude Code offers custom tools only through MCP
+    servers. The C001-TS-02070 driver gives the oracle side an MCP `echo` server fixture and the SDK
+    side the same tool as a custom tool. C001-TS-03046 has no oracle counterpart: its driver runs the
+    SDK side only and records the SDK's real-API outcome in the parity notes with the statement "no
+    oracle counterpart".
+  - SW-C-09 (C001-TS-0474): a copy resets modification times, so the driver's per-side setup hook
+    sets them on the fresh copy and checks them before the invocation.
 - **DoD:** C001-DOD-013 (part).
 
 ## Targets
 
 | Kind | Target | Change |
 |---|---|---|
-| add | `oracle/drivers/` › one driver per scenario in `verified_by` | Fixture repository, invocations, observable outcome |
-| modify | `docs/parity-notes.md` › outcome per scenario | Match or parity note with evidence |
+| add | `oracle/drivers/` › one driver per scenario in `verified_by` | Fixture repository, invocations, observable outcome, needed tool call; C001-TS-02016 with the key variables removed; C001-TS-0474 with its setup hook; C001-TS-03046 SDK side only |
+| add | `oracle/fixtures/mcp-echo/` › MCP `echo` server fixture | The oracle side's form of the custom `echo` tool of C001-TS-02070 (SW-C-07) |
+| modify | `docs/parity-notes.md` › outcome per scenario | Match, parity note or "precondition not reached" with evidence; C001-TS-03046 with "no oracle counterpart" |
 
 ## Preconditions
 
@@ -39,9 +57,10 @@ against both sides and record every outcome as a match or a parity note.
 
 ## Step outline (no production code)
 
-1. Write each driver; reuse fixture repositories where scenarios share one.
-2. Run each driver on both sides through the `oracle` workflow.
-3. Record each outcome; a difference that a requirement does not allow is a defect (`sdd defect add`), not a parity note.
+1. Write each driver; reuse fixture repositories where scenarios share one; name the needed tool call in each.
+2. Write the MCP `echo` fixture and the C001-TS-02070 driver; write the C001-TS-03046 driver for the SDK side only.
+3. Run each driver on both sides through the `oracle` workflow, within the shared ceiling.
+4. Record each outcome; a difference that a requirement does not allow is a defect (`sdd defect add`), not a parity note; "precondition not reached" is neither.
 
 ## Verification
 
@@ -49,5 +68,6 @@ against both sides and record every outcome as a match or a parity note.
 
 ## Done when
 
-- [ ] Every scenario in `verified_by` has a recorded outcome in `docs/parity-notes.md` (C001-DOD-013)
+- [ ] Every scenario in `verified_by` has a recorded outcome in `docs/parity-notes.md` (C001-DOD-013), C001-TS-03046 with "no oracle counterpart"
+- [ ] The spend ledger holds every dispatch of this task
 - [ ] Progress reported

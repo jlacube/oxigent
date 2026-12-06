@@ -446,3 +446,53 @@ Findings of the D-046 to D-048 re-review (plan critic CR-68 to CR-73, spec criti
 - **Sources:** critic CR-68 to CR-73, CR-113 to CR-117
 - **Answer:** Fix all now (Recommended)
 - **Extracted instructions:** none
+
+## Round 17 — 2026-12-06
+
+Scenario-wording sweep of the 22 open tasks (`.sdd/_notes/chg001-scenario-sweep-2026-12-06.md`), asked before this revision opened; the spec questions of the same rounds are in 10-spec Rounds 45 to 47.
+
+### Q-oraclebudget-01 — What spend ceiling applies to the real-API runs of C001-M-07, and does the oracle side bill the API key or the operator's Claude subscription?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-RISK-015 triggers on spend "P-01 accepts" but no value exists; the runners need a ceiling and a stop rule (SW-C-02).
+- **Options:**
+  1. Ceiling, both on key (Recommended) — both sides on the API key; cost estimate before each dispatch; stop at the ceiling.
+  2. Oracle on subscription — roughly halves API spend; another credential path, stated in the parity notes.
+  3. No ceiling — spend recorded per run; credit may run out before C001-T-112.
+- **Sources:** SW-C-02; C001-RISK-015, C001-NFR-016, C001-T-096, C001-T-097, C001-T-112
+- **Answer:** Ceiling, both on key (Recommended)
+- **Extracted instructions:** none
+
+### Q-oracleceiling-01 — Which ceiling should the C001-M-07 runners stop at?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** sets the value of the Q-oraclebudget-01 ceiling and of the C001-RISK-015 trigger.
+- **Options:**
+  1. $80 total (Recommended) — about $20 of the $100 credit kept as a reserve; one shared ceiling for all runners.
+  2. All credit left — most room; nothing left for a later smoke test.
+  3. $50 total — keeps half; may stop the evaluation or the C001-T-112 rework early.
+- **Sources:** SW-C-02; C001-RISK-015
+- **Answer:** $80 total (Recommended)
+- **Extracted instructions:** none
+
+## Round 18 — 2026-12-06
+
+Plan critic CR-74 (scenario-sweep re-review) and defect D-050 (implementer, 0c42371).
+
+### Q-sweepcli-01 — Who updates the done CLI tests to the CAP-12 scenarios revised at G2 (065fd8e) and builds the harness rules (canonical `<home>`, default "OK" answer)?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** no task's Targets hold this work, so the C001-M-06 exit cannot be met as planned (CR-74).
+- **Options:**
+  1. One new M-06 task (Recommended) — after C001-T-085, T-086, T-087 and T-106; done tasks keep their reports; 0.5 to 1 day, off the critical path.
+  2. Reopen T-085 and T-087 — no new task; two done tasks reopen.
+- **Sources:** critic CR-74; C001-T-085, C001-T-086, C001-T-087, C001-T-106, C001-TC-079
+- **Answer:** One new M-06 task (Recommended)
+- **Extracted instructions:** none
+
+### Q-d050-01 — C001-TS-1302 and C001-TS-1328 cannot be driven from oxigent-it (no CLI library target); the implementer built them as cfg(unix) handler unit tests with a writer capture. How is D-050 settled?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-T-086 and C001-T-106 are blocked on D-050.
+- **Options:**
+  1. Accept as built (Recommended) — the plan names the unit tests in `prompts/permission.rs` and `prompts/trust.rs`; same pattern as the D-045 fix; no code change.
+  2. Add a CLI library target — restructures the CLI crate and its tests.
+- **Sources:** D-050; C001-TS-1302, C001-TS-1328, C001-T-086, C001-T-106
+- **Answer:** Accept as built (Recommended)
+- **Extracted instructions:** none

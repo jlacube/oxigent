@@ -26,6 +26,14 @@ permission engine's safe-variable list, linked from the crate docs; ship `schema
 documentation; name the `test-connector` feature testing-only, outside the semver promise.
 
 - **Interfaces:** C001-IF-001, C001-IF-003, C001-IF-005, C001-IF-006, C001-IF-009, C001-IF-011 §4.5.
+- **Link check over the built HTML (SW-C-18; CR-125; C001-DOD-034 as revised at G2 065fd8e):**
+  rustdoc's broken-link lint checks intra-doc links only, not links to `docs/` or `schemas/`. So a
+  script reads the HTML that `cargo doc` writes and looks for a link to each of the five targets of
+  C001-DOD-034: the diagnostics mechanism, the transcript record format, the `json` and JSON-lines
+  output schemas, the binary-extension list and the safe-variable list. A target inside the built
+  HTML counts when the linked page and anchor exist there. A target under `docs/` or `schemas/`
+  counts when the linked file exists in the repository at the linked path. The check fails when a
+  target has no link or a found link is broken, and it prints the link it found for each target.
 - **DoD:** C001-DOD-034, DOD-G-03.
 
 ## Targets
@@ -35,6 +43,8 @@ documentation; name the `test-connector` feature testing-only, outside the semve
 | modify | `crates/oxigent/src/lib.rs` › crate docs | Links to every item of C001-DOD-034 |
 | add | `docs/` › transcript format, output formats, lists | Generated from the source tables where possible |
 | modify | `crates/oxigent-cli/README.md` › output formats and schemas | Links |
+| add | `scripts/ci/doc_links.py` › link check over the built HTML | Finds a link to each of the five targets of C001-DOD-034 and checks it; prints the link per target (SW-C-18) |
+| modify | `.github/workflows/ci.yml` › job `doc` | After `cargo doc --workspace --no-deps`, runs `python3 scripts/ci/doc_links.py` on `target/doc` |
 
 ## Preconditions
 
@@ -44,14 +54,17 @@ documentation; name the `test-connector` feature testing-only, outside the semve
 
 1. Write the crate-level documentation with the links of C001-DOD-034.
 2. Generate the binary-extension and safe-variable lists from their source tables to avoid drift.
-3. Run `cargo doc` with broken-link denial.
+3. Run `cargo doc` with broken-link denial for the intra-doc links.
+4. Write the link check over the built HTML and add it to the `doc` job; prove it fails when one of the five links is removed and when a linked `docs/` file is renamed.
 
 ## Verification
 
 - `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`
+- `python3 scripts/ci/doc_links.py target/doc`
 - `cargo test --workspace --doc`
 
 ## Done when
 
-- [ ] Every link of C001-DOD-034 resolves in the built docs
+- [ ] The link check of the `doc` job finds a link to each of the five targets of C001-DOD-034 in the built HTML and reports none of them broken (C001-DOD-034)
+- [ ] The check fails on a removed link and on a missing `docs/` target
 - [ ] Progress reported

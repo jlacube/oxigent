@@ -4,9 +4,113 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-079, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-088, C001-T-092, C001-T-106, C001-T-003, C001-T-083, C001-TC-079, C001-TC-080, C001-TC-081, C001-TC-083, C001-TC-084, C001-TC-085, C001-TC-086, C001-TC-087, C001-TC-088, C001-TC-089, C001-TC-090, C001-TC-094, C001-TS-1310, C001-TS-1314, C001-TS-1324, C001-TS-1294, C001-TS-1289, C001-TS-0823, C001-TS-1236, C001-TS-1249, C001-TS-1247, C001-TS-1300, C001-TS-1319, C001-TS-1233, C001-TS-1330, C001-TS-1280, C001-TS-1291, C001-REQ-1230, C001-REQ-1232, C001-REQ-1235, C001-REQ-1244, C001-REQ-1245, C001-NFR-006, C001-M-06]
+reviewed_ids: [C001-T-086, C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-099, C001-T-101, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-136, C001-T-137, C001-T-085, C001-T-087, C001-T-106, C001-T-034, C001-T-047, C001-T-053, C001-TC-001, C001-TC-003, C001-TC-045, C001-TC-079, C001-TC-084, C001-TC-085, C001-TC-087, C001-TC-088, C001-TC-089, C001-TC-091, C001-TC-092, C001-TC-093, C001-TC-094, C001-TC-095, C001-TC-096, C001-TC-097, C001-TC-098, C001-TC-099, C001-TC-100, C001-TC-101, C001-TS-1246, C001-TS-1253, C001-TS-1302, C001-TS-1328, C001-TS-01042, C001-TS-01043, C001-TS-01055, C001-TS-01090, C001-TS-01096, C001-TS-0534, C001-TS-03046, C001-TS-04506, C001-REQ-0815, C001-REQ-0836, C001-IF-014, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-006, C001-NFR-009, C001-NFR-010, C001-NFR-012, C001-NFR-016, C001-DOD-001, C001-DOD-025, C001-DOD-027, C001-DOD-031, C001-DOD-034, C001-DOD-035, C001-RISK-002, C001-RISK-015, C001-RISK-021, C001-RISK-024, C001-M-06, C001-M-07]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — scenario sweep (2026-12-06)
+
+*Written by the conductor from the critic's hand-back (the critic run had no Edit tool); scope, checks, findings and wording are the critic's, condensed; statuses and the post-fix check are the conductor's.*
+
+**Scope.** Focused re-review of the 20-plan revision for the scenario sweep (`.sdd/_notes/chg001-scenario-sweep-2026-12-06.md`: plan-owned rows and plan parts of spec-owned rows) and for the 20-plan follow-ups of spec G2 065fd8e. P-01's answers: 20-plan Rounds 17 (Q-oraclebudget-01, Q-oracleceiling-01) and 18 (Q-sweepcli-01, Q-d050-01); 10-spec Rounds 45 to 47. Basis: `git diff -- 20-plan` plus the new task files.
+
+**Checks run (critic).**
+1. `sdd lint 001 --phase 20-plan`: 0/0/0; `sdd trace 001`: TR-01 to TR-08 and TR-11 at 100 %, acyclic.
+2. Every plan row of the sweep note traced to its fix; all applied except as CR-74 to CR-77, CR-79 and CR-80 said.
+3. Budget (Round 17): both sides on the API key, estimate before each dispatch, one shared $80 ceiling and ledger, partial report on stop — in C001-T-096, T-097, T-107 to T-112, C001-RISK-015, the alpha.7 section of `75-rollout.md` and `handoff.md`: pass (estimate input: CR-81).
+4. Brief pairs: C001-T-090/TC-092 (CR-75); T-109/T-110 normalisation and bundles (CR-77, CR-79); `coverage-doctests` (CR-80); TC-045 names C001-T-136: pass; TC-001 pinned toolchain (CR-76).
+5. C001-T-136: code facts confirmed (`settings/env.rs:14-27`, `start.rs:1541-1599`, `settings/reload.rs`); closure C001-T-034 and C001-T-047 holds every part it needs; hand-off and records consistent; scope gap CR-78.
+6. Critical path recomputed: 41.5 days (C001-T-088 → T-096 (L) → T-097 → T-109 → T-111 → T-112 → T-099 → T-101).
+
+**Post-fix check (conductor, after the planner and test-designer passes).** `sdd lint 001 --phase 20-plan` 0/0/0; `sdd trace 001` TR-07 137/137, TR-08 1012/1012, acyclic. C001-T-137 (M, C001-M-06; depends on C001-T-085, T-086, T-087, T-106; C001-T-101 depends on it; hand-off item 119) has 3 days of slack; critical path stays 41.5 days. The C001-TS-01096 compile-fail case (C001-TC-012 facade row) follows the same `msrv`-only gate as CR-76.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 1 | 4 | 4 |
+
+### CR-74 — No task built the CLI harness rules or brought the done CLI tests to the scenarios revised at G2
+- **Severity:** blocker
+- **Refs:** C001-T-085, C001-T-086, C001-T-087, C001-T-106, C001-TC-079, C001-TC-087, C001-TC-088, C001-TC-089, C001-TS-1253, C001-M-06
+- **Evidence:** item 79 and §2 of `60-test-plan.md` gave the rules to four tasks, only C001-T-086 changed; C001-T-085 and C001-T-087 are done; `cli_args.rs:394` still runs the `plan` row; `mock_api/mod.rs:419` answers HTTP 500 on an exhausted script; `cli/harness.rs:92` home not canonical.
+- **Suggested fix:** P-01 (Q-sweepcli-01): a new C001-M-06 task, or reopen C001-T-085 and C001-T-087.
+- **Status:** resolved — P-01 "One new M-06 task" (Round 18); planner added C001-T-137 (harness rules in `crates/oxigent-it/src/cli/`, the 14 revised scenarios' tests), sweep notes in C001-T-086 and C001-T-106, hand-off corrected; test designer updated §2, item 79, the TC-079 and TC-087 to TC-089 rows and the M-06 exit.
+
+### CR-75 — C001-T-090 and C001-TC-092 prescribed opposite Windows tree-exit checks; the handle wait needs `unsafe`
+- **Severity:** major
+- **Refs:** C001-T-090, C001-TC-092, C001-NFR-002, C001-DOD-015, C001-RISK-020
+- **Evidence:** `T-090…:36-39` (`tasklist`, no `unsafe`) against `60-test-plan.md:253` and `:330` (`OpenProcess`, `WaitForMultipleObjects`); `Cargo.toml:91` `unsafe_code = "forbid"`.
+- **Suggested fix:** TC-092 and §6 use the `tasklist` check; one decision rule near 1 000 ms; smoke run without threshold.
+- **Status:** resolved — both files now state the `tasklist` check and the pass / repeat-once / fail rule; the debug smoke run has no threshold; C001-T-090 also takes the Windows PIDs of the Git Bash children from `/proc/<pid>/winpid` (critic note 3).
+
+### CR-76 — The pinned compile-fail step ran "in each `test` leg", while C001-TC-001 pins it to Linux
+- **Severity:** major
+- **Refs:** C001-T-095, C001-TC-001, C001-TS-01043, C001-NFR-010, C001-DOD-025
+- **Evidence:** `T-095…:46-48`, `:72`, `:102`; `60-test-plan.md:124`; `downstream_compat.rs:21`; `ci.yml:72`, `:191-200`; `75-rollout.md:149-152`.
+- **Suggested fix:** run it in the `msrv` job; regenerate `.stderr` on the preparation day.
+- **Status:** resolved — C001-T-095 and TC-001 run the comparison only in the `msrv` job (gate `OXIGENT_PINNED_TOOLCHAIN=1`), also for the C001-TS-01096 facade case; `75-rollout.md` regenerates the `.stderr` files of both `tests/ui/` folders on preparation day.
+
+### CR-77 — `.gitattributes` made every file under `eval/` text, including the git bundles
+- **Severity:** major
+- **Refs:** C001-T-096, C001-T-097, C001-T-109, C001-T-110, C001-DOD-031
+- **Evidence:** `T-096…:68`, `:86` against `60-test-plan.md:688-691`, `T-109…:44`, `T-110…:37-38`.
+- **Suggested fix:** `eval/**/*.bundle binary` and `binary` for other non-text fixtures; self-tests clone each bundle from a fresh checkout.
+- **Status:** resolved — applied in C001-T-096, C001-T-109 and C001-T-110.
+
+### CR-78 — C001-T-136 left the settings-layer `env` merge letter for letter
+- **Severity:** major
+- **Refs:** C001-T-136, C001-REQ-0815, C001-REQ-0836, C001-IF-014, C001-T-034
+- **Evidence:** `T-136…:45-46`, `:85`; `crates/oxigent-core/src/settings/merge.rs:147-148`, `:59`; `settings/env.rs:23-27`; `messages-api-usage.md:35-36`.
+- **Suggested fix:** add `merge.rs` with a unit test; cite Q-mixedcaseproxy-01; `Http_Proxy` row.
+- **Status:** resolved — `merge.rs` in the C001-T-136 Targets with a unit test, Q-mixedcaseproxy-01 cited, `Http_Proxy` row added; alpha.6 CHANGELOG note updated.
+
+### CR-79 — C001-T-109 and C001-T-110 kept a looser check rule than §9
+- **Severity:** minor
+- **Refs:** C001-T-109, C001-T-110, C001-T-097, C001-TC-100
+- **Evidence:** `60-test-plan.md:685-689` against `T-109…:34`, `:54`, `T-110…:37`, `:57`, `T-097…:49-50`.
+- **Suggested fix:** at least 3 solved variants and 1 wrong answer, proof kept; ev08 and ev19 as git bundles.
+- **Status:** resolved — applied in C001-T-097, C001-T-109 and C001-T-110.
+
+### CR-80 — The `coverage-doctests` Target and two C001-T-095 records lagged §7
+- **Severity:** minor
+- **Refs:** C001-T-095, C001-TC-098, C001-NFR-012, C001-DOD-027, C001-NFR-014
+- **Evidence:** `T-095…:65`, `:44`; `60-test-plan.md:356`, `:259`; `ci.yml:249`.
+- **Suggested fix:** coverage features and `llvm-tools-preview` on the pinned nightly; `docs/dependencies.md` Target; TC-098 Executor adds `coverage-doctests`.
+- **Status:** resolved — planner and test designer applied all three.
+
+### CR-81 — The pre-dispatch estimate rested on a token field neither format held
+- **Severity:** minor
+- **Refs:** C001-T-096, C001-T-097, C001-T-111, C001-RISK-015
+- **Evidence:** `T-096…:32-33`, `:44-54`; `T-097…:38-55`; `T-111…:51`.
+- **Suggested fix:** an expected-tokens field in both formats, seeded with a default and replaced by the first run's measured counts; in the T-096 Done-when.
+- **Status:** resolved — field added to both formats (default 100 000 input and 8 000 output tokens per side, replaced by the first run's counts) and to the C001-T-096 Done-when.
+
+### CR-82 — Records lagged the revision
+- **Severity:** minor
+- **Refs:** C001-T-093, C001-T-095, C001-TC-003, C001-TC-096, C001-T-136
+- **Evidence:** `60-test-plan.md:62`, `:126`; `T-093…:35-36`; `T-095…:30-32`; `00-index.md:22`, `:30`.
+- **Suggested fix:** `kill-child` as the re-run test binary; TC-003 helper list aligned; index ranges.
+- **Status:** resolved — §2 `kill-child` and the TC-003 list updated; `00-index.md` names C001-T-001 to C001-T-137 and Rounds 1–18.
+
+### Notes, not counted
+1. The Gate log row of this revision reads "Q-oracleceiling-01 (0 total)": the shell expanded `$80` in the reason. P-01's answer is "$80 total" (Round 17). The row is CLI-owned; reported to P-01.
+2. ev13 design rule (values not findable by a search pattern): added to C001-T-110.
+3. Windows PIDs of Git Bash children: added to C001-T-090 (CR-75).
+4. `SHELL` wording of C001-T-094 and TC-097 aligned ("`SHELL` removed").
+
+### Rubric
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 | pass: TR-06 459/459; C001-T-136 implements C001-REQ-0815 and C001-REQ-0836 |
+| plan | P2 | CR-74, CR-75, CR-76, CR-78, CR-80, CR-81 |
+| plan | P3 | pass: acyclic; 41.5 days |
+| plan | P4 | CR-74, CR-79; TR-08 1012/1012 |
+| plan | P5 | pass: C001-RISK-015 ($80), C001-RISK-021, C001-RISK-024 |
+| plan | P6 | CR-76; otherwise pass |
+| plan | P7 | CR-75 |
+
+### G3 readiness
+CR-74 to CR-82 resolved; D-050 applied (Q-d050-01). No P-01 question open.
 
 ## Revision re-review — D-046 to D-048 (2026-12-06)
 
@@ -115,6 +219,8 @@ reviewed_ids: [C001-T-079, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-
 - **Blockers:** none; CR-59 to CR-67 resolved.
 - **Majors:** CR-68 before C001-T-084 is reported done (P-01 Q-t084step3-01: finish in C001-T-084); CR-69 before C001-T-085 starts.
 - **Minors:** CR-70 to CR-73 (P-01 Q-minorfixes-01: fix now).
+
+**Reviewed set of the D-046 to D-048 re-review (2026-12-06).** The frontmatter now holds the set of the scenario-sweep re-review, so this set is reproduced here: [C001-T-079, C001-T-084, C001-T-085, C001-T-086, C001-T-087, C001-T-088, C001-T-092, C001-T-106, C001-T-003, C001-T-083, C001-TC-079, C001-TC-080, C001-TC-081, C001-TC-083, C001-TC-084, C001-TC-085, C001-TC-086, C001-TC-087, C001-TC-088, C001-TC-089, C001-TC-090, C001-TC-094, C001-TS-1310, C001-TS-1314, C001-TS-1324, C001-TS-1294, C001-TS-1289, C001-TS-0823, C001-TS-1236, C001-TS-1249, C001-TS-1247, C001-TS-1300, C001-TS-1319, C001-TS-1233, C001-TS-1330, C001-TS-1280, C001-TS-1291, C001-REQ-1230, C001-REQ-1232, C001-REQ-1235, C001-REQ-1244, C001-REQ-1245, C001-NFR-006, C001-M-06]
 
 ## Revision re-review — D-046 placement sweep (2026-12-05)
 

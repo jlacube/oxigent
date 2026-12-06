@@ -19,18 +19,22 @@ status: draft
    converter on the `html5ever` tokenizer, from C001-T-005; supersedes C001-ADR-005). Crate facts:
    `docs/dependencies.md` (repository root).
 4. [40-work-breakdown.md](40-work-breakdown.md): dependency graph, task table and critical path.
-5. The task files in `50-tasks/`, C001-T-001 to C001-T-135, in the order of `handoff.md`
+5. The task files in `50-tasks/`, C001-T-001 to C001-T-137, in the order of `handoff.md`
    (C001-T-100 is the spec revision after Foundation; C001-T-101 is the archive task; C001-T-113 to
    C001-T-124 are the scenario tasks and splits added by the plan re-review, critic CR-12 and CR-14).
    C001-T-125 to C001-T-132 carry the spec revision of 2026-12-02 (`10-strategy.md` §4.4).
    C001-T-133 fixes defects D-012, D-013 and D-020 at the end of C001-M-05, after their own spec
    revision (Q-redirfix-01); C001-T-134 (path resolution and matching, Q-t133split-01) and
    C001-T-135 (read paths, Q-readonlypaths-01) follow it and fix D-019 and D-021 to D-041
-   (`10-strategy.md` §4.5).
-6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–15; Rounds 8 to 10 answer defect D-042
+   (`10-strategy.md` §4.5). C001-T-136 (turn-start proxy merge on Windows) and C001-T-137 (CLI
+   harness rules and the revised CAP-12 scenarios of done tasks) come from the scenario sweep of
+   2026-12-06 and the plan critic's re-review of it (`handoff.md`, rule "Scenario sweep 2026-12-06").
+6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–18; Rounds 8 to 10 answer defect D-042
    and its critic findings, Round 11 answers defect D-043, Round 12 answers the planner and test-designer
    hand-backs of D-043 and D-044, Round 13 answers defect D-046, Round 14 the placement check of
-   Q-needscolumn-01, Round 15 the findings of the D-046 placement sweep; D-047 and D-048 from 10-spec
+   Q-needscolumn-01, Round 15 the findings of the D-046 placement sweep, Round 16 the C001-T-084 step 3 question and the minor findings,
+   Round 17 the spend ceiling of the C001-M-07 real-API runs, Round 18 plan critic CR-74 and defect
+   D-050 (`handoff.md`, rule "Handler tests of D-050"); D-047 and D-048 from 10-spec
    questions-log Round 43; `handoff.md`, rule "Placement sweep"; `10-strategy.md`, "The plan update for D-046"). The D-044 follow-ups come from 10-spec questions-log Rounds 40 and 41
    (`handoff.md`, rule "Restore sequence on Windows"); the D-045 follow-ups from 10-spec questions-log
    Round 42 (`handoff.md`, rule "Escaping on Windows"; `10-strategy.md`, "The plan update for D-045").

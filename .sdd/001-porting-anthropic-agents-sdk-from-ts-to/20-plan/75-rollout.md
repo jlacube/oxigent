@@ -130,11 +130,46 @@ the CHANGELOG section of `0.1.0-alpha.6` names, besides the CLI app itself:
   and C001-T-106), the escape-module tests of C001-TC-084 and C001-TS-1304 stand in for them
   (Q-ctrlwindows-01; C001-DOD-037). The same point goes into `docs/parity-notes.md` beside the
   probe record.
+- **The turn-start proxy merge on Windows (C001-T-136).** On Windows, a proxy variable re-applied
+  at a turn start now replaces a host variable whose name differs only in letter case (a reloaded
+  `HTTPS_PROXY` over a host `https_proxy`), as at session start (C001-REQ-0836, C001-IF-014 §2).
+  `v0.1.0-alpha.5` kept the host value in that case. Likewise on Windows, the `env` key of a higher settings
+  layer now removes the entries of lower layers whose names differ only in letter case (plan
+  critic CR-78). It is a changed behaviour of a C001-M-03 feature, found by the scenario sweep of
+  2026-12-06.
 
 The milestone report of step 5 states that D-043, D-044 and D-045 are closed. It names D-045 as
 the defect that the ConPTY probe of C001-T-083 (Q-ctrlwindowsmeasure-01, Q-ctrlmeasureprobe-01)
-raised, with its answer (Q-ctrlwindows-01, spec G2 cabdf92). C001-RB-001 applies to this tag as
-to any other.
+raised, with its answer (Q-ctrlwindows-01, spec G2 cabdf92). It also states that D-050 is closed:
+C001-TS-1302 and C001-TS-1328 run as handler unit tests (Q-d050-01; `handoff.md`, rule "Handler
+tests of D-050"). C001-RB-001 applies to this tag as to any other.
+
+### C001-M-07 pre-release (`v0.1.0-alpha.7`)
+
+Steps 1 to 5 above apply, with the C001-M-07 exit of `10-strategy.md` §3 in step 1, and these
+dated checks (spec G2 065fd8e; scenario sweep 2026-12-06):
+
+- **Preparation day** (steps 1 to 3): run `python3 scripts/ci/msrv_equality.py` (C001-T-095) and
+  write its dated line in `docs/release-record.md`: every `rust-version` equals the latest stable
+  Rust minus 2 releases (C001-NFR-010, C001-DOD-025). If it does not, raise the declared version
+  first, regenerate the compile-fail `.stderr` files under `tests/ui/`
+  (`crates/oxigent-it/tests/ui/compile_fail/`, `crates/oxigent/tests/ui/`) on the new declared
+  toolchain on Linux, which the `msrv` job compares (C001-T-095, plan critic CR-76), let the `msrv`
+  job pass on it, then record the check. The same applies on the tag day when the declared version
+  is raised.
+- **Tag day** (step 4, before the tag): run the check again and write a second dated line. If a
+  stable Rust release came out in between and the check fails, do not tag: raise the declared
+  version, let the `msrv` job pass and record both checks again. Confirm that the model-table
+  review of C001-T-099 is at most 7 days old; if it is older, repeat it before the tag
+  (C001-DOD-035).
+- **Real-API spend:** the milestone report names the recorded spend of the C001-M-07 real-API runs
+  against the shared $80 ceiling (`oracle/spend-ledger.md`, C001-T-096; C001-RISK-015), and any
+  partial report the ceiling caused.
+- **Evaluation result:** the report names the C001-DOD-031 outcome of C001-T-111 or C001-T-112, or
+  the open defect against C001-NFR-016 that P-01 decides at the implementation gate (C001-T-112
+  step 4; a waiver there, C001-T-101).
+
+C001-RB-001 applies to this tag as to any other.
 
 ## Feature flags
 

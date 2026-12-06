@@ -26,6 +26,14 @@ again. The slot is at most 2 working days. When the first ratio already meets 80
 at once with the note "no rework needed".
 
 - **NFR:** C001-NFR-016; prompts are versioned (C001-T-072, C001-T-074) and reviewed in C001-T-099 (C001-DOD-036).
+- **Scenario sweep 2026-12-06:**
+  - SW-C-21: each re-run covers all 20 scenarios, 3 runs per side, never only the failing ones,
+    because a prompt change can break a scenario that passed. If P-01 accepts a ratio below 80 %
+    at the end of the slot, the acceptance is a waiver of C001-DOD-031, recorded at the
+    implementation gate (C001-T-101 preconditions).
+  - SW-C-02: each re-run dispatches within the shared $80 ceiling. One full re-run costs about as
+    much as the C001-T-111 run, so check the room left in the ledger before each re-run. A re-run
+    that does not fit is not started; the defect of step 4 then names the ceiling as the reason.
 - **DoD:** C001-DOD-031 (final report).
 
 ## Targets
@@ -44,12 +52,12 @@ at once with the note "no rework needed".
 
 1. If the C001-T-111 ratio is at least 80 %: close the task with the note "no rework needed".
 2. Otherwise pick the failing scenarios with a prompt or description cause; change the texts, bump their versions, keep golden tests of C001-T-072 and C001-T-074 in step.
-3. Re-run the evaluation; stop at the end of the 2-day slot.
-4. If the ratio is still below 80 % at the end of the slot, raise a defect against C001-NFR-016 with `sdd defect add` and the report attached; P-01 decides (accept, re-plan, or revise the NFR). Do not extend the slot on your own.
+3. Re-run the evaluation over all 20 scenarios, 3 runs per side, after checking that it fits under the $80 ceiling; stop at the end of the 2-day slot.
+4. If the ratio is still below 80 % at the end of the slot, or the ceiling leaves no room for a re-run, raise a defect against C001-NFR-016 with `sdd defect add` and the report attached; P-01 decides (accept, re-plan, or revise the NFR). An acceptance is recorded as a waiver of C001-DOD-031 at the implementation gate. Do not extend the slot on your own.
 
 ## Verification
 
-- Manual dispatch of the `eval` workflow after each rework round
+- Manual dispatch of the `eval` workflow after each rework round; the report lists 20 scenarios and 3 runs per side
 
 ## Done when
 
