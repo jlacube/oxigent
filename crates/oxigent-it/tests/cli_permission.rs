@@ -13,9 +13,6 @@
 //!   lexical and resolved forms of IF-011 §9 "Both forms" are equal and one rule is shown: the
 //!   temporary home lies under a symbolic link on macOS (`/var`) and may hold an 8.3 short name
 //!   on Windows.
-//! - C001-TS-1296 uses two files under the run's home in place of "/etc/hosts" and "/etc/passwd":
-//!   the scenario needs two readable files outside the working directories, and Windows has no
-//!   such paths.
 //! - On Windows the pseudo console re-renders the screen, so a check of a whole prompt line looks
 //!   for the line's text without its leading spaces; the exact line, its indent and line end
 //!   included, is checked on Linux and macOS.
@@ -729,31 +726,28 @@ async fn cli_permission_ts_1279_concurrent_web_calls_are_each_denied() {
     assert_eq!(denials(&json_result(&out)), ["WebFetch", "WebFetch"]);
 }
 
-// C001-TS-1296: concurrent requests, one prompt at a time.
+// C001-TS-1296: concurrent requests, one prompt at a time, in either order (Q-d049order-01).
 
-/// Ignored until D-049 is answered: the prompts come one at a time, but which call's prompt
-/// comes first is not specified (the SDK calls the handler for both reads at the same time).
-#[ignore = "D-049"]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_permission_ts_1296_concurrent_approval_requests_are_shown_one_at_a_time() {
     let ((early, second), out, requests) = prompted(
         vec![],
         |cli, mock| {
-            let home = cli.home().to_path_buf();
-            write(&home.join("etc").join("hosts"), "H-1");
-            write(&home.join("etc").join("passwd"), "P-1");
+            let outside = cli.home().join("outside");
+            write(&outside.join("a.txt"), "alpha");
+            write(&outside.join("b.txt"), "beta");
             let both = tool_calls(
                 "msg_1",
                 &[
                     (
-                        "toolu_h",
+                        "toolu_a",
                         "Read",
-                        json!({"file_path": canonical(&home.join("etc").join("hosts"))}),
+                        json!({"file_path": canonical(&outside.join("a.txt"))}),
                     ),
                     (
-                        "toolu_p",
+                        "toolu_b",
                         "Read",
-                        json!({"file_path": canonical(&home.join("etc").join("passwd"))}),
+                        json!({"file_path": canonical(&outside.join("b.txt"))}),
                     ),
                 ],
                 "tool_use",
@@ -776,15 +770,31 @@ async fn cli_permission_ts_1296_concurrent_approval_requests_are_shown_one_at_a_
     assert_eq!(out.exit.code, Some(0), "{out:?}");
     assert!(!early, "a second prompt before the first answer");
     assert!(second, "no prompt after the first answer");
+    // The first prompt's file is the one named before the first question; the other file is
+    // named only after it.
     let t = &out.terminal;
     let first_prompt = t.find(ASK).unwrap();
-    let hosts = t.find("hosts").unwrap();
-    let passwd = t.find("passwd").unwrap();
-    assert!(hosts < first_prompt && first_prompt < passwd, "{t:?}");
+    let a = t.find("a.txt").unwrap();
+    let b = t.find("b.txt").unwrap();
+    let (denied, allowed, allowed_at) = if a < first_prompt {
+        (("toolu_a", "alpha"), ("toolu_b", "beta"), b)
+    } else {
+        (("toolu_b", "beta"), ("toolu_a", "alpha"), a)
+    };
+    assert!(
+        a.min(b) < first_prompt && first_prompt < allowed_at,
+        "{t:?}"
+    );
     let results = tool_results(requests.last().unwrap());
     let by_id = |id: &str| results.iter().find(|r| r["tool_use_id"] == id).unwrap();
-    assert_eq!(by_id("toolu_h")["is_error"], true, "{results:?}");
-    assert!(result_text(by_id("toolu_p")).contains("P-1"), "{results:?}");
+    assert_eq!(by_id(denied.0)["is_error"], true, "{results:?}");
+    assert!(
+        result_text(by_id(allowed.0)).contains(allowed.1),
+        "{results:?}"
+    );
+    for result in &results {
+        assert!(!result_text(result).contains(denied.1), "{results:?}");
+    }
 }
 
 // C001-TS-1317, C001-TS-1318: the update lines.
