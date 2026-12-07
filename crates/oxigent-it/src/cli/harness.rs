@@ -154,6 +154,11 @@ pub struct CliRun {
     wrapper: Option<PathBuf>,
     /// The test that built the run (its thread name), for the hang report's file name.
     test: String,
+    /// Mixed mode 1 (C001-T-143): standard error captured to a file, input on the terminal.
+    stderr_file: bool,
+    /// Mixed mode 2 (C001-T-143): standard input a pipe holding this text, standard error on the
+    /// terminal.
+    stdin_text: Option<String>,
 }
 
 /// The name of the current test: the test thread's name, set by the test harness. A run built on
@@ -178,6 +183,9 @@ fn current_test() -> String {
 /// The file of the run's home that receives standard output in the `pty` capture mode.
 const CAPTURED_STDOUT: &str = "captured-stdout.txt";
 
+/// The file of the run's home that receives standard error in mixed mode 1 (C001-T-143).
+const CAPTURED_STDERR: &str = "captured-stderr.txt";
+
 impl CliRun {
     /// A run of `program` with a new temporary home.
     ///
@@ -198,6 +206,8 @@ impl CliRun {
             home: Arc::new(home),
             wrapper: None,
             test: current_test(),
+            stderr_file: false,
+            stdin_text: None,
         }
     }
 
@@ -216,6 +226,8 @@ impl CliRun {
             home,
             wrapper: None,
             test: current_test(),
+            stderr_file: false,
+            stdin_text: None,
         }
     }
 
@@ -229,6 +241,22 @@ impl CliRun {
     pub fn pty_capture(mut self, wrapper: impl Into<PathBuf>) -> Self {
         self.stdin = StdinMode::PtyCapture;
         self.wrapper = Some(wrapper.into());
+        self
+    }
+
+    /// Mixed mode 1 of the `pty` row (C001-T-143; `60-test-plan.md` §11 item 83), on top of the
+    /// `pty` capture mode: standard input stays on the pseudo terminal, standard error goes to a
+    /// file of the run's home and becomes [`CliOutput::stderr`], standard output is captured apart.
+    pub fn capture_stderr(mut self) -> Self {
+        self.stderr_file = true;
+        self
+    }
+
+    /// Mixed mode 2 of the `pty` row (C001-T-143), on top of the `pty` capture mode: standard input
+    /// is a pipe that holds `text` and then ends, standard error stays on the pseudo terminal
+    /// ([`CliOutput::terminal`]), standard output is captured apart.
+    pub fn piped_input(mut self, text: &str) -> Self {
+        self.stdin_text = Some(text.to_owned());
         self
     }
 
@@ -338,6 +366,12 @@ impl CliRun {
     pub fn spawn(self) -> io::Result<CliProcess> {
         let env = self.environment();
         let mut captured = None;
+        let mut stderr_file = None;
+        if (self.stderr_file || self.stdin_text.is_some()) && self.stdin != StdinMode::PtyCapture {
+            return Err(io::Error::other(
+                "the mixed modes build on the pty capture mode (CliRun::pty_capture)",
+            ));
+        }
         let inner = match self.stdin {
             StdinMode::Pty | StdinMode::PtyCapture => {
                 let mut command = match (&self.stdin, &self.wrapper) {
@@ -347,6 +381,19 @@ impl CliRun {
                         std::fs::File::create(&file)?;
                         captured = Some(CapturedStdout::open(&file)?);
                         let mut command = CommandBuilder::new(wrapper);
+                        if self.stderr_file {
+                            let err_file = self.home.0.join(CAPTURED_STDERR);
+                            std::fs::File::create(&err_file)?;
+                            command.arg("--stderr");
+                            command.arg(&err_file);
+                            stderr_file = Some(err_file);
+                        }
+                        if let Some(text) = &self.stdin_text {
+                            let input = self.home.0.join("stdin-text.txt");
+                            std::fs::write(&input, text)?;
+                            command.arg("--stdin-text");
+                            command.arg(&input);
+                        }
                         command.arg(&file);
                         command.arg(&self.program);
                         command
@@ -425,6 +472,7 @@ impl CliRun {
             inner,
             home: self.home,
             captured,
+            stderr_file,
             test: self.test,
             base_url,
             spawned: Instant::now(),
@@ -505,6 +553,8 @@ pub struct CliProcess {
     inner: Inner,
     home: Arc<TempDir>,
     captured: Option<CapturedStdout>,
+    /// The standard-error file of mixed mode 1, read when the child has exited.
+    stderr_file: Option<PathBuf>,
     /// The test that started the run, for the hang report's file name (C001-T-139).
     test: String,
     /// The mock Messages API of the run (`ANTHROPIC_BASE_URL`), whose request log the hang
@@ -846,7 +896,7 @@ impl CliProcess {
         if timed_out {
             let _ = self.kill();
         }
-        let (mut stdout, stderr, terminal) = match &mut self.inner {
+        let (mut stdout, mut stderr, terminal) = match &mut self.inner {
             Inner::Pipe { stdout, stderr, .. } => {
                 // The pipes end when the child and every process holding them have exited.
                 stdout.wait_closed(Duration::from_secs(5));
@@ -860,6 +910,9 @@ impl CliProcess {
         };
         if let Some(captured) = &mut self.captured {
             stdout = captured.finish();
+        }
+        if let Some(file) = &self.stderr_file {
+            stderr = std::fs::read_to_string(file).unwrap_or_default();
         }
         match exit {
             Some(exit) => Ok(CliOutput {

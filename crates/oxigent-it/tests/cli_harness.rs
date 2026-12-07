@@ -233,6 +233,59 @@ fn cli_harness_pty_capture_mode_captures_stdout_apart_from_the_terminal() {
     );
 }
 
+// C001-T-143: the preflight of the two mixed modes of the `pty` row (`60-test-plan.md` §11
+// item 83). Each reports, on this platform, what the child sees on standard input and standard
+// error; the resume-display rows 3 and 4 of C001-TS-1354 rely on exactly these answers.
+
+#[test]
+fn cli_harness_mixed_mode_terminal_input_with_standard_error_captured() {
+    let mut p = capture_probe().capture_stderr().spawn().unwrap();
+    let seen = p
+        .wait_for_line("READY stdin_is_terminal=", WAIT)
+        .unwrap_or_else(|e| panic!("{e}"));
+    println!("mixed mode 1 on {}: {seen}", std::env::consts::OS);
+    assert!(
+        seen.contains("stdin_is_terminal=true") && seen.contains("stderr_is_terminal=false"),
+        "{seen}"
+    );
+    p.type_line("stderr captured").unwrap();
+    p.type_line("exit 0").unwrap();
+    let out = p.wait(WAIT).unwrap();
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(
+        out.stderr.contains("STDERR:READY") && out.stderr.contains("ERR:captured"),
+        "standard error went to the file: {out:?}"
+    );
+    assert!(!out.terminal.contains("ERR:captured"), "{out:?}");
+}
+
+#[test]
+fn cli_harness_mixed_mode_piped_input_with_standard_error_on_the_terminal() {
+    let out = capture_probe()
+        .piped_input("hello\nexit 0\n")
+        .run(WAIT)
+        .unwrap();
+    println!(
+        "mixed mode 2 on {}: {:?}",
+        std::env::consts::OS,
+        out.stdout.lines().next()
+    );
+    assert_eq!(out.exit.code, Some(0), "{out:?}");
+    assert!(
+        out.stdout
+            .contains("stdin_is_terminal=false stdout_is_terminal=false stderr_is_terminal=true"),
+        "{out:?}"
+    );
+    assert!(
+        out.stdout.contains("GOT:hello"),
+        "the piped text is read: {out:?}"
+    );
+    assert!(
+        out.terminal.contains("STDERR:READY"),
+        "standard error on the terminal: {out:?}"
+    );
+}
+
 #[test]
 fn cli_harness_pty_capture_mode_delivers_the_interrupt_to_the_child() {
     // Windows: ConPTY mode with the Ctrl+C preflight (C001-ADR-011 rule 5).

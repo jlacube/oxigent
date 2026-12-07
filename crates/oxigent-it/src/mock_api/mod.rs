@@ -96,6 +96,56 @@ pub struct Response {
     cut_after: Option<usize>,
     pause_after: Option<(usize, Duration)>,
     reset: bool,
+    hold: Option<Hold>,
+}
+
+/// The hold step of C001-T-143: a response that waits, before its status and headers, until the
+/// test releases it ([`Response::held`]); the request log shows it held meanwhile
+/// ("HELD: no response headers sent yet"). Clones share the release.
+///
+/// ```
+/// use oxigent_it::mock_api::Hold;
+///
+/// let hold = Hold::new();
+/// assert!(!hold.released());
+/// hold.release();
+/// assert!(hold.released());
+/// ```
+#[derive(Debug, Clone)]
+pub struct Hold {
+    tx: Arc<tokio::sync::watch::Sender<bool>>,
+}
+
+impl Hold {
+    /// A hold not yet released.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            tx: Arc::new(tokio::sync::watch::channel(false).0),
+        }
+    }
+
+    /// Releases every response held by this hold, now and later.
+    pub fn release(&self) {
+        self.tx.send_replace(true);
+    }
+
+    /// Whether [`Hold::release`] has been called.
+    #[must_use]
+    pub fn released(&self) -> bool {
+        *self.tx.borrow()
+    }
+
+    async fn wait(&self) {
+        let mut rx = self.tx.subscribe();
+        let _ = rx.wait_for(|released| *released).await;
+    }
+}
+
+impl Default for Hold {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Response {
@@ -120,6 +170,7 @@ impl Response {
             cut_after: None,
             pause_after: None,
             reset: false,
+            hold: None,
         }
     }
 
@@ -135,6 +186,7 @@ impl Response {
             cut_after: None,
             pause_after: None,
             reset: false,
+            hold: None,
         }
     }
 
@@ -159,6 +211,7 @@ impl Response {
             cut_after: None,
             pause_after: None,
             reset: false,
+            hold: None,
         }
     }
 
@@ -166,6 +219,13 @@ impl Response {
     #[must_use]
     pub fn header(mut self, name: &str, value: &str) -> Self {
         self.headers.push((name.to_owned(), value.to_owned()));
+        self
+    }
+
+    /// Holds the response before its status and headers until `hold` is released (C001-T-143).
+    #[must_use]
+    pub fn held(mut self, hold: &Hold) -> Self {
+        self.hold = Some(hold.clone());
         self
     }
 
@@ -557,6 +617,9 @@ async fn handle(
         ended: false,
     };
     tokio::time::sleep(response.header_delay).await;
+    if let Some(hold) = &response.hold {
+        hold.wait().await;
+    }
     {
         let mut shared = lock(&state);
         let at = shared.elapsed();
