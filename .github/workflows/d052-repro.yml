@@ -22,13 +22,15 @@ env:
 
 jobs:
   full-windows-step:
-    name: full Windows test step (${{ matrix.copy }})
+    name: full Windows test step (${{ matrix.copy }}, load ${{ matrix.load }})
     strategy:
       fail-fast: false
       matrix:
         copy: [1, 2, 3, 4, 5]
+        # Reading 5 of step 2: "cpu" keeps every logical processor but one busy during the step.
+        load: [none, cpu]
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     defaults:
       run:
         shell: pwsh
@@ -44,6 +46,11 @@ jobs:
       - name: cargo test --workspace --all-targets (Windows, from PowerShell, as before the split)
         run: |
           Write-Output "cargo test started from $($PSVersionTable.PSEdition) PowerShell $($PSVersionTable.PSVersion)"
+          if ('${{ matrix.load }}' -eq 'cpu') {
+            $n = [Math]::Max(1, [Environment]::ProcessorCount - 1)
+            1..$n | ForEach-Object { Start-Job { while ($true) { $x = 1 } } | Out-Null }
+            Write-Output "CPU load: $n busy background jobs"
+          }
           cargo test --workspace --all-targets --no-fail-fast --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Processes left after the step
@@ -53,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: d052-repro-attempt${{ github.run_attempt }}-${{ matrix.copy }}
+          name: d052-repro-attempt${{ github.run_attempt }}-${{ matrix.copy }}-${{ matrix.load }}
           path: |
             target/cli-hang/
             test-report.txt
