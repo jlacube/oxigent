@@ -26,47 +26,6 @@ pub const RESTORE: &str = concat!(
     "\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\",
 );
 
-/// TEMPORARY (C001-T-139 step 2, D-052): with `OXIGENT_DIAG_CONSOLE_MODE` set, Windows writes the
-/// console mode of standard input to standard error before each read of a line, so a hang report
-/// shows the mode at the read that never returned. Removed when step 3 ends.
-pub fn diag_console_mode(at: &str) {
-    #[cfg(windows)]
-    if std::env::var_os("OXIGENT_DIAG_CONSOLE_MODE").is_some() {
-        let mode =
-            windows::stdin_mode().map_or_else(|| "failed".to_owned(), |m| format!("0x{m:x}"));
-        let _ = writeln!(io::stderr(), "[diag {at}: stdin console mode {mode}]");
-    }
-    #[cfg(not(windows))]
-    let _ = at;
-}
-
-/// TEMPORARY (C001-T-139 step 2, D-052): with `OXIGENT_DIAG_CONSOLE_MODE` set, marks a line read
-/// as pending (`true`) or done (`false`); while one is pending, a watcher thread writes the
-/// stdin console mode every 2 s, so a hang report shows whether the mode changes during the read.
-pub fn diag_pending(on: bool) {
-    #[cfg(windows)]
-    if std::env::var_os("OXIGENT_DIAG_CONSOLE_MODE").is_some() {
-        use std::sync::atomic::{AtomicBool, Ordering};
-        static PENDING: AtomicBool = AtomicBool::new(false);
-        static WATCHER: std::sync::Once = std::sync::Once::new();
-        PENDING.store(on, Ordering::SeqCst);
-        WATCHER.call_once(|| {
-            let _ = std::thread::Builder::new()
-                .name("oxigent-diag".to_owned())
-                .spawn(|| {
-                    loop {
-                        std::thread::sleep(std::time::Duration::from_secs(2));
-                        if PENDING.load(Ordering::SeqCst) {
-                            diag_console_mode("read pending");
-                        }
-                    }
-                });
-        });
-    }
-    #[cfg(not(windows))]
-    let _ = on;
-}
-
 /// The console-mode answer for the standard-error handle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code, reason = "each platform constructs only its own variants")]
