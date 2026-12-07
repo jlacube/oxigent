@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-081, C001-T-083, C001-T-084, C001-T-087, C001-T-088, C001-T-137, C001-T-140, C001-T-142, C001-T-143]
 implements: [C001-REQ-1268, C001-REQ-1269]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-13
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-030, C001-RISK-033, C001-RISK-034]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 5918a01, completed_at: 2026-12-07, notes: "commits 10f1c32 893d26c 5918a01; unit red 5/5 then green; done run ci 47934712365 / 1 on 5918a01: every blocking leg green and test-windows-cli green on the same attempt; @unix TS-1374 on Linux and macOS; no done CLI test needed a change on any platform" }
 ---
 
 # C001-T-144 — CLI session line: the ID of the session a conversation leaves, at every end
