@@ -404,3 +404,117 @@ async fn cli_harness_oxigent_binary_runs_in_a_pseudo_terminal() {
     .unwrap();
     assert_eq!(out.exit.code, Some(0), "{out:?}");
 }
+
+// ---- C001-T-139 (D-052): the hang report on every timeout path --------------------------------
+
+const SHORT: Duration = Duration::from_secs(3);
+
+/// A mock whose first answer is held back for a minute, and a terminal run of oxigent against it
+/// that has sent its request (the shape of the D-052 hangs: the CLI waits on the model).
+async fn held_run(capture: bool) -> (MockApi, oxigent_it::cli::CliProcess) {
+    let mock = mock_api().await.unwrap();
+    mock.push(Response::sse(fixtures::TEXT).header_delay(Duration::from_secs(60)));
+    // Built on the test thread, so the report is named after the test.
+    let mut run = CliRun::new(oxigent_binary())
+        .base_url(&mock.base_url())
+        .args(["-i", "Say hello"])
+        .stdin(StdinMode::Pty);
+    if capture {
+        run = run.pty_capture(env!("CARGO_BIN_EXE_cli-capture"));
+    }
+    let process = tokio::task::spawn_blocking(move || run.spawn().unwrap())
+        .await
+        .unwrap();
+    let deadline = std::time::Instant::now() + WAIT;
+    while mock.requests().is_empty() {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "no request reached the mock"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    (mock, process)
+}
+
+fn report_file(test: &str) -> String {
+    let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target"),
+        std::path::PathBuf::from,
+    );
+    std::fs::read_to_string(target.join("cli-hang").join(format!("{test}.txt")))
+        .unwrap_or_else(|e| panic!("no hang report file for {test}: {e}"))
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_harness_hang_report_on_a_terminal_marker_wait() {
+    let (mock, mut process) = held_run(false).await;
+    let error = tokio::task::spawn_blocking(move || {
+        process.write(b"typed-ahead").unwrap();
+        process
+            .wait_for_stderr("a marker the CLI never shows", SHORT)
+            .unwrap_err()
+    })
+    .await
+    .unwrap();
+    for part in [
+        "CLI hang report",
+        "wait_for_stderr(\"a marker the CLI never shows\"",
+        ": running",
+        "write \"typed-ahead\"",
+        "#0 POST /v1/messages",
+        "HELD: no response headers sent yet",
+        "--- raw (escaped) ---",
+        "terminal sequences removed",
+    ] {
+        assert!(error.contains(part), "{part:?} missing from:\n{error}");
+    }
+    let file = report_file("cli_harness_hang_report_on_a_terminal_marker_wait");
+    assert!(
+        file.contains("HELD: no response headers sent yet"),
+        "{file}"
+    );
+    drop(mock);
+}
+
+#[test]
+fn cli_harness_hang_report_on_a_captured_stdout_marker_wait() {
+    let mut p = capture_probe().spawn().unwrap();
+    p.wait_for_stdout("READY", WAIT).unwrap();
+    p.type_line("captured-so-far").unwrap();
+    p.wait_for_stdout("GOT:captured-so-far", WAIT).unwrap();
+    let error = p
+        .wait_for_stdout("a line the probe never writes", SHORT)
+        .unwrap_err();
+    let captured = error
+        .split("--- captured standard output (pty capture mode) ---")
+        .nth(1)
+        .unwrap_or_else(|| panic!("no captured section:\n{error}"));
+    assert!(captured.contains("GOT:captured-so-far"), "{error}");
+    assert!(
+        error.contains("wait_for_stdout(\"GOT:captured-so-far\"") && error.contains(": seen"),
+        "the action log holds the marker seen: {error}"
+    );
+    assert!(error.contains(": running"), "{error}");
+    let file = report_file("cli_harness_hang_report_on_a_captured_stdout_marker_wait");
+    assert!(file.contains("GOT:captured-so-far"), "{file}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_harness_hang_report_on_an_exit_wait() {
+    let (mock, process) = held_run(true).await;
+    let error = tokio::task::spawn_blocking(move || process.wait(SHORT).unwrap_err())
+        .await
+        .unwrap();
+    for part in [
+        "the child did not exit within",
+        "wait(3s)",
+        ": running",
+        "HELD: no response headers sent yet",
+        "--- captured standard output (pty capture mode) ---",
+    ] {
+        assert!(error.contains(part), "{part:?} missing from:\n{error}");
+    }
+    let file = report_file("cli_harness_hang_report_on_an_exit_wait");
+    assert!(file.contains(": running"), "{file}");
+    drop(mock);
+}

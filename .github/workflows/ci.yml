@@ -109,8 +109,17 @@ jobs:
         shell: pwsh
         run: |
           Write-Output "cargo test started from $($PSVersionTable.PSEdition) PowerShell $($PSVersionTable.PSVersion)"
-          cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
+          # --no-fail-fast (C001-T-139, D-052): a failing test binary no longer stops the later
+          # ones, so every binary leaves Windows evidence; the step still fails on any failure.
+          cargo test --workspace --all-targets --no-fail-fast --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Keep the CLI hang reports (C001-T-139, D-052)
+        if: failure() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-hang-report
+          path: target/cli-hang/
+          if-no-files-found: ignore
       - run: cargo test --workspace --doc
       - name: Converter gate in a release build (C001-T-005, 10 s bound)
         run: cargo test --release -p oxigent-tools --test markdown_gate
@@ -178,7 +187,16 @@ jobs:
           if ($found.Count -gt 0) { Write-Error "Git Bash still on PATH: $($found -join ', ')"; exit 1 }
           Write-Output "no Git Bash on PATH"
       - name: Run the nogitbash_ groups
-        run: python scripts/ci/run_filtered_tests.py nogitbash_ --workspace
+        # --no-fail-fast goes to cargo test before `--` (C001-T-139, D-052); the script still
+        # returns the failing exit status.
+        run: python scripts/ci/run_filtered_tests.py nogitbash_ --workspace --no-fail-fast
+      - name: Keep the CLI hang reports (C001-T-139, D-052)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-hang-report-no-gitbash
+          path: target/cli-hang/
+          if-no-files-found: ignore
 
   test-linux-root:
     name: test-linux-root

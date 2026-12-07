@@ -9,8 +9,8 @@
 
 use std::collections::VecDeque;
 use std::net::SocketAddr;
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
+use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use http_body_util::{BodyExt, StreamBody};
@@ -233,6 +233,79 @@ struct State {
     log: Option<std::path::PathBuf>,
     /// The answer to a Messages request after the script, when set ([`MockApi::answer_ok_after_script`]).
     after_script: Option<Response>,
+    /// When the server started; the timings are relative to it.
+    started: Option<Instant>,
+    /// Per request, in order: when it arrived, when its response headers went out, when its
+    /// response ended or was dropped (C001-T-139 hang report).
+    timings: Vec<Timing>,
+}
+
+/// The timing of one request, relative to the server start.
+#[derive(Debug, Clone, Default)]
+struct Timing {
+    arrived: Duration,
+    headers: Option<Duration>,
+    /// When the response body ended (true) or the client dropped it (false).
+    end: Option<(Duration, bool)>,
+}
+
+impl State {
+    fn elapsed(&self) -> Duration {
+        self.started.map_or(Duration::ZERO, |s| s.elapsed())
+    }
+
+    /// One line per request: arrival, headers, end, or what is still held (C001-T-139).
+    fn request_log(&self) -> String {
+        let now = self.elapsed();
+        let mut out = format!(
+            "{} request(s); now +{:.3}s since the mock started; {} scripted response(s) left\n",
+            self.requests.len(),
+            now.as_secs_f64(),
+            self.script.len()
+        );
+        for (i, (request, timing)) in self.requests.iter().zip(&self.timings).enumerate() {
+            let state = match (timing.headers, timing.end) {
+                (_, Some((at, true))) => format!("response ended +{:.3}s", at.as_secs_f64()),
+                (_, Some((at, false))) => {
+                    format!("response dropped by the client +{:.3}s", at.as_secs_f64())
+                }
+                (Some(at), None) => format!(
+                    "headers sent +{:.3}s, body still streaming (held)",
+                    at.as_secs_f64()
+                ),
+                (None, None) => "HELD: no response headers sent yet".to_owned(),
+            };
+            out.push_str(&format!(
+                "#{i} {} {} arrived +{:.3}s; {state}\n",
+                request.method,
+                request.path,
+                timing.arrived.as_secs_f64()
+            ));
+        }
+        out
+    }
+}
+
+/// Every running mock by base URL, so the CLI harness can add a run's request log to its hang
+/// report (C001-T-139) without the test passing the mock to it.
+type Registry = Mutex<Vec<(String, Weak<Mutex<State>>)>>;
+
+fn registry() -> &'static Registry {
+    static REGISTRY: OnceLock<Registry> = OnceLock::new();
+    REGISTRY.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+/// The request log of the running mock at `base_url`, with each request's arrival time and
+/// whether and when its response was sent or is still held; `None` when no mock runs there.
+#[must_use]
+pub fn request_log_for(base_url: &str) -> Option<String> {
+    let registry = registry().lock().unwrap_or_else(PoisonError::into_inner);
+    registry
+        .iter()
+        .rev()
+        .find(|(url, _)| url == base_url.trim_end_matches('/'))
+        .and_then(|(_, state)| state.upgrade())
+        .map(|state| lock(&state).request_log())
 }
 
 /// An end_turn text response holding "OK", built like a scripted text response (C001-T-137).
@@ -308,8 +381,14 @@ impl MockApi {
         let address = listener.local_addr()?;
         let state: Shared = Arc::new(Mutex::new(State {
             log,
+            started: Some(Instant::now()),
             ..State::default()
         }));
+        {
+            let mut registry = registry().lock().unwrap_or_else(PoisonError::into_inner);
+            registry.retain(|(_, s)| s.strong_count() > 0);
+            registry.push((format!("http://{address}"), Arc::downgrade(&state)));
+        }
         let shared = Arc::clone(&state);
         let task = tokio::spawn(async move {
             loop {
@@ -374,6 +453,13 @@ impl MockApi {
     pub fn dropped(&self) -> Vec<usize> {
         lock(&self.state).dropped.clone()
     }
+
+    /// Each request with its arrival time and whether and when its response was sent or is
+    /// still held, as text (C001-T-139 hang report).
+    #[must_use]
+    pub fn request_log(&self) -> String {
+        lock(&self.state).request_log()
+    }
 }
 
 /// Records its request as dropped unless the response ended first.
@@ -385,8 +471,13 @@ struct DropWatch {
 
 impl Drop for DropWatch {
     fn drop(&mut self) {
+        let mut state = lock(&self.state);
+        let at = state.elapsed();
+        if let Some(timing) = state.timings.get_mut(self.index) {
+            timing.end = Some((at, self.ended));
+        }
         if !self.ended {
-            lock(&self.state).dropped.push(self.index);
+            state.dropped.push(self.index);
         }
     }
 }
@@ -437,6 +528,11 @@ async fn handle(
             append_log(log, &recorded);
         }
         state.requests.push(recorded);
+        let arrived = state.elapsed();
+        state.timings.push(Timing {
+            arrived,
+            ..Timing::default()
+        });
         let index = state.requests.len() - 1;
         let scripted = if method == "POST" && path.starts_with("/v1/messages") {
             state
@@ -461,6 +557,13 @@ async fn handle(
         ended: false,
     };
     tokio::time::sleep(response.header_delay).await;
+    {
+        let mut shared = lock(&state);
+        let at = shared.elapsed();
+        if let Some(timing) = shared.timings.get_mut(index) {
+            timing.headers = Some(at);
+        }
+    }
     if response.reset {
         // An error from the service makes hyper close the connection without a response.
         return Err(std::io::Error::new(
