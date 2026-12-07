@@ -17,8 +17,9 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
   RUST_BACKTRACE: "1"
-  # Batch 1 of at most 2 (60 iterations in all; Q-d052repro-01).
-  D052_BATCH: "1"
+  # Batch 2 of at most 2 (60 iterations in all; Q-d052repro-01). Batch 1: run 47743950464,
+  # 30 iterations, no hang.
+  D052_BATCH: "2"
 
 jobs:
   loop:
