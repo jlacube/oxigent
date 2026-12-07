@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: blocked
+status: done
 depends_on: [C001-T-013, C001-T-020, C001-T-033, C001-T-039, C001-T-067, C001-T-073]
 implements: [C001-NFR-009, C001-REQ-0146, C001-REQ-1112]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01090, C001-TS-1130]
 components: [C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-006, C001-COMP-007, C001-COMP-009]
 risk_refs: [C001-RISK-021]
 estimate: M
-report: { commit: null, completed_at: null, notes: "blocked: D-055: nfr009 green on Windows (47702667716); Linux/macOS never reach oxigent-it while args.rs help test is red after spec G2 9da6ea8 (PR run 47740478931)" }
+report: { commit: d12eb1d, completed_at: 2026-12-07, notes: "done run ci 47906816674 / 1 (7c09efd, run R after T-142 landed): every blocking leg and test-windows-cli green; nfr009_props passed on Linux, macOS and Windows" }
 ---
 
 # C001-T-094 — NFR-009 property tests on every malformed-input kind
