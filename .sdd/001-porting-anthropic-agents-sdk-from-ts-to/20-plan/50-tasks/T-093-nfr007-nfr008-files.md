@@ -13,7 +13,7 @@ verified_by: [C001-TS-0837, C001-TS-0911, C001-TS-0922]
 components: [C001-COMP-006, C001-COMP-007, C001-COMP-012]
 risk_refs: [C001-RISK-021, C001-RISK-030]
 estimate: M
-report: { commit: null, completed_at: null, notes: "blocked: D-053: Bash spill file mode 0644 under umask 0022 (production fix outside T-093 targets); nfr008 200-kill loop green on 3 platforms (ci 47700311521); code 22a7c32" }
+report: { commit: null, completed_at: null, notes: "blocked: D-055: D-053 fix a0fad27 awaits Linux/macOS nfr007 evidence; every test leg red on the revised CLI synopsis and doc sheet (PR run 47740478931), cargo stops before oxigent-it" }
 ---
 
 # C001-T-093 — NFR-007 file-mode test and NFR-008 kill-injection test

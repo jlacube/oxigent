@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-07T02:48:31Z",
+  "generated_at": "2026-12-07T03:18:13Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -35,8 +35,8 @@
         "tasks": {
           "total": 144,
           "done": 124,
-          "blocked": 1,
-          "in_progress": 2
+          "blocked": 2,
+          "in_progress": 1
         },
         "last_report": "2026-12-06T00:00:00Z"
       },
@@ -577,6 +577,16 @@
           "summary": "TS-01015 Given 'the SDK uses a maximum of 16 output tokens' cannot be set up: no SDK option, CLI flag or variable sets max_tokens (messages-api-usage.md: always the model table's max_output_tokens); Claude Code has CLAUDE_CODE_MAX_OUTPUT_TOKENS. Options: gateway rewrites max_tokens to 16 on both sides (driver-format change), or a new max-output-tokens option (scope change). Blocks the TS-01015 driver of C001-T-096 only",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-06",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-055",
+          "ref": "C001-T-139",
+          "summary": "Plan-order deadlock after spec G2 9da6ea8: the revised IF-004 synopsis (--list-sessions) fails args.rs help_text_matches_the_synopsis_of_c001_if_004 and the doc job fails on missing oxigent::Exchange/RecordedToolCall (PR run 47740478931); every test leg is red and cargo stops before oxigent-it, so T-093 (D-053) and T-094 get no Linux/macOS evidence, and T-139's counted runs need green Windows legs that only T-142/T-140 can restore, while T-142 depends on T-139",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-07",
           "status": "open",
           "resolution": null,
           "closed_at": null
