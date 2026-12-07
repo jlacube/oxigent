@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: in-progress
 depends_on: [C001-T-007, C001-T-018, C001-T-027, C001-T-067, C001-T-068, C001-T-069, C001-T-070]
 implements: [C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-09
 components: [C001-COMP-001, C001-COMP-007, C001-COMP-014]
 risk_refs: [C001-RISK-030, C001-RISK-034]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "started after T-139 steps 2-3 ended with D-057 (Q-d052order-01); done report waits for the first all-green run after T-142 lands" }
 ---
 
 # C001-T-140 — SDK session reading: list_sessions, recent_exchanges and the exchanges of a transcript
