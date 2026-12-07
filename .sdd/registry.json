@@ -34,9 +34,9 @@
         "status": "in-progress",
         "tasks": {
           "total": 146,
-          "done": 128,
+          "done": 129,
           "blocked": 1,
-          "in_progress": 3
+          "in_progress": 2
         },
         "last_report": "2026-12-07T00:00:00Z"
       },
