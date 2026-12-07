@@ -8,7 +8,7 @@ phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:c2d1418dc6160226cd989dbb7c0925a617f28fd7a9b85840b5574e00cfb2234b", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:4dfce234c3e308b89bc78eb6f7c67decd87d77f997dfdfffdbc416a662d8efc7", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:2b16349ad74f76c15947625c24d09990cd48d3f283252a725aa1915f8efed046", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -133,4 +133,6 @@ waivers: []
 | 2026-12-06 | G2 (spec) | **Revise** | "P-01 2026-12-06 after a manual try of the oxigent CLI: on resume show the session ID and replay its last turns; a way to list the sessions of a folder; when a conversation ends (exit, end of input, Ctrl+C) print the ID of the session that ended" | none | unavailable |
 | 2026-12-06 | G3 (plan) | **Revise** | "Follow-ups of the open 10-spec revision (CLI session additions, 10-spec Rounds 48-51: C001-REQ-0931..0944, C001-REQ-1254..1270, C001-TS-0949..0976, C001-TS-1336..1380); D-053 (P-01 Q-d053-01: extend C001-T-093 to fix the Bash spill file mode); D-052 (P-01 Q-d052-01: investigation task); D-054 gateway max_tokens mode in C001-T-096 (10-spec Q-d054-01)" | none | unavailable |
 | 2026-12-07 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-07 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-07 | G3 (plan) | **Revise** | "D-055 plan-order deadlock (P-01 Q-d055-01: session tasks T-140..T-144 before T-139 counted runs; Q-d055evidence-01: first all-green run after T-142 closes T-093, T-094, T-140, T-141; Q-oracleroute-01: CI route for the T-096 oracle run)" | none | unavailable |
 | 2026-12-07 | G3 (plan) | **Approved** | "Approve" | none | unavailable |

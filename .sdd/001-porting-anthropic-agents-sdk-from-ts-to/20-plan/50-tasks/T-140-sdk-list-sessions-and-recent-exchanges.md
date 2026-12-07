@@ -52,6 +52,20 @@ and resume display (C001-T-142, C001-T-143) are built on them.
   modification times set to whole seconds with the standard library's `File::set_modified` (no new
   crate), and the `@unix` examples (a symbolic link, mode 0000, the test not run as root) under
   `#[cfg(unix)]`.
+- **Evidence under D-055 (Q-d055evidence-01, 20-plan questions-log Round 24, "First all-green
+  run"):** since spec G2 9da6ea8 the `doc` job is red until this task's public items land, and the
+  `args.rs` help test is red on every test leg until C001-T-142 lands, so on Linux and macOS cargo
+  stops before `oxigent-it`. This task is reported `done` in the first `ci` run after C001-T-142
+  lands in which every leg is green and its tests passed on Linux, macOS and Windows, recorded by
+  run ID; no dedicated run is needed. While D-052 is open, "every leg" means every blocking leg,
+  not the job `test-windows-cli`; this task's tests are no `cli_*` targets, so they stay in the
+  blocking legs (Q-d052windows-01, 20-plan questions-log Round 27; `handoff.md`, rule "D-052
+  recurrence and the Windows CLI job", point 4). Once all its commits are made and its tests pass locally
+  and in the Windows legs, C001-T-141 may start, and C001-T-142 once C001-T-141 is at the same
+  point; C001-T-143 waits for this task's `done` report (a consequence of Q-d055-01, option A;
+  `handoff.md`, rule "D-055 order and evidence (20-plan questions-log Round 24)", point 3). This
+  task does not wait for the `done` reports of C001-T-093 and C001-T-094, which come before it in
+  the list (same rule, point 2). No run with a red leg counts as its evidence.
 - **DoD:** C001-DOD-009 (the scenarios call the public functions of the `oxigent` crate).
 
 ## Targets
@@ -75,6 +89,11 @@ and resume display (C001-T-142, C001-T-143) are built on them.
   C001-TS-0950, C001-TS-0952 and C001-TS-0962 run a continue, a resume and a fork).
 - The spec revision of 10-spec questions-log Rounds 48 to 51 and this plan revision are approved
   (G2, G3).
+- C001-T-139's Windows CLI job in place and its steps 2 and 3 ended: the fix committed, an
+  outside-cause defect raised, or its time box used (`handoff.md`, rule "D-052 recurrence and the
+  Windows CLI job", point 2). This task does not wait for P-01's decision on a stop or an
+  outside-cause defect (Q-d052order-01, 20-plan questions-log Round 28, "Go on with T-140"). This
+  is an order rule of the list, not an edge.
 
 ## Step outline (no production code)
 
@@ -109,4 +128,5 @@ and resume display (C001-T-142, C001-T-143) are built on them.
 - [ ] C001-TS-0949 to C001-TS-0969 and C001-TS-0976 pass against the public functions on Linux, macOS and Windows, their `@unix` blocks on Linux and macOS (C001-TC-117, C001-TC-118; C001-DOD-009)
 - [ ] The module tests of `store/reading.rs` cover every exchange rule and unreadable case of step 3, and the continue tests of C001-T-068 still pass with the shared candidate enumeration
 - [ ] `DiagnosticCode::SessionTranscriptUnreadable` round-trips as `session.transcript_unreadable` with catalogue ID ERR-DIAG-016
+- [ ] The `doc` job passes, and the `done` report names, by run ID, the first `ci` run after C001-T-142 lands in which every leg is green and this task's tests passed on Linux, macOS and Windows (Q-d055evidence-01)
 - [ ] Progress reported

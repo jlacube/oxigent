@@ -40,7 +40,8 @@ than the implementer.
   are unchanged (`75-rollout.md`, "CLI session additions"; critic CR-96); the parity notes carry
   the CAP-09 row for C001-REQ-0931 to C001-REQ-0944 (Rust-specific, the session helpers of
   C001-DEC-005 narrowed by Q-sessionhelpers-01) and the outcome of D-052 when C001-T-139 ended
-  with a cause outside the repository or with the hang not reproduced (Q-d052repro-01).
+  with a cause outside the repository, with P-01's ruling on how CI treats it (Q-d052recur-01,
+  20-plan questions-log Round 26).
 - **DoD:** C001-DOD-017, C001-DOD-021, C001-DOD-032, C001-DOD-033, C001-DOD-035, C001-DOD-036, DOD-G-05, DOD-G-06, DOD-G-07.
 
 ## Targets

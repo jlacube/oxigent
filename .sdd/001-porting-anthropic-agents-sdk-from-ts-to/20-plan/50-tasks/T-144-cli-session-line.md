@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: todo
-depends_on: [C001-T-081, C001-T-083, C001-T-084, C001-T-087, C001-T-088, C001-T-137, C001-T-139, C001-T-140, C001-T-142, C001-T-143]
+depends_on: [C001-T-081, C001-T-083, C001-T-084, C001-T-087, C001-T-088, C001-T-137, C001-T-140, C001-T-142, C001-T-143]
 implements: [C001-REQ-1268, C001-REQ-1269]
 satisfies_ac: []
 verified_by: [C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1379, C001-TS-1381, C001-TS-1383]
@@ -51,8 +51,29 @@ and new sessions without a transcript write none.
   C001-TS-1373 (C001-T-081, C001-T-084), the continue and resume flags, the SDK error report and
   the exit codes (C001-T-087), the session listing of the fifth row of C001-TS-1377 (C001-T-142),
   the `turn_setup_failed` result of C001-TS-1381 (C001-T-067, through C001-T-140), the CAP-12
-  harness rules (C001-T-137), the transcript-writing helper (C001-T-140), the `pty` mixed mode and
-  the `mock-api` hold step (C001-T-143) and a Windows harness that does not hang (C001-T-139).
+  harness rules (C001-T-137), the transcript-writing helper (C001-T-140) and the `pty` mixed mode
+  and the `mock-api` hold step (C001-T-143).
+- **D-055 (Q-d055-01, 20-plan questions-log Round 24, option A):** this task no longer waits for
+  C001-T-139. It relies on C001-T-139 step 1 (built in a48f47a; its Linux and macOS evidence
+  comes in run R, before this task starts) for the hang reports and `--no-fail-fast` on both
+  Windows test steps, and on C001-T-139's Windows CLI job. After this task is reported `done`,
+  C001-T-139 makes its restoring commit (the `cli_*` targets back in the blocking Windows leg,
+  `test-windows-cli` removed), which moves C001-T-139 to `in-progress` and is the first counted-run
+  commit; its 10 counted runs also cover this task's terminal tests (C001-T-139, "Counted runs";
+  Q-d052windows-01, 20-plan questions-log Round 27). So this task's own commits are the last of
+  the branch before that commit. A hang in a CI run of this task follows `handoff.md`, rule "D-052
+  recurrence and the Windows CLI job", point 4. A timeout is this task's own failure, fixed under
+  this task's ID and not added to D-052, when it occurs in a test that this task added, or when
+  its hang report points to this task's own changes; a timeout in a done CLI test that this task
+  brings up to date in its assertions only stays D-052 evidence (Q-t139early-01, Round 25,
+  "added"; critic CR-106; same rule, point 4, "Own failure").
+- **Windows evidence while D-052 is open (same rule, point 4):** `cli_session_line.rs` and the
+  done `cli_*.rs` files this task brings up to date are `cli_*` targets, which the blocking Windows
+  leg of `test` skips. Their Windows evidence is a green attempt of `test-windows-cli` on this
+  task's commit, by "run ID / attempt". A hung attempt there is recorded as D-052 evidence and
+  rerun. The `conversation_end_` tests and the `win_restore_session_line_` tests of the Windows
+  check of C001-TS-1374 (C001-DOD-038) are unit tests of `oxigent-cli` and run in the blocking
+  Windows leg of `test` (`win-gb`).
 - **Test seam of C001-TS-1383 (the scenario lets 20-plan choose it; `60-test-plan.md` C001-TC-122):**
   `oxigent-cli` has no library target (D-050), so the scenario runs as `#[cfg(test)]` unit tests
   beside the conversation code, named with the prefix `conversation_end_`, one per row, on Linux,
@@ -105,8 +126,9 @@ and new sessions without a transcript write none.
 
 ## Preconditions
 
-- C001-T-139, C001-T-140, C001-T-142 and C001-T-143 done; the earlier-milestone tasks of
-  `depends_on` done.
+- C001-T-140, C001-T-142 and C001-T-143 done; C001-T-139 step 1 built (a48f47a), its Windows CLI
+  job in place and its steps 2 and 3 ended (`handoff.md`, rule "D-052 recurrence and the Windows
+  CLI job", point 2); the earlier-milestone tasks of `depends_on` done.
 - The spec revision of 10-spec questions-log Rounds 48 to 52 and this plan revision are approved
   (G2, G3).
 
@@ -128,8 +150,9 @@ and new sessions without a transcript write none.
    conversation that ends before a first message, white-space line included (C001-TS-1379), a new
    conversation whose first turn failed its setup (C001-TS-1381) and a new session without a
    transcript that ends with an SDK error (row 3 of C001-TS-1383).
-5. Run the whole CLI suite on Linux, macOS and Windows and bring the done tests that meet the new
-   line up to date as test-only changes, each named in the report.
+5. Run the whole CLI suite on Linux, macOS and Windows (on Windows in `test-windows-cli` while
+   D-052 is open) and bring the done tests that meet the new line up to date as test-only changes,
+   each named in the report.
 6. Run the tests on Linux, macOS and Windows, C001-TS-1374 on Linux and macOS, and the
    `win_restore_session_line_` tests in `win-gb`.
 
@@ -138,7 +161,7 @@ and new sessions without a transcript write none.
 - `cargo test -p oxigent-cli conversation_end`
 - `cargo test -p oxigent-cli win_restore_session_line` (Windows)
 - `cargo test -p oxigent-it --test cli_session_line`
-- The `test` job runs every `cli_*.rs` file green on the three platforms
+- The `test` job runs every `cli_*.rs` file green on Linux and macOS, and `test-windows-cli` on Windows while D-052 is open
 
 ## Done when
 
@@ -147,4 +170,5 @@ and new sessions without a transcript write none.
 - [ ] No end path writes the session line for a new session whose read-back check fails, and no path writes it before the restore sequence or the error line
 - [ ] The Windows check of C001-TS-1374 passes in `win-gb` for the five ends and both result texts (C001-DOD-038)
 - [ ] The done CLI tests changed for the session line are named in the report, and every `cli_*.rs` file passes on the three platforms
+- [ ] The `done` report names a `ci` run in which every blocking leg is green and, by "run ID / attempt", a green attempt of `test-windows-cli` on the same commit as the Windows evidence of the `cli_*` targets (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 4)
 - [ ] Progress reported

@@ -164,7 +164,10 @@ other.
 ### C001-M-07 pre-release (`v0.1.0-alpha.7`)
 
 Steps 1 to 5 above apply, with the C001-M-07 exit of `10-strategy.md` §3 in step 1, and these
-dated checks (spec G2 065fd8e; scenario sweep 2026-12-06):
+dated checks (spec G2 065fd8e; scenario sweep 2026-12-06). In step 1, "every required CI job"
+holds on the restored configuration: C001-T-139's restoring commit has removed `test-windows-cli`
+and brought the `cli_*` targets back into the Windows leg of `test`. After an outside-cause defect
+it holds as P-01's ruling states (Q-d052windows-01, 20-plan questions-log Round 27).
 
 - **Preparation day** (steps 1 to 3): run `python3 scripts/ci/msrv_equality.py` (C001-T-095) and
   write its dated line in `docs/release-record.md`: every `rust-version` equals the latest stable
@@ -196,19 +199,42 @@ dated checks (spec G2 065fd8e; scenario sweep 2026-12-06):
   expects it empty, sees these new lines; the CHANGELOG entry names this as a change of standard
   error. The session line names only a session that `--resume` can open: a continued or resumed
   one, or a new one whose transcript can be read back (Q-cliexitid-03). The new published schema
-  `schemas/v1/cli-session-list.schema.json` (C001-IF-016) is added by step 1 of C001-T-142, the
-  first commit after G3 (`handoff.md`, rule "Schema copies"), and is checked by the `metadata`
-  job from that commit on. No migration: the functions read the
+  `schemas/v1/cli-session-list.schema.json` (C001-IF-016) was added by step 1 of C001-T-142 in
+  a85f0ac, the first task commit after G3 (`handoff.md`, rule "Schema copies"), and is checked by
+  the `metadata` job from that commit on. No migration: the functions read the
   session storage that alpha.5 and alpha.6 already write (C001-IF-009, C001-IF-010), so sessions
   created by earlier pre-releases are listed and shown.
-- **Windows test evidence (D-052, C001-T-139):** the milestone report names the 10 counted runs on
-  C001-T-139's last commit, each as "run ID / attempt", whose Windows legs were green
-  (Q-cievidence-01, 20-plan questions-log Round 22; task file, "Counted runs"), and how D-052
-  closed: as fixed, with the named cause, or as "not reproduced" after 60 loop iterations without
-  a hang (Q-d052repro-01, Round 23). Or it names the defect that names a cause outside the
-  repository and P-01's decision on it. From C001-T-139 on, both Windows test steps run with
-  `--no-fail-fast`; a hang after D-052 closed reopens it with its hang report (C001-RISK-021).
-- **Defects:** D-052, D-053 (C001-T-093) and D-054 (C001-T-096) are closed before the tag; the
+- **First all-green run (D-055):** the milestone report names, by run ID, the first `ci` run
+  after C001-T-142 landed in which every blocking leg was green (every job of `ci` except
+  `test-windows-cli` while D-052 was open), on which C001-T-093, C001-T-094, C001-T-140 and
+  C001-T-141 were reported done (Q-d055evidence-01, 20-plan questions-log Round 24;
+  Q-d052windows-01, Round 27; `handoff.md`, rules "D-055 order and evidence (20-plan
+  questions-log Round 24)" and "D-052 recurrence and the Windows CLI job", point 4). When that
+  run is a green rerun attempt of a run whose blocking leg hung, it is named by "run ID /
+  attempt", and the hung attempt is listed with its D-052 record (Q-d052blocking-01, Round 29).
+- **Windows CLI evidence (D-052, Q-d052windows-01):** for each of C001-T-142 to C001-T-144, the
+  report names by "run ID / attempt" the green attempt of `test-windows-cli` that is the Windows
+  evidence of its scenarios in `cli_*` targets. It also lists every hung attempt recorded as D-052
+  evidence, with its hang-report artifact. The `oxigent-cli` unit tests (C001-TS-1339, the Windows
+  check of C001-TS-1374 for C001-DOD-038) count in the blocking Windows leg of `test`.
+- **Windows test evidence (D-052, C001-T-139):** the milestone report says how C001-T-139 ended
+  and how D-052 closed (Q-d052recur-01, 20-plan questions-log Round 26), in one of two ways:
+  - as fixed: it names the cause, the restoring commit that brought the `cli_*` targets back into
+    the Windows leg of `test` and removed `test-windows-cli`, and the 10 counted runs on the
+    counted-run commit (that restoring commit, or the head after a reset; Q-d055-01,
+    Q-d052windows-01), each as "run ID / attempt", that counted under the counted-run rule:
+    every job green, both Windows legs included, and no CLI test reaching its harness timeout
+    (Q-cievidence-01, Round 22; task file, "Counted runs"; critic CR-111; C001-NFR-015,
+    C001-DOD-030);
+  - or it names the defect that names a cause outside the repository, P-01's ruling on how CI
+    treats it, and the C001-DOD-030 evidence that ruling sets.
+
+  No tag is made while C001-T-139 is stopped by its time box: D-052 is then open. From C001-T-139
+  on, both Windows test steps run with `--no-fail-fast`, and a hang after D-052 closed reopens it
+  with its hang report (C001-RISK-021).
+- **Defects:** D-052, D-053 (C001-T-093) and D-054 (C001-T-096) are closed before the tag, and
+  D-055 since the G3 approval of the D-055 plan revision (Q-d055close-01, 20-plan questions-log
+  Round 25; `handoff.md`, rule "D-055 order and evidence", "Closing rule"); the
   D-054 record shows the C001-TS-01015 run with `max_tokens` 16 and without `thinking` on both
   sides (Q-d054-02).
 

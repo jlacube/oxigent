@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: todo
-depends_on: [C001-T-082, C001-T-083, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-139, C001-T-140, C001-T-141]
+depends_on: [C001-T-082, C001-T-083, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-140, C001-T-141]
 implements: [C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1270]
 satisfies_ac: []
 verified_by: [C001-TS-1338, C001-TS-1339, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355]
@@ -37,9 +37,27 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
   check of standard error (C001-T-083), the conversation loop (C001-T-084), the trust question
   that orders the two reads of C001-TS-1355 (C001-T-086), the continue and resume flags, the
   start's warning lines and the exit codes (C001-T-087; C001-TS-1348 needs the
-  `session.cwd_restored` line of C001-T-069 through it), the CAP-12 harness rules (C001-T-137),
-  the transcript-writing helper (C001-T-140) and a Windows harness that does not hang
-  (C001-T-139).
+  `session.cwd_restored` line of C001-T-069 through it), the CAP-12 harness rules (C001-T-137)
+  and the transcript-writing helper (C001-T-140).
+- **D-055 (Q-d055-01, 20-plan questions-log Round 24, option A):** this task no longer waits for
+  C001-T-139. It relies on C001-T-139 step 1 (built in a48f47a; its Linux and macOS evidence
+  comes in run R, before this task starts) for the hang reports and `--no-fail-fast` on both
+  Windows test steps, and on C001-T-139's Windows CLI job; C001-T-139 step 4 (its restoring commit
+  and counted runs) comes after C001-T-144 and also covers this task's terminal tests. A hang in a
+  CI run of this task follows `handoff.md`, rule "D-052 recurrence and the Windows CLI job",
+  point 4. A timeout is this task's own failure, fixed under this task's ID and not added to
+  D-052, when it occurs in a test that this task added (its new tests and the mixed-mode
+  preflight), or when its hang report points to this task's own changes (its `pty` mixed modes,
+  its `mock-api` hold step). A timeout in a done CLI test that this task brings up to date in its
+  assertions only stays D-052 evidence (Q-t139early-01, Round 25, "added"; critic CR-106; same
+  rule, point 4, "Own failure").
+- **Windows evidence while D-052 is open (Q-d052windows-01, 20-plan questions-log Round 27; same
+  rule, point 4):** `cli_resume_display.rs`, `cli_harness.rs` (the mixed-mode preflight) and the
+  done `cli_*.rs` files it brings up to date are `cli_*` targets, which the blocking Windows leg
+  of `test` skips. Their Windows evidence is a green attempt of `test-windows-cli` on this task's
+  commit, by "run ID / attempt". A hung attempt there is recorded as D-052 evidence and rerun. The
+  `capture_` tests (C001-TS-1339, C001-TS-1351 to C001-TS-1353) and the display's module tests are
+  unit tests of `oxigent-cli` and stay in the blocking leg.
 - **Resume-display capture (the CAP-12 setup lets 20-plan choose the seam):** `oxigent-cli` has
   no library target (D-050), so C001-TS-1339, C001-TS-1351, C001-TS-1352 and C001-TS-1353 run as
   `#[cfg(test)]` unit tests of the display module on Linux, macOS and Windows. The display code
@@ -108,7 +126,13 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
 
 ## Preconditions
 
-- C001-T-139, C001-T-140 and C001-T-141 done; the earlier-milestone tasks of `depends_on` done.
+- C001-T-140 and C001-T-141 done: each reported `done` on the first all-green `ci` run after
+  C001-T-142 lands (`handoff.md`, rule "D-055 order and evidence (20-plan questions-log Round
+  24)", point 2). The start-before-`done` rule of point 3 does not apply to this task (critic
+  CR-99). No task, this one included, is reported `done` on a run with a red leg.
+- C001-T-139 step 1 built (a48f47a), its Windows CLI job in place and its steps 2 and 3 ended
+  (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 2); the earlier-milestone
+  tasks of `depends_on` done.
 - The spec revision of 10-spec questions-log Rounds 48 to 52 and this plan revision are approved
   (G2, G3).
 
@@ -129,7 +153,8 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
    (C001-TS-1354) and that a failed continue writes nothing (C001-TS-1346).
 5. Run C001-TS-1355 with the trust question fixing the order of the two reads (no timing), and
    C001-TS-1345 with the held answer.
-6. Run the whole CLI suite on Linux, macOS and Windows; bring the done tests that meet the
+6. Run the whole CLI suite on Linux, macOS and Windows (on Windows in `test-windows-cli` while
+   D-052 is open); bring the done tests that meet the
    resume display up to date as test-only changes, each named in the report; the `@unix`
    scenarios on Linux and macOS.
 
@@ -138,7 +163,7 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
 - `cargo test -p oxigent-cli resume`
 - `cargo test -p oxigent-it --test cli_harness`
 - `cargo test -p oxigent-it --test cli_resume_display`
-- The `test` job runs every `cli_*.rs` file green on the three platforms
+- The `test` job runs every `cli_*.rs` file green on Linux and macOS, and `test-windows-cli` on Windows while D-052 is open (the Windows leg of `test` after C001-T-139 restores it)
 
 ## Done when
 
@@ -147,4 +172,5 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
 - [ ] The preflight of both mixed modes passes on the three platforms, or a defect names the scenarios a missing mode blocks
 - [ ] The module tests of the key sort, the cut, the split, the escape order and the failure warning pass
 - [ ] The done CLI tests changed for the resume display are named in the report, and every `cli_*.rs` file passes on the three platforms
+- [ ] The `done` report names a `ci` run in which every blocking leg is green and, by "run ID / attempt", a green attempt of `test-windows-cli` on the same commit as the Windows evidence of the `cli_*` targets (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 4)
 - [ ] Progress reported

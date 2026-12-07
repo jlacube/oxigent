@@ -57,9 +57,46 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
   - the operator runs of C001-TS-01015 and the Grep golden comparison, the measured token counts
     in the driver, and the outcomes in `docs/parity-notes.md`.
 
-  The Targets mark what edd6dfe built "modify". This task needs the operator and the real API, not
-  the Windows test step, so it does not wait for C001-T-139: it may finish before or after it
-  (`handoff.md`, rule "Defects D-052, D-053 and D-054").
+  The Targets mark what edd6dfe built "modify". Commit 5edbe6c then built the D-054 work of the
+  list above (the rewrite mode, the two driver fields, the runner checks and their stub-upstream
+  self-tests, and the driver of C001-TS-01015 with the cap 16, without `blocked_by` and without
+  `CLAUDE_CODE_MAX_OUTPUT_TOKENS`); its Done-when items are checked against the operator run.
+  What remains is the operator runs by the CI route below. This task needs the real API, not the
+  Windows test step, so it does not wait for C001-T-139 or the session tasks: its operator runs
+  and the commits that record them may come before or after C001-T-140 to C001-T-144 and
+  C001-T-139 (`handoff.md`, rule "Defects D-052, D-053 and D-054"). None of its commits lands
+  on the branch while the counted runs of C001-T-139 step 4 are under way, because any commit
+  there restarts that count (C001-T-139, "Counted runs"). Its `done` report names, by run ID, the
+  first `ci` run after its last commit in which every leg is green (every blocking leg while D-052
+  is open, not the job `test-windows-cli`; `handoff.md`, rule "D-052 recurrence and the Windows CLI
+  job", point 4); since no `ci` run has every leg green before C001-T-142 lands (`handoff.md`, rule
+  "D-055 order and evidence"), the task is reported `done` no earlier than that (critic CR-101).
+- **Oracle route (Q-oracleroute-01, 20-plan questions-log Round 24, "CI route"):** the operator
+  runs go through `.github/workflows/oracle.yml` on GitHub Actions; the API key never enters a
+  session. The workflow as built (edd6dfe) already installs the pinned versions: Claude Code
+  2.1.332 (`npm install -g @anthropic-ai/claude-code@2.1.332`, then `claude --version`) and `rg`
+  14.1.1 (the release archive of that version, then `rg --version`), from its `CLAUDE_CODE_VERSION`
+  and `RG_VERSION` values, so no workflow step is added. It reads the key from the repository
+  secret `ANTHROPIC_API_KEY` in its "Run" step only. In this order:
+  1. P-01 adds the repository secret `ANTHROPIC_API_KEY` (GitHub repository settings, "Secrets and
+     variables", "Actions"). It can be done before, during or after step 2.
+  2. The implementer opens a pull request against `main` from a new branch cut from `main` that
+     carries only `.github/workflows/oracle.yml`, byte-identical to the file on the milestone
+     branch. It is reviewed and merged like every pull request. A `workflow_dispatch` workflow can
+     be dispatched only once its file is on the default branch; this pull request is not a commit
+     on the milestone branch, so it does not touch the counted runs of C001-T-139.
+  3. The implementer dispatches the workflow with the milestone branch as its ref (for example
+     `gh workflow run oracle.yml --ref <milestone branch> -f args=…`), so the run checks out the
+     harness, the drivers and the code of that branch: first `--grep-golden` (no key needed, so it
+     may run before step 1), then `C001-TS-01015` once the secret exists. The runner keeps its own
+     checks: the version check, the cost estimate against the $80 ceiling, the forwarding checks
+     and the precondition.
+  4. The implementer downloads the `oracle-run` artifact and commits, under this task's ID, the
+     ledger lines to `oracle/spend-ledger.md`, the measured token counts in the driver and the
+     outcomes in `docs/parity-notes.md`, with the Claude Code version and the operator platform
+     (the GitHub-hosted `ubuntu-latest` runner).
+
+  The route changes nothing in what the driver tests.
 - **Scenarios:** C001-TS-01015 here; C001-T-107 (CAP-01 to CAP-04) and C001-T-108 (CAP-05 to CAP-11) extend C001-TC-099.
 - **Spend ceiling (SW-C-02; Q-oraclebudget-01, Q-oracleceiling-01, 20-plan questions-log Round 17):**
   both sides bill the API key. Before each dispatch the runner estimates the dispatch's cost from
@@ -178,7 +215,8 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
 
 ## Preconditions
 
-- C001-T-066, C001-T-076 and C001-T-088 done; an API key and Claude Code CLI 2.1.332 available to the operator (P-01 or a delegate).
+- C001-T-066, C001-T-076 and C001-T-088 done.
+- For the real-API run of step 4: the repository secret `ANTHROPIC_API_KEY` set by P-01, and `oracle.yml` on `main` (Intent, "Oracle route"; Q-oracleroute-01). The workflow installs Claude Code CLI 2.1.332 and `rg` 14.1.1 itself.
 
 ## Step outline (no production code)
 
@@ -189,12 +227,12 @@ what remains of it.
 2. Add the rewrite mode to the gateway; the dummy-key check of edd6dfe stays. Check the rewrite mode without the real API: with the gateway forwarding to a local stub upstream, a request whose body holds `max_tokens` 32000 and one that holds 8 reach the stub with 16, a request whose body holds `thinking` of type `enabled` with a budget of 1024 and one with type `adaptive` reach it without `thinking`, every other body field unchanged, and the record holds the received and forwarded values; a `count_tokens` request and a request in canned-response mode are not rewritten. Check the runner rules on the stub: a recorded model request forwarded without the cap or with `thinking` (a test fault injected in the gateway) stops the run with no outcome recorded; a side whose stub answers the prompt request with HTTP 400, or with a stop reason other than `max_tokens`, gives "precondition not reached" even when another request of that side ends in `max_tokens`.
 3. Add the runner checks after each side to `oracle/runner.py` in this order: the forwarding checks (harness failure on a miss), then the prompt request's stop reason ("precondition not reached" on a miss), then the outcome comparison. The rest of the runner is built.
 4. Change the driver of C001-TS-01015: set the cap 16 and the required stop reason `max_tokens`, and remove `blocked_by` and the `oracle_env` entry `CLAUDE_CODE_MAX_OUTPUT_TOKENS`. Run it end to end; the forwarding checks pass on both sides, then the prompt request of each side has a `max_tokens` response, before the outcomes are compared; otherwise the outcome is "precondition not reached". A harness failure is fixed and the driver runs again before any outcome is recorded.
-5. Run the Grep golden comparison (built) against the pinned `rg` on the operator machine.
+5. Run the Grep golden comparison (built) against the pinned `rg` in a dispatched run of the `oracle` workflow (Intent, "Oracle route").
 6. Record the outcomes in the parity notes (`.gitattributes` is built).
 
 ## Verification
 
-- Manual dispatch of the `oracle` workflow, or `oracle/run.sh C001-TS-01015` and `oracle/run.sh --grep-golden` on an operator machine
+- Manual dispatch of the `oracle` workflow on the milestone branch with `--grep-golden` and with `C001-TS-01015` (Q-oracleroute-01, "CI route")
 - A dry run with the ledger set just below $80 stops before the dispatch and writes the partial report
 - The gateway's rewrite-mode check against a local stub upstream (step 2), with no key and no network access beyond the loopback interface
 
@@ -209,4 +247,5 @@ what remains of it.
 - [ ] No recorded file holds a header value or a key (gateway check on a dummy key)
 - [ ] No published crate depends on the Claude Code CLI
 - [ ] Every test this task adds that calls the real Messages API follows the `handoff.md` rule "Real-API test names (D-051)"
+- [ ] The `done` report names, by run ID, the first `ci` run after this task's last commit in which every leg is green; none of its commits landed while the counted runs of C001-T-139 were under way (critic CR-101)
 - [ ] Progress reported

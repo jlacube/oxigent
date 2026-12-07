@@ -68,6 +68,15 @@ resolved (no option, no home directory) and a primary working directory that is 
   (`std::os::unix::fs::PermissionsExt`, no crate), so a read that changes a mode fails
   C001-TS-0970. Access times are not compared. The snapshot lives in the `session-files` helper
   of `oxigent-it`, so C001-T-142 reuses it for C001-TS-1366.
+- **Evidence under D-055 (Q-d055evidence-01, 20-plan questions-log Round 24, "First all-green
+  run"):** until C001-T-142 lands, the `args.rs` help test is red on every test leg and cargo stops
+  before `oxigent-it` on Linux and macOS, so the Linux and macOS runs of its tests, C001-TS-0977
+  (`@linux`) among them, have no CI evidence before then. This task is reported `done` in the first `ci` run after C001-T-142 lands
+  in which every leg is green and its tests passed on Linux, macOS and Windows, recorded by run
+  ID; no dedicated run is needed. No run with a red leg counts as its evidence. While D-052 is
+  open, "every leg" means every blocking leg, not the job `test-windows-cli`; this task's tests are
+  no `cli_*` targets, so they stay in the blocking legs (Q-d052windows-01, 20-plan questions-log
+  Round 27; `handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 4).
 - **DoD:** C001-DOD-009 (C001-TS-0974 as a unit test of the code it names; C001-TS-0977 on Linux).
 
 ## Targets
@@ -84,7 +93,12 @@ resolved (no option, no home directory) and a primary working directory that is 
 
 ## Preconditions
 
-- C001-T-140 done.
+- C001-T-140 has all its commits on the branch, and its tests pass locally on the implementer's
+  platform and in every CI leg that reaches them (a consequence of Q-d055-01, option A, 20-plan
+  questions-log Round 24; critic CR-99). Its `done` report waits for the first all-green `ci` run
+  after C001-T-142 lands, which this task comes before, so this task cannot wait for it
+  (`handoff.md`, rule "D-055 order and evidence (20-plan questions-log Round 24)", points 2 and
+  3). This start rule waives no red leg.
 
 ## Step outline (no production code)
 
@@ -116,4 +130,5 @@ resolved (no option, no home directory) and a primary working directory that is 
 - [ ] C001-TS-0974 passes as a unit test of the facade's reading code through the home-resolver seam
 - [ ] C001-TS-0972 passes with 200 resumes and no session-in-use error on each platform, and its name holds no `nfr_loop`
 - [ ] The reader's module tests of file access pass: no outcome changes the directory tree
+- [ ] The `done` report names, by run ID, the first `ci` run after C001-T-142 lands in which every leg is green and this task's tests passed on Linux, macOS and Windows (Q-d055evidence-01)
 - [ ] Progress reported

@@ -4,9 +4,196 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144, C001-T-093, C001-T-096, C001-T-098, C001-T-099, C001-T-101, C001-TC-095, C001-TC-099, C001-TC-117, C001-TC-118, C001-TC-119, C001-TC-120, C001-TC-121, C001-TC-122, C001-TS-01015, C001-TS-0823, C001-TS-1237, C001-TS-0837, C001-TS-0911, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-0107, C001-REQ-0819, C001-REQ-0907, C001-REQ-1215, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-NFR-007, C001-NFR-011, C001-NFR-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-022, C001-DOD-026, C001-DOD-030, C001-DOD-038, C001-COMP-001, C001-COMP-007, C001-COMP-012, C001-COMP-014, C001-COMP-015, C001-RISK-011, C001-RISK-015, C001-RISK-016, C001-RISK-021, C001-RISK-027, C001-RISK-030, C001-RISK-033, C001-RISK-034, C001-M-07, C001-RB-001]
+reviewed_ids: [C001-T-090, C001-TC-092, C001-NFR-002, C001-TC-087, C001-TC-088, C001-TC-096, C001-T-085, C001-T-086, C001-T-097, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-RISK-002, C001-T-094, C001-T-095, C001-TC-099, C001-NFR-008, C001-NFR-009, C001-DOD-023, C001-DOD-024, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144, C001-T-093, C001-T-096, C001-T-098, C001-T-099, C001-T-101, C001-TC-095, C001-TC-099, C001-TC-117, C001-TC-118, C001-TC-119, C001-TC-120, C001-TC-121, C001-TC-122, C001-TS-01015, C001-TS-0823, C001-TS-1237, C001-TS-0837, C001-TS-0911, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-0107, C001-REQ-0819, C001-REQ-0907, C001-REQ-1215, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-NFR-007, C001-NFR-011, C001-NFR-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-022, C001-DOD-026, C001-DOD-030, C001-DOD-038, C001-COMP-001, C001-COMP-007, C001-COMP-012, C001-COMP-014, C001-COMP-015, C001-RISK-011, C001-RISK-015, C001-RISK-016, C001-RISK-021, C001-RISK-027, C001-RISK-030, C001-RISK-033, C001-RISK-034, C001-M-07, C001-RB-001]
 ---
 # Critic report — CHG-001 20-plan
+
+## Verification — CR-103 to CR-109 (2026-12-07)
+
+*Written by the conductor from the critic's report (returned inline); verdicts, findings and wording are the critic's, condensed; statuses are the conductor's.*
+
+**Scope.** Narrow re-review of the fixes for CR-103 to CR-109 and Round 29 (Q-d052blocking-01): `handoff.md:454-692`; task files C001-T-093, C001-T-139, C001-T-140, C001-T-142 to C001-T-144, C001-T-096 "Oracle route"; `10-strategy.md` §4.7, §4.8, §6; `40-work-breakdown.md` Totals; `60-test-plan.md` §7, §8, §11 items 88–90; C001-RISK-021; `00-index.md`. As built: `ci.yml:375-423`, `nfr002_latency.rs:50`, `:367`, `:390`, `d052-loop.yml` at f4e23e7.
+
+**Checks.** Lint 0/0/0; trace TR-01 to TR-08 100 %, TR-11 acyclic; 203 person-days, critical path 44.5 days. Verdicts: CR-103, CR-104, CR-105, CR-106, CR-108, CR-109 resolved; CR-107 partly resolved (trigger carried as CR-110). `!cancelled()` ownership by C001-T-093 consistent; as built no `if:` is dropped, and a `nfr002` hang ends as a failed step, so `!cancelled()` works.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 1 | 2 |
+
+### CR-110 — The temporary reproduction workflow is `workflow_dispatch` only, but a workflow that is not on the default branch cannot be dispatched
+- **Severity:** major · **Refs:** C001-T-139, C001-T-096, C001-RISK-021
+- **Evidence:** `T-139…:210`, `:266`, `:316`; `T-096…:85-86` ("can be dispatched only once its file is on the default branch"); `.github/workflows/d052-loop.yml:3-4` at f4e23e7 (push trigger for that reason).
+- **Suggested fix:** trigger on `push` to the milestone branch with `paths` limited to the workflow file (route of f4e23e7), new attempts by rerun or a push that changes the file; or a file-only PR to `main` with its removal in the end rule.
+- **Status:** resolved — f4e23e7 route (push to the milestone branch, `paths` limited to the workflow file) in C001-T-139 Targets, step 2, Done-when, `handoff.md` D-052 point 2, `10-strategy.md` §4.8 and §6; no `workflow_dispatch` left for this workflow (conductor check: the one remaining in `T-093…:110` dispatches `ci.yml`, which is on `main`).
+
+### CR-111 — Which hangs reset C001-T-139's count is stated two ways since Round 29, and a "re-run failed jobs" attempt could count without running the Windows legs
+- **Severity:** minor · **Refs:** C001-T-139, C001-NFR-015, C001-DOD-030, C001-RISK-021
+- **Evidence:** `handoff.md:589-591`, `:594`, `:599-601`; `T-139…:151`, `:153-155`, `:159-160`; `70-risks.md:40`; `questions-log.md:562` ("10 clean runs").
+- **Suggested fix:** any CLI test reaching its harness timeout in any job of a counted attempt resets the count and is D-052 evidence; say whether a hang outside the Windows legs sends the task back to step 2; a counted attempt is a new run or a re-run of all jobs, never failed jobs only. Apply in T-139, `handoff.md:599-601`, C001-RISK-021, `60-test-plan.md:527`, `:812`.
+- **Status:** resolved — one counted-run rule, identical in `T-139…:152`, `handoff.md:616`, `70-risks.md:40`; test plan `:527-532`, `:816`, §11 item 91; every "both Windows legs" now reads "every job green, both Windows legs included" (`handoff.md:632`, `75-rollout.md:226`).
+
+### CR-112 — The D-055 rule still says C001-T-093's code is committed and its other Done-when items are unchanged
+- **Severity:** minor · **Refs:** C001-T-093, C001-DOD-023, C001-TC-096
+- **Evidence:** `handoff.md:503-505`; `T-093…:96-97`, `:111-112`, `:114`; compare `handoff.md:439-440` (C001-T-096 "after its last commit").
+- **Suggested fix:** name C001-T-093's remaining `!cancelled()` commit in D-055 point 2; place it before C001-T-140 in list order, or make its `done` run the first all-green run after both C001-T-142 lands and its own last commit; say its Done-when gained the condition and the rerun record.
+- **Status:** resolved — `handoff.md` D-055 point 2 names C001-T-093 step 5 (`!cancelled()`, its last commit, before C001-T-140) and its `done` run after C001-T-142 lands and after that commit; C001-T-093 Intent, step 5 and Done-when aligned.
+
+### G3 readiness
+Post-fix (conductor): CR-110 to CR-112 resolved; lint and trace re-run below at the gate. No open blocker or major.
+
+Critic's note: not ready until CR-110 is fixed; CR-111 and CR-112 in the same pass; then a narrow check of `T-139…:150-161`, `:210`, `:266-268`, `:316`, `handoff.md:502-505`, `:588-602`, C001-RISK-021, `60-test-plan.md:527`, `:812`.
+
+## Revision re-review — D-055 fixes and D-052 recurrence (2026-12-07)
+
+*Written by the conductor from the critic's report (the critic returned its section inline); scope, checks, findings and wording are the critic's, condensed; statuses are the conductor's.*
+
+**Scope.** Re-review after the fixes for CR-97 to CR-102 and 20-plan questions-log Rounds 25 to 28 (Q-t139early-01, Q-d055close-01, Q-d052recur-01, Q-d052windows-01, Q-d052order-01). `handoff.md` rules "Schema copies", "CLI session additions", "Defects D-052, D-053 and D-054", "D-055 order and evidence", "D-052 recurrence and the Windows CLI job", "Windows Ctrl+C in CI", gate row, list preamble; task files C001-T-093 to C001-T-096, C001-T-098, C001-T-099, C001-T-101, C001-T-139 to C001-T-144; `10-strategy.md` §1–§3, §4.6–§4.8, §6; `40-work-breakdown.md`; `60-test-plan.md` §7, §8, §11 items 87–89; `70-risks.md`; `75-rollout.md`; `78-observability.md`; `00-index.md`. As built: `ci.yml` (HEAD 875fd5e), `crates/oxigent-it/tests/` (`nfr002_latency.rs`, `nfr003_canary.rs`, `nfr006_network.rs`, `cli_single_turn.rs:585`, `cli_trust.rs:655-692`).
+
+**Checks run (critic).** Lint 0/0/0; trace TR-06 490/490, TR-07 144/144, TR-08 1089/1089, acyclic. 18 S, 58 M, 68 L = 203 person-days; C001-M-07 33.5. Chain C001-T-137 (38) → C001-T-142 (40) → C001-T-144 (41) → C001-T-139 L (43) → C001-T-099 (44) → C001-T-101 (44.5).
+
+**Status of CR-97 to CR-102.** All resolved (evidence: `handoff.md:477-480`, `:484-486`, `:511-512`, `:517-518`, `:441-442`, `:544-547`, `:626`; `T-139…:60-61`, `:78-84`; `T-143…:128-129`; `60-test-plan.md:799`; `75-rollout.md:231-233`). Leftovers of CR-98 carried as CR-103 and CR-106.
+
+**Decisions and planner additions.** Rounds 25 to 28 applied; Round 28 uncited (CR-104); "rejoin when D-052 closes" read without saying so (CR-105); "added" widened to "adds or changes" (CR-106). Planner additions pass: C001-T-139 M → L (arithmetic checked); `test-windows-no-gitbash` not split (its only `cli_*` test runs without a pseudo-terminal); step 4 after C001-T-144 even when fixed early (in the chosen option text of Q-t139early-01). "Not reproduced" survives only as dropped or superseded history.
+
+**Green-CI reachability (mandatory check).** Sequence A (cause fixed): every open C001-M-07 task reaches `done`; the branch freezes only during the counted runs. Sequence B (C001-T-139 stops at its time box, Round 28): all tasks reach `done` except C001-T-139, C001-T-099, C001-T-101 and the alpha.7 tag, which hinge on P-01's ruling, as `60-test-plan.md:799`, `75-rollout.md:228` and `handoff.md:581-582` state. Gaps: the CLI runs of `nfr002_latency` and the Linux/macOS `cli_*` targets stay in blocking legs (CR-103); the every-target check needs a definition (CR-108).
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 1 | 6 |
+
+### CR-103 — A D-052 hang can still turn a blocking leg red: the CLI runs of `nfr002_latency` are not `cli_*` targets, and no rule says whether a rerun counts
+- **Severity:** major · **Refs:** C001-T-139, C001-T-090, C001-TC-092, C001-T-093, C001-RISK-021, C001-M-07
+- **Evidence:** `handoff.md:538-539`, `:548-549`, `:563-564`, `:493-494`; `crates/oxigent-it/tests/nfr002_latency.rs:17-23`, `:390`; `T-139…:172`; `ci.yml:399-409`, `:103`, `:242`, `:299`; `T-093…:103`; `questions-log.md:683`; `70-risks.md:40`.
+- **Why it matters:** the smoke run of C001-TC-092 drives two ConPTY CLI runs per Windows `test` attempt in the blocking leg, through the wait that hung in C001-TS-0823; the `nfr` job's Windows leg runs 100 such runs before `nfr008_kill`, so a hang there also skips the loop C001-T-093 needs. No rule says whether a rerun counts.
+- **Suggested fix:** state where these runs lie and whether a rerun counts (Q-d052blocking-01); `nfr008_kill` and `ts_0906` run even when `nfr002_latency` fails; "keeps a hang out of the blocking legs" holds only for the Windows `cli_*` targets.
+- **Status:** resolved — `handoff.md:594-596`; `T-093…:77` (`!cancelled()`); side effects carried as CR-111, CR-112.
+
+### CR-104 — Round 28 is applied but cited nowhere; the plan credits it to the planner
+- **Severity:** minor · **Refs:** C001-T-140, C001-T-139, C001-M-07
+- **Evidence:** `10-strategy.md:353`; `00-index.md:43`; `handoff.md:519`; `questions-log.md:686`.
+- **Suggested fix:** cite Q-d052order-01 in §4.8 (heading "Rounds 26 to 28"), the hand-off rule title and point 2, C001-T-139 "Order" and stop rule, C001-T-140 Preconditions; index "Rounds 1–29".
+- **Status:** resolved — `10-strategy.md:355`; `T-140…:95`; `handoff.md:542-543`; `00-index.md:43`.
+
+### CR-105 — "The CLI tests rejoin the leg when D-052 closes" became "rejoin before the counted runs", without being named a reading; a hang during the count has no split
+- **Severity:** minor · **Refs:** C001-T-139, C001-NFR-015, C001-DOD-030
+- **Evidence:** `questions-log.md:667`; `handoff.md:571-573`, `:584`; `T-139…:256`.
+- **Suggested fix:** state the reading ("in the restoring commit whose counted runs close D-052"); a hang during the count restores the split until the task is back at step 4.
+- **Status:** resolved — `handoff.md:613-620`; `T-139…:121-124`.
+
+### CR-106 — The own-failure rule says "adds or changes" where P-01 said "added"
+- **Severity:** minor · **Refs:** C001-T-139, C001-T-143, C001-T-144, C001-TS-0823, C001-TS-1237
+- **Evidence:** `questions-log.md:627`; `handoff.md:484-486`, `:569-570`; `T-139…:113-114`; `T-143…:48-50`; `T-144…:123`; `crates/oxigent-it/tests/cli_trust.rs:655`, `:687-690`.
+- **Suggested fix:** own failure when the test was added by the task, or when its hang report points to the task's own changes (harness modes, hold step); a done test changed in its assertions only stays D-052 evidence. Apply in hand-off, C001-T-139, C001-T-142 to C001-T-144, `60-test-plan.md:512-513`, C001-RISK-021.
+- **Status:** resolved — `handoff.md:604-605`; `T-139…:137-138`; `T-142…:54-56`; `T-143…:48-52`; `T-144…:65-68`; `60-test-plan.md:512-515`; `70-risks.md:40`.
+
+### CR-107 — The temporary reproduction workflow has no trigger and no end before step 4
+- **Severity:** minor · **Refs:** C001-T-139, C001-RISK-021
+- **Evidence:** `T-139…:178`, `:150-151`; `questions-log.md:655`.
+- **Suggested fix:** `workflow_dispatch` only, dispatched on the milestone branch; or removed when step 3 ends; say what happens after a stop.
+- **Status:** partly resolved — end rule fixed (`T-139…:210`); the `workflow_dispatch` trigger cannot be dispatched off the default branch, carried as CR-110.
+
+### CR-108 — "Test target" in the every-target check is undefined
+- **Severity:** minor · **Refs:** C001-T-139, C001-T-140, C001-NFR-015
+- **Evidence:** `T-139…:176`; `60-test-plan.md:430`; `T-140…:120`; `nfr002_latency.rs:354`.
+- **Suggested fix:** every target that `cargo test --workspace --all-targets` runs (lib, bins, integration tests, examples, benches), compared with the two steps' selection and printed.
+- **Status:** resolved — `T-139…:208`; `60-test-plan.md:430`.
+
+### CR-109 — Earlier history keeps "step 2 done" and the old counted-run commit without a superseded mark
+- **Severity:** minor · **Refs:** C001-T-139, C001-T-144, C001-M-07
+- **Evidence:** `10-strategy.md:318`, `:326`, `:330`, `:719`; `40-work-breakdown.md:742-743`; `handoff.md:469-471`.
+- **Suggested fix:** mark in place "(superseded by §4.8: step 2 runs again since Round 26; the counted-run commit is the restoring commit since Round 27)".
+- **Status:** resolved — `10-strategy.md:319-320`, `:327`, `:331`, `:725-726`; `40-work-breakdown.md:744-745`; `60-test-plan.md:2272`.
+
+### Rubric
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 | pass: TR-06 490/490 |
+| plan | P2 | CR-103, CR-107, CR-108 |
+| plan | P3 | CR-103; otherwise pass: acyclic, 203 person-days, 44.5 days |
+| plan | P4 | pass: TR-08 1089/1089; §8 and §11 item 89 match |
+| plan | P5 | CR-103 (C001-RISK-021 overclaims) |
+| plan | P6 | pass; C001-RB-001 unchanged |
+| plan | P7 | pass: CI configuration only |
+| re-review | Rounds 25 to 28 applied exactly | CR-104, CR-105, CR-106 |
+| re-review | History marked superseded | CR-109 |
+
+### Why no further findings
+No `implements`, `verified_by` or test case changed; every `depends_on` naming C001-T-139 to C001-T-144 checked; C001-RISK-021 and C001-RISK-034 carry the new triggers; blocking-leg definition, `test-windows-cli` evidence rule, restoring commit, stop rule and C001-T-139 states read the same across the hand-off, task files, §3, §4.8, §7, §8, risks, rollout and observability, except CR-104 and CR-109.
+
+### G3 readiness
+Not ready until CR-103 to CR-109 are fixed.
+
+## Revision re-review — D-055 reorder (2026-12-07)
+
+*Written by the conductor from the critic's report (the critic run could not write its draft file); scope, checks, findings and wording are the critic's, condensed; statuses and the post-fix check are the conductor's.*
+
+**Scope.** Focused re-review of the 20-plan revision for D-055: 20-plan questions-log Round 24 (Q-d055-01 option A, Q-d055evidence-01 "First all-green run", Q-oracleroute-01 "CI route"). Tasks C001-T-093, C001-T-094, C001-T-096, C001-T-139 to C001-T-144 and, through their links, C001-T-095, C001-T-098, C001-T-099; `handoff.md` rules "Schema copies", "CLI session additions", "Defects D-052, D-053 and D-054", "D-055 order and evidence", the C001-M-07 gate row, ordered list items 125 to 134; `10-strategy.md` §2, §3, §4.6, §4.7, §6; `40-work-breakdown.md`; `70-risks.md` (C001-RISK-021, C001-RISK-034); `75-rollout.md`; `00-index.md`; `60-test-plan.md` §7, §8. Read as built: `git show` a48f47a, 8107426, a85f0ac, 5edbe6c, 875fd5e, 9da6ea8; `.github/workflows/ci.yml`, `oracle.yml`; `crates/oxigent-cli/tests/args.rs`, `src/help.rs`; `scripts/ci/signature-sheets/`.
+
+**Checks run (critic).** Lint 0/0/0; trace TR-06 490/490, TR-07 144/144, TR-08 1089/1089, acyclic. Only `depends_on` of C001-T-139, C001-T-142, C001-T-143, C001-T-144 changed. Critical path recomputed 43.5 days (C001-T-137 → C001-T-142/T-143 → C001-T-144 → C001-T-098 → C001-T-099 → C001-T-101; C001-T-139 ends day 42). a85f0ac is the first task commit after G3 eb99d12; 5edbe6c holds the D-054 driver work; `oracle.yml` is `workflow_dispatch` only, pins Claude Code 2.1.332 and rg 14.1.1, reads the secret in its "Run" step only.
+
+**Decisions applied.** Q-d055-01, Q-d055evidence-01 and Q-oracleroute-01 applied as worded. Planner additions: edge C001-T-144 → C001-T-139 — necessary consequence of option A, but task-level, so it also put steps 1 to 3 after C001-T-144 (root of CR-97, CR-98); start-before-done of C001-T-141 on C001-T-140 and of C001-T-142 on C001-T-140/T-141 — necessary; of C001-T-143 — overreach (CR-99).
+
+**Green-CI reachability (mandatory check).** `args.rs` help test: the only difference is the `--list-sessions` line (`oxigent-cli.md:30` vs `help.rs:20-21`), covered by C001-T-142's `help.rs` Target; the same test runs in `test`, `msrv`, `coverage`. `doc`: the six items of 9da6ea8 are all C001-T-140 Targets; no allow-list entry to remove. `metadata`: green since a85f0ac. A rule-abiding sequence (C001-T-140 → C001-T-141 → C001-T-142 → run R → C001-T-143 → C001-T-144 → counted runs) reaches green for every open C001-M-07 task, unless a hidden Linux/macOS failure of C001-T-139 step 1 (CR-97) or a recurring hang (CR-98) occurs. No commit rule freezes the branch in a way that blocks the order.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 2 | 4 |
+
+### CR-97 — C001-T-139 step 1 has no Linux or macOS evidence, and no rule lets it be fixed before C001-T-144
+- **Severity:** major · **Refs:** C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-144, C001-M-07
+- **Evidence:** `T-139…:184` (self-tests on Linux, macOS and Windows); a48f47a "green on Windows from PowerShell", self-tests without `cfg` gate (`crates/oxigent-it/tests/cli_harness.rs:448-449`, `:479-480`, `:502-503`); `handoff.md:468`, `:485`, `:420`; `T-139…:9`, `:121-122`; `T-144…:114`; `ci.yml:103` (no `--no-fail-fast` on Linux/macOS).
+- **Why it matters:** run R after C001-T-142 is step 1's first Linux/macOS run; a failure there can be fixed only by C001-T-139, which may commit only after C001-T-144, which needs run R: the D-055 cycle again.
+- **Status:** resolved — early-commit case (a), `handoff.md:477-479`, `T-139…:60-61`, `T-142…:52-54` (verified by the critic's next re-review, above).
+
+### CR-98 — A hang that recurs during C001-T-140 to C001-T-144 re-creates the cycle, and the hang rule takes over hangs of the running task's own tests
+- **Severity:** major · **Refs:** C001-T-139, C001-T-142, C001-T-143, C001-T-144, C001-RISK-021
+- **Evidence:** `T-139…:49-54`, `:119-120`; `handoff.md:498`, `:681-682`; `T-143…:83-84`, `:107`, `:109`.
+- **Why it matters:** a recurring hang leaves no all-green run, and steps 2 and 3 of C001-T-139 sit after C001-T-144; a timeout of the running task's own new test is filed under D-052 and voids "not reproduced".
+- **Status:** resolved — early-commit case (b), own-failure rule and Windows CLI job, `handoff.md:479-486`, `:544-547`; leftovers carried as CR-103 and CR-106.
+
+### CR-99 — "Start before done" reaches further than option A forces, and the task files credit it to P-01
+- **Severity:** minor · **Refs:** C001-T-143, C001-T-142, C001-T-141, C001-T-140, C001-T-093, C001-T-094
+- **Evidence:** `handoff.md:486-487`, `:490`, `:494-496`; `T-142…:131`, `:173`; `T-143…:116`.
+- **Suggested fix:** limit point 3 to C001-T-141 (on C001-T-140) and C001-T-142 (on both); restore "C001-T-140 and C001-T-141 done" in C001-T-143's Preconditions; cite "consequence of Q-d055-01, option A"; state that C001-T-093 and C001-T-094's place before C001-T-140 is not a wait.
+- **Status:** resolved — `handoff.md:504-505`, `:511-512`; `T-143…:128-129`; `T-141…:96-97`.
+
+### CR-100 — Two records keep the old counted-run commit and the old not-reproduced condition
+- **Severity:** minor · **Refs:** C001-M-07, C001-T-139
+- **Evidence:** `60-test-plan.md:766`; `10-strategy.md:105`; `75-rollout.md:212-213` vs `handoff.md:425`.
+- **Suggested fix:** §8 C001-M-07 row names the counted-run commit (with a §11 item); rollout adds "nor in any CI run of C001-T-140 to C001-T-144".
+- **Status:** resolved — `60-test-plan.md:799` (§8 row) and §11 item 88; `75-rollout.md` aligned.
+
+### CR-101 — C001-T-096 "may finish before" the session tasks, but no run before C001-T-142 lands can carry its done report
+- **Severity:** minor · **Refs:** C001-T-096, C001-TS-01015, C001-M-07
+- **Evidence:** `handoff.md:467`, `:497-498`, `:547`; `T-096…:65`, `:89`.
+- **Suggested fix:** operator runs and their commits may come before or after the session tasks; the done report names the first all-green run after its last commit.
+- **Status:** resolved — `handoff.md:441-442`; `T-096…:250`.
+
+### CR-102 — D-055 has no closing rule, and C001-T-139 has no state while it waits for C001-T-144
+- **Severity:** minor · **Refs:** C001-T-139, C001-M-07
+- **Evidence:** `handoff.md:416`, `:464-499`, `:537`, `:718`; `75-rollout.md:216`; `T-139…:8`, `:16`, `:61`, `:120`.
+- **Suggested fix:** closing rule per Q-d055close-01 (Round 25, "At this G3 approval"); name D-055 in the gate row and the rollout defect line; state C001-T-139's status until C001-T-144 is done and commit its move to `in-progress` before the first counted attempt.
+- **Status:** resolved — closing rule `handoff.md:517-518`; gate row `:626`; `75-rollout.md:231-233`; C001-T-139 status `T-139…:78-84`.
+
+### Rubric
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 | pass: no `implements` changed; TR-06 490/490 |
+| plan | P2 | CR-97, CR-101 |
+| plan | P3 | CR-97, CR-98, CR-99; TR-11 acyclic; 43.5 days |
+| plan | P4 | CR-100; TR-08 1089/1089 |
+| plan | P5 | pass: C001-RISK-021, C001-RISK-034 |
+| plan | P6 | CR-100, CR-102; C001-RB-001: pass |
+| plan | P7 | pass: no crate or mechanism decision |
+
+### Why no further findings
+Order and evidence changed only; `implements`, `verified_by` and test cases unchanged; every `depends_on` naming C001-T-139 to C001-T-144 checked against the list and the work breakdown; the remaining cycles run through the CI state (CR-97, CR-98), not the graph; the oracle route adds no workflow step.
+
+### G3 readiness
+Not ready until CR-97 to CR-102 are fixed. (Post-fix: all resolved; see the section above.)
 
 ## Revision re-review — CLI session additions, D-052, D-053, D-054 (2026-12-07)
 

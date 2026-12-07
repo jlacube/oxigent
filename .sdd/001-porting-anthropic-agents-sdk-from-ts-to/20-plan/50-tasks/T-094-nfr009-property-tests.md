@@ -35,6 +35,18 @@ keep failing seeds as regression cases.
   - C001-TS-01090 as revised at G2 (065fd8e): the panic hook does not count the "boom" handler's
     own panic (Q-panichook-01), and the `max_turns` 0 row expects the typed configuration error at
     build with 0 panics (Q-maxturnszero-01).
+- **Evidence under D-055 (Q-d055evidence-01, 20-plan questions-log Round 24, "First all-green
+  run"):** `nfr009_props` passed on Windows (run 47702667716), but since spec G2 9da6ea8 every test
+  leg is red on the `args.rs` help test until C001-T-142 lands, and on Linux and macOS cargo stops
+  before `oxigent-it`. The task stays in the list order before C001-T-140 and is reported `done`
+  in the first `ci` run after C001-T-142 lands in which every leg is green and its tests passed on
+  Linux, macOS and Windows, recorded by run ID; no dedicated run is needed. No run with a red leg
+  counts as its evidence (`handoff.md`, rule "D-055 order and evidence (20-plan questions-log
+  Round 24)"). While D-052 is open, "every leg" means every blocking leg, not the job
+  `test-windows-cli`; this task's tests are no `cli_*` targets, so they stay in the blocking legs
+  (Q-d052windows-01, Round 27; `handoff.md`, rule "D-052 recurrence and the Windows CLI job", point
+  4). Its place before C001-T-140 is not a wait: C001-T-140 starts without this task's `done`
+  report (rule "D-055 order and evidence", point 2; critic CR-99).
 - **DoD:** C001-DOD-024.
 
 ## Targets
@@ -61,4 +73,5 @@ keep failing seeds as regression cases.
 ## Done when
 
 - [ ] 10 000 cases per input kind run with 0 panics and the kept seeds pass (C001-DOD-024)
+- [ ] The `done` report names, by run ID, the first `ci` run after C001-T-142 lands in which every leg is green and this task's tests passed on Linux, macOS and Windows (Q-d055evidence-01)
 - [ ] Progress reported

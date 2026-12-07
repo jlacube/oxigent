@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: todo
-depends_on: [C001-T-078, C001-T-081, C001-T-082, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-139, C001-T-140, C001-T-141]
+depends_on: [C001-T-078, C001-T-081, C001-T-082, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-140, C001-T-141]
 implements: [C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-NFR-011]
 satisfies_ac: []
 verified_by: [C001-TS-1336, C001-TS-1337, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1378, C001-TS-1380, C001-TS-1382]
@@ -34,13 +34,35 @@ trust question, takes no lock, writes no file and never reads standard input.
 - **Schema copy (`handoff.md`, rule "Schema copies"):** the revision adds
   `10-spec/50-interfaces/cli-session-list.schema.json`, and the `metadata` job's check
   (`scripts/ci/check_schemas.py`) fails while `schemas/v1/` has no byte-identical copy. The revised
-  spec is committed (9da6ea8), so the `metadata` job fails from that commit on. Step 1 of this
-  task, the copy, is therefore the first commit on the branch after G3 approves this plan
-  revision, before any other commit (C001-T-093, C001-T-094 and C001-T-096 included), although
-  C001-T-139, C001-T-140 and C001-T-141 are not done then. That commit is the one exception to the
-  list rule of `handoff.md` (critic CR-90): it carries this task's ID, and the task stays `todo`
-  after it. The task is reported `in-progress` only when step 2 starts, in list order, and its
-  `done` report names the step 1 commit in its note.
+  spec is committed (9da6ea8), so the `metadata` job failed from that commit on. Step 1 of this
+  task, the copy, was committed in a85f0ac, after G3 (eb99d12) and before every other task commit
+  (C001-T-093's a0fad27 and C001-T-096's 45c76b2 came after it), although C001-T-140 and
+  C001-T-141 were not done then. That commit is the one exception to the list rule of `handoff.md`
+  (critic CR-90): it carries this task's ID, and the task stays `todo` after it. The task is
+  reported `in-progress` only when step 2 starts, in list order, and its `done` report names
+  a85f0ac in its note.
+- **D-055 (Q-d055-01, 20-plan questions-log Round 24, option A):** since spec G2 9da6ea8 the help
+  test `crates/oxigent-cli/tests/args.rs` › `help_text_matches_the_synopsis_of_c001_if_004` is red
+  on every test leg, because the IF-004 synopsis gained `--list-sessions`; it turns green with the
+  usage text of this task (`help.rs`). Until then cargo stops at `args.rs` on Linux and macOS, so
+  `oxigent-it` never runs there. This task therefore no longer waits for C001-T-139: it relies on
+  C001-T-139 step 1 (built in a48f47a, green on Windows) for the hang reports and `--no-fail-fast`
+  on both Windows test steps, and on C001-T-139's Windows CLI job; C001-T-139 step 4 (its
+  restoring commit and counted runs) comes after C001-T-144. The first `ci` run after this task
+  lands is run R, the first Linux and macOS run of C001-T-139 step 1; a failure of that step-1
+  code there is fixed by C001-T-139 at once, under its own ID. A timeout is this task's own
+  failure, fixed under its ID and not added to D-052, when it occurs in a test that this task
+  added, or when its hang report points to this task's own changes; a timeout in a test of a done
+  task whose change here is an assertion only stays D-052 evidence (Q-t139early-01, Round 25,
+  "added"; critic CR-106; `handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 4,
+  "Own failure").
+- **Windows evidence while D-052 is open (Q-d052windows-01, 20-plan questions-log Round 27;
+  `handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 4):**
+  `cli_list_sessions.rs` is a `cli_*` target, so the blocking Windows leg of `test` skips it. Its
+  Windows evidence is a green attempt of `test-windows-cli` on this task's commit, by "run ID /
+  attempt". A hung attempt there is recorded as D-052 evidence and rerun. `listing_ts_1371` and
+  the parse-step and listing module tests are unit tests of `oxigent-cli` and stay in the blocking
+  leg. Run R and the all-green run mean the blocking legs.
 - **Placement:** every part the scenarios need is in the closure: `list_sessions` and its
   reads-only guarantees (C001-T-140, C001-T-141), the flag parser and usage errors (C001-T-078),
   the `json` and JSON-lines renderers (C001-T-081), the escape (C001-T-082), the line-based
@@ -48,7 +70,8 @@ trust question, takes no lock, writes no file and never reads standard input.
   C001-TS-1365 shows absent (C001-T-086), the continue flag of C001-TS-1358, the warning sink and
   the exit codes (C001-T-087), the canonical `<home>` and the default "OK" answer (C001-T-137),
   the transcript-writing helper (C001-T-140), the file-tree snapshot with file modes and the
-  inotify lock watch (C001-T-141) and a Windows harness that does not hang (C001-T-139).
+  inotify lock watch (C001-T-141), and the hang reports and `--no-fail-fast` of C001-T-139 step 1
+  with its Windows CLI job (D-055 bullet above).
 - **Listing route before standard input is touched (C001-IF-004 "Session list" item 3: standard
   input is never read; spec critic, "Downstream (20-plan)"):** today `main` runs
   `check_environment` right after the parse step, and that function reads a non-terminal standard
@@ -117,17 +140,24 @@ trust question, takes no lock, writes no file and never reads standard input.
 ## Preconditions
 
 - For step 1 only: the spec revision of 10-spec questions-log Rounds 48 to 52 and this plan
-  revision are approved (G2, G3). Step 1 is the first commit on the branch after G3 (rule
-  "Schema copies"), before the dependencies below are done.
-- For steps 2 to 6: C001-T-139, C001-T-140 and C001-T-141 done; the earlier-milestone tasks of
-  `depends_on` done.
+  revision are approved (G2, G3). Step 1 is done (a85f0ac; rule "Schema copies").
+- For steps 2 to 6 (a consequence of Q-d055-01, option A, 20-plan questions-log Round 24; critic
+  CR-99): C001-T-140 and C001-T-141 have all their commits on the branch, and their tests pass
+  locally on the implementer's platform and in every CI leg that reaches them (the Windows legs
+  while `args.rs` is red). Their `done` reports wait for the first all-green `ci` run after this
+  task lands (`handoff.md`, rule "D-055 order and evidence (20-plan questions-log Round 24)",
+  points 2 and 3), so this task cannot wait for them. This start rule waives no red leg: no task,
+  this one included, is reported `done` on a run with a red leg.
+- C001-T-139 step 1 built (a48f47a), its Windows CLI job in place and its steps 2 and 3 ended
+  (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 2); the earlier-milestone
+  tasks of `depends_on` done.
 
 ## Step outline (no production code)
 
-1. **Schema copy.** Copy `cli-session-list.schema.json` into `schemas/v1/` byte for byte and run
-   `python3 scripts/ci/check_schemas.py`; commit it alone, with this task's ID, as the first commit
-   on the branch after G3 approves this plan revision. Leave the task `todo`: it is reported
-   `in-progress` when step 2 starts, in list order (Intent, "Schema copy").
+1. **Schema copy (done, a85f0ac).** Copy `cli-session-list.schema.json` into `schemas/v1/` byte
+   for byte and run `python3 scripts/ci/check_schemas.py`; commit it alone, with this task's ID, as
+   the first task commit after G3. Leave the task `todo`: it is reported `in-progress` when step 2
+   starts, in list order (Intent, "Schema copy").
 2. Write the tests of the 24 scenarios and of the NFR-011 runs first, with the CAP-12 setup
    (canonical `<home>`, the mock with the default "OK" answer, the transcript-writing helper of
    C001-T-140 under `<home>/.oxigent`, the snapshot and the inotify helper of C001-T-141); record
@@ -140,9 +170,9 @@ trust question, takes no lock, writes no file and never reads standard input.
    unit tests.
 5. Add the signal handling of a listing in `sessions.rs` or the listing route of `main.rs`, through
    the existing `SignalSource`, with its module tests.
-6. Run every CLI test file on Linux, macOS and Windows and the `nogitbash_` CLI tests in
-   `test-windows-no-gitbash`; C001-TS-1380 and the mode-0000 row on Linux and macOS;
-   C001-TS-1382 on Linux.
+6. Run every CLI test file on Linux, macOS and Windows (on Windows in `test-windows-cli` while
+   D-052 is open) and the `nogitbash_` CLI tests in `test-windows-no-gitbash`; C001-TS-1380 and the
+   mode-0000 row on Linux and macOS; C001-TS-1382 on Linux.
 
 ## Verification
 
@@ -150,11 +180,13 @@ trust question, takes no lock, writes no file and never reads standard input.
 - `cargo test -p oxigent-cli sessions`
 - `cargo test -p oxigent-cli args`
 - `cargo test -p oxigent-it --test cli_list_sessions`
-- The `test` job runs every `cli_*.rs` file green on the three platforms
+- The `test` job runs every `cli_*.rs` file green on Linux and macOS, and `test-windows-cli` on Windows while D-052 is open (the Windows leg of `test` after C001-T-139 restores it)
 
 ## Done when
 
-- [ ] `schemas/v1/cli-session-list.schema.json` is byte-identical to the spec file and the `metadata` job passes, from the first commit after G3 on; the `done` report names that commit
+- [ ] `schemas/v1/cli-session-list.schema.json` is byte-identical to the spec file and the `metadata` job passes, from a85f0ac on; the `done` report names a85f0ac
+- [ ] `args.rs` › `help_text_matches_the_synopsis_of_c001_if_004` passes on Linux, macOS and Windows, and the `done` report names a `ci` run, by run ID, in which every blocking leg is green (`handoff.md`, rules "D-055 order and evidence", point 4, and "D-052 recurrence and the Windows CLI job", point 4)
+- [ ] The `done` report names, by "run ID / attempt", a green attempt of `test-windows-cli` on the same commit as the Windows evidence of `cli_list_sessions.rs` (Q-d052windows-01)
 - [ ] The scenarios of `verified_by` pass on Linux, macOS and Windows through the binary, C001-TS-1380 (standard error compared as a whole line) and the `@unix` row of C001-TS-1368 on Linux and macOS, C001-TS-1382 on Linux with no `IN_OPEN` of a `.lock` file recorded, and C001-TS-1371 as a unit test of the listing module (C001-DOD-012)
 - [ ] The listing route branches off before standard input is read: C001-TS-1342 ends without reading the endless pipe, and C001-TS-1337 and C001-TS-1365 exit without input
 - [ ] Every session-list record of C001-TS-1336, C001-TS-1361 and C001-TS-1378 and of the two NFR-011 listing runs validates against C001-IF-016, and the schema report counts them (C001-DOD-026)
