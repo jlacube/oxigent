@@ -1,0 +1,60 @@
+# TEMPORARY (C001-T-139 step 2, D-052; Q-d052recur-01): repeats the full Windows test step as the
+# `test` job ran it before the split of the Windows CLI job: every target, cli_* included, from
+# PowerShell, with --no-fail-fast and the default number of test threads, in identical parallel
+# jobs. Each job keeps its hang reports and its test report as artifacts.
+# Trigger: only a push to the milestone branch that changes this file (a workflow off the default
+# branch cannot be dispatched; route of f4e23e7), or a re-run of such a run. Removed in a commit of
+# C001-T-139 when step 3 ends, so no counted-run commit holds it.
+name: d052-repro
+
+on:
+  push:
+    branches: [c001-m-07-hardening]
+    paths: [.github/workflows/d052-repro.yml]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+
+jobs:
+  full-windows-step:
+    name: full Windows test step (${{ matrix.copy }})
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2, 3, 4, 5]
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Runner conditions
+        run: |
+          Write-Output "image: $env:ImageOS $env:ImageVersion; runner: $env:RUNNER_NAME"
+          Write-Output "logical processors: $([Environment]::ProcessorCount)"
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber, FreePhysicalMemory | Format-List
+      - name: cargo test --workspace --all-targets (Windows, from PowerShell, as before the split)
+        run: |
+          Write-Output "cargo test started from $($PSVersionTable.PSEdition) PowerShell $($PSVersionTable.PSVersion)"
+          cargo test --workspace --all-targets --no-fail-fast --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Processes left after the step
+        if: always()
+        run: Get-Process | Where-Object { $_.ProcessName -match 'oxigent|cli_|mock|conhost|OpenConsole|bash' } | Format-Table Id, ProcessName, StartTime, CPU -AutoSize
+      - name: Keep the hang reports and the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: d052-repro-attempt${{ github.run_attempt }}-${{ matrix.copy }}
+          path: |
+            target/cli-hang/
+            test-report.txt
+          if-no-files-found: ignore
