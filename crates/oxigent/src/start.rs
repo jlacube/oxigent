@@ -1500,14 +1500,13 @@ struct HelperHook {
 }
 
 impl HelperHook {
-    async fn run(&self) -> Result<(), String> {
+    /// Obtains the key under a child of the turn's token `cancel`, so that an interrupt of the
+    /// turn or a cancel of the query or session stops the run (C001-REQ-0243; C001-T-145).
+    async fn run(&self, cancel: &tokio_util::sync::CancellationToken) -> Result<(), String> {
         if self.obtained.load(std::sync::atomic::Ordering::SeqCst) {
             return Ok(());
         }
-        let key = self
-            .helper
-            .obtain(&tokio_util::sync::CancellationToken::new())
-            .await?;
+        let key = self.helper.obtain(&cancel.child_token()).await?;
         self.client.use_key(&key)?;
         self.obtained
             .store(true, std::sync::atomic::Ordering::SeqCst);
@@ -1522,12 +1521,17 @@ struct TurnHooks {
 }
 
 impl TurnStart for TurnHooks {
-    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>> {
+    fn turn_start(
+        &self,
+        first: bool,
+        cancel: &tokio_util::sync::CancellationToken,
+    ) -> BoxFuture<'static, Result<(), String>> {
         let helper = self.helper.clone();
-        let reload = self.reload.as_ref().map(|r| r.turn_start(first));
+        let reload = self.reload.as_ref().map(|r| r.turn_start(first, cancel));
+        let cancel = cancel.clone();
         Box::pin(async move {
             if let Some(helper) = helper {
-                helper.run().await?;
+                helper.run(&cancel).await?;
             }
             match reload {
                 Some(reload) => reload.await,
@@ -1610,7 +1614,11 @@ impl Reload {
 struct ReloadHook(Arc<Reload>);
 
 impl TurnStart for ReloadHook {
-    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>> {
+    fn turn_start(
+        &self,
+        first: bool,
+        _cancel: &tokio_util::sync::CancellationToken,
+    ) -> BoxFuture<'static, Result<(), String>> {
         if first {
             // The query start read the files just now.
             return Box::pin(std::future::ready(Ok(())));

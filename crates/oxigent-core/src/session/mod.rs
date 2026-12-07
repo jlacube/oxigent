@@ -147,7 +147,13 @@ pub struct Resumed {
 /// text, sends no request, and leaves the session open (C001-REQ-0240).
 pub trait TurnStart: Send + Sync {
     /// Runs before the turn's first request; `first` is true for the session's first turn.
-    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>>;
+    /// `cancel` is the turn's token: an interrupt of the turn or a cancel of the session cancels
+    /// it, and the work it starts stops with it (C001-REQ-0243; C001-T-145).
+    fn turn_start(
+        &self,
+        first: bool,
+        cancel: &CancellationToken,
+    ) -> BoxFuture<'static, Result<(), String>>;
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -553,8 +559,14 @@ impl Session {
         self.turns_started += 1;
         // C001-REQ-1014: the refill count starts again in each turn.
         self.refills = 0;
+        // The turn's token exists and is registered from the start of its setup, so that an
+        // interrupt during the setup reaches the key helper's run (C001-REQ-0243; C001-T-145).
+        let turn_cancel = self.cancel.child_token();
+        if let Some(pending) = &self.pending {
+            pending.begin_turn(turn_cancel.clone());
+        }
         let setup = match &self.spec.turn_start {
-            Some(hook) => hook.turn_start(self.turns_started == 1).await,
+            Some(hook) => hook.turn_start(self.turns_started == 1, &turn_cancel).await,
             _ => Ok(()),
         };
         // The transcript is created at the first turn's setup (C001-REQ-0901; D-017).
@@ -593,10 +605,6 @@ impl Session {
                     Ok(()) => {
                         self.conversation
                             .push(json!({"role": "user", "content": content}));
-                        let turn_cancel = self.cancel.child_token();
-                        if let Some(pending) = &self.pending {
-                            pending.begin_turn(turn_cancel.clone());
-                        }
                         self.request(&mut stats, &turn_cancel).await?
                     }
                 }
