@@ -8,3 +8,7 @@ with the cost that side reported. Edit by hand only to correct a row, with a not
 
 | Date (UTC) | Runner | Scenario | Side | Model | Input tokens | Output tokens | Cost (USD) |
 |---|---|---|---|---|---|---|---|
+| 2026-12-07 11:18 | oracle | C001-TS-01015 | sdk | claude-haiku-5-5 | 2277 | 16 | 0.0003 |
+| 2026-12-07 11:18 | oracle | C001-TS-01015 | oracle | claude-haiku-5-5 | 80757 | 64 | 0.0044 |
+| 2026-12-07 12:35 | oracle | C001-TS-01015 | sdk | claude-haiku-5-5 | 2277 | 16 | 0.0003 |
+| 2026-12-07 12:35 | oracle | C001-TS-01015 | oracle | claude-haiku-5-5 | 80832 | 64 | 0.0044 |

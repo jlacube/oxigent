@@ -19,8 +19,8 @@
   "compare": ["subtype", "terminal_reason", "stop_reason"],
   "notes": "D-054 (Q-d054-01, Q-d054-02): the gateway sets max_tokens 16 and removes thinking in every model request of both sides. Then also: any assistant-message error the oracle reports (for example max_output_tokens, C001-REQ-0107 open item F-07) is recorded as a match or a parity note from the transcripts.",
   "expected_tokens": {
-    "sdk": {"input": 100000, "output": 8000},
-    "oracle": {"input": 100000, "output": 8000}
+    "sdk": {"input": 80832, "output": 64},
+    "oracle": {"input": 80832, "output": 64}
   },
-  "expected_tokens_measured": false
+  "expected_tokens_measured": true
 }
