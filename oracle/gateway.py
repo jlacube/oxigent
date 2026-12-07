@@ -126,7 +126,10 @@ class Gateway:
         self.upstream = urllib.parse.urlsplit(upstream)
         self.script = list(script or [])
         self.lock = threading.Lock()
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
+        #: Requests being handled; `records` waits for 0 (see there).
+        self.in_flight = 0
+        self.idle = threading.Condition()
+        self.server =ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
@@ -161,7 +164,16 @@ class Gateway:
         return {"status": 500, "json": {"type": "error", "error": {
             "type": "api_error", "message": "oracle gateway: end of script"}}}
 
-    def records(self) -> list[dict[str, Any]]:
+    def records(self, timeout: float = 30.0) -> list[dict[str, Any]]:
+        """The records so far, once no request is being handled (at most `timeout` seconds).
+
+        A client may stop reading before a response ends, for example on an HTTP error status,
+        and its side may exit while the gateway still reads upstream and writes the record; the
+        wait keeps that record from being missed.
+        """
+        with self.idle:
+            if not self.idle.wait_for(lambda: self.in_flight == 0, timeout):
+                raise TimeoutError(f"oracle gateway: {self.in_flight} request(s) still in flight")
         if not self.record.exists():
             return []
         return [json.loads(l) for l in self.record.read_text(encoding="utf-8").splitlines() if l]
@@ -182,7 +194,17 @@ class Gateway:
                 self.handle_any("GET")
 
             def handle_any(self, method: str) -> None:
-                length = int(self.headers.get("content-length") or 0)
+                with gateway.idle:
+                    gateway.in_flight += 1
+                try:
+                    self.handle_counted(method)
+                finally:
+                    with gateway.idle:
+                        gateway.in_flight -= 1
+                        gateway.idle.notify_all()
+
+            def handle_counted(self, method: str) -> None:
+                length =int(self.headers.get("content-length") or 0)
                 body = self.rfile.read(length) if length else b""
                 note = None
                 if (

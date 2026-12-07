@@ -174,6 +174,10 @@ class StubUpstream:
                 self.send_header("content-type", kind)
                 self.send_header("content-length", str(len(data)))
                 self.end_headers()
+                if answer.get("delay"):  # the body comes this many seconds after the headers
+                    self.wfile.flush()
+                    import time
+                    time.sleep(answer["delay"])
                 self.wfile.write(data)
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -268,6 +272,22 @@ class RewriteModeTest(unittest.TestCase):
             self.assertIn("thinking", faults[1])
         finally:
             stub.close()
+
+    def test_records_wait_for_a_response_the_client_left_early(self) -> None:
+        # The client returns on the 400 status line; the upstream body comes 0.5 s later, and
+        # the record is written only then. records() must still hold it (CI run 47804466407).
+        stub = StubUpstream([{"status": 400, "json": {"type": "error"}, "delay": 0.5}])
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                with Gateway(Path(tmp) / "r.jsonl", "forward", stub.url) as gw:
+                    status = post(gw.base_url, "/v1/messages", {"max_tokens": 1, "messages": []})
+                    records = gw.records()
+        finally:
+            stub.close()
+        self.assertEqual(status, 400)
+        self.assertEqual(len(records), 1, records)
+        self.assertEqual(records[0]["status"], 400)
+        self.assertEqual(records[0]["response_body"], {"type": "error"})
 
     def test_the_prompt_request_must_reach_the_required_stop_reason(self) -> None:
         prompt = "Write a 500-word essay about rivers"
