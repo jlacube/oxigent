@@ -68,11 +68,18 @@ One JSON file per scenario, `oracle/drivers/<scenario>.json`:
 | `env_remove` | Environment variables removed on both sides (for example `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` for a key-helper scenario) |
 | `setup` | Optional per-side setup hook under `oracle/`, run as `python <hook> <side> <copy>` on the fresh copy before the invocation; it also checks what it set (for example modification times) |
 | `gateway` | `forward` (real API) or `canned`; a canned driver gives `canned_script: {"sdk": [...], "oracle": [...]}` and runs with a dummy key |
+| `max_tokens_cap` | Optional positive number (forwarding only; D-054). The gateway then runs in its **rewrite mode** for both sides: every `POST /v1/messages` body gets `max_tokens` set to the cap (a lower value too) and loses its top-level `thinking` field, whatever its type; other fields and endpoints (`count_tokens` included) are unchanged, and the record holds the received and forwarded values. After each side, the runner checks that every model request was forwarded with the cap and without `thinking`; a miss is a **harness failure**: the run stops, no outcome is recorded, and the driver runs again once the fault is fixed (CR-93). Never set a cap through one side's environment |
+| `required_stop_reason` | Optional stop reason the side's **prompt request** must reach: the last model request whose last user message is the driver's `prompt`. Other requests do not count. A side whose prompt request is missing, answered with an HTTP error or with another stop reason gives "precondition not reached" with its gateway record (CR-130, CR-93) |
 | `needed_tool_call` | The tool call the scenario needs, `{"name", "input_contains"}`, or `null`. The runner checks each side's transcript for it and retries that side up to `retries` times (default 2); still missing, the outcome is "precondition not reached", neither a match nor a defect, recorded in the parity notes with the transcripts |
 | `decisions` | The approval probe's answers: tool name to `allow` or `deny`, `*` as the default |
 | `compare` | The result fields compared (default `subtype`, `terminal_reason`, `stop_reason`) |
 | `expected_tokens` | Expected input and output tokens of one dispatch per side, used by the estimate. **A new driver is seeded with 100 000 input and 8 000 output tokens per side**, deliberately high so that the estimate errs towards stopping. **After the driver's first real dispatch, the runner replaces it with the measured counts** (the larger side's input and output tokens) and sets `expected_tokens_measured`; the report records the change |
 | `blocked_by` | A defect that keeps the driver from being dispatched (a dry run still estimates it) |
+
+After each side, the runner applies its checks in this order: the forwarding checks of the rewrite
+mode (harness failure on a miss), the needed tool call (retries, then "precondition not reached"),
+the prompt request's required stop reason ("precondition not reached" on a miss), and then the
+outcome comparison.
 | `notes` | Free text: parts of the scenario's Then that a reviewer checks in the transcripts |
 
 The run directory of each dispatch (`target/oracle-reports/run-*/`) keeps each side's transcript

@@ -18,6 +18,14 @@ Two modes:
   ``{"status": 200, "sse": [[event, data], ...]}`` or ``{"status": 4xx, "json": {...}}``. A
   request past the end of the script gets status 500 with an "end of script" error.
 
+Rewrite mode (D-054; Q-d054-01, Q-d054-02): with a ``max_tokens_cap`` in forwarding mode, the
+gateway replaces the ``max_tokens`` of every ``POST /v1/messages`` body of either side with the cap
+(a lower value too, so both sides send the same) and removes its top-level ``thinking`` field,
+whatever its type, before it forwards it. Every other field and every other endpoint
+(``/v1/messages/count_tokens`` included) is unchanged. The record of such a request holds the
+forwarded body as ``request_body`` and ``rewrite: {"received_max_tokens", "forwarded_max_tokens",
+"thinking_removed"}``. The cap does not apply in canned mode.
+
 Run as a module: ``python oracle/gateway.py --mode canned --script s.json --record r.jsonl``;
 it prints ``LISTENING <port>`` once ready.
 """
@@ -71,6 +79,24 @@ def parsed(body: bytes) -> Any:
         return body.decode("utf-8", errors="replace")
 
 
+def is_model_request(method: str, path: str) -> bool:
+    """A Messages API model request: ``POST /v1/messages``, not ``count_tokens``."""
+    return method == "POST" and urllib.parse.urlsplit(path).path.rstrip("/") == "/v1/messages"
+
+
+def rewrite(body: bytes, cap: int) -> tuple[bytes, dict[str, Any]]:
+    """The body with `max_tokens` set to `cap` and `thinking` removed, and what changed."""
+    value = json.loads(body.decode("utf-8"))
+    note = {
+        "received_max_tokens": value.get("max_tokens"),
+        "forwarded_max_tokens": cap,
+        "thinking_removed": "thinking" in value,
+    }
+    value["max_tokens"] = cap
+    value.pop("thinking", None)
+    return json.dumps(value).encode("utf-8"), note
+
+
 def sse_bytes(events: list[list[Any]]) -> bytes:
     return b"".join(
         f"event: {event}\ndata: {json.dumps(data)}\n\n".encode("utf-8") for event, data in events
@@ -86,11 +112,17 @@ class Gateway:
         mode: str = "forward",
         upstream: str = "https://api.anthropic.com",
         script: list[dict[str, Any]] | None = None,
+        max_tokens_cap: int | None = None,
     ) -> None:
         if mode not in ("forward", "canned"):
             raise ValueError(f"unknown gateway mode {mode!r}")
+        if max_tokens_cap is not None and max_tokens_cap < 1:
+            raise ValueError("the max_tokens cap is a positive number")
         self.record = record
         self.mode = mode
+        self.max_tokens_cap = max_tokens_cap
+        #: Test fault injection only: forward model requests without the rewrite.
+        self.skip_rewrite = False
         self.upstream = urllib.parse.urlsplit(upstream)
         self.script = list(script or [])
         self.lock = threading.Lock()
@@ -152,12 +184,22 @@ class Gateway:
             def handle_any(self, method: str) -> None:
                 length = int(self.headers.get("content-length") or 0)
                 body = self.rfile.read(length) if length else b""
+                note = None
+                if (
+                    gateway.mode == "forward"
+                    and gateway.max_tokens_cap is not None
+                    and is_model_request(method, self.path)
+                    and not gateway.skip_rewrite
+                ):
+                    body, note = rewrite(body, gateway.max_tokens_cap)
                 entry: dict[str, Any] = {
                     "method": method,
                     "path": self.path,
                     "request_headers": recorded_headers(self.headers),
                     "request_body": parsed(body),
                 }
+                if note is not None:
+                    entry["rewrite"] = note
                 if gateway.mode == "canned":
                     status, headers, chunks = self.canned()
                 else:
@@ -168,15 +210,26 @@ class Gateway:
                 self.send_header("transfer-encoding", "chunked")
                 self.end_headers()
                 received = bytearray()
+                client_open = True
                 for chunk in chunks:
                     received.extend(chunk)
-                    self.wfile.write(f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n")
-                    self.wfile.flush()
-                self.wfile.write(b"0\r\n\r\n")
+                    if client_open:
+                        try:
+                            self.wfile.write(f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n")
+                            self.wfile.flush()
+                        except OSError:
+                            client_open = False  # keep reading upstream, so the record is whole
                 entry["status"] = status
                 entry["response_headers"] = {name.lower(): "<redacted>" for name, _ in headers}
                 entry["response_body"] = parsed(bytes(received))
+                # Recorded before the response ends, so a reader that saw the end sees the record.
                 gateway.write(entry)
+                if client_open:
+                    try:
+                        self.wfile.write(b"0\r\n\r\n")
+                        self.wfile.flush()
+                    except OSError:
+                        pass
 
             def canned(self) -> tuple[int, list[tuple[str, str]], list[bytes]]:
                 answer = gateway.next_canned()
@@ -217,9 +270,10 @@ def main() -> int:
     parser.add_argument("--record", type=Path, required=True)
     parser.add_argument("--script", type=Path)
     parser.add_argument("--upstream", default="https://api.anthropic.com")
+    parser.add_argument("--max-tokens-cap", type=int)
     args = parser.parse_args()
     script = json.loads(args.script.read_text(encoding="utf-8")) if args.script else None
-    gateway = Gateway(args.record, args.mode, args.upstream, script).start()
+    gateway = Gateway(args.record, args.mode, args.upstream, script, args.max_tokens_cap).start()
     print(f"LISTENING {gateway.port}", flush=True)
     try:
         gateway.thread.join()

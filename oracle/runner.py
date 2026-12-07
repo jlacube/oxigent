@@ -58,6 +58,85 @@ class CeilingReached(Exception):
     pass
 
 
+class HarnessFailure(Exception):
+    """A model request forwarded without the cap or with `thinking` (CR-93): the run stops and
+    records no outcome; the fault is fixed and the driver runs again."""
+
+
+def forwarding_faults(records: list[dict[str, Any]], cap: int | None) -> list[str]:
+    """The model requests of a side not forwarded with the cap and without `thinking`."""
+    if cap is None:
+        return []
+    from gateway import is_model_request  # noqa: PLC0415
+
+    faults = []
+    for i, record in enumerate(records):
+        if not is_model_request(record.get("method", ""), record.get("path", "")):
+            continue
+        body = record.get("request_body")
+        if not isinstance(body, dict):
+            faults.append(f"request {i}: body is not JSON")
+            continue
+        if body.get("max_tokens") != cap:
+            faults.append(f"request {i}: forwarded max_tokens {body.get('max_tokens')!r}, cap {cap}")
+        if "thinking" in body:
+            faults.append(f"request {i}: forwarded with thinking {body['thinking']!r}")
+    return faults
+
+
+def last_user_text(body: dict[str, Any]) -> str | None:
+    users = [m for m in body.get("messages", []) if m.get("role") == "user"]
+    if not users:
+        return None
+    content = users[-1].get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(b.get("text", "") for b in content if b.get("type") == "text")
+    return None
+
+
+def response_stop_reason(record: dict[str, Any]) -> str | None:
+    """The stop reason of a recorded response; None for an HTTP error or no stop reason."""
+    if record.get("status") != 200:
+        return None
+    body = record.get("response_body")
+    if isinstance(body, dict):
+        return body.get("stop_reason")
+    reason = None
+    for line in (body or "").splitlines() if isinstance(body, str) else []:
+        if line.startswith("data: "):
+            try:
+                data = json.loads(line[6:])
+            except json.JSONDecodeError:
+                continue
+            if data.get("type") == "message_delta":
+                reason = (data.get("delta") or {}).get("stop_reason") or reason
+    return reason
+
+
+def prompt_precondition(records: list[dict[str, Any]], prompt: str, required: str | None) -> str | None:
+    """Why the prompt request of a side misses the required stop reason, or None when it reaches
+    it (CR-130, CR-93): the last model request whose last user message is the prompt."""
+    if required is None:
+        return None
+    from gateway import is_model_request  # noqa: PLC0415
+
+    prompt_requests = [
+        r for r in records
+        if is_model_request(r.get("method", ""), r.get("path", ""))
+        and isinstance(r.get("request_body"), dict)
+        and (last_user_text(r["request_body"]) or "").strip() == prompt.strip()
+    ]
+    if not prompt_requests:
+        return "no prompt request recorded"
+    last = prompt_requests[-1]
+    reason = response_stop_reason(last)
+    if reason != required:
+        return f"prompt request answered with HTTP {last.get('status')}, stop reason {reason!r}; required {required!r}"
+    return None
+
+
 def load_driver(scenario: str) -> dict[str, Any]:
     path = DRIVERS / f"{scenario}.json"
     driver = json.loads(path.read_text(encoding="utf-8"))
@@ -67,6 +146,11 @@ def load_driver(scenario: str) -> dict[str, Any]:
     driver.setdefault("decisions", {"*": "allow"})
     driver.setdefault("gateway", "forward")
     driver.setdefault("compare", ["subtype", "terminal_reason", "stop_reason"])
+    cap = driver.get("max_tokens_cap")
+    if cap is not None and (not isinstance(cap, int) or cap < 1):
+        raise ValueError(f"{path}: max_tokens_cap is a positive number")
+    if cap is not None and driver["gateway"] != "forward":
+        raise ValueError(f"{path}: max_tokens_cap applies in forwarding mode only")
     return driver
 
 
@@ -231,13 +315,16 @@ def dispatch_side(side: str, driver: dict[str, Any], ctx: dict[str, Any], attemp
         if not decision.allowed:
             raise CeilingReached(decision.line())
     if ctx["dry_run"]:
-        return [], (0, 0), 0.0
+        return [], (0, 0), 0.0, [], None
     work = ctx["work"] / f"{driver['scenario']}-{side}-{attempt}"
     work.mkdir(parents=True)
     repo = fresh_copy(driver, work, side)
     record = work / "gateway.jsonl"
     script = driver.get("canned_script", {}).get(side) if driver["gateway"] == "canned" else None
-    with Gateway(record, driver["gateway"], script=script) as gateway:
+    gateway = Gateway(record, driver["gateway"], ctx.get("upstream", "https://api.anthropic.com"),
+                      script, driver.get("max_tokens_cap"))
+    gateway.skip_rewrite = ctx.get("inject_skip_rewrite", False)  # test fault injection only
+    with gateway:
         env = side_env(driver, gateway.base_url, work / "home")
         if side == "sdk":
             run = run_sdk(driver, ctx["sdk_bin"], repo, work, env)
@@ -255,7 +342,7 @@ def dispatch_side(side: str, driver: dict[str, Any], ctx: dict[str, Any], attemp
     if driver["gateway"] == "forward":
         budget.append("oracle", driver["scenario"], side, driver["model"], tokens[0], tokens[1],
                       spent, ctx["ledger"])
-    return msgs, tokens, spent
+    return msgs, tokens, spent, records, record
 
 
 def run_driver(driver: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
@@ -266,10 +353,15 @@ def run_driver(driver: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     for side in SIDES:
         reached = False
         for attempt in range(1, driver["retries"] + 2):
-            msgs, tokens, spent = dispatch_side(side, driver, ctx, attempt)
+            msgs, tokens, spent, records, record = dispatch_side(side, driver, ctx, attempt)
             measured[side] = tokens
             outcome["sides"].setdefault(side, []).append(
-                {"attempt": attempt, "tokens": tokens, "cost_usd": round(spent, 6)})
+                {"attempt": attempt, "tokens": tokens, "cost_usd": round(spent, 6),
+                 "gateway_record": str(record) if record else None})
+            # 1. Forwarding checks of the rewrite mode: a miss is a harness failure (CR-93).
+            faults = forwarding_faults(records, driver.get("max_tokens_cap"))
+            if faults:
+                raise HarnessFailure(f"{driver['scenario']} {side}: " + "; ".join(faults))
             if ctx["dry_run"] or has_call(msgs, driver.get("needed_tool_call")):
                 reached = True
                 finals[side] = result_of(msgs) or {}
@@ -278,6 +370,14 @@ def run_driver(driver: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
             outcome["outcome"] = "precondition not reached"
             outcome["detail"] = f"{side}: no {driver['needed_tool_call']} after {driver['retries']} retries"
             return outcome
+        # 2. The prompt request's required stop reason (CR-130, CR-93).
+        if not ctx["dry_run"]:
+            why = prompt_precondition(records, driver["prompt"], driver.get("required_stop_reason"))
+            if why:
+                outcome["outcome"] = "precondition not reached"
+                outcome["detail"] = f"{side}: {why}"
+                outcome["gateway_record"] = str(record)
+                return outcome
     if ctx["dry_run"]:
         outcome["outcome"] = "dry run"
         return outcome
@@ -335,6 +435,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rg", default=os.environ.get("ORACLE_RG", "rg"))
     parser.add_argument("--ledger", type=Path, default=budget.LEDGER)
     parser.add_argument("--ceiling", type=float, default=budget.CEILING_USD)
+    parser.add_argument("--upstream", default="https://api.anthropic.com",
+                        help="the API the gateway forwards to (a local stub in self-tests)")
     args = parser.parse_args(argv)
 
     if args.grep_golden:
@@ -352,7 +454,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("name a scenario, --all or --grep-golden")
     drivers = [load_driver(s) for s in scenarios]
     ctx: dict[str, Any] = {"dry_run": args.dry_run, "ledger": args.ledger, "ceiling": args.ceiling,
-                           "claude": args.claude, "sdk_bin": args.sdk_bin, "log": []}
+                           "claude": args.claude, "sdk_bin": args.sdk_bin, "log": [],
+                           "upstream": args.upstream}
     budget.ensure_ledger(args.ledger)
     REPORTS.mkdir(parents=True, exist_ok=True)
     if not args.dry_run:
@@ -382,6 +485,10 @@ def main(argv: list[str] | None = None) -> int:
         except CeilingReached as reason:
             stopped = str(reason)
             break
+        except HarnessFailure as fault:
+            # No outcome is recorded for this driver; it runs again once the fault is fixed.
+            stopped = f"harness failure: {fault}"
+            break
         remaining.remove(driver["scenario"])
     if ctx["dry_run"]:
         shutil.rmtree(ctx["work"], ignore_errors=True)
@@ -390,6 +497,9 @@ def main(argv: list[str] | None = None) -> int:
         print(line)
     for outcome in outcomes:
         print(f"{outcome['scenario']}: {outcome['outcome']}")
+    if stopped and stopped.startswith("harness failure"):
+        print(f"stopped: {stopped}; no outcome recorded for it; partial report {path}")
+        return 5
     if stopped:
         print(f"stopped by the ceiling: {stopped}; partial report {path}")
         return 4

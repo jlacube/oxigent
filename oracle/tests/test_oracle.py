@@ -145,6 +145,168 @@ class ApprovalProbeTest(unittest.TestCase):
                              [("Bash", "deny"), ("Read", "allow")])
 
 
+class StubUpstream:
+    """A local stand-in for the Messages API: records each body it receives and answers from a
+    script (no key, no network beyond loopback)."""
+
+    def __init__(self, script: list[dict]) -> None:
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+
+        self.received: list[tuple[str, dict]] = []
+        self.script = list(script)
+        stub = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_: object) -> None:
+                pass
+
+            def do_POST(self) -> None:  # noqa: N802
+                body = self.rfile.read(int(self.headers.get("content-length") or 0))
+                stub.received.append((self.path, json.loads(body or b"{}")))
+                answer = stub.script.pop(0) if stub.script else {"status": 500, "json": {}}
+                if "sse" in answer:
+                    from gateway import sse_bytes
+                    data, kind = sse_bytes(answer["sse"]), "text/event-stream"
+                else:
+                    data, kind = json.dumps(answer.get("json", {})).encode(), "application/json"
+                self.send_response(answer.get("status", 200))
+                self.send_header("content-type", kind)
+                self.send_header("content-length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def post(url: str, path: str, body: dict) -> int:
+    request = urllib.request.Request(url + path, data=json.dumps(body).encode(), method="POST",
+                                     headers={"content-type": "application/json",
+                                              "x-api-key": DUMMY_KEY})
+    try:
+        with urllib.request.urlopen(request) as response:
+            response.read()
+            return response.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+def with_stop(reason: str) -> dict:
+    answer = text_answer("x")
+    answer["sse"][4][1]["delta"]["stop_reason"] = reason
+    return answer
+
+
+class RewriteModeTest(unittest.TestCase):
+    """D-054 (Q-d054-01, Q-d054-02) against a local stub upstream."""
+
+    def test_cap_and_thinking_removal_on_model_requests_only(self) -> None:
+        stub = StubUpstream([text_answer("a")] * 4 + [{"status": 200, "json": {"input_tokens": 3}}])
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                record = Path(tmp) / "r.jsonl"
+                with Gateway(record, "forward", stub.url, max_tokens_cap=16) as gateway:
+                    base = {"model": "claude-haiku-5-5", "metadata": {"user_id": "u"},
+                            "messages": [{"role": "user", "content": "hi"}]}
+                    post(gateway.base_url, "/v1/messages", {**base, "max_tokens": 32000})
+                    post(gateway.base_url, "/v1/messages", {**base, "max_tokens": 8})
+                    post(gateway.base_url, "/v1/messages", {**base, "max_tokens": 32000,
+                         "thinking": {"type": "enabled", "budget_tokens": 1024}})
+                    post(gateway.base_url, "/v1/messages?beta=true", {**base, "max_tokens": 4096,
+                         "thinking": {"type": "adaptive"}})
+                    post(gateway.base_url, "/v1/messages/count_tokens",
+                         {**base, "thinking": {"type": "adaptive"}})
+                    records = gateway.records()
+            sent = [body for _, body in stub.received]
+            self.assertEqual([b.get("max_tokens") for b in sent[:4]], [16, 16, 16, 16])
+            self.assertTrue(all("thinking" not in b for b in sent[:4]))
+            for body in sent[:4]:
+                self.assertEqual(body["metadata"], {"user_id": "u"})
+                self.assertEqual(body["messages"], base["messages"])
+                self.assertEqual(body["model"], "claude-haiku-5-5")
+            # count_tokens is not a model request: forwarded unchanged.
+            self.assertEqual(stub.received[4][0], "/v1/messages/count_tokens")
+            self.assertEqual(sent[4]["thinking"], {"type": "adaptive"})
+            self.assertNotIn("max_tokens", sent[4])
+            notes = [r.get("rewrite") for r in records]
+            self.assertEqual(notes[0], {"received_max_tokens": 32000, "forwarded_max_tokens": 16,
+                                        "thinking_removed": False})
+            self.assertEqual(notes[1]["received_max_tokens"], 8)
+            self.assertTrue(notes[2]["thinking_removed"] and notes[3]["thinking_removed"])
+            self.assertIsNone(notes[4])
+            self.assertEqual(runner.forwarding_faults(records, 16), [])
+        finally:
+            stub.close()
+
+    def test_the_cap_does_not_apply_in_canned_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp) / "r.jsonl"
+            with Gateway(record, "canned", script=[text_answer("a")], max_tokens_cap=16) as gateway:
+                post(gateway.base_url, "/v1/messages", {"max_tokens": 32000,
+                     "thinking": {"type": "adaptive"}, "messages": []})
+                entry = gateway.records()[0]
+            self.assertNotIn("rewrite", entry)
+            self.assertEqual(entry["request_body"]["max_tokens"], 32000)
+
+    def test_a_request_forwarded_without_the_rewrite_is_a_harness_failure(self) -> None:
+        stub = StubUpstream([text_answer("a")])
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                with Gateway(Path(tmp) / "r.jsonl", "forward", stub.url, max_tokens_cap=16) as gw:
+                    gw.skip_rewrite = True  # injected test fault
+                    post(gw.base_url, "/v1/messages", {"max_tokens": 32000,
+                         "thinking": {"type": "adaptive"}, "messages": []})
+                    faults = runner.forwarding_faults(gw.records(), 16)
+            self.assertEqual(len(faults), 2, faults)
+            self.assertIn("max_tokens 32000", faults[0])
+            self.assertIn("thinking", faults[1])
+        finally:
+            stub.close()
+
+    def test_the_prompt_request_must_reach_the_required_stop_reason(self) -> None:
+        prompt = "Write a 500-word essay about rivers"
+        cases = [
+            # (answers to [other request, prompt request], expected precondition miss)
+            ([with_stop("max_tokens"), {"status": 400, "json": {"type": "error"}}], "HTTP 400"),
+            ([with_stop("max_tokens"), with_stop("end_turn")], "'end_turn'"),
+            ([with_stop("end_turn"), with_stop("max_tokens")], None),
+        ]
+        for answers, expected in cases:
+            stub = StubUpstream(answers)
+            try:
+                with tempfile.TemporaryDirectory() as tmp:
+                    with Gateway(Path(tmp) / "r.jsonl", "forward", stub.url,
+                                 max_tokens_cap=16) as gw:
+                        post(gw.base_url, "/v1/messages", {"max_tokens": 1, "messages": [
+                            {"role": "user", "content": "a warm-up request"}]})
+                        post(gw.base_url, "/v1/messages", {"max_tokens": 1, "messages": [
+                            {"role": "user", "content": [{"type": "text", "text": prompt}]}]})
+                        records = gw.records()
+            finally:
+                stub.close()
+            why = runner.prompt_precondition(records, prompt, "max_tokens")
+            if expected is None:
+                self.assertIsNone(why)
+            else:
+                self.assertIn(expected, why)
+        self.assertEqual(runner.prompt_precondition([], prompt, "max_tokens"),
+                         "no prompt request recorded")
+        self.assertIsNone(runner.prompt_precondition([], prompt, None))
+
+    def test_the_ts_01015_driver_uses_the_gateway_cap(self) -> None:
+        driver = runner.load_driver("C001-TS-01015")
+        self.assertEqual(driver["max_tokens_cap"], 16)
+        self.assertEqual(driver["required_stop_reason"], "max_tokens")
+        self.assertNotIn("blocked_by", driver)
+        self.assertNotIn("CLAUDE_CODE_MAX_OUTPUT_TOKENS", json.dumps(driver.get("oracle_env", {})))
+
+
 SDK_BIN = runner.ROOT / "target" / "release" / "examples" / (
     "oracle_sdk_side.exe" if os.name == "nt" else "oracle_sdk_side")
 
@@ -174,6 +336,38 @@ class SdkSideTest(unittest.TestCase):
             entry = json.loads(text.splitlines()[0])
             self.assertEqual(entry["request_headers"]["x-api-key"], fingerprint("sk-ant-dummy-oracle"))
             self.assertEqual(runner.usage_of([entry]), (12, 16))
+
+    def run_capped(self, answers: list[dict], inject_fault: bool = False):
+        """run_driver on a capped copy of the C001-TS-01015 driver, the gateway forwarding to a
+        stub; the SDK side runs first, so these cases end before the oracle side."""
+        stub = StubUpstream(answers)
+        driver = runner.load_driver("C001-TS-01015")
+        driver["_path"] = "unused"  # never saved: these runs end before the comparison
+        os.environ["ANTHROPIC_API_KEY"] = "sk-ant-dummy-stub"
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                ctx = {"dry_run": False, "ledger": Path(tmp) / "ledger.md", "ceiling": 80.0,
+                       "work": Path(tmp), "sdk_bin": SDK_BIN, "claude": "claude", "log": [],
+                       "upstream": stub.url, "inject_skip_rewrite": inject_fault}
+                return runner.run_driver(driver, ctx), stub.received
+        finally:
+            del os.environ["ANTHROPIC_API_KEY"]
+            stub.close()
+
+    def test_the_sdk_side_reaches_the_api_with_the_cap_and_without_thinking(self) -> None:
+        outcome, received = self.run_capped([{"status": 400, "json": {"type": "error",
+            "error": {"type": "invalid_request_error", "message": "stub"}}}])
+        self.assertTrue(received)
+        self.assertTrue(all(body["max_tokens"] == 16 and "thinking" not in body
+                            for path, body in received if path.startswith("/v1/messages")))
+        # An HTTP 400 on the prompt request: precondition not reached, never a match.
+        self.assertEqual(outcome["outcome"], "precondition not reached")
+        self.assertIn("HTTP 400", outcome["detail"])
+
+    def test_an_injected_rewrite_fault_stops_the_run_with_no_outcome(self) -> None:
+        with self.assertRaises(runner.HarnessFailure) as caught:
+            self.run_capped([with_stop("max_tokens")], inject_fault=True)
+        self.assertIn("forwarded max_tokens", str(caught.exception))
 
 
 if __name__ == "__main__":
