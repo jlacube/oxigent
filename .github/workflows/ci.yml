@@ -111,7 +111,10 @@ jobs:
           Write-Output "cargo test started from $($PSVersionTable.PSEdition) PowerShell $($PSVersionTable.PSVersion)"
           # --no-fail-fast (C001-T-139, D-052): a failing test binary no longer stops the later
           # ones, so every binary leaves Windows evidence; the step still fails on any failure.
-          cargo test --workspace --all-targets --no-fail-fast --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
+          # While D-052 is open (Q-d052windows-01), every target of --workspace --all-targets
+          # except the cli_* test targets of oxigent-it, which test-windows-cli runs; the script
+          # prints both lists and fails when a target is in neither (every-target check).
+          python scripts/ci/windows_cli_split.py blocking --no-fail-fast --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Keep the CLI hang reports (C001-T-139, D-052)
         if: failure() && runner.os == 'Windows'
@@ -152,6 +155,36 @@ jobs:
         with:
           name: test-report-${{ matrix.os }}
           path: test-report.txt
+
+  test-windows-cli:
+    # C001-T-139 (D-052, Q-d052windows-01): while D-052 is open, the cli_* test targets of
+    # oxigent-it run here on Windows instead of in the blocking Windows step of `test`, so a hang
+    # of them never blocks a merge. Removed by the restoring commit of C001-T-139 step 4.
+    name: test-windows-cli
+    if: github.event_name != 'schedule'
+    runs-on: windows-latest
+    continue-on-error: true
+    defaults:
+      run:
+        # C001-ADR-011 rule 5: the CLI harness targets deliver Ctrl+C, so cargo test starts from
+        # PowerShell, never from Git Bash.
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo test, cli_* targets of oxigent-it (Windows, from PowerShell)
+        run: |
+          Write-Output "cargo test started from $($PSVersionTable.PSEdition) PowerShell $($PSVersionTable.PSVersion)"
+          python scripts/ci/windows_cli_split.py cli --no-fail-fast --features oxigent-model/mock,oxigent-model/test-connector
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Keep the CLI hang reports (C001-T-139, D-052)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-hang-report-cli
+          path: target/cli-hang/
+          if-no-files-found: ignore
 
   test-windows-no-gitbash:
     name: test-windows-no-gitbash
