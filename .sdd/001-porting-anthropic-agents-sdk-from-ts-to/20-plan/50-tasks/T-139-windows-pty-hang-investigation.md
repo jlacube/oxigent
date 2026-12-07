@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: blocked
 depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144]
 implements: [C001-REQ-0819, C001-REQ-1215, C001-NFR-015]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0823, C001-TS-1237]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-021, C001-RISK-027]
 estimate: L
-report: { commit: null, completed_at: null, notes: "Windows CLI job (first commit), then steps 2 and 3 within the one-day time box (Q-d052recur-01); D-052 evidence: ci 47769870441 / 1 on main (cli_trust TS-0823, no hang report)" }
+report: { commit: null, completed_at: null, notes: "D-052 reproduced in d052-repro 47854825460 / 1 (TS-0823, TS-1237, hang reports); 2 hangs in 50 jobs under CPU load, 0 in 39 without; T-093 orphan step hangs fixed in a0c7b87; blocked: D-057 outside cause (MSYS2 console master thread of the Bash tool's Git Bash on the CLI's console); P-01 rules how CI treats it (step 5); step 1 and test-windows-cli stay; repro workflow and diagnostic removed in 5828a83" }
 ---
 
 # C001-T-139 — Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)
