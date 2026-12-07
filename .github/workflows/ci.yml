@@ -406,8 +406,12 @@ jobs:
       - name: nfr008_kill (C001-TC-096)
         # The 200-run kill-injection loop is the ignored test (sweep SW-B-10); its report goes to
         # target/nfr-reports/kill-injection-report/ (C001-DOD-023).
+        # !cancelled() (C001-T-093, Q-d052blocking-01): a D-052 hang in the Windows CLI runs of
+        # nfr002_latency no longer skips this loop and the next one.
+        if: ${{ !cancelled() }}
         run: cargo test --release -p oxigent-it --test nfr008_kill -- --ignored --nocapture
       - name: ts_0906 kill and resume, 200 runs (C001-TC-070)
+        if: ${{ !cancelled() }}
         run: cargo test --release -p oxigent-it --test resume -- --ignored --exact ts_0906_nfr_loop_killed_process_keeps_every_completed_record_200_runs --nocapture
       - uses: actions/upload-artifact@v4
         if: always()
