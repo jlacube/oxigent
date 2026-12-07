@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-07T09:25:08Z",
+  "generated_at": "2026-12-07T09:25:24Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -587,9 +587,9 @@
           "summary": "Plan-order deadlock after spec G2 9da6ea8: the revised IF-004 synopsis (--list-sessions) fails args.rs help_text_matches_the_synopsis_of_c001_if_004 and the doc job fails on missing oxigent::Exchange/RecordedToolCall (PR run 47740478931); every test leg is red and cargo stops before oxigent-it, so T-093 (D-053) and T-094 get no Linux/macOS evidence, and T-139's counted runs need green Windows legs that only T-142/T-140 can restore, while T-142 depends on T-139",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-07",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Plan G3 8b155b3 (20-plan Rounds 24-29: Q-d055-01 option A, Q-d055evidence-01, Q-oracleroute-01, Q-t139early-01, Q-d055close-01, Q-d052recur-01, Q-d052windows-01, Q-d052order-01, Q-d052blocking-01): T-140..T-144 before T-139's counted runs; evidence on the first all-green run after T-142; T-139 early commits allowed; Windows cli_* tests in the non-blocking test-windows-cli job while D-052 is open",
+          "closed_at": "2026-12-07"
         }
       ],
       "waivers": []
