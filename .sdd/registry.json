@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-07T12:29:58Z",
+  "generated_at": "2026-12-07T12:44:52Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -577,9 +577,9 @@
           "summary": "TS-01015 Given 'the SDK uses a maximum of 16 output tokens' cannot be set up: no SDK option, CLI flag or variable sets max_tokens (messages-api-usage.md: always the model table's max_output_tokens); Claude Code has CLAUDE_CODE_MAX_OUTPUT_TOKENS. Options: gateway rewrites max_tokens to 16 on both sides (driver-format change), or a new max-output-tokens option (scope change). Blocks the TS-01015 driver of C001-T-096 only",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-06",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Closing condition of C001-T-096 (Gateway rewrite mode: the driver of C001-TS-01015 has run with the cap and its outcome is recorded) met: oracle run 47821321013 (P-01 approved re-dispatch, cnd-0005), every model request of both sides forwarded with max_tokens 16 and without thinking; outcome parity note recorded in docs/parity-notes.md by 186506c (impl-0004).",
+          "closed_at": "2026-12-07"
         },
         {
           "id": "D-055",
