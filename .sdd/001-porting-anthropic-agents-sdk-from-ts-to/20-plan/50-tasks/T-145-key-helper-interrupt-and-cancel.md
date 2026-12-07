@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-030, C001-T-049, C001-T-050]
 implements: [C001-REQ-0243]
 satisfies_ac: [C001-AC-0243.1]
@@ -13,7 +13,7 @@ verified_by: [C001-TS-02101, C001-TS-02102, C001-TS-02103, C001-TC-123]
 components: [C001-COMP-003, C001-COMP-010, C001-COMP-014, C001-COMP-016]
 risk_refs: [C001-RISK-020]
 estimate: M
-report: { commit: null, completed_at: null, notes: "blocked: waits for the conductor's answer on impl-0030: TS-02102 and TS-02103 row 2 fail on Linux and macOS (ci 47937266020) because oxigent-model retry.rs drops the send holding the helper rerun on cancel; the fix is outside the Targets" }
+report: { commit: bea2bce, completed_at: 2026-12-08, notes: "commits d7dad5d bea2bce (retry.rs, Q-t145retry-01); red first 4/7 (TS-02101 x3, TS-02103 query row); TS-02102 x2 and TS-02103 session row passed before the change on Windows (the rerun's token, as the task expected) but failed on Linux and macOS until bea2bce; done run ci 47943301759 / 1 on 39befd0 all green (Linux, macOS, Windows, coverage, msrv, semver)" }
 ---
 
 # C001-T-145 — Key helper: an interrupt or cancel ends the run and its process tree
