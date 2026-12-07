@@ -30,7 +30,7 @@ flowchart LR
 | P-03 user, scripts | Run the `oxigent` binary (C001-IF-004 to C001-IF-006, C001-IF-016) | Terminal prompts on standard error only |
 | Anthropic Messages API | Agent-loop, summary and secondary requests (C001-IF-014) | Base URL configured by the user; rustls only (C001-CON-05, C001-NFR-004) |
 | Web hosts | WebFetch page requests | Only after approval (C001-INV-14, C001-NFR-006) |
-| Shells | Bash tool commands, key helper; on Windows the session query that prints the Git Bash `HOME` and mount table (C001-IF-011 §8) | Process trees terminated on stop (C001-REQ-0518) |
+| Shells | Bash tool commands, key helper; on Windows the session query that prints the Git Bash `HOME` and mount table (C001-IF-011 §8) | Process trees terminated on stop (C001-REQ-0518; C001-REQ-0243 for key-helper runs); on Windows, no process of a tree attached to the console of the runtime process (C001-REQ-0532, C001-REQ-0242, C001-REQ-0775; C001-IF-012 §9 "Console on Windows") |
 | Project files | Settings and CLAUDE.md read | Never written (C001-INV-12) |
 | Storage directory | Own settings, trust, saved permissions, transcripts, spill files (C001-IF-010) | Owner-only modes, atomic replace (C001-CON-17) |
 | Claude Code CLI | None at run time; opt-in differential test oracle only | C001-CON-01 |
@@ -63,7 +63,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 - **Name:** Agent runtime (crate `oxigent-core`, session and turn engine)
 - **Status:** new
 - **Responsibility:** runs one session per tokio task: the turn state machine (C001-SPEC-STATES §1), message production and ordering, pending inputs, max-turns and budget limits, refusal fallback, interrupt, cancellation and drop, result messages, permission-denied messages and diagnostics dispatch; composes the other core components. Holds the session's secondary-request ledger (module `oxigent_core::session::ledger`), shared with the web tools of C001-COMP-013: it drains the usage they push into the run's usage and cost after each tool batch and at the end of the turn, numbers the turns so that a per-turn limit starts again in each turn, and records the model of the latest agent-loop request (C001-REQ-0627, C001-REQ-0624, C001-REQ-0626; Q-ratifycode-01, code `c50e7b1`).
-- **Realizes:** C001-REQ-0101, C001-REQ-0102, C001-REQ-0103, C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0107, C001-REQ-0108, C001-REQ-0109, C001-REQ-0110, C001-REQ-0111, C001-REQ-0112, C001-REQ-0113, C001-REQ-0114, C001-REQ-0115, C001-REQ-0119, C001-REQ-0120, C001-REQ-0121, C001-REQ-0124, C001-REQ-0125, C001-REQ-0126, C001-REQ-0127, C001-REQ-0128, C001-REQ-0131, C001-REQ-0132, C001-REQ-0133, C001-REQ-0134, C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0145, C001-REQ-0146, C001-REQ-0151, C001-REQ-0152, C001-REQ-0214, C001-REQ-0220, C001-REQ-0225, C001-REQ-0524, C001-REQ-0627, C001-REQ-0712, C001-REQ-0716, C001-REQ-0753, C001-REQ-0765, C001-REQ-0766, C001-REQ-0902, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-009
+- **Realizes:** C001-REQ-0101, C001-REQ-0102, C001-REQ-0103, C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0107, C001-REQ-0108, C001-REQ-0109, C001-REQ-0110, C001-REQ-0111, C001-REQ-0112, C001-REQ-0113, C001-REQ-0114, C001-REQ-0115, C001-REQ-0119, C001-REQ-0120, C001-REQ-0121, C001-REQ-0124, C001-REQ-0125, C001-REQ-0126, C001-REQ-0127, C001-REQ-0128, C001-REQ-0131, C001-REQ-0132, C001-REQ-0133, C001-REQ-0134, C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0145, C001-REQ-0146, C001-REQ-0151, C001-REQ-0152, C001-REQ-0214, C001-REQ-0220, C001-REQ-0225, C001-REQ-0243, C001-REQ-0524, C001-REQ-0627, C001-REQ-0712, C001-REQ-0716, C001-REQ-0753, C001-REQ-0765, C001-REQ-0766, C001-REQ-0902, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-009
 - **Interfaces:** C001-IF-003 (produces); C001-IF-001 through C001-COMP-014
 - **Depends on:** C001-COMP-001, C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-006, C001-COMP-007, C001-COMP-008, C001-COMP-009, C001-COMP-010
 - **Owned data:** Session runtime state, Turn, pending inputs, conversation, session totals, secondary-request ledger
@@ -125,9 +125,9 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-010 — Credential resolver
 - **Name:** Credential resolver (crate `oxigent-core`)
 - **Status:** new
-- **Responsibility:** selects the credential by the fixed precedence, runs and refreshes the key helper, reports the credential source, redacts secrets.
-- **Realizes:** C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-NFR-003
-- **Interfaces:** C001-IF-001 (§5), C001-IF-014 (§2)
+- **Responsibility:** selects the credential by the fixed precedence, runs and refreshes the key helper, reports the credential source, redacts secrets; stops a key-helper run in progress when the turn is interrupted or cancelled, through the tree stop of C001-COMP-016, and makes no further attempt (C001-REQ-0243; §6.2).
+- **Realizes:** C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-REQ-0242, C001-REQ-0243, C001-NFR-003
+- **Interfaces:** C001-IF-001 (§5), C001-IF-014 (§2), C001-IF-012 (§9 "Console on Windows", key-helper runs through C001-COMP-016)
 - **Depends on:** C001-COMP-002, C001-COMP-006, C001-COMP-016
 - **Owned data:** Credential, CredentialSource, key-helper state
 
@@ -144,7 +144,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 - **Name:** Bash tool (crate `oxigent-tools`)
 - **Status:** new
 - **Responsibility:** runs shell commands with timeouts, directory carry-over through a per-command directory report file named in `OXIGENT_CWD_FILE` and written by a fixed epilogue (the Windows path form under Git Bash), a start-directory check that resets a deleted directory with a notice and refuses the command with a `not_found` error result when the query's working directory is gone too (C001-IF-012 §9, C001-REQ-0531), environment overlay, exit-code classification and bounded output; reports single-file shell reads to the Edit tool; gives the tool framework, for each Bash permission check, the directory its next command starts in, from its shell state as the start-directory check would decide it at that time, so that the permission engine checks relative paths against the directory the shell runs in (C001-IF-011 §5 "Directory changes", item 1; defect D-026).
-- **Realizes:** C001-REQ-0322, C001-REQ-0323, C001-REQ-0431, C001-REQ-0501, C001-REQ-0502, C001-REQ-0503, C001-REQ-0504, C001-REQ-0505, C001-REQ-0506, C001-REQ-0507, C001-REQ-0508, C001-REQ-0509, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0514, C001-REQ-0515, C001-REQ-0516, C001-REQ-0517, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0525, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0531
+- **Realizes:** C001-REQ-0322, C001-REQ-0323, C001-REQ-0431, C001-REQ-0501, C001-REQ-0502, C001-REQ-0503, C001-REQ-0504, C001-REQ-0505, C001-REQ-0506, C001-REQ-0507, C001-REQ-0508, C001-REQ-0509, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0514, C001-REQ-0515, C001-REQ-0516, C001-REQ-0517, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0525, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0531, C001-REQ-0532
 - **Interfaces:** C001-IF-012, C001-IF-013
 - **Depends on:** C001-COMP-004, C001-COMP-016
 - **Owned data:** ShellState (current directory of the next command)
@@ -179,8 +179,8 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-016 — Process runner
 - **Name:** Process runner (crate `oxigent-core`)
 - **Status:** new
-- **Responsibility:** locates the shell (bash or zsh; Git Bash on Windows, never the WSL launcher), spawns commands in a process group or Job Object with empty standard input and the session environment overlay, and terminates whole process trees; used by the Bash tool and the key helper. On Windows it also runs the session query of C001-IF-011 §8 for the permission engine: once per session, at the first check that needs it, the located Git Bash, started with the session environment, without start-up files and with a fixed script of builtins that takes no model input, prints its `HOME` and its mount table, under a 10 000 ms limit in its own Job Object; an interrupted run is not kept (Q-gitbashmap-01, Q-tildehome-01).
-- **Realizes:** C001-REQ-0102, C001-REQ-0207, C001-REQ-0502, C001-REQ-0507, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0524, C001-REQ-0773, C001-REQ-0774, C001-NFR-002, C001-NFR-015
+- **Responsibility:** locates the shell (bash or zsh; Git Bash on Windows, never the WSL launcher), spawns commands in a process group or Job Object with empty standard input and the session environment overlay, and terminates whole process trees; used by the Bash tool and the key helper. On Windows it also runs the session query of C001-IF-011 §8 for the permission engine: once per session, at the first check that needs it, the located Git Bash, started with the session environment, without start-up files and with a fixed script of builtins that takes no model input, prints its `HOME` and its mount table, under a 10 000 ms limit in its own Job Object; an interrupted run is not kept (Q-gitbashmap-01, Q-tildehome-01). On Windows, every shell it starts, for a Bash command, a key-helper run or the session query, starts so that no process of its tree is attached to the console of the runtime process; the pipes, the Job Object and its assignment order stay as they are (C001-IF-012 §9 "Console on Windows"; defect D-057, Q-winconsole-01).
+- **Realizes:** C001-REQ-0102, C001-REQ-0207, C001-REQ-0242, C001-REQ-0243, C001-REQ-0502, C001-REQ-0507, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0524, C001-REQ-0532, C001-REQ-0773, C001-REQ-0774, C001-REQ-0775, C001-NFR-002, C001-NFR-015
 - **Interfaces:** C001-IF-012 (§9), C001-IF-011 (§8, session query)
 - **Depends on:** none
 - **Owned data:** shell location, process-group and Job Object handles, the session query run and its output until the permission engine takes it
@@ -992,6 +992,56 @@ the user's git files, and the drivers of that configuration that a `.gitattribut
 the forms that deny and ask rules still miss (`sh -c`, `eval`, `env -S`, `sudo`, absolute
 command paths, variables, aliases); and, in `bypassPermissions`, the unparseable commands and
 unresolvable targets that the mode approves with no rule checked against them.
+
+Settled in the revision opened on 2026-12-07 for defect D-057, the outside cause of defect D-052,
+applying P-01's answer in Round 53 of the 10-spec questions log (Q-winconsole-01, "All three"):
+
+- **Console on Windows: one rule in the process runner.** The Bash tool, the key helper and the
+  session query all start their Git Bash through C001-COMP-016
+  (`crates/oxigent-core/src/process/runner.rs` › `run`, called from `oxigent-tools`
+  `bash/mod.rs` and from `oxigent-core` `credential/helper.rs` and `permission/gitbash.rs`), so
+  the rule of C001-IF-012 §9 "Console on Windows" (C001-REQ-0532, C001-REQ-0242, C001-REQ-0775)
+  is one change there that every start gets; C001-COMP-012, C001-COMP-010 and the session query's
+  caller keep their calls. Not chosen: the rule in each caller, which three code paths would
+  repeat and a later caller could miss.
+- **Mechanism: candidate for a 20-plan ADR.** The requirements name the process creation flag
+  `CREATE_NO_WINDOW` as the expected mechanism and leave the choice to 20-plan; the G2 revise row
+  of 2026-12-07 in `change.md` names it too. Fit with C001-ADR-003, checked in the pinned
+  `process-wrap` 11.0.0 (`src/tokio/job_object.rs` › `JobObject::pre_spawn`,
+  `src/tokio/creation_flags.rs` › `CreationFlags`): the Job Object wrapper sets the creation
+  flags of the command itself, `CREATE_SUSPENDED` for the assignment plus the flags of a
+  `CreationFlags` wrapper, so a flag set directly on the inner command is replaced and has no
+  effect. The flag must go through the `CreationFlags` wrapper, which needs the crate's
+  `creation-flags` feature, not among the features pinned now (`tokio1`, `job-object`,
+  `kill-on-drop`, `process-group`; C001-T-003 outcome); the feature brings no new crate. Other
+  mechanisms the ADR can weigh: `DETACHED_PROCESS`, which leaves the shell with no console at all,
+  so what a console program it starts then gets depends on the MSYS2 runtime; a new console with
+  a hidden window, which needs the window show state of the start-up information, offered by
+  `std` only as an unstable API (to confirm in the ADR), hence `unsafe` code on stable Rust
+  (C001-CON-16); a pseudo console, the same or a new dependency. To verify on the
+  Windows runner with the pinned Git for Windows: that the job still empties when the tree ends,
+  also with the console host process that Windows starts for the shell's own console; that
+  C001-NFR-002 still holds; and the closing condition of D-057 and D-052, 100 Windows CLI jobs
+  under CPU load without a hang (Q-winconsole-02).
+
+Settled in the same revision, applying P-01's answer in Round 54 of the 10-spec questions log
+(Q-helperinterrupt-01, "Interrupt ends it"; critic CR-142):
+
+- **A key-helper run ends on the turn's interrupt and cancel signal.** C001-COMP-003 makes the
+  turn's signal exist from the start of setup and hands it, through the turn-start seam
+  (`crates/oxigent-core/src/session/mod.rs` › `TurnStart::turn_start`), to every key-helper run
+  of the turn; C001-COMP-010 runs the helper under it and C001-COMP-016 stops the tree as for a
+  Bash command (C001-REQ-0518), so the turn ends only after the tree is gone (C001-REQ-0243). Two
+  gaps in the code today: the setup hook runs before `Pending::begin_turn` registers the turn's
+  token, so `Client::interrupt` during setup returns at once (`session/pending.rs` ›
+  `Pending::interrupt`), and the facade's wiring runs the setup attempts under a fresh token that
+  nothing cancels (`crates/oxigent/src/start.rs` › `HelperHook::run`), which cancel does not
+  reach either. A setup run stopped this way ends the turn with `turn_setup_failed` and no further
+  attempt of C001-REQ-0210. The rerun of C001-REQ-0208 already runs under the request's token, a
+  child of the turn's (`SwappableClient::send`), so an interrupt there ends the turn with
+  `aborted_streaming` as during a response. Not chosen: a time limit on helper runs, which
+  overturns Q-helpertimeout-01; dropping the setup future, which relies on kill-on-drop and does
+  not wait for the tree to be gone before the turn ends.
 
 ## 7. Constraints
 See [constraints.md](constraints.md).

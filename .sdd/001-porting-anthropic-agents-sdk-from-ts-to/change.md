@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:c2d1418dc6160226cd989dbb7c0925a617f28fd7a9b85840b5574e00cfb2234b", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:2b16349ad74f76c15947625c24d09990cd48d3f283252a725aa1915f8efed046", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:31e9f3db7e783bd1dad0ac5a61dff9d1cc88cec42c1f222baae204f4fb7492b9", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:2b16349ad74f76c15947625c24d09990cd48d3f283252a725aa1915f8efed046", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -140,3 +140,5 @@ waivers: []
 | 2026-12-07 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-07 | G3 (plan) | **Revise** | "D-055 plan-order deadlock (P-01 Q-d055-01: session tasks T-140..T-144 before T-139 counted runs; Q-d055evidence-01: first all-green run after T-142 closes T-093, T-094, T-140, T-141; Q-oracleroute-01: CI route for the T-096 oracle run)" | none | unavailable |
 | 2026-12-07 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-07 | G2 (spec) | **Revise** | "D-057: start tool processes on Windows without the CLI's console (CREATE_NO_WINDOW)" | none | unavailable |
+| 2026-12-07 | G2 (spec) | **Approved** | "Approve" | none | unavailable |

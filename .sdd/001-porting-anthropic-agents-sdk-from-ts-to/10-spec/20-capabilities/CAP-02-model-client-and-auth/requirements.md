@@ -135,6 +135,22 @@ RC-06, RC-08, RK-10; format C001-IF-015, extended by Q-modeltable-01, defect D-0
 - **Priority:** Should
 - **Acceptance:** C001-AC-0210.1
 
+### C001-REQ-0242 — Keep key-helper runs off the console of the runtime process on Windows
+- **Pattern:** state-driven
+- **Statement:** WHILE the runtime runs on Windows, THE SDK SHALL start each run of the key helper so that no process of the run's process tree is attached to the console of the runtime process.
+- **Rationale:** Q-winconsole-01 (10-spec questions-log Round 53, "All three"): the rule that C001-REQ-0532 sets for Bash commands holds for every Git Bash start of the runtime, against defect D-057, the outside cause of defect D-052. The key helper runs through the shell of the Bash tool, Git Bash on Windows (C001-REQ-0207), so a run attached to that console can take a key typed while it runs. Every run is concerned: the first run of C001-REQ-0207, the reruns after HTTP 401 or 403 of C001-REQ-0208 and the attempts of C001-REQ-0210. Unchanged: the helper's environment (C001-REQ-0207), its standard output taken as the API key, and the slow-helper warning (C001-REQ-0209). A runtime process without a console meets the rule as it is, and a process of the run that attaches itself to that console through the Windows console API is outside the rule, as for C001-REQ-0532. A helper program that prompts at the console itself, for example a password prompt that reads `CONIN$`, then waits on a console that receives no input until an interrupt or cancel ends the run (C001-REQ-0243; C001-IF-012 §9 "Console on Windows", item 5). The mechanism is shared with C001-REQ-0532 and fixed in 20-plan (C001-IF-012 §9, C001-COMP-016). Priority follows C001-REQ-0207, on whose helper runs this requirement depends.
+- **Stories:** C001-US-0202
+- **Priority:** Should
+- **Acceptance:** C001-AC-0242.1
+
+### C001-REQ-0243 — End a key-helper run on interrupt or cancel
+- **Pattern:** event-driven
+- **Statement:** WHEN the developer interrupts a turn of a `Client` session, or cancels a query or a `Client` session, while a key-helper run of that turn is in progress, THE SDK SHALL terminate every process of the run's process tree before it ends the turn, ending an interrupted turn with a result message of subtype `error_during_execution` and terminal reason `turn_setup_failed` when the run started before the turn's first model request, or `aborted_streaming` when the run is a rerun of C001-REQ-0208.
+- **Rationale:** Q-helperinterrupt-01 (10-spec questions-log Round 54, "Interrupt ends it"; critic CR-142). On Windows a helper program that reads the console itself waits on a console that receives no input (C001-REQ-0242; C001-IF-012 §9 "Console on Windows", item 5), and a key-helper run has no time limit (Q-helpertimeout-01; C001-REQ-0209 only warns), so an interrupt or cancel is what ends such a run; the rule holds on every platform. Every run is concerned: the first run of C001-REQ-0207, the attempts of C001-REQ-0210 and the reruns of C001-REQ-0208. The tree stops as the tree of a Bash command does (C001-REQ-0518; C001-IF-012 §9 "Process tree"). Before the turn's first model request the interrupt ends the turn's setup: no model request is sent, no further attempt of C001-REQ-0210 follows, and the turn's user message is added neither to the history nor to the transcript, as for every `turn_setup_failed` turn (C001-REQ-0145; [state-machines.md](../../40-domain/state-machines.md) §1). A rerun of C001-REQ-0208 belongs to the model request in progress, which C001-REQ-0208 resends, so the turn is still in state `Requesting`; no tool call runs, so of the two terminal reasons that an interrupt of C001-REQ-0137 gives (C001-IF-001 §14) `aborted_streaming` applies. A cancel emits no result message and ends the stream with the cancellation error (C001-REQ-0140). The latency bound of C001-NFR-002 covers Bash commands only. Priority follows C001-REQ-0207, on whose helper runs this requirement depends.
+- **Stories:** C001-US-0202
+- **Priority:** Should
+- **Acceptance:** C001-AC-0243.1
+
 ### C001-REQ-0211 — Resolve model aliases through the model table
 - **Pattern:** ubiquitous
 - **Statement:** THE SDK SHALL send as the model of each Messages API request the model ID that the release's model table maps the configured value to, or the configured value unchanged when the table does not list it as an alias.

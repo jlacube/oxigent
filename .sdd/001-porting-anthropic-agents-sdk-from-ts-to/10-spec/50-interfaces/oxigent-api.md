@@ -868,14 +868,15 @@ IDs as text (`resume`, §3), and an ID that is not a UUID is `Error::SessionNotF
 ## §14 Interrupt, cancel, close and drop
 | Action | Running request and tools | Result message | Stream end | Session after |
 |---|---|---|---|---|
-| `Client::interrupt` | stopped; process trees killed; handlers signalled | yes, `error_during_execution`, `aborted_streaming` or `aborted_tools` | continues | open; queued messages start a new turn (C001-REQ-0113) |
+| `Client::interrupt` | stopped; process trees killed, the tree of a key-helper run in progress included (C001-REQ-0243); handlers signalled | yes, `error_during_execution`, `aborted_streaming` or `aborted_tools` (C001-REQ-0137); `turn_setup_failed` when it ends a key-helper run started before the turn's first model request, which then sends no request and keeps the turn's user message out of the history and the transcript (C001-REQ-0145), and `aborted_streaming` when it ends a key-helper rerun after HTTP 401 or 403 (C001-REQ-0208, C001-REQ-0243) | continues | open; queued messages start a new turn (C001-REQ-0113) |
 | `Client::close` | running turn interrupted | yes, for the running turn | after the last message, no error item | closed |
 | `Client::close` again, or after cancel or drop of the stream | — | no further message | unchanged | unchanged; `Ok(())` once the stream has ended (C001-REQ-0154) |
-| `cancel()` (`Query`, `Client`, `CancelHandle`) | stopped | no | `Err(Error::Cancelled)` as last item | closed |
+| `cancel()` (`Query`, `Client`, `CancelHandle`) | stopped; a key-helper run in progress stopped too, its process tree terminated (C001-REQ-0243) | no | `Err(Error::Cancelled)` as last item (C001-REQ-0140) | closed |
 | drop of `MessageStream`, `Query`, or of every `Client` clone | stopped | no | — | closed |
 | `send` or `interrupt` after close or cancel | — | — | — | `Err(Error::SessionClosed)` (C001-REQ-0143) |
 
-Latency bound: C001-NFR-002 (threshold per Q-nfr-01).
+Latency bound: C001-NFR-002 (threshold per Q-nfr-01), for Bash commands; a key-helper run has
+none (C001-REQ-0243).
 
 ## §15 Defaults
 | Option | Default | Source |

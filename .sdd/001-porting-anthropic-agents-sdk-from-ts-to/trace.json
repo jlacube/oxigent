@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-07T08:45:53.623Z",
+  "generated_at": "2026-12-07T19:59:21.448Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -438,7 +438,7 @@
       "id": "C001-AC-0201.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 49,
+      "line": 54,
       "title": "An API-key credential is sent in x-api-key on every request",
       "content_hash": "sha256:ddea5a6c0f9411d178399eb9b942e6d4697131868ca4ce30deb02f674364380c"
     },
@@ -446,7 +446,7 @@
       "id": "C001-AC-0202.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 67,
+      "line": 72,
       "title": "A bearer-token credential is sent as Authorization: Bearer on every request",
       "content_hash": "sha256:f23f028495ff853a65ff1d23a760061739542cb5a75c11c76cc0d83a13210fd1"
     },
@@ -454,7 +454,7 @@
       "id": "C001-AC-0203.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 79,
+      "line": 84,
       "title": "The first set source in the fixed order supplies the credential",
       "content_hash": "sha256:4752803d87309e16e9ec066f102c46ba27ba0fe7ff4a4764f8e0f2072cb64fd7"
     },
@@ -462,7 +462,7 @@
       "id": "C001-AC-0204.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 138,
+      "line": 143,
       "title": "Requests go to the base-URL option, else ANTHROPIC_BASE_URL, else api.anthropic.com",
       "content_hash": "sha256:a0a33c6124bec45ae48fcc6be6ad91fe72b4dda615edcc0bad7e0c0e50d9d439"
     },
@@ -470,7 +470,7 @@
       "id": "C001-AC-0205.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 366,
+      "line": 371,
       "title": "The init message names the source of the selected credential",
       "content_hash": "sha256:c541ccaf36916e12326e5cefc54b0162e9b7d7e9f68a6f3a7b359e06c101558c"
     },
@@ -478,7 +478,7 @@
       "id": "C001-AC-0206.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 387,
+      "line": 392,
       "title": "No credential source fails the start with the missing-credential error and sends nothing",
       "content_hash": "sha256:b065b0e2357f6b0f90371f2ab76281b967c290e62b422df96166cab168a3e141"
     },
@@ -486,7 +486,7 @@
       "id": "C001-AC-0207.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 416,
+      "line": 421,
       "title": "The trimmed helper output is the API key of the session's requests",
       "content_hash": "sha256:d5179f74b97e5e853a5a8fe1c51e3f4793653ee20ec23321256c39d54eb34868"
     },
@@ -494,7 +494,7 @@
       "id": "C001-AC-0208.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 459,
+      "line": 464,
       "title": "A 401 or 403 reruns the helper and resends, at most twice, without retry messages",
       "content_hash": "sha256:7cf093d597a29babd38b9abc428473a78d1007bdcb1a96a5cc2bd83d899c3bbd"
     },
@@ -502,7 +502,7 @@
       "id": "C001-AC-0209.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 493,
+      "line": 498,
       "title": "A helper run over 10 seconds gives a warning without the helper output",
       "content_hash": "sha256:e9f002d21f4c28bb99662602deb1a23c9489dfc80eebc5af66edb0d2e9ce8b73"
     },
@@ -510,7 +510,7 @@
       "id": "C001-AC-0210.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 512,
+      "line": 517,
       "title": "Three failed helper attempts before the first request end the turn with turn_setup_failed",
       "content_hash": "sha256:219fc5fef6da9dd12ef976be5e7b37a712afd7d2d18bdb3ee2f0a12d7f796139"
     },
@@ -518,7 +518,7 @@
       "id": "C001-AC-0211.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 538,
+      "line": 631,
       "title": "Aliases map to the table's model ID; other values pass unchanged",
       "content_hash": "sha256:5c4bc2a74734c93395dfa9bd865016e0c29542d65fe87fd1eb7bc7cb59c03d10"
     },
@@ -526,7 +526,7 @@
       "id": "C001-AC-0212.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 561,
+      "line": 654,
       "title": "Without a model the table's default model is used",
       "content_hash": "sha256:3908d63a3941ddc3be80219798f7d8aed00dffed1ed363ef59c4ccabba4251db"
     },
@@ -534,7 +534,7 @@
       "id": "C001-AC-0213.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 573,
+      "line": 666,
       "title": "A fallback equal to the model or to another fallback after alias resolution is rejected",
       "content_hash": "sha256:235318681c9e3a639c75ed90f477bb3fa6ff8b08f5495851630bd82f0ec44d7f"
     },
@@ -542,7 +542,7 @@
       "id": "C001-AC-0214.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 595,
+      "line": 688,
       "title": "A refusal moves the request and the rest of the session to the next untried fallback",
       "content_hash": "sha256:f4238dfb85526c26538d34f6b0853aca92f66f231e88734549ec099903f9cac4"
     },
@@ -550,7 +550,7 @@
       "id": "C001-AC-0215.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 617,
+      "line": 710,
       "title": "HTTP 529 after the last retry moves the request to the next untried fallback",
       "content_hash": "sha256:115a96df65dc73d727ece3cdcf2ca0cf58ff4431060f6a522640344bb99f5104"
     },
@@ -558,7 +558,7 @@
       "id": "C001-AC-0216.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 648,
+      "line": 741,
       "title": "The configured thinking mode is sent in each request",
       "content_hash": "sha256:6bccfd2f396a0f3b562811da81dd4ac5894064d8a953644fc4e195fe3d8838e5"
     },
@@ -566,7 +566,7 @@
       "id": "C001-AC-0217.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 692,
+      "line": 785,
       "title": "Without a thinking option adaptive is requested only where the table offers it",
       "content_hash": "sha256:d8c0fdacc1f1e3ba60101edb06904dc35a35b7d2462e0ec24b9c223c5ac5cb22"
     },
@@ -574,7 +574,7 @@
       "id": "C001-AC-0218.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 709,
+      "line": 802,
       "title": "The configured effort level is sent in each request",
       "content_hash": "sha256:7f8c727371f5cbc40deaa5d3333b5269798d68ac546607ca414e6af04a7c6189"
     },
@@ -582,7 +582,7 @@
       "id": "C001-AC-0219.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 728,
+      "line": 821,
       "title": "A parameter the table marks unsupported is left out with a warning naming it",
       "content_hash": "sha256:b20bd24e9868a13810a0dc7d3a5c93c9e2f48a6684770c96beb7c57c1ccd411b"
     },
@@ -590,7 +590,7 @@
       "id": "C001-AC-0220.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 787,
+      "line": 880,
       "title": "Thinking blocks of earlier responses of the turn are sent back byte-identical",
       "content_hash": "sha256:d36cd15e17d048aa8212d9dda066cef9c7b475a74564ee9d13cc1c5f5bba1d9b"
     },
@@ -598,7 +598,7 @@
       "id": "C001-AC-0221.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 814,
+      "line": 907,
       "title": "Transient failures before any assistant message are retried with backoff and retry-after",
       "content_hash": "sha256:671c8d790e4e1d73d01b4149e52c75ede141ea64061d4584b472f7fdb1a82f3f"
     },
@@ -606,7 +606,7 @@
       "id": "C001-AC-0222.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 864,
+      "line": 957,
       "title": "Each scheduled retry emits an API retry message with attempt, maximum, delay, status and category",
       "content_hash": "sha256:57dc8ab03d92f63a4b239b6b0775f86403d328ef6460d195819c6805a33ed44b"
     },
@@ -614,7 +614,7 @@
       "id": "C001-AC-0223.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 883,
+      "line": 976,
       "title": "The developer's retry settings apply, otherwise the decided defaults",
       "content_hash": "sha256:029039cf3eb6d443bbe6ed1cbdf7b93755626432a0f9007130d407f5c1acb777"
     },
@@ -622,7 +622,7 @@
       "id": "C001-AC-0224.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 930,
+      "line": 1023,
       "title": "A final request failure emits an assistant message with the error category",
       "content_hash": "sha256:b968ae5529bdfbc4b8e1aa976145ab2c7bb09916fc514ab14e82a842a6b128ae"
     },
@@ -630,7 +630,7 @@
       "id": "C001-AC-0225.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 949,
+      "line": 1042,
       "title": "A final request failure ends the turn with success, is_error, api_error, a failure text and the HTTP status",
       "content_hash": "sha256:57ed66d6b39c16a5703c7d26c5fa22882d0eb7f424398ddffaaaae5dcbc32cb2"
     },
@@ -638,7 +638,7 @@
       "id": "C001-AC-0226.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 984,
+      "line": 1077,
       "title": "A response that fails after an assistant message was emitted is not resent",
       "content_hash": "sha256:44357486e8af705d23941236675d893ce0213621fcf1f0005e301eced0a0ea3c"
     },
@@ -646,7 +646,7 @@
       "id": "C001-AC-0227.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1054,
+      "line": 1147,
       "title": "Tools, system prompt and project context lead every request, byte-identical while their inputs stay unchanged",
       "content_hash": "sha256:55aa64a4060f49e383e172a92b48ca11007d0b02d0e83780ea81b3a6460ae283"
     },
@@ -654,7 +654,7 @@
       "id": "C001-AC-0228.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1073,
+      "line": 1166,
       "title": "At most 4 breakpoints, one at the prefix end and one at the last message end",
       "content_hash": "sha256:10a38d865d2d512b4eb588d5895c909c2c6d2b099675554cc21d46899752ea38"
     },
@@ -662,7 +662,7 @@
       "id": "C001-AC-0229.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1092,
+      "line": 1185,
       "title": "Every breakpoint requests the 5-minute lifetime",
       "content_hash": "sha256:598612d203ee8c2f6363dd0623f0ae9691c71f94a14477d61bb74b8b44b98cc1"
     },
@@ -670,7 +670,7 @@
       "id": "C001-AC-0230.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1104,
+      "line": 1197,
       "title": "Turn usage is the sum over the turn's requests",
       "content_hash": "sha256:9618b54de1e4208bda68f2a341969a6394dd74ec740bf0de51d98ad589c356fc"
     },
@@ -678,7 +678,7 @@
       "id": "C001-AC-0231.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1124,
+      "line": 1217,
       "title": "Per-model usage and cost are cumulative over the session",
       "content_hash": "sha256:cd107fccb5ea20428db94e7d49f73de0575b9b320dd2de2f9c233ef1ec588add"
     },
@@ -686,7 +686,7 @@
       "id": "C001-AC-0232.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1144,
+      "line": 1237,
       "title": "Total cost is the sum of counts times the table's prices",
       "content_hash": "sha256:391c54149a2b702349d7a2b4e1d35d00a60c95dffb189fd211257f75d5b4a196"
     },
@@ -694,7 +694,7 @@
       "id": "C001-AC-0233.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1202,
+      "line": 1295,
       "title": "Usage of a response counts once however many assistant messages share its ID",
       "content_hash": "sha256:b1f7a45fb275efc9c88787f6a0baf04ca9bb2e32ca0dc3f03a0b198c1f136817"
     },
@@ -702,7 +702,7 @@
       "id": "C001-AC-0234.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1214,
+      "line": 1307,
       "title": "An unpriced model costs 0 USD and causes a warning naming it",
       "content_hash": "sha256:4f4894c2dbc551ab3348051b90702589a9dfb617a8d224c2d7087c78d43bd249"
     },
@@ -710,7 +710,7 @@
       "id": "C001-AC-0235.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1234,
+      "line": 1327,
       "title": "A maximum backoff below the initial backoff or a zero header timeout is a typed configuration error naming the retry policy",
       "content_hash": "sha256:61cfb5fa33961c1425509a3b12a2ebdf618e33aabd09c9c9269e36337b668196"
     },
@@ -718,7 +718,7 @@
       "id": "C001-AC-0236.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 180,
+      "line": 185,
       "title": "A non-empty base-URL option that is not an absolute http or https URL is a typed configuration error naming the URL",
       "content_hash": "sha256:4d9ba7b187a1f0ede99f44f13fb0228cb6a689ac628b40a0188f2eda4d2c0de1"
     },
@@ -726,7 +726,7 @@
       "id": "C001-AC-0237.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 212,
+      "line": 217,
       "title": "With no option set, an invalid non-empty ANTHROPIC_BASE_URL fails the start with the configuration error naming the URL and sends nothing",
       "content_hash": "sha256:24407e75db0a4878521a4e7215ed48685555b1e3cb210b0e799940cb03e1e16e"
     },
@@ -734,7 +734,7 @@
       "id": "C001-AC-0238.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 666,
+      "line": 759,
       "title": "An enabled thinking mode with a budget below 1024 tokens is a typed configuration error naming the thinking budget",
       "content_hash": "sha256:ba3584802b2fa7d04b6cd75c35fa8fd48780f46413794b26e63142752a4ed2de"
     },
@@ -742,7 +742,7 @@
       "id": "C001-AC-0239.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 245,
+      "line": 250,
       "title": "A non-empty proxy variable that is not an absolute http or https URL, a scheme-less value included, fails the start with ERR-CFG-021 naming the variable without its value, and nothing is sent",
       "content_hash": "sha256:812ad38ae1dade8a56c3a1b09dc2243d8e6a5ce6731ca3643d7b8e5d3c5ac8b5"
     },
@@ -750,7 +750,7 @@
       "id": "C001-AC-0240.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 334,
+      "line": 339,
       "title": "A proxy value that a turn-start reload introduces and that is not an http or https URL fails that turn with ERR-CFG-021 before its first request",
       "content_hash": "sha256:6435b087785cd1d409ba061f1259186443c49f490fa9afd0f7f6be5e17faf8d2"
     },
@@ -758,9 +758,25 @@
       "id": "C001-AC-0241.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1003,
+      "line": 1096,
       "title": "A 3xx answer to a Messages API request fails it at once, without a retry, with a failure that names the status, and nothing is sent to the location it names",
       "content_hash": "sha256:7a2e847adf09793982ad870d116b9372155c4795c1ff03e8afd35aa3a96f9c28"
+    },
+    {
+      "id": "C001-AC-0242.1",
+      "type": "AC",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
+      "line": 543,
+      "title": "On Windows, no process of any key-helper run is attached to the console of the runtime process, and the helper's output still gives the key",
+      "content_hash": "sha256:6e9b9c4fc5baa05746b35e2f9f66cf6611508ddde9b88171be2b9d703d95e081"
+    },
+    {
+      "id": "C001-AC-0243.1",
+      "type": "AC",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
+      "line": 568,
+      "title": "An interrupt or cancel during a key-helper run terminates the run's process tree before the turn ends; an interrupted turn ends with turn_setup_failed before the first request and with aborted_streaming during a rerun, and a cancel ends the stream with the cancellation error",
+      "content_hash": "sha256:b300cfb059d976b072688204dd6f30c452eac4b0f08de2d81ebc45b8839f64dc"
     },
     {
       "id": "C001-AC-0301.1",
@@ -1406,7 +1422,7 @@
       "id": "C001-AC-0501.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 39,
+      "line": 70,
       "title": "An allowed command runs in a new shell process and returns stdout, stderr and the exit code",
       "content_hash": "sha256:e9d3fa16e5135b45d815646ebbb60e36ed7c0a2344ae7c9adc5626d4d4f7d56d"
     },
@@ -1414,7 +1430,7 @@
       "id": "C001-AC-0502.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 69,
+      "line": 100,
       "title": "Standard input is empty and reports end-of-file",
       "content_hash": "sha256:70d18defa82ad53c60360dbe8457115df5bf0af79cb5d413921415533817e9b3"
     },
@@ -1422,7 +1438,7 @@
       "id": "C001-AC-0503.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 84,
+      "line": 115,
       "title": "No timeout in the call means 120 000 ms",
       "content_hash": "sha256:58b799afd792f188bbe2f5a8c651ecdbbcfe85e7c2fdcae870b7a5c14b9e6f6b"
     },
@@ -1430,7 +1446,7 @@
       "id": "C001-AC-0504.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 95,
+      "line": 126,
       "title": "A requested timeout applies, capped at 600 000 ms",
       "content_hash": "sha256:d81536e357e889e2e982a55f95a3c0bfdc0dcc18d74623494368be0b863ad26b"
     },
@@ -1438,7 +1454,7 @@
       "id": "C001-AC-0505.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 125,
+      "line": 156,
       "title": "A timed-out command gives an error result with the timeout and the output so far",
       "content_hash": "sha256:b7b6a744ade68942e9df16b970139e8f97eb932135d9085edbaceade5a1ab63b"
     },
@@ -1446,7 +1462,7 @@
       "id": "C001-AC-0506.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 136,
+      "line": 167,
       "title": "A non-zero exit marks the result as an error, except exit code 1 of the listed commands",
       "content_hash": "sha256:411789a4407facfd23783db76bec7d804717fee243021a925f44748650156699"
     },
@@ -1454,7 +1470,7 @@
       "id": "C001-AC-0507.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 189,
+      "line": 220,
       "title": "On Linux and macOS the shell is SHELL when it is bash or zsh, else the bash on PATH",
       "content_hash": "sha256:782c0d8714e80549af295f0ddbe60d153668a30ba00a97e1e63577499b612cf1"
     },
@@ -1462,7 +1478,7 @@
       "id": "C001-AC-0508.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 207,
+      "line": 238,
       "title": "Aliases, functions and options from the start-up file are available",
       "content_hash": "sha256:3e197912bebdacd83f450bcedd051aec7d965a65a97842c6ea2385375e48560a"
     },
@@ -1470,7 +1486,7 @@
       "id": "C001-AC-0509.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 239,
+      "line": 270,
       "title": "The first command starts in the working directory of the query",
       "content_hash": "sha256:c663feeb4aa01c8c2728988aef6fbe9632603f8b985d95320a41b695d9c57f7d"
     },
@@ -1478,7 +1494,7 @@
       "id": "C001-AC-0510.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 254,
+      "line": 285,
       "title": "After exit code 0 inside the workspace, the next command starts in the final directory",
       "content_hash": "sha256:68c00714f853dc10db5173356ab7a3667910cc3690c990f8687a15863cc9f16f"
     },
@@ -1486,7 +1502,7 @@
       "id": "C001-AC-0511.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 292,
+      "line": 323,
       "title": "After a non-zero exit, the next command starts where the failed one started",
       "content_hash": "sha256:77f5b0f5d718ccce2c31090a5a9701fb159e8ccb963329cf697bc289281ac415"
     },
@@ -1494,7 +1510,7 @@
       "id": "C001-AC-0512.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 319,
+      "line": 350,
       "title": "A command whose report names a directory outside every workspace directory, names no existing directory by an absolute path, or is not a readable regular file, resets the next start to the working directory",
       "content_hash": "sha256:0148034e7f34ec6066e00432096fd7d6ea21a5486df93604fb88cf012e2ce046"
     },
@@ -1502,7 +1518,7 @@
       "id": "C001-AC-0513.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 428,
+      "line": 459,
       "title": "A reset adds the notice to the result of the command that left",
       "content_hash": "sha256:1335f7f6ac76ab3ea7406ee07e487370d2986bca3cc98cb615598ad96586d4b8"
     },
@@ -1510,7 +1526,7 @@
       "id": "C001-AC-0514.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 618,
+      "line": 649,
       "title": "Environment changes do not reach the next command",
       "content_hash": "sha256:8d6372a059c1f0138ac9b0d479edb20bc3e2e824226a8713e03a8b2436653d28"
     },
@@ -1518,7 +1534,7 @@
       "id": "C001-AC-0515.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 634,
+      "line": 665,
       "title": "Commands get the inherited environment overlaid with the effective env entries, the option winning over settings",
       "content_hash": "sha256:43597eded53d9747a3610f235fc638ec2ed44616e402b55c37485585371f4a0f"
     },
@@ -1526,7 +1542,7 @@
       "id": "C001-AC-0516.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 702,
+      "line": 733,
       "title": "An env option entry without a value removes the variable",
       "content_hash": "sha256:d7174afa150964f3c7911d6bc14beec7b81ab6bd11bd37546540e0b9de051f26"
     },
@@ -1534,7 +1550,7 @@
       "id": "C001-AC-0517.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 718,
+      "line": 749,
       "title": "With an empty base environment, commands get the effective env entries only",
       "content_hash": "sha256:11f08bae9381d92a7a8273f52d11dc0e3c910b98e85a82334dd9b84ed7e8bc18"
     },
@@ -1542,7 +1558,7 @@
       "id": "C001-AC-0518.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 777,
+      "line": 808,
       "title": "Interrupt, cancel and timeout terminate the whole process tree before the call is reported as ended",
       "content_hash": "sha256:4b70ac48aabe2a6e96fa2df2c409694601290e5fc00ad631b06d303016329699"
     },
@@ -1550,7 +1566,7 @@
       "id": "C001-AC-0519.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 812,
+      "line": 843,
       "title": "On Windows, commands run with Git for Windows' bash.exe",
       "content_hash": "sha256:30d1ed90fe23f6230a8c10d6181c2e4c58190d76cc66ea8c5a3ce639cb5d6741"
     },
@@ -1558,7 +1574,7 @@
       "id": "C001-AC-0520.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 822,
+      "line": 914,
       "title": "A configured Git Bash path is used",
       "content_hash": "sha256:bcfff0d727515298a9f6f9428d165dc0ff2c35d700eff6f2fb1745f4b83d8ae3"
     },
@@ -1566,7 +1582,7 @@
       "id": "C001-AC-0521.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 860,
+      "line": 952,
       "title": "Without a configured path, Git Bash is located from git.exe on PATH, then under Program Files",
       "content_hash": "sha256:d9d282372187dc2c629593f7db280270428db03f97934ac0bb93dd5d47da0492"
     },
@@ -1574,7 +1590,7 @@
       "id": "C001-AC-0522.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 886,
+      "line": 978,
       "title": "The bash.exe of the Windows system directory and the WSL app-execution alias are never used",
       "content_hash": "sha256:15d82864c2ddfe9c19ff3bf332fcf0f73d1a17662138bbdb6269de0995aa2105"
     },
@@ -1582,7 +1598,7 @@
       "id": "C001-AC-0523.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 928,
+      "line": 1020,
       "title": "No shell gives an error result with the shell-not-found kind and the locations searched",
       "content_hash": "sha256:aa5fc7113996509b885eb9341ebdce075859201427af6e4a523de04e10f5681a"
     },
@@ -1590,7 +1606,7 @@
       "id": "C001-AC-0524.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 951,
+      "line": 1043,
       "title": "On Windows, a query that offers Bash without a Git Bash warns at start",
       "content_hash": "sha256:e05525326144abec3a6717e4efc5bfab80d3421d52682c349d8b5be37d50f353"
     },
@@ -1598,7 +1614,7 @@
       "id": "C001-AC-0525.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 981,
+      "line": 1073,
       "title": "Windows and Git Bash forms of one directory count as the same directory",
       "content_hash": "sha256:a4498791fad67ccd7758e6d27a2f6ee602603adf7205e63aa9451c5134d3954c"
     },
@@ -1606,7 +1622,7 @@
       "id": "C001-AC-0526.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 738,
+      "line": 769,
       "title": "An env entry with an empty name, a name holding \"=\" or NUL, or a value holding NUL is a typed configuration error naming the variable without its value",
       "content_hash": "sha256:e090d73a858199ac2c1e2c878e97dc7f04e3107fcaf91b3e89eae34782b2e8f0"
     },
@@ -1614,7 +1630,7 @@
       "id": "C001-AC-0527.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 455,
+      "line": 486,
       "title": "A command that leaves its report file missing or empty keeps its start directory for the next command, without a notice",
       "content_hash": "sha256:486c06ca6fb3709b231f053ac2a5babf1e4fccc26fcf9383187eb9f90abd118e"
     },
@@ -1622,7 +1638,7 @@
       "id": "C001-AC-0528.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 540,
+      "line": 571,
       "title": "No report file of a call remains once the call is reported as ended, whatever ended it",
       "content_hash": "sha256:24e1a62e287f44e628e6ba24d06843993d524f9f2b508371f97eb7dee1726652"
     },
@@ -1630,7 +1646,7 @@
       "id": "C001-AC-0529.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 578,
+      "line": 609,
       "title": "Each command receives OXIGENT_CWD_FILE naming its own report file, whatever the env inputs say",
       "content_hash": "sha256:edbe834f10280c1c73679b3ac1aa47eeb15937d3242d80f4b7d58e6958c1130f"
     },
@@ -1638,7 +1654,7 @@
       "id": "C001-AC-0530.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 601,
+      "line": 632,
       "title": "Simultaneous commands of two sessions decide each session's next start directory from that session's own report",
       "content_hash": "sha256:ff437a93bba4eb484414af3dc1211ea4fe9640e9385652cd4f1f9e60fa10a196"
     },
@@ -1646,9 +1662,17 @@
       "id": "C001-AC-0531.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 495,
+      "line": 526,
       "title": "A command whose start directory no longer exists starts in the working directory with the notice; when the working directory is gone too, the call is an error result of kind not_found naming it and the command does not run",
       "content_hash": "sha256:b03a0b7d17f9b0ce60963ee0e66058f8ea1d6bcc4f9cc4744380bc85b869b6c9"
+    },
+    {
+      "id": "C001-AC-0532.1",
+      "type": "AC",
+      "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
+      "line": 853,
+      "title": "On Windows, no process of a command's process tree is attached to the console of the runtime process, and output, exit code and termination are unchanged",
+      "content_hash": "sha256:1d5bab4e37fd948724d8975f96749c1fe4aaae54acf0636a764b741f3b3c3994"
     },
     {
       "id": "C001-AC-0601.1",
@@ -2238,7 +2262,7 @@
       "id": "C001-AC-0739.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1958,
+      "line": 1992,
       "title": "Working directories come from the four documented sources",
       "content_hash": "sha256:cf9c0437094266ead0d9d23dc6363745eb7ee2172530ee7b4ffb68777aff7c8f"
     },
@@ -2246,7 +2270,7 @@
       "id": "C001-AC-0740.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1985,
+      "line": 2019,
       "title": "Read, Glob and Grep inside the working directories run without a prompt",
       "content_hash": "sha256:3af3a514b5fe202b9e48316b23ddfcecea7f85645142d89b1bd9cc3139454f0c"
     },
@@ -2254,7 +2278,7 @@
       "id": "C001-AC-0741.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2003,
+      "line": 2037,
       "title": "Writes to protected paths go to the ask outcome in every mode but bypassPermissions",
       "content_hash": "sha256:a8d8c98aacda335b1a13eb70dbc75f535aae991edca114705611d00242bdcf67"
     },
@@ -2262,7 +2286,7 @@
       "id": "C001-AC-0742.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2026,
+      "line": 2060,
       "title": "The documented protected-path list, shell start-up files included, is enforced",
       "content_hash": "sha256:4a9e0338db9690a49ae72c9bcec1cc9e79c30992bbb58169cde196333173bd18"
     },
@@ -2270,7 +2294,7 @@
       "id": "C001-AC-0743.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2099,
+      "line": 2133,
       "title": "Added directories contribute no settings and no CLAUDE.md",
       "content_hash": "sha256:ef9e9445640c30b3c1946f2824a463f6258b551509f4ffef253cb521574d7548"
     },
@@ -2278,7 +2302,7 @@
       "id": "C001-AC-0744.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2114,
+      "line": 2148,
       "title": "The block-reads setting denies reads outside the working directories",
       "content_hash": "sha256:4913b71c448c07eec904571c058ae79fa0a4765e9aa445fbcbab0d7db3273589"
     },
@@ -2286,7 +2310,7 @@
       "id": "C001-AC-0745.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2134,
+      "line": 2168,
       "title": "The block-writes setting denies writes outside the working directories",
       "content_hash": "sha256:ac16308ccb2d7a8c3bb74e66bc56d5bf2afbb307f85cd211a3d585d89e199c9b"
     },
@@ -2294,7 +2318,7 @@
       "id": "C001-AC-0746.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2153,
+      "line": 2187,
       "title": "Read rules govern the search path of Glob and Grep",
       "content_hash": "sha256:8f77447205b88c535b36f39dc7d4019efdb939e6bfc6393286e2d24ae5ccc3f0"
     },
@@ -2302,7 +2326,7 @@
       "id": "C001-AC-0747.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2169,
+      "line": 2203,
       "title": "Files matching a Read deny rule are left out of search results",
       "content_hash": "sha256:1f9d3a654ace201ccc8f0b4a82e172e989c6fde259a848d00574dd1d1babe55a"
     },
@@ -2310,7 +2334,7 @@
       "id": "C001-AC-0748.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2187,
+      "line": 2221,
       "title": "The callback receives the call and its context",
       "content_hash": "sha256:54d62955902a24948913f01c22b10b997aeb5fa82e7d6146f8142a17d8d43392"
     },
@@ -2318,7 +2342,7 @@
       "id": "C001-AC-0749.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2204,
+      "line": 2238,
       "title": "The suggestions include an update that would approve the same call, naming the file the shell opens and the exact rule of each evaluating part",
       "content_hash": "sha256:7b81dbedd8f09504ec8d5735cc461d01fd1bec8f75a88d669c1e3456d3ddfe3d"
     },
@@ -2326,7 +2350,7 @@
       "id": "C001-AC-0750.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2450,
+      "line": 2484,
       "title": "An allowed call runs with the changed input or the original input",
       "content_hash": "sha256:cca45962e04eb0abf59ecd32322bc719f0528ad08f3e4507cba06d68769b25b0"
     },
@@ -2334,7 +2358,7 @@
       "id": "C001-AC-0751.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2467,
+      "line": 2501,
       "title": "A changed input that fails validation is not run",
       "content_hash": "sha256:2c12134cc3d5e54125e3a25d84a1cfea8380fa1eb23be8dcc4059e5b7948b1e1"
     },
@@ -2342,7 +2366,7 @@
       "id": "C001-AC-0752.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2513,
+      "line": 2547,
       "title": "The callback's deny message is the denial reason",
       "content_hash": "sha256:1a2323473f7d3b518da64711b22aaad50ae5dfe369688e84bf5e1c4fb5dbfdb7"
     },
@@ -2350,7 +2374,7 @@
       "id": "C001-AC-0753.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2524,
+      "line": 2558,
       "title": "Deny with interrupt ends the turn like an application interrupt",
       "content_hash": "sha256:3963afb3d1a3c950dabd0372316cc608570d41effa12d4c3e1255ede241ec572"
     },
@@ -2358,7 +2382,7 @@
       "id": "C001-AC-0754.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2535,
+      "line": 2569,
       "title": "The engine waits for the callback without a time limit",
       "content_hash": "sha256:ee8c702ff311c9aa6f821c50686b45f7e372ab1db698b96cbeaeb89147377284"
     },
@@ -2366,7 +2390,7 @@
       "id": "C001-AC-0755.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2547,
+      "line": 2581,
       "title": "Interrupt or cancel while waiting abandons the call",
       "content_hash": "sha256:70d0f20db143bbcbc68e9f5961e556cca8e1d2122022eadd8ffecdcd6f7dc680"
     },
@@ -2374,7 +2398,7 @@
       "id": "C001-AC-0756.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2563,
+      "line": 2597,
       "title": "A failing callback denies with the error text",
       "content_hash": "sha256:e96c05bd5b482eb71d8ce0aa0627aadc14cef264a53b8e68470ff9162d04fdd8"
     },
@@ -2382,7 +2406,7 @@
       "id": "C001-AC-0757.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2580,
+      "line": 2614,
       "title": "The six update kinds with one destination each are accepted",
       "content_hash": "sha256:b0b89dada67118115bc748214e82d4b59d086d995e7b09b756c99e5e428160c6"
     },
@@ -2390,7 +2414,7 @@
       "id": "C001-AC-0758.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2644,
+      "line": 2678,
       "title": "Updates apply before the next permission check",
       "content_hash": "sha256:8a464fb3ef30cd8dde019674034ecdf4275099015f0f02c1cf1b754c1ca66778"
     },
@@ -2398,7 +2422,7 @@
       "id": "C001-AC-0759.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2655,
+      "line": 2689,
       "title": "Project and local updates go to the own saved-permission file only",
       "content_hash": "sha256:d4b713b84a5dbd1401c1083c3779e3def8e2fa94962678ef426b0ef2529239f5"
     },
@@ -2406,7 +2430,7 @@
       "id": "C001-AC-0760.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2674,
+      "line": 2708,
       "title": "User updates go to the own user settings file and keep its other keys",
       "content_hash": "sha256:be29be9bd04d440c06e2a2559a6cee0ecb69b67939318f18277838f11948fc76"
     },
@@ -2414,7 +2438,7 @@
       "id": "C001-AC-0761.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2687,
+      "line": 2721,
       "title": "Session updates write no file",
       "content_hash": "sha256:fb1c6eb63fed7b9d2845a22238b058bceea0e5638e95e0b29f750f3842dba4a1"
     },
@@ -2422,7 +2446,7 @@
       "id": "C001-AC-0762.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2698,
+      "line": 2732,
       "title": "More than 4096 entries turn the allow into a deny",
       "content_hash": "sha256:e75aeccd4b07166bd962d766accad83e07056a6ebd33598a2d2a321adf3e4963"
     },
@@ -2430,7 +2454,7 @@
       "id": "C001-AC-0763.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2715,
+      "line": 2749,
       "title": "A failed save keeps the update in the session and warns",
       "content_hash": "sha256:73f2f1e1810b1823721064de17c73b633efaed8ef35df46f110363125b77eb97"
     },
@@ -2438,7 +2462,7 @@
       "id": "C001-AC-0764.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2727,
+      "line": 2761,
       "title": "Saved files are replaced atomically",
       "content_hash": "sha256:f6816c29715a18a4b8a48cedef8b53e723096a05eda8300caf472a853719580c"
     },
@@ -2446,7 +2470,7 @@
       "id": "C001-AC-0765.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2844,
+      "line": 2878,
       "title": "A permission-denied message reports each denial",
       "content_hash": "sha256:a8364c3c46d6cad9d8d6e1d0ea8b29dc8d563a3b9d7196ab6383397d6cea5b22"
     },
@@ -2454,7 +2478,7 @@
       "id": "C001-AC-0766.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2854,
+      "line": 2888,
       "title": "The result message lists the denials of its turn",
       "content_hash": "sha256:a7134d82826a84b4d84dfdbd20ebe277ea94b00a04933d3b25e3a71e537a016d"
     },
@@ -2462,7 +2486,7 @@
       "id": "C001-AC-0767.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2478,
+      "line": 2512,
       "title": "A changed input that step 1 denies is denied, without asking the callback again",
       "content_hash": "sha256:98c476a3abeeac8275a789541526087f70d7355ca7de143c4afc181b9d924ce8"
     },
@@ -2470,7 +2494,7 @@
       "id": "C001-AC-0768.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2405,
+      "line": 2439,
       "title": "The suggestion for a Read, Glob or Grep call is an allow rule for its own target, never a working directory",
       "content_hash": "sha256:8673e8b58752b046216bd6993126cc65cc6062b63f006eb8ae297058d34240e4"
     },
@@ -2478,7 +2502,7 @@
       "id": "C001-AC-0769.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2768,
+      "line": 2802,
       "title": "Rule and directory updates change only the layer their destination names",
       "content_hash": "sha256:0cf520ff216675c57c1092e79dd3017934f547430ff9b84b9cd6e4fbd2b7dc78"
     },
@@ -2486,7 +2510,7 @@
       "id": "C001-AC-0770.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2791,
+      "line": 2825,
       "title": "No update removes or replaces rules or directories of the options, the programmatic settings or the `.claude` files, or the primary working directory",
       "content_hash": "sha256:78179b92d0c66184d99a5fb24c57f154baef6088683fa509f1873dde5fb677a3"
     },
@@ -2494,7 +2518,7 @@
       "id": "C001-AC-0771.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2825,
+      "line": 2859,
       "title": "The turn-start reload keeps the session layer and the updates whose save failed",
       "content_hash": "sha256:785c1e1a4a227f9dc4d1bc676e10854053b83ad91ad91860b804d6db368172d3"
     },
@@ -2502,7 +2526,7 @@
       "id": "C001-AC-0772.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2373,
+      "line": 2407,
       "title": "A call that an ask rule or a protected path sent to the callback carries an empty suggestion list",
       "content_hash": "sha256:cf095f97b809e73baad6b462d3aaea8592873f3f6b72e31678581f817ca5afab"
     },
@@ -2521,6 +2545,14 @@
       "line": 1828,
       "title": "On Windows, a Git Bash path without a drive is checked as the file that the session's Git Bash mount table names",
       "content_hash": "sha256:87d00c51cdd5161526a0d4f63bf7d82940dec8c3da6ce33dceea3990280d7a33"
+    },
+    {
+      "id": "C001-AC-0775.1",
+      "type": "AC",
+      "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
+      "line": 1958,
+      "title": "On Windows, neither the session query's Git Bash nor a process it starts is attached to the console of the runtime process, and the query's output and time limit are unchanged",
+      "content_hash": "sha256:8bd375c946b8ca6c6828cead79ad2b3f26ce4ce9ff5d509439e7a3ececa760b5"
     },
     {
       "id": "C001-AC-0801.1",
@@ -3680,7 +3712,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 1668,
       "title": "Unknown flags and invalid values are usage errors",
-      "content_hash": "sha256:79805861af34f26d5740f110f935f3ee60faf7396f4cc7b30e1e616f43436027"
+      "content_hash": "sha256:148b2d8b556b3354ade13be787eb0d2969166ff1559570d461e50ce9e603b969"
     },
     {
       "id": "C001-AC-1236.1",
@@ -4077,7 +4109,7 @@
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/stories.md",
       "line": 1,
       "title": "Model client and authentication",
-      "content_hash": "sha256:b6a14400cb5332f63624173b6a5f7061715fdc4911dc25a5a56037d8e34478bc",
+      "content_hash": "sha256:469e057db886bacd8aeb47f1f1a2bd82dd457018d8ee9fed0d177b397e730bd3",
       "status": "draft"
     },
     {
@@ -4104,7 +4136,7 @@
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/stories.md",
       "line": 1,
       "title": "Bash tool",
-      "content_hash": "sha256:af96126c75c496207b60a2024967b6465a5e26be892d7a8f9d2c17fbe56d07bb",
+      "content_hash": "sha256:f05cea4b5fbc8703ca593cef8afdbcc1f139883c06c780ccf100bf3834d0ca03",
       "status": "draft"
     },
     {
@@ -4122,7 +4154,7 @@
       "file": "10-spec/20-capabilities/CAP-07-permissions/stories.md",
       "line": 1,
       "title": "Permissions",
-      "content_hash": "sha256:3ed872eb198695bf20ec55e55c25130a7f8ebb4c6f8d76c199eb8df62d8c6674",
+      "content_hash": "sha256:5013adcbc0d88323db11c317efb9c88f5eb51470d168db7b92832fb389b8e878",
       "status": "draft"
     },
     {
@@ -4192,7 +4224,7 @@
       "file": "10-spec/60-architecture/architecture.md",
       "line": 62,
       "title": "Agent runtime",
-      "content_hash": "sha256:b5ff2be46a77b8f17e73c933779e7333aabe78fcf1fa567b655138cca07822fe"
+      "content_hash": "sha256:fcdb07970671da353d1c97c991c2dc66254ba05af35ae1b4318ddc9d979497dc"
     },
     {
       "id": "C001-COMP-004",
@@ -4248,7 +4280,7 @@
       "file": "10-spec/60-architecture/architecture.md",
       "line": 125,
       "title": "Credential resolver",
-      "content_hash": "sha256:c1c3a977bb53024b08a604af15919bcee2300e852f48c7b78672181cfba32ed9"
+      "content_hash": "sha256:6fdb1f809e4e12e20a21521a5f3a89cb5903e12b5668a3ca03b880f6d49c53b6"
     },
     {
       "id": "C001-COMP-011",
@@ -4264,7 +4296,7 @@
       "file": "10-spec/60-architecture/architecture.md",
       "line": 143,
       "title": "Bash tool",
-      "content_hash": "sha256:765b2c2f862ccad3b44c3a3c363deaf31f73d44e4dc65552c18272e3f6509a27"
+      "content_hash": "sha256:06c48b703fc3e184ac5d85b35b8be08d5f8f50aef92f197aa943e136a4e41af1"
     },
     {
       "id": "C001-COMP-013",
@@ -4296,7 +4328,7 @@
       "file": "10-spec/60-architecture/architecture.md",
       "line": 179,
       "title": "Process runner",
-      "content_hash": "sha256:1c0e9ba13daad898b2057e25113973289d3959f40288f2d075dfb417920d95c2"
+      "content_hash": "sha256:dd5ac369e4103d9a4f6777282f389d96248f8cf28554c4a9cb33a4dda41f0c6a"
     },
     {
       "id": "C001-CON-01",
@@ -4553,8 +4585,8 @@
       "type": "DOD",
       "file": "10-spec/70-dod.md",
       "line": 50,
-      "title": "Every acceptance scenario of C001-CAP-02 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@unix` examples on Linux and macOS",
-      "content_hash": "sha256:3864f0b9f91e11623986e6e2b5367cd418b1b233f438d379d0b3662de33fd714"
+      "title": "Every acceptance scenario of C001-CAP-02 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@unix` examples on Linux and macOS, and the scenarios tagged `@windows-gitbash` in the Windows job with Git Bash",
+      "content_hash": "sha256:ae299148bd756607989c32fb9f4282ef0e024e313cb72c2e1f08fc9eac5a93aa"
     },
     {
       "id": "C001-DOD-003",
@@ -4578,7 +4610,7 @@
       "file": "10-spec/70-dod.md",
       "line": 53,
       "title": "Every acceptance scenario of C001-CAP-05 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows with Git Bash, and the scenarios tagged `@windows-no-gitbash` pass in the Windows job without Git Bash",
-      "content_hash": "sha256:3c4074882ad821c7a9fd00a236a83b781727d27091e952769405c1a299efc462"
+      "content_hash": "sha256:5da986de21e7afacce5962de3dc49aa5b9d1c213d8df80c8d4d924b71a61c28e"
     },
     {
       "id": "C001-DOD-006",
@@ -4594,7 +4626,7 @@
       "file": "10-spec/70-dod.md",
       "line": 55,
       "title": "Every acceptance scenario of C001-CAP-07 that is not tagged `@oracle` passes as an automated test in CI on Linux, macOS and Windows, the `@case-insensitive-fs` examples on Windows and macOS, the `@case-sensitive-fs` examples on Linux, and the scenarios and examples tagged `@linux`, `@macos` or `@windows` on that system only, the `@windows` ones in the Windows job with Git Bash",
-      "content_hash": "sha256:df9d4a83f270f91f3dd49573b19175a44f85c46aea86ed28e59a9c829fa94ba2"
+      "content_hash": "sha256:c2272ef48cc2c1ccf8c8d00ff624708f24aa3b353acaf1386add310c8db762ae"
     },
     {
       "id": "C001-DOD-008",
@@ -4793,8 +4825,8 @@
       "type": "DOD",
       "file": "10-spec/70-dod.md",
       "line": 80,
-      "title": "A review record confirms that the library crates start subprocesses only for the Bash tool and the key helper, and that no crate depends on the Claude Code CLI",
-      "content_hash": "sha256:8793f3a1e12e1d131e21c7148be3a9a66f50e3f576aa36b13197fd5ab2c40eac"
+      "title": "A review record confirms that the library crates start subprocesses only for the Bash tool, the key helper and, on Windows, the session query of C001-IF-011 §8, that on Windows each of these three starts goes through the process runner of C001-COMP-016 with the console setting that 20-plan fixes for C001-REQ-0532 (C001-IF-012 §9), and that no crate depends on the Claude Code CLI",
+      "content_hash": "sha256:5850c1997afcf41c81613395c9993ad83736a4f193b95b6556087d839759e6d7"
     },
     {
       "id": "C001-DOD-033",
@@ -4898,7 +4930,7 @@
       "file": "10-spec/50-interfaces/README.md",
       "line": 12,
       "title": "`oxigent` facade public Rust API",
-      "content_hash": "sha256:93242460f55ca54b63af5cfdcc21c8ba2ba38e1b63b08f61733a9f750308c642"
+      "content_hash": "sha256:16453b59bf00bb124f374bec80a2668866b0aabb363032fe0f14b92438e2fc36"
     },
     {
       "id": "C001-IF-002",
@@ -4978,7 +5010,7 @@
       "file": "10-spec/50-interfaces/README.md",
       "line": 22,
       "title": "Permission rules, Bash analysis and fixed lists",
-      "content_hash": "sha256:c7443e257c062bc20bd4de65e6136dc00329c7cc5cbebcc4e72605511a500c0e"
+      "content_hash": "sha256:2c2b7043b19296c72ee59ce78eb2e36bc82a82983fefbb51e8b7c54418e548fc"
     },
     {
       "id": "C001-IF-012",
@@ -4986,7 +5018,7 @@
       "file": "10-spec/50-interfaces/README.md",
       "line": 23,
       "title": "Built-in and custom tool conventions",
-      "content_hash": "sha256:19282b851a7d46089341730e2f8a065bd49b1d1b9ee872b932b146e0c7180a4f"
+      "content_hash": "sha256:0738ec3d054c6b998ae36abc39002db09c008f3576ebc69fb497a96374236720"
     },
     {
       "id": "C001-IF-013",
@@ -6089,7 +6121,7 @@
       "id": "C001-REQ-0211",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 138,
+      "line": 154,
       "title": "Resolve model aliases through the model table",
       "content_hash": "sha256:4ecb7e324550d6d03c3b1a2fb906910b648577125a5e8e5b1e24e16cfa94bc5e"
     },
@@ -6097,7 +6129,7 @@
       "id": "C001-REQ-0212",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 146,
+      "line": 162,
       "title": "Use the release's default model",
       "content_hash": "sha256:3be05dd94a20e92e98b14a0add4988e8e2ca4389d9a0e5ad8bb31efeceafc496"
     },
@@ -6105,7 +6137,7 @@
       "id": "C001-REQ-0213",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 154,
+      "line": 170,
       "title": "Validate fallback models",
       "content_hash": "sha256:ee461412108aa2cf6cbd9b39c384078383c472e95dad3721ff19356b501a7ccf"
     },
@@ -6113,7 +6145,7 @@
       "id": "C001-REQ-0214",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 163,
+      "line": 179,
       "title": "Fall back after a refusal",
       "content_hash": "sha256:ae2f407822cde99fd33f0a8876a5620abf7840d9909932bf67b5aa0943af7e35"
     },
@@ -6121,7 +6153,7 @@
       "id": "C001-REQ-0215",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 173,
+      "line": 189,
       "title": "Fall back after persistent overload",
       "content_hash": "sha256:a3ec142ebea56ac0488ebe88d4a8476d4a07637d5100cf1b8afe8679f84fdcb1"
     },
@@ -6129,7 +6161,7 @@
       "id": "C001-REQ-0216",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 181,
+      "line": 197,
       "title": "Send the configured thinking mode",
       "content_hash": "sha256:fb53433d1163d5062b3b6362b35096330f5c40ce905a424bded1c24c73d8c757"
     },
@@ -6137,7 +6169,7 @@
       "id": "C001-REQ-0217",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 198,
+      "line": 214,
       "title": "Default to adaptive thinking where the model offers it",
       "content_hash": "sha256:c994461932e86d733f6e47876593c36dcce0007fecff363558fbabd68f9aa736"
     },
@@ -6145,7 +6177,7 @@
       "id": "C001-REQ-0218",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 206,
+      "line": 222,
       "title": "Send the configured effort level",
       "content_hash": "sha256:462ff13d9eace5943696e47d545a7e927157d522496f1186392e2225cf978d30"
     },
@@ -6153,7 +6185,7 @@
       "id": "C001-REQ-0219",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 214,
+      "line": 230,
       "title": "Leave out unsupported thinking or effort",
       "content_hash": "sha256:7a7397562fa5157ef7761102ce932089ab8220a04f5850031f1c67545ed2a1c3"
     },
@@ -6161,7 +6193,7 @@
       "id": "C001-REQ-0220",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 222,
+      "line": 238,
       "title": "Return thinking blocks unchanged within a turn",
       "content_hash": "sha256:97ba3405f3606728f6d1f335942f975f0d0a44b601da93c8ceaf695e96030d57"
     },
@@ -6169,7 +6201,7 @@
       "id": "C001-REQ-0221",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 230,
+      "line": 246,
       "title": "Retry transient Messages API failures",
       "content_hash": "sha256:ab4638d0eebd3a276a2342aa96da75e1c566c29c69c4cdf44fa7afb23caaf6b5"
     },
@@ -6177,7 +6209,7 @@
       "id": "C001-REQ-0222",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 238,
+      "line": 254,
       "title": "Report each retry",
       "content_hash": "sha256:2cef4919adacf1063e0fb3ca4453b11163769a8d188f44876128d0afc87b033e"
     },
@@ -6185,7 +6217,7 @@
       "id": "C001-REQ-0223",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 246,
+      "line": 262,
       "title": "Apply the retry policy",
       "content_hash": "sha256:595976f54a2bd638b07321c85e5c5ad8e08462ef1dabfbd5a7ee5920aa1685ca"
     },
@@ -6193,7 +6225,7 @@
       "id": "C001-REQ-0224",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 254,
+      "line": 270,
       "title": "Report a failed request in an assistant message",
       "content_hash": "sha256:2ee7c1f8785206ffa11764232c7ab5c88058ee58db3185ae9735cd888e2ade93"
     },
@@ -6201,7 +6233,7 @@
       "id": "C001-REQ-0225",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 263,
+      "line": 279,
       "title": "End the turn after a failed request",
       "content_hash": "sha256:9f488b66276a4ce8dfde382c41fff41f34ac5c044aba60048573989a77cb521b"
     },
@@ -6209,7 +6241,7 @@
       "id": "C001-REQ-0226",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 271,
+      "line": 287,
       "title": "Do not retry after content was emitted",
       "content_hash": "sha256:f65e3019ee812c80e2abe91667c5cccb3cb8def22a6d75415b11920e4c886743"
     },
@@ -6217,7 +6249,7 @@
       "id": "C001-REQ-0227",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 287,
+      "line": 303,
       "title": "Keep the request prefix stable",
       "content_hash": "sha256:31381c0cf4524785a36607382f3831e71a66fabb22e8eee7734aae6bd2a86a3f"
     },
@@ -6225,7 +6257,7 @@
       "id": "C001-REQ-0228",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 295,
+      "line": 311,
       "title": "Mark cache breakpoints",
       "content_hash": "sha256:94b4afa9e119431feafc54963f990e88afce0d39d597ac4c53790661ece334ea"
     },
@@ -6233,7 +6265,7 @@
       "id": "C001-REQ-0229",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 303,
+      "line": 319,
       "title": "Use the 5-minute cache lifetime",
       "content_hash": "sha256:f270040cb0adea5cf8a417411549f023cede40972257d0429102388624b7c4f6"
     },
@@ -6241,7 +6273,7 @@
       "id": "C001-REQ-0230",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 312,
+      "line": 328,
       "title": "Report the turn's token usage",
       "content_hash": "sha256:74c1d1d481e3d2a2e73420e5469e77902fa44f52a33e420687c35365d163b27f"
     },
@@ -6249,7 +6281,7 @@
       "id": "C001-REQ-0231",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 320,
+      "line": 336,
       "title": "Report usage and cost per model",
       "content_hash": "sha256:989b01af20b291948827529b3ca411c8fa79900c0703d0ad85bff6f31f4efe9f"
     },
@@ -6257,7 +6289,7 @@
       "id": "C001-REQ-0232",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 328,
+      "line": 344,
       "title": "Estimate the cost of a session",
       "content_hash": "sha256:f3aff03c04e094e958ca68b633b0f17a5a2dff9bad402a3c91b07ff65a9f7fb3"
     },
@@ -6265,7 +6297,7 @@
       "id": "C001-REQ-0233",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 336,
+      "line": 352,
       "title": "Count each model response once",
       "content_hash": "sha256:28de2185e2ba7d14428bbc98eced30f488a3bb7d7ac93075f89608b4158cbbae"
     },
@@ -6273,7 +6305,7 @@
       "id": "C001-REQ-0234",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 344,
+      "line": 360,
       "title": "Handle a model without a price",
       "content_hash": "sha256:cd4acec3f03bdbbb4776634cfea5597501c346416df8499ed45014d514c3458d"
     },
@@ -6281,7 +6313,7 @@
       "id": "C001-REQ-0235",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 352,
+      "line": 368,
       "title": "Reject an inconsistent retry policy",
       "content_hash": "sha256:693b8d3c3e395b3b80653eed2bdb8940a2032e5d1aad78db2622d0dd79ea1979"
     },
@@ -6305,7 +6337,7 @@
       "id": "C001-REQ-0238",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 190,
+      "line": 206,
       "title": "Reject a thinking budget below 1024 tokens",
       "content_hash": "sha256:316e0bcdf9a6579c732bf4c3019da3ec85e6fe7a9e4ae8268e5d35a6e1e59fe0"
     },
@@ -6329,9 +6361,25 @@
       "id": "C001-REQ-0241",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
-      "line": 279,
+      "line": 295,
       "title": "Follow no redirect of a Messages API request",
       "content_hash": "sha256:8235c35670a846ff28cd5c26aa58c625f1343829611edfd222b8645f40475331"
+    },
+    {
+      "id": "C001-REQ-0242",
+      "type": "REQ",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
+      "line": 138,
+      "title": "Keep key-helper runs off the console of the runtime process on Windows",
+      "content_hash": "sha256:726b909b221026138c2c312e6aaa4325a46ad8553b92146f53869a3bc1f70df6"
+    },
+    {
+      "id": "C001-REQ-0243",
+      "type": "REQ",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/requirements.md",
+      "line": 146,
+      "title": "End a key-helper run on interrupt or cancel",
+      "content_hash": "sha256:176469cee6594164ff9483074f7bf97d0ffcd2e8c28379f9cf9b107af713df37"
     },
     {
       "id": "C001-REQ-0301",
@@ -6977,7 +7025,7 @@
       "id": "C001-REQ-0501",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 22,
+      "line": 23,
       "title": "Run a command and return its output and exit code",
       "content_hash": "sha256:2776b0f4a368451082aa6b39cebb309010f134126528c2c71e23bf4b69da8ac3"
     },
@@ -6985,7 +7033,7 @@
       "id": "C001-REQ-0502",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 30,
+      "line": 31,
       "title": "Give commands an empty standard input",
       "content_hash": "sha256:0916e25fa384e8faa288192d7b955147d7a7c07e6f39f1f6f60ac4be001d10e9"
     },
@@ -6993,7 +7041,7 @@
       "id": "C001-REQ-0503",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 38,
+      "line": 39,
       "title": "Apply the default timeout",
       "content_hash": "sha256:baf24374d712972ea37b37e12f6123a445e55e71bd08d2a0598b2560de5012c6"
     },
@@ -7001,7 +7049,7 @@
       "id": "C001-REQ-0504",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 47,
+      "line": 48,
       "title": "Apply the requested timeout up to the maximum",
       "content_hash": "sha256:12297d8f797c57e90cdd6a92c214a31f5fa629482a0c92ec7b5dcc0d6568d2d3"
     },
@@ -7009,7 +7057,7 @@
       "id": "C001-REQ-0505",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 56,
+      "line": 57,
       "title": "End a timed-out command with an error result",
       "content_hash": "sha256:aee36753103fcb4da69d22ab62c10759165b1b8b9774f4be46116bfee6f7a23a"
     },
@@ -7017,7 +7065,7 @@
       "id": "C001-REQ-0506",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 65,
+      "line": 66,
       "title": "Mark a failing command as an error",
       "content_hash": "sha256:ec64273c9aeaa004ff82662d2d559a878a9e33a2fb8a5f37a0d6715b3cf14030"
     },
@@ -7025,7 +7073,7 @@
       "id": "C001-REQ-0507",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 73,
+      "line": 74,
       "title": "Select the shell on Linux and macOS",
       "content_hash": "sha256:327e77d8ccd0b73f0bb1d81428409c23277c1fb45281e40c9c3728ebdc55bb6e"
     },
@@ -7033,7 +7081,7 @@
       "id": "C001-REQ-0508",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 81,
+      "line": 82,
       "title": "Make start-up file definitions available",
       "content_hash": "sha256:a29e3a7373e14d827a1f472af57d6631d4a5f3c9feac8c55bada8760d2aa149c"
     },
@@ -7041,7 +7089,7 @@
       "id": "C001-REQ-0509",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 91,
+      "line": 92,
       "title": "Start in the working directory of the query",
       "content_hash": "sha256:9b27514eda1bf9384f865a34d7a829022f660ab0f374052df889c06320ce34e1"
     },
@@ -7049,7 +7097,7 @@
       "id": "C001-REQ-0510",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 99,
+      "line": 100,
       "title": "Carry a directory change over after success",
       "content_hash": "sha256:1b4c8c877e3d9b35d8b62d83368f5c122028549393628e1c355a62d590719e7c"
     },
@@ -7057,7 +7105,7 @@
       "id": "C001-REQ-0511",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 107,
+      "line": 108,
       "title": "Do not carry a directory change over after failure",
       "content_hash": "sha256:1d4ef2dbcc4f4d6c410a2465d81ecfe4b465a725c6cf0605452558358c2ab0ca"
     },
@@ -7065,7 +7113,7 @@
       "id": "C001-REQ-0512",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 116,
+      "line": 117,
       "title": "Reset the directory when a command leaves the workspace or reports no valid directory",
       "content_hash": "sha256:f7ff59ea56ab826526059334711e1a389ff7d53d41f887b6b913df53516e3e28"
     },
@@ -7073,7 +7121,7 @@
       "id": "C001-REQ-0513",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 124,
+      "line": 125,
       "title": "Report a directory reset",
       "content_hash": "sha256:976bd06c72e6c7245e8ea2a7aa111fdf62c82a7fa78f6f340a52acdfdf16031f"
     },
@@ -7081,7 +7129,7 @@
       "id": "C001-REQ-0514",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 132,
+      "line": 133,
       "title": "Do not keep environment changes between commands",
       "content_hash": "sha256:4d46547c4e91914a421d92038b50fb57529fca282281574dbca0f95d8a1865fb"
     },
@@ -7089,7 +7137,7 @@
       "id": "C001-REQ-0515",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 185,
+      "line": 186,
       "title": "Overlay the configured environment on the inherited one",
       "content_hash": "sha256:222068594e3b9c05de2085463b2d8828f40f544eb746f187f7e165403b34a81d"
     },
@@ -7097,7 +7145,7 @@
       "id": "C001-REQ-0516",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 194,
+      "line": 195,
       "title": "Remove a variable through an empty entry",
       "content_hash": "sha256:17ecfe8fa23160bb2e8b3b5b38e365629dc40c311a52c5ee47ba23ca76327383"
     },
@@ -7105,7 +7153,7 @@
       "id": "C001-REQ-0517",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 202,
+      "line": 203,
       "title": "Start from an empty environment on request",
       "content_hash": "sha256:fca82468eaaa04437ccff2ca1275092c35b20dc8d68dcfee1a516d7c7704dd9e"
     },
@@ -7113,7 +7161,7 @@
       "id": "C001-REQ-0518",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 220,
+      "line": 221,
       "title": "Terminate the whole process tree",
       "content_hash": "sha256:d9b054a1d44823661e4eb64cf5f3e4b787ff08e461c8a7c271f23c23ea41f862"
     },
@@ -7121,7 +7169,7 @@
       "id": "C001-REQ-0519",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 231,
+      "line": 232,
       "title": "Run commands with Git Bash on Windows",
       "content_hash": "sha256:5cf758360a728da723bea2a6b224b43e583840d77b3bd6bbcc75819174452951"
     },
@@ -7129,7 +7177,7 @@
       "id": "C001-REQ-0520",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 240,
+      "line": 249,
       "title": "Use a configured Git Bash path",
       "content_hash": "sha256:f22ed561067e3ec91a916a3085505251f73ccf4f43f1da1442884f8a1354e401"
     },
@@ -7137,7 +7185,7 @@
       "id": "C001-REQ-0521",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 248,
+      "line": 257,
       "title": "Locate Git Bash when no path is configured",
       "content_hash": "sha256:60ae3b8039c2173ed68295685e442b7d823ff1c46b344d14daeba68aecc46fbe"
     },
@@ -7145,7 +7193,7 @@
       "id": "C001-REQ-0522",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 256,
+      "line": 265,
       "title": "Never use the WSL launcher or its app-execution alias",
       "content_hash": "sha256:4db7c3878c426204a8f5a9671991817010dedd888348913de76b863520a18a7f"
     },
@@ -7153,7 +7201,7 @@
       "id": "C001-REQ-0523",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 264,
+      "line": 273,
       "title": "Report a missing shell as a typed error",
       "content_hash": "sha256:5bbfcc8bac41d581dc0dc46760777cd96e8ae11bf39fc424ac9cc296cd396a7d"
     },
@@ -7161,7 +7209,7 @@
       "id": "C001-REQ-0524",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 272,
+      "line": 281,
       "title": "Warn at start when Git Bash is missing",
       "content_hash": "sha256:d12934f2a72e4c0e7f5597a0b5b2793b1913a193f212f0cc874ecbeccac24ad6"
     },
@@ -7169,7 +7217,7 @@
       "id": "C001-REQ-0525",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 280,
+      "line": 289,
       "title": "Treat Windows and Git Bash path forms as one directory",
       "content_hash": "sha256:b478935bcf8097e67ba5f45ef78044aec51c7d660f84cd59edcdd7808dda9beb"
     },
@@ -7177,7 +7225,7 @@
       "id": "C001-REQ-0526",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 210,
+      "line": 211,
       "title": "Reject an env entry that no process can receive",
       "content_hash": "sha256:47048eaed806f502ed9b8975caf087fb39dc9f4958bd65236a59e1aaf6c7fae3"
     },
@@ -7185,7 +7233,7 @@
       "id": "C001-REQ-0527",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 143,
+      "line": 144,
       "title": "Keep the start directory when a command leaves no directory report",
       "content_hash": "sha256:ad9993a6317d7255bbcd1a41ec267bc82a12b69b00b47ed157d0b5535ec9aeed"
     },
@@ -7193,7 +7241,7 @@
       "id": "C001-REQ-0528",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 159,
+      "line": 160,
       "title": "Remove the report file of every call",
       "content_hash": "sha256:3e5fb2de602c17388d5530cb782c6ac8b4d073703bfe0815a45d09e43ca75cf4"
     },
@@ -7201,7 +7249,7 @@
       "id": "C001-REQ-0529",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 167,
+      "line": 168,
       "title": "Keep the report variable out of reach of env entries",
       "content_hash": "sha256:39f42415fd5d756d02e31be94e99a4104ff873d108d226c460e34ecaf25151f1"
     },
@@ -7209,7 +7257,7 @@
       "id": "C001-REQ-0530",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 175,
+      "line": 176,
       "title": "Keep the reports of simultaneous commands apart",
       "content_hash": "sha256:4148603caa5b4023b56002639396e8b3b09f916d63914f2fdf340ab63145170a"
     },
@@ -7217,9 +7265,17 @@
       "id": "C001-REQ-0531",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
-      "line": 151,
+      "line": 152,
       "title": "Start in the working directory when the start directory no longer exists, or return an error when that is gone too",
       "content_hash": "sha256:7297abfcda4e66d4ff287d2fa6565ad9ea1982dda3d646c28c167786f3165be8"
+    },
+    {
+      "id": "C001-REQ-0532",
+      "type": "REQ",
+      "file": "10-spec/20-capabilities/CAP-05-bash-tool/requirements.md",
+      "line": 241,
+      "title": "Keep commands off the console of the runtime process on Windows",
+      "content_hash": "sha256:5c770863e86dbf26710fabbae91a70c4b90edf6a6c8b2395bc97fe1c940c9f0b"
     },
     {
       "id": "C001-REQ-0601",
@@ -7809,7 +7865,7 @@
       "id": "C001-REQ-0739",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 377,
+      "line": 385,
       "title": "The working directories",
       "content_hash": "sha256:40d5bdb5de978c24987d41c79d57004e55cd5376e61314537824062ec5b3132b"
     },
@@ -7817,7 +7873,7 @@
       "id": "C001-REQ-0740",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 385,
+      "line": 393,
       "title": "Read-only file tools inside the working directories",
       "content_hash": "sha256:39dfd33e87c38d788b97ef3afa48cf7b775c873c37f968a17d4986dd49767a72"
     },
@@ -7825,7 +7881,7 @@
       "id": "C001-REQ-0741",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 393,
+      "line": 401,
       "title": "Writes to protected paths need approval",
       "content_hash": "sha256:c52782f303b0440b33919b75d04b3c9d61e73aa7b844dd3ef66c5885a9347975"
     },
@@ -7833,7 +7889,7 @@
       "id": "C001-REQ-0742",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 401,
+      "line": 409,
       "title": "The protected paths",
       "content_hash": "sha256:9dc08eae8d1559a6b1eaefaf269a03f0d7bb1bc4baf2b109bc62189d08bec5a0"
     },
@@ -7841,7 +7897,7 @@
       "id": "C001-REQ-0743",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 409,
+      "line": 417,
       "title": "Added directories grant file access only",
       "content_hash": "sha256:2cc861d9fb081c9dcada98319ff3952ef74fc33fa8cab70a533517171494124a"
     },
@@ -7849,7 +7905,7 @@
       "id": "C001-REQ-0744",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 417,
+      "line": 425,
       "title": "Block reads outside the working directories",
       "content_hash": "sha256:007ad16dee222ff1e377ba6bad72244fb19fc5efdd9a6ccb8691a5aa5912c066"
     },
@@ -7857,7 +7913,7 @@
       "id": "C001-REQ-0745",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 425,
+      "line": 433,
       "title": "Block writes outside the working directories",
       "content_hash": "sha256:0ee163b238d57f0a6f8fdaa0d03e66393ff27cda3be51e30181ffc073b77eac4"
     },
@@ -7865,7 +7921,7 @@
       "id": "C001-REQ-0746",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 433,
+      "line": 441,
       "title": "Read rules apply to Glob and Grep",
       "content_hash": "sha256:6f4ee6bbffde51921de9af600bf8e819c7cc2bfa84174141229e6c90ed741bdc"
     },
@@ -7873,7 +7929,7 @@
       "id": "C001-REQ-0747",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 441,
+      "line": 449,
       "title": "Hide denied files from search results",
       "content_hash": "sha256:477711cfbb6f55dc6e601950bae80d9be5bc86e5734074253cd41bf2cd192d79"
     },
@@ -7881,7 +7937,7 @@
       "id": "C001-REQ-0748",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 451,
+      "line": 459,
       "title": "Call the permission callback",
       "content_hash": "sha256:639225a9e77e6585d503e9c6cc58e919bb66896edc89de72da6ac18fb9c9a7cc"
     },
@@ -7889,7 +7945,7 @@
       "id": "C001-REQ-0749",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 459,
+      "line": 467,
       "title": "Suggest an update that would approve the call",
       "content_hash": "sha256:82941cef2df67f06751a69c7f17b43e0aa12b86b4f78a02d9d852d201c533cab"
     },
@@ -7897,7 +7953,7 @@
       "id": "C001-REQ-0750",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 497,
+      "line": 505,
       "title": "Run an allowed call",
       "content_hash": "sha256:6aaa7d2c464e85220069111fc39594edf8fa62c105a5f191b94752bf36b66917"
     },
@@ -7905,7 +7961,7 @@
       "id": "C001-REQ-0751",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 505,
+      "line": 513,
       "title": "Validate changed input",
       "content_hash": "sha256:a1a9b25888c66e5e9f6c0fa1a1105519974cb97bd03672136bfc7362d65fc960"
     },
@@ -7913,7 +7969,7 @@
       "id": "C001-REQ-0752",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 521,
+      "line": 529,
       "title": "The callback's message is the denial reason",
       "content_hash": "sha256:b30a0c2803a2ce7a7a2a10aa5125769ce9c702b8fc4a558ec4c132601ac2fdca"
     },
@@ -7921,7 +7977,7 @@
       "id": "C001-REQ-0753",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 529,
+      "line": 537,
       "title": "Deny with interrupt",
       "content_hash": "sha256:4da63ed1d75ac46172ca2a3994b91059377ff58e3e0b39f8aed854e54e571804"
     },
@@ -7929,7 +7985,7 @@
       "id": "C001-REQ-0754",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 537,
+      "line": 545,
       "title": "No time limit on the callback",
       "content_hash": "sha256:6e12318655ae949f659de8179f236dea05548aa8132a0cbe7d78d81d9ae4a4cc"
     },
@@ -7937,7 +7993,7 @@
       "id": "C001-REQ-0755",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 545,
+      "line": 553,
       "title": "Interrupt or cancel while waiting",
       "content_hash": "sha256:bc3408977618e8ff28cfa08928e799f7dbc1e60e08d9cb14ad597cea14bfb2f3"
     },
@@ -7945,7 +8001,7 @@
       "id": "C001-REQ-0756",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 553,
+      "line": 561,
       "title": "A failing callback denies",
       "content_hash": "sha256:61adffdd61c90e743e40a5a69add3e1f7eea553346485d677884fd4e4e1e8486"
     },
@@ -7953,7 +8009,7 @@
       "id": "C001-REQ-0757",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 563,
+      "line": 571,
       "title": "Permission update kinds and destinations",
       "content_hash": "sha256:39aa6e26657f7e5ee70384789f4f05a4d0c2cc55474f11fd0349a41e6954996d"
     },
@@ -7961,7 +8017,7 @@
       "id": "C001-REQ-0758",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 571,
+      "line": 579,
       "title": "Apply updates to the running session",
       "content_hash": "sha256:52bc4202447e38e01f78f0c819bed47a4c72f76d54334c9de1d3010fbe02234a"
     },
@@ -7969,7 +8025,7 @@
       "id": "C001-REQ-0759",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 579,
+      "line": 587,
       "title": "Save project and local updates to the own per-project file",
       "content_hash": "sha256:dc755cc64d3a3546babbdc6e98595c94903242e8cf4c2cf0a5666b69121db842"
     },
@@ -7977,7 +8033,7 @@
       "id": "C001-REQ-0760",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 587,
+      "line": 595,
       "title": "Save user updates to the user settings file",
       "content_hash": "sha256:126e76a9000aa80f8776394f59d127b6a645697f3ed3ac25e82b4a35e1816057"
     },
@@ -7985,7 +8041,7 @@
       "id": "C001-REQ-0761",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 595,
+      "line": 603,
       "title": "Session updates stay in memory",
       "content_hash": "sha256:443e36728eab219fbe3fad84fd81036a5693654f0c3aac7a8e4e35640e52b18f"
     },
@@ -7993,7 +8049,7 @@
       "id": "C001-REQ-0762",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 603,
+      "line": 611,
       "title": "Entry limit of one allow result",
       "content_hash": "sha256:b83cbd039c9824b7c93b7763ca8d376dd9de0abd87c59820d260b2b5857166fc"
     },
@@ -8001,7 +8057,7 @@
       "id": "C001-REQ-0763",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 611,
+      "line": 619,
       "title": "A failed save keeps the session update",
       "content_hash": "sha256:31a988c022d7330a6e60a4474c074c4de3520cf3c536e7b5b0af393e1a985e0f"
     },
@@ -8009,7 +8065,7 @@
       "id": "C001-REQ-0764",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 619,
+      "line": 627,
       "title": "Replace saved files atomically",
       "content_hash": "sha256:6343b07f6ce22d8c858a1b743b15d7c5f883da9ed678893a5e18414dde0fb3a1"
     },
@@ -8017,7 +8073,7 @@
       "id": "C001-REQ-0765",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 653,
+      "line": 661,
       "title": "Emit a permission-denied message",
       "content_hash": "sha256:60ba6d1c70030927812d4c93ec9bb85130565143b59794949dde3a73b875c1cc"
     },
@@ -8025,7 +8081,7 @@
       "id": "C001-REQ-0766",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 661,
+      "line": 669,
       "title": "List denials in the result message",
       "content_hash": "sha256:8704d4576d8c2a58e6768e8a4eb6869ae6fc68a5558f203a67f35a1bc9916e09"
     },
@@ -8033,7 +8089,7 @@
       "id": "C001-REQ-0767",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 513,
+      "line": 521,
       "title": "Deny rules still apply to changed input",
       "content_hash": "sha256:193dbb82071bf74be5220d14836de82a6a3e32a332e88b21c5e59cf648712082"
     },
@@ -8041,7 +8097,7 @@
       "id": "C001-REQ-0768",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 488,
+      "line": 496,
       "title": "Suggest a path rule, not a directory, for file reads",
       "content_hash": "sha256:98d68a98e49454fc6dd2a244fb63f21a6a6bfcfb2cf5fd433e2df94489b70de9"
     },
@@ -8049,7 +8105,7 @@
       "id": "C001-REQ-0769",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 627,
+      "line": 635,
       "title": "Rule and directory updates change only their destination's layer",
       "content_hash": "sha256:555695746d1ed6b763f4721bbe806f7796f76239bda5f8e3312f604f411f600a"
     },
@@ -8057,7 +8113,7 @@
       "id": "C001-REQ-0770",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 635,
+      "line": 643,
       "title": "Updates never lift rules of options or Claude Code files",
       "content_hash": "sha256:80cdf85f6b633b4ec14f537577469fb915f5ba2139c60e8075c6148d1ef8dc5f"
     },
@@ -8065,7 +8121,7 @@
       "id": "C001-REQ-0771",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 643,
+      "line": 651,
       "title": "Session updates survive the settings reload",
       "content_hash": "sha256:12087ebf8c65cd4e9047f2858d9b187fbf60aff21b50e4f2988365c99da28a92"
     },
@@ -8073,7 +8129,7 @@
       "id": "C001-REQ-0772",
       "type": "REQ",
       "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
-      "line": 480,
+      "line": 488,
       "title": "No suggestion when an ask rule or a protected path asks",
       "content_hash": "sha256:cfb432b4e60c4b45f0090551158d726acd1e410706cd522db89225082cec38ac"
     },
@@ -8092,6 +8148,14 @@
       "line": 369,
       "title": "Map a Git Bash path without a drive through the session's mount table",
       "content_hash": "sha256:ad605bbee5dc55e5c966ca3e33f574af3eda4e87950602cdbab713240de2ace9"
+    },
+    {
+      "id": "C001-REQ-0775",
+      "type": "REQ",
+      "file": "10-spec/20-capabilities/CAP-07-permissions/requirements.md",
+      "line": 377,
+      "title": "Keep the session query off the console of the runtime process",
+      "content_hash": "sha256:0ecbf6eb88bd9e865cbd4cae3723423573e38095ee4e90c3914a4e256ab7d9d5"
     },
     {
       "id": "C001-REQ-0801",
@@ -10656,7 +10720,7 @@
       "line": 1,
       "title": "NFR-007 file-mode test and NFR-008 kill-injection test",
       "content_hash": "sha256:9f1885deb9f8a1900bd9569013d3be589eb1efac75630f6e1ed38d8ac38f3201",
-      "status": "blocked"
+      "status": "in-progress"
     },
     {
       "id": "C001-T-094",
@@ -11079,7 +11143,7 @@
       "line": 1,
       "title": "SDK session reading: list_sessions, recent_exchanges and the exchanges of a transcript",
       "content_hash": "sha256:25241909ca337f082c3e07517439068ab213e4fe917b77e58af00f5ca8caf83a",
-      "status": "todo"
+      "status": "in-progress"
     },
     {
       "id": "C001-T-141",
@@ -11088,7 +11152,7 @@
       "line": 1,
       "title": "SDK session reading: the reads-only guarantees and the start checks of list_sessions and recent_exchanges",
       "content_hash": "sha256:0862c235d08aeee7825d23b4b679311a8bba9798a4c6399c848ff5067f2a8567",
-      "status": "todo"
+      "status": "in-progress"
     },
     {
       "id": "C001-T-142",
@@ -11097,7 +11161,7 @@
       "line": 1,
       "title": "CLI --list-sessions: the session list of a folder in text and JSON, without side effects",
       "content_hash": "sha256:0390e96b923469dad37b1b6274aec325f88ba0398b1bc93314b4b87cd56de006",
-      "status": "todo"
+      "status": "blocked"
     },
     {
       "id": "C001-T-143",
@@ -11115,6 +11179,24 @@
       "line": 1,
       "title": "CLI session line: the ID of the session a conversation leaves, at every end",
       "content_hash": "sha256:59f18720acfd14be352eb00fe2f4e5345c7aa949c87e82350871a8da6f0be8cb",
+      "status": "todo"
+    },
+    {
+      "id": "C001-T-145",
+      "type": "T",
+      "file": "20-plan/50-tasks/T-145-key-helper-interrupt-and-cancel.md",
+      "line": 1,
+      "title": "Key helper: an interrupt or cancel ends the run and its process tree (D-057, Q-helperinterrupt-01)",
+      "content_hash": "sha256:3fe29d184238009b2cb21a98c57a91e8f470a7cad739840da0b294003afcc3ff",
+      "status": "todo"
+    },
+    {
+      "id": "C001-T-146",
+      "type": "T",
+      "file": "20-plan/50-tasks/T-146-windows-starts-off-the-runtime-console.md",
+      "line": 1,
+      "title": "Windows: start Bash commands, key-helper runs and the session query off the runtime's console (D-057)",
+      "content_hash": "sha256:b1762c6ffb9c6b289a7d828a42500d9c076475ba1ba86468b9047b0b755ae1f9",
       "status": "todo"
     },
     {
@@ -12086,6 +12168,22 @@
       "content_hash": "sha256:485e19a9ca06a4bb02a5beebdb409af6a55bbccdda26ac92927f1e63eeb4dba3"
     },
     {
+      "id": "C001-TC-123",
+      "type": "TC",
+      "file": "20-plan/60-test-plan.md",
+      "line": 303,
+      "title": "C001-TS-02101",
+      "content_hash": "sha256:15a6a01f6a378265b20e53bba6c7af3ca29ac1f09f8708be8e5ad8a54da1f7e5"
+    },
+    {
+      "id": "C001-TC-124",
+      "type": "TC",
+      "file": "20-plan/60-test-plan.md",
+      "line": 304,
+      "title": "C001-TS-0570",
+      "content_hash": "sha256:94c92860221a05f89f3d33a1d3629fd5dae16c1651e5b802533e9f30c6d64edb"
+    },
+    {
       "id": "C001-TS-0401",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-04-file-and-search-tools/acceptance.md",
@@ -12865,7 +12963,7 @@
       "id": "C001-TS-0501",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 41,
+      "line": 72,
       "title": "Run a command that succeeds",
       "content_hash": "sha256:8821780a0e8638388a32d769c36a36501738b294c5f028c3d4de9bd83975f5c9"
     },
@@ -12873,7 +12971,7 @@
       "id": "C001-TS-0502",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 48,
+      "line": 79,
       "title": "Return standard output and standard error together",
       "content_hash": "sha256:877b57e578ffa1f93376cb24b675b657441ee4968fd4d05ec887038cf2146390"
     },
@@ -12881,7 +12979,7 @@
       "id": "C001-TS-0503",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 54,
+      "line": 85,
       "title": "Each command runs in its own shell process",
       "content_hash": "sha256:dea3d07dece55a6070a298ea3d4bb7eed846b05237bc9e3990e3f40c3a105f2c"
     },
@@ -12889,7 +12987,7 @@
       "id": "C001-TS-0504",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 60,
+      "line": 91,
       "title": "A command the permission engine does not allow does not run",
       "content_hash": "sha256:94de407863ed587bb3de29a3e99e7190e9025abd3a6fed3517ce05a2ffff730a"
     },
@@ -12897,7 +12995,7 @@
       "id": "C001-TS-0505",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 71,
+      "line": 102,
       "title": "A command that reads standard input does not wait",
       "content_hash": "sha256:0a9135077628e9140de255a6cfae7980a3741cf4238304d974416733a36cfc31"
     },
@@ -12905,7 +13003,7 @@
       "id": "C001-TS-0506",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 87,
+      "line": 118,
       "title": "Default timeout",
       "content_hash": "sha256:54c251098a3e372d4d958c8729f56162166facf540fc8fedb262dc1a8bee0f49"
     },
@@ -12913,7 +13011,7 @@
       "id": "C001-TS-0507",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 97,
+      "line": 128,
       "title": "Requested timeouts below the maximum",
       "content_hash": "sha256:4ad8c2c5f3a03213ee2cf8d87fcdd2666a95954b87fd5ff3c239b190e64ae30d"
     },
@@ -12921,7 +13019,7 @@
       "id": "C001-TS-0508",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 109,
+      "line": 140,
       "title": "A timeout above the maximum is capped",
       "content_hash": "sha256:d50b960b18dc5a8a69ff99a37e70465b5a94fa2fc0efee58d0151f2f3de0c6c5"
     },
@@ -12929,7 +13027,7 @@
       "id": "C001-TS-0509",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 118,
+      "line": 149,
       "title": "Compare the handling of a timeout above the maximum with Claude Code",
       "content_hash": "sha256:36040a72905539ab485e6dd4ac927b21536467fc81d5bc2073bedeb60c7ad917"
     },
@@ -12937,7 +13035,7 @@
       "id": "C001-TS-0510",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 127,
+      "line": 158,
       "title": "Timeout after partial output",
       "content_hash": "sha256:cb110ce3d07b4eb080313040e502693ac9458b88e12649b85c30daf6396121dc"
     },
@@ -12945,7 +13043,7 @@
       "id": "C001-TS-0511",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 138,
+      "line": 169,
       "title": "Non-zero exit codes that mark an error",
       "content_hash": "sha256:b9a0b42d06d978269702411d043aae309bd86c73db3b7e010c1a1d1644241674"
     },
@@ -12953,7 +13051,7 @@
       "id": "C001-TS-0512",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 158,
+      "line": 189,
       "title": "Exit code 1 of a listed command is a valid result",
       "content_hash": "sha256:633dd68305bbba84ba649cd658712b520025f15423e4a39210de532d0856d81d"
     },
@@ -12961,7 +13059,7 @@
       "id": "C001-TS-0513",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 192,
+      "line": 223,
       "title": "Shell selection from SHELL",
       "content_hash": "sha256:b258967f6939b8d8fdbe0ff5a269cc39726a8a81079f2bfeda5e6b4e834d0c5c"
     },
@@ -12969,7 +13067,7 @@
       "id": "C001-TS-0514",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 209,
+      "line": 240,
       "title": "Definitions from ~/.bashrc",
       "content_hash": "sha256:7beb5dfe193b3363329caae0a68e04d50a80f09d117d993a40d3efebcbf6d118"
     },
@@ -12977,7 +13075,7 @@
       "id": "C001-TS-0515",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 224,
+      "line": 255,
       "title": "Definitions from ~/.zshrc",
       "content_hash": "sha256:bbcca77f69456cc4ea0c03d8a869f3955226d049f7fca3f54998444897e1b6d0"
     },
@@ -12985,7 +13083,7 @@
       "id": "C001-TS-0516",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 241,
+      "line": 272,
       "title": "First command of a query or a Client session",
       "content_hash": "sha256:850839ff40d855e4b224184ba676d78b906a56fd3a0f12a256945df75f97fd3f"
     },
@@ -12993,7 +13091,7 @@
       "id": "C001-TS-0517",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 256,
+      "line": 287,
       "title": "Carry a cd into a subdirectory over",
       "content_hash": "sha256:ce343fefbb7ed7ac1e58e53ccbb93c781c4a10df5fe1692df930fd5317f051ce"
     },
@@ -13001,7 +13099,7 @@
       "id": "C001-TS-0518",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 263,
+      "line": 294,
       "title": "Carry a cd into an added directory over",
       "content_hash": "sha256:5582f4aef346cf0c94fdce7be6d96ce21f018ffedc288e65bef0fb315dfff1ff"
     },
@@ -13009,7 +13107,7 @@
       "id": "C001-TS-0519",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 294,
+      "line": 325,
       "title": "A failed command, or one that ends the shell, does not move the directory",
       "content_hash": "sha256:a115f3e04c4674e1065e5d05c1f9374795150bae11142ea6d084537a5a30955a"
     },
@@ -13017,7 +13115,7 @@
       "id": "C001-TS-0520",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 312,
+      "line": 343,
       "title": "Compare the directory after a failed command with Claude Code",
       "content_hash": "sha256:ddaff80242fb432b420672bce1443b429f073c507e39b747a86e3bfd61a696f3"
     },
@@ -13025,7 +13123,7 @@
       "id": "C001-TS-0521",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 321,
+      "line": 352,
       "title": "Leave the workspace",
       "content_hash": "sha256:655a1de6b87b130b1225ba23351d2d9fa365eb9a2ee7753c7760695ad75e7008"
     },
@@ -13033,7 +13131,7 @@
       "id": "C001-TS-0522",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 335,
+      "line": 366,
       "title": "A sibling directory whose path starts with the working directory's path is outside",
       "content_hash": "sha256:f2e96cfa2a7309eda2edc30c0917b88bc37d21d7eb75e1882fca74558a8d1c2b"
     },
@@ -13041,7 +13139,7 @@
       "id": "C001-TS-0523",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 430,
+      "line": 461,
       "title": "Notice after leaving the workspace",
       "content_hash": "sha256:6eae77029f9235048702d4816a18b215c80150d49434e8d5e95e4cb56efb6afa"
     },
@@ -13049,7 +13147,7 @@
       "id": "C001-TS-0524",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 436,
+      "line": 467,
       "title": "No notice when the command stays inside",
       "content_hash": "sha256:8e85eff42159439a90dd8223307cd2f71732608aa9b616b007dc7f83d84b1729"
     },
@@ -13057,7 +13155,7 @@
       "id": "C001-TS-0525",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 620,
+      "line": 651,
       "title": "Export and unset do not persist",
       "content_hash": "sha256:0e9a1d48c66da2a1cb4763353bc0fcdcd18cd87c7eae44971b49a2d714c167bd"
     },
@@ -13065,7 +13163,7 @@
       "id": "C001-TS-0526",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 636,
+      "line": 667,
       "title": "Overlay an env option entry on the inherited environment",
       "content_hash": "sha256:48f8ce26223a7de742210b8a6699663494e6436962fb8ba1c982db1ea04c9c77"
     },
@@ -13073,7 +13171,7 @@
       "id": "C001-TS-0527",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 644,
+      "line": 675,
       "title": "Precedence of the env sources",
       "content_hash": "sha256:6f4c5a63677623fe2c0780c5be6f8dd196f770a4c0e2ae7084670fa14725e79d"
     },
@@ -13081,7 +13179,7 @@
       "id": "C001-TS-0528",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 659,
+      "line": 690,
       "title": "env from a shared project file of an untrusted workspace does not apply",
       "content_hash": "sha256:4fd1d6fe9eac8c9b82010db8524c6fb6706f62fd4527bf26cc8c7b86d0240b97"
     },
@@ -13089,7 +13187,7 @@
       "id": "C001-TS-0529",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 667,
+      "line": 698,
       "title": "An env entry does not change the runtime's own credential",
       "content_hash": "sha256:5e5b6e8c952eba1787b28b150be73f2a3e44e390ab71ad374b914b05b61deee0"
     },
@@ -13097,7 +13195,7 @@
       "id": "C001-TS-0530",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 676,
+      "line": 707,
       "title": "env values stay out of diagnostics and transcripts",
       "content_hash": "sha256:7f957924e6d701e5c568bd5a081797942b4e1bc4e81861885c8d2b8d7835bebd"
     },
@@ -13105,7 +13203,7 @@
       "id": "C001-TS-0531",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 704,
+      "line": 735,
       "title": "Remove a variable",
       "content_hash": "sha256:d06fe6944090d80333cfb4e36f652261b391f324ec4d7cf193681d147276d300"
     },
@@ -13113,7 +13211,7 @@
       "id": "C001-TS-0532",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 720,
+      "line": 751,
       "title": "Empty base environment with two entries",
       "content_hash": "sha256:34b268a1ad4e1e5d350b6a4bef91d19abc52eaf9067cdb032ca08a7b318f5ecc"
     },
@@ -13121,7 +13219,7 @@
       "id": "C001-TS-0533",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 729,
+      "line": 760,
       "title": "Empty base environment with no entries",
       "content_hash": "sha256:e0597367b0666c93a8b8bb01167c2325423be100dbea2eff502bcf5b6462a295"
     },
@@ -13129,7 +13227,7 @@
       "id": "C001-TS-0534",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 779,
+      "line": 810,
       "title": "Terminate a command with two child processes",
       "content_hash": "sha256:a0151774f1de47c24d6f5ed49bed1c39b2c48e4914dfcef0da7b331ff9f87046"
     },
@@ -13137,7 +13235,7 @@
       "id": "C001-TS-0535",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 793,
+      "line": 824,
       "title": "Children that ignore termination requests are terminated too",
       "content_hash": "sha256:72eadeab779bcd33d326bf8ea77c532a76a64853281850dd4d56e3051f5f138e"
     },
@@ -13145,7 +13243,7 @@
       "id": "C001-TS-0536",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 815,
+      "line": 846,
       "title": "The shell on Windows is Git Bash",
       "content_hash": "sha256:76aa861eca9778b116db589b7b2fcabca488749b9640c05d873ee12e17725b75"
     },
@@ -13153,7 +13251,7 @@
       "id": "C001-TS-0537",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 825,
+      "line": 917,
       "title": "Use a portable Git named in the options",
       "content_hash": "sha256:53a25e1b385c79b7908739a76d5a6de1c5b1196bc4e5e6492bf71ac78eac67a3"
     },
@@ -13161,7 +13259,7 @@
       "id": "C001-TS-0538",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 835,
+      "line": 927,
       "title": "A configured path with no bash.exe gives the shell-not-found error",
       "content_hash": "sha256:be35fced598b93f43369f65715892fbc82ffe7cab285637dfe2ca89d274408b0"
     },
@@ -13169,7 +13267,7 @@
       "id": "C001-TS-0539",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 863,
+      "line": 955,
       "title": "Locate Git Bash from the first git.exe on PATH",
       "content_hash": "sha256:be23f1a1a0e4ab94323b84ccf9777e243cbe19cb224ff26ba82042ef16166c2d"
     },
@@ -13177,7 +13275,7 @@
       "id": "C001-TS-0540",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 877,
+      "line": 969,
       "title": "Fall back to Program Files when git.exe is not on PATH",
       "content_hash": "sha256:4c7aedcfa7dd2b9c99d27e7fe376ef796d781811a638ae835fba8d845674fc72"
     },
@@ -13185,7 +13283,7 @@
       "id": "C001-TS-0541",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 889,
+      "line": 981,
       "title": "The WSL launcher first on PATH is not used",
       "content_hash": "sha256:92650a530ef4d67ab263f6cc04fbc9962b21a90430ccc14249798d993e181daf"
     },
@@ -13193,7 +13291,7 @@
       "id": "C001-TS-0542",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 899,
+      "line": 991,
       "title": "Git Bash is used when the WSL launcher comes first on PATH",
       "content_hash": "sha256:20c016658c2893ea6df7ade71a46bd4d36c64a6ab105b0b7cc47a53bc698eb00"
     },
@@ -13201,7 +13299,7 @@
       "id": "C001-TS-0543",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 931,
+      "line": 1023,
       "title": "Windows without Git Bash",
       "content_hash": "sha256:8ab67eb0b9d1f4bc9cfc13e12a99a3f33b63ea431fa067de0dd3ca37623dd62d"
     },
@@ -13209,7 +13307,7 @@
       "id": "C001-TS-0544",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 942,
+      "line": 1034,
       "title": "Linux or macOS without bash",
       "content_hash": "sha256:5587cfd6d6c7962986444a03c7f3b9fb7046092775dbd914f633fa28fd283f01"
     },
@@ -13217,7 +13315,7 @@
       "id": "C001-TS-0545",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 954,
+      "line": 1046,
       "title": "Warning at query start",
       "content_hash": "sha256:e2ef0fab6a07cacf71e19cd4ea8dd15a6652fa5eaa52ca177c10048dde43e71e"
     },
@@ -13225,7 +13323,7 @@
       "id": "C001-TS-0546",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 963,
+      "line": 1055,
       "title": "No warning when Bash is not offered or Git Bash is found",
       "content_hash": "sha256:77eb1b6110dedb3c2ced9a0c19dc9f34697104bd8a6bd00d7dcd972793a1cc84"
     },
@@ -13233,7 +13331,7 @@
       "id": "C001-TS-0547",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 984,
+      "line": 1076,
       "title": "Directory rules with both path forms",
       "content_hash": "sha256:bc23b11cc63d570f5a2b4fa70bd99b0264fa7c3323ecd0d4f31c81b87f4e6988"
     },
@@ -13241,7 +13339,7 @@
       "id": "C001-TS-0548",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 272,
+      "line": 303,
       "title": "A working directory given through a symbolic link keeps carry-over",
       "content_hash": "sha256:b1d9c015c685572f32d4cf74d7fd141d363d00512b3eedb5c19abaf6d9a6736e"
     },
@@ -13249,7 +13347,7 @@
       "id": "C001-TS-0549",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 282,
+      "line": 313,
       "title": "A final directory that differs from the workspace only in letter case is inside",
       "content_hash": "sha256:7c9404eacabff0a96e2507554472e784f7a82f9b8c4e089fd162a0735b7c888e"
     },
@@ -13257,7 +13355,7 @@
       "id": "C001-TS-0550",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 344,
+      "line": 375,
       "title": "A symbolic link inside the workspace that points outside it leads outside",
       "content_hash": "sha256:b6ab9612309ba9aa24c72cea72b3773b853549a3b6ac8d1db7e925812073293f"
     },
@@ -13265,7 +13363,7 @@
       "id": "C001-TS-0551",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 802,
+      "line": 833,
       "title": "Termination asks first, then forces after the grace period",
       "content_hash": "sha256:6f52ae7278a4057052492d1e91a797ad2c0d31ce3ee6afa4066c2e7681513e5b"
     },
@@ -13273,7 +13371,7 @@
       "id": "C001-TS-0552",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 844,
+      "line": 936,
       "title": "A configured path that names <case> gets no fallback",
       "content_hash": "sha256:d41a11ad7cd67e64b0172045af6c9cd7671f7cd1fb02bfbb371ef0d6f7243404"
     },
@@ -13281,7 +13379,7 @@
       "id": "C001-TS-0553",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 740,
+      "line": 771,
       "title": "env entry <entry> is rejected",
       "content_hash": "sha256:7d889c326e6ac11e8b3d25fc25e111e42f2c6cbcb8fdb058d5fdda0526147805"
     },
@@ -13289,7 +13387,7 @@
       "id": "C001-TS-0554",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 755,
+      "line": 786,
       "title": "A value holding NUL is rejected without showing the value",
       "content_hash": "sha256:32546191c3b59c656279cc45862d128e2af826a39907a5b667623e8b2379b22d"
     },
@@ -13297,7 +13395,7 @@
       "id": "C001-TS-0555",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 762,
+      "line": 793,
       "title": "env entry <entry> is accepted",
       "content_hash": "sha256:c11a5dc6b85316f630a41982309226fcfb582897987adf5883d22f1633ae54ed"
     },
@@ -13305,7 +13403,7 @@
       "id": "C001-TS-0556",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 684,
+      "line": 715,
       "title": "An ANTHROPIC_API_KEY entry in <source> and the runtime's own credential",
       "content_hash": "sha256:9f9ab6bbb305425335441b09e29500acbe045c2ded09a1c11816c75609f2f9bb"
     },
@@ -13313,7 +13411,7 @@
       "id": "C001-TS-0557",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 457,
+      "line": 488,
       "title": "A command that <how> leaves no report",
       "content_hash": "sha256:f7c64fec24fc1c14f551c59f3f20d2e9ac755eb4ba80dc17fee058b9cf99234d"
     },
@@ -13321,7 +13419,7 @@
       "id": "C001-TS-0558",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 479,
+      "line": 510,
       "title": "A command stopped by <stop> before the epilogue keeps the start directory",
       "content_hash": "sha256:7806bac824427fbbd74bfbdad1788e991c606140032c1a412fe8ca75fae38776"
     },
@@ -13329,7 +13427,7 @@
       "id": "C001-TS-0559",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 353,
+      "line": 384,
       "title": "A report that names no existing directory by an absolute path resets with the notice",
       "content_hash": "sha256:093906dd0e81de676106eed5f802d430d713e69d5b64096edc439c375c6bd7a8"
     },
@@ -13337,7 +13435,7 @@
       "id": "C001-TS-0560",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 381,
+      "line": 412,
       "title": "A report that the command writes itself is decided like any report",
       "content_hash": "sha256:04928eb609a8dd1b3d5882fb77be23300b30ac34156445632ec1797b6e9d11b1"
     },
@@ -13345,7 +13443,7 @@
       "id": "C001-TS-0561",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 542,
+      "line": 573,
       "title": "No report file remains after a call that <ends>",
       "content_hash": "sha256:19e6dbb36fd16876c3cca56a257302fc79c86cd4b093436915807497bb117d80"
     },
@@ -13353,7 +13451,7 @@
       "id": "C001-TS-0562",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 580,
+      "line": 611,
       "title": "<input> cannot redirect the report file",
       "content_hash": "sha256:a6c767dd188bee517f955c6ab3a5a0266813860bdb224d69a501733e3f59585a"
     },
@@ -13361,7 +13459,7 @@
       "id": "C001-TS-0563",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 603,
+      "line": 634,
       "title": "Two sessions whose commands run at the same time keep their own directories",
       "content_hash": "sha256:b1c6f7e96a7da6402fde084035d68422059d9ce477fba841c9cce515718c3a62"
     },
@@ -13369,7 +13467,7 @@
       "id": "C001-TS-0564",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 908,
+      "line": 1000,
       "title": "A configured path naming the WSL app-execution alias as \"<path>\" gives the shell-not-found error",
       "content_hash": "sha256:933f57cc479cee380db02a7ee986b22241b9f28201b2d2e895e0210faa3238de"
     },
@@ -13377,7 +13475,7 @@
       "id": "C001-TS-0565",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 397,
+      "line": 428,
       "title": "A report path that holds <object> is a bad report, and the session does not hang",
       "content_hash": "sha256:9ed60658e87e71c1ce903ffedd9148366f0df97a5e9b2f6160b251c6414710f1"
     },
@@ -13385,7 +13483,7 @@
       "id": "C001-TS-0566",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 497,
+      "line": 528,
       "title": "The start directory W/sub <how>, so the next command starts in W",
       "content_hash": "sha256:11a8da61a8e770383dc51c10f66f20b60b2ffadcde17b4da790e336d19220908"
     },
@@ -13393,7 +13491,7 @@
       "id": "C001-TS-0567",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 442,
+      "line": 473,
       "title": "A start-directory reset and a report reset in one command give one notice",
       "content_hash": "sha256:318e1d88137b7bbd6213b7bc5603a3b3ea6df059c3764ae84f0b6867e4d8b257"
     },
@@ -13401,7 +13499,7 @@
       "id": "C001-TS-0568",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 520,
+      "line": 551,
       "title": "The working directory itself is gone: <case>",
       "content_hash": "sha256:bccb7ecbbe2439ff8767b07a89e97af684737289cb50486d408b0f332bf1d7f9"
     },
@@ -13409,9 +13507,41 @@
       "id": "C001-TS-0569",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
-      "line": 999,
+      "line": 1091,
       "title": "A working directory under %TEMP%, which Git Bash shows under /tmp: <case>",
       "content_hash": "sha256:daa2129be8f32e29d79127a88b92e6b1b723b8e9d9083aa587476253e64270b0"
+    },
+    {
+      "id": "C001-TS-0570",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
+      "line": 856,
+      "title": "No process of the command's tree joins the runtime's console: <case>",
+      "content_hash": "sha256:d0dbd182f394cd4bd5bee6803a20da201b40508ee2823d17d2cfe18279595f17"
+    },
+    {
+      "id": "C001-TS-0571",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
+      "line": 875,
+      "title": "Output, the empty standard input and the exit code are unchanged off the console",
+      "content_hash": "sha256:73ad7c1e6c91a7b65b31688dea1d0a0161f30f3313aab27cc6b9b6ec7ad6bf20"
+    },
+    {
+      "id": "C001-TS-0572",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
+      "line": 884,
+      "title": "The process tree is still terminated as a unit off the console: <trigger>",
+      "content_hash": "sha256:636b4a1bb67ec57f5da5289f02a27f2e7d7c653b9c965b42619350f58556b52a"
+    },
+    {
+      "id": "C001-TS-0573",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-05-bash-tool/acceptance.md",
+      "line": 900,
+      "title": "A runtime process without a console runs commands as before",
+      "content_hash": "sha256:5b61145e6b27982086128331282714dafdbdc1aa123986bc42aff75dd6c7b6b5"
     },
     {
       "id": "C001-TS-0601",
@@ -14569,7 +14699,7 @@
       "id": "C001-TS-0752",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1960,
+      "line": 1994,
       "title": "Added and removed working directories",
       "content_hash": "sha256:4151fedfdc882c30dc1614a50fefe883ffbf991a4ab882d356af6824f884fa92"
     },
@@ -14577,7 +14707,7 @@
       "id": "C001-TS-0753",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1975,
+      "line": 2009,
       "title": "An untrusted shared file cannot add a working directory",
       "content_hash": "sha256:02d5c5e72c874789792f1bef2555d36ee6cb5ea56438caaf25fa8eeb5f9d90a3"
     },
@@ -14585,7 +14715,7 @@
       "id": "C001-TS-0754",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 1987,
+      "line": 2021,
       "title": "Read-only file tools inside and outside",
       "content_hash": "sha256:b4ac649b781e5265b266f1f0f1e4a1a8d2f1a9eb442ff9c454f413961378fdf9"
     },
@@ -14593,7 +14723,7 @@
       "id": "C001-TS-0755",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2005,
+      "line": 2039,
       "title": "Protected writes per mode and rule",
       "content_hash": "sha256:b7faaa3a69c5634459bb9eb88f49ec6c518b25abe447139f3bcf9f756815cd2d"
     },
@@ -14601,7 +14731,7 @@
       "id": "C001-TS-0756",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2028,
+      "line": 2062,
       "title": "Each protected path prompts in acceptEdits",
       "content_hash": "sha256:d4786d860312f7b75a7d615a6dcbe15ce1f397370bb7b2f8eeb97066d9456c22"
     },
@@ -14609,7 +14739,7 @@
       "id": "C001-TS-0757",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2085,
+      "line": 2119,
       "title": "Look-alike names are not protected",
       "content_hash": "sha256:d659a1bb55af9cf88a2b6f77a7f32aa81ecb7f2fbdadd0b9276c2e093f4b96ae"
     },
@@ -14617,7 +14747,7 @@
       "id": "C001-TS-0758",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2101,
+      "line": 2135,
       "title": "Configuration in an added directory is ignored",
       "content_hash": "sha256:d60423a434c780007ab3ddd5d7001ed5f3e65c1eff677c91f33c2691d2ce30e9"
     },
@@ -14625,7 +14755,7 @@
       "id": "C001-TS-0759",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2116,
+      "line": 2150,
       "title": "Block reads outside",
       "content_hash": "sha256:3c4c5e83d9513113b7b3b647b2b4c00240fbd94dadd59f9c4bb0097dc58882a9"
     },
@@ -14633,7 +14763,7 @@
       "id": "C001-TS-0760",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2136,
+      "line": 2170,
       "title": "Block writes outside",
       "content_hash": "sha256:7513f771a7005f9b47570a840a050098118478e6a39ebe82d30a01d33be12cee"
     },
@@ -14641,7 +14771,7 @@
       "id": "C001-TS-0761",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2155,
+      "line": 2189,
       "title": "Read deny applied to search paths",
       "content_hash": "sha256:57e06e84acf9aa76d505724fb86b55404ba8752f48d0650bc8ca73b1eb576793"
     },
@@ -14649,7 +14779,7 @@
       "id": "C001-TS-0762",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2171,
+      "line": 2205,
       "title": "Denied files hidden from results",
       "content_hash": "sha256:dc7f78cfef0a6f3438fbf3dafeb358661a4e04a43d938c1a3c47670401d63d88"
     },
@@ -14657,7 +14787,7 @@
       "id": "C001-TS-0763",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2189,
+      "line": 2223,
       "title": "Callback arguments",
       "content_hash": "sha256:8d5cea0d669b6d323c722f9518b13fe7f826ca30cd29d64c61139557b5698d42"
     },
@@ -14665,7 +14795,7 @@
       "id": "C001-TS-0764",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2206,
+      "line": 2240,
       "title": "Applying the suggestion approves the repeated call",
       "content_hash": "sha256:6100daa962f56fdc94abb1a9e67178ebc0ddc882735d76de0e98ba6c09e3c4cc"
     },
@@ -14673,7 +14803,7 @@
       "id": "C001-TS-0765",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2452,
+      "line": 2486,
       "title": "Changed and unchanged input",
       "content_hash": "sha256:f187dab0ec0105cfd33005fd1e012396e8231669658e167445173d6693bc93a4"
     },
@@ -14681,7 +14811,7 @@
       "id": "C001-TS-0766",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2469,
+      "line": 2503,
       "title": "Invalid changed input",
       "content_hash": "sha256:189c5de1693d5ad7a002f736b7a7f89dca0c4db489b53e804ec42a636d405721"
     },
@@ -14689,7 +14819,7 @@
       "id": "C001-TS-0767",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2515,
+      "line": 2549,
       "title": "Deny message reaches the model and the application",
       "content_hash": "sha256:dd5b0caaf301c1668852b486e7086a4d2471ff287ebb8940d006b5e8867d4271"
     },
@@ -14697,7 +14827,7 @@
       "id": "C001-TS-0768",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2526,
+      "line": 2560,
       "title": "Interrupting deny",
       "content_hash": "sha256:41895fecb72d6d79319b87c5f67faefaa227c106182869badc32c38fba843ef0"
     },
@@ -14705,7 +14835,7 @@
       "id": "C001-TS-0769",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2537,
+      "line": 2571,
       "title": "A slow answer still counts",
       "content_hash": "sha256:74793a10f2d74d552c1080e4ac1d1daa9e20d43ecd408081a4b17909568a9ca1"
     },
@@ -14713,7 +14843,7 @@
       "id": "C001-TS-0770",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2549,
+      "line": 2583,
       "title": "Abandoned call while the callback waits",
       "content_hash": "sha256:5badc79f5201b654f5f5bd4a555cc0103aabab32c7d92d31f5a7f28528fdc76f"
     },
@@ -14721,7 +14851,7 @@
       "id": "C001-TS-0771",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2565,
+      "line": 2599,
       "title": "Callback error or panic",
       "content_hash": "sha256:03a567c2b46ca2a5a9abff702c7035215def2be411d21dd59604ad6810da1524"
     },
@@ -14729,7 +14859,7 @@
       "id": "C001-TS-0772",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2582,
+      "line": 2616,
       "title": "Each update kind applies",
       "content_hash": "sha256:04fa1db82b9686bc5905749401fcce3261db1a25c66bf8abe0900753d831405c"
     },
@@ -14737,7 +14867,7 @@
       "id": "C001-TS-0773",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2597,
+      "line": 2631,
       "title": "An update without a destination cannot be built",
       "content_hash": "sha256:bc0764ad1627d2feb974e36f8f7156f20211b46405ff32b776168f6ac641d979"
     },
@@ -14745,7 +14875,7 @@
       "id": "C001-TS-0774",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2646,
+      "line": 2680,
       "title": "Two identical calls in one assistant message",
       "content_hash": "sha256:2303aae5faff84f7fbbebeb579b8a78f99fded8dd3904a047430e49dbe98a54a"
     },
@@ -14753,7 +14883,7 @@
       "id": "C001-TS-0775",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2657,
+      "line": 2691,
       "title": "Saving a project or local update",
       "content_hash": "sha256:054a03d06fca08111fef2ed7740239554067ff2c75a1ecfa1aa34e36ef2293e7"
     },
@@ -14761,7 +14891,7 @@
       "id": "C001-TS-0776",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2676,
+      "line": 2710,
       "title": "Saving a user update",
       "content_hash": "sha256:a38060e96e7070721afecca0b8164ea6759b42c385aa3f7a0b88f13520cf50c9"
     },
@@ -14769,7 +14899,7 @@
       "id": "C001-TS-0777",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2689,
+      "line": 2723,
       "title": "A session update stays in memory",
       "content_hash": "sha256:1dffb15d49eade69be366d556f74dbb4b5843084fd793beb4dbb9f43356b18f9"
     },
@@ -14777,7 +14907,7 @@
       "id": "C001-TS-0778",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2700,
+      "line": 2734,
       "title": "Entry limit of one allow result",
       "content_hash": "sha256:f3a0cbe3a2c19875da7469150668d6fb76756b1b1fe4aa49ff00cc03374969fe"
     },
@@ -14785,7 +14915,7 @@
       "id": "C001-TS-0779",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2717,
+      "line": 2751,
       "title": "Unwritable storage directory",
       "content_hash": "sha256:a9723fe9ceb2b3c3bafd74be0bbb0eb178f43c3f8e8d16765500b2607bd3cdf6"
     },
@@ -14793,7 +14923,7 @@
       "id": "C001-TS-0780",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2729,
+      "line": 2763,
       "title": "A concurrent reader never sees partial content",
       "content_hash": "sha256:f87790e88de0090e716c0625e0febb017b857a6b42647f2970c9bfd70d2aeb8e"
     },
@@ -14801,7 +14931,7 @@
       "id": "C001-TS-0781",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2759,
+      "line": 2793,
       "title": "A process killed during a save leaves a valid file",
       "content_hash": "sha256:a312dccf0cee04b93ac30947d75d14cea12c2169cb7a919150c4357b45b0dac3"
     },
@@ -14809,7 +14939,7 @@
       "id": "C001-TS-0782",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2846,
+      "line": 2880,
       "title": "Permission-denied message fields",
       "content_hash": "sha256:8a7f64dc3e63a5b9e3204da7753926ef4234823a59dfdddf156796566f9a488d"
     },
@@ -14817,7 +14947,7 @@
       "id": "C001-TS-0783",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2856,
+      "line": 2890,
       "title": "Denials listed per turn",
       "content_hash": "sha256:6e26a19bb1e5046b2be627947a7bdcc02121c06486e878e43b0e7633ae86fb40"
     },
@@ -14849,7 +14979,7 @@
       "id": "C001-TS-0787",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2066,
+      "line": 2100,
       "title": "Letter case of protected names follows the file system",
       "content_hash": "sha256:0fd3a5ff8eca13d78bbbc363c88b5e3d7c52f14d6118b16be7cfb761e3aa6103"
     },
@@ -14857,7 +14987,7 @@
       "id": "C001-TS-0788",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2480,
+      "line": 2514,
       "title": "Changed input caught by <guard>",
       "content_hash": "sha256:3a4479f3f5a6e2a9dfd9b1cb0e5d34456eeeeece30d7f540016bb69545403a2e"
     },
@@ -14865,7 +14995,7 @@
       "id": "C001-TS-0789",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2503,
+      "line": 2537,
       "title": "Ask rules, protected paths and allow rules are not evaluated again",
       "content_hash": "sha256:9d0f6d4c3f2b914bfc5d8d464536cb16cbf22823d4703ad1085594a21ce1e93f"
     },
@@ -14873,7 +15003,7 @@
       "id": "C001-TS-0790",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2736,
+      "line": 2770,
       "title": "Two processes saving at the same moment lose no update silently",
       "content_hash": "sha256:9d7cf259467eab6b85530fa5d1e9d90b743bb7555b0c9c716d23a782ace8d695"
     },
@@ -14881,7 +15011,7 @@
       "id": "C001-TS-0791",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2750,
+      "line": 2784,
       "title": "An update lock held longer than 5 s keeps the update in the session only",
       "content_hash": "sha256:c25984345bc07fca2c9216e1e645bba9e2a10ab70b0393a54b01e73c03ed85be"
     },
@@ -14897,7 +15027,7 @@
       "id": "C001-TS-0793",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2407,
+      "line": 2441,
       "title": "Suggested update for <call>",
       "content_hash": "sha256:0b5e86557689dfb09ed82c784b85d07c66a4d515b58280cd63fc47796a667a5f"
     },
@@ -14905,7 +15035,7 @@
       "id": "C001-TS-0794",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2439,
+      "line": 2473,
       "title": "Accepting the suggestion approves that file and widens nothing else",
       "content_hash": "sha256:59253f9af86d5cd0429feaecbe9de02cf991aa00b8b1765bd98d72936a651729"
     },
@@ -14913,7 +15043,7 @@
       "id": "C001-TS-0795",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2770,
+      "line": 2804,
       "title": "<kind> with destination \"<dest>\" acts on its own layer",
       "content_hash": "sha256:53f024dcae1087f3d97252b6b98182336ea12ee1a41448c58d8fe4394d9f9900"
     },
@@ -14921,7 +15051,7 @@
       "id": "C001-TS-0796",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2793,
+      "line": 2827,
       "title": "A deny rule from <source> survives a <kind> update with destination \"<dest>\"",
       "content_hash": "sha256:0abcd5e3f8661be2a9ab236bebf78ef9708dbc92b6680545a985340eca38d426"
     },
@@ -14929,7 +15059,7 @@
       "id": "C001-TS-0797",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2810,
+      "line": 2844,
       "title": "A remove-directories update cannot drop <directory>",
       "content_hash": "sha256:0e627ef3aeddde9b19e4a88b2a5995431162e200cb6207cd11b0a7e666794afe"
     },
@@ -14937,7 +15067,7 @@
       "id": "C001-TS-0798",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2827,
+      "line": 2861,
       "title": "Reload at the start of turn 2 after <case>",
       "content_hash": "sha256:77b280d434c6876dbc90a6dd5d30b15d07033f24c09d0ad5ac4063c775a2ad31"
     },
@@ -18795,7 +18925,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 1707,
       "title": "With the list-sessions flag, <flag> is still a usage error",
-      "content_hash": "sha256:b9ba8f2c94bb0c444843273b7162d77b4014e0950252dfb2dc8203bbbbb6d923"
+      "content_hash": "sha256:06c4414e7b8c7e909ce6b75e3c41cee5b3a388782a8b91395f2d419354d6366f"
     },
     {
       "id": "C001-TS-1341",
@@ -19145,7 +19275,7 @@
       "id": "C001-TS-02001",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 52,
+      "line": 57,
       "title": "Both requests of a tool round carry the key",
       "content_hash": "sha256:f208388c1a9331d615568f641b2d354dbc8a4db152b8f65d18a14dd77fb2e660"
     },
@@ -19153,7 +19283,7 @@
       "id": "C001-TS-02002",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 59,
+      "line": 64,
       "title": "The key is absent from Debug output of the options",
       "content_hash": "sha256:1f432689118953437cbdc114c410a99ce4ebd860cd49036805fa1634874e61d3"
     },
@@ -19161,7 +19291,7 @@
       "id": "C001-TS-02003",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 70,
+      "line": 75,
       "title": "Gateway bearer token",
       "content_hash": "sha256:a1ff1ea1dc55942e54ba4cb4c523f68d797cf151c4ee99199424f2033b5cf30c"
     },
@@ -19169,7 +19299,7 @@
       "id": "C001-TS-02004",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 82,
+      "line": 87,
       "title": "With <sources> set, <winner> is used",
       "content_hash": "sha256:dd70d57dff31caae1651d47c58bafe957f9a14502416b860b8a8117170af464e"
     },
@@ -19177,7 +19307,7 @@
       "id": "C001-TS-02005",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 98,
+      "line": 103,
       "title": "An apiKeyHelper from an untrusted project file is not used",
       "content_hash": "sha256:2c03cf20af9da6c23159137373b09ed43dffd25a60de6212919ac612184765d9"
     },
@@ -19185,7 +19315,7 @@
       "id": "C001-TS-02006",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 107,
+      "line": 112,
       "title": "Settings files are not read unless a source is listed",
       "content_hash": "sha256:a4a015d66555b4efa479dd08833c6b79439921f3810db453811ac5f5e8dc2e39"
     },
@@ -19193,7 +19323,7 @@
       "id": "C001-TS-02007",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 114,
+      "line": 119,
       "title": "Claude Code credentials are not a source",
       "content_hash": "sha256:83957f79b63c808bf247ac1eec408bba43c0259b502afd2a6b782c0bcc2e8268"
     },
@@ -19201,7 +19331,7 @@
       "id": "C001-TS-02008",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 141,
+      "line": 146,
       "title": "Base URL from <source>",
       "content_hash": "sha256:baefcb261ffa630678015b5a1fa5fc5f94af03d4e48495be90202e1ef834c1f5"
     },
@@ -19209,7 +19339,7 @@
       "id": "C001-TS-02009",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 153,
+      "line": 158,
       "title": "Without a base URL the default host is used",
       "content_hash": "sha256:48a8ce07aed7010736bd34550a450852bd19e7ee2de0d4f688b75855a42a5168"
     },
@@ -19217,7 +19347,7 @@
       "id": "C001-TS-02010",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 160,
+      "line": 165,
       "title": "A base URL with a path prefix keeps the prefix",
       "content_hash": "sha256:a312f30a5695b50304452f9aa715cb363d43bdec94845d633f6441228ab34639"
     },
@@ -19225,7 +19355,7 @@
       "id": "C001-TS-02011",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 369,
+      "line": 374,
       "title": "Init names <source>",
       "content_hash": "sha256:122de26de8a8acf1490f5bc9134fd6cf8e77ba920f2013482e1938df3b335588"
     },
@@ -19233,7 +19363,7 @@
       "id": "C001-TS-02012",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 390,
+      "line": 395,
       "title": "query() without any credential",
       "content_hash": "sha256:c12e69ee9be624776bf7c39a776fd6743ba066f0a59c12ddb1dfe8079cfaa9ea"
     },
@@ -19241,7 +19371,7 @@
       "id": "C001-TS-02013",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 398,
+      "line": 403,
       "title": "Client without any credential",
       "content_hash": "sha256:95e9b69852311d273ef57515284759419d2224c82f372b52300b8798621d7634"
     },
@@ -19249,7 +19379,7 @@
       "id": "C001-TS-02014",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 419,
+      "line": 424,
       "title": "Helper output with surrounding whitespace",
       "content_hash": "sha256:8240c5601f632791bedc39aa15d8bb909880c4599e23c44bf93dca05f564bd06"
     },
@@ -19257,7 +19387,7 @@
       "id": "C001-TS-02015",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 427,
+      "line": 432,
       "title": "The helper runs through Git Bash on Windows",
       "content_hash": "sha256:b5be67a580dc0f140ac6e2c85798b8f0c5ee040cd7090cffd79d96c0efebb112"
     },
@@ -19265,7 +19395,7 @@
       "id": "C001-TS-02016",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 450,
+      "line": 455,
       "title": "Headers of a helper credential compared with the reference",
       "content_hash": "sha256:5a4efac42038102c64660b7a0abda3fd7b1ecacc8f70d6fcbc6537531126fa30"
     },
@@ -19273,7 +19403,7 @@
       "id": "C001-TS-02017",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 462,
+      "line": 467,
       "title": "HTTP <status> with a helper credential is refreshed quietly",
       "content_hash": "sha256:e2b5b0ca24182fda56825b3a7c650bfc4f1e54c9308f5e1305fe450f3beecb8d"
     },
@@ -19281,7 +19411,7 @@
       "id": "C001-TS-02018",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 476,
+      "line": 481,
       "title": "Refresh stops after 2 resends",
       "content_hash": "sha256:c0e2f7dfa0c3cfc5e207b40ba059d71c4c183c72c62a85fc6a5aeb19434dfabe"
     },
@@ -19289,7 +19419,7 @@
       "id": "C001-TS-02019",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 484,
+      "line": 489,
       "title": "A 401 with an API-key option is not refreshed",
       "content_hash": "sha256:bdf613a27fdbf4307e8f2a3a2128e8f5c4ce2c0188d0516cc53e6e52dbc7205e"
     },
@@ -19297,7 +19427,7 @@
       "id": "C001-TS-02020",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 496,
+      "line": 501,
       "title": "Helper from <source> taking <seconds> s",
       "content_hash": "sha256:db362fcd34ad0cd3f0e6e12babcec90794449a54d0ae3d3e9d2be19e4fc50a39"
     },
@@ -19305,7 +19435,7 @@
       "id": "C001-TS-02021",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 515,
+      "line": 520,
       "title": "The helper <failure> on 3 attempts",
       "content_hash": "sha256:24673542925836d9d57e103c8181c147f2d2d676d0e1e14fac484b6de09ec6e0"
     },
@@ -19313,7 +19443,7 @@
       "id": "C001-TS-02022",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 529,
+      "line": 534,
       "title": "Two failures followed by a success",
       "content_hash": "sha256:2181429d1d67808feddbf3c434113a74f102b6a846b13a29821eaa7c4c90b0b7"
     },
@@ -19321,7 +19451,7 @@
       "id": "C001-TS-02023",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 541,
+      "line": 634,
       "title": "Every alias of the model table resolves",
       "content_hash": "sha256:d61160ae3f8c33ebf90787837a36770c39efd21532746e2d52fd0b6fcfbae887"
     },
@@ -19329,7 +19459,7 @@
       "id": "C001-TS-02024",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 548,
+      "line": 641,
       "title": "Non-alias value \"<value>\" passes unchanged",
       "content_hash": "sha256:cb59cc144ea24ca728c2b3b070f15720a70e06b1bf7399a61ce010a63c07d391"
     },
@@ -19337,7 +19467,7 @@
       "id": "C001-TS-02025",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 564,
+      "line": 657,
       "title": "No model set",
       "content_hash": "sha256:9365aa585ed8cccf7f9491866a88a84d6962d1834b29ed74e0cb8876c0bfa67c"
     },
@@ -19345,7 +19475,7 @@
       "id": "C001-TS-02026",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 575,
+      "line": 668,
       "title": "Model <model> with fallbacks <fallbacks>",
       "content_hash": "sha256:25c2cf5f4f22bf97113453f769857672c1f3f9092e3424101bb75647e013d5cb"
     },
@@ -19353,7 +19483,7 @@
       "id": "C001-TS-02027",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 587,
+      "line": 680,
       "title": "Distinct fallbacks are accepted",
       "content_hash": "sha256:818fb1ec08296a7ef0123255274860354a53f281a1cda81310ea5bf97d4eae1b"
     },
@@ -19361,7 +19491,7 @@
       "id": "C001-TS-02028",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 598,
+      "line": 691,
       "title": "Refusal on the primary model",
       "content_hash": "sha256:9375d96184b0b44a047aae98dfeefe4257a0e822ebd08d3923d5fe3d363308c0"
     },
@@ -19369,7 +19499,7 @@
       "id": "C001-TS-02029",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 607,
+      "line": 700,
       "title": "Successive refusals walk the fallback list",
       "content_hash": "sha256:914b502517d3a1cfe18b7337fbf9e2f43bb06d197afa574d7a5a58952d15c86e"
     },
@@ -19377,7 +19507,7 @@
       "id": "C001-TS-02030",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 620,
+      "line": 713,
       "title": "Persistent 529 on the primary model",
       "content_hash": "sha256:ecb9177b35d35f231b24d4771d135396d3ad1a2044c1adc936be44b120b66506"
     },
@@ -19385,7 +19515,7 @@
       "id": "C001-TS-02031",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 629,
+      "line": 722,
       "title": "Persistent 503 does not trigger a fallback",
       "content_hash": "sha256:d9f4f46999925c4a1dbf7f67becd3862f6f3b1f3938d1ae43f42127fbf3720c5"
     },
@@ -19393,7 +19523,7 @@
       "id": "C001-TS-02032",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 638,
+      "line": 731,
       "title": "Persistent 529 without a fallback",
       "content_hash": "sha256:53b03ec6428b5670ff3415eb5d18251b465b69ebd5e2ee4340f0e3bf49882351"
     },
@@ -19401,7 +19531,7 @@
       "id": "C001-TS-02033",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 651,
+      "line": 744,
       "title": "Thinking mode <mode>",
       "content_hash": "sha256:c19a43528f32e6af375d6acd29dbfb2a5c6094b1de700953f34ef644c22d792f"
     },
@@ -19409,7 +19539,7 @@
       "id": "C001-TS-02034",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 695,
+      "line": 788,
       "title": "No thinking option with <model>",
       "content_hash": "sha256:ef00cd03dbd0f56c75a744d08cfa6af3d2386466cf972a413a86c92f72b901d8"
     },
@@ -19417,7 +19547,7 @@
       "id": "C001-TS-02035",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 712,
+      "line": 805,
       "title": "Effort <level>",
       "content_hash": "sha256:22972f649dabd00c6385c7c18595b265a308844509734ccf0f8753151a8900b6"
     },
@@ -19425,7 +19555,7 @@
       "id": "C001-TS-02036",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 731,
+      "line": 824,
       "title": "Unsupported <parameter>",
       "content_hash": "sha256:428da532fe20659ab097c4342a8602b789a06c1b96126666d1384687369ae90c"
     },
@@ -19433,7 +19563,7 @@
       "id": "C001-TS-02037",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 778,
+      "line": 871,
       "title": "A model absent from the table gets the parameters unchanged",
       "content_hash": "sha256:a09dc837378b6802c8b5770dc29d4b49c69303f8fa49eaa5ecf0bd64ec963208"
     },
@@ -19441,7 +19571,7 @@
       "id": "C001-TS-02038",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 790,
+      "line": 883,
       "title": "Thinking block with signature after a tool round",
       "content_hash": "sha256:35077610f1546d04a78ef8aae99d2b6bab96ae30ff7ccbfe7a86f18bc3fc64bd"
     },
@@ -19449,7 +19579,7 @@
       "id": "C001-TS-02039",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 798,
+      "line": 891,
       "title": "Thinking blocks of two rounds are both returned",
       "content_hash": "sha256:19fc98d9698df33eef5efd9a31e599eb552cfd56183393765bcc62963af935eb"
     },
@@ -19457,7 +19587,7 @@
       "id": "C001-TS-02040",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 817,
+      "line": 910,
       "title": "<failure> is retried",
       "content_hash": "sha256:4ee730b7466638bfd77528f5c32197f95c55fbe0adb2731c54b9fed6215f6cff"
     },
@@ -19465,7 +19595,7 @@
       "id": "C001-TS-02041",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 834,
+      "line": 927,
       "title": "retry-after \"<value>\" sets the delay floor",
       "content_hash": "sha256:f4fba96676c13cb5c4ca12f43620504c9f2a3848d106837a74e15b013f3fc73a"
     },
@@ -19473,7 +19603,7 @@
       "id": "C001-TS-02042",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 849,
+      "line": 942,
       "title": "A non-retryable status is not retried",
       "content_hash": "sha256:592b239ee756957b202c84bf8d35f6cd4a350504ad56a923d0e37371419a86d9"
     },
@@ -19481,7 +19611,7 @@
       "id": "C001-TS-02043",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 856,
+      "line": 949,
       "title": "Headers arriving just inside the timeout are not retried",
       "content_hash": "sha256:e03066b23f0635829bc5a10d500012eeba45dd00d963dda55c19cab0332f594d"
     },
@@ -19489,7 +19619,7 @@
       "id": "C001-TS-02044",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 867,
+      "line": 960,
       "title": "One retry after HTTP 529",
       "content_hash": "sha256:4f497e7c99ce9217e00596b76df42c756b41ee5c422c26961ac259f9ecc6756f"
     },
@@ -19497,7 +19627,7 @@
       "id": "C001-TS-02045",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 875,
+      "line": 968,
       "title": "A connection failure retry has no HTTP status",
       "content_hash": "sha256:ae74675bd62e32bf02eeac213461a2c9006115fa0cc232ffc08612d0329c4599"
     },
@@ -19505,7 +19635,7 @@
       "id": "C001-TS-02046",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 886,
+      "line": 979,
       "title": "Default policy under persistent overload",
       "content_hash": "sha256:580b174faf41c3f637fda3da11c6ab0bdbc39d568c37bc4f7a9a4eec4790d358"
     },
@@ -19513,7 +19643,7 @@
       "id": "C001-TS-02047",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 894,
+      "line": 987,
       "title": "Default header timeout of 60 s",
       "content_hash": "sha256:1ac3e94e9dcd51083360f6c3d959216b0e4a100ab163f23b57ae5590a447d8cd"
     },
@@ -19521,7 +19651,7 @@
       "id": "C001-TS-02048",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 901,
+      "line": 994,
       "title": "Developer-set policy",
       "content_hash": "sha256:958670e7fabfbaf29912f06426640bc2e6028f7c7ecce5a630c52cffef4492df"
     },
@@ -19529,7 +19659,7 @@
       "id": "C001-TS-02049",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 933,
+      "line": 1026,
       "title": "<failure> yields an assistant error message",
       "content_hash": "sha256:810ff193e1d84fc4a6477dd12299bbe56a5cb2480ed7563dbf0325b6eab90d6d"
     },
@@ -19537,7 +19667,7 @@
       "id": "C001-TS-02050",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 952,
+      "line": 1045,
       "title": "HTTP 400 ends the turn",
       "content_hash": "sha256:b93cae05de8bc276d3f863771e5b5fa51b3ff22e100daab049168738b27f5daa"
     },
@@ -19545,7 +19675,7 @@
       "id": "C001-TS-02051",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 975,
+      "line": 1068,
       "title": "A Client session goes on after an API failure",
       "content_hash": "sha256:90d484269549bd42b9cd080f2a2e9398075effa035dfd9e635e1eb2bb678d057"
     },
@@ -19553,7 +19683,7 @@
       "id": "C001-TS-02052",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 987,
+      "line": 1080,
       "title": "Connection drop after the first complete block",
       "content_hash": "sha256:1383f0a26c08b7bf62e6376399be22db4f64cb913cdebf881e245a6338fee393"
     },
@@ -19561,7 +19691,7 @@
       "id": "C001-TS-02053",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 995,
+      "line": 1088,
       "title": "Connection drop before any complete block is retried",
       "content_hash": "sha256:9291d3b64dad9fb020ed965d5d8aeec1ca275fd2876a52ef529d2af3abcef197"
     },
@@ -19569,7 +19699,7 @@
       "id": "C001-TS-02054",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1057,
+      "line": 1150,
       "title": "Three requests share one prefix",
       "content_hash": "sha256:f2a485ac6ec06dc495c55945b78343f55fd1308fcc84f6c74ad38b8083bd062f"
     },
@@ -19577,7 +19707,7 @@
       "id": "C001-TS-02055",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1065,
+      "line": 1158,
       "title": "The prefix holds across turns of a Client",
       "content_hash": "sha256:2d844530fa18f6012a79f0af543262bcba6ba0ee87acbf97b49279a4cc113655"
     },
@@ -19585,7 +19715,7 @@
       "id": "C001-TS-02056",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1076,
+      "line": 1169,
       "title": "Breakpoints of a three-request session",
       "content_hash": "sha256:86bcc62e736a7eb52e8c4d7f8aba0697da35c880dfe83d37ece00c6e859b85ef"
     },
@@ -19593,7 +19723,7 @@
       "id": "C001-TS-02057",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1084,
+      "line": 1177,
       "title": "A 40-message conversation stays within 4 markers",
       "content_hash": "sha256:a7aba5d9f2f37b93f5ec937829790432cd62485a2b1e5a20206849656974b407"
     },
@@ -19601,7 +19731,7 @@
       "id": "C001-TS-02058",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1095,
+      "line": 1188,
       "title": "No marker asks for a longer lifetime",
       "content_hash": "sha256:c3dc5edc577e51a189909efcb3efd7177de93f4f784945a04c89ac478bf9f04a"
     },
@@ -19609,7 +19739,7 @@
       "id": "C001-TS-02059",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1107,
+      "line": 1200,
       "title": "Usage of a two-request turn",
       "content_hash": "sha256:fe3f0f06364f29f9f44b1a93b5d26fd86dabda536f2f5dfc83e3cb50fc0b61fc"
     },
@@ -19617,7 +19747,7 @@
       "id": "C001-TS-02060",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1115,
+      "line": 1208,
       "title": "Turn 2 reports only its own requests",
       "content_hash": "sha256:b34c22b0a1e6b24bbe67d8653a65e52dc3f99bf60c8d7221909254d09c62de5d"
     },
@@ -19625,7 +19755,7 @@
       "id": "C001-TS-02061",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1127,
+      "line": 1220,
       "title": "Two models after a refusal fallback",
       "content_hash": "sha256:9a1b20bcb6ccf86efd940d011b38eebf1e39b771bd79b011e5b97eada1bf932b"
     },
@@ -19633,7 +19763,7 @@
       "id": "C001-TS-02062",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1135,
+      "line": 1228,
       "title": "Per-model usage accumulates across turns",
       "content_hash": "sha256:5a9486618f2320ecbcf07f6f4b73dfafb35ec4f7a48ca38b21d1b01609ae5739"
     },
@@ -19641,7 +19771,7 @@
       "id": "C001-TS-02063",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1147,
+      "line": 1240,
       "title": "Cost of one priced model",
       "content_hash": "sha256:351c30a45b0dabba5adf4b5311984dfc5094949b40e2757516feb79445c400c4"
     },
@@ -19649,7 +19779,7 @@
       "id": "C001-TS-02064",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1154,
+      "line": 1247,
       "title": "Total cost over two models is the sum of the per-model costs",
       "content_hash": "sha256:d10e93b8ef80faba00c64899551d275679e1051590a01dcd9c6ff8b590718916"
     },
@@ -19657,7 +19787,7 @@
       "id": "C001-TS-02065",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1205,
+      "line": 1298,
       "title": "Three assistant messages, one usage",
       "content_hash": "sha256:2b0a4618b6794dae038d363ab7bf142d43cdc919d3192fcd4d1c87fe47ea99a4"
     },
@@ -19665,7 +19795,7 @@
       "id": "C001-TS-02066",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1217,
+      "line": 1310,
       "title": "Gateway model without a price",
       "content_hash": "sha256:e59d5105488347f9720fc977dee80afd23991c43a74ec4548641df2424f50f56"
     },
@@ -19673,7 +19803,7 @@
       "id": "C001-TS-02067",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1225,
+      "line": 1318,
       "title": "A priced model and an unpriced fallback",
       "content_hash": "sha256:b957c4af3f24f0234065ad3a703fe6b19eb77e2b030d44ffa1d4d66f20219435"
     },
@@ -19681,7 +19811,7 @@
       "id": "C001-TS-02068",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 122,
+      "line": 127,
       "title": "An empty <empty> is skipped in favour of <winner>",
       "content_hash": "sha256:44a8a4fad20cc324a9decbfc9280e1a7098b8faa883a0d1808d33d4390a67066"
     },
@@ -19689,7 +19819,7 @@
       "id": "C001-TS-02069",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 406,
+      "line": 411,
       "title": "Every source set to the empty string counts as no credential",
       "content_hash": "sha256:28ff06ee2fd3fba70c9e6b6d62dc8bdb0b1228dc4bb69dda338835764090d060"
     },
@@ -19697,7 +19827,7 @@
       "id": "C001-TS-02070",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 805,
+      "line": 898,
       "title": "The real API accepts the returned thinking blocks",
       "content_hash": "sha256:aa93ef3ccfec2e333557fd4bd0ff0507c9e21dd1d08b78ae38df2c450c55b0b7"
     },
@@ -19705,7 +19835,7 @@
       "id": "C001-TS-02071",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 910,
+      "line": 1003,
       "title": "A maximum of 0 retries turns retries off",
       "content_hash": "sha256:13cfb836b8937fbee57645f12fc305f663a055e98bcac623bd6cb6be6e8beb0e"
     },
@@ -19713,7 +19843,7 @@
       "id": "C001-TS-02072",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 960,
+      "line": 1053,
       "title": "A failure without an error status leaves the HTTP status absent",
       "content_hash": "sha256:b9acfec6f4b1b5527c6b6b268f27033d946d8f27227bb975a20868844320f4a5"
     },
@@ -19721,7 +19851,7 @@
       "id": "C001-TS-02073",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1237,
+      "line": 1330,
       "title": "Retry policy with <defect> is rejected",
       "content_hash": "sha256:02f23c78dfda95bb028e173c968c45b8c42600eff9442760966d016970363076"
     },
@@ -19729,7 +19859,7 @@
       "id": "C001-TS-02074",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1250,
+      "line": 1343,
       "title": "Retry policy at the edge <edge> is accepted",
       "content_hash": "sha256:9b33e2335b9edfe710dec8a4a5088226984e1f69ae3314046256123252975e5f"
     },
@@ -19737,7 +19867,7 @@
       "id": "C001-TS-02075",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 167,
+      "line": 172,
       "title": "An empty <empty> counts as not set",
       "content_hash": "sha256:b2f910fd81710990f826b4eec4334fb938b2c13ed2e8c22384a4e6bb110c112b"
     },
@@ -19745,7 +19875,7 @@
       "id": "C001-TS-02076",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 183,
+      "line": 188,
       "title": "Base-URL option \"<url>\" is rejected",
       "content_hash": "sha256:f239285b016799f70395b2593694423634dc339ea7b8a992728c5399d63b4f65"
     },
@@ -19753,7 +19883,7 @@
       "id": "C001-TS-02077",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 198,
+      "line": 203,
       "title": "Base-URL option \"<url>\" is accepted",
       "content_hash": "sha256:6ef0765ad55afb6965792056c1e819b9ba1044ff0fddbdea05ff9eb463983c6b"
     },
@@ -19761,7 +19891,7 @@
       "id": "C001-TS-02078",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 215,
+      "line": 220,
       "title": "ANTHROPIC_BASE_URL \"<url>\" fails the <entry> start",
       "content_hash": "sha256:81013589a4d419dcaef3927ca9410623f2474d14743fe10a07bbe771dbdf3d98"
     },
@@ -19769,7 +19899,7 @@
       "id": "C001-TS-02079",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 228,
+      "line": 233,
       "title": "An invalid variable is not read when the option is set",
       "content_hash": "sha256:b5ef013037e986e49bff45da336d6ba15ed9a373cc5b44a4c67578d1df0b47fb"
     },
@@ -19777,7 +19907,7 @@
       "id": "C001-TS-02080",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 236,
+      "line": 241,
       "title": "An invalid value applied through the env settings key fails the start",
       "content_hash": "sha256:a1f09703974c9d268d7927bdfd158504d5dd10ab56769fbd58e9e5bd47006d7f"
     },
@@ -19785,7 +19915,7 @@
       "id": "C001-TS-02081",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 669,
+      "line": 762,
       "title": "Thinking budget <budget>",
       "content_hash": "sha256:993e18cc7f9624272dc48cef2d28f9b7168c722b23ed1141648dbfcbfc42d272"
     },
@@ -19793,7 +19923,7 @@
       "id": "C001-TS-02082",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 683,
+      "line": 776,
       "title": "A rejected budget is not sent to the API",
       "content_hash": "sha256:1fc970d8261522598bb3769d39aa7ad9bd2ed7cb63179ae1d6aea777eaf0a995"
     },
@@ -19801,7 +19931,7 @@
       "id": "C001-TS-02083",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 919,
+      "line": 1012,
       "title": "Jitter never takes the delay above the 32 s maximum",
       "content_hash": "sha256:720b4b2f8b1bcff73dc0b856592555f37cd0543e9ce580b0514f5b21f616ef92"
     },
@@ -19809,7 +19939,7 @@
       "id": "C001-TS-02084",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 434,
+      "line": 439,
       "title": "The helper receives the effective env entries from <source>",
       "content_hash": "sha256:73ec77f8ed6beb051451e8fc7e6c83e278e5cfb33861e10f04ed491913e6d7b9"
     },
@@ -19817,7 +19947,7 @@
       "id": "C001-TS-02085",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 248,
+      "line": 253,
       "title": "<variable> holding a socks5 URL fails the start",
       "content_hash": "sha256:01a6ed6cbcb0aa55e90fb49747f3d5b36d45e1b80dc4483169cb379ce9781d68"
     },
@@ -19825,7 +19955,7 @@
       "id": "C001-TS-02086",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 266,
+      "line": 271,
       "title": "HTTPS_PROXY \"<value>\" fails the <entry> start",
       "content_hash": "sha256:faf6399590a21d0db4278d27aa5cb155c06e664c8c288d9e510561340d22cbf2"
     },
@@ -19833,7 +19963,7 @@
       "id": "C001-TS-02087",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 286,
+      "line": 291,
       "title": "With <set> the error names <named>",
       "content_hash": "sha256:f37461e254cf8b93ce89e08aef10fc76b9e66084584915256f38a7aa85aba747"
     },
@@ -19841,7 +19971,7 @@
       "id": "C001-TS-02088",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 308,
+      "line": 313,
       "title": "A proxy value applied through the env settings key fails the start",
       "content_hash": "sha256:1c855c6c5dd2a725ca28f95009fa9cd2e14d1af6dd35cc04b3b23a27983d35d9"
     },
@@ -19849,7 +19979,7 @@
       "id": "C001-TS-02089",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 316,
+      "line": 321,
       "title": "HTTPS_PROXY <value> passes the check",
       "content_hash": "sha256:a92d8aa626a150fb540a6daec6065c334e9bbb1edffe5a6443cf5b8646ac96ca"
     },
@@ -19857,7 +19987,7 @@
       "id": "C001-TS-02090",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 337,
+      "line": 342,
       "title": "A reload that introduces HTTP_PROXY <value> fails that turn",
       "content_hash": "sha256:f175e1aa98205358fb8032e1cb4243a07e7840ba6b324022df6f9c3f8c6467d1"
     },
@@ -19865,7 +19995,7 @@
       "id": "C001-TS-02091",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 356,
+      "line": 361,
       "title": "The session stays open and the next turn checks again",
       "content_hash": "sha256:51f493a396af24a01b027d6d2b556f504d0dbc73a2de913e6e51d534b40b7e86"
     },
@@ -19873,7 +20003,7 @@
       "id": "C001-TS-02092",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1006,
+      "line": 1099,
       "title": "HTTP <status> with a Location on another server is not followed",
       "content_hash": "sha256:8147c18e3e82160dd25ca02b2bf3b731fd7ba73a18796826aeb9005f48a998cf"
     },
@@ -19881,7 +20011,7 @@
       "id": "C001-TS-02093",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1031,
+      "line": 1124,
       "title": "A redirect to the same base URL is not followed either, and the bearer token stays with the first request",
       "content_hash": "sha256:0af6cda095eb164b827920ec32fa51a4904b1bfbbd49ee86960fe724b22b3bb5"
     },
@@ -19889,7 +20019,7 @@
       "id": "C001-TS-02094",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1042,
+      "line": 1135,
       "title": "A redirect answer to the WebFetch secondary request is not followed",
       "content_hash": "sha256:974331f74fd0a7c93048225fcf1b4c93b2ba28cdea83c6d29453f8550af73e80"
     },
@@ -19897,7 +20027,7 @@
       "id": "C001-TS-02095",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 744,
+      "line": 837,
       "title": "Disabled thinking on a model whose table entry says <rule>, effort <effort>",
       "content_hash": "sha256:b9c12ad329cc3a8b7e243b132a434a0ac31f2ed25540d55526f6b090cad86b58"
     },
@@ -19905,7 +20035,7 @@
       "id": "C001-TS-02096",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 762,
+      "line": 855,
       "title": "An effort level left out does not count against disabled thinking",
       "content_hash": "sha256:897da55e38419574bb43ddb51d0d58b26eb3d19da1e15c945aea706d89717929"
     },
@@ -19913,7 +20043,7 @@
       "id": "C001-TS-02097",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1161,
+      "line": 1254,
       "title": "A request of <prompt> prompt tokens is priced at the <tier> prices",
       "content_hash": "sha256:3c47e8cda3421f35a6478a138c6559f9c56449b9329b24caaa683498f5aab7cd"
     },
@@ -19921,7 +20051,7 @@
       "id": "C001-TS-02098",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1177,
+      "line": 1270,
       "title": "Each request of a turn is priced at its own tier",
       "content_hash": "sha256:0e91fb3e11cb36123fde7b8eae68bc643bc5444e572cc22b6a5cc8cb95cc0130"
     },
@@ -19929,9 +20059,41 @@
       "id": "C001-TS-02099",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
-      "line": 1185,
+      "line": 1278,
       "title": "A model table <case> is <verdict> by the model-table schema",
       "content_hash": "sha256:6b2e860da4e99ad24b82e98407174907b89bdc05819a80bd757a6b4b4b57cf13"
+    },
+    {
+      "id": "C001-TS-02100",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
+      "line": 546,
+      "title": "No process of a key-helper run joins the runtime's console: <run>",
+      "content_hash": "sha256:95ed1d828e7ab83d11e703c01a43f22498bc0c0bcc831af81a8d62ad7058ccd2"
+    },
+    {
+      "id": "C001-TS-02101",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
+      "line": 571,
+      "title": "An interrupt during a key-helper run before the first request ends the turn's setup: <case>",
+      "content_hash": "sha256:ffb5ab730f0c1724b7ba28fb06119e411c5a0e3a4b8fcc0321bc2f4ad5319e54"
+    },
+    {
+      "id": "C001-TS-02102",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
+      "line": 590,
+      "title": "An interrupt during the key-helper rerun after HTTP <status> ends the turn with aborted_streaming",
+      "content_hash": "sha256:56ba938fca565e6ce11c0dcce2f53d2ca11fa3af537d29a26d1f1ff577923500"
+    },
+    {
+      "id": "C001-TS-02103",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/acceptance.md",
+      "line": 608,
+      "title": "A cancel during a key-helper run ends the stream with the cancellation error: <case>",
+      "content_hash": "sha256:259c89a155e14da12c81c72c91b10397559ec279daa2ab5945377175c16f8379"
     },
     {
       "id": "C001-TS-03001",
@@ -20449,7 +20611,7 @@
       "id": "C001-TS-07501",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2603,
+      "line": 2637,
       "title": "A <kind> update with destination <destination> round-trips through its snake_case JSON form",
       "content_hash": "sha256:3541b893a6ed2614a6bc20201a0ff90c3be09ba4713aba74f5b3fdf26d0f1a9a"
     },
@@ -20457,7 +20619,7 @@
       "id": "C001-TS-07502",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2625,
+      "line": 2659,
       "title": "The JSON <case> fails deserialisation of a permission update",
       "content_hash": "sha256:bc4b52fd28bac96aca2b21b3ca0f376a8b96da2ed63bd7b8c5da468422585704"
     },
@@ -20473,7 +20635,7 @@
       "id": "C001-TS-07504",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2422,
+      "line": 2456,
       "title": "The suggestion for a <tool> call through a symbolic link holds a rule for each form",
       "content_hash": "sha256:b9c6e93ed215afce8b1c9ee9a14204814e09fcd0266fdbf00b3f7ce36e33e751"
     },
@@ -20481,7 +20643,7 @@
       "id": "C001-TS-07505",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2213,
+      "line": 2247,
       "title": "Accepting a two-rule suggestion approves the same <tool> call through a symbolic link",
       "content_hash": "sha256:9224cb5ef1ed8c08f760f54f994e6ac9296ed6578f5f82f860a929c8726ee441"
     },
@@ -20489,7 +20651,7 @@
       "id": "C001-TS-07507",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2375,
+      "line": 2409,
       "title": "A call that <sender> sent to the callback carries no suggestion",
       "content_hash": "sha256:ec316567e5105a06d52c785a579cc9d21cf65619a6c9ecfb7df0c1c41ca5e9d0"
     },
@@ -20521,7 +20683,7 @@
       "id": "C001-TS-07511",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2230,
+      "line": 2264,
       "title": "Accepting the suggestion for the Bash call \"<command>\" approves the same call in turn 2",
       "content_hash": "sha256:b39d855251b62a71cc49221abc6997b82ce597c0a597296611db67a173a901fd"
     },
@@ -20529,7 +20691,7 @@
       "id": "C001-TS-07512",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2288,
+      "line": 2322,
       "title": "<call> reaches the callback with an empty suggestion list",
       "content_hash": "sha256:589bc023944301d301dc76cfb5d3ace52384d75a928431d29a7d2ad4eb5e73fa"
     },
@@ -20537,7 +20699,7 @@
       "id": "C001-TS-07513",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2326,
+      "line": 2360,
       "title": "A path with balanced parentheses gets its rule as written, and accepting it approves the same Read call in turn 2",
       "content_hash": "sha256:88b41264e6bf76c79d906d42b37b7e4fcb4a056622839cfc09531b2cb7626c22"
     },
@@ -20545,7 +20707,7 @@
       "id": "C001-TS-07514",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
-      "line": 2347,
+      "line": 2381,
       "title": "The suggested rule for a path with braces escapes them: after accepting it, a turn 2 Read of \"<turn2>\"",
       "content_hash": "sha256:652b1365d86860e9e71a9f57ffc209df05749941c9f256a3a06d50c0a8877b14"
     },
@@ -20798,6 +20960,14 @@
       "content_hash": "sha256:fdfed4864e81a878d797812241ae01231f014309d7621896f3f4cc59552d6c94"
     },
     {
+      "id": "C001-TS-07546",
+      "type": "TS",
+      "file": "10-spec/20-capabilities/CAP-07-permissions/acceptance.md",
+      "line": 1965,
+      "title": "The session query runs off the runtime's console: <case>",
+      "content_hash": "sha256:8e0e75901f44ab6eef8063e8f00046791620f6b71590a692c20e767fdd440256"
+    },
+    {
       "id": "C001-US-0101",
       "type": "US",
       "file": "10-spec/20-capabilities/CAP-01-query-api-and-agent-loop/stories.md",
@@ -20899,7 +21069,7 @@
       "file": "10-spec/20-capabilities/CAP-02-model-client-and-auth/stories.md",
       "line": 24,
       "title": "Obtain the API key from a key-helper command",
-      "content_hash": "sha256:064997e4369ff3a265d0e94bc5a787c2058b67fe3ed170267e78b293a7e5c81e"
+      "content_hash": "sha256:c83e4ff7686b85c30dd26a426c0e56ed0998dabb778675a382060dfb6fde84a8"
     },
     {
       "id": "C001-US-0203",
@@ -21059,7 +21229,7 @@
       "file": "10-spec/20-capabilities/CAP-05-bash-tool/stories.md",
       "line": 56,
       "title": "Run shell commands on Windows",
-      "content_hash": "sha256:e0856f850e9156a8840c89a9a25e1b6a778341413be212cd7b2f558401ec6665"
+      "content_hash": "sha256:56f01d42214a921b9f4659246365c5575f0eebd282bc48a1a2dfcae85ee77289"
     },
     {
       "id": "C001-US-0506",
@@ -21131,7 +21301,7 @@
       "file": "10-spec/20-capabilities/CAP-07-permissions/stories.md",
       "line": 54,
       "title": "Confine file access with path rules and working directories",
-      "content_hash": "sha256:2d953ab29f030166ceb219924d1eedb94bc5e096e6e7afa62c6f81d3892456f8"
+      "content_hash": "sha256:82eb87ab944a8c58d4b1330d6a9a7c93291b46a0de89d5219b7ed405808c9550"
     },
     {
       "id": "C001-US-0706",
@@ -22613,6 +22783,61 @@
       "relation": "scenario-of"
     },
     {
+      "from": "C001-AC-0242.1",
+      "to": "C001-AC-0532.1",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0242.1",
+      "to": "C001-REQ-0207",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0242.1",
+      "to": "C001-REQ-0210",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0242.1",
+      "to": "C001-TS-02100",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0243.1",
+      "to": "C001-REQ-0207",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0243.1",
+      "to": "C001-REQ-0242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0243.1",
+      "to": "C001-TS-0535",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0243.1",
+      "to": "C001-TS-02101",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0243.1",
+      "to": "C001-TS-02101",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0243.1",
+      "to": "C001-TS-02102",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0243.1",
+      "to": "C001-TS-02103",
+      "relation": "scenario-of"
+    },
+    {
       "from": "C001-AC-0301.1",
       "to": "C001-TS-03001",
       "relation": "scenario-of"
@@ -23970,6 +24195,41 @@
     {
       "from": "C001-AC-0531.1",
       "to": "C001-TS-0568",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0532.1",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0532.1",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0532.1",
+      "to": "C001-REQ-0532",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0532.1",
+      "to": "C001-TS-0570",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0532.1",
+      "to": "C001-TS-0571",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0532.1",
+      "to": "C001-TS-0572",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0532.1",
+      "to": "C001-TS-0573",
       "relation": "scenario-of"
     },
     {
@@ -25840,6 +26100,31 @@
     {
       "from": "C001-AC-0774.1",
       "to": "C001-TS-07545",
+      "relation": "scenario-of"
+    },
+    {
+      "from": "C001-AC-0775.1",
+      "to": "C001-AC-0532.1",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0775.1",
+      "to": "C001-AC-0773.1",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0775.1",
+      "to": "C001-CAP-05",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0775.1",
+      "to": "C001-IF-011",
+      "relation": "references"
+    },
+    {
+      "from": "C001-AC-0775.1",
+      "to": "C001-TS-07546",
       "relation": "scenario-of"
     },
     {
@@ -31009,6 +31294,11 @@
     },
     {
       "from": "C001-COMP-003",
+      "to": "C001-REQ-0243",
+      "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-003",
       "to": "C001-REQ-0524",
       "relation": "realizes"
     },
@@ -32389,7 +32679,17 @@
     },
     {
       "from": "C001-COMP-010",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-COMP-010",
       "to": "C001-IF-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-COMP-010",
+      "to": "C001-IF-012",
       "relation": "references"
     },
     {
@@ -32436,6 +32736,21 @@
       "from": "C001-COMP-010",
       "to": "C001-REQ-0210",
       "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-010",
+      "to": "C001-REQ-0242",
+      "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-010",
+      "to": "C001-REQ-0243",
+      "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-010",
+      "to": "C001-REQ-0243",
+      "relation": "references"
     },
     {
       "from": "C001-COMP-011",
@@ -32926,6 +33241,11 @@
       "from": "C001-COMP-012",
       "to": "C001-REQ-0531",
       "relation": "references"
+    },
+    {
+      "from": "C001-COMP-012",
+      "to": "C001-REQ-0532",
+      "relation": "realizes"
     },
     {
       "from": "C001-COMP-013",
@@ -33849,6 +34169,16 @@
     },
     {
       "from": "C001-COMP-016",
+      "to": "C001-REQ-0242",
+      "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-016",
+      "to": "C001-REQ-0243",
+      "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-016",
       "to": "C001-REQ-0502",
       "relation": "realizes"
     },
@@ -33894,12 +34224,22 @@
     },
     {
       "from": "C001-COMP-016",
+      "to": "C001-REQ-0532",
+      "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-016",
       "to": "C001-REQ-0773",
       "relation": "realizes"
     },
     {
       "from": "C001-COMP-016",
       "to": "C001-REQ-0774",
+      "relation": "realizes"
+    },
+    {
+      "from": "C001-COMP-016",
+      "to": "C001-REQ-0775",
       "relation": "realizes"
     },
     {
@@ -34809,7 +35149,37 @@
     },
     {
       "from": "C001-DOD-032",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-032",
+      "to": "C001-IF-011",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-032",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-032",
       "to": "C001-REQ-0102",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-032",
+      "to": "C001-REQ-0242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-032",
+      "to": "C001-REQ-0532",
+      "relation": "references"
+    },
+    {
+      "from": "C001-DOD-032",
+      "to": "C001-REQ-0775",
       "relation": "references"
     },
     {
@@ -35240,6 +35610,11 @@
     {
       "from": "C001-IF-001",
       "to": "C001-REQ-0238",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-001",
+      "to": "C001-REQ-0243",
       "relation": "references"
     },
     {
@@ -37009,6 +37384,11 @@
     },
     {
       "from": "C001-IF-011",
+      "to": "C001-REQ-0775",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-011",
       "to": "C001-REQ-0822",
       "relation": "references"
     },
@@ -37034,6 +37414,11 @@
     },
     {
       "from": "C001-IF-012",
+      "to": "C001-COMP-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-012",
       "to": "C001-COMP-011",
       "relation": "references"
     },
@@ -37049,7 +37434,22 @@
     },
     {
       "from": "C001-IF-012",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-012",
       "to": "C001-NFR-006",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-012",
+      "to": "C001-REQ-0242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-012",
+      "to": "C001-REQ-0243",
       "relation": "references"
     },
     {
@@ -37505,6 +37905,11 @@
     {
       "from": "C001-IF-012",
       "to": "C001-REQ-0531",
+      "relation": "references"
+    },
+    {
+      "from": "C001-IF-012",
+      "to": "C001-REQ-0532",
       "relation": "references"
     },
     {
@@ -43538,6 +43943,126 @@
       "relation": "story-of"
     },
     {
+      "from": "C001-REQ-0242",
+      "to": "C001-AC-0242.1",
+      "relation": "acceptance-of"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-REQ-0207",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-REQ-0208",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-REQ-0209",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-REQ-0210",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-REQ-0243",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-REQ-0532",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0242",
+      "to": "C001-US-0202",
+      "relation": "story-of"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-AC-0243.1",
+      "relation": "acceptance-of"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-IF-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-NFR-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0137",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0140",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0145",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0207",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0208",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0209",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0210",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-REQ-0518",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0243",
+      "to": "C001-US-0202",
+      "relation": "story-of"
+    },
+    {
       "from": "C001-REQ-0301",
       "to": "C001-AC-0301.1",
       "relation": "acceptance-of"
@@ -45770,6 +46295,51 @@
     {
       "from": "C001-REQ-0531",
       "to": "C001-US-0506",
+      "relation": "story-of"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-AC-0532.1",
+      "relation": "acceptance-of"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-REQ-0242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-REQ-0501",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-REQ-0502",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-REQ-0518",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-REQ-0775",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0532",
+      "to": "C001-US-0505",
       "relation": "story-of"
     },
     {
@@ -48574,6 +49144,46 @@
     },
     {
       "from": "C001-REQ-0774",
+      "to": "C001-US-0705",
+      "relation": "story-of"
+    },
+    {
+      "from": "C001-REQ-0775",
+      "to": "C001-AC-0775.1",
+      "relation": "acceptance-of"
+    },
+    {
+      "from": "C001-REQ-0775",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0775",
+      "to": "C001-IF-011",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0775",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0775",
+      "to": "C001-REQ-0532",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0775",
+      "to": "C001-REQ-0773",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0775",
+      "to": "C001-REQ-0774",
+      "relation": "references"
+    },
+    {
+      "from": "C001-REQ-0775",
       "to": "C001-US-0705",
       "relation": "story-of"
     },
@@ -88183,6 +88793,421 @@
       "relation": "verified-by"
     },
     {
+      "from": "C001-T-145",
+      "to": "C001-AC-0243.1",
+      "relation": "satisfies"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-COMP-003",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-COMP-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-COMP-014",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-DOD-002",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-IF-001",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0140",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0145",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0208",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0210",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0243",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0243",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-REQ-0518",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-RISK-020",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-T-030",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-T-030",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-T-049",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-T-049",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-T-050",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-T-050",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-T-146",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TC-123",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TC-123",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TS-02101",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TS-02101",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TS-02102",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TS-02102",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TS-02103",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-145",
+      "to": "C001-TS-02103",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-AC-0242.1",
+      "relation": "satisfies"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-AC-0532.1",
+      "relation": "satisfies"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-AC-0775.1",
+      "relation": "satisfies"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-CAP-05",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-COMP-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-COMP-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-COMP-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-COMP-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-CON-16",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-DOD-002",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-DOD-005",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-DOD-007",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-DOD-032",
+      "relation": "covers"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-IF-011",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-IF-012",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-NFR-002",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-REQ-0242",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-REQ-0532",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-REQ-0775",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-RISK-005",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-RISK-020",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-RISK-021",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-048",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-048",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-049",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-049",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-050",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-050",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-090",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-090",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-134",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-134",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-139",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-145",
+      "relation": "depends-on"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-T-145",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TC-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TC-092",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TC-124",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TC-124",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0570",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0570",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0571",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0571",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0572",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0572",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0573",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-0573",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-02100",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-02100",
+      "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-07546",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-TS-07546",
+      "relation": "verified-by"
+    },
+    {
       "from": "C001-TC-001",
       "to": "C001-T-006",
       "relation": "references"
@@ -97248,6 +98273,96 @@
       "relation": "references"
     },
     {
+      "from": "C001-TC-123",
+      "to": "C001-M-02",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-123",
+      "to": "C001-M-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-123",
+      "to": "C001-T-145",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-123",
+      "to": "C001-TC-092",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-123",
+      "to": "C001-TS-02101",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-123",
+      "to": "C001-TS-02102",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-123",
+      "to": "C001-TS-02103",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-CAP-05",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-M-04",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-M-05",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-T-146",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-TC-070",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-TS-0570",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-TS-0571",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-TS-0572",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-TS-0573",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-TS-02100",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-124",
+      "to": "C001-TS-07546",
+      "relation": "references"
+    },
+    {
       "from": "C001-US-0101",
       "to": "C001-CAP-01",
       "relation": "references"
@@ -98075,6 +99190,16 @@
     {
       "from": "C001-US-0202",
       "to": "C001-REQ-0210",
+      "relation": "traces-to"
+    },
+    {
+      "from": "C001-US-0202",
+      "to": "C001-REQ-0242",
+      "relation": "traces-to"
+    },
+    {
+      "from": "C001-US-0202",
+      "to": "C001-REQ-0243",
       "relation": "traces-to"
     },
     {
@@ -99209,6 +100334,11 @@
     },
     {
       "from": "C001-US-0505",
+      "to": "C001-REQ-0242",
+      "relation": "references"
+    },
+    {
+      "from": "C001-US-0505",
       "to": "C001-REQ-0519",
       "relation": "traces-to"
     },
@@ -99241,6 +100371,16 @@
       "from": "C001-US-0505",
       "to": "C001-REQ-0525",
       "relation": "traces-to"
+    },
+    {
+      "from": "C001-US-0505",
+      "to": "C001-REQ-0532",
+      "relation": "traces-to"
+    },
+    {
+      "from": "C001-US-0505",
+      "to": "C001-REQ-0775",
+      "relation": "references"
     },
     {
       "from": "C001-US-0506",
@@ -99980,6 +101120,11 @@
     {
       "from": "C001-US-0705",
       "to": "C001-REQ-0774",
+      "relation": "traces-to"
+    },
+    {
+      "from": "C001-US-0705",
+      "to": "C001-REQ-0775",
       "relation": "traces-to"
     },
     {

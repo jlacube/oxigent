@@ -59,8 +59,8 @@ Every command passes Bash permission analysis (C001-US-0704).
 - **So that** the agents I build run on all three platforms
 - **Value / outcome:** NFR-D-07 holds for the most platform-dependent tool
 - **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-05
-- **Context & notes:** Claude Code uses Git Bash on Windows and offers a separate PowerShell tool (RC-16); risk RK-5. Windows shell strategy: Git Bash is required on Windows; on Windows without Git Bash the Bash tool reports a typed "shell not found" error, and a PowerShell tool is a later change (Q-winshell-01).
-- **Requirements:** C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0524, C001-REQ-0525
+- **Context & notes:** Claude Code uses Git Bash on Windows and offers a separate PowerShell tool (RC-16); risk RK-5. Windows shell strategy: Git Bash is required on Windows; on Windows without Git Bash the Bash tool reports a typed "shell not found" error, and a PowerShell tool is a later change (Q-winshell-01). Commands do not share the console of the runtime process (defect D-057, outside cause of defect D-052); nor do the key helper (C001-REQ-0242) and the session query (C001-REQ-0775), the runtime's other Git Bash starts (Q-winconsole-01).
+- **Requirements:** C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0524, C001-REQ-0525, C001-REQ-0532
 - **Traces to:** C001-GOAL-03, C001-GOAL-06; RC-16; NFR-D-07; RK-5
 
 ### C001-US-0506 — Keep the shell usable when a command leaves no usable directory

@@ -14,7 +14,8 @@ analysis before it starts (C001-US-0703, C001-US-0704); Bash rules are not a sec
 results belong to C001-US-0305. Parity notes (DOD-G-07) record every **Parity** line below against
 `@anthropic-ai/claude-agent-sdk` 0.3.332 and Claude Code 2.1.332 (C001-DEC-007, C001-DEC-008).
 Terms used below (Bash tool, Git Bash, Git Bash path option, process tree, final directory,
-effective `env` entries, empty base environment, shell-not-found error kind) belong in
+effective `env` entries, empty base environment, shell-not-found error kind, console of the
+runtime process) belong in
 `40-domain/glossary-delta.md`; working directory and added directory follow C001-CAP-07.
 
 ## Running a command (C001-US-0501)
@@ -236,6 +237,14 @@ effective `env` entries, empty base environment, shell-not-found error kind) bel
 - **Stories:** C001-US-0505
 - **Priority:** Must
 - **Acceptance:** C001-AC-0519.1
+
+### C001-REQ-0532 — Keep commands off the console of the runtime process on Windows
+- **Pattern:** state-driven
+- **Statement:** WHILE the runtime runs on Windows, THE Bash tool SHALL start each command so that no process of the command's process tree is attached to the console of the runtime process.
+- **Rationale:** Defect D-057, the outside cause found for defect D-052: Git Bash runs on the MSYS2 runtime, whose console thread reads the input records of the console it is attached to. Started attached to the console of the runtime process, it can take a key typed right after a Bash call, so the CLI app's next line read never ends (D-052). P-01 ruled on 2026-12-07 "Fix in repo: revise spec". The cause is inferred from the hang reports of D-057, not caught directly; a clean count of Windows runs after the change confirms it (D-057; the count is a 20-plan closing condition, Q-winconsole-02). Scope: Q-winconsole-01 (10-spec questions-log Round 53, "All three"): the runtime's other Git Bash starts follow the same rule, the key helper (C001-REQ-0242) and the session query (C001-REQ-0775). The rule covers the shell process and every process it starts, since a process inherits its parent's console. Unchanged: the empty standard input of C001-REQ-0502, the standard output, standard error and exit code returned per C001-REQ-0501, and the Job Object through which C001-REQ-0518 terminates the process tree (C001-IF-012 §9 "Process tree", C001-COMP-016). A runtime process without a console, such as a service, meets the rule as it is. A process of the command that attaches itself to that console through the Windows console API is outside the rule. The expected mechanism is the process creation flag `CREATE_NO_WINDOW`, which gives the shell a console of its own without a window; 20-plan fixes it (C001-IF-012 §9, C001-COMP-016).
+- **Stories:** C001-US-0505
+- **Priority:** Must
+- **Acceptance:** C001-AC-0532.1
 
 ### C001-REQ-0520 — Use a configured Git Bash path
 - **Pattern:** complex

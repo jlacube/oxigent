@@ -4,9 +4,101 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-US-1211, C001-US-1212, C001-US-1213, C001-US-1214, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-AC-1254.1, C001-AC-1255.1, C001-AC-1256.1, C001-AC-1257.1, C001-AC-1258.1, C001-AC-1259.1, C001-AC-1260.1, C001-AC-1261.1, C001-AC-1262.1, C001-AC-1263.1, C001-AC-1264.1, C001-AC-1265.1, C001-AC-1266.1, C001-AC-1267.1, C001-AC-1268.1, C001-AC-1269.1, C001-AC-1270.1, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-AC-1208.1, C001-AC-1209.1, C001-AC-1235.1, C001-AC-1236.1, C001-AC-1242.1, C001-US-1202, C001-US-1203, C001-US-1204, C001-US-1205, C001-US-1207, C001-US-1208, C001-US-1209, C001-REQ-1211, C001-REQ-1212, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1234, C001-REQ-1237, C001-REQ-1248, C001-TS-1223, C001-TS-1224, C001-TS-1225, C001-TS-1226, C001-TS-1227, C001-TS-1229, C001-TS-1231, C001-TS-1262, C001-TS-1264, C001-TS-1265, C001-TS-1266, C001-TS-1267, C001-TS-1269, C001-TS-1282, C001-TS-1283, C001-TS-1284, C001-TS-1286, C001-TS-1288, C001-TS-1301, C001-TS-1304, C001-TS-1309, C001-TS-1325, C001-TS-1326, C001-TS-1327, C001-TS-1329, C001-TS-1330, C001-TS-1331, C001-TS-1332, C001-TS-1333, C001-US-0901, C001-US-0906, C001-US-0907, C001-US-0908, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-AC-0931.1, C001-AC-0932.1, C001-AC-0933.1, C001-AC-0934.1, C001-AC-0935.1, C001-AC-0936.1, C001-AC-0937.1, C001-AC-0938.1, C001-AC-0939.1, C001-AC-0940.1, C001-AC-0941.1, C001-AC-0942.1, C001-AC-0943.1, C001-AC-0944.1, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-IF-001, C001-IF-002, C001-IF-004, C001-IF-009, C001-IF-010, C001-IF-014, C001-IF-016, C001-COMP-007, C001-COMP-014, C001-COMP-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-026, C001-DOD-038, C001-NFR-011, C001-TS-01015, C001-AC-0107.1, C001-REQ-0107, C001-DEC-005]
+reviewed_ids: [C001-REQ-0532, C001-REQ-0242, C001-REQ-0775, C001-US-0505, C001-US-0202, C001-US-0705, C001-AC-0532.1, C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-AC-0242.1, C001-TS-02100, C001-AC-0775.1, C001-TS-07546, C001-DOD-002, C001-DOD-005, C001-DOD-007, C001-DOD-032, C001-IF-012, C001-IF-011, C001-COMP-016, C001-COMP-012, C001-COMP-010, C001-CAP-02, C001-CAP-05, C001-CAP-07, C001-REQ-0518, C001-REQ-0519, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-REQ-0502, C001-REQ-0137, C001-REQ-1239, C001-NFR-002, C001-ADR-003, C001-CON-16]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-057, console of the runtime process (2026-12-07)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Scope, checks, findings and wording are the critic's, condensed. Statuses are the conductor's.*
+
+**Scope.** Focused re-review of the 10-spec revision for D-057, the outside cause of D-052 (G2 revise row 2026-12-07). It applies P-01's Round 53 answers: Q-winconsole-01 "All three" and Q-winconsole-02 "100 under load". Basis: `git diff -- 10-spec` against HEAD (38e98af).
+- **Changed:** C001-REQ-0532, 0242, 0775; C001-US-0505, 0202, 0705; C001-AC-0532.1 (C001-TS-0570 to 0573) with the CAP-05 "Console checks" convention, C001-AC-0242.1 (C001-TS-02100), C001-AC-0775.1 (C001-TS-07546); C001-DOD-002, 005, 007, 032; C001-IF-012 §9 "Console on Windows", C001-IF-011 §8 items 3 and 5, the register rows; architecture §1 Shells row, C001-COMP-010, 012, 016, §6.2 revision block; two glossary terms; `00-index.md` counts.
+- **Linked IDs read:** C001-REQ-0518, 0519, 0207, 0208, 0209, 0210, 0502, 0137, 1239; C001-NFR-002; C001-ADR-003; C001-CON-16; the turn state machine.
+
+**Checks run (critic).**
+1. Lint: 9 errors, all expected (TR-06 for the three requirements, TR-08 for the six scenarios; 20-plan adds them).
+2. Requirements against interfaces: one rule, in the same terms, in all four places. Pipes, empty stdin, the Job Object and kill-on-close are unchanged. The one gap is the end of a key-helper run (CR-142).
+3. `process-wrap` 11.0.0: `JobObject::pre_spawn` replaces the inner command's creation flags, so only the `CreationFlags` wrapper (feature `creation-flags`, no new crate) keeps them. The spec does not contradict this. Pass.
+4. Testability on a GitHub Windows runner: CR-140, CR-141, CR-143.
+5. Side effect on Bash commands (a `CONIN$` read waits until the command's timeout): acceptable as specified.
+6. Side effect on key-helper runs (no time limit, no interrupt end): CR-142.
+7. Coverage, DoD ranges, register rows and Realizes lists are consistent. Index counts: CR-144. Glossary: CR-145.
+
+**Limitations.** No cargo command and no Windows run. The critic read the pinned crate sources in the local registry.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 3 | 3 |
+
+### CR-140 — The console checks need Win32 calls that are `unsafe fn`, in workspace crates that forbid `unsafe`
+- **Severity:** major
+- **Refs:** C001-AC-0532.1, C001-TS-0570, C001-TS-0573, C001-AC-0242.1, C001-AC-0775.1, C001-CON-16
+- **Evidence:** the convention uses `AllocConsole`/`FreeConsole`/`GetConsoleProcessList` (`CAP-05-bash-tool/acceptance.md:39-42`, `:882`). These are `pub unsafe fn` in the pinned windows 0.62.2 (`Console/mod.rs:22, 93, 250`). The workspace sets `unsafe_code = "forbid"` (`Cargo.toml:91`) and C001-CON-16 says workspace crates contain no `unsafe` code.
+- **Why it matters:** the scenarios cannot be written in `oxigent-it` as specified.
+- **Suggested fix:** route per Q-consoletest-01.
+- **Status:** resolved. Q-consoletest-01 answered "Safe flags + outside helper (Recommended)" (Round 54). The CAP-05 "Console checks" convention now starts the runtime test process through std's safe `creation_flags` (`CREATE_NEW_CONSOLE` or `DETACHED_PROCESS`). The probe and the console-list reader are one helper program outside the workspace crates, and 20-plan places it.
+
+### CR-141 — "Equals L" also sees processes outside the tree whenever the runtime's console is shared
+- **Severity:** major
+- **Refs:** C001-TS-0570, C001-TS-0572, C001-TS-02100, C001-TS-07546
+- **Evidence:** "Then the runtime's console list, read while the probe waits, equals L" (`CAP-05-bash-tool/acceptance.md:840`; same step in CAP-02 `:553` and CAP-07 `:1971`). An inherited CI console is shared with cargo, sibling tests and the test's own `tasklist` calls (`crates/oxigent-core/tests/process_tree.rs:76-81`).
+- **Why it matters:** the check is flaky in the Windows job, whose clean runs D-052 and D-057 depend on.
+- **Suggested fix:** give the runtime process a console of its own, or check that the list "holds none of the process IDs of the tree".
+- **Status:** resolved. Both are applied: the runtime test process has its own console, and the single rule "holds no process of the tree" is stated once in the convention. "Equals L" is gone from C001-TS-0570, 0572, 02100 and 07546.
+
+### CR-142 — A key-helper run that waits on the console has no defined end
+- **Severity:** major
+- **Refs:** C001-REQ-0242, C001-IF-012, C001-REQ-0137, C001-REQ-0209, C001-REQ-0518, C001-US-0202
+- **Evidence:** C001-IF-012 §9 item 5 says such a run ends by "an interrupt or cancel (a key-helper run has no time limit)" (`50-interfaces/builtin-tools.md:387-391`). C001-REQ-0518 covers the Bash tool only. C001-REQ-0137 names no key-helper state. The turn state machine has no interrupt transition from `SettingUp` (`40-domain/state-machines.md:20-43`). "The key helper has no timeout" (`30-nfr/nfr.md:54`).
+- **Why it matters:** on Windows a helper that prompts at the console now waits with no input and no time limit, and Ctrl+C has no specified effect there.
+- **Suggested fix:** per Q-helperinterrupt-01.
+- **Status:** resolved. Q-helperinterrupt-01 answered "Interrupt ends it (Recommended)" (Round 54). The fix adds:
+  - new C001-REQ-0243: an interrupt or cancel ends a key-helper run's tree; before the first request the turn ends with `turn_setup_failed`, during the 401/403 rerun with `aborted_streaming`, and a cancel gives `Error::Cancelled`;
+  - C001-AC-0243.1 with C001-TS-02101 to 02103;
+  - `SettingUp --> Ending : interrupt` in the turn state machine;
+  - C001-IF-001 §14 interrupt and cancel rows, and C001-IF-012 §9 item 5;
+  - C001-COMP-003, 010 and 016 Realizes.
+
+  The architect's §6.2 note records two code gaps for 20-plan: the setup token, and the helper token in `start.rs`, so C001-COMP-014 joins the task.
+
+### CR-143 — Two notes say the runtime's console list holds the tree's processes, the opposite of the steps they explain
+- **Severity:** minor
+- **Refs:** C001-TS-0570, C001-TS-07546
+- **Evidence:** "The list read while the probe waits holds every process of the tree that is alive" (`CAP-05-bash-tool/acceptance.md:850-851`); "the list read while the probe waits holds both" (`CAP-07-permissions/acceptance.md:1981-1982`).
+- **Suggested fix:** say that every process of the tree is alive when the list is read, so any of them attached would show.
+- **Status:** resolved. Both notes are rewritten in the critic's wording.
+
+### CR-144 — Index TS counts do not include the six new scenarios
+- **Severity:** minor
+- **Refs:** C001-CAP-02, C001-CAP-05, C001-CAP-07
+- **Evidence:** `00-index.md:59, 62, 64, 107` show 99/69/143/1089; the acceptance files define 100/73/144/1095.
+- **Suggested fix:** update the counts and name the six scenarios in the counts note.
+- **Status:** resolved. Counts are now CAP-02 103, CAP-05 73, CAP-07 144 and TS 1098, matching trace, and the note names all nine new scenarios.
+
+### CR-145 — Glossary "Session query" says "the one run per session", while C001-IF-011 §8 item 5 runs it again after an interrupt or cancel
+- **Severity:** minor
+- **Refs:** C001-REQ-0775, C001-IF-011
+- **Evidence:** `40-domain/glossary-delta.md:114` against `50-interfaces/permission-rules.md:1274-1276`.
+- **Suggested fix:** "at most once per session unless an interrupt or cancel ends it first (C001-IF-011 §8 item 5)".
+- **Status:** resolved. The glossary term now says this.
+
+**Post-fix check (conductor, 2026-12-07).**
+- Lint: 13 errors, all TR-06 (C001-REQ-0242, 0243, 0532, 0775 have no task) and TR-08 (C001-TS-02100 to 02103, 0570 to 0573, 07546 have no test case). 20-plan adds them.
+- Trace: every REQ has an AC, every AC a TS, every REQ a DoD item.
+- Search: "equals L", "holds every process of the tree", "holds both" and "the one run per session" are gone. The remaining `AllocConsole` mention says not to call it.
+- Open: 0 blockers, 0 majors, 0 minors.
+
+### Downstream (20-plan)
+- **Mechanism ADR:** `CreationFlags(CREATE_NO_WINDOW)` with the `creation-flags` feature, plus a feature line in `docs/dependencies.md`. Verify that the job still empties, including the console host, and that C001-NFR-002 holds.
+- **Tasks and test cases:** for C001-REQ-0242, 0532, 0775 and the six scenarios (TR-06, TR-08).
+- **Test route:** Q-consoletest-01.
+- **Closing condition of D-057 and D-052:** 100 Windows CLI jobs under CPU load, plus the 10 counted runs (Q-winconsole-02), in C001-T-139.
+
+## Previous revision re-review — reviewed set
+
+**Reviewed set of the CLI session additions re-review (2026-12-07).** The frontmatter now holds the set of the D-057 re-review, so the earlier set is kept here: [C001-US-1211, C001-US-1212, C001-US-1213, C001-US-1214, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-AC-1254.1, C001-AC-1255.1, C001-AC-1256.1, C001-AC-1257.1, C001-AC-1258.1, C001-AC-1259.1, C001-AC-1260.1, C001-AC-1261.1, C001-AC-1262.1, C001-AC-1263.1, C001-AC-1264.1, C001-AC-1265.1, C001-AC-1266.1, C001-AC-1267.1, C001-AC-1268.1, C001-AC-1269.1, C001-AC-1270.1, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-AC-1208.1, C001-AC-1209.1, C001-AC-1235.1, C001-AC-1236.1, C001-AC-1242.1, C001-US-1202, C001-US-1203, C001-US-1204, C001-US-1205, C001-US-1207, C001-US-1208, C001-US-1209, C001-REQ-1211, C001-REQ-1212, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1234, C001-REQ-1237, C001-REQ-1248, C001-TS-1223, C001-TS-1224, C001-TS-1225, C001-TS-1226, C001-TS-1227, C001-TS-1229, C001-TS-1231, C001-TS-1262, C001-TS-1264, C001-TS-1265, C001-TS-1266, C001-TS-1267, C001-TS-1269, C001-TS-1282, C001-TS-1283, C001-TS-1284, C001-TS-1286, C001-TS-1288, C001-TS-1301, C001-TS-1304, C001-TS-1309, C001-TS-1325, C001-TS-1326, C001-TS-1327, C001-TS-1329, C001-TS-1330, C001-TS-1331, C001-TS-1332, C001-TS-1333, C001-US-0901, C001-US-0906, C001-US-0907, C001-US-0908, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-AC-0931.1, C001-AC-0932.1, C001-AC-0933.1, C001-AC-0934.1, C001-AC-0935.1, C001-AC-0936.1, C001-AC-0937.1, C001-AC-0938.1, C001-AC-0939.1, C001-AC-0940.1, C001-AC-0941.1, C001-AC-0942.1, C001-AC-0943.1, C001-AC-0944.1, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-IF-001, C001-IF-002, C001-IF-004, C001-IF-009, C001-IF-010, C001-IF-014, C001-IF-016, C001-COMP-007, C001-COMP-014, C001-COMP-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-026, C001-DOD-038, C001-NFR-011, C001-TS-01015, C001-AC-0107.1, C001-REQ-0107, C001-DEC-005]
 
 ## Revision re-review — CLI session additions and D-054 (2026-12-07)
 

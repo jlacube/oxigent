@@ -32,6 +32,11 @@ Requirements: [requirements.md](requirements.md). TS IDs of this capability use 
   doubled base reaches 32000 ms is therefore exactly 32000 ms.
 - `@unix` — the examples run on the Linux and macOS jobs only: they set an upper-case and a
   lower-case environment variable of the same name, which Windows cannot hold at once.
+- `@windows-gitbash` — the scenario runs on the Windows job with Git for Windows installed only,
+  as in C001-CAP-05. "The runtime process has a console", "the runtime's console list", "the
+  console probe", its probe line, `OXI_PROBE`, "read while the probe waits" and "holds no process
+  of the tree" are defined in the C001-CAP-05 test conventions
+  ([acceptance.md](../CAP-05-bash-tool/acceptance.md), "Console checks").
 - `@unit` — the scenario runs as a unit test of the internal function it names, because no
   end-to-end run reaches the behaviour (the note below the scenario says why), as in C001-CAP-06.
 - Proxy-value scenarios (C001-REQ-0239, C001-REQ-0240): unless a scenario says otherwise, the four
@@ -532,6 +537,94 @@ Scenario: C001-TS-02022 — Two failures followed by a success
   Then request 1 carries the header "x-api-key: key-3"
   And the result message has subtype "success"
 ```
+
+## C001-REQ-0242 — Keep key-helper runs off the console of the runtime process on Windows
+
+#### C001-AC-0242.1 — On Windows, no process of any key-helper run is attached to the console of the runtime process, and the helper's output still gives the key
+```gherkin
+@mock-http @windows-gitbash
+Scenario Outline: C001-TS-02100 — No process of a key-helper run joins the runtime's console: <run>
+  Given the runtime process has a console
+  And the env option sets OXI_LOG to a fresh file path in Git Bash drive form without spaces
+  And no API-key option and the key-helper option "$OXI_PROBE 1500 >> $OXI_LOG; <tail>"
+  And <server>
+  When the developer runs query() with the prompt "Hi"
+  Then the helper ran exactly <n> times and the file at OXI_LOG holds <n> probe lines, none of whose console lists holds the runtime process's ID
+  And the runtime's console list, read while each probe waits, holds no process of that run's tree
+  And <outcome>
+
+  Examples:
+    | run                                    | tail           | server                                                                                     | n | outcome                                                                                                   |
+    | the first run (C001-REQ-0207)          | printf key-win | the mock server answers request 1 with a successful response                               | 1 | request 1 carries the header "x-api-key: key-win"                                                         |
+    | a rerun after HTTP 401 (C001-REQ-0208) | printf key-win | the mock server answers request 1 with HTTP 401 and request 2 with a successful response   | 2 | request 2 carries the header "x-api-key: key-win" and the result message has subtype "success"           |
+    | three failed attempts (C001-REQ-0210)  | exit 1         | the mock server answers every request with a successful response                           | 3 | the mock server received no request and the result message has terminal reason "turn_setup_failed"        |
+```
+The probe writes its line to the file, so the helper's standard output holds only the key (row 1
+and 2) or nothing (row 3), as C001-REQ-0207 and C001-REQ-0210 read it. The race that D-057 names
+is not scripted; its evidence is the 20-plan count of Q-winconsole-02 (C001-AC-0532.1 note).
+
+## C001-REQ-0243 — End a key-helper run on interrupt or cancel
+
+#### C001-AC-0243.1 — An interrupt or cancel during a key-helper run terminates the run's process tree before the turn ends; an interrupted turn ends with turn_setup_failed before the first request and with aborted_streaming during a rerun, and a cancel ends the stream with the cancellation error
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02101 — An interrupt during a key-helper run before the first request ends the turn's setup: <case>
+  Given a Client session with no API-key option and a key helper that <helper>
+  And the mock server answers every request with a successful response
+  And the developer has sent the user message "Hi" and run <n> of the helper has started its sleep
+  And the test has recorded the operating-system process IDs of run <n>'s shell and its child processes
+  When the developer interrupts the turn
+  Then none of the recorded processes exists when the turn's result message is yielded
+  And the result message has subtype "error_during_execution" and terminal reason "turn_setup_failed"
+  And the helper ran exactly <n> times and the mock server received no request
+
+  Examples:
+    | case                                                              | helper                                                                    | n |
+    | the first run waits                                               | runs "sleep 60; printf key-a"                                             | 1 |
+    | the second attempt waits after a failed first one (C001-REQ-0210) | exits with status 1 on run 1 and runs "sleep 60; printf key-a" on run 2   | 2 |
+    | the run ignores termination requests                              | runs "trap '' TERM HUP INT; nohup sleep 60 & sleep 60; printf key-a"      | 1 |
+```
+
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02102 — An interrupt during the key-helper rerun after HTTP <status> ends the turn with aborted_streaming
+  Given a Client session with no API-key option and a key helper that prints "key-1" on run 1 and runs "sleep 60; printf key-2" on later runs
+  And the mock server answers request 1 with HTTP <status> and every later request with a successful response
+  And the developer has sent the user message "Hi" and run 2 of the helper has started its sleep
+  And the test has recorded the operating-system process IDs of run 2's shell and its child processes
+  When the developer interrupts the turn
+  Then none of the recorded processes exists when the turn's result message is yielded
+  And the result message has subtype "error_during_execution" and terminal reason "aborted_streaming"
+  And the helper ran exactly 2 times and the mock server received exactly 1 request
+
+  Examples:
+    | status |
+    | 401    |
+    | 403    |
+```
+
+```gherkin
+@mock-http
+Scenario Outline: C001-TS-02103 — A cancel during a key-helper run ends the stream with the cancellation error: <case>
+  Given no API-key option and a key helper that <helper>
+  And the mock server answers request 1 with <answer> and every later request with a successful response
+  And <start>, and run <n> of the helper has started its sleep
+  And the test has recorded the operating-system process IDs of run <n>'s shell and its child processes
+  When the developer cancels <target>
+  Then none of the recorded processes exists when the stream yields the cancellation error
+  And the last item of the stream is the typed cancellation error (Error::Cancelled) and the stream holds no result message
+  And the helper ran exactly <n> times and the mock server received <requests>
+
+  Examples:
+    | case                                             | helper                                                                     | answer                | start                                                  | n | target      | requests          |
+    | a query during the first run                     | runs "sleep 60; printf key-a" on every run                                 | a successful response | the developer has run query() with the prompt "Hi"     | 1 | the query   | no request        |
+    | a Client session during the rerun after HTTP 401 | prints "key-1" on run 1 and runs "sleep 60; printf key-2" on later runs    | HTTP 401              | a Client session has sent the user message "Hi"        | 2 | the session | exactly 1 request |
+```
+"Run n has started its sleep" means that the test has seen the sleep process of that run. The
+scenarios are not tagged: the rule holds on every platform, and on Windows the helper runs in Git
+Bash (C001-REQ-0207). The 60 s sleep stands for a helper that waits on its console with no input
+on Windows (C001-REQ-0242), which is not scripted. Row 3 of TS-02101 is the case of C001-TS-0535
+for a helper run.
 
 ## C001-REQ-0211 — Resolve model aliases through the model table
 
@@ -1277,6 +1370,8 @@ Scenario Outline: C001-TS-02074 — Retry policy at the edge <edge> is accepted
 | C001-REQ-0208 | TS-02017 | TS-02019 | TS-02018 | TS-02018 | n/a | n/a: sequential resends | n/a: helper output is a local command's |
 | C001-REQ-0209 | TS-02020 | TS-02020 | TS-02020 | n/a: helper failure is C001-REQ-0210 | n/a | n/a: helper runs once per attempt | TS-02020 |
 | C001-REQ-0210 | TS-02021 | TS-02022 | TS-02022 | TS-02021 | n/a | n/a: sequential attempts | TS-02021 |
+| C001-REQ-0242 | TS-02100 | TS-02100 | TS-02100 | TS-02100 | n/a | n/a: helper runs are sequential | n/a: a process of the run that attaches itself to the runtime's console through the Windows console API is outside the rule (C001-REQ-0242); the key race of D-057 is counted in 20-plan (Q-winconsole-02) |
+| C001-REQ-0243 | TS-02101 | TS-02102, TS-02103 | TS-02101, TS-02102 | TS-02101, TS-02102, TS-02103 | n/a | n/a: helper runs are sequential; a repeated cancel is C001-REQ-0140 | TS-02101 |
 | C001-REQ-0211 | TS-02023 | TS-02024 | TS-02024 | n/a: every value is accepted | n/a | n/a: pure mapping | n/a: model IDs are the developer's |
 | C001-REQ-0212 | TS-02025 | n/a: one rule | n/a: no limit value | n/a: no failure path | n/a | n/a: fixed per session | n/a: no external input |
 | C001-REQ-0213 | TS-02026 | TS-02027 | TS-02026 | TS-02026 | n/a | n/a: options are built once | n/a: model IDs are the developer's |

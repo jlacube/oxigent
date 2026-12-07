@@ -1717,7 +1717,7 @@ Scenario Outline: C001-TS-1340 — With the list-sessions flag, <flag> is still 
     | "--max-turns"        | the max-turns flag "0"                                       |
     | "--output-format"    | the output-format flag "xml"                                 |
     | "--disallowed-tools" | the disallowed-tools flag "Web*"                             |
-    | "--permission-mode"  | the permission-mode flag "bypassPermissions" without the bypass opt-in flag |
+    | "--allow-bypass-permissions" | the permission-mode flag "bypassPermissions" without the bypass opt-in flag |
 ```
 
 ```gherkin

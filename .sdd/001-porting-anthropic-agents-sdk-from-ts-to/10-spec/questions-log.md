@@ -1456,3 +1456,72 @@ Critic questions on the session additions (CR-127, CR-130).
 - **Sources:** CR-130, D-054, Q-d054-01
 - **Answer:** Gateway drops thinking (Recommended)
 - **Extracted instructions:** none
+
+## Round 53 — 2026-12-07
+
+Revision for D-057 (outside cause of D-052; P-01 ruling "Fix in repo: revise spec", mailbox cnd-0014). Questions from the spec-writer on C001-REQ-0532.
+
+### Q-winconsole-01 — On Windows, should only Bash tool commands be kept off the console of the runtime process, or also the runtime's other Git Bash starts: the key helper and the Windows session query?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** which components the D-057 fix covers; the key helper (C001-REQ-0207, C001-REQ-0208) and the session query (C001-IF-011 §8) start Git Bash through C001-COMP-016 and can hit the same race.
+- **Options:**
+  1. All three (Recommended) — one rule in the shared process runner covers Bash commands, the key helper and the session query.
+  2. Bash tool only — matches the ruling's wording; the other two keep the race, recorded as a risk.
+  3. Bash + session query — the two starts during a turn; the key helper keeps the race.
+- **Rejected:** every child process (hooks, stdio MCP servers, status line) — none exists in CHG-001 (RC-36, RC-37 are later changes); a runner-level rule reaches them later.
+- **Sources:** D-057, D-052, C001-REQ-0532, C001-REQ-0207, C001-REQ-0208, C001-IF-011, C001-COMP-016
+- **Answer:** All three (Recommended)
+- **Extracted instructions:** none
+
+### Q-winconsole-02 — After the change, how many clean Windows CLI runs under CPU load confirm the D-057 cause and close D-052?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the cause is inferred (2 hangs in 50 jobs under load, 0 in 39 without); the count sets the closing condition of D-057 and D-052 and when the Windows cli_* tests leave the non-blocking job. The plan's counted-run rule (10 clean runs, no load) alone would pass a 4 % race by chance about 2 times in 3.
+- **Options:**
+  1. 100 under load (Recommended) — 100 Windows CLI jobs under CPU load, 0 hangs, plus the plan's 10 counted runs.
+  2. 50 under load — same, 50 jobs; a clean 50 happens by chance about 13 % of the time.
+  3. Plan's 10 runs only — the existing counted-run rule.
+- **Sources:** D-057, D-052, 20-plan Q-cievidence-01, Q-d052blocking-01
+- **Answer:** 100 under load (Recommended)
+- **Extracted instructions:** none (a 20-plan matter: closing condition of D-057 and D-052 in C001-T-139)
+
+## Round 54 — 2026-12-07
+
+Critic questions on the D-057 revision (CR-140, CR-141, CR-142).
+
+### Q-helperinterrupt-01 — On Windows a key helper that prompts at the console now waits with no input, and a key-helper run has no time limit. What should end such a run?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-IF-012 §9 item 5 names an interrupt as the end of such a run, but C001-REQ-0137 and the turn state machine define no interrupt outcome during a key-helper run (CR-142).
+- **Options:**
+  1. Interrupt ends it (Recommended): a new CAP-02 requirement says an interrupt or cancel during a key-helper run terminates its process tree before the turn ends. Before the first model request, the turn ends with error_during_execution / turn_setup_failed. A state-machine row and one scenario are added.
+  2. Time limit on helper runs: a run that passes a fixed limit is terminated and counts as a failed attempt (C001-REQ-0210). This overturns Q-helpertimeout-01.
+  3. Accept the residual: C001-REQ-0242 and the parity notes state the wait. Ctrl+C does not end such a turn.
+- **Rejected:** exempt the key helper from the console rule (it reverses Q-winconsole-01).
+- **Sources:** CR-142, D-057, C001-REQ-0242, C001-REQ-0137, C001-IF-012, Q-helpertimeout-01
+- **Answer:** Interrupt ends it (Recommended)
+- **Extracted instructions:** none
+
+### Q-consoletest-01 — The console checks need AllocConsole, FreeConsole and GetConsoleProcessList, which are unsafe fn in the pinned windows crate, while workspace crates forbid unsafe (C001-CON-16). Which route should these tests take?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** without a route the six scenarios cannot be written in oxigent-it as specified (CR-140). It also fixes the shared-console flakiness (CR-141).
+- **Options:**
+  1. Safe flags + outside helper (Recommended): the test starts the runtime test process with a console of its own through std's safe creation_flags. The probe and the console-list reader are a small program outside the workspace. C001-CON-16 is unchanged.
+  2. Allow unsafe in test code: a recorded exception to C001-CON-16 for oxigent-it console helpers.
+  3. Vetted dependency in 20-plan: C001-CON-16's escape clause. No known crate offers these calls.
+- **Rejected:** call the pinned windows 0.62.2 crate directly (the calls are unsafe fn).
+- **Sources:** CR-140, CR-141, C001-CON-16, C001-AC-0532.1
+- **Answer:** Safe flags + outside helper (Recommended)
+- **Extracted instructions:** none
+
+## Round 55 — 2026-12-07
+
+Defect D-058, raised by the implementer under C001-T-142 (mailbox impl-0019).
+
+### Q-d058-01 — Row 4 of C001-TS-1340 expects standard error to name "--permission-mode", but ERR-CLI-002's fixed text names only "--allow-bypass-permissions". Which side changes?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** this row is the only failing test on Linux, macOS, msrv and coverage in ci 47897751133. It blocks C001-T-142 and the first all-green run (D-055).
+- **Options:**
+  1. Fix the scenario row (Recommended): row 4's <flag> becomes "--allow-bypass-permissions". Spec only, no code change.
+  2. Change ERR-CLI-002 text: name --permission-mode in the message. Catalogue, code and run-mode scenarios change.
+- **Sources:** D-058, C001-TS-1340, ERR-CLI-002, C001-REQ-1223
+- **Answer:** Fix the scenario row (Recommended)
+- **Extracted instructions:** none. Applied by the conductor: C001-TS-1340 Examples row 4, <flag> "--allow-bypass-permissions".

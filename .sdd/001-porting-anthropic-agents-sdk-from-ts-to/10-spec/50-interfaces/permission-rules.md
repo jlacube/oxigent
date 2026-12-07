@@ -1221,7 +1221,10 @@ subcommand run there is read-only (§5 "Repository check", item 5; defect D-035)
      C001-COMP-016) prints the shell's `HOME` and its mount table once per session. It is started
      with the session's environment (C001-IF-001 §11), because Git Bash sets its `HOME` from it;
      without start-up files (`--noprofile --norc`, `BASH_ENV` and `ENV` removed from its
-     environment); with an empty standard input; and with a fixed script of shell builtins that
+     environment); with an empty standard input; off the console of the runtime process, so that
+     neither its Git Bash nor any process this Git Bash starts is attached to that console, under
+     the rule that C001-IF-012 §9 "Console on Windows" sets for a Bash command (C001-REQ-0775;
+     D-057); and with a fixed script of shell builtins that
      prints `HOME`, then copies `/proc/mounts` to standard output. The script takes no input from the model or the
      command. Standard output holds, in this order:
      - **`HOME` record:** the byte `H`, the value of `HOME` as the shell holds it after its start,
@@ -1270,7 +1273,10 @@ subcommand run there is read-only (§5 "Repository check", item 5; defect D-035)
      extra process, and one run serves both. The run is off the session task (architecture §6,
      "Performance"), in its own process group or Job Object, with a time limit of 10 000 ms; an
      interrupt or cancel of the turn terminates it like a command (C001-REQ-0518) and the output
-     is then not kept, so the next such check runs it again.
+     is then not kept, so the next such check runs it again. Although the run falls during a turn,
+     it is started off the console of the runtime process (item 3; C001-REQ-0775), so it reads no
+     key typed there; that rule leaves its Job Object, its assignment and its termination as they
+     are for a command (C001-IF-012 §9 "Console on Windows", item 3).
   6. **When the output is not available.** The shell is not found (C001-REQ-0523), it fails to
      start, exits with a non-zero status or passes the time limit, or its output has no `HOME`
      record, no entry for `/` or a mount line that more than one split fits (item 3, D-038): the
