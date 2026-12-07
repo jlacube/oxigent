@@ -29,7 +29,7 @@ pub fn bounded(output: &str, limit: usize, spill: &Path) -> String {
     }
     let bytes = output.as_bytes();
     let truncated = bytes.len() > SPILL_CAP;
-    let saved = match std::fs::write(spill, &bytes[..bytes.len().min(SPILL_CAP)]) {
+    let saved = match write_private(spill, &bytes[..bytes.len().min(SPILL_CAP)]) {
         Ok(()) => spill.display().to_string(),
         Err(e) => format!("(the spill file could not be written: {})", e.kind()),
     };
@@ -50,6 +50,14 @@ pub fn bounded(output: &str, limit: usize, spill: &Path) -> String {
     let head_text: String = output.chars().take(head).collect();
     let tail_text: String = output.chars().skip(total - tail).collect();
     format!("{head_text}{}{tail_text}", marker(omitted))
+}
+
+/// Writes the spill file owner-only (mode 0600 on Unix), through the open options of the session
+/// store, as `SpillDir::write` does (C001-REQ-0907, C001-NFR-007; defect D-053).
+fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut options = oxigent_core::store::dir::private_file_options();
+    options.write(true).create(true).truncate(true);
+    std::io::Write::write_all(&mut options.open(path)?, bytes)
 }
 
 /// A spill path in the host's temporary directory for one call (the spill directory of
