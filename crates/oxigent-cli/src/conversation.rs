@@ -249,6 +249,11 @@ impl ClientSession {
         let (client, stream) = Client::connect(options).await?;
         Ok(Self { client, stream })
     }
+
+    /// The session's ID (the resume display, C001-T-143).
+    pub fn session_id(&self) -> oxigent::SessionId {
+        self.client.session_id()
+    }
 }
 
 impl Session for ClientSession {

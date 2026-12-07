@@ -9,6 +9,7 @@ mod help;
 mod input;
 mod output;
 mod prompts;
+mod resume;
 mod run;
 mod sessions;
 mod signals;
@@ -225,7 +226,19 @@ fn line_based(args: &CliArgs) -> ExitCode {
             state,
             &tracker,
         )?;
+        // The resume display (C001-T-143): after the connect, before the first turn or input
+        // line; standard input is a terminal on this route.
+        let display_options = resume::wanted(
+            args.continue_session || args.resume.is_some(),
+            args.output_format == args::OutputFormat::Text,
+            true,
+            state.is_terminal,
+        )
+        .then(|| options.clone());
         let mut session = conversation::ClientSession::connect(options).await?;
+        if let Some(options) = &display_options {
+            resume::display(options, &session.session_id(), &mut std::io::stderr()).await;
+        }
         let mut signals = signals::Signals::install();
         let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
         let mut writers = conversation::Writers {
@@ -284,7 +297,13 @@ fn single_turn(args: &CliArgs, prompt: String, stdin_terminal: bool) -> ExitCode
         // Each line is written and flushed as its message arrives (C001-REQ-1207); an
         // informational message is also a warning on standard error (C001-REQ-1232).
         let mut signals = signals::Signals::install();
-        run::single_turn(options, prompt, &mut signals, |message| {
+        let show = resume::wanted(
+            args.continue_session || args.resume.is_some(),
+            format == args::OutputFormat::Text,
+            stdin_terminal,
+            state.is_terminal,
+        );
+        run::single_turn(options, prompt, &mut signals, show, |message| {
             if let Some(text) = output::render(format, message) {
                 emit(&text, &mut tracker, &mut std::io::stdout().lock());
             }
