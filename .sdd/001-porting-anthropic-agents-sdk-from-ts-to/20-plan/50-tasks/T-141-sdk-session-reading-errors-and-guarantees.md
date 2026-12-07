@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: in-progress
 depends_on: [C001-T-140]
 implements: [C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-09
 components: [C001-COMP-007, C001-COMP-014]
 risk_refs: [C001-RISK-011, C001-RISK-030, C001-RISK-034]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "started: T-140 commits in and green on Windows (ci 47882377135), D-055 point 3" }
 ---
 
 # C001-T-141 — SDK session reading: the reads-only guarantees and the start checks of list_sessions and recent_exchanges
