@@ -1,0 +1,77 @@
+# Opt-in Claude Code oracle of CHG-001 (C001-T-096; C001-DEC-003, C001-TC-099, C001-DOD-013).
+# Manual dispatch only, never on pull requests or pushes: the real-API drivers bill the
+# ANTHROPIC_API_KEY secret, under the shared 80 USD ceiling of every C001-M-07 real-API run
+# (oracle/spend-ledger.md; the runner estimates each dispatch first and stops at the ceiling with a
+# partial report). The Grep golden run (`--grep-golden`) calls no API and needs no secret.
+# The updated ledger and the reports are uploaded as the `oracle-run` artifact; the operator
+# commits the ledger rows to oracle/spend-ledger.md after the run. One run at a time, so two runs
+# never read the same ledger.
+name: oracle
+
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "Runner arguments: scenario IDs, --all, --dry-run or --grep-golden"
+        required: true
+        default: "--grep-golden"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CLAUDE_CODE_VERSION: "2.1.332"
+  RG_VERSION: "14.1.1"
+
+jobs:
+  oracle:
+    name: oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pinned Claude Code (SW-C-03)
+        run: |
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude --version
+      - name: Pinned ripgrep for the Grep golden run (SW-C-11)
+        run: |
+          curl -fsSL -o rg.tar.gz "https://github.com/BurntSushi/ripgrep/releases/download/${RG_VERSION}/ripgrep-${RG_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          tar -xzf rg.tar.gz
+          sudo install "ripgrep-${RG_VERSION}-x86_64-unknown-linux-musl/rg" /usr/local/bin/rg
+          rg --version
+      - name: Build the oxigent binary and the SDK side
+        # Two commands: `--example` would restrict the targets of every listed package.
+        run: |
+          cargo build --release -p oxigent-cli
+          cargo build --release -p oxigent-it --example oracle_sdk_side
+      - name: Harness self-tests (no API)
+        run: python3 -m unittest discover -s oracle/tests -v
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ORACLE_ARGS: ${{ inputs.args }}
+        # The arguments come from the dispatch input through the environment, never inlined.
+        run: |
+          read -r -a args <<< "$ORACLE_ARGS"
+          python3 oracle/runner.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-run
+          path: |
+            oracle/spend-ledger.md
+            oracle/drivers/
+            target/oracle-reports/
+          if-no-files-found: ignore
