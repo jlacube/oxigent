@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: in-progress
 depends_on: [C001-T-082, C001-T-083, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-140, C001-T-141]
 implements: [C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1270]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1338, C001-TS-1339, C001-TS-1343, C001-TS-1344, C001-TS-13
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-033, C001-RISK-034]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "started: deps done (T-140, T-141 done in run R ci 47906816674)" }
 ---
 
 # C001-T-143 — CLI resume display: the resumed session's ID and its last three exchanges

@@ -36,7 +36,7 @@
           "total": 144,
           "done": 127,
           "blocked": 1,
-          "in_progress": 3
+          "in_progress": 4
         },
         "last_report": "2026-12-07T00:00:00Z"
       },
@@ -615,6 +615,16 @@
           "id": "D-058",
           "ref": "C001-T-142",
           "summary": "C001-TS-1340 row 4 contradicts errors.md ERR-CLI-002: the scenario says that for --list-sessions --permission-mode bypassPermissions without the opt-in standard error names \"--permission-mode\", but the catalogue fixes the text as \"error: bypassPermissions needs --allow-bypass-permissions\" (the same for a run), which does not name --permission-mode; the other 21 T-142 scenarios pass (cli_list_sessions.rs, local Windows), the row fails as written and is neither skipped nor worked around",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-07",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-059",
+          "ref": "C001-T-143",
+          "summary": "The session.cwd_restored warning (ERR-DIAG-015) of crates/oxigent/src/start.rs:290 (C001-T-069) reads \"session <id> runs in its recorded working directory <dir>, not in <dir>\", but errors.md fixes \"session <id> continues in its recorded directory <recorded dir>, not <query dir>\"; C001-TS-1348 of C001-T-143 checks the catalogue's start and fails; the fix is a one-line message change outside C001-T-143's Targets",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-07",
           "status": "open",
