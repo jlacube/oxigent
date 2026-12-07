@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: blocked
+status: in-progress
 depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144]
 implements: [C001-REQ-0819, C001-REQ-1215, C001-NFR-015]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0823, C001-TS-1237]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-021, C001-RISK-027]
 estimate: L
-report: { commit: null, completed_at: null, notes: "blocked: D-055: step 4 counted runs need green Windows legs; test leg fails only on args.rs help synopsis (PR run 47743954713, --no-fail-fast); step 1 a48f47a done; step 2 not reproduced in 60 iterations (runs 47743950464, 47745963084); loop removed (last commit)" }
+report: { commit: null, completed_at: null, notes: "Windows CLI job (first commit), then steps 2 and 3 within the one-day time box (Q-d052recur-01); D-052 evidence: ci 47769870441 / 1 on main (cli_trust TS-0823, no hang report)" }
 ---
 
 # C001-T-139 — Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)

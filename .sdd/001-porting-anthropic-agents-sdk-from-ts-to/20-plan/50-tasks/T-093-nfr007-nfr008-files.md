@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: blocked
+status: in-progress
 depends_on: [C001-T-035, C001-T-046, C001-T-054, C001-T-069, C001-T-102]
 implements: [C001-NFR-007, C001-NFR-008, C001-REQ-0828, C001-REQ-0907, C001-REQ-0917]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0837, C001-TS-0911, C001-TS-0922]
 components: [C001-COMP-006, C001-COMP-007, C001-COMP-012]
 risk_refs: [C001-RISK-021, C001-RISK-030]
 estimate: M
-report: { commit: null, completed_at: null, notes: "blocked: D-055: D-053 fix a0fad27 awaits Linux/macOS nfr007 evidence; every test leg red on the revised CLI synopsis and doc sheet (PR run 47740478931), cargo stops before oxigent-it" }
+report: { commit: null, completed_at: null, notes: "step 5: !cancelled() on the nfr008_kill and ts_0906 steps of nfr (Q-d052blocking-01); done report waits for the first all-green run after C001-T-142 lands" }
 ---
 
 # C001-T-093 — NFR-007 file-mode test and NFR-008 kill-injection test
