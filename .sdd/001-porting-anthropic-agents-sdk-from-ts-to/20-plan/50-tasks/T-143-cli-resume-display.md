@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-082, C001-T-083, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-140, C001-T-141]
 implements: [C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1270]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1338, C001-TS-1339, C001-TS-1343, C001-TS-1344, C001-TS-13
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-033, C001-RISK-034]
 estimate: L
-report: { commit: null, completed_at: null, notes: "started: deps done (T-140, T-141 done in run R ci 47906816674)" }
+report: { commit: ed8c677, completed_at: 2026-12-07, notes: "commits 874bb46 c7bb8ba 3fd457f 0933350 ed8c677 (D-059 fix); capture tests red 14/14 then green; done run ci 47923459168 / 1 on b5c09d1: every leg green, test-windows-cli included, @unix display tests on Linux and macOS" }
 ---
 
 # C001-T-143 — CLI resume display: the resumed session's ID and its last three exchanges
@@ -39,6 +39,10 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
   start's warning lines and the exit codes (C001-T-087; C001-TS-1348 needs the
   `session.cwd_restored` line of C001-T-069 through it), the CAP-12 harness rules (C001-T-137)
   and the transcript-writing helper (C001-T-140).
+- **D-059 (Q-d059-01, 20-plan questions-log Round 30, "Fix under T-143"):** the
+  `session.cwd_restored` text that C001-T-069 built differs from errors.md ERR-DIAG-015, so
+  C001-TS-1348 fails on it. This task makes the one-line fix in `start.rs` (Targets) under its own
+  ID, naming D-059, and is reported `done` with it.
 - **D-055 (Q-d055-01, 20-plan questions-log Round 24, option A):** this task no longer waits for
   C001-T-139. It relies on C001-T-139 step 1 (built in a48f47a; its Linux and macOS evidence
   comes in run R, before this task starts) for the hang reports and `--no-fail-fast` on both
@@ -123,6 +127,7 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
 | modify | `crates/oxigent-it/src/mock_api/mod.rs` › hold step | Only if the script DSL has none: a response held until the test releases it, and the request log showing it held |
 | add | `crates/oxigent-it/tests/cli_resume_display.rs` › binary scenarios | Tests of C001-TS-1338, C001-TS-1343, C001-TS-1344, C001-TS-1349 and C001-TS-1350 under `#[cfg(unix)]`, and of C001-TS-1345 to C001-TS-1348, C001-TS-1354 and C001-TS-1355 on the three platforms, through the binary, the terminal opened at 200 columns; C001-TS-1345 holds the mock's answer until the display is complete; rows 3 and 4 of C001-TS-1354 in the mixed modes; the terminal runs that read standard output (C001-TS-1345, rows 1 and 2 of C001-TS-1354, C001-TS-1355) in the `pty` capture mode of C001-T-083, standard output captured apart (CR-92). Where `60-test-plan.md` gives a scenario another file, the test plan wins |
 | modify | done CLI tests of C001-TC-079 to C001-TC-090 (`crates/oxigent-it/tests/cli_*.rs`) | Test-only updates where a continued or resumed session at a terminal in the `text` format now shows the resume display, each named in the task report (`60-test-plan.md` §11 item 83, "Regression of done CLI tests") |
+| modify | `crates/oxigent/src/start.rs` › the `session.cwd_restored` warning text (ERR-DIAG-015; built by C001-T-069) | D-059 (Q-d059-01, 20-plan questions-log Round 30, "Fix under T-143"): the message becomes the exact text of errors.md ERR-DIAG-015, `session <id> continues in its recorded directory <recorded dir>, not <query dir>`; any test that asserts the old text ("runs in its recorded working directory") is brought to the catalogue text in the same commit. The commit names D-059. C001-TS-1348 is the failing test before the fix. The conductor closes D-059 on that commit with a `ci` run whose blocking legs are green (Q-d059-01) |
 
 ## Preconditions
 
