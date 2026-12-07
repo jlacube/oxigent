@@ -10,5 +10,6 @@ pub mod handlers;
 pub mod mock_api;
 pub mod recording_proxy;
 pub mod schema;
+pub mod session_files;
 pub mod sink;
 pub mod tools;

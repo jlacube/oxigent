@@ -150,7 +150,7 @@ impl fmt::Display for DiagnosticLevel {
 
 macro_rules! diagnostic_codes {
     ($($(#[$doc:meta])* $variant:ident => $code:literal, $id:literal;)+) => {
-        /// The diagnostic codes of errors.md §5 (ERR-DIAG-001 to ERR-DIAG-015).
+        /// The diagnostic codes of errors.md §5 (ERR-DIAG-001 to ERR-DIAG-016).
         ///
         /// [`Diagnostic::code`] holds the dotted text of [`DiagnosticCode::as_str`].
         ///
@@ -163,7 +163,12 @@ macro_rules! diagnostic_codes {
         /// assert_eq!(code.as_str(), "settings.invalid_entry");
         /// assert_eq!(code.catalogue_id(), "ERR-DIAG-001");
         /// assert_eq!(DiagnosticCode::from_code("settings.invalid_entry"), Some(code));
-        /// assert_eq!(DiagnosticCode::ALL.len(), 15);
+        /// assert_eq!(DiagnosticCode::ALL.len(), 16);
+        /// // C001-T-140: the listing's warning (C001-IF-002; C001-IF-010 §4 "Listing", item 5).
+        /// let unreadable = DiagnosticCode::from_code("session.transcript_unreadable").unwrap();
+        /// assert_eq!(unreadable.as_str(), "session.transcript_unreadable");
+        /// assert_eq!(unreadable.catalogue_id(), "ERR-DIAG-016");
+        /// assert_eq!(DiagnosticCode::ALL.last(), Some(&unreadable));
         /// ```
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         #[non_exhaustive]
@@ -267,6 +272,8 @@ diagnostic_codes! {
     SessionBypassNotRestored => "session.bypass_not_restored", "ERR-DIAG-014";
     /// A session continues in its recorded working directory, not the query's.
     SessionCwdRestored => "session.cwd_restored", "ERR-DIAG-015";
+    /// `list_sessions` left out a transcript that cannot be read (C001-REQ-0933).
+    SessionTranscriptUnreadable => "session.transcript_unreadable", "ERR-DIAG-016";
 }
 
 impl fmt::Display for DiagnosticCode {

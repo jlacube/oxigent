@@ -110,31 +110,64 @@ fn session_of(path: &Path) -> Option<SessionId> {
     path.file_stem()?.to_str()?.parse().ok()
 }
 
-/// The most recent transcript of the canonical working directory `canonical`: the latest
-/// modification time, ties broken by the larger file name (C001-REQ-0908). Files that are no
-/// transcript are skipped.
+/// A file a continue considers: `projects/<key>/sessions/<uuid>.jsonl` of the working directory.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Candidate {
+    /// The session ID, from the file name.
+    pub session_id: SessionId,
+    /// The file.
+    pub path: PathBuf,
+    /// Its modification time.
+    pub modified: SystemTime,
+}
+
+/// The continue candidates of the canonical working directory `canonical`, in the continue order:
+/// the latest modification time first, ties broken by the larger file name (C001-REQ-0908). Not
+/// yet judged: a candidate may be no transcript. A missing storage, project or `sessions/`
+/// directory, a directory that cannot be listed and a file whose metadata cannot be read give no
+/// candidate. The continue (`latest_blocking`) and the listing (`reading::list_blocking`) share
+/// it (C001-IF-010 §4 "Listing", item 3).
 #[must_use]
-pub fn latest_blocking(storage: &Path, canonical: &str) -> Option<Found> {
-    let project = find_project_dir(storage, canonical).ok()??;
-    let entries = fs::read_dir(project.join("sessions")).ok()?;
-    let mut candidates: Vec<(SystemTime, String, SessionId, PathBuf)> = entries
+pub fn candidates_blocking(storage: &Path, canonical: &str) -> Vec<Candidate> {
+    let Some(project) = find_project_dir(storage, canonical).ok().flatten() else {
+        return Vec::new();
+    };
+    let Ok(entries) = fs::read_dir(project.join("sessions")) else {
+        return Vec::new();
+    };
+    let mut candidates: Vec<(String, Candidate)> = entries
         .flatten()
         .filter_map(|entry| {
             let path = entry.path();
-            let id = session_of(&path)?;
+            let session_id = session_of(&path)?;
             let meta = fs::metadata(&path).ok()?;
             if !meta.is_file() {
                 return None;
             }
             let modified = meta.modified().ok()?;
             let name = entry.file_name().to_string_lossy().into_owned();
-            Some((modified, name, id, path))
+            Some((
+                name,
+                Candidate {
+                    session_id,
+                    path,
+                    modified,
+                },
+            ))
         })
         .collect();
-    candidates.sort_by(|a, b| (b.0, &b.1).cmp(&(a.0, &a.1)));
-    candidates
+    candidates.sort_by(|a, b| (b.1.modified, &b.0).cmp(&(a.1.modified, &a.0)));
+    candidates.into_iter().map(|(_, c)| c).collect()
+}
+
+/// The most recent transcript of the canonical working directory `canonical`: the latest
+/// modification time, ties broken by the larger file name (C001-REQ-0908). Files that are no
+/// transcript are skipped.
+#[must_use]
+pub fn latest_blocking(storage: &Path, canonical: &str) -> Option<Found> {
+    candidates_blocking(storage, canonical)
         .into_iter()
-        .find_map(|(_, _, id, path)| found(id, path))
+        .find_map(|c| found(c.session_id, c.path))
 }
 
 /// The transcript of `session_id` in any project, the project of `canonical` first

@@ -3,6 +3,10 @@
 //! The `oxigent` facade is the public entry point of the SDK (C001-IF-001). It carries the semver
 //! promise together with `oxigent-protocol`; nothing from the implementation crates appears in
 //! its public API (C001-CON-12).
+//!
+//! Stored sessions can be read without opening them: [`list_sessions`] lists those of a working
+//! directory, newest first, and [`recent_exchanges`] returns the last exchanges of one session
+//! ([`SessionSummary`], [`Exchange`], [`RecordedToolCall`]; C001-IF-001 §10).
 
 mod client;
 mod diagnostics;
@@ -11,6 +15,7 @@ mod input;
 mod options;
 mod permission;
 mod query;
+mod sessions;
 mod settings;
 mod start;
 mod tool;
@@ -39,6 +44,7 @@ pub use permission::{
     DecisionReason, HandlerError, PermissionDecision, PermissionHandler, PermissionRequest,
 };
 pub use query::{CancelHandle, Query, query};
+pub use sessions::{Exchange, RecordedToolCall, SessionSummary, list_sessions, recent_exchanges};
 pub use settings::{PermissionSettings, SettingSource, Settings};
 pub use tool::{
     BoxFuture, BuiltinTool, FnTool, Tool, ToolCancelHandle, ToolContent, ToolContext, ToolError,
