@@ -157,6 +157,8 @@ flowchart TB
     C001_T_142["T-142 CLI --list-sessions (L)"]
     C001_T_143["T-143 CLI resume display (L)"]
     C001_T_144["T-144 CLI session line (M)"]
+    C001_T_145["T-145 Key helper interrupt and cancel, D-057 (M)"]
+    C001_T_146["T-146 Windows starts off the runtime console, D-057 (L)"]
     C001_T_139["T-139 Windows CLI test hangs, D-052 (L)"]
     C001_T_095["T-095 Coverage, MSRV, semver (M)"]
     C001_T_096["T-096 Oracle harness (L)"]
@@ -520,6 +522,16 @@ flowchart TB
   C001_T_088 --> C001_T_139
   C001_T_137 --> C001_T_139
   C001_T_144 --> C001_T_139
+  C001_T_146 --> C001_T_139
+  C001_T_030 --> C001_T_145
+  C001_T_049 --> C001_T_145
+  C001_T_050 --> C001_T_145
+  C001_T_048 --> C001_T_146
+  C001_T_049 --> C001_T_146
+  C001_T_050 --> C001_T_146
+  C001_T_090 --> C001_T_146
+  C001_T_134 --> C001_T_146
+  C001_T_145 --> C001_T_146
   C001_T_007 --> C001_T_140
   C001_T_018 --> C001_T_140
   C001_T_027 --> C001_T_140
@@ -719,7 +731,9 @@ flowchart TB
 | C001-M-07 | C001-T-142 | CLI --list-sessions: the session list of a folder in text and JSON, without side effects | L | C001-T-078, C001-T-081, C001-T-082, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-140, C001-T-141 |
 | C001-M-07 | C001-T-143 | CLI resume display: the resumed session's ID and its last three exchanges | L | C001-T-082, C001-T-083, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-140, C001-T-141 |
 | C001-M-07 | C001-T-144 | CLI session line: the ID of the session a conversation leaves, at every end | M | C001-T-081, C001-T-083, C001-T-084, C001-T-087, C001-T-088, C001-T-137, C001-T-140, C001-T-142, C001-T-143 |
-| C001-M-07 | C001-T-139 | Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052) | L | C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144 |
+| C001-M-07 | C001-T-145 | Key helper: an interrupt or cancel ends the run and its process tree (D-057, Q-helperinterrupt-01) | M | C001-T-030, C001-T-049, C001-T-050 |
+| C001-M-07 | C001-T-146 | Windows: start Bash commands, key-helper runs and the session query off the runtime's console (D-057) | L | C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-134, C001-T-145 |
+| C001-M-07 | C001-T-139 | Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052) | L | C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144, C001-T-146 |
 | C001-M-07 | C001-T-095 | Coverage gate, MSRV and semver-check evidence | M | C001-T-076, C001-T-088, C001-T-093, C001-T-094 |
 | C001-M-07 | C001-T-096 | Opt-in Claude Code oracle harness, workflow and the Grep golden run | L | C001-T-066, C001-T-076, C001-T-088 |
 | C001-M-07 | C001-T-107 | Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04 | L | C001-T-096 |
@@ -733,8 +747,12 @@ flowchart TB
 | C001-M-07 | C001-T-099 | Release review records, CHANGELOG and parity notes | M | C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144 |
 | C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132, C001-T-136, C001-T-137, C001-T-138 |
 
-Totals: 144 tasks, 18 S, 58 M, 68 L, about 203 person-days; with one implementer and serial
-milestones about 201 working days of calendar (`10-strategy.md` §6). Rounds 28 and 29 of the
+Totals: 146 tasks, 18 S, 59 M, 69 L, about 206 person-days; with one implementer and serial
+milestones about 204 working days of calendar (`10-strategy.md` §6). The D-057 fix (10-spec
+questions-log Rounds 53 and 54, 20-plan questions-log Round 30; `10-strategy.md` §4.9) adds
+C001-T-145 at M and C001-T-146 at L (+3), with the edges C001-T-030, C001-T-049 and C001-T-050 →
+C001-T-145; C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-134 and C001-T-145 →
+C001-T-146; and C001-T-146 → C001-T-139. Rounds 28 and 29 of the
 20-plan questions-log (Q-d052order-01, Q-d052blocking-01; plan critic CR-103 to CR-109;
 `10-strategy.md` §4.8) change no estimate and no edge. The D-052 recurrence
 (Q-d052recur-01, Q-d052windows-01, 20-plan questions-log Rounds 26 and 27; `10-strategy.md` §4.8)
@@ -794,7 +812,8 @@ to L) and added the edge C001-T-119 → C001-T-044; the sizing rule is in `10-st
 
 ## Critical path
 Longest chain of dependent tasks by estimate (S = 0.5, M = 1, L = 2 days): 44.5 days since
-C001-T-139 rose to L for the D-052 recurrence (last paragraph before the C001-T-100 note); 43.5
+C001-T-139 rose to L for the D-052 recurrence, unchanged by the D-057 fix (C001-T-145, C001-T-146;
+the two paragraphs before the C001-T-100 note); 43.5
 days from the D-055 reorder until then; 44.5 days from the plan update for the
 CLI session additions and D-052 until then, unchanged by the spec critic fixes of 10-spec
 questions-log Round 52; 41.5 days
@@ -1014,6 +1033,20 @@ The D-052 recurrence (Q-d052recur-01, Q-d052windows-01, 20-plan questions-log Ro
   report.
 
 The calendar, the sum of the estimates, grows by 1 day to about 201 working days.
+
+The D-057 fix (`10-strategy.md` §4.9) does not move the chain, which stays at 44.5 days:
+- C001-T-145 (M) follows C001-T-050, which ends on day 23 after C001-T-034 (day 21), and ends on
+  day 24; C001-T-030 (day 18) and C001-T-049 end earlier;
+- C001-T-146 (L) follows C001-T-090, which ends on day 33 after C001-T-088 (day 32), and ends on
+  day 35; C001-T-134 (day 29) and C001-T-145 (day 24) end earlier;
+- C001-T-139 still starts after C001-T-144 on day 41, so the new edge C001-T-146 → C001-T-139 has
+  6 days of slack.
+
+In the schedule, C001-T-145 and C001-T-146 run after C001-T-144 (the order of `handoff.md`), and
+C001-T-139's closing count of 100 Windows jobs runs after them, before its restoring commit:
+their 3 days and the CI time of the count (each job the full Windows test step under load since
+Q-d057count-01, 20-plan questions-log Round 31: about one working day) add to the calendar of
+C001-M-07 whatever the dependency view says. The calendar grows by 3 days to about 204 working days.
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to

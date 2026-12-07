@@ -4,9 +4,102 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-090, C001-TC-092, C001-NFR-002, C001-TC-087, C001-TC-088, C001-TC-096, C001-T-085, C001-T-086, C001-T-097, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-RISK-002, C001-T-094, C001-T-095, C001-TC-099, C001-NFR-008, C001-NFR-009, C001-DOD-023, C001-DOD-024, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144, C001-T-093, C001-T-096, C001-T-098, C001-T-099, C001-T-101, C001-TC-095, C001-TC-099, C001-TC-117, C001-TC-118, C001-TC-119, C001-TC-120, C001-TC-121, C001-TC-122, C001-TS-01015, C001-TS-0823, C001-TS-1237, C001-TS-0837, C001-TS-0911, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-0107, C001-REQ-0819, C001-REQ-0907, C001-REQ-1215, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-NFR-007, C001-NFR-011, C001-NFR-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-022, C001-DOD-026, C001-DOD-030, C001-DOD-038, C001-COMP-001, C001-COMP-007, C001-COMP-012, C001-COMP-014, C001-COMP-015, C001-RISK-011, C001-RISK-015, C001-RISK-016, C001-RISK-021, C001-RISK-027, C001-RISK-030, C001-RISK-033, C001-RISK-034, C001-M-07, C001-RB-001]
+reviewed_ids: [C001-ADR-013, C001-OA-014, C001-ADR-014, C001-OA-015, C001-T-145, C001-T-146, C001-TC-123, C001-TC-124, C001-RISK-035, C001-RB-006, C001-T-139, C001-T-141, C001-T-142, C001-T-143, C001-REQ-0242, C001-REQ-0243, C001-REQ-0532, C001-REQ-0775, C001-AC-0242.1, C001-AC-0243.1, C001-AC-0532.1, C001-AC-0775.1, C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-TS-02100, C001-TS-02101, C001-TS-02102, C001-TS-02103, C001-TS-07546, C001-TS-0823, C001-TS-1237, C001-TS-1348, C001-TS-0977, C001-TS-1382, C001-TC-092, C001-TC-119, C001-TC-120, C001-TC-121, C001-IF-001, C001-IF-011, C001-IF-012, C001-COMP-003, C001-COMP-005, C001-COMP-010, C001-COMP-012, C001-COMP-014, C001-COMP-016, C001-CON-12, C001-CON-13, C001-CON-16, C001-NFR-002, C001-NFR-005, C001-NFR-015, C001-DOD-002, C001-DOD-005, C001-DOD-007, C001-DOD-030, C001-DOD-032, C001-RISK-005, C001-RISK-020, C001-RISK-021, C001-RB-001, C001-ADR-003, C001-T-030, C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-096, C001-T-134, C001-T-144, C001-M-07]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — D-057 fix (2026-12-07)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Scope, checks, findings and wording are the critic's, condensed. Statuses are the conductor's.*
+
+**Scope.** Focused re-review of the 20-plan revision for D-057 (G3 Revise row of 2026-12-07). Basis: `git diff 7433d6b -- 20-plan/`, plus C001-T-145, C001-T-146 and `60-test-plan.md` §4.9, which were drafted before 7433d6b.
+- **New:** C001-ADR-013, OA-014, ADR-014, OA-015, T-145, T-146, TC-123, TC-124, RISK-035, RB-006.
+- **Changed:** C001-T-139, T-141, T-142, T-143; `10-strategy.md`, `40-work-breakdown.md`, `60-test-plan.md`, `70-risks.md`, `75-rollout.md`, `78-observability.md`, `handoff.md`, `00-index.md`; questions-log Round 30.
+- **P-01's inputs:** 10-spec Rounds 53–55, 20-plan Round 30, cnd-0018, cnd-0020.
+
+**Checks run (critic).**
+- Lint 0/0/0. TR-06 494/494, TR-07 146/146, TR-08 1098/1098, TR-11 acyclic.
+- Totals: 146 tasks, 206 person-days, 204 calendar days. Critical path 44.5 days; the edge C001-T-146 → C001-T-139 has 6 days of slack. Hand-off items 131–134 are T-144, T-145, T-146, T-139.
+- OA-014 and OA-015 arithmetic redone, and the sensitivity statements hold.
+- `process-wrap` 11.0.0: `creation-flags` adds no crate, and the crate's own test covers CreationFlags with JobObject.
+- Done-when row counts match the spec. The lock-watch rows match 442d0b9.
+- ADR-013 and ADR-014 follow from their analyses and stay within C001-CON-16.
+- The helper's hand-written `unsafe` declaration is within Q-consoletest-01: the option reads "C001-CON-16 is unchanged.", and the program sits outside the workspace crates.
+- The T-139 closing procedure reads the same in every place it is stated. Its gaps are CR-113 to CR-116.
+
+**Known items (wording only).** "Location per the D-057 ADR" in the test plan should name C001-ADR-014 rule 1, and §11 item 92 should be marked applied. ADR-013 rule 6 should say "appended by the architect from the C001-T-146 report". The append changes an approved 20-plan file, so it needs a re-approval route, as for the C001-ADR-009 note.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 0 | 7 |
+
+### CR-113 — The closing count's definition counts the red jobs that its own sub-rule excludes
+- **Severity:** minor · **Refs:** C001-T-139, C001-NFR-015, C001-DOD-030, C001-RISK-021
+- **Evidence:** "the count is the number of finished jobs on the count commit in which no CLI test reached its harness timeout" (`T-139…:185-186`) against "A job that ends red for another reason … does not count and does not reset" (`:187-188`). Also `handoff.md:594` and `60-test-plan.md:561`.
+- **Why it matters:** a red job without a timeout counts under the definition but not under the sub-rule. A dropped input record that ends in a wrong answer instead of a wait neither counts nor resets.
+- **Suggested fix:** count green jobs with no harness timeout. A red job from a failing CLI test resets the count unless its report shows a cause other than unread input. Runner faults and cancelled jobs neither count nor reset. Align the hand-off and the test plan.
+- **Status:** resolved. C001-T-139 "Closing count", the hand-off D-057 bullet and test plan §7 and §8 state the same rule. A failing C001-TC-124 console check also resets the count, as a defect against C001-T-146. A job red only from tests that are neither CLI tests nor C001-TC-124 checks neither counts nor resets.
+
+### CR-114 — Commits during the closing count: the freeze is stated only in C001-T-139, and a new count commit has no way to start the count workflow
+- **Severity:** minor · **Refs:** C001-T-139, C001-T-096, C001-M-07
+- **Evidence:** the freeze is at `T-139…:196-199`. The hand-off's C001-T-096 freeze covers only the counted runs (`handoff.md:462-464`, `:758-760`). The workflow's trigger is a `paths`-limited push (`T-139…:178-179`).
+- **Why it matters:** C001-T-096 commits can reset the count. A re-run repeats the old commit, and the `paths` filter starts nothing on a new head. Whether `d057-count.yml` stays during a return to step 2 is not stated.
+- **Suggested fix:** extend the C001-T-096 freeze to the closing count. Define the count commit as the head started by a push that changes `d057-count.yml`. State whether a return to step 2 removes the count workflow.
+- **Status:** resolved.
+  - The hand-off freeze on C001-T-096 now runs from the count commit to the 10th counted run.
+  - The count commit is the head that a push changing `d057-count.yml` starts, after the last commit that resets the count. After a reset, a push of a comment line starts a new count commit.
+  - A return to step 2 removes the count workflow in its first commit.
+
+### CR-115 — "What remains of its time box" cannot be computed after D-057
+- **Severity:** minor · **Refs:** C001-T-139, C001-RISK-021
+- **Evidence:** `T-139…:51`, `:193-194`, `:240`, `:153-154`.
+- **Why it matters:** the plan records neither when the time box started nor how much of it steps 2 and 3 used.
+- **Suggested fix:** record the first attempt's time and the time used or left (steps 2 and 3 ran from 11:11Z to 17:10Z on 2026-12-07, with an 8 h box per cnd-0008).
+- **Status:** resolved. C001-T-139's Intent records the first attempt (11:11Z), the 8 h box (cnd-0008, ending 19:11Z), the end of steps 2 and 3 (17:10Z) and the remaining 2 h 01 min. Every return to step 2 uses that remainder, and the stop rule applies when it runs out. Test plan §7 says the same.
+
+### CR-116 — The 100 count jobs run only the `cli_*` targets, but the hang rate behind Q-winconsole-02 was measured on the full Windows test step
+- **Severity:** minor · **Refs:** C001-T-139, C001-NFR-015, C001-DOD-030, C001-RISK-021
+- **Evidence:** 10-spec `questions-log.md:1478`; d052-repro ran the full step (`T-139…:275`); the count jobs run `cli_*` only (`:181-183`; `60-test-plan.md:559-560`).
+- **Why it matters:** 100 clean jobs confirm the cause only if the jobs would hang at the measured rate without the fix.
+- **Suggested fix:** run the d052-repro job content (the full Windows step) under the same load, or state why `cli_*`-only jobs reproduce the measured conditions.
+- **Status:** resolved. P-01 chose Q-d057count-01 "Full step, like the repro (Recommended)" (Round 31): each count job runs `cargo test --workspace --all-targets --no-fail-fast` under the d052-repro load. C001-T-139, the `d057-count.yml` Targets row, C001-RISK-021, strategy §4.9 and test plan §7 and §8 follow it. The count is about one working day of CI time, and the totals are unchanged.
+
+### CR-117 — ADR-014 rule 5's "same command" uses root-relative paths, but integration tests run from the package directory
+- **Severity:** minor · **Refs:** C001-ADR-014, C001-T-146, C001-TC-124
+- **Evidence:** `ADR-014…:107-113`, `:138-139`; `T-146…:97`.
+- **Why it matters:** cargo runs `oxigent-it` tests from `crates/oxigent-it`, so the command finds no manifest there, or builds into a second target directory.
+- **Suggested fix:** state that both paths resolve from the repository root, and from `CARGO_MANIFEST_DIR/../..` in the test support.
+- **Status:** resolved. ADR-014 rules 5 and 6 and its Consequences, and the C001-T-146 console.rs row, CI build step row and Verification command, say that the paths resolve from the repository root. The test support derives the root as `CARGO_MANIFEST_DIR/../..` and runs the command from it.
+
+### CR-118 — ADR-014 and the hand-off cite only C001-CON-16, but the helper's `unsafe` code is governed by constitution Principle 2
+- **Severity:** minor · **Refs:** C001-ADR-014, C001-CON-16, C001-T-146
+- **Evidence:** "No `unsafe` code without an ADR that justifies it." (`constitution.md:23`); `ADR-014…:154`; `handoff.md:53`, `:60`.
+- **Why it matters:** C001-CON-16 does not reach a package outside the workspace crates, and Principle 2 is met only if ADR-014 says it is the justifying ADR.
+- **Suggested fix:** ADR-014 "Constraints" cites Principle 2 as justified by rule 3, and the hand-off rule "No `unsafe` code" cites Principle 2.
+- **Status:** resolved. ADR-014's Constraints and Context cite Principle 2. The hand-off rule cites "C001-CON-16; constitution Principle 2", and its T-146 sentence names C001-ADR-014 as the justifying ADR.
+
+### CR-119 — The test plan's §7 rows for `fmt`, `clippy` and `deny` lack the helper commands of ADR-014 rule 6
+- **Severity:** minor · **Refs:** C001-T-146, C001-ADR-014, C001-NFR-005, C001-RISK-035
+- **Evidence:** `60-test-plan.md:443`, `:449`; item 92 at `:2383-2384`.
+- **Why it matters:** §7 is the plan's CI job list. Read alone, it shows the helper with no format, lint or licence check.
+- **Suggested fix:** add the ADR-014 rule 6 commands and close item 92.
+- **Status:** resolved. The §7 `fmt`/`clippy`, `deny` and `test` rows carry the ADR-014 rule 5 and 6 commands for `tools/console-check/`, and §11 item 92 is marked settled.
+
+### G3 readiness (critic)
+No blocker and no major. CR-113 to CR-116 decide when D-052 and D-057 close, so fix them in this pass, together with CR-117 to CR-119.
+
+**Post-fix check (conductor, 2026-12-07).**
+- `sdd lint 001` reports 0 errors, 0 warnings and 0 info.
+- Trace is 100 % (TR-06 494/494, TR-07 146/146, TR-08 1098/1098), and TR-11 is acyclic.
+- "location per the D-057 ADR" and the `cli_*`-only count wording ("exactly as `test-windows-cli` runs them") are gone from 20-plan.
+- Principle 2, `CARGO_MANIFEST_DIR/../..`, the 2 h 01 min remainder and `d057-count.yml` appear where the fixes put them.
+- The known item "ADR-013 rule 6" is now worded "appended by the architect from the C001-T-146 report". That append changes an approved file, so it goes through the conductor as a later plan revision or re-approval, like the C001-ADR-009 note.
+- Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set
+
+**Reviewed set of the earlier re-review (CR-103 to CR-109).** The frontmatter now holds the D-057 set, so the earlier set is kept here: [C001-T-090, C001-TC-092, C001-NFR-002, C001-TC-087, C001-TC-088, C001-TC-096, C001-T-085, C001-T-086, C001-T-097, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-RISK-002, C001-T-094, C001-T-095, C001-TC-099, C001-NFR-008, C001-NFR-009, C001-DOD-023, C001-DOD-024, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144, C001-T-093, C001-T-096, C001-T-098, C001-T-099, C001-T-101, C001-TC-095, C001-TC-099, C001-TC-117, C001-TC-118, C001-TC-119, C001-TC-120, C001-TC-121, C001-TC-122, C001-TS-01015, C001-TS-0823, C001-TS-1237, C001-TS-0837, C001-TS-0911, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-0107, C001-REQ-0819, C001-REQ-0907, C001-REQ-1215, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-NFR-007, C001-NFR-011, C001-NFR-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-022, C001-DOD-026, C001-DOD-030, C001-DOD-038, C001-COMP-001, C001-COMP-007, C001-COMP-012, C001-COMP-014, C001-COMP-015, C001-RISK-011, C001-RISK-015, C001-RISK-016, C001-RISK-021, C001-RISK-027, C001-RISK-030, C001-RISK-033, C001-RISK-034, C001-M-07, C001-RB-001]
 
 ## Verification — CR-103 to CR-109 (2026-12-07)
 

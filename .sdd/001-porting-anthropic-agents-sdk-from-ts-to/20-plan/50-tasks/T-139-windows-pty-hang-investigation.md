@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: blocked
-depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144]
+depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144, C001-T-146]
 implements: [C001-REQ-0819, C001-REQ-1215, C001-NFR-015]
 satisfies_ac: []
 verified_by: [C001-TS-0823, C001-TS-1237]
@@ -48,6 +48,22 @@ cause, and then brings those tests back into the blocking leg.
     runs outside the `cli_*` targets stay blocking, and a hung attempt of a blocking leg is
     recorded in D-052 and rerun by hand, its green rerun attempt counting for the other tasks'
     evidence, not for this task's counted runs ("Windows CLI job", "Counted runs").
+- **D-057, the cause found (steps 2 and 3 ended 2026-12-07, 17:10Z, before the time box ended;
+  "Time box and stop rule", "Time used"):** the
+  MSYS2 console master thread of the Bash tool's Git Bash, started on the CLI's console, takes a
+  console input record typed right after a Bash call (D-057 in `change.md`; hang reports of
+  d052-repro 47854825460 / 1; 2 hangs in 50 jobs under CPU load, 0 in 39 without). Step 5 raised
+  D-057 as a cause outside the repository, and P-01 ruled "Fix in repo: revise spec" (mailbox
+  cnd-0014). So D-057 is an in-repo mitigation, not an outside-cause outcome of step 5:
+  - the 10-spec revision added C001-REQ-0242, C001-REQ-0243, C001-REQ-0532 and C001-REQ-0775
+    (10-spec questions-log Rounds 53 and 54; G2 approved 2026-12-07);
+  - C001-T-145 (interrupt and cancel end a key-helper run) and C001-T-146 (the runner starts every
+    Git Bash off the runtime's console, C001-ADR-013) build the fix. C001-T-146 is the fix of step
+    3; its console checks (C001-TC-124) are the regression tests of D-057;
+  - this task resumes after C001-T-146 is done, with the closing count of Q-winconsole-02 (10-spec
+    questions-log Round 53, "100 under load"), whose jobs run the full Windows test step
+    (Q-d057count-01, 20-plan questions-log Round 31, "Full step, like the repro"; "Closing count"
+    below), and then step 4.
 - **D-052 evidence of Round 26** (recorded here and in `handoff.md`, rule "D-052 recurrence and the
   Windows CLI job"; the CLI has no command to add evidence to an open defect): PR #13 (`oracle.yml`
   only, no code change), `ci` run 47769870441 attempt 1, job `test (windows-latest)`, on main's
@@ -71,6 +87,9 @@ cause, and then brings those tests back into the blocking leg.
     names a cause outside the repository (step 5); or the time box is used without a named cause
     (stop rule below). In each case C001-T-140 starts next, without waiting for P-01's decision
     on a stop or an outside-cause defect (Q-d052order-01, Round 28, "Go on with T-140").
+  - Since D-057 (Intent, "D-057, the cause found"), the closing count, step 4 and the `done` report
+    also follow C001-T-146 (edge C001-T-146 → C001-T-139). In the list of `handoff.md` the order is
+    C001-T-144, C001-T-145, C001-T-146, then this task.
   - Step 4 (the restoring commit and the counted runs) and the `done` report follow C001-T-144,
     also when the cause is fixed earlier. The edge C001-T-144 → C001-T-139 binds only them. The
     counted runs may not come before C001-T-144: Q-d055-01 option A puts them on a commit after
@@ -80,15 +99,23 @@ cause, and then brings those tests back into the blocking leg.
     terminal tests.
   - C001-T-096 is started too (edd6dfe, 5edbe6c). Its operator runs need the real API, not the
     Windows test step, so its operator runs and their commits may come before or after this task.
-    None of its commits lands on the branch while the counted runs are under way ("Counted runs"
-    below).
+    None of its commits lands on the branch while the closing count or the counted runs are under
+    way, that is from the count commit to the 10th counted run ("Closing count", "Counted runs"
+    below; `handoff.md`, rule "Defects D-052, D-053 and D-054", bullet "C001-T-096 and
+    C001-T-139").
 - **Status (for the implementer, who sets `status` and `report`; critic CR-102):**
   - `in-progress` now, for the Windows CLI job and steps 2 and 3.
   - When step 3 ends with the cause fixed: `blocked`, reason "waits for C001-T-144 (step 4)".
   - When it ends with an outside-cause defect or by the stop rule: `blocked` with that reason, for
     P-01.
-  - The restoring commit of step 4 comes after C001-T-144 is reported done. It moves this task to
-    `in-progress` and is the first counted-run commit ("Counted runs").
+  - **Now (D-057):** steps 2 and 3 ended with D-057, and P-01's ruling made it an in-repo fix
+    (cnd-0014). The task stays `blocked`; when this plan revision is approved, the implementer
+    resets its reason to "waits for C001-T-146 (D-057 fix) and C001-T-144 (step 4)". It is no
+    longer blocked "for P-01".
+  - The first job of the closing count, after C001-T-146 and C001-T-144 are reported done, moves
+    the task to `in-progress` ("Closing count").
+  - The restoring commit of step 4 comes after C001-T-144 is reported done and after the closing
+    count holds. It is the first counted-run commit ("Counted runs").
 - **Windows CLI job (Q-d052windows-01; `handoff.md`, rule "D-052 recurrence and the Windows CLI
   job"):**
   - While D-052 is open, the Windows step of the blocking `test` leg runs every test target of the
@@ -125,9 +152,11 @@ cause, and then brings those tests back into the blocking leg.
 - **A hang while C001-T-140 to C001-T-144 run:** a CLI test of a done task that reaches its harness
   timeout, in `test-windows-cli` or in any other job, is recorded as D-052 evidence in this task's
   report with its "run ID / attempt" and its hang-report artifact. The test is not marked ignored.
+  The same holds while C001-T-145 and C001-T-146 run. A hang on a commit that holds C001-T-146's
+  runner change counts as a hang after a fix (next points).
   - While steps 2 and 3 are under way, the report goes into step 2.
   - After a fix, the hang sends this task back to step 2 with that report, within what remains of
-    its time box.
+    its time box (2 h 01 min since D-057; "Time box and stop rule", "Time used").
   - After a stop or an outside-cause defect, the report goes to P-01 with the others.
   - The task in progress goes on. Its Windows evidence is a later green attempt of
     `test-windows-cli` on its commit (`handoff.md`, same rule). A hang in a blocking leg is rerun
@@ -141,10 +170,80 @@ cause, and then brings those tests back into the blocking leg.
 - **Scenarios:** C001-TS-0823 and C001-TS-1237 keep their tests in the files of C001-T-086 and
   C001-T-085, which are done. This task runs them as the reproduction and regression targets of
   D-052; it changes their wording only if the cause lies in the test itself.
+- **Closing count of D-057 and D-052 (Q-winconsole-02, 10-spec questions-log Round 53, "100 under
+  load"; Q-d057count-01, 20-plan questions-log Round 31, "Full step, like the repro"; critic CR-113
+  to CR-116; `60-test-plan.md` §7, D-052 note):** the cause is inferred, not caught in a run, so a
+  count confirms it. The order is: the 100 jobs below, then the restoring commit, then the 10
+  counted runs. The plan confirms this order of the test plan: Q-winconsole-02 makes the 100 jobs
+  the condition for the `cli_*` targets to leave `test-windows-cli`, and the 10 counted runs must
+  run on the restored configuration.
+  - **Count commit (critic CR-114):** the head of the milestone branch on which a push that changes
+    `.github/workflows/d057-count.yml` starts the count workflow: the push that adds the file, or a
+    later push that changes only that file (for example one comment line). It comes after the last
+    commit that resets the count ("Commits during the count"). It holds every commit of C001-T-146
+    and C001-T-144, both reported done, with the split of step 1 still in place. All 100 jobs run on
+    it: the run that the push starts and the re-runs of all its jobs, which repeat the same commit.
+  - **Workflow and load (Q-d057count-01):** the temporary workflow `.github/workflows/d057-count.yml`,
+    on the route of the step 2 workflow (`push` to the milestone branch with `paths` limited to its
+    own file; new attempts by a re-run of all its jobs). Each attempt runs 10 identical jobs (a
+    matrix) on `windows-latest`. Each job is the job of d052-repro 47854825460 / 1 without its
+    temporary console-mode diagnostic (removed in 5828a83):
+    - the same CPU load: every logical processor but one kept busy by PowerShell background jobs,
+      started before the tests;
+    - then, in the same `shell: pwsh` step, the full Windows test step as `test` ran it before the
+      split: `cargo test --workspace --all-targets --no-fail-fast` with the features of `test` and
+      the default number of test threads, the `cli_*` targets of `oxigent-it` included;
+    - before that step, the setup of the Windows leg of `test`, the step "Build the console-check
+      helper program" of C001-ADR-014 included, so the console checks of C001-TC-124 run as they do
+      in `test`;
+    - the hang reports (`target/cli-hang/`) and the test report of the step kept as artifacts of
+      each job, and the processes left after the step listed, as d052-repro did.
+  - **Count rule (critic CR-113):** the count is the number of green jobs on the count commit: jobs
+    whose test step ended with every test passed, so with no test at its harness timeout. It holds
+    at 100. A CLI test, here, is a test that drives the CLI binary: the `cli_*` targets of
+    `oxigent-it` and the CLI variants of the `nfr002_latency` smoke run.
+    - A CLI test that reaches its harness timeout in any job of the count resets the count to 0. It
+      is D-052 evidence with its hang report, and it shows that C001-T-146 did not remove the hang.
+    - A red job in which a CLI test fails without a timeout also resets the count to 0, because a
+      dropped input record can end in a wrong answer instead of a wait. It does not reset only when
+      its hang report or test report shows a cause other than unread input; the report names that
+      cause, the job neither counts nor resets, and a product or harness fault gets its defect
+      (`sdd defect add --ref C001-T-139`).
+    - A failing console check of C001-TC-124 resets the count to 0 too, since it is the regression
+      test of D-057. It is a fault of the fix, not a return to step 2: it gets its defect
+      (`sdd defect add --ref C001-T-146`), and the count restarts on a new count commit after the
+      fix of that defect.
+    - A red job in which only other tests fail neither counts nor resets. The report names the
+      cause, and a product or harness fault gets its defect.
+    - A runner fault (a job that ends before its test step ends without a failing test, for example
+      a lost runner or a failed setup step) and a cancelled job neither count nor reset.
+    - After a reset by a hang or a failing CLI test, the task goes back to step 2 with that report,
+      within what remains of its time box ("Time box and stop rule", "Time used"). When none
+      remains, the stop rule applies: `blocked`, P-01 decides, and D-052 and D-057 stay open.
+    - A count after a new fix starts at 0 on a new count commit.
+  - **Commits during the count (critic CR-114):** no commit that changes `crates/`, `tools/`,
+    `Cargo.toml`, `Cargo.lock` or `.github/workflows/` lands on the branch between the count commit
+    and the restoring commit, except the restoring commit itself. The freeze binds every task;
+    C001-T-096 commits nothing from the count commit to the 10th counted run (`handoff.md`, rule
+    "Defects D-052, D-053 and D-054", bullet "C001-T-096 and C001-T-139"). A commit that breaks the
+    freeze resets the count to 0. The count then needs a new count commit: a push after it that
+    changes `d057-count.yml` (a comment line is enough), because the `paths` filter starts no run on
+    the new head and a re-run repeats the old commit. Commits that change only `.sdd/` or `docs/`
+    neither reset the count nor move the count commit; the re-runs still run on the count commit.
+  - **Record:** the report records each job as "run ID / job" with its outcome, every hang and every
+    failing CLI test with its hang report or test report, every reset with its cause, and the count
+    of green jobs.
+  - **Removal:** the restoring commit removes the count workflow, so no counted-run commit holds
+    it. A return to step 2 after a reset in the count also removes it, in its first commit, the one
+    that re-adds the reproduction workflow of step 2, so the branch holds one temporary Windows
+    workflow at a time. The next closing count adds it again on a new count commit. A return from
+    the counted runs finds it already removed.
 - **Counted runs (N = 10; Q-cievidence-01, Round 22; critic CR-89; counted-run commit redefined by
   Q-d055-01, Round 24, and Q-d052windows-01, Round 27):**
   - The counted-run commit is the head of the branch when the count starts. That is the restoring
-    commit of step 4, made after C001-T-144 is reported done; after a reset that brought new
+    commit of step 4, made after C001-T-144 is reported done and the closing count holds; after a
+    return to step 2, the closing count runs again on a new count commit before the next restoring
+    commit. After a reset that brought new
     commits of this task (a fix, a regression test, a review fix), it is the head after the last of
     them. This task reports `done` with that commit.
   - **Counted-run rule** (Q-cievidence-01, "10 clean runs"; critic CR-111): a counted attempt is a
@@ -165,7 +264,8 @@ cause, and then brings those tests back into the blocking leg.
     (`sdd defect add --ref C001-T-139`).
   - An attempt cancelled before its jobs end does not count and does not reset the count.
   - Every commit of the task comes before the counted runs: the regression test, the removal of the
-    temporary reproduction workflow of step 2, the restoring commit and any review fix. Any commit
+    temporary reproduction workflow of step 2, the count workflow of the closing count, the
+    restoring commit and any review fix. Any commit
     on the branch before the 10th counted run, of this task or of any other, becomes the new
     counted-run commit and starts the count again at 0. So no other task commits to the branch
     while the count runs.
@@ -177,6 +277,18 @@ cause, and then brings those tests back into the blocking leg.
   - Time box: steps 2 and 3 together have one working day of implementer time, the reproduction
     attempts of step 2 included. It is counted from the first reproduction attempt. CI time during
     which the implementer only waits for an attempt counts as part of the day.
+  - **Time used (critic CR-115):** the first reproduction attempt started at 11:11Z on 2026-12-07
+    (mailbox impl-0003). P-01 set one working day at 8 h, so the box ended at 19:11Z (mailbox
+    cnd-0008, "8 h, ends 20:11"). Steps 2 and 3 ended at 17:10Z with D-057 (impl-0013), so 2 h
+    01 min remain.
+  - **Use of the remainder:** every return to step 2 after the D-057 fix draws on those 2 h 01 min:
+    a reset of the closing count by a hang or a failing CLI test ("Closing count"), a hang in a
+    counted attempt ("Counted runs"), or a hang on a commit with C001-T-146's runner change in any
+    other job ("A hang while C001-T-140 to C001-T-144 run"). The clock runs from the first action of
+    the return, the reading of the hang report included, and counts as above (CI waits count). It
+    stops when that step 3 ends with a fix committed (then a new closing count on a new count
+    commit) or with an outside-cause defect. A later return uses what the earlier ones left. When
+    the remainder is used without a named cause, the stop rule applies.
   - Stop rule: when the day ends without a named cause, whether or not the hang reproduced, the
     task stops at a commit boundary. The implementer keeps step 1 and the Windows CLI job, which
     protect the other tasks, removes the temporary reproduction workflow of step 2 in a commit
@@ -189,7 +301,13 @@ cause, and then brings those tests back into the blocking leg.
   its restore add about a quarter of a day. Steps 2 and 3 keep their time box of one day, now for a
   search that has to end in a cause or a stop (Q-d052recur-01 dropped the "not reproduced" end) and
   that repeats the full Windows test step. That makes about 1¾ days, inside the L cap of
-  `10-strategy.md` §6. The counted runs cost CI time, not implementer time.
+  `10-strategy.md` §6. The counted runs cost CI time, not implementer time. D-057 keeps L: the fix
+  is C001-T-145 and C001-T-146, and the count workflow of the closing count reuses the step 2
+  workflow; the 100 jobs cost CI time. Since Q-d057count-01 (Round 31) each job runs the full
+  Windows test step under load, as d052-repro did, where an attempt of 10 such jobs took about
+  45 min (mailbox impl-0011). Ten attempts, one at a time, make the count about one working day of
+  CI time before the restoring commit. The implementer only starts and records the attempts, so
+  the estimate stays L.
 - **Requirements:** C001-REQ-0819 and C001-REQ-1215 are the requirements of the two hanging
   scenarios, built by C001-T-086 and C001-T-085; this task lists them because a CLI-side fix
   changes their code path. C001-NFR-015 is the Windows leg of the CI matrix.
@@ -209,7 +327,9 @@ cause, and then brings those tests back into the blocking leg.
 | modify | `.github/workflows/ci.yml` › job `test`, step "cargo test --workspace --all-targets (Windows, from PowerShell)" (the first commit now, and again after a hang during the count) | Built with `--no-fail-fast` and the `cli-hang-report` upload in a48f47a. While D-052 is open, the step runs every test target of the workspace except the `cli_*` test targets of `oxigent-it`, still from PowerShell, with `--no-fail-fast` and its current features. It prints the names of the targets it leaves out. The implementer chooses how it selects the targets (for example the workspace without `oxigent-it`, then `oxigent-it` with its targets named from `cargo metadata`). Every-target check (critic CR-108): the expected list is every target that `cargo test --workspace --all-targets` with the features of `test` runs, that is the lib, bin, integration-test, example and bench targets of every workspace package. The check compares that list with the union of the targets this step selects and those `test-windows-cli` selects, prints the list, and fails the step when a target of the list is in neither. The Linux and macOS step is unchanged |
 | add | `.github/workflows/ci.yml` › job `test-windows-cli` (the first commit now, and again after a hang during the count) | `windows-latest`, with the triggers and the `if` of `test`, `continue-on-error: true` and `shell: pwsh` (C001-ADR-011 rule 5). It runs only the `cli_*` test targets of `oxigent-it` with `--no-fail-fast` and the features of `test` (cargo's `--test` takes a glob, for example `--test 'cli_*'`), and on failure uploads `target/cli-hang/` as the artifact `cli-hang-report-cli` |
 | add | temporary reproduction workflow under `.github/workflows/` (step 2) | Repeats the full Windows test step as `test` ran it before the split: `cargo test --workspace --all-targets --no-fail-fast` with the features of `test`, from PowerShell, with the default number of test threads, `cli_*` targets included. It keeps the hang reports and the test report of each attempt as artifacts. Identical parallel jobs (a matrix) are allowed. Trigger (critic CR-107, CR-110; the route of f4e23e7): `push` to the milestone branch, with `paths` limited to the workflow file itself, because a workflow that is not on the default branch cannot be dispatched (C001-T-096, "Oracle route"). New attempts come from a re-run of its run or from a push that changes the file; no pull request, other push or schedule starts it. Removed in a commit of this task when step 3 ends, in every way it ends (the fix committed, an outside-cause defect raised, or a stop at the time box); re-added on a return to step 2 (a hang after a fix or during the count) and removed again when that step 3 ends. No counted-run commit holds it |
-| modify | the code at fault, once found (step 3) | In the CLI app (`crates/oxigent-cli/src/`) or in the harness (`crates/oxigent-it/src/cli/`); named in the report with the evidence that points to it |
+| modify | the code at fault, once found (step 3) | In the CLI app (`crates/oxigent-cli/src/`) or in the harness (`crates/oxigent-it/src/cli/`); named in the report with the evidence that points to it. For D-057 the fix lies in the process runner and is built by C001-T-146 (and C001-T-145), not under this task's ID (Intent, "D-057, the cause found") |
+| add | `.github/workflows/d057-count.yml` (closing count) | Temporary workflow of the closing count (Intent, "Closing count"; Q-d057count-01): `push` to the milestone branch with `paths` limited to this file, the push's head being the count commit; a matrix of 10 identical `windows-latest` jobs, each the job of d052-repro 47854825460 / 1 without its console-mode diagnostic: the setup of the Windows leg of `test` with the console-check helper build of C001-ADR-014, then one `shell: pwsh` step that sets the CPU load of d052-repro and runs `cargo test --workspace --all-targets --no-fail-fast` with the features of `test` and the default number of test threads, `cli_*` targets included; it keeps `target/cli-hang/` and the test report as artifacts and lists the processes left after the step. A later push that changes only this file (a comment line) makes a new count commit after a reset |
+| delete | `.github/workflows/d057-count.yml` (step 4, the restoring commit; or the first commit of a return to step 2) | Removed in the restoring commit, so no counted-run commit holds it; also removed in the first commit of a return to step 2 after a reset in the count, and added again by the next closing count |
 | modify | `.github/workflows/ci.yml` › job `test`, Windows step (step 4, the restoring commit) | Back to the command of a48f47a: every test target, the `cli_*` targets of `oxigent-it` included, with `--no-fail-fast` and the `cli-hang-report` upload |
 | delete | `.github/workflows/ci.yml` › job `test-windows-cli` (step 4, the restoring commit) | Removed together with the restore of the row above |
 
@@ -222,6 +342,9 @@ cause, and then brings those tests back into the blocking leg.
 - For step 4 and the `done` report only: C001-T-144 reported done (the edge C001-T-144 →
   C001-T-139), also when the cause was fixed earlier; for the counted runs, step 3 ended with the
   cause fixed.
+- For the closing count, step 4 and the `done` report (D-057): C001-T-145 and C001-T-146 reported
+  done (the edge C001-T-146 → C001-T-139), and this plan revision approved at G3. Steps 2 and 3
+  have ended (D-057); the task waits `blocked` until then (Intent, "Status").
 - No new crate (`handoff.md`, rule "No `unsafe` code"): the process state comes from the
   `portable-pty` child handle and the standard library.
 
@@ -281,11 +404,22 @@ cause, and then brings those tests back into the blocking leg.
      C001-T-140 to C001-T-144. A hang there after the fix sends the task back to step 2 (Intent, "A
      hang while C001-T-140 to C001-T-144 run").
    - When the time box ends first, follow the stop rule of the Intent.
-4. **Restore and count.**
-   - After C001-T-144 is reported done, with the cause fixed and every other commit of the task
-     made (fix, regression test, removal of the reproduction workflow, review fixes), make the
-     restoring commit of the Targets. It brings the `cli_*` targets back into the Windows step of
-     `test` and removes `test-windows-cli`, and it moves this task to `in-progress`.
+   - **D-057 (ended this way on 2026-12-07):** the cause lies in the process runner, so step 5
+     applied and P-01 ruled an in-repo fix (Intent, "D-057, the cause found"). The fix and its
+     regression tests are C001-T-146 (with C001-T-145), not a commit of this task.
+4. **Closing count, restore and counted runs.**
+   - **Closing count (D-057):** after C001-T-146 and C001-T-144 are reported done, push the count
+     workflow of the Targets; the head of that push is the count commit. Run its attempts, one at a
+     time, each a re-run of all its jobs, until 100 green jobs count under the count rule (Intent,
+     "Closing count"). A hang, or a failing CLI test with no cause other than unread input shown,
+     resets the count and sends the task back to step 2, within the 2 h 01 min left of the time box
+     (Intent, "Time box and stop rule"); that return removes the count workflow in its first
+     commit. A commit that breaks the freeze resets the count; push a change to the count workflow
+     (a comment line) to start it again on a new count commit.
+   - After C001-T-144 is reported done, with the cause fixed, the closing count held and every other
+     commit of the task made (fix, regression test, removal of the reproduction workflow, review
+     fixes), make the restoring commit of the Targets. It brings the `cli_*` targets back into the
+     Windows step of `test`, removes `test-windows-cli` and the count workflow.
    - Then start one counted attempt of `ci` on the counted-run commit at a time (a new run or a
      re-run of all jobs, never of failed jobs only), each after the previous one ended, until 10
      attempts in a row count (Intent, "Counted runs", counted-run rule). Record each attempt as
@@ -296,11 +430,18 @@ cause, and then brings those tests back into the blocking leg.
      the count. Any other red leg resets the count; name its cause in the report and raise a
      defect when it is a product or harness fault. Any new commit on the branch restarts the count
      on that commit.
-5. **Outside cause.** When the reports point to a cause outside the repository (for example the
-   ConPTY of the runner image or the GitHub runner itself), raise a defect that names it, with the
-   reports as evidence (`sdd defect add --ref C001-T-139`), and stop there. P-01 rules how CI
-   treats it: whether `test-windows-cli` stays, whether the restoring commit and counted runs
-   follow, and how C001-DOD-030 is evidenced. This task then does what the ruling says.
+5. **Outside cause (used once: D-057).** When the reports point to a cause outside the repository
+   (for example the ConPTY of the runner image or the GitHub runner itself), raise a defect that
+   names it, with the reports as evidence (`sdd defect add --ref C001-T-139`), and stop there. P-01
+   rules how CI treats it: whether `test-windows-cli` stays, whether the restoring commit and
+   counted runs follow, and how C001-DOD-030 is evidenced. This task then does what the ruling says.
+   - D-057 was raised this way (impl-0013). P-01 ruled "Fix in repo: revise spec" (cnd-0014): the
+     cause is removed in the repository by C001-T-145 and C001-T-146, `test-windows-cli` stays until
+     the closing count holds, and the restoring commit and the 10 counted runs follow as in step 4.
+     So the task ends the first way of "Done when" (the cause fixed), not by an outside-cause
+     ruling, and it resumes at step 4 after C001-T-146.
+   - If C001-T-146 stops under the outcome rule of C001-ADR-013 (rule 7), this task stays `blocked`
+     until P-01's decision on the fallback, and then follows it.
 
 ## Verification
 
@@ -310,7 +451,8 @@ cause, and then brings those tests back into the blocking leg.
 - The Windows legs of `test` and `test-windows-no-gitbash` run with `--no-fail-fast`. A run with one deliberately failing test (a temporary commit, reverted) showed the later test binaries ran and the step failed
 - On the `ci` run of the first commit, the Windows step of `test` names the `cli_*` targets it leaves out, prints the list of the every-target check (every lib, bin, integration-test, example and bench target of `cargo test --workspace --all-targets`) and that check passes, and `test-windows-cli` runs every `cli_*` target from PowerShell without blocking the run
 - Every reproduction attempt of step 2 is in the report as "run ID / attempt", with its outcome and its hang report, and so is every hung attempt of `test-windows-cli`
-- On the restoring commit, the Windows step of `test` runs the `cli_*` targets again and `test-windows-cli` is gone
+- The closing count: 100 green jobs of the count workflow (the full Windows test step under CPU load) on the count commit under the count rule, each recorded as "run ID / job", with every reset and its cause
+- On the restoring commit, the Windows step of `test` runs the `cli_*` targets again, and `test-windows-cli` and the count workflow are gone
 - 10 counted runs in a row on the counted-run commit (step 4), each recorded as "run ID / attempt" in the report, with every reset and its cause
 
 ## Done when
@@ -320,8 +462,8 @@ cause, and then brings those tests back into the blocking leg.
 - [ ] From the first commit until the restoring commit, `test-windows-cli` ran the `cli_*` targets of `oxigent-it`, every test target of the workspace ran in it or in the Windows step of `test`, and no test was marked ignored
 - [ ] The temporary reproduction workflow of step 2 ran only on a push to the milestone branch that changed its own file (`paths` limited to that file) or on a re-run of such a run, and was removed when step 3 ended (after a stop too), so no counted-run commit holds it
 - [ ] One of these holds:
-  - the cause is named in the report with its evidence (the readings of step 2 confirmed or ruled out) and fixed in the module at fault, with a regression test where the cause allows one; the restoring commit brought the `cli_*` targets back into the Windows step of `test` and removed `test-windows-cli`; and 10 counted runs in a row on the counted-run commit (Intent, "Counted runs"; Q-cievidence-01, Q-d055-01, Q-d052windows-01) count under the counted-run rule: each a new run or a re-run of all jobs, with every job green, both Windows legs included, and no CLI test reaching its harness timeout, each recorded as "run ID / attempt";
+  - the cause is named in the report with its evidence (the readings of step 2 confirmed or ruled out) and fixed in the module at fault, with a regression test where the cause allows one (for D-057: C001-T-146 and C001-T-145 done, with C001-TC-124 as the regression tests); for D-057, the closing count holds: 100 green jobs of the count workflow, each running the full Windows test step under CPU load, on the count commit under the count rule, before the restoring commit (Q-winconsole-02, Q-d057count-01); the restoring commit brought the `cli_*` targets back into the Windows step of `test` and removed `test-windows-cli`; and 10 counted runs in a row on the counted-run commit (Intent, "Counted runs"; Q-cievidence-01, Q-d055-01, Q-d052windows-01) count under the counted-run rule: each a new run or a re-run of all jobs, with every job green, both Windows legs included, and no CLI test reaching its harness timeout, each recorded as "run ID / attempt";
   - a defect names a cause outside the repository, with the hang reports as evidence (step 5), P-01 has ruled how CI treats it, and CI follows that ruling
 - [ ] Every reset of the count is in the report with its cause, and each product or harness fault among them has its defect
 - [ ] C001-TS-0823 and C001-TS-1237 pass on the three platforms (on Windows in the counted runs, or as P-01's ruling of step 5 states)
-- [ ] Progress reported. The conductor closes D-052 when this task is done: as fixed, or as P-01's ruling on the outside-cause defect states (`handoff.md`, rule "D-052 recurrence and the Windows CLI job"). The stop rule of the Intent leaves the task `blocked` and D-052 open
+- [ ] Progress reported. The conductor closes D-052 and D-057 together when this task is done after the D-057 fix: D-057 as fixed in the repository by C001-T-145 and C001-T-146 and confirmed by the closing count, D-052 as fixed by the same commits with the 10 counted runs; each resolution names the commits of C001-T-146, the count commit with its 100 jobs and the counted-run commit with its 10 attempts (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", "Closing rule"). The stop rule of the Intent leaves the task `blocked` and both defects open

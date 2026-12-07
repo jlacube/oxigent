@@ -700,3 +700,39 @@ Plan critic re-review after Rounds 25 to 28 (CR-103).
 - **Sources:** critic CR-103 (Q-d052blocking-01); C001-T-090, C001-T-093, C001-T-139, C001-RISK-021; Q-d052windows-01, Q-d052order-01, Q-d055evidence-01
 - **Answer:** Keep blocking, rerun counts (Recommended)
 - **Extracted instructions:** none
+
+## Round 30 — 2026-12-07
+
+Revision for D-057 and the implementer's reports (mailbox impl-0017, impl-0023).
+
+### Q-t141deviation-01 — T-141 declares the Linux-only lock_watch helper in the test file that uses it (442d0b9), not in tests/support/mod.rs as its Targets row says, because the oxigent crate's tests include that module without nix. How should the plan record it?
+- **Blocking:** no · **Material:** no
+- **Options:**
+  1. Record in plan revision (Recommended): correct the Targets rows of T-141 and T-142 in this revision.
+  2. Revert to the plan: keep the declaration in tests/support/mod.rs and fix the oxigent crate's tests another way.
+- **Sources:** impl-0017, C001-T-141, C001-T-142, 442d0b9
+- **Answer:** Record in plan revision (Recommended)
+- **Extracted instructions:** none
+
+### Q-d059-01 — The ERR-DIAG-015 warning text in crates/oxigent/src/start.rs (built by done task T-069) differs from errors.md, and C001-TS-1348 of T-143 fails on it. Under which task is the one-line code fix made?
+- **Blocking:** yes · **Material:** no
+- **Options:**
+  1. Fix under T-143 (Recommended): one-line fix plus any old-text test under T-143, naming D-059; add a T-143 Targets row in this revision; close D-059 on the commit with a green run.
+  2. Reopen T-069: the fix goes under the task that built the message.
+- **Sources:** D-059, impl-0023, C001-T-143, C001-T-069, C001-TS-1348, ERR-DIAG-015
+- **Answer:** Fix under T-143 (Recommended)
+- **Extracted instructions:** none
+
+## Round 31 — 2026-12-07
+
+Plan critic re-review of the D-057 revision (CR-116).
+
+### Q-d057count-01 — The 4 % hang rate behind Q-winconsole-02 was measured on jobs that ran the full Windows test step, but the plan's count jobs run only the cli_* targets. What should a count job run?
+- **Blocking:** yes · **Material:** yes
+- **Why it matters:** a clean 100 confirms the cause only if a job would hang at the measured rate without the fix (CR-116).
+- **Options:**
+  1. Full step, like the repro (Recommended): each of the 100 jobs runs the full Windows test step under CPU load, as d052-repro did. More CI time.
+  2. cli_* only, with a stated reason: keep the shorter jobs and state the equivalence in the plan.
+- **Sources:** CR-116, Q-winconsole-02, C001-T-139, d052-repro 47854825460 / 1
+- **Answer:** Full step, like the repro (Recommended)
+- **Extracted instructions:** none

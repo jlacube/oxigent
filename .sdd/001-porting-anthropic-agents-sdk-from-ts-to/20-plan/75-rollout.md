@@ -217,9 +217,23 @@ it holds as P-01's ruling states (Q-d052windows-01, 20-plan questions-log Round 
   evidence of its scenarios in `cli_*` targets. It also lists every hung attempt recorded as D-052
   evidence, with its hang-report artifact. The `oxigent-cli` unit tests (C001-TS-1339, the Windows
   check of C001-TS-1374 for C001-DOD-038) count in the blocking Windows leg of `test`.
+- **Windows console of runner starts (D-057; C001-T-145, C001-T-146; C001-ADR-013):** alpha.7 is
+  the first tag in which every Git Bash start of the runtime on Windows (Bash commands, key-helper
+  runs, the session query) gets a console of its own without a window (`CREATE_NO_WINDOW`), and in
+  which an interrupt or cancel ends a key-helper run with its process tree. The CHANGELOG entry of
+  C001-T-099 names two visible changes on Windows: a program run by the Bash tool or the key
+  helper that reads the console itself (`CONIN$`, for example a password prompt) waits until the
+  timeout, the time limit or an interrupt ends it, and its `CONOUT$` text is not shown (C001-IF-012
+  §9 "Console on Windows", item 5); and a Ctrl+C at the runtime's console no longer reaches the
+  tree directly, which the runtime stops through its job. No API and no output format changes.
+  The milestone report names the outcomes of the job check and of the Windows loop of C001-NFR-002
+  that C001-T-146 recorded in `docs/dependencies.md`. C001-RB-006 applies when they fail after the
+  tag.
 - **Windows test evidence (D-052, C001-T-139):** the milestone report says how C001-T-139 ended
   and how D-052 closed (Q-d052recur-01, 20-plan questions-log Round 26), in one of two ways:
-  - as fixed: it names the cause, the restoring commit that brought the `cli_*` targets back into
+  - as fixed: for D-057 it names the cause, the commits of C001-T-145 and C001-T-146, and the
+    closing count on its count commit (100 green Windows jobs of the full test step under CPU load,
+    each as "run ID / job", with every reset and its cause; Q-winconsole-02, Q-d057count-01); it names the restoring commit that brought the `cli_*` targets back into
     the Windows leg of `test` and removed `test-windows-cli`, and the 10 counted runs on the
     counted-run commit (that restoring commit, or the head after a reset; Q-d055-01,
     Q-d052windows-01), each as "run ID / attempt", that counted under the counted-run rule:
@@ -232,8 +246,9 @@ it holds as P-01's ruling states (Q-d052windows-01, 20-plan questions-log Round 
   No tag is made while C001-T-139 is stopped by its time box: D-052 is then open. From C001-T-139
   on, both Windows test steps run with `--no-fail-fast`, and a hang after D-052 closed reopens it
   with its hang report (C001-RISK-021).
-- **Defects:** D-052, D-053 (C001-T-093) and D-054 (C001-T-096) are closed before the tag, and
-  D-055 since the G3 approval of the D-055 plan revision (Q-d055close-01, 20-plan questions-log
+- **Defects:** D-052 and D-057 (C001-T-139, after C001-T-145 and C001-T-146), D-053 (C001-T-093,
+  closed 2026-12-07), D-054 (C001-T-096), D-058 (C001-T-142, closed 2026-12-07) and D-059
+  (C001-T-143, Q-d059-01) are closed before the tag, and D-055 since the G3 approval of the D-055 plan revision (Q-d055close-01, 20-plan questions-log
   Round 25; `handoff.md`, rule "D-055 order and evidence", "Closing rule"); the
   D-054 record shows the C001-TS-01015 run with `max_tokens` 16 and without `thinking` on both
   sides (Q-d054-02).
@@ -261,6 +276,7 @@ spec and the ADRs.
 | C001-RB-003 | P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100) | Keep the approved wording for the rejected items; mark the dependent tasks (C001-T-011, C001-T-020, C001-T-034, C001-T-039, C001-T-047, C001-T-048, C001-T-052, C001-T-060, C001-T-063, C001-T-064, C001-T-083, C001-T-084, C001-T-087, and the scenario tasks C001-T-115, C001-T-116, C001-T-122 and C001-T-123, as far as they build or test a rejected item) `blocked` with the reason; the planner re-plans those tasks with P-01. C001-T-052 cannot follow the old fd-3 wording without `unsafe` code (C001-CON-16), so it stays blocked until P-01 decides. Under serial milestones C001-M-02 does not start until the rejection is resolved | C001-T-100, C001-T-052 |
 | C001-RB-004 | A RustSec advisory or licence problem appears on a pinned crate after a pre-release | Update to a fixed version, or apply the ADR fallback (ring to aws-lc-rs per C001-ADR-001, crossterm_winapi per `10-strategy.md` §5 with a P-01 constraint decision); the weekly audit job (C001-T-102) shows the fix; tag the next pre-release | C001-T-102, C001-T-003 |
 | C001-RB-005 | A crate is published to crates.io by mistake (the guard was bypassed) | Run `cargo yank --version <v>` for every published crate at once; tell P-01, who starts the RK-1 review; restore `publish = false` and find why the `metadata` job's guard check (C001-T-002) did not stop it | C001-T-001, C001-T-002 |
+| C001-RB-006 | After C001-T-146 landed (on the branch or in a tag), the Windows job no longer empties when a tree ends, the Windows loop of C001-NFR-002 fails, or a user reports a console window per Bash command or a Bash command that misbehaves only off the runtime's console | Raise a defect against C001-T-146 with the evidence (C001-ADR-013 rule 7); do not switch the flag or drop it on the branch without P-01's decision; P-01 chooses candidate B of C001-OA-014 (`DETACHED_PROCESS` through the same wrapper) or a revert of the runner change. A revert re-opens D-057, keeps or restores the split of C001-T-139 (`test-windows-cli`), and voids its closing count; after a tag, C001-RB-001 applies to that tag | C001-T-146, C001-T-139, C001-M-07 |
 
 ## Communication
 

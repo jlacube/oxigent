@@ -16,10 +16,12 @@ status: draft
 3. The decisions in `20-decisions/`: C001-ADR-001 to C001-ADR-010 with their options analyses
    C001-OA-004 to C001-OA-013, and the follow-up ADRs of C001-T-100: C001-ADR-011 (pseudo-terminal
    backend and Windows console control events, from C001-T-103) and C001-ADR-012 (own HTML-to-Markdown
-   converter on the `html5ever` tokenizer, from C001-T-005; supersedes C001-ADR-005). Crate facts:
+   converter on the `html5ever` tokenizer, from C001-T-005; supersedes C001-ADR-005). For D-057:
+   C001-ADR-013 (`CREATE_NO_WINDOW` for every Windows start of the runner, C001-OA-014) and
+   C001-ADR-014 (the console-check helper program, C001-OA-015). Crate facts:
    `docs/dependencies.md` (repository root).
 4. [40-work-breakdown.md](40-work-breakdown.md): dependency graph, task table and critical path.
-5. The task files in `50-tasks/`, C001-T-001 to C001-T-144, in the order of `handoff.md`
+5. The task files in `50-tasks/`, C001-T-001 to C001-T-146, in the order of `handoff.md`
    (C001-T-100 is the spec revision after Foundation; C001-T-101 is the archive task; C001-T-113 to
    C001-T-124 are the scenario tasks and splits added by the plan re-review, critic CR-12 and CR-14).
    C001-T-125 to C001-T-132 carry the spec revision of 2026-12-02 (`10-strategy.md` §4.4).
@@ -39,8 +41,11 @@ status: draft
    (`10-strategy.md` §4.7; `handoff.md`, rule "D-055 order and evidence (20-plan questions-log
    Round 24)"). Since the D-052 recurrence, C001-T-139's Windows CLI job and its steps 2 and 3 come
    before C001-T-140 (`10-strategy.md` §4.8; `handoff.md`, rule "D-052 recurrence and the Windows
-   CLI job (20-plan questions-log Rounds 26 to 29)").
-6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–29; Rounds 8 to 10 answer defect D-042
+   CLI job (20-plan questions-log Rounds 26 to 29)"). C001-T-145 (a key-helper run ends on
+   interrupt or cancel) and C001-T-146 (every Windows Git Bash start off the runtime's console) fix
+   D-057, the cause of D-052, after C001-T-144 and before C001-T-139's closing count
+   (`10-strategy.md` §4.9; `handoff.md`, rule "Defects D-052, D-053 and D-054", bullet D-057).
+6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–30; Round 30 answers the lock-watch placement of C001-T-141 and C001-T-142 (Q-t141deviation-01) and defect D-059 (Q-d059-01); Rounds 8 to 10 answer defect D-042
    and its critic findings, Round 11 answers defect D-043, Round 12 answers the planner and test-designer
    hand-backs of D-043 and D-044, Round 13 answers defect D-046, Round 14 the placement check of
    Q-needscolumn-01, Round 15 the findings of the D-046 placement sweep, Round 16 the C001-T-084 step 3 question and the minor findings,
@@ -63,7 +68,7 @@ status: draft
 | `50-tasks/T-*.md` | One file per task: intent, targets, preconditions, step outline, verification, done criteria |
 | [questions-log.md](questions-log.md) | Plan-phase questions and answers |
 | `60-test-plan.md` | Test plan mapping scenarios to test cases (test designer) |
-| [70-risks.md](70-risks.md) | Risks C001-RISK-001 to C001-RISK-034 with likelihood, impact, mitigation, trigger and owner |
+| [70-risks.md](70-risks.md) | Risks C001-RISK-001 to C001-RISK-035 with likelihood, impact, mitigation, trigger and owner |
 | [75-rollout.md](75-rollout.md) | Per-milestone pre-releases, no crates.io publish before the RK-1 review, rollback steps |
 | [78-observability.md](78-observability.md) | Evidence signal and implementing task per NFR, diagnostics sink, CI dashboards |
 | `90-critic-report.md` | Plan review findings |

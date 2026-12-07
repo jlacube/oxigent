@@ -40,12 +40,20 @@ is gone, and it ends with the outcome of C001-REQ-0243.
   Windows", item 5, and "Process tree"; the turn state machine (`SettingUp --> Ending : interrupt`,
   `10-spec/40-domain/state-machines.md` §1).
 - **Order:** before C001-T-146, so that no commit starts a key helper off the console without a way
-  to end its run (C001-REQ-0242 Rationale).
-- **Open design points** (for the plan revision; none settles an ADR):
-  - [ASSUMPTION: the turn-start seam `TurnStart::turn_start` takes the turn's cancellation signal as
-    an internal parameter; no public signature of C001-IF-001 changes]
-  - [ASSUMPTION: a run stopped this way is reported by C001-COMP-010 as an outcome of its own, not as
-    a failed attempt, so C001-REQ-0210 counts no attempt for it]
+  to end its run (C001-REQ-0242 Rationale). It does not depend on the mechanism of C001-ADR-013
+  (that ADR, "Tasks").
+- **Design points settled by the plan** (no ADR, no public API change):
+  - **Turn-start seam.** `oxigent_core::session::TurnStart::turn_start` gains the turn's
+    cancellation token as a parameter. The trait lives in `oxigent-core`, an implementation crate
+    with no stability promise (Q-crates-01, 10-spec questions-log Round 1), and only the facade
+    implements it (`start.rs` › `TurnHooks`, `ReloadHook`, `HelperHook`). No signature of
+    C001-IF-001 or C001-IF-002 changes, so the signature sheets and the `semver` job see no change.
+  - **A stopped run is no failed attempt.** C001-COMP-010 reports a run stopped by the token as an
+    outcome of its own, distinct from the failed attempt of C001-REQ-0210 (non-zero status or no
+    output). C001-REQ-0243 already rules that no further attempt follows, so the attempt count does
+    not matter for it. The interrupted turn's errors list describes the interrupt during the key
+    helper's run, as C001-REQ-0145 requires for a `turn_setup_failed` turn. It never names a helper
+    failure and never holds the helper's output (C001-REQ-0210, C001-NFR-003).
 - **DoD:** C001-DOD-002 (feeds).
 
 ## Targets
@@ -53,9 +61,9 @@ is gone, and it ends with the outcome of C001-REQ-0243.
 | Kind | Target | Change |
 |---|---|---|
 | modify | `crates/oxigent-core/src/session/pending.rs` › `Pending::begin_turn`, `Pending::interrupt` | The turn's token exists and is registered from the start of the turn's setup, so an interrupt during setup cancels it |
-| modify | `crates/oxigent-core/src/session/mod.rs` › `TurnStart::turn_start` and the turn engine's setup step | The seam hands the turn's token to the setup hook. A setup that ends because the token was cancelled ends the turn in state `Ending` with result subtype `error_during_execution` and terminal reason `turn_setup_failed`; the user message is added neither to the history nor to the transcript (C001-REQ-0145) |
-| modify | `crates/oxigent/src/start.rs` › `HelperHook::run` | Runs every setup attempt under a child of the turn's token, not a fresh token, so an interrupt and a cancel of the query or session reach it |
-| modify | `crates/oxigent-core/src/credential/helper.rs` › helper run | Runs the helper under the token it is given. On cancel it stops the tree through the runner's stop (C001-REQ-0518) and returns only after the tree is gone; no further attempt follows |
+| modify | `crates/oxigent-core/src/session/mod.rs` › `TurnStart::turn_start` and the turn engine's setup step | The seam takes the turn's token as a parameter (Intent, "Turn-start seam") and hands it to the setup hook. A setup that ends because the token was cancelled ends the turn in state `Ending` with result subtype `error_during_execution` and terminal reason `turn_setup_failed`; the user message is added neither to the history nor to the transcript (C001-REQ-0145) |
+| modify | `crates/oxigent/src/start.rs` › `HelperHook::run`, and the `TurnStart` impls of `TurnHooks` and `ReloadHook` | Runs every setup attempt under a child of the turn's token, not a fresh token, so an interrupt and a cancel of the query or session reach it; the other impls take the new parameter and pass it on |
+| modify | `crates/oxigent-core/src/credential/helper.rs` › helper run | Runs the helper under the token it is given. On cancel it stops the tree through the runner's stop (C001-REQ-0518) and returns only after the tree is gone, with the stopped outcome (Intent, "A stopped run is no failed attempt"); no further attempt follows |
 | modify | `crates/oxigent-core/src/process/runner.rs` › `run` | Only if the runner has no cancellable run that waits for the tree to be gone; otherwise unchanged |
 | add | `crates/oxigent/tests/key_helper_interrupt.rs` | C001-TC-123: C001-TS-02101 to C001-TS-02103 |
 
@@ -63,7 +71,9 @@ is gone, and it ends with the outcome of C001-REQ-0243.
 
 - C001-T-030 (interrupt, cancel and drop), C001-T-049 (process-tree stop) and C001-T-050 (key
   helper) done.
-- The 10-spec revision for D-057 approved at G2, and this plan revision approved at G3.
+- The 10-spec revision for D-057 approved at G2 (done, 2026-12-07), and this plan revision approved
+  at G3.
+- In the list order of `handoff.md`: after C001-T-144, before C001-T-146 and C001-T-139.
 
 ## Step outline (no production code)
 
@@ -93,4 +103,6 @@ is gone, and it ends with the outcome of C001-REQ-0243.
 - [ ] C001-TS-02101 (three rows), C001-TS-02102 (two rows) and C001-TS-02103 (two rows) pass on Linux, macOS and Windows with Git Bash
 - [ ] The report records the test-first failure of step 1
 - [ ] The existing key-helper tests (`key_helper.rs`, C001-T-050) and the interrupt and cancel tests of C001-T-030 still pass
+- [ ] No public signature of `oxigent` or `oxigent-protocol` changed: the signature-sheet check of C001-T-008 and the `semver` job are green
+- [ ] A `ci` run on the task's last commit has every blocking leg green (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", point 4)
 - [ ] Progress reported

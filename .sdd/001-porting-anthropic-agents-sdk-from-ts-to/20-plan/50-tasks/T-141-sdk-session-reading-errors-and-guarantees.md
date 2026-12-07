@@ -55,7 +55,7 @@ resolved (no option, no home directory) and a primary working directory that is 
   (`[target.'cfg(target_os = "linux")'.dev-dependencies]`, the workspace `nix` with the feature
   `inotify`) and a small helper in `crates/oxigent-it/tests/support/` (a watch with `IN_OPEN` on
   one directory, its recorded file names read without blocking), shared with C001-TS-1382 of
-  C001-T-142. No new crate is added, so the rule "No `unsafe` code" of `handoff.md` needs no
+  C001-T-142 and declared by each test file that uses it (Targets; Q-t141deviation-01). No new crate is added, so the rule "No `unsafe` code" of `handoff.md` needs no
   architect note; the feature is a new use of a pinned crate, recorded in `docs/dependencies.md`
   as C001-T-003 recorded the other `nix` features (`10-strategy.md` §5, row "Any crate: API or
   feature names differ"). If the pinned `nix` has no such feature or its module needs `unsafe`, the
@@ -87,8 +87,8 @@ resolved (no option, no home directory) and a primary working directory that is 
 | modify | `crates/oxigent-core/src/store/reading.rs` › file access | No call of `store/dir.rs` › `create_private_dir`, `open_lock_file` or any lock function; no repair of a cut final line. Module tests compare the directory tree before and after a read for each outcome (readable, cut final line, unreadable, no transcript, a lock file of a closed session present) |
 | modify | `crates/oxigent-it/src/session_files.rs` › file-tree snapshot | Snapshot of a directory tree before and after a call: path, kind, size, content, modification time and, on Linux and macOS, file mode; access times not compared; used by C001-TS-0970 here and C001-TS-1366 in C001-T-142 |
 | modify | `crates/oxigent-it/Cargo.toml` › Linux dev-dependencies | `[target.'cfg(target_os = "linux")'.dev-dependencies]` with the workspace `nix` and the feature `inotify`; no new crate |
-| add | `crates/oxigent-it/tests/support/lock_watch.rs` › inotify watch (Linux only) | A watch with `IN_OPEN` on one directory and the file names of its recorded events, through `nix::sys::inotify`; declared in `tests/support/mod.rs` under `#[cfg(target_os = "linux")]`; shared by C001-TS-0977 and C001-TS-1382 |
-| add | `crates/oxigent-it/tests/session_reads.rs` › C001-TC-119 | Tests of C001-TS-0970 to C001-TS-0973, C001-TS-0975 and C001-TS-0977 (`#[cfg(target_os = "linux")]`) against the public functions, with the transcript-writing helper of C001-T-140, the snapshot, the lock watch and the child mode of the two child-process scenarios |
+| add | `crates/oxigent-it/tests/support/lock_watch.rs` › inotify watch (Linux only) | A watch with `IN_OPEN` on one directory and the file names of its recorded events, through `nix::sys::inotify`; shared by C001-TS-0977 and C001-TS-1382. Not declared in `tests/support/mod.rs`: the `oxigent` crate's tests include that module through `#[path]` and have no `nix` dev-dependency (Q-t141deviation-01, 20-plan questions-log Round 30; 442d0b9). Each test file that uses the watch declares it itself (next row; C001-T-142 for C001-TS-1382) |
+| add | `crates/oxigent-it/tests/session_reads.rs` › C001-TC-119 | Tests of C001-TS-0970 to C001-TS-0973, C001-TS-0975 and C001-TS-0977 (`#[cfg(target_os = "linux")]`) against the public functions, with the transcript-writing helper of C001-T-140, the snapshot, the lock watch and the child mode of the two child-process scenarios. The file declares the lock watch as a module under `#[cfg(target_os = "linux")]` with `#[path = "support/lock_watch.rs"]` (442d0b9) |
 | modify | `docs/dependencies.md` › `nix` | The `inotify` feature, its use (test-only, Linux) and the check that its module is safe on the pinned version |
 
 ## Preconditions
