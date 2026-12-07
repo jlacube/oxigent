@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-07T12:44:52Z",
+  "generated_at": "2026-12-07T12:57:53Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -597,9 +597,9 @@
           "summary": "Outside cause: serde_json 1.0.154 in Cargo.lock matches RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (published 2026-12-07); deny leg red. Closing condition (P-01 ruling 2026-12-07): lockfile-only bump to serde_json >= 1.0.157 plus a 'minimum version forced by RustSec' line in docs/dependencies.md, with a green deny leg.",
           "reporter": "P-01",
           "date": "2026-12-07",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Closing condition of P-01's ruling (2026-12-07, cnd-0004) met: 7114fea bumps serde_json 1.0.154 -> 1.0.157 in Cargo.lock only and adds the RustSec minimum-version line to docs/dependencies.md; ci 47822708304 attempt 1 on 7896050 (contains 7114fea) has the deny leg green (advisories, bans, licenses, sources), reported in impl-0005.",
+          "closed_at": "2026-12-07"
         }
       ],
       "waivers": []
