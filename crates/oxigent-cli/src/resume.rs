@@ -140,7 +140,7 @@ fn write_sorted(value: &serde_json::Value, out: &mut String) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
     use std::path::{Path, PathBuf};

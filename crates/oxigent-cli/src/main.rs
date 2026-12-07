@@ -20,8 +20,9 @@ use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use args::{CliArgs, Command, Detail, UsageError};
+use conversation::Session as _;
 use escape::StderrText;
-use exit::{FAILED_RUN, SDK_ERROR, TERMINATED, USAGE_ERROR, finish, sdk_error};
+use exit::{SDK_ERROR, USAGE_ERROR, finish, sdk_error};
 use output::control_tracker::ControlTracker;
 
 fn write_out(text: &str) {
@@ -228,16 +229,20 @@ fn line_based(args: &CliArgs) -> ExitCode {
         )?;
         // The resume display (C001-T-143): after the connect, before the first turn or input
         // line; standard input is a terminal on this route.
-        let display_options = resume::wanted(
-            args.continue_session || args.resume.is_some(),
+        let resumed = args.continue_session || args.resume.is_some();
+        let show_display = resume::wanted(
+            resumed,
             args.output_format == args::OutputFormat::Text,
             true,
             state.is_terminal,
-        )
-        .then(|| options.clone());
+        );
+        // The options the conversation was started with: the resume display and the read-back
+        // check of the session line (C001-T-144) use them after the connect.
+        let started_with = options.clone();
         let mut session = conversation::ClientSession::connect(options).await?;
-        if let Some(options) = &display_options {
-            resume::display(options, &session.session_id(), &mut std::io::stderr()).await;
+        let id = session.session_id();
+        if show_display {
+            resume::display(&started_with, &id, &mut std::io::stderr()).await;
         }
         let mut signals = signals::Signals::install();
         let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
@@ -248,35 +253,42 @@ fn line_based(args: &CliArgs) -> ExitCode {
             state,
             tracker: &mut tracker,
         };
-        Ok::<_, oxigent::Error>(
-            conversation::converse(
-                &mut session,
-                &mut lines,
-                &mut signals,
-                args.prompt.clone(),
-                &mut writers,
-            )
-            .await,
+        let end = conversation::converse(
+            &mut session,
+            &mut lines,
+            &mut signals,
+            args.prompt.clone(),
+            &mut writers,
         )
+        .await;
+        // Every end of the conversation goes to the end routine: error line, read-back check,
+        // restore sequence, session line (C001-IF-004 "Session line", "Order at the end").
+        let ending = conversation::Ending {
+            id,
+            resumed,
+            options: &started_with,
+        };
+        let code = conversation::end_conversation(
+            end,
+            &ending,
+            tracker.armed(),
+            state,
+            &mut std::io::stderr().lock(),
+        )
+        .await;
+        Ok::<_, oxigent::Error>(code)
     });
-    let err = &mut std::io::stderr().lock();
-    let code = match end {
-        Ok(conversation::End::Closed) => ExitCode::SUCCESS,
-        Ok(conversation::End::Failed(error)) | Err(error) => {
+    match end {
+        Ok(code) => ExitCode::from(code),
+        // A failed start (C001-TS-1376): its error line, exit 3 and the restore when due; no
+        // read-back check and no session line.
+        Err(error) => {
+            let err = &mut std::io::stderr().lock();
             write_err_to(err, &sdk_error(&error));
+            let _ = terminal::write_restore(tracker.armed(), state, err);
             ExitCode::from(SDK_ERROR)
         }
-        Ok(conversation::End::NoResult) => {
-            write_err_to(
-                err,
-                &StderrText::fixed("error: the run ended without a result\n"),
-            );
-            ExitCode::from(FAILED_RUN)
-        }
-        Ok(conversation::End::Terminated) => ExitCode::from(TERMINATED),
-    };
-    let _ = terminal::write_restore(tracker.armed(), state, err);
-    code
+    }
 }
 
 /// The single-turn run on the app's own multi-thread runtime (C001-T-079). With a terminal on

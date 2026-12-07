@@ -18,7 +18,7 @@ use std::io::Write;
 use std::sync::Arc;
 
 use futures_util::StreamExt;
-use oxigent::{Client, Error, Message, MessageStream, Options};
+use oxigent::{Client, Error, Message, MessageStream, Options, SessionId};
 
 use crate::args::OutputFormat;
 use crate::escape::StderrText;
@@ -39,6 +39,8 @@ pub(crate) trait Session {
     fn cancel(&self);
     /// Closes the session.
     async fn close(&mut self);
+    /// The session's ID, as `Client::session_id` gives it (C001-T-144).
+    fn session_id(&self) -> SessionId;
 }
 
 /// The reader shared by the conversation loop and the prompt handlers (C001-T-084 step 3).
@@ -155,7 +157,7 @@ pub(crate) async fn converse<O: Write, E: Write>(
     let mut running = false;
     if let Some(prompt) = first {
         if let Err(e) = session.send(prompt).await {
-            return End::Failed(e);
+            return failed(session, e).await;
         }
         running = true;
     }
@@ -180,7 +182,7 @@ pub(crate) async fn converse<O: Write, E: Write>(
                             let _ = terminal::write_restore(w.tracker.armed(), w.state, w.err);
                         }
                     }
-                    Some(Err(e)) => return End::Failed(e),
+                    Some(Err(e)) => return failed(session, e).await,
                     None => return End::NoResult,
                 },
                 signal = signals.next() => match signal {
@@ -206,7 +208,7 @@ pub(crate) async fn converse<O: Write, E: Write>(
                             break;
                         }
                         if let Err(e) = session.send(line).await {
-                            return End::Failed(e);
+                            return failed(session, e).await;
                         }
                         running = true;
                     }
@@ -216,6 +218,13 @@ pub(crate) async fn converse<O: Write, E: Write>(
     }
     session.close().await;
     End::Closed
+}
+
+/// The `End::Failed` paths (C001-T-144; critic CR-91): the session is closed before the end, as
+/// at the other ends (step 1 of C001-IF-004 "Order at the end").
+async fn failed(session: &mut impl Session, error: Error) -> End {
+    session.close().await;
+    End::Failed(error)
 }
 
 /// The termination path (C001-REQ-1234): cancels the session, writes the messages it still
@@ -233,6 +242,61 @@ async fn terminate<O: Write, E: Write>(
     End::Terminated
 }
 
+/// What the end routine knows of the conversation's session (C001-T-144).
+pub(crate) struct Ending<'a> {
+    /// The ID of `Client::session_id`.
+    pub id: SessionId,
+    /// Whether the run continued or resumed the session (`-c`, `-r`).
+    pub resumed: bool,
+    /// The options the conversation was started with.
+    pub options: &'a Options,
+}
+
+/// The end of a line-based conversation (C001-T-144; C001-IF-004 "Session line", "Order at the
+/// end"): the `error:` line of an SDK error, then for a new session the read-back check, then the
+/// restore sequence when due, then `session <id>` as the last line. Returns the exit status.
+pub(crate) async fn end_conversation<E: Write>(
+    end: End,
+    ending: &Ending<'_>,
+    armed: bool,
+    state: StderrState,
+    err: &mut E,
+) -> u8 {
+    let code = match &end {
+        End::Closed => 0,
+        End::Failed(error) => {
+            crate::write_err_to(err, &crate::exit::sdk_error(error));
+            crate::exit::SDK_ERROR
+        }
+        End::NoResult => {
+            crate::write_err_to(
+                err,
+                &StderrText::fixed("error: the run ended without a result\n"),
+            );
+            crate::exit::FAILED_RUN
+        }
+        End::Terminated => crate::exit::TERMINATED,
+    };
+    // The five ends of C001-REQ-1268; a stream that ended without a result is none of them.
+    let end_due = !matches!(end, End::NoResult);
+    // Step 2: for a new session, the read-back check, after the close or cancel of step 1. Any
+    // error means no line and nothing else (Q-cliexitid-03).
+    let line = end_due
+        && (ending.resumed
+            || oxigent::recent_exchanges(ending.options, &ending.id, 0)
+                .await
+                .is_ok());
+    // Step 3: the restore sequence when due; step 4: the session line, the last line.
+    let _ = terminal::write_restore(armed, state, err);
+    if line {
+        let mut text = StderrText::fixed("session ");
+        text.push_value(&ending.id.to_string());
+        text.push_fixed("\n");
+        crate::write_err_to(err, &text);
+    }
+    code
+}
+
 /// The session on a [`Client`] and its message stream.
 pub struct ClientSession {
     client: Client,
@@ -248,11 +312,6 @@ impl ClientSession {
     pub async fn connect(options: Options) -> Result<Self, Error> {
         let (client, stream) = Client::connect(options).await?;
         Ok(Self { client, stream })
-    }
-
-    /// The session's ID (the resume display, C001-T-143).
-    pub fn session_id(&self) -> oxigent::SessionId {
-        self.client.session_id()
     }
 }
 
@@ -280,6 +339,10 @@ impl Session for ClientSession {
     async fn close(&mut self) {
         // A failure to close changes nothing the user sees.
         let _ = self.client.close().await;
+    }
+
+    fn session_id(&self) -> SessionId {
+        self.client.session_id()
     }
 }
 
@@ -369,6 +432,9 @@ mod step3_tests {
         fn interrupt(&self) {}
         fn cancel(&self) {}
         async fn close(&mut self) {}
+        fn session_id(&self) -> SessionId {
+            SessionId::new_random()
+        }
     }
 
     struct Never;
@@ -510,6 +576,9 @@ mod win_restore_tests {
         fn interrupt(&self) {}
         fn cancel(&self) {}
         async fn close(&mut self) {}
+        fn session_id(&self) -> SessionId {
+            SessionId::new_random()
+        }
     }
 
     struct Never;
@@ -566,5 +635,307 @@ mod win_restore_tests {
         let (seen, out) = run(["Plain.", "Plain."]);
         assert_eq!(out, "Plain.\nPlain.\n");
         assert_eq!(seen, [0, 0, 0], "no restore sequence");
+    }
+}
+
+/// The end of a conversation (C001-T-144): C001-TS-1383 as `conversation_end_` tests on the
+/// three platforms (C001-TC-122), and the Windows check of C001-TS-1374 as
+/// `win_restore_session_line_` tests (C001-DOD-038). The session is a double; the read-back check
+/// calls the real `recent_exchanges` on a storage directory the test writes with the transcript
+/// helper of the resume-display capture tests (C001-T-143).
+#[cfg(test)]
+mod end_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+    use std::collections::VecDeque;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    use tokio::sync::mpsc;
+
+    use super::*;
+    use crate::resume::tests::{Store, exchanges, prompt, reply};
+    use crate::terminal::ModeQuery;
+
+    /// One input step of a run.
+    #[derive(Clone, Copy)]
+    enum Step {
+        Line(&'static str),
+        /// End of input (Ctrl+D).
+        End,
+        /// A signal at the input prompt; no further input comes.
+        Signal(Signal),
+    }
+
+    /// The input lines of a run; a signal step goes to the signal source.
+    struct Script {
+        steps: VecDeque<Step>,
+        signals: mpsc::UnboundedSender<Signal>,
+    }
+
+    impl Lines for Script {
+        async fn next(&mut self) -> Input {
+            match self.steps.pop_front() {
+                Some(Step::Line(l)) => Input::Line(l.to_owned()),
+                Some(Step::End) | None => Input::End,
+                Some(Step::Signal(s)) => {
+                    self.signals.send(s).unwrap();
+                    std::future::pending().await
+                }
+            }
+        }
+    }
+
+    /// Signals delivered by the script or the session.
+    struct Channel(mpsc::UnboundedReceiver<Signal>);
+
+    impl SignalSource for Channel {
+        async fn next(&mut self) -> Signal {
+            match self.0.recv().await {
+                Some(signal) => signal,
+                None => std::future::pending().await,
+            }
+        }
+    }
+
+    /// The session double: "Hello" returns Ok and ends its turn with the success result `text`;
+    /// "More" returns ERR-SES-003 (`fail_more`) or starts a turn whose answer is held while the
+    /// double delivers a termination (C001-TS-1372, last row).
+    struct Double {
+        id: SessionId,
+        text: &'static str,
+        fail_more: bool,
+        pending: VecDeque<Message>,
+        signals: mpsc::UnboundedSender<Signal>,
+        cancelled: AtomicBool,
+        closed: bool,
+    }
+
+    impl Session for Double {
+        async fn send(&mut self, line: String) -> Result<(), Error> {
+            if line == "More" {
+                if self.fail_more {
+                    return Err(Error::SessionClosed);
+                }
+                self.signals.send(Signal::Termination).unwrap();
+                return Ok(());
+            }
+            self.pending
+                .push_back(crate::test_support::result(self.text));
+            Ok(())
+        }
+        async fn next_message(&mut self) -> Option<Result<Message, Error>> {
+            if let Some(message) = self.pending.pop_front() {
+                return Some(Ok(message));
+            }
+            if self.cancelled.load(Ordering::SeqCst) {
+                return None;
+            }
+            std::future::pending().await
+        }
+        fn interrupt(&self) {}
+        fn cancel(&self) {
+            self.cancelled.store(true, Ordering::SeqCst);
+        }
+        async fn close(&mut self) {
+            self.closed = true;
+        }
+        fn session_id(&self) -> SessionId {
+            self.id
+        }
+    }
+
+    /// One run: the conversation code, then its end routine. Returns the status, standard error
+    /// and whether the session was closed.
+    fn run(
+        steps: &[Step],
+        fail_more: bool,
+        id: SessionId,
+        resumed: bool,
+        store: &Store,
+        text: &'static str,
+        state: StderrState,
+    ) -> (u8, String, bool) {
+        let (tx, rx) = mpsc::unbounded_channel();
+        let mut lines = Script {
+            steps: steps.iter().copied().collect(),
+            signals: tx.clone(),
+        };
+        let mut session = Double {
+            id,
+            text,
+            fail_more,
+            pending: VecDeque::new(),
+            signals: tx,
+            cancelled: AtomicBool::new(false),
+            closed: false,
+        };
+        let options = store.options();
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let mut tracker = ControlTracker::default();
+        let code = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(async {
+                let mut w = Writers {
+                    format: OutputFormat::Text,
+                    out: &mut out,
+                    err: &mut err,
+                    state,
+                    tracker: &mut tracker,
+                };
+                let end = converse(&mut session, &mut lines, &mut Channel(rx), None, &mut w).await;
+                let ending = Ending {
+                    id: session.session_id(),
+                    resumed,
+                    options: &options,
+                };
+                end_conversation(end, &ending, tracker.armed(), state, &mut err).await
+            });
+        (code, String::from_utf8(err).unwrap(), session.closed)
+    }
+
+    const PLAIN: StderrState = StderrState {
+        is_terminal: false,
+        mode: ModeQuery::Unix,
+    };
+
+    /// C001-TS-1383: "Hello", then "More", whose send fails with ERR-SES-003.
+    fn ts_1383(
+        resumed: bool,
+        write: impl FnOnce(&Store, SessionId),
+    ) -> (SessionId, u8, String, bool) {
+        let store = Store::new();
+        let id = SessionId::new_random();
+        write(&store, id);
+        let (code, err, closed) = run(
+            &[Step::Line("Hello"), Step::Line("More")],
+            true,
+            id,
+            resumed,
+            &store,
+            "OK",
+            PLAIN,
+        );
+        (id, code, err, closed)
+    }
+
+    fn assert_error_line(err: &str) {
+        assert!(
+            err.lines()
+                .any(|l| l == "error: the session is closed (ERR-SES-003)"),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn conversation_end_ts_1383_row_1_the_session_was_resumed() {
+        let (id, code, err, closed) = ts_1383(true, |s, id| {
+            s.write(id, &exchanges(id, 1));
+        });
+        assert_eq!(code, 3);
+        assert_error_line(&err);
+        assert_eq!(
+            err.lines().last(),
+            Some(format!("session {id}").as_str()),
+            "{err:?}"
+        );
+        assert!(err.ends_with('\n'));
+        assert!(closed, "the End::Failed path closes the session");
+    }
+
+    #[test]
+    fn conversation_end_ts_1383_row_2_a_new_session_has_a_transcript() {
+        let (id, code, err, closed) = ts_1383(false, |s, id| {
+            s.write(id, &[prompt(id, "Hello"), reply(id, "OK")]);
+        });
+        assert_eq!(code, 3);
+        assert_error_line(&err);
+        assert_eq!(
+            err.lines().last(),
+            Some(format!("session {id}").as_str()),
+            "{err:?}"
+        );
+        assert!(closed);
+    }
+
+    #[test]
+    fn conversation_end_ts_1383_row_3_a_new_session_has_no_transcript() {
+        let (_, code, err, closed) = ts_1383(false, |_, _| {});
+        assert_eq!(code, 3);
+        assert_error_line(&err);
+        assert!(!err.lines().any(|l| l.starts_with("session ")), "{err:?}");
+        assert_eq!(
+            err.lines().last(),
+            Some("error: the session is closed (ERR-SES-003)"),
+            "{err:?}"
+        );
+        assert!(closed);
+    }
+
+    /// The five ends of C001-TS-1372, after the turn of "Hello"; and their exit statuses.
+    #[cfg(windows)]
+    const ENDS: [(&str, &[Step], u8); 5] = [
+        ("exit", &[Step::Line("Hello"), Step::Line("exit")], 0),
+        ("end of input", &[Step::Line("Hello"), Step::End], 0),
+        (
+            "interrupt at the prompt",
+            &[Step::Line("Hello"), Step::Signal(Signal::Interrupt)],
+            0,
+        ),
+        (
+            "termination at the prompt",
+            &[Step::Line("Hello"), Step::Signal(Signal::Termination)],
+            143,
+        ),
+        (
+            "termination while a turn runs",
+            &[Step::Line("Hello"), Step::Line("More")],
+            143,
+        ),
+    ];
+
+    /// The Windows check of C001-TS-1374 for result `text`: a fresh run per end, standard error
+    /// a capture, its terminal check and the console-mode query injected (VT processing on).
+    #[cfg(windows)]
+    fn win_check(text: &'static str, restore_due: bool) {
+        use crate::terminal::RESTORE;
+        let mut failed = Vec::new();
+        for (name, steps, status) in ENDS {
+            let store = Store::new();
+            let id = SessionId::new_random();
+            store.write(id, &[prompt(id, "Hello"), reply(id, text)]);
+            let state = StderrState {
+                is_terminal: true,
+                mode: ModeQuery::VirtualTerminal,
+            };
+            let (code, err, _) = run(steps, false, id, false, &store, text, state);
+            let line = format!("session {id}\n");
+            let tail = if restore_due {
+                format!("{RESTORE}{line}")
+            } else {
+                line.clone()
+            };
+            let ok = code == status
+                && err.ends_with(&tail)
+                && err.matches(&line).count() == 1
+                && (restore_due || !err.contains(RESTORE));
+            if !ok {
+                failed.push(format!("{name}: exit {code}, expected {status}: {err:?}"));
+            }
+        }
+        assert!(failed.is_empty(), "{text:?}:\n{}", failed.join("\n"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn win_restore_session_line_after_the_restore_sequence_at_the_five_ends() {
+        win_check("A\u{1b}[8mB", true);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn win_restore_session_line_without_a_restore_sequence_at_the_five_ends_plain() {
+        win_check("Plain.", false);
     }
 }
