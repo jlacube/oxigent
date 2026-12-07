@@ -36,12 +36,12 @@ status: draft
    the CLI's `--list-sessions`, resume display and session line, all in C001-M-07
    (`10-strategy.md` §4.6; `handoff.md`, rules "CLI session additions" and "Defects D-052, D-053
    and D-054").
-6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–22; Rounds 8 to 10 answer defect D-042
+6. [questions-log.md](questions-log.md): questions and P-01 answers of the plan phase (Rounds 1–23; Rounds 8 to 10 answer defect D-042
    and its critic findings, Round 11 answers defect D-043, Round 12 answers the planner and test-designer
    hand-backs of D-043 and D-044, Round 13 answers defect D-046, Round 14 the placement check of
    Q-needscolumn-01, Round 15 the findings of the D-046 placement sweep, Round 16 the C001-T-084 step 3 question and the minor findings,
    Round 17 the spend ceiling of the C001-M-07 real-API runs, Round 18 plan critic CR-74 and defect
-   D-050 (`handoff.md`, rule "Handler tests of D-050"), Round 19 defect D-051 (Q-d051-01), Round 20 the NFR loops in `slow-tests` (Q-slownfr-01), Round 21 defects D-053 (Q-d053-01) and D-052 (Q-d052-01), Round 22 the clean CI runs of C001-T-139 (Q-cievidence-01); D-054 and the CLI session additions from 10-spec questions-log Rounds 48 to 51, and the spec critic fixes CR-127 to CR-139 from Round 52 (Q-cliexitid-03, Q-d054-02; `10-strategy.md` §4.6); D-047 and D-048 from 10-spec
+   D-050 (`handoff.md`, rule "Handler tests of D-050"), Round 19 defect D-051 (Q-d051-01), Round 20 the NFR loops in `slow-tests` (Q-slownfr-01), Round 21 defects D-053 (Q-d053-01) and D-052 (Q-d052-01), Round 22 the clean CI runs of C001-T-139 (Q-cievidence-01), Round 23 its outcome when the hang does not reproduce (Q-d052repro-01, plan critic CR-89); D-054 and the CLI session additions from 10-spec questions-log Rounds 48 to 51, and the spec critic fixes CR-127 to CR-139 from Round 52 (Q-cliexitid-03, Q-d054-02; `10-strategy.md` §4.6); D-047 and D-048 from 10-spec
    questions-log Round 43; `handoff.md`, rule "Placement sweep"; `10-strategy.md`, "The plan update for D-046"). The D-044 follow-ups come from 10-spec questions-log Rounds 40 and 41
    (`handoff.md`, rule "Restore sequence on Windows"); the D-045 follow-ups from 10-spec questions-log
    Round 42 (`handoff.md`, rule "Escaping on Windows"; `10-strategy.md`, "The plan update for D-045").

@@ -34,9 +34,13 @@ than the implementer.
   name a path and a reason, no secret); the public types `SessionSummary`, `Exchange` and
   `RecordedToolCall` declared `#[non_exhaustive]` in the C001-DOD-033 review; the CHANGELOG entry
   names `list_sessions`, `recent_exchanges`, `--list-sessions`, the resume display and the session
-  line; the parity notes carry the CAP-09 row for C001-REQ-0931 to C001-REQ-0944 (Rust-specific,
-  the session helpers of C001-DEC-005 narrowed by Q-sessionhelpers-01) and the outcome of D-052
-  when C001-T-139 ended with a cause outside the repository.
+  line, and names as a change of standard error that line-based conversations whose session can
+  be resumed now end with the session line, and that `-c` and `-r` runs at a terminal in the
+  `text` format now show the resume display; standard output and the `json` and JSON-lines records
+  are unchanged (`75-rollout.md`, "CLI session additions"; critic CR-96); the parity notes carry
+  the CAP-09 row for C001-REQ-0931 to C001-REQ-0944 (Rust-specific, the session helpers of
+  C001-DEC-005 narrowed by Q-sessionhelpers-01) and the outcome of D-052 when C001-T-139 ended
+  with a cause outside the repository or with the hang not reproduced (Q-d052repro-01).
 - **DoD:** C001-DOD-017, C001-DOD-021, C001-DOD-032, C001-DOD-033, C001-DOD-035, C001-DOD-036, DOD-G-05, DOD-G-06, DOD-G-07.
 
 ## Targets
@@ -44,7 +48,7 @@ than the implementer.
 | Kind | Target | Change |
 |---|---|---|
 | add | `docs/reviews/` › one review record per DoD item | Reviewer, date, scope, findings, outcome |
-| modify | `CHANGELOG.md` › first entry | SDK and CLI app, the session-reading functions and the CLI session additions included |
+| modify | `CHANGELOG.md` › first entry | SDK and CLI app, the session-reading functions and the CLI session additions included; a "Changed" item names the change of standard error since alpha.6: the session line at the end of line-based conversations and the resume display of `-c` and `-r` runs at a terminal in `text`, with standard output and the `json` and JSON-lines records unchanged (CR-96) |
 | modify | `docs/parity-notes.md` › final form | Reference versions, every Parity note of the requirements, every `@oracle` outcome (C001-T-096, C001-T-107, C001-T-108), the final evaluation result (C001-T-111, C001-T-112), ADR parity items (Grep `.gitignore` per the parity note of C001-REQ-0449; the process-tree residual risks of architecture §6.1 "Host machine resources" (Job Object assignment by suspended start, no residual risk on that point, C001-T-003 outcome); JSON Schema look-around and backreference rejection per the parity note of C001-REQ-0326; WebFetch `<meta charset>` not read per the parity note of C001-REQ-0632; mintty behaviour of C001-T-083; the macOS `Unknown` case rule accepted by P-01 in Q-macoscase-01 (architecture §6.1 "User files outside the project", C001-RISK-018); the Windows inherited "ignore Ctrl+C" caveat of C001-ADR-011 rule 8 and C001-RISK-028; the own HTML converter of C001-ADR-012 that replaced htmd (C001-T-005)) |
 
 ## Preconditions
@@ -69,5 +73,5 @@ than the implementer.
 ## Done when
 
 - [ ] Review records exist for C001-DOD-017, 021, 032, 033, 035 and 036
-- [ ] CHANGELOG and parity notes are complete (DOD-G-05, DOD-G-07), the CLI session additions and the CAP-09 parity row of C001-REQ-0931 to C001-REQ-0944 included
+- [ ] CHANGELOG and parity notes are complete (DOD-G-05, DOD-G-07), the CLI session additions with their change of standard error (CR-96) and the CAP-09 parity row of C001-REQ-0931 to C001-REQ-0944 included
 - [ ] Progress reported

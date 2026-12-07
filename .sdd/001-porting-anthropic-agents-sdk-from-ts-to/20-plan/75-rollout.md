@@ -188,19 +188,26 @@ dated checks (spec G2 065fd8e; scenario sweep 2026-12-06):
 - **CLI session additions (10-spec questions-log Rounds 48 to 51; C001-T-140 to C001-T-144):**
   alpha.7 is the first tag with the public SDK functions `list_sessions` and `recent_exchanges`
   and the CLI's `--list-sessions` flag, resume display and session line. The CHANGELOG entry of
-  C001-T-099 names them. They change no existing output: the resume display is written only with
-  `-c` or `-r` in the `text` format at a terminal, the session line only on standard error at the
-  end of a line-based conversation, and the listing only with its new flag; standard output of
-  every existing run kind and the `json` and JSON-lines records are unchanged. The session line
-  names only a session that `--resume` can open: a continued or resumed one, or a new one whose
-  transcript can be read back (Q-cliexitid-03). The new published
-  schema `schemas/v1/cli-session-list.schema.json` (C001-IF-016) is added by C001-T-142 and is
-  checked by the `metadata` job from its first commit. No migration: the functions read the
+  C001-T-099 names them. Standard output of every existing run kind and the `json` and JSON-lines
+  records are unchanged, and the listing writes only with its new flag. Standard error does change
+  against alpha.6 (critic CR-96): a line-based conversation whose session can be resumed now ends
+  with the session line, and a `-c` or `-r` run at a terminal in the `text` format now shows the
+  resume display before its first turn. A script that reads the last line of standard error, or
+  expects it empty, sees these new lines; the CHANGELOG entry names this as a change of standard
+  error. The session line names only a session that `--resume` can open: a continued or resumed
+  one, or a new one whose transcript can be read back (Q-cliexitid-03). The new published schema
+  `schemas/v1/cli-session-list.schema.json` (C001-IF-016) is added by step 1 of C001-T-142, the
+  first commit after G3 (`handoff.md`, rule "Schema copies"), and is checked by the `metadata`
+  job from that commit on. No migration: the functions read the
   session storage that alpha.5 and alpha.6 already write (C001-IF-009, C001-IF-010), so sessions
   created by earlier pre-releases are listed and shown.
-- **Windows test evidence (D-052, C001-T-139):** the milestone report names the 10 consecutive CI
-  runs (Q-cievidence-01, 20-plan questions-log Round 22) whose Windows legs were green, or the defect that names a cause outside the repository and
-  P-01's decision on it; from C001-T-139 on, both Windows test steps run with `--no-fail-fast`.
+- **Windows test evidence (D-052, C001-T-139):** the milestone report names the 10 counted runs on
+  C001-T-139's last commit, each as "run ID / attempt", whose Windows legs were green
+  (Q-cievidence-01, 20-plan questions-log Round 22; task file, "Counted runs"), and how D-052
+  closed: as fixed, with the named cause, or as "not reproduced" after 60 loop iterations without
+  a hang (Q-d052repro-01, Round 23). Or it names the defect that names a cause outside the
+  repository and P-01's decision on it. From C001-T-139 on, both Windows test steps run with
+  `--no-fail-fast`; a hang after D-052 closed reopens it with its hang report (C001-RISK-021).
 - **Defects:** D-052, D-053 (C001-T-093) and D-054 (C001-T-096) are closed before the tag; the
   D-054 record shows the C001-TS-01015 run with `max_tokens` 16 and without `thinking` on both
   sides (Q-d054-02).

@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-06T23:54:52.736Z",
+  "generated_at": "2026-12-07T01:12:06.376Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -5144,7 +5144,7 @@
       "id": "C001-M-01",
       "type": "M",
       "file": "20-plan/10-strategy.md",
-      "line": 106,
+      "line": 109,
       "title": "Foundation",
       "content_hash": "sha256:61ecea76f6980980bea0e44678572ef12c8a81d85d33f3367999f8a721d6b7d2"
     },
@@ -5152,7 +5152,7 @@
       "id": "C001-M-02",
       "type": "M",
       "file": "20-plan/10-strategy.md",
-      "line": 107,
+      "line": 110,
       "title": "Model client and agent loop",
       "content_hash": "sha256:4d1f4935ae57546a48cb6402f129b7e0370e5c30e14986d07779c67d4dfc85d3"
     },
@@ -5160,7 +5160,7 @@
       "id": "C001-M-03",
       "type": "M",
       "file": "20-plan/10-strategy.md",
-      "line": 108,
+      "line": 111,
       "title": "Permissions, settings and workspace trust",
       "content_hash": "sha256:18290bb0dea49298b4b7be8bec08742257e236a4e5eed814b6e39387ad8be45c"
     },
@@ -5168,7 +5168,7 @@
       "id": "C001-M-04",
       "type": "M",
       "file": "20-plan/10-strategy.md",
-      "line": 109,
+      "line": 112,
       "title": "Built-in tools",
       "content_hash": "sha256:42f7e9a2b6919949bff882c794676839c90eeb9d35acea4d00f850730822f03a"
     },
@@ -5176,7 +5176,7 @@
       "id": "C001-M-05",
       "type": "M",
       "file": "20-plan/10-strategy.md",
-      "line": 110,
+      "line": 113,
       "title": "Sessions, compaction and prompts",
       "content_hash": "sha256:ad8f35e3976f66b5f01600803fa929287ad1e81f1c62472561d88c280f75ce98"
     },
@@ -5184,7 +5184,7 @@
       "id": "C001-M-06",
       "type": "M",
       "file": "20-plan/10-strategy.md",
-      "line": 111,
+      "line": 114,
       "title": "CLI app",
       "content_hash": "sha256:02ccc6155553076e250161f0d285dd945eef05b1c8d4f8e17d0841e57d7f3e94"
     },
@@ -5192,9 +5192,9 @@
       "id": "C001-M-07",
       "type": "M",
       "file": "20-plan/10-strategy.md",
-      "line": 112,
+      "line": 115,
       "title": "Hardening, NFR evidence, CLI session additions and release readiness",
-      "content_hash": "sha256:77cf88587b703cb26458f71ffc9e92e23fac0ea71cf0aba6f582fcf9d47c09c2"
+      "content_hash": "sha256:f832480a5a94ae27918a2c059523045c0c665e0d513fb420980f3d894d56b866"
     },
     {
       "id": "C001-NFR-001",
@@ -5537,7 +5537,7 @@
       "id": "C001-RB-001",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 226,
+      "line": 233,
       "title": "A pre-release tag turns out to fail its milestone exit criterion (a CI job red on a platform, a scenario regressed)",
       "content_hash": "sha256:ab1f26d6a9b58f2160a07e993523ebd1c60ae21e2df2659d73f0ebf9b4e230c1"
     },
@@ -5545,7 +5545,7 @@
       "id": "C001-RB-002",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 227,
+      "line": 234,
       "title": "A check of C001-T-003, the C001-T-004 or C001-T-103 spike or the C001-T-005 gate fails after a crate was pinned",
       "content_hash": "sha256:afe9168ed01d526bcd2bb050719efb41ea00d4bb49a72fc17b2012e85d583531"
     },
@@ -5553,7 +5553,7 @@
       "id": "C001-RB-003",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 228,
+      "line": 235,
       "title": "P-01 rejects the revised spec or one of its items at the G3 re-approval or a later re-opening (G2 was approved again on 2026-11-29; C001-T-100)",
       "content_hash": "sha256:4515919212357e4f856ebea63e5b06b6c61b8515ea3461112ab5264d133be6d1"
     },
@@ -5561,7 +5561,7 @@
       "id": "C001-RB-004",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 229,
+      "line": 236,
       "title": "A RustSec advisory or licence problem appears on a pinned crate after a pre-release",
       "content_hash": "sha256:8a8d899137671226c39cf4d78e090b0ab33bb28cffdb14225d2cde388032fe0b"
     },
@@ -5569,7 +5569,7 @@
       "id": "C001-RB-005",
       "type": "RB",
       "file": "20-plan/75-rollout.md",
-      "line": 230,
+      "line": 237,
       "title": "A crate is published to crates.io by mistake (the guard was bypassed)",
       "content_hash": "sha256:db698a1fdc1ae44014160e1b74afba77133c17723ed4fda2ead0b07f93602cab"
     },
@@ -9611,7 +9611,7 @@
       "file": "20-plan/70-risks.md",
       "line": 34,
       "title": "The oracle and the evaluation cost API spend and operator time, need Claude Code CLI 2.1.332, and their runs are non-deterministic. Both sides bill the API key, so the spend of the C001-M-07 runs can use up the credit before the evaluation or its rework is done",
-      "content_hash": "sha256:db744ad5689502880791d28d80a4cb531c581cfb880f427d89e35b5e1ffe7796"
+      "content_hash": "sha256:eb6ab3f3053d0f2e1ffc4a9ae3ec07bf85fabedc50cb017d163ba3e872609884"
     },
     {
       "id": "C001-RISK-016",
@@ -9659,7 +9659,7 @@
       "file": "20-plan/70-risks.md",
       "line": 40,
       "title": "CI time and flakiness: the three-OS matrix, the job without Git Bash, 200 kill-injection runs, 10 000 property cases per input kind and 50 latency runs per variant slow pull requests or fail at random. It has happened on Windows: CLI tests driven through the pseudo-terminal harness hang now and then until their 90 s timeout (C001-TS-0823, C001-TS-1237; D-052), pass on a rerun, and stop the Windows test step before the later test binaries, whose Windows evidence is then missing from that run (for example C001-T-091's canary test)",
-      "content_hash": "sha256:ae72dab1c1efb3c996f7829c41729aaca7ef19d2b7a5a775064f6766f09b38f7"
+      "content_hash": "sha256:1f836773f5bf8b2838c893181d0e5135e34162cf4c79fce1b4073d0ea4fb6231"
     },
     {
       "id": "C001-RISK-022",
@@ -10682,7 +10682,7 @@
       "file": "20-plan/50-tasks/T-096-oracle-harness.md",
       "line": 1,
       "title": "Opt-in Claude Code oracle harness, workflow and the Grep golden run",
-      "content_hash": "sha256:5f8e004158bb24c7dacc6a4d1aaf5340b7e0aadb5580c0ec36fdbe21117de6f7",
+      "content_hash": "sha256:39189f95aced6187ee82a687457f61e37a2d872cf8dd98ea2f0c9e36a4edb684",
       "status": "in-progress"
     },
     {
@@ -10709,7 +10709,7 @@
       "file": "20-plan/50-tasks/T-099-release-reviews.md",
       "line": 1,
       "title": "Release review records, CHANGELOG and parity notes",
-      "content_hash": "sha256:00bbd74b27a170e7118c80e87bc4674e4342d7769497a409985df48beacaffec",
+      "content_hash": "sha256:8a943687e71d8d9ad10e5a96b24e9db332ef429273b313aedce8b720d6e3f979",
       "status": "todo"
     },
     {
@@ -11069,7 +11069,7 @@
       "file": "20-plan/50-tasks/T-139-windows-pty-hang-investigation.md",
       "line": 1,
       "title": "Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)",
-      "content_hash": "sha256:2bd75eb8b5229a971471ecab2922a84cf6d5350416049659af08cea1e30da739",
+      "content_hash": "sha256:9b47f04cda1721a74526ef01154a3219641239a6f9829a46133ff2a0216cda44",
       "status": "todo"
     },
     {
@@ -11096,7 +11096,7 @@
       "file": "20-plan/50-tasks/T-142-cli-list-sessions.md",
       "line": 1,
       "title": "CLI --list-sessions: the session list of a folder in text and JSON, without side effects",
-      "content_hash": "sha256:a3b05d638bc2171932b805b6ce5f8d51ef55cbc14a82f0ec0737b9a108b9e6bf",
+      "content_hash": "sha256:a60c9013840c16ecc31249b90bcc5dd800eebc2bef32bff61739ad5572d4a72a",
       "status": "todo"
     },
     {
@@ -11105,7 +11105,7 @@
       "file": "20-plan/50-tasks/T-143-cli-resume-display.md",
       "line": 1,
       "title": "CLI resume display: the resumed session's ID and its last three exchanges",
-      "content_hash": "sha256:2768f031026ed6cf6e76cd88cab47e55525e7112da5877e0f26703e15e94dc9d",
+      "content_hash": "sha256:7306ed1ba509da38acbde38bf90c4e85c07f36fa8bcd4a09430426a21ac6b7aa",
       "status": "todo"
     },
     {
@@ -11114,7 +11114,7 @@
       "file": "20-plan/50-tasks/T-144-cli-session-line.md",
       "line": 1,
       "title": "CLI session line: the ID of the session a conversation leaves, at every end",
-      "content_hash": "sha256:32fc030aad07c9648c8acffa81503add6210ea4d3de9f21ded2aff0e38ab2f01",
+      "content_hash": "sha256:d7fc7937f342f4498c4312ea5713a0b8dd00ae847a39c186efbddc6c33d283f0",
       "status": "todo"
     },
     {
@@ -11907,7 +11907,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 263,
       "title": "C001-TS-01015",
-      "content_hash": "sha256:dffcd50a2b608e0dd770757db58615fb00141c0e62545f0bbabe1c32fcf213c2"
+      "content_hash": "sha256:92c2d854e5f102a12b8b89b4c692631fa837ae40aa4e0ae4935cf9b69d4b88b9"
     },
     {
       "id": "C001-TC-100",
@@ -12059,7 +12059,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 288,
       "title": "C001-TS-0970",
-      "content_hash": "sha256:2ef138c76b1b145a9ea079cee7d493cc7e953671db525e9cc7e7b8aeefc95eaf"
+      "content_hash": "sha256:bc6b41fea4b0213dba842cd5d4db9c37158b8cc7ebaeef59895e82ae45c31cc8"
     },
     {
       "id": "C001-TC-120",
@@ -12067,7 +12067,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 289,
       "title": "C001-TS-1343",
-      "content_hash": "sha256:76b846de2c756afb939e3aea81072ac566a7befd1f357474d3723a7ee011e8eb"
+      "content_hash": "sha256:19bfe0bd716a1cec313e26d4b6647632c55caff1c1450cf8de16d41593740320"
     },
     {
       "id": "C001-TC-121",
@@ -12075,7 +12075,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 290,
       "title": "C001-TS-1356",
-      "content_hash": "sha256:a4dd3d22c16fd1ca106aef0efd88298b9336683b27ffcf72f965f14a572ace0c"
+      "content_hash": "sha256:8eb027ed2e47cb3d52d4a6bc920a600cf2c722733402d68e49fd20cbefe3fb10"
     },
     {
       "id": "C001-TC-122",
@@ -12083,7 +12083,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 291,
       "title": "C001-TS-1372",
-      "content_hash": "sha256:71fa4202991b9bc89b8f7f962dcd374f1c40e6c9cc53d4336eba7dd4a7302563"
+      "content_hash": "sha256:485e19a9ca06a4bb02a5beebdb409af6a55bbccdda26ac92927f1e63eeb4dba3"
     },
     {
       "id": "C001-TS-0401",
@@ -76864,6 +76864,11 @@
     },
     {
       "from": "C001-T-096",
+      "to": "C001-T-139",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-096",
       "to": "C001-TC-099",
       "relation": "references"
     },
@@ -86274,6 +86279,11 @@
     },
     {
       "from": "C001-T-139",
+      "to": "C001-T-096",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
       "to": "C001-T-137",
       "relation": "depends-on"
     },
@@ -87089,6 +87099,11 @@
     },
     {
       "from": "C001-T-142",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-142",
       "to": "C001-T-084",
       "relation": "depends-on"
     },
@@ -87124,7 +87139,17 @@
     },
     {
       "from": "C001-T-142",
-      "to": "C001-T-126",
+      "to": "C001-T-093",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-142",
+      "to": "C001-T-094",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-142",
+      "to": "C001-T-096",
       "relation": "references"
     },
     {
@@ -87266,6 +87291,11 @@
       "from": "C001-T-142",
       "to": "C001-TS-1362",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-142",
+      "to": "C001-TS-1363",
+      "relation": "references"
     },
     {
       "from": "C001-T-142",
@@ -96830,6 +96860,11 @@
     {
       "from": "C001-TC-121",
       "to": "C001-T-078",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-121",
+      "to": "C001-T-083",
       "relation": "references"
     },
     {

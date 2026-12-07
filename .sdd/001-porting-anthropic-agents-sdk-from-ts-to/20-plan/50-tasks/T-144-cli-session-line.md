@@ -76,7 +76,8 @@ and new sessions without a transcript write none.
   the end, then checks the empty `mock-api` request log, the absent transcript and the unchanged
   regular file.
 - **Windows check of C001-TS-1374 (C001-DOD-038):** C001-TS-1374 is `@unix`. On Windows the check
-  of its note runs as `#[cfg(windows)]` unit tests beside the code that ends a conversation, named
+  of its note runs as `#[cfg(windows)]` unit tests beside the code that ends a conversation (the
+  end routine of the Targets in `conversation.rs`), named
   with the prefix `win_restore_` like the checks of rule D-044 in `handoff.md`, in `win-gb`:
   standard error a writer capture, the terminal check of standard error injected, the console-mode
   query injected as succeeding with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set, a fresh run per end of
@@ -85,8 +86,9 @@ and new sessions without a transcript write none.
   check succeeds and the line is due.
 - **Size:** M: nine scenarios with 27 example rows (C001-TS-1381 and C001-TS-1383 add 3 each) and
   the Windows check, within the sizing rule of `10-strategy.md` §6. The code is one flag, one
-  read-back call, the session ID on the existing session trait and one write at the end paths that
-  C001-T-084, C001-T-087 and C001-T-088 built.
+  read-back call, the session ID on the existing session trait, a close on the `End::Failed`
+  paths and one end routine that takes over the error line and the restore that `main.rs` ›
+  `line_based` writes today and adds the session line (critic CR-91; M kept).
 - **DoD:** C001-DOD-012 (C001-TS-1383 drives the conversation code), C001-DOD-038.
 
 ## Targets
@@ -94,10 +96,11 @@ and new sessions without a transcript write none.
 | Kind | Target | Change |
 |---|---|---|
 | modify | `crates/oxigent-cli/src/conversation.rs` › session trait | The session ID added to the trait (`Client::session_id` in the `Client`-backed session); the existing test doubles return a fixed ID |
-| modify | `crates/oxigent-cli/src/conversation.rs` › conversation state and its ends | A flag set when the run continued or resumed the session; at `exit`, end of input and Ctrl+C at the input prompt, and at an SDK error after `Client::connect` (its `error:` line written first, exit 3), the end order of C001-IF-004 "Session line": close, then for a new session the read-back check (`oxigent::recent_exchanges` with the conversation's options, the session ID and limit 0), then the restore sequence when due, then `session <id>` when the session was continued or resumed or the check returned `Ok`, then exit. `#[cfg(test)]` tests `conversation_end_…` of the three rows of C001-TS-1383 |
-| modify | `crates/oxigent-cli/src/signals.rs` › termination during a conversation | A termination signal at the input prompt or while a turn runs cancels the query, runs the read-back check for a new session, writes the restore sequence when due, then the session line under the same condition, and exits 143 |
-| modify | `crates/oxigent-cli/src/terminal/mod.rs` › `write_restore` call at the end of a conversation | The restore sequence comes before the session line, never after it; `#[cfg(windows)]` tests `win_restore_session_line_…` of the Windows check of C001-TS-1374 |
-| add | `crates/oxigent-it/tests/cli_session_line.rs` › binary scenarios | Tests of C001-TS-1372, C001-TS-1373, C001-TS-1374 (`#[cfg(unix)]`), C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1379 and C001-TS-1381 through the binary; standard error captured to a file in the mixed mode where the scenario says so; `<ID>` of C001-TS-1372 read as the file name of the only transcript under `<home>/.oxigent`. Where `60-test-plan.md` gives a scenario another file, the test plan wins |
+| modify | `crates/oxigent-cli/src/conversation.rs` › `converse` | A flag set when the run continued or resumed the session, kept in the conversation state; the `End::Failed` paths (a failed `send` or a failed message stream) close the session before they return, as `exit`, end of input and Ctrl+C at the input prompt already do (step 1 of C001-IF-004 "Order at the end"; critic CR-91) |
+| modify | `crates/oxigent-cli/src/conversation.rs` › `terminate` | The termination path (a termination signal at the input prompt or while a turn runs, delivered by the `SignalSource` of `signals.rs`, which is not changed) keeps cancelling the session and draining its stream; it then hands over to the end routine below with the termination end (exit 143) |
+| add | `crates/oxigent-cli/src/conversation.rs` › end routine of a line-based conversation | One routine, beside `converse`, takes the `End` of `converse`, the session ID, the continued-or-resumed flag, the conversation's options and the writers, and writes the end in the order of C001-IF-004 "Session line": the `error:` line of an SDK error (`End::Failed`, exit 3) first; then for a new session the read-back check (`oxigent::recent_exchanges` with the conversation's options, the session ID and limit 0); then the restore sequence when due (`terminal::write_restore`); then `session <id>` as the last line, at the five ends that C001-IF-004 names, when the session was continued or resumed or the check returned `Ok`; and returns the exit status (0, 3 or 143; `End::NoResult` keeps its error line and status as built). `#[cfg(test)]` tests `conversation_end_…` of the three rows of C001-TS-1383 drive `converse` and this routine with the session double; `#[cfg(windows)]` tests `win_restore_session_line_…` of the Windows check of C001-TS-1374 sit beside it, as `conversation.rs` › `win_restore_tests` and `main.rs` › `win_restore_tests` do |
+| modify | `crates/oxigent-cli/src/main.rs` › `line_based` | Today it writes the error line, the exit status and the restore itself after `converse` returns (the caller of `terminal::write_restore` at the end of a conversation). It now keeps a copy of the options taken before `conversation::ClientSession::connect` and the continued-or-resumed flag, and hands the `End` of `converse` to the end routine above, whose status it returns. A failed start (the error of `with_handlers` or of the connect, before `converse` runs) stays as built: its error line, exit 3 and the restore when due, with no read-back check and no session line (C001-TS-1376) |
+| add | `crates/oxigent-it/tests/cli_session_line.rs` › binary scenarios | Tests of C001-TS-1372, C001-TS-1373, C001-TS-1374 (`#[cfg(unix)]`), C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1379 and C001-TS-1381 through the binary; standard error captured to a file in the first mixed mode of C001-T-143 where the scenario says so; every terminal run that reads standard output (C001-TS-1373 among them) in the `pty` capture mode of C001-T-083 or in the first mixed mode, both of which capture standard output apart (CR-92); `<ID>` of C001-TS-1372 read as the file name of the only transcript under `<home>/.oxigent`. Where `60-test-plan.md` gives a scenario another file, the test plan wins |
 | modify | done CLI tests of C001-TC-079 to C001-TC-090 (`crates/oxigent-it/tests/cli_*.rs`) | Test-only updates where a line-based conversation whose session has a transcript now ends with the session line (a check of an empty standard error or of its last line), each named in the task report (`60-test-plan.md` §11 item 83, "Regression of done CLI tests") |
 
 ## Preconditions
@@ -113,10 +116,13 @@ and new sessions without a transcript write none.
    tests first; record which fail.
 2. Add the session ID to the session trait and the "continued or resumed" flag to the
    conversation state.
-3. Add the read-back check and the end order to the four ends of the conversation code (`exit`,
-   end of input, Ctrl+C at the input prompt, SDK error after the start) and to the termination
-   path, so that each end of C001-TS-1372 writes the line exactly once, as the last line, and an
-   SDK error writes its error line before it (C001-TS-1383).
+3. Close the session on the `End::Failed` paths of `converse`, build the end routine (error line,
+   read-back check, restore, session line last, exit status) beside `converse`, and make
+   `main.rs` › `line_based` and the termination path (`terminate`) hand every end to it instead of
+   writing the error line and the restore themselves: the four ends of the conversation code
+   (`exit`, end of input, Ctrl+C at the input prompt, SDK error after the start) and the
+   termination. Each end of C001-TS-1372 then writes the line exactly once, as the last line, and
+   an SDK error writes its error line before it (C001-TS-1383).
 4. Check the runs that must stay silent: single-turn runs (text, `json`, interrupted with 130,
    terminated with 143), the listing (C001-TS-1377), a failed start (C001-TS-1376), a new
    conversation that ends before a first message, white-space line included (C001-TS-1379), a new

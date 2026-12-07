@@ -72,7 +72,11 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
   pseudo-terminal with standard error captured to a file, and standard input a pipe with standard
   error on the pseudo-terminal (rows 3 and 4 of C001-TS-1354; C001-T-144 uses the first); and a
   preflight self-test in `cli_harness.rs` that reports per platform whether the child sees standard
-  input as a terminal and standard error as none, and the reverse. If the ConPTY mode cannot give a
+  input as a terminal and standard error as none, and the reverse. Both mixed modes capture
+  standard output apart, and the terminal runs that read standard output (C001-TS-1345, rows 1
+  and 2 of C001-TS-1354, C001-TS-1355) use the `pty` capture mode of C001-T-083 (critic CR-92):
+  on Windows the terminal transcript holds ConPTY's own sequences and no line ends (D-045), so
+  "OK\n" cannot be read from it. If the ConPTY mode cannot give a
   mixed mode on Windows, this task raises a defect on the scenarios concerned before it is reported
   done, as C001-T-083 did with its probe. It also adds a `mock-api` hold step (a response held until
   the test releases it) if the script DSL has none by then; C001-TS-1345 and row 5 of C001-TS-1372
@@ -94,11 +98,12 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
 | Kind | Target | Change |
 |---|---|---|
 | add | `crates/oxigent-cli/src/resume.rs` › display module | Writes the display when `-c` or `-r` is given, the format is `text` and a terminal is attached: calls `oxigent::recent_exchanges` with limit 3 and the ID of `Client::session_id`; writes `resumed session <id>`, then per exchange the prompt lines (`  user: `), one tool line per call (`  tool: <name> <input>`, compact JSON with the keys of every object sorted at every depth, cut to 80 Unicode scalar values with `...`), the reply lines (`  model: `); splits at line feeds and drops a carriage return right before one; writes an empty line as the prefix alone; escapes after the split and the cut; on an error writes `warning: cannot show the last exchanges: <Display text> (<code>)` (ERR-CLI-010) after the first line and returns without changing the exit status. `#[cfg(test)]` tests of the four capture scenarios (C001-TS-1351 as nine tests) and module tests of the key sort (nested objects with keys out of order), the cut, the split and the escape order; the transcript-writing helper of the test module |
-| modify | `crates/oxigent-cli/src/main.rs` and `crates/oxigent-cli/src/conversation.rs` › start of a run | The display runs after `Client::connect` has succeeded (after the start's warnings and any trust prompt) and before the first turn is sent or the first input line is read, in single-turn runs, `-i PROMPT` and line-based conversations; a failed start writes none |
-| modify | `crates/oxigent-it/src/cli/harness.rs` and `crates/oxigent-it/src/cli/pty.rs` › stream modes | The two mixed modes of the `pty` row; standard error captured to a file in the first, standard input a pipe in the second |
+| modify | `crates/oxigent-cli/src/run.rs` › `single_turn` | Single-turn runs: the display runs between `Client::connect` and `client.send` (after the start's warnings and any trust prompt), so before the first turn is sent; `single_turn` keeps the options it needs for `recent_exchanges` (a copy taken before `Client::connect` consumes them) and receives the display inputs (the `-c` or `-r` flag, the format and the terminal check of standard error) from `main.rs` › `single_turn`; a failed connect writes none (critic CR-91) |
+| modify | `crates/oxigent-cli/src/main.rs` › `single_turn`, `line_based` | `single_turn` passes the display inputs to `run.rs` › `single_turn`. `line_based` (line-based conversations and `-i PROMPT`) runs the display after `conversation::ClientSession::connect` has succeeded and before `conversation::converse` sends the first turn or reads the first input line, with a copy of the options taken before the connect; a failed start writes none |
+| modify | `crates/oxigent-it/src/cli/harness.rs` and `crates/oxigent-it/src/cli/pty.rs` › stream modes | The two mixed modes of the `pty` row; standard error captured to a file in the first, standard input a pipe in the second. Both capture standard output apart, as the `pty` capture mode of C001-T-083 does, so standard output is never the terminal transcript (critic CR-92) |
 | modify | `crates/oxigent-it/tests/cli_harness.rs` › preflight of the mixed modes | One self-test per mixed mode that reports what the child sees on standard input and standard error, per platform |
 | modify | `crates/oxigent-it/src/mock_api/mod.rs` › hold step | Only if the script DSL has none: a response held until the test releases it, and the request log showing it held |
-| add | `crates/oxigent-it/tests/cli_resume_display.rs` › binary scenarios | Tests of C001-TS-1338, C001-TS-1343, C001-TS-1344, C001-TS-1349 and C001-TS-1350 under `#[cfg(unix)]`, and of C001-TS-1345 to C001-TS-1348, C001-TS-1354 and C001-TS-1355 on the three platforms, through the binary, the terminal opened at 200 columns; C001-TS-1345 holds the mock's answer until the display is complete; rows 3 and 4 of C001-TS-1354 in the mixed modes. Where `60-test-plan.md` gives a scenario another file, the test plan wins |
+| add | `crates/oxigent-it/tests/cli_resume_display.rs` › binary scenarios | Tests of C001-TS-1338, C001-TS-1343, C001-TS-1344, C001-TS-1349 and C001-TS-1350 under `#[cfg(unix)]`, and of C001-TS-1345 to C001-TS-1348, C001-TS-1354 and C001-TS-1355 on the three platforms, through the binary, the terminal opened at 200 columns; C001-TS-1345 holds the mock's answer until the display is complete; rows 3 and 4 of C001-TS-1354 in the mixed modes; the terminal runs that read standard output (C001-TS-1345, rows 1 and 2 of C001-TS-1354, C001-TS-1355) in the `pty` capture mode of C001-T-083, standard output captured apart (CR-92). Where `60-test-plan.md` gives a scenario another file, the test plan wins |
 | modify | done CLI tests of C001-TC-079 to C001-TC-090 (`crates/oxigent-it/tests/cli_*.rs`) | Test-only updates where a continued or resumed session at a terminal in the `text` format now shows the resume display, each named in the task report (`60-test-plan.md` §11 item 83, "Regression of done CLI tests") |
 
 ## Preconditions
@@ -117,7 +122,9 @@ a terminal write nothing extra. When the exchanges cannot be read, the app warns
 3. Build the display module and its module tests (the key sort at every depth, the 80-character
    cut by Unicode scalar values and before the escape, the CR-before-LF drop, empty lines, the
    failure warning).
-4. Wire it into the start of every run kind at the point C001-IF-004 "Resume display" names, and
+4. Wire it into the start of every run kind at the point C001-IF-004 "Resume display" names
+   (`run.rs` › `single_turn` between the connect and the send; `main.rs` › `line_based` between
+   the connect and `converse`), and
    check that a JSON format, piped standard input or redirected standard error write nothing
    (C001-TS-1354) and that a failed continue writes nothing (C001-TS-1346).
 5. Run C001-TS-1355 with the trust question fixing the order of the two reads (no timing), and

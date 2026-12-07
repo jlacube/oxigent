@@ -564,3 +564,18 @@ Planner question on C001-T-139.
 - **Sources:** D-052, Q-d052-01, C001-T-139
 - **Answer:** 10 runs (Recommended)
 - **Extracted instructions:** none
+
+## Round 23 — 2026-12-07
+
+Plan critic question (CR-89).
+
+### Q-d052repro-01 — If the Windows CLI hang does not reproduce in C001-T-139's 60 loop iterations, how does C001-T-139 end and what happens to D-052?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** neither Done-when branch, the C001-M-07 exit nor the alpha.7 Windows evidence check can be met in that case (CR-89).
+- **Options:**
+  1. Done, close as not reproduced (Recommended) — done with the hang report, --no-fail-fast and 10 consecutive green Windows runs on its last commit; D-052 closes as not reproduced; a later hang reopens it with its report (C001-RISK-021 trigger).
+  2. Blocked, P-01 decides then — no defect closes without a cause; M-07 exit and alpha.7 wait.
+  3. Done, D-052 stays open — closed or waived at the implementation gate; needs a waiver path.
+- **Sources:** C001-T-139, D-052, Q-cievidence-01, C001-M-07
+- **Answer:** Done, close as not reproduced (Recommended)
+- **Extracted instructions:** none

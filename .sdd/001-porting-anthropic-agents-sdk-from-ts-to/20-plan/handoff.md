@@ -63,9 +63,13 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   The revisions for D-012, D-013 and D-019 to D-037 and for D-038 to D-041 change no schema
   file, so C001-T-133 to C001-T-135 copy none. The revision for the CLI session additions (10-spec
   questions-log Rounds 48 to 51) adds `cli-session-list.schema.json` (C001-IF-016); C001-T-142
-  copies it in its step 1, committed alone right after the revised spec, before any other commit
-  (rule "CLI session additions"). The copy lands in the first pull request after the revised spec is
-  committed, because the `metadata` job of every pull request fails until it does.
+  copies it in its step 1. The revised spec is committed (9da6ea8), so the `metadata` job fails
+  until the copy lands. Step 1 is therefore committed alone, with C001-T-142's ID, as the first
+  commit on the branch after G3 approves this plan revision, before any other commit (C001-T-093,
+  C001-T-094 and C001-T-096 included), and lands in the next pull request. It is the one
+  exception to the list order (critic CR-90): C001-T-139, C001-T-140 and C001-T-141 are not done
+  then, so C001-T-142 stays `todo` after step 1 and is reported `in-progress` only when its step 2
+  starts, in list order; its `done` report names the step 1 commit (rule "CLI session additions").
 - **Confirmed assumptions.** P-01 confirmed all 26 former `[ASSUMPTION: …]` markers as written
   (Q-assumptions-01, 10-spec questions-log Round 12). Implement each exactly as the spec states. If a
   test, an `@oracle` run or the code shows that one cannot hold, raise a defect against the
@@ -241,7 +245,12 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   error on the pseudo-terminal, standard output captured apart, on the three platforms; critic
   CR-53): C001-TS-1205, C001-TS-1208 and C001-TS-1216 (C001-T-084), C001-TS-1224 (C001-T-085),
   C001-TS-1258 and C001-TS-1321 (C001-T-087; C001-TS-1321 on Linux and macOS only, `@unix`,
-  critic CR-56) and the interrupted JSON-lines run (C001-T-088). **State on
+  critic CR-56), the interrupted JSON-lines run (C001-T-088), and for the CLI session additions
+  (critic CR-92) C001-TS-1337, C001-TS-1363 and C001-TS-1365 (C001-T-142), C001-TS-1345, rows 1
+  and 2 of C001-TS-1354 and C001-TS-1355 (C001-T-143) and every terminal run of C001-T-144 that
+  reads standard output. The two mixed modes that C001-T-143 adds (standard error captured to a
+  file; standard input a pipe) also capture standard output apart: rows 3 and 4 of C001-TS-1354
+  (C001-T-143), C001-TS-1373 and C001-TS-1381 (C001-T-144). **State on
   2026-12-05:** C001-T-083 is done (a2a3d48, CI 47557241085 green) with its ConPTY probe recorded,
   and D-044 is closed. Probe part (a) passed, so the runs above follow their wording; part (b)
   raised D-045 (next rule). The architect may record the ConPTY fact under C001-ADR-011
@@ -374,10 +383,11 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
      harness on Windows. The `--list-sessions` route of C001-T-142 branches off before `main`
      reads standard input (task file, "Listing route");
   3. **Schema copy first:** C001-T-142 step 1 copies `cli-session-list.schema.json` into
-     `schemas/v1/` and is committed alone, with the task ID, right after the revised spec is
-     committed, before any other commit on the branch (C001-T-093 and C001-T-094 included),
-     because the `metadata` job fails until the copy exists (rule "Schema copies"). The rest of
-     C001-T-142 follows in list order;
+     `schemas/v1/` and is committed alone, with the task ID, as the first commit on the branch
+     after G3 approves this plan revision, before any other commit (C001-T-093, C001-T-094 and
+     C001-T-096 included), because the `metadata` job fails until the copy exists (rule "Schema
+     copies"). C001-T-142 stays `todo` after that commit; the rest of it, from step 2 on, follows
+     in list order and is reported `in-progress` then;
   4. **Test seams the scenarios leave to the plan:** the resume-display capture (C001-TS-1339,
      C001-TS-1351 to C001-TS-1353), C001-TS-1371 and C001-TS-1383 run as `#[cfg(test)]` unit tests
      of the CLI's `resume.rs`, `sessions.rs` and `conversation.rs` (`conversation_end_` tests on a
@@ -403,20 +413,45 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
     `nfr007_modes` check (22a7c32, CI 47700308703) is the test-first evidence. **Closing rule:**
     the conductor closes D-053 when C001-T-093 is done.
   - **D-052** (Q-d052-01, "Investigation task"): C001-T-139 comes right after C001-T-093 and
-    C001-T-094, which are already started, and before every other open C001-M-07 task. It makes a
-    hanging CLI test leave a report (transcript, process state, harness actions, mock requests),
-    adds `--no-fail-fast` to both Windows test steps of `ci.yml`, finds and fixes the cause, and
-    is done after 10 consecutive CI runs with green Windows legs (Q-cievidence-01, 20-plan
-    questions-log Round 22, "10 runs"), or when a defect names a cause
-    outside the repository. Until it is done, a hang seen in another task's CI run is added to
-    D-052 with its run ID, and the test is not marked ignored. **Closing rule:** the conductor closes D-052 when C001-T-139 is done.
+    C001-T-094, which are already started, and before every other open C001-M-07 task except
+    C001-T-096 (next point). It makes a hanging CLI test leave a report on every timeout path
+    (transcript, process state, harness actions, mock requests), adds `--no-fail-fast` to both
+    Windows test steps of `ci.yml`, and tries to reproduce the hang in 60 loop iterations. It is
+    done in one of three ways:
+    - the cause is named and fixed, and 10 counted runs in a row on the task's last commit have
+      both Windows legs green (Q-cievidence-01, 20-plan questions-log Round 22, "10 runs");
+    - the hang did not reproduce in the 60 iterations, and 10 counted runs in a row on the task's
+      last commit have both Windows legs green (Q-d052repro-01, Round 23, "Done, close as not
+      reproduced");
+    - a defect names a cause outside the repository, and P-01 decides how CI treats it.
+
+    A counted run is one attempt of `ci` on the task's last commit, started after the previous
+    one ended and recorded as "run ID / attempt"; a hang or any other red Windows leg resets the
+    count (task file, "Counted runs"). Until the task is done, a hang seen in another task's CI
+    run is added to D-052 with its run ID, and the test is not marked ignored. **Closing rule:**
+    the conductor closes D-052 when C001-T-139 is done: as fixed when the cause was named and
+    fixed, as "not reproduced" when the 60 iterations gave no hang. A CLI test that reaches its
+    harness timeout after that reopens D-052 (`sdd defect reopen`) with its hang report (trigger of
+    C001-RISK-021), and P-01 decides the next step.
+  - **C001-T-096 and C001-T-139 (critic CR-90):** C001-T-096 is started. Commit edd6dfe built the
+    runner, the spend ceiling and ledger, the gateway's forwarding and canned-response modes, the
+    approval probe, the Grep golden comparison and the `oracle` workflow; its task file has a
+    state note with what remains (the D-054 rewrite mode, the runner checks, the driver of
+    C001-TS-01015 without `blocked_by` and without its oracle-only `CLAUDE_CODE_MAX_OUTPUT_TOKENS`,
+    and the operator runs). That work and the operator runs use the real API and the operator,
+    not the Windows test step, so C001-T-096 does not wait for C001-T-139: it may finish before or
+    after it. Its place in the list below, after C001-T-139 and C001-T-095, is not a wait; it
+    stays before C001-T-107 and C001-T-108, which depend on it.
   - **D-054** (10-spec Q-d054-01, "Gateway caps it"): C001-T-096 adds a rewrite mode to the
     recording gateway that sets `max_tokens` to the driver's cap in every model request of both
     sides, and the driver of C001-TS-01015 sets 16. In that mode the gateway also removes the
-    `thinking` parameter on both sides, and a side without a `max_tokens` response is
-    "precondition not reached" (10-spec Q-d054-02, Round 52, "Gateway drops thinking"; critic
-    CR-130). **Closing rule:** the conductor closes D-054 when that driver has run with the cap
-    and its outcome is recorded.
+    `thinking` parameter on both sides, and a side whose prompt request (the request whose last
+    user message is the scenario's prompt) gets no `max_tokens` response is "precondition not
+    reached" (10-spec Q-d054-02, Round 52, "Gateway drops thinking"; critic CR-130, CR-93). A
+    model request forwarded without the cap or with `thinking` is a harness failure: the run stops,
+    no outcome is recorded, and the fault is fixed before the driver runs again. **Closing rule:**
+    the conductor closes D-054 when that driver has run with the cap and its outcome is recorded;
+    a run that stopped on a harness failure does not count.
 - **Open spec minors.** The spec critic left minors CR-36 (scenario part) and CR-37 to CR-42 open
   (`10-spec/90-critic-report.md`). C001-T-052, C001-T-122, C001-T-064 and C001-T-123 state the
   reading of C001-IF-012 §9 and §10 they implement; none of them decides a point the spec leaves
@@ -458,7 +493,10 @@ extending tasks of that milestone done.
 
 ## Ordered task list
 
-Every task once, in dependency order (no task before a task it depends on).
+Every task once, in dependency order (no task before a task it depends on). One commit runs out of
+this order: step 1 of C001-T-142, the schema copy, is the first commit after G3 approves the plan
+revision of the CLI session additions, while C001-T-142 stays `todo` (rule "Schema copies").
+C001-T-096 may finish before or after C001-T-139 (rule "Defects D-052, D-053 and D-054").
 
 1. C001-T-001 — Create the Cargo workspace, crate layout and repository conventions — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-001-workspace-skeleton.md`
 2. C001-T-002 — Set up the pull-request CI pipeline and quality gates on Linux, macOS and Windows — `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/20-plan/50-tasks/T-002-ci-pipeline.md`

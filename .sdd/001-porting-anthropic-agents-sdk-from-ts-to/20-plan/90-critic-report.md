@@ -4,9 +4,68 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-138, C001-T-090, C001-T-093, C001-T-096, C001-T-097, C001-T-101, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-102, C001-T-105, C001-T-065, C001-T-069, C001-T-051, C001-T-063, C001-T-137, C001-TC-051, C001-TC-064, C001-TC-070, C001-TC-092, C001-TC-096, C001-TC-099, C001-TC-100, C001-TS-0506, C001-TS-0508, C001-TS-0631, C001-TS-0906, C001-TS-02001, C001-REQ-0503, C001-REQ-0504, C001-REQ-0616, C001-NFR-002, C001-NFR-008, C001-DOD-006, C001-DOD-014, C001-DOD-015, C001-DOD-023, C001-COMP-014, C001-RISK-021, C001-RB-001, C001-M-06, C001-M-07]
+reviewed_ids: [C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144, C001-T-093, C001-T-096, C001-T-098, C001-T-099, C001-T-101, C001-TC-095, C001-TC-099, C001-TC-117, C001-TC-118, C001-TC-119, C001-TC-120, C001-TC-121, C001-TC-122, C001-TS-01015, C001-TS-0823, C001-TS-1237, C001-TS-0837, C001-TS-0911, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-0107, C001-REQ-0819, C001-REQ-0907, C001-REQ-1215, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-NFR-007, C001-NFR-011, C001-NFR-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-022, C001-DOD-026, C001-DOD-030, C001-DOD-038, C001-COMP-001, C001-COMP-007, C001-COMP-012, C001-COMP-014, C001-COMP-015, C001-RISK-011, C001-RISK-015, C001-RISK-016, C001-RISK-021, C001-RISK-027, C001-RISK-030, C001-RISK-033, C001-RISK-034, C001-M-07, C001-RB-001]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — CLI session additions, D-052, D-053, D-054 (2026-12-07)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool); scope, checks, findings and wording are the critic's, condensed; statuses and the post-fix check are the conductor's.*
+
+**Scope.** Focused re-review of the 20-plan revision: new C001-T-139 to C001-T-144; changed C001-T-093 (D-053), C001-T-096 (D-054), C001-T-098, C001-T-099, C001-T-101; `60-test-plan.md` §1, §2, §4.7, §4.8 (C001-TC-117 to 122), §5, §7, §8, §11, §12; strategy, work breakdown, risks, rollout, observability, hand-off, index. Decisions: 10-spec Rounds 48–52; 20-plan Rounds 21–23. Code and workflows read as built, `git show edd6dfe`.
+
+**Checks run (critic).** Lint 0/0/0; trace TR-06 490/490, TR-07 144/144, TR-08 1089/1089, acyclic. Counts 144 tasks (18 S, 59 M, 67 L), 202 person-days; critical path recomputed 44.5 days. Placement: every Needs entry of C001-TC-117 to 122 resolves in the owning task's closure. C001-T-142 route (`main.rs:61-69`, `:70-83`, `:114`) as built. CR-128 Windows split consistent. `nix` 0.32 pinned, `inotify` feature via the "to verify" rule, no new crate. D-053 Targets, test-first record (22a7c32, CI 47700308703) and closing rule agree.
+
+**Post-fix check (conductor).** P-01 Q-d052repro-01 "Done, close as not reproduced" (Round 23) applied. `sdd lint 001 --phase 20-plan` 0/0/0; `sdd trace 001` TR-06 490/490, TR-07 144/144, TR-08 1089/1089, acyclic; no edge or estimate changed; critical path 44.5 days.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 3 | 4 |
+
+### CR-89 — The 10-run Done-when of C001-T-139 could not be decided, and its no-reproduction path reached no done state
+- **Severity:** major · **Refs:** C001-T-139, C001-M-07, C001-NFR-015, C001-DOD-030, C001-RISK-021
+- **Evidence:** `T-139…:43-44`, `:93-95`, `:102-104`, `:122`; `10-strategy.md:112`; `75-rollout.md:201-203`; reruns keep their run ID (`change.md:67`); `ci.yml:26-28` cancels runs of the same ref.
+- **Status:** resolved — "Counted runs" rule (one `ci` attempt on the last commit, both Windows legs green, "run ID / attempt"; a hang or any other red Windows leg resets; a cancelled attempt neither counts nor resets; later commits restart the count); "Hang not reproduced" rule per Q-d052repro-01; three-branch Done-when aligned in §3, §4.6, rollout, C001-RISK-021 and the D-052 closing rule; test plan §8 aligned (item 87).
+
+### CR-90 — Order statements ignored that C001-T-096 is in progress; C001-T-142 step 1 ran before its preconditions
+- **Severity:** major · **Refs:** C001-T-139, C001-T-096, C001-T-142, C001-T-093, C001-T-094, C001-M-07
+- **Evidence:** `handoff.md:405-406`, `10-strategy.md:62`, `:93`; `T-096…:8`, `:128`; edd6dfe, be1f54f; `handoff.md:377-379`, `:461`; `T-142…:105-107`.
+- **Status:** resolved — C001-T-096 named as started (edd6dfe), independent of C001-T-139, in `handoff.md`, strategy §1/§2 and C001-T-139; state note in C001-T-096 with built Targets as "modify"; schema copy: the one allowed exception to the list rule — step 1 of C001-T-142 is the first commit after G3, C001-T-142 stays `todo` until step 2, its done report names that commit.
+
+### CR-91 — CLI Targets missed `main.rs` › `line_based` and `run.rs` › `single_turn`
+- **Severity:** major · **Refs:** C001-T-144, C001-T-143, C001-T-142, C001-TS-1374, C001-TS-1383, C001-TS-1345, C001-REQ-1268, C001-DOD-038
+- **Evidence:** `main.rs:217-218`, `:230`; `conversation.rs:208-209`, `:223-227`; `signals.rs:1-3`, `:25`; `run.rs:102-103`.
+- **Status:** resolved — C001-T-144 targets `main.rs` › `line_based`, `conversation.rs` › `converse` and `terminate`, and one end routine (error line, read-back check, restore, session line last, exit status); C001-T-143 targets `run.rs` › `single_turn` and `main.rs` (`Options` is `Clone`); C001-T-142 listing signals through `SignalSource` in `sessions.rs` or `main.rs`.
+
+### CR-92 — Terminal runs reading standard output did not name the capture mode
+- **Severity:** minor · **Status:** resolved — C001-TC-120 to 122 and the C001-T-142/143/144 Targets name the `pty` capture mode of C001-T-083; both mixed modes capture standard output apart; capture-mode list in `handoff.md` extended.
+
+### CR-93 — D-054 driver precondition and gateway-miss handling
+- **Severity:** minor · **Status:** resolved — precondition bound to each side's prompt request; a request forwarded without the cap or with `thinking` is a harness failure (run stops, no outcome, does not count for D-054); driver drops `blocked_by` and `oracle_env.CLAUDE_CODE_MAX_OUTPUT_TOKENS`; mirrored in C001-TC-099, C001-RISK-015 and `handoff.md`.
+
+### CR-94 — C001-T-139 Targets named a non-existent step and function, missed two waits
+- **Severity:** minor · **Status:** resolved — `run_filtered_tests.py nogitbash_ --workspace --no-fail-fast` (extra args passed before `--`); hang report on every timeout path (`pty.rs` › `wait_for`, `wait_for_line`, `wait_timeout`; `harness.rs` › `wait_for_stdout`, `wait_for_line`, `wait_for_stderr`, `wait`); three self-tests.
+
+### CR-95 — Test-plan rows lagged the task files
+- **Severity:** minor · **Status:** resolved — §2 `session-files` (`File::set_modified`, file modes, writer in the test module only), C001-TC-119 (`inotify` feature of the pinned `nix`), §7 both Windows steps and non-blocking child state, §8 C001-M-07 exit (item 87).
+
+### CR-96 — The alpha.7 rollout said the additions change no existing output
+- **Severity:** minor · **Status:** resolved — `75-rollout.md`: standard output and json/jsonl unchanged, standard error gains the session line and the resume display; C001-T-099 requires a CHANGELOG "Changed" item.
+
+### Rubric
+| Rubric | Item | Result |
+|---|---|---|
+| plan | P1 | pass: TR-06 490/490 |
+| plan | P2 | CR-89, CR-91, CR-94 |
+| plan | P3 | CR-90; otherwise pass: acyclic, 44.5 days |
+| plan | P4 | CR-92, CR-93, CR-95; TR-08 1089/1089 |
+| plan | P5 | pass: C001-RISK-034, 021, 027, 011, 015, 016, 030, 033 |
+| plan | P6 | CR-96, CR-89; C001-RB-001: pass |
+| plan | P7 | pass: no new crate |
+
+### G3 readiness
+CR-89 to CR-96 resolved; Q-d052repro-01 answered. No P-01 question open.
 
 ## Revision re-review — D-051 and Q-slownfr-01 (2026-12-06)
 
@@ -71,6 +130,8 @@ reviewed_ids: [C001-T-138, C001-T-090, C001-T-093, C001-T-096, C001-T-097, C001-
 
 ### G3 readiness
 CR-83 to CR-88 resolved. No P-01 question open.
+
+**Reviewed set of the D-051 re-review (2026-12-06).** The frontmatter now holds the set of the CLI session additions, D-052, D-053 and D-054 re-review, so this set is reproduced here: [C001-T-138, C001-T-090, C001-T-093, C001-T-096, C001-T-097, C001-T-101, C001-T-107, C001-T-108, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-102, C001-T-105, C001-T-065, C001-T-069, C001-T-051, C001-T-063, C001-T-137, C001-TC-051, C001-TC-064, C001-TC-070, C001-TC-092, C001-TC-096, C001-TC-099, C001-TC-100, C001-TS-0506, C001-TS-0508, C001-TS-0631, C001-TS-0906, C001-TS-02001, C001-REQ-0503, C001-REQ-0504, C001-REQ-0616, C001-NFR-002, C001-NFR-008, C001-DOD-006, C001-DOD-014, C001-DOD-015, C001-DOD-023, C001-COMP-014, C001-RISK-021, C001-RB-001, C001-M-06, C001-M-07]
 
 ## Revision re-review — scenario sweep (2026-12-06)
 
