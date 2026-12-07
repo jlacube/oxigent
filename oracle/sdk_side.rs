@@ -27,7 +27,9 @@ use serde_json::{Value, json};
 
 #[tokio::main]
 async fn main() {
-    let path = std::env::args().nth(1).expect("usage: oracle_sdk_side <request.json>");
+    let path = std::env::args()
+        .nth(1)
+        .expect("usage: oracle_sdk_side <request.json>");
     let request: Value =
         serde_json::from_str(&std::fs::read_to_string(&path).expect("request file")).expect("JSON");
     let text = |key: &str| request[key].as_str().map(str::to_owned);
@@ -84,7 +86,10 @@ async fn main() {
     let options = match builder.build() {
         Ok(options) => options,
         Err(e) => {
-            println!("{}", json!({"type": "error", "code": e.code(), "message": e.to_string()}));
+            println!(
+                "{}",
+                json!({"type": "error", "code": e.code(), "message": e.to_string()})
+            );
             std::process::exit(2);
         }
     };
