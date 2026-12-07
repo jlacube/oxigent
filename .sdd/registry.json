@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-07T21:10:57Z",
+  "generated_at": "2026-12-07T21:15:37Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -9,7 +9,7 @@
       "kind": "greenfield",
       "profile": "full",
       "status": "active",
-      "phase": "10-spec",
+      "phase": "20-plan",
       "phases": {
         "00-ideation": {
           "status": "approved",
@@ -24,7 +24,7 @@
           "approved_by": "Jerome LACUBE"
         },
         "20-plan": {
-          "status": "stale",
+          "status": "in-revision",
           "approved_hash": "sha256:2b16349ad74f76c15947625c24d09990cd48d3f283252a725aa1915f8efed046",
           "approved_at": "2026-12-07",
           "approved_by": "Jerome LACUBE"
@@ -567,9 +567,9 @@
           "summary": "NFR-007/REQ-0907 violated: the Bash tool's spilled output file gets mode 0644 under umask 0022 (oxigent-tools/src/bash/output.rs bounded() writes with std::fs::write instead of the owner-only SpillDir::write); found by nfr007_modes on Linux and macOS, CI 47700308703; TS-0911 in core passed only because it spills through a custom tool",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-06",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "Closing rule of handoff.md (Defects D-052, D-053 and D-054): the conductor closes D-053 when C001-T-093 is done. C001-T-093 done in 60e7d62 on run R ci 47906816674 / 1 and the nfr dispatch ci 47910300928 / 1 (nfr legs green on Linux, macOS, Windows); spill-mode fix a0fad27 (impl-0024).",
+          "closed_at": "2026-12-07"
         },
         {
           "id": "D-054",
@@ -617,9 +617,9 @@
           "summary": "C001-TS-1340 row 4 contradicts errors.md ERR-CLI-002: the scenario says that for --list-sessions --permission-mode bypassPermissions without the opt-in standard error names \"--permission-mode\", but the catalogue fixes the text as \"error: bypassPermissions needs --allow-bypass-permissions\" (the same for a run), which does not name --permission-mode; the other 21 T-142 scenarios pass (cli_list_sessions.rs, local Windows), the row fails as written and is neither skipped nor worked around",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-07",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "P-01 ruling Q-d058-01 'Fix the scenario row (Recommended)' (10-spec Round 55, cnd-0018): C001-TS-1340 row 4 expects --allow-bypass-permissions; spec approved at G2 2026-12-07 (7433d6b); test row fixed under C001-T-142 in 6f5a6e7; run R ci 47906816674 / 1 all green (impl-0021, impl-0022).",
+          "closed_at": "2026-12-07"
         },
         {
           "id": "D-059",
