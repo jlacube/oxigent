@@ -36,9 +36,13 @@ fn repo(home: &Path) -> PathBuf {
     home.join("repo")
 }
 
-/// The text of standard error at the terminal: sequences removed, carriage returns dropped.
+/// The text of standard error at the terminal: sequences removed, carriage returns dropped, and
+/// the terminal's echo of the harness's end of input (`^D` and two backspaces, macOS; ci
+/// 47914912770) removed, as it is input echo, not the app's output.
 fn err_text(out: &CliOutput) -> String {
-    strip_sequences(&out.terminal).replace('\r', "")
+    strip_sequences(&out.terminal)
+        .replace("^D\u{8}\u{8}", "")
+        .replace('\r', "")
 }
 
 /// A terminal run in the `pty` capture mode at 200 columns; `setup` writes the storage and
