@@ -3,6 +3,8 @@
 #![allow(dead_code)]
 
 pub mod calls;
+#[cfg(target_os = "linux")]
+pub mod lock_watch;
 
 use std::path::PathBuf;
 

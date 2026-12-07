@@ -86,5 +86,10 @@ rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pe
 rustls.workspace = true
 tokio-rustls.workspace = true
 
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+# The lock watch of C001-TS-0977 and C001-TS-1382 (C001-T-141): the safe `nix::sys::inotify`
+# module of the pinned nix; no crate added (docs/dependencies.md, C001-ADR-008 section).
+nix = { workspace = true, features = ["inotify"] }
+
 [lints]
 workspace = true

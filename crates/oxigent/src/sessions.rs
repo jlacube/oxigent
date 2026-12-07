@@ -66,10 +66,15 @@ pub struct RecordedToolCall {
     pub input: serde_json::Value,
 }
 
-/// The storage directory as a session start resolves it (C001-IF-010 §1): never created here.
-fn storage(options: &Options) -> Result<PathBuf, Error> {
+/// How the home directory is found: `std::env::home_dir` in production, a resolver that returns
+/// none in C001-TS-0974 (the seam of C001-TS-0948 in `start.rs`).
+type HomeResolver = fn() -> Option<PathBuf>;
+
+/// The storage directory as a session start resolves it (C001-IF-010 §1; ERR-STO-001 with the
+/// path `~/.oxigent` when no option is set and `home` finds none): never created here.
+fn storage(options: &Options, home: HomeResolver) -> Result<PathBuf, Error> {
     let o = &options.inner;
-    store::dir::resolve(o.storage_dir.as_deref()).map_err(|source| Error::Storage {
+    store::dir::resolve_with(o.storage_dir.as_deref(), home).map_err(|source| Error::Storage {
         path: o
             .storage_dir
             .clone()
@@ -116,8 +121,18 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> 
 ///
 /// A storage, project or `sessions/` directory that does not exist gives an empty list.
 pub async fn list_sessions(options: &Options) -> Result<Vec<SessionSummary>, Error> {
-    let storage = storage(options)?;
+    list_sessions_with(options, std::env::home_dir).await
+}
+
+/// [`list_sessions`] with the home directory found by `home`. The two start checks run in this
+/// order: the working directory (ERR-CFG-004), then the storage directory (ERR-STO-001); no other
+/// session-start check runs (C001-IF-001 §10, C001-REQ-0942).
+async fn list_sessions_with(
+    options: &Options,
+    home: HomeResolver,
+) -> Result<Vec<SessionSummary>, Error> {
     let canonical = canonical_cwd(options)?;
+    let storage = storage(options, home)?;
     let listed = blocking(move || reading::list_blocking(&storage, &canonical)).await;
     let diagnostics = match &options.inner.diagnostics {
         Some(sink) => Diagnostics::new(
@@ -170,8 +185,19 @@ pub async fn recent_exchanges(
     session_id: &SessionId,
     limit: usize,
 ) -> Result<Vec<Exchange>, Error> {
-    let storage = storage(options)?;
+    recent_exchanges_with(options, session_id, limit, std::env::home_dir).await
+}
+
+/// [`recent_exchanges`] with the home directory found by `home`; the start checks as in
+/// [`list_sessions_with`], so a gone working directory fails before the lookup (C001-TS-0975).
+async fn recent_exchanges_with(
+    options: &Options,
+    session_id: &SessionId,
+    limit: usize,
+    home: HomeResolver,
+) -> Result<Vec<Exchange>, Error> {
     let canonical = canonical_cwd(options)?;
+    let storage = storage(options, home)?;
     let id = *session_id;
     let read = blocking(
         move || match lookup::by_id_blocking(&storage, &canonical, id) {
@@ -204,4 +230,99 @@ pub async fn recent_exchanges(
             reply: e.reply,
         })
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
+
+    use std::path::Path;
+
+    use oxigent_core::store::record::{self, Origin, ResponseFacts};
+    use oxigent_protocol::{MessageId, Usage};
+    use serde_json::json;
+
+    use super::*;
+
+    const NO_HOME: fn() -> Option<PathBuf> = || None;
+
+    /// "/home/u/.oxigent" with the transcript of S1 (P1/R1) for "/work/proj" under `root`.
+    fn storage_with_s1(root: &Path) -> (PathBuf, PathBuf, SessionId) {
+        let (storage, proj) = (root.join("home/u/.oxigent"), root.join("work/proj"));
+        std::fs::create_dir_all(&proj).unwrap();
+        let canonical = store::key::canonical_path(&proj).unwrap();
+        let sessions = store::key::project_dir_blocking(&storage, &canonical)
+            .unwrap()
+            .join("sessions");
+        std::fs::create_dir_all(&sessions).unwrap();
+        let s1 = SessionId::new_random();
+        let facts = ResponseFacts {
+            api_message_id: "msg_1".into(),
+            model: "claude-opus-5-5".into(),
+            stop_reason: None,
+            usage: Usage::default(),
+        };
+        let mut bytes = record::line(&record::session_start(s1, &canonical));
+        bytes.extend(record::line(&record::message(
+            s1,
+            MessageId::new_random(),
+            Origin::Prompt,
+            &[json!({"type": "text", "text": "P1"})],
+            None,
+        )));
+        bytes.extend(record::line(&record::message(
+            s1,
+            MessageId::new_random(),
+            Origin::Response,
+            &[json!({"type": "text", "text": "R1"})],
+            Some(&facts),
+        )));
+        std::fs::write(sessions.join(format!("{s1}.jsonl")), bytes).unwrap();
+        (storage, proj, s1)
+    }
+
+    fn assert_no_home_storage_error(result: Result<(), Error>) {
+        match result {
+            Err(e @ Error::Storage { .. }) => {
+                assert_eq!(e.code(), "ERR-STO-001");
+                assert_eq!(e.to_string(), "cannot use ~/.oxigent: no home directory");
+                let Error::Storage { path, source } = e else {
+                    unreachable!()
+                };
+                assert_eq!(path, Path::new("~/.oxigent"));
+                assert_eq!(source.kind(), std::io::ErrorKind::NotFound);
+            }
+            other => panic!("the storage error expected: {other:?}"),
+        }
+    }
+
+    // C001-TS-0974 (@unit): the storage directory through the injected home resolver.
+    #[tokio::test]
+    async fn ts_0974_storage_directory_without_a_home_directory() {
+        let root = std::env::temp_dir().join(format!("oxigent-ts0974-{}", SessionId::new_random()));
+        let (storage, proj, s1) = storage_with_s1(&root);
+        // No option, no home: both functions fail with ERR-STO-001, never with SessionNotFound.
+        let no_option = Options::builder().cwd(&proj).build().unwrap();
+        assert_no_home_storage_error(list_sessions_with(&no_option, NO_HOME).await.map(|_| ()));
+        assert_no_home_storage_error(
+            recent_exchanges_with(&no_option, &s1, 3, NO_HOME)
+                .await
+                .map(|_| ()),
+        );
+        // Option set, no home: the option is used.
+        let with_option = Options::builder()
+            .cwd(&proj)
+            .storage_dir(&storage)
+            .build()
+            .unwrap();
+        let listed = list_sessions_with(&with_option, NO_HOME).await.unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].session_id, s1);
+        let read = recent_exchanges_with(&with_option, &s1, 3, NO_HOME)
+            .await
+            .unwrap();
+        assert_eq!(read.len(), 1);
+        assert_eq!(read[0].prompt, "P1");
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

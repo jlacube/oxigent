@@ -394,6 +394,68 @@ mod tests {
         assert!(!exchanges_blocking(&missing).unwrap_err().is_empty());
     }
 
+    /// Path, length, content and modification time of one entry.
+    type Entry = (PathBuf, u64, Option<Vec<u8>>, Option<SystemTime>);
+
+    /// Every entry under `dir`, sorted by path.
+    fn tree(dir: &Path) -> Vec<Entry> {
+        let mut out = Vec::new();
+        let mut stack = vec![dir.to_path_buf()];
+        while let Some(path) = stack.pop() {
+            let meta = fs::metadata(&path).unwrap();
+            if meta.is_dir() {
+                stack.extend(fs::read_dir(&path).unwrap().flatten().map(|e| e.path()));
+            }
+            let content = meta.is_file().then(|| fs::read(&path).unwrap());
+            out.push((path, meta.len(), content, meta.modified().ok()));
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0));
+        out
+    }
+
+    // C001-T-141: the reader opens files for reading only; no outcome changes the tree (no
+    // directory created, no lock file created or opened for writing, no cut line repaired).
+    #[test]
+    fn no_outcome_changes_the_directory_tree() {
+        let root =
+            std::env::temp_dir().join(format!("oxigent-reading-tree-{}", SessionId::new_random()));
+        let proj = root.join("proj");
+        fs::create_dir_all(&proj).unwrap();
+        let storage = root.join("store");
+        let canonical = crate::store::key::canonical_path(&proj).unwrap();
+        let sessions = crate::store::key::project_dir_blocking(&storage, &canonical)
+            .unwrap()
+            .join("sessions");
+        fs::create_dir_all(&sessions).unwrap();
+        let write = |name: &str, bytes: &[u8]| fs::write(sessions.join(name), bytes).unwrap();
+        let readable = SessionId::new_random();
+        write(
+            &format!("{readable}.jsonl"),
+            &bytes(&[prompt("P1"), response(json!([text("R1")]))]),
+        );
+        write(&format!("{readable}.lock"), b"");
+        let cut = SessionId::new_random();
+        let mut cut_bytes = bytes(&[prompt("P1")]);
+        cut_bytes.extend(br#"{"v": 1, "kind": "message""#);
+        write(&format!("{cut}.jsonl"), &cut_bytes);
+        let unreadable = SessionId::new_random();
+        let mut bad = bytes(&[]);
+        bad.extend(b"not json\n");
+        write(&format!("{unreadable}.jsonl"), &bad);
+        write(&format!("{}.jsonl", SessionId::new_random()), b"");
+        let before = tree(&root);
+        let listed = list_blocking(&storage, &canonical);
+        assert_eq!(listed.len(), 3, "{listed:?}");
+        for id in [readable, cut, unreadable] {
+            let _ = exchanges_blocking(&sessions.join(format!("{id}.jsonl")));
+        }
+        // A storage directory that does not exist stays absent.
+        assert!(list_blocking(&root.join("absent"), &canonical).is_empty());
+        assert_eq!(tree(&root), before);
+        assert!(!root.join("absent").exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
     #[test]
     fn an_empty_file_and_no_exchange_give_no_exchange() {
         assert!(exchanges(b"").unwrap().is_empty());

@@ -228,6 +228,71 @@ pub fn set_modified(path: &Path, at: SystemTime) {
         .expect("set the modification time");
 }
 
+/// One entry of a file-tree snapshot (C001-TS-0970, C001-TS-1366): access times are not kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TreeEntry {
+    /// The path.
+    pub path: PathBuf,
+    /// `"dir"`, `"file"` or `"other"`.
+    pub kind: &'static str,
+    /// The length from the metadata.
+    pub size: u64,
+    /// The bytes of a file; `None` for a directory.
+    pub content: Option<Vec<u8>>,
+    /// The modification time.
+    pub modified: Option<SystemTime>,
+    /// The file mode on Linux and macOS; `None` on Windows.
+    pub mode: Option<u32>,
+}
+
+/// Every file and directory under `root` (itself included), sorted by path: kind, size, content,
+/// modification time and, on Linux and macOS, file mode (C001-T-141, critic CR-129). Symbolic
+/// links are not followed.
+///
+/// # Panics
+///
+/// When an entry cannot be read.
+#[must_use]
+pub fn snapshot(root: &Path) -> Vec<TreeEntry> {
+    let mut entries = Vec::new();
+    collect(root, &mut entries);
+    entries.sort_by(|a, b| a.path.cmp(&b.path));
+    entries
+}
+
+fn collect(path: &Path, entries: &mut Vec<TreeEntry>) {
+    let meta = std::fs::symlink_metadata(path).expect("read the metadata");
+    let kind = if meta.is_dir() {
+        "dir"
+    } else if meta.is_file() {
+        "file"
+    } else {
+        "other"
+    };
+    #[cfg(unix)]
+    let mode = Some(std::os::unix::fs::PermissionsExt::mode(&meta.permissions()));
+    #[cfg(not(unix))]
+    let mode = None;
+    entries.push(TreeEntry {
+        path: path.to_path_buf(),
+        kind,
+        size: meta.len(),
+        content: meta
+            .is_file()
+            .then(|| std::fs::read(path).expect("read the file")),
+        modified: meta.modified().ok(),
+        mode,
+    });
+    if meta.is_dir() {
+        for entry in std::fs::read_dir(path)
+            .expect("list the directory")
+            .flatten()
+        {
+            collect(&entry.path(), entries);
+        }
+    }
+}
+
 /// The instant `year-month-day hour:minute:second` UTC, in whole seconds.
 ///
 /// # Panics
