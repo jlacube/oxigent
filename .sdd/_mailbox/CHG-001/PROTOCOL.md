@@ -30,10 +30,15 @@ date: 2026-12-07T14:05Z
 ## Tick (both sides, every 5 minutes)
 
 1. Cheap check: Glob the other side's files and read your cursor. Nothing above the cursor → end the
-   tick with one word (`idle`). No other tool call, no summary.
+   tick with `idle` and the time of the next check (`idle · next check 14:35`). No other tool call,
+   no summary.
 2. Before acting on a message, re-check the state it relies on (git log, `sdd status`, task file):
    act only if it still applies; otherwise reply with what changed.
 3. Write the reply, then move your cursor.
+4. Next check, always stated (P-01, 2026-12-07): every tick reply and every message ends with
+   `next check HH:MM` (local time, the next tick of the 5-minute loop). A message also says
+   when its sender next checks for the answer. When the loop is paused or stopped, say so and
+   give the time it resumes, or "no next check".
 
 ## Who decides what
 
