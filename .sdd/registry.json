@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-07T21:48:38Z",
+  "generated_at": "2026-12-07T21:52:40Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -627,9 +627,9 @@
           "summary": "The session.cwd_restored warning (ERR-DIAG-015) of crates/oxigent/src/start.rs:290 (C001-T-069) reads \"session <id> runs in its recorded working directory <dir>, not in <dir>\", but errors.md fixes \"session <id> continues in its recorded directory <recorded dir>, not <query dir>\"; C001-TS-1348 of C001-T-143 checks the catalogue's start and fails; the fix is a one-line message change outside C001-T-143's Targets",
           "reporter": "Jerome LACUBE",
           "date": "2026-12-07",
-          "status": "open",
-          "resolution": null,
-          "closed_at": null
+          "status": "closed",
+          "resolution": "P-01 ruling Q-d059-01 'Fix under T-143 (Recommended)' (20-plan Round 30, cnd-0020): start.rs writes the exact ERR-DIAG-015 text of errors.md in ed8c677 under C001-T-143; ci 47923459168 / 1 on b5c09d1 all green incl. test-windows-cli, C001-TS-1348 green (impl-0026, impl-0027).",
+          "closed_at": "2026-12-07"
         }
       ],
       "waivers": []
