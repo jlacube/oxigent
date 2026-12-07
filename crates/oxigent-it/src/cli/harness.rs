@@ -156,12 +156,23 @@ pub struct CliRun {
     test: String,
 }
 
-/// The name of the current test: the test thread's name, set by the test harness.
+/// The name of the current test: the test thread's name, set by the test harness. A run built on
+/// a runtime thread (`spawn_blocking` in most CLI tests) has no test name there; it gets
+/// `<thread>-<process id>-<n>`, so two hang reports of one job never share a file (d052-repro
+/// 47854825460: `tokio-rt-worker.txt`). The test's panic message, printed under the test's own
+/// name, names the report file.
 fn current_test() -> String {
-    std::thread::current()
-        .name()
-        .unwrap_or("unnamed-test")
-        .to_owned()
+    static UNNAMED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let thread = std::thread::current();
+    match thread.name() {
+        Some(name) if !name.starts_with("tokio-") && name != "main" => name.to_owned(),
+        other => format!(
+            "{}-{}-{}",
+            other.unwrap_or("unnamed"),
+            std::process::id(),
+            UNNAMED.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ),
+    }
 }
 
 /// The file of the run's home that receives standard output in the `pty` capture mode.
