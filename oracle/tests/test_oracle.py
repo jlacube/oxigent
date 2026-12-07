@@ -315,6 +315,20 @@ class RewriteModeTest(unittest.TestCase):
                 self.assertIsNone(why)
             else:
                 self.assertIn(expected, why)
+        # Claude Code sends its own <system-reminder> text blocks before the prompt in the same
+        # user message (oracle run 47808460005); the prompt is still that message's own block.
+        wrapped = {"method": "POST", "path": "/v1/messages?beta=true", "status": 200,
+                   "request_body": {"messages": [{"role": "user", "content": [
+                       {"type": "text", "text": "<system-reminder>\ncontext\n</system-reminder>"},
+                       {"type": "text", "text": prompt}]}]},
+                   "response_body": {"stop_reason": "max_tokens"}}
+        self.assertIsNone(runner.prompt_precondition([wrapped], prompt, "max_tokens"))
+        # A request whose text only contains the prompt inside a larger block is not one.
+        inside = json.loads(json.dumps(wrapped))
+        inside["request_body"]["messages"][0]["content"] = [
+            {"type": "text", "text": f"Please: {prompt}"}]
+        self.assertEqual(runner.prompt_precondition([inside], prompt, "max_tokens"),
+                         "no prompt request recorded")
         self.assertEqual(runner.prompt_precondition([], prompt, "max_tokens"),
                          "no prompt request recorded")
         self.assertIsNone(runner.prompt_precondition([], prompt, None))

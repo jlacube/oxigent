@@ -84,16 +84,17 @@ def forwarding_faults(records: list[dict[str, Any]], cap: int | None) -> list[st
     return faults
 
 
-def last_user_text(body: dict[str, Any]) -> str | None:
+def last_user_texts(body: dict[str, Any]) -> list[str]:
+    """The text blocks of the last user message, a string content as one block."""
     users = [m for m in body.get("messages", []) if m.get("role") == "user"]
     if not users:
-        return None
+        return []
     content = users[-1].get("content")
     if isinstance(content, str):
-        return content
+        return [content]
     if isinstance(content, list):
-        return "".join(b.get("text", "") for b in content if b.get("type") == "text")
-    return None
+        return [b.get("text", "") for b in content if b.get("type") == "text"]
+    return []
 
 
 def response_stop_reason(record: dict[str, Any]) -> str | None:
@@ -117,7 +118,10 @@ def response_stop_reason(record: dict[str, Any]) -> str | None:
 
 def prompt_precondition(records: list[dict[str, Any]], prompt: str, required: str | None) -> str | None:
     """Why the prompt request of a side misses the required stop reason, or None when it reaches
-    it (CR-130, CR-93): the last model request whose last user message is the prompt."""
+    it (CR-130, CR-93): the last model request whose last user message is the prompt. The
+    message is the prompt when one of its text blocks is the prompt: Claude Code puts its own
+    <system-reminder> blocks before the user's text in the same message (oracle run
+    47808460005)."""
     if required is None:
         return None
     from gateway import is_model_request  # noqa: PLC0415
@@ -126,7 +130,7 @@ def prompt_precondition(records: list[dict[str, Any]], prompt: str, required: st
         r for r in records
         if is_model_request(r.get("method", ""), r.get("path", ""))
         and isinstance(r.get("request_body"), dict)
-        and (last_user_text(r["request_body"]) or "").strip() == prompt.strip()
+        and prompt.strip() in (t.strip() for t in last_user_texts(r["request_body"]))
     ]
     if not prompt_requests:
         return "no prompt request recorded"
