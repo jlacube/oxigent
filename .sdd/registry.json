@@ -610,6 +610,16 @@
           "status": "open",
           "resolution": null,
           "closed_at": null
+        },
+        {
+          "id": "D-058",
+          "ref": "C001-T-142",
+          "summary": "C001-TS-1340 row 4 contradicts errors.md ERR-CLI-002: the scenario says that for --list-sessions --permission-mode bypassPermissions without the opt-in standard error names \"--permission-mode\", but the catalogue fixes the text as \"error: bypassPermissions needs --allow-bypass-permissions\" (the same for a run), which does not name --permission-mode; the other 21 T-142 scenarios pass (cli_list_sessions.rs, local Windows), the row fails as written and is neither skipped nor worked around",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-07",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
         }
       ],
       "waivers": []
