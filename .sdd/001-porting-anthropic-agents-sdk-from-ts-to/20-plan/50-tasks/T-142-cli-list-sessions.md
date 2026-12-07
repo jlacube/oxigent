@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: blocked
+status: in-progress
 depends_on: [C001-T-078, C001-T-081, C001-T-082, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-140, C001-T-141]
 implements: [C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-NFR-011]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1336, C001-TS-1337, C001-TS-1340, C001-TS-1341, C001-TS-13
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-021, C001-RISK-034]
 estimate: L
-report: { commit: null, completed_at: null, notes: "blocked: D-058: TS-1340 row 4 contradicts the ERR-CLI-002 text of errors.md; code 5ac... committed, 21/22 scenarios green on Windows" }
+report: { commit: null, completed_at: null, notes: "D-058 ruled (cnd-0018): row fixed in 6f5a6e7; code 35859e1 + 6f5a6e7 (step 1 a85f0ac); 22/22 locally; done waits for run R all-green and a green test-windows-cli attempt" }
 ---
 
 # C001-T-142 — CLI --list-sessions: the session list of a folder in text and JSON, without side effects
