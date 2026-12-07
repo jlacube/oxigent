@@ -195,8 +195,9 @@ async fn cli_list_sessions_ts_1340_other_flag_values_are_still_usage_errors() {
         ("--max-turns", &["--max-turns", "0"]),
         ("--output-format", &["--output-format", "xml"]),
         ("--disallowed-tools", &["--disallowed-tools", "Web*"]),
+        // D-058 (10-spec Round 55): the ERR-CLI-002 text names the opt-in flag.
         (
-            "--permission-mode",
+            "--allow-bypass-permissions",
             &["--permission-mode", "bypassPermissions"],
         ),
     ];
