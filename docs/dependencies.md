@@ -106,7 +106,7 @@ Sources: `R` = `$CARGO_HOME/registry/src/<index>/`. Probe = `<scratch>/depprobe/
 Notes for C001-T-100
 
 - Pinned names to record: reqwest feature `rustls-no-provider`; `tls_backend_preconfigured` (the ADR's `use_preconfigured_tls` is a deprecated alias); platform verifier through `Verifier::new(provider)` / `Verifier::new_with_extra_roots(roots, provider)`, never `ConfigVerifierExt`.
-- Minimum versions forced by RustSec: rustls ≥ 0.23.46, url ≥ 2.5.9, rustls-webpki ≥ 0.103.16 (transitive), ring ≥ 0.17.12.
+- Minimum versions forced by RustSec: rustls ≥ 0.23.46, url ≥ 2.5.9, rustls-webpki ≥ 0.103.16 (transitive), ring ≥ 0.17.12, serde_json ≥ 1.0.157 (RUSTSEC-2026-0649 and RUSTSEC-2026-0650, published 2026-12-07; `Cargo.lock` bumped from 1.0.154 under D-056, manifest unchanged).
 - No spec wording change needed for ADR-001; no fallback applied.
 
 Notes for the architect
