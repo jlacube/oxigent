@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "allocated": { "R": 4, "OA": 3, "DEC": 10, "CAP": 12, "US": 2, "GOAL": 6, "SC": 7, "NG": 7, "AS": 4, "CON": 19, "COMP": 16, "IF": 15, "INV": 15, "ADR": 12, "M": 7, "T": 138, "RISK": 33, "TC": 116, "RB": 5, "REQ": 1253, "DOD": 37, "TS": 7509 },
+  "allocated": { "R": 4, "OA": 3, "DEC": 10, "CAP": 12, "US": 1215, "GOAL": 6, "SC": 7, "NG": 7, "AS": 4, "CON": 19, "COMP": 16, "IF": 16, "INV": 15, "ADR": 12, "M": 7, "T": 144, "RISK": 34, "TC": 122, "RB": 5, "REQ": 1270, "DOD": 38, "TS": 7546 },
   "blocks": [],
   "tombstones": [
     { "id": "C001-TC-106", "reason": "Allocated for the plan critic CR-12 fix; not used: the start-check scenarios run in the C001-T-028 extension of C001-TC-009", "date": "2026-11-29" },
@@ -8,6 +8,8 @@
     { "id": "C001-TS-7509", "reason": "Allocated outside the CAP-01 block (ids.json has no blocks); C001-TS-01113 used instead", "date": "2026-12-02" },
     { "id": "C001-REQ-1251", "reason": "Allocated by mistake (id next ignored the CAP-07 block); never used, C001-REQ-0773 used instead", "date": "2026-12-04" },
     { "id": "C001-REQ-1252", "reason": "Allocated by mistake (id next ignored the CAP-07 block); never used, C001-REQ-0773 used instead", "date": "2026-12-04" },
-    { "id": "C001-REQ-1253", "reason": "Allocated by mistake (id next ignored the CAP-07 block); never used, C001-REQ-0774 used instead", "date": "2026-12-04" }
+    { "id": "C001-REQ-1253", "reason": "Allocated by mistake (id next ignored the CAP-07 block); never used, C001-REQ-0774 used instead", "date": "2026-12-04" },
+    { "id": "C001-US-1215", "reason": "Allocated by mistake (id next ignored the CAP-09 block); never used, C001-US-0906 to C001-US-0908 used instead", "date": "2026-12-06" },
+    { "id": "C001-TS-7546", "reason": "Allocated outside the CAP-12 block (ids.json has no blocks); C001-TS-1336 onward used instead", "date": "2026-12-06" }
   ]
 }

@@ -27,7 +27,7 @@ flowchart LR
 | External actor or system | Interaction | Boundary rule |
 |---|---|---|
 | P-02 application | Calls `query()` and `Client` (C001-IF-001, C001-IF-002) | Runs the SDK on its own tokio runtime (C001-CON-15) |
-| P-03 user, scripts | Run the `oxigent` binary (C001-IF-004 to C001-IF-006) | Terminal prompts on standard error only |
+| P-03 user, scripts | Run the `oxigent` binary (C001-IF-004 to C001-IF-006, C001-IF-016) | Terminal prompts on standard error only |
 | Anthropic Messages API | Agent-loop, summary and secondary requests (C001-IF-014) | Base URL configured by the user; rustls only (C001-CON-05, C001-NFR-004) |
 | Web hosts | WebFetch page requests | Only after approval (C001-INV-14, C001-NFR-006) |
 | Shells | Bash tool commands, key helper; on Windows the session query that prints the Git Bash `HOME` and mount table (C001-IF-011 §8) | Process trees terminated on stop (C001-REQ-0518) |
@@ -98,8 +98,8 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-007 — Session store
 - **Name:** Session store (crate `oxigent-core`)
 - **Status:** new
-- **Responsibility:** creates, appends to, finds, locks, restores and forks transcripts in session storage, including the recorded working directory that a resumed session runs in (C001-IF-001 §10, C001-IF-010 §4); creates a new session's project directory, `sessions/`, session lock and transcript at the first turn's setup, not at start, and at each later turn's setup while the transcript does not exist, keeping a session lock already taken (C001-IF-010 §1, §5; Q-transcriptcreate-01; §6.2); provides spill directories, persistent or temporary.
-- **Realizes:** C001-REQ-0309, C001-REQ-0321, C001-REQ-0322, C001-REQ-0323, C001-REQ-0901, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-REQ-0908, C001-REQ-0909, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0921, C001-REQ-0922, C001-REQ-0924, C001-REQ-0925, C001-REQ-0926, C001-REQ-0927, C001-REQ-0928, C001-REQ-0929, C001-REQ-0930, C001-REQ-1010, C001-NFR-007, C001-NFR-008
+- **Responsibility:** creates, appends to, finds, locks, restores and forks transcripts in session storage, including the recorded working directory that a resumed session runs in (C001-IF-001 §10, C001-IF-010 §4); creates a new session's project directory, `sessions/`, session lock and transcript at the first turn's setup, not at start, and at each later turn's setup while the transcript does not exist, keeping a session lock already taken (C001-IF-010 §1, §5; Q-transcriptcreate-01; §6.2); provides spill directories, persistent or temporary; lists the transcripts of a working directory with their turn count and first prompt, and reads the exchanges of a transcript, both read-only and without taking or testing a session lock (C001-IF-010 §4 "Listing" and "Exchanges", §5; Q-clilist-01, Q-clireplay-01).
+- **Realizes:** C001-REQ-0309, C001-REQ-0321, C001-REQ-0322, C001-REQ-0323, C001-REQ-0901, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-REQ-0908, C001-REQ-0909, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0921, C001-REQ-0922, C001-REQ-0924, C001-REQ-0925, C001-REQ-0926, C001-REQ-0927, C001-REQ-0928, C001-REQ-0929, C001-REQ-0930, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0943, C001-REQ-0944, C001-REQ-1010, C001-REQ-1254, C001-REQ-1258, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-NFR-007, C001-NFR-008
 - **Interfaces:** C001-IF-009, C001-IF-010
 - **Depends on:** C001-COMP-001
 - **Owned data:** Transcript, TranscriptRecord, session lock, spill directories
@@ -161,18 +161,18 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-014 — SDK facade
 - **Name:** SDK facade (crate `oxigent`)
 - **Status:** new
-- **Responsibility:** the public API: `query()`, `Client`, `MessageStream`, options builder and its validation, validation of user input before it reaches the session, tool, permission, trust and diagnostics traits, the error enum; re-exports the protocol types; wires the core and tools crates.
-- **Realizes:** C001-REQ-0101, C001-REQ-0111, C001-REQ-0122, C001-REQ-0135, C001-REQ-0136, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0143, C001-REQ-0144, C001-REQ-0147, C001-REQ-0148, C001-REQ-0149, C001-REQ-0150, C001-REQ-0151, C001-REQ-0153, C001-REQ-0154, C001-REQ-0213, C001-REQ-0235, C001-REQ-0236, C001-REQ-0238, C001-REQ-0526, C001-REQ-0302, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0314, C001-REQ-0710, C001-REQ-0711, C001-REQ-0725, C001-REQ-0801, C001-REQ-0820, C001-REQ-0821, C001-REQ-0829, C001-REQ-0910, C001-REQ-0923, C001-REQ-1017, C001-NFR-005, C001-NFR-010, C001-NFR-012, C001-NFR-014, C001-NFR-015
+- **Responsibility:** the public API: `query()`, `Client`, `MessageStream`, options builder and its validation, validation of user input before it reaches the session, tool, permission, trust and diagnostics traits, the error enum, and the session reading functions `list_sessions` and `recent_exchanges`, which call the session store without opening a session (C001-IF-001 §10 "Reading sessions without opening them"); re-exports the protocol types; wires the core and tools crates.
+- **Realizes:** C001-REQ-0101, C001-REQ-0111, C001-REQ-0122, C001-REQ-0135, C001-REQ-0136, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0143, C001-REQ-0144, C001-REQ-0147, C001-REQ-0148, C001-REQ-0149, C001-REQ-0150, C001-REQ-0151, C001-REQ-0153, C001-REQ-0154, C001-REQ-0213, C001-REQ-0235, C001-REQ-0236, C001-REQ-0238, C001-REQ-0526, C001-REQ-0302, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0314, C001-REQ-0710, C001-REQ-0711, C001-REQ-0725, C001-REQ-0801, C001-REQ-0820, C001-REQ-0821, C001-REQ-0829, C001-REQ-0910, C001-REQ-0923, C001-REQ-0931, C001-REQ-0935, C001-REQ-0942, C001-REQ-0944, C001-REQ-1017, C001-REQ-1258, C001-REQ-1263, C001-NFR-005, C001-NFR-010, C001-NFR-012, C001-NFR-014, C001-NFR-015
 - **Interfaces:** C001-IF-001
-- **Depends on:** C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-COMP-004, C001-COMP-011, C001-COMP-012, C001-COMP-013
+- **Depends on:** C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-COMP-004, C001-COMP-007 (session reading functions only), C001-COMP-011, C001-COMP-012, C001-COMP-013
 - **Owned data:** Options, OptionsBuilder, Query, Client and MessageStream handles
 
 ### C001-COMP-015 — CLI app
 - **Name:** CLI app (cli crate, binary `oxigent`)
 - **Status:** new
-- **Responsibility:** parses flags and rejects usage errors, runs single-turn runs and line-based conversations on `Client` with a type-ahead queue that every prompt discards, renders text, json and JSON-lines output and reports error results on standard error, answers permission and trust requests at the terminal and shows every update that allow always saves, escapes control and bidirectional characters in every value written to standard error, resets terminal state before prompts and at exit once standard output has received a control character, maps outcomes to exit codes, handles Ctrl+C and termination signals, takes the Git Bash path and the WebFetch proxy opt-in from its environment variables; uses only the public crates (C001-IF-004).
-- **Realizes:** C001-REQ-0810, C001-REQ-1201, C001-REQ-1202, C001-REQ-1203, C001-REQ-1204, C001-REQ-1205, C001-REQ-1206, C001-REQ-1207, C001-REQ-1208, C001-REQ-1209, C001-REQ-1210, C001-REQ-1211, C001-REQ-1212, C001-REQ-1213, C001-REQ-1214, C001-REQ-1215, C001-REQ-1216, C001-REQ-1217, C001-REQ-1218, C001-REQ-1219, C001-REQ-1220, C001-REQ-1221, C001-REQ-1222, C001-REQ-1223, C001-REQ-1224, C001-REQ-1225, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1230, C001-REQ-1231, C001-REQ-1232, C001-REQ-1233, C001-REQ-1234, C001-REQ-1235, C001-REQ-1236, C001-REQ-1237, C001-REQ-1238, C001-REQ-1239, C001-REQ-1240, C001-REQ-1241, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-1246, C001-REQ-1247, C001-REQ-1248, C001-NFR-005, C001-NFR-010, C001-NFR-011, C001-NFR-013, C001-NFR-016
-- **Interfaces:** C001-IF-004, C001-IF-005, C001-IF-006
+- **Responsibility:** parses flags and rejects usage errors, runs single-turn runs and line-based conversations on `Client` with a type-ahead queue that every prompt discards, renders text, json and JSON-lines output and reports error results on standard error, answers permission and trust requests at the terminal and shows every update that allow always saves, escapes control and bidirectional characters in every value written to standard error, resets terminal state before prompts and at exit once standard output has received a control character, maps outcomes to exit codes, handles Ctrl+C and termination signals, takes the Git Bash path and the WebFetch proxy opt-in from its environment variables; lists the sessions of a working directory without opening a session, shows the last three exchanges of a resumed or continued session when a terminal is attached, and writes the session line `session <id>` when a line-based conversation ends (C001-IF-004 "Session list", "Resume display", "Session line"; Q-clilist-01, Q-clireplay-01, Q-cliexitid-01); uses only the public crates (C001-IF-004).
+- **Realizes:** C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-REQ-0810, C001-REQ-1201, C001-REQ-1202, C001-REQ-1203, C001-REQ-1204, C001-REQ-1205, C001-REQ-1206, C001-REQ-1207, C001-REQ-1208, C001-REQ-1209, C001-REQ-1210, C001-REQ-1211, C001-REQ-1212, C001-REQ-1213, C001-REQ-1214, C001-REQ-1215, C001-REQ-1216, C001-REQ-1217, C001-REQ-1218, C001-REQ-1219, C001-REQ-1220, C001-REQ-1221, C001-REQ-1222, C001-REQ-1223, C001-REQ-1224, C001-REQ-1225, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1230, C001-REQ-1231, C001-REQ-1232, C001-REQ-1233, C001-REQ-1234, C001-REQ-1235, C001-REQ-1236, C001-REQ-1237, C001-REQ-1238, C001-REQ-1239, C001-REQ-1240, C001-REQ-1241, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-1246, C001-REQ-1247, C001-REQ-1248, C001-NFR-005, C001-NFR-010, C001-NFR-011, C001-NFR-013, C001-NFR-016
+- **Interfaces:** C001-IF-004, C001-IF-005, C001-IF-006, C001-IF-016
 - **Depends on:** C001-COMP-001, C001-COMP-014
 - **Owned data:** parsed command line, terminal prompt state
 
@@ -193,12 +193,14 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 | Compaction | 1 response context size reaches the threshold; 2 status `compacting`; 3 summary request; 4 history replaced; 5 system prompt rebuilt, project context and recent files re-injected; 6 status cleared (Q-compactorder-01); 7 compact boundary emitted and recorded; 8 next request | C001-REQ-1001, C001-REQ-1003, C001-REQ-1004, C001-REQ-1005, C001-REQ-1006, C001-REQ-1007, C001-REQ-1008, C001-REQ-1010; C001-TS-1001, C001-TS-1009, C001-TS-1012, C001-TS-1015, C001-TS-1017, C001-TS-1019, C001-TS-1023, C001-TS-1033 |
 | Resume | 1 storage directory resolved (persisted session: `Error::Storage` when it cannot be), then ID checked and transcript found in any project; 2 session lock taken, persistence on or off, session-in-use error, or `Error::Storage` for another failure on the lock file; 3 records read (`Error::TranscriptUnreadable` when they cannot be); 4 recorded working directory becomes the primary working directory (warning when the `cwd` option differs, error when it no longer exists); 5 settings and trust of that directory; 6 dangling tool call closed, `Error::Storage` when its interrupted result cannot be appended (C001-IF-010 §1); 7 history from the last compaction, system prompt, model, mode and totals restored; 8 tools, directories and rules from the new options; 9 init and turns appended to the found transcript | C001-REQ-0904, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0929, C001-REQ-0930, C001-REQ-1105; C001-TS-0916, C001-TS-0917, C001-TS-0918, C001-TS-0919, C001-TS-0920, C001-TS-0922, C001-TS-0923, C001-TS-0924 |
 | Interrupt during a Bash command | 1 interrupt (SDK call or Ctrl+C); 2 process tree terminated; 3 call closed with an interrupted result; 4 result `aborted_tools`; 5 queued messages start the next turn or the CLI waits for input | C001-REQ-0137, C001-REQ-0138, C001-REQ-0311, C001-REQ-0518, C001-REQ-1239, C001-REQ-1240, C001-NFR-002; C001-TS-01071, C001-TS-01073, C001-TS-0534, C001-TS-1289, C001-TS-1291 |
+| List sessions (CLI) | 1 usage checks, the conflicts of `--list-sessions` first, then the flag values, a `-C` path that does not exist or is not a directory included (ERR-CLI-001, exit 2, as for a run); 2 `Options` with the `cwd` option and the diagnostic sink; without `-C`, `build()` captures the current directory (ERR-CFG-004 when it no longer exists, with option `cwd` and the path `.` when it cannot be read, C001-IF-001 §3; exit 3); 3 `list_sessions`: storage directory resolved, nothing created (ERR-STO-001, exit 3); 4 project key of the canonical working directory (ERR-CFG-004 when it is gone), its transcripts found by the first-line rule, no lock file opened, so no lock taken or tested (C001-IF-010 §5); 5 each transcript read: exchanges counted, first prompt taken; an unreadable one left out with the warning ERR-DIAG-016; 6 newest first, the continue order; 7 one line per session on standard output, text escaped or C001-IF-016 records; exit 0. No credential, settings, trust or model request (C001-IF-004 "Session list"; C001-IF-010 §4). Steps 3 to 6 are the SDK's `list_sessions`, the same for any application (C001-IF-001 §10) | C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1208, C001-REQ-1209, C001-REQ-1226, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0936, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-NFR-011, C001-NFR-013; C001-TS-1336, C001-TS-1337, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1378, C001-TS-1380, C001-TS-1382, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0977 |
+| CLI line-based conversation: resume display and session line | 1 `Client::connect` with resume or continue (Resume flow); 2 with a terminal attached (standard input and standard error) in the `text` format, `recent_exchanges(…, 3)` from the session store, no lock file opened (C001-IF-010 §5); 3 `resumed session <id>` and the last 3 exchanges on standard error, `  user: `, `  tool: ` and `  model: ` lines, escaped, or the ERR-CLI-010 warning; 4 turns of the conversation; 5 end by `exit`, end of input or Ctrl+C at the input prompt (close), by a termination signal (cancel), or by an SDK error after `Client::connect` has succeeded; 6 for a new session, the check `recent_exchanges(&options, &id, 0)`, read only, no lock file opened; 7 restore sequence when due; 8 `session <id>` as the last line, when the session was continued or resumed, or is a new session for which `recent_exchanges(&options, &id, 0)` succeeds; 9 exit 0, 143 or 3. Steps 5 to 9 apply to every line-based conversation; a new session whose check fails, for example one that ends before a user message was sent or whose turns all failed their setup, writes no session line (C001-IF-004 "Resume display", "Session line"; Q-cliexitid-02, Round 51; Q-cliexitid-03, Round 52). Step 2 is the SDK's `recent_exchanges`, the same for any application (C001-IF-001 §10) | C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1270, C001-REQ-1268, C001-REQ-1269, C001-REQ-1209, C001-REQ-1211, C001-REQ-1212, C001-REQ-1227, C001-REQ-1228, C001-REQ-1234, C001-REQ-1242, C001-REQ-1248, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944; C001-TS-1229, C001-TS-1265, C001-TS-1267, C001-TS-1281, C001-TS-1330, C001-TS-1338, C001-TS-1339, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1379, C001-TS-1381, C001-TS-1383, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977 |
 
 ## 4. Data view
 | Entity | Owner | Store | Retention |
 |---|---|---|---|
 | Messages, turns, pending inputs | C001-COMP-003 | Memory; persisted as transcript records | Session lifetime; transcript until the user deletes it |
-| Transcript records | C001-COMP-007 | `projects/<key>/sessions/<id>.jsonl` (C001-IF-009, C001-IF-010) | Until the user deletes them (no automatic clean-up) |
+| Transcript records | C001-COMP-007 | `projects/<key>/sessions/<id>.jsonl` (C001-IF-009, C001-IF-010); also read, without a lock, by the session listing and exchange reading (C001-IF-010 §4) | Until the user deletes them (no automatic clean-up) |
 | Session lock | C001-COMP-007 | `sessions/<id>.lock`, OS file lock; new persisted sessions, and resumed or continued sessions whatever their persistence | From the start (resumed or continued session) or the setup of the first turn, or of a later turn while the session's transcript does not exist (new session, C001-IF-010 §5), while the session is open, a failed setup included; released by the OS on process death |
 | Spill files | C001-COMP-007 (location), C001-COMP-004 and C001-COMP-012 (content) | `projects/<key>/spill/<id>/`, or a temporary directory | Persisted: with the transcript; persistence off: deleted at query end |
 | User settings file | C001-COMP-006 | `settings.json` (C001-IF-007) | Until the user changes it |
@@ -931,6 +933,58 @@ Settled in the same revision, applying P-01's answers in Round 39 of the 10-spec
   keeps a core busy; accepting the risk, which lets a model-written command stall the permission
   check; patching or forking brush-parser, a fork to maintain.
 
+Settled in the revision opened on 2026-12-06, applying P-01's answers in Rounds 48 and 50 to 52
+of the 10-spec questions log (Q-clireplay-01, Q-clilist-01, Q-cliexitid-01; Q-clireplay-02,
+Q-sessionhelpers-01; Q-cliexitid-02, Q-clilistjson-01; Q-cliexitid-03):
+
+- **Session reading in the SDK, not in the CLI app.** The listing and the resume display read
+  transcripts through two new facade functions, `list_sessions` and `recent_exchanges`, which call
+  the session store without opening a session (C001-IF-001 §10; C001-IF-010 §4). Both are public
+  SDK functions for every application (Q-sessionhelpers-01, "Add the two SDK functions", answered
+  by P-01 in Round 50); they bring forward part of the session helpers that C001-DEC-005 defers,
+  and the other helpers stay deferred (C001-IF-001 §10). C001-COMP-014
+  now depends on C001-COMP-007 for them. Not chosen: the CLI app reading the storage directory
+  itself, which breaks C001-DEC-004 and the one-reader rule of C001-IF-009 (the transcript format
+  belongs to the session store), and would copy the project key, collision rule and first-line
+  rule into the app; a `Client` method, which needs an open session, a credential and a lock, all
+  of which the listing must avoid; hidden CLI-only functions, which bend "built on the public
+  crates only" of C001-IF-004 (the option P-01 did not take in Q-sessionhelpers-01).
+- **Readers take no lock.** Neither function opens or tests a session lock (C001-REQ-0941). A
+  probe with `try_lock` would take the lock for a moment and could make a concurrent resume fail
+  with ERR-SES-002 (C001-IF-010 §5).
+- **The listing follows the continue rules** (C001-REQ-0931). Same project directory, same
+  transcript rule, same order, I/O failures counted as no match. The first entry is therefore the
+  session that `--continue` picks, unless that transcript is unreadable: an unreadable transcript
+  is left out with the warning diagnostic `session.transcript_unreadable` (ERR-DIAG-016;
+  C001-REQ-0933), which the CLI app writes as a `warning:` line (C001-REQ-1266). The diagnostic goes through the options' sink, the
+  SDK's one warning mechanism (C001-IF-001 §12), so `SessionSummary` needs no error state.
+- **One turn count for list and display.** A turn is an exchange: a prompt record and the records
+  after it up to the next prompt record (C001-IF-010 §4; the exchange of the C001-CAP-12
+  conventions). A turn killed or ended by a termination signal therefore still counts and shows.
+- **Display formats.** Times are in UTC, RFC 3339 with whole seconds, so that the output needs no
+  time-zone data and is the same on every machine. Prompt starts have their white space trimmed
+  and runs of it reduced to one space, then are cut at 50 characters with the marker `...`
+  (C001-REQ-1259); the JSON record carries the same prompt start without visible escapes
+  (C001-REQ-1260). Tool inputs of the resume display are cut at 80 characters with the same
+  marker (C001-REQ-1256). Prompts and replies of the resume display are shown in full, whatever
+  their length (C001-REQ-1255; Q-clireplay-02, "Show in full", answered by P-01 in Round 50). The
+  display needs a terminal attached, standard input and standard error both (C001-REQ-1254,
+  C001-REQ-1257). User, tool and model lines carry indented
+  prefixes, distinct from the approval prompt's labels. Tool inputs are written as compact JSON
+  with sorted object keys, an order that does not depend on serde_json's features (C001-IF-004
+  "Resume display").
+- **Session line only for a session that can be resumed.** The session line comes after the
+  restore sequence, so that a terminal left in a concealing state shows it. It is written when the
+  session was continued or resumed, or is a new session for which `recent_exchanges(&options,
+  &id, 0)` succeeds; otherwise no line is written (C001-REQ-1268, C001-REQ-1269; Q-cliexitid-02,
+  "Leave it out", Round 51; Q-cliexitid-03, "Follow exactly", Round 52). The check uses the public
+  API, reads only and takes no lock (C001-IF-001 §10), so the CLI app still reads no storage
+  itself, and it runs once, at the end, after the session is closed or cancelled. Not chosen:
+  "a `Client::send` returned `Ok`", which names an ID that `--resume` rejects when every turn
+  failed its setup or was cut short before the transcript was created; deciding from turn
+  results, which a termination signal during the first turn precedes; always writing the line
+  with a "(not saved)" mark, which needs the same check and a second line format.
+
 Residual under RK-6, stated in §6.1: hard links to files outside the working directories; a
 file, link or repository folder changed between the check and the run; the functions, aliases and
 options of the user's start-up files, the configuration of a repository's `.git/` directory and of
@@ -981,6 +1035,7 @@ flowchart LR
   C001_COMP_014 --> C001_COMP_002
   C001_COMP_014 --> C001_COMP_003
   C001_COMP_014 --> C001_COMP_004
+  C001_COMP_014 --> C001_COMP_007
   C001_COMP_014 --> C001_COMP_011
   C001_COMP_014 --> C001_COMP_012
   C001_COMP_014 --> C001_COMP_013
@@ -1028,3 +1083,5 @@ One sequence diagram per flow of §3, each naming the TS IDs it realizes:
 - [sequences/compaction.md](sequences/compaction.md) — compaction
 - [sequences/resume.md](sequences/resume.md) — resume
 - [sequences/interrupt.md](sequences/interrupt.md) — interrupt during a Bash command
+- [sequences/list-sessions.md](sequences/list-sessions.md) — list sessions (CLI)
+- [sequences/cli-resume-display-exit.md](sequences/cli-resume-display-exit.md) — CLI line-based conversation: resume display and session line

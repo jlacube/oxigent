@@ -52,6 +52,9 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
   - an optional per-side setup hook run on the fresh copy before the invocation, which also checks
     what it set (for example modification times);
   - whether the gateway forwards or answers with a canned response;
+  - an optional `max_tokens` cap: a positive number, or none (the default). With a cap, the gateway
+    runs in its rewrite mode for both sides of that driver (below). The driver of C001-TS-01015
+    sets 16 (D-054);
   - the expected token counts of one dispatch per side, input and output (plan critic CR-81), which
     the cost estimate uses. A new driver is seeded with the stated default of 100 000 input and
     8 000 output tokens per side, a deliberately high figure so that the estimate errs towards
@@ -63,7 +66,37 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
   names are recorded; header values are redacted, and a credential header is recorded as a short
   fingerprint, so a driver can tell which credential a side sent without the secret entering a
   file (C001-NFR-003). A canned-response mode answers without forwarding, for a driver that runs
-  with a dummy key. The approval probe records each permission request: on the oracle side through
+  with a dummy key.
+- **Gateway rewrite mode (D-054; 10-spec questions-log Round 49, Q-d054-01, "Gateway caps it"):**
+  C001-TS-01015's Given now says that the recording gateway sets `max_tokens` to 16 in every model
+  request of both sides before it forwards it. No SDK option or CLI flag sets `max_tokens` (the SDK
+  always sends the model table's `max_output_tokens`), so the cap lives in the gateway, not in
+  either side. In forwarding mode with a driver's cap, the gateway replaces the `max_tokens` value
+  of every `POST /v1/messages` body it receives from either side with the cap before it forwards
+  the request; a body whose `max_tokens` is below the cap is rewritten too, so both sides send the
+  same value. It leaves every other field and every other endpoint unchanged and records, per
+  request, the value it received and the value it forwarded. The runner checks after each side's
+  run that every recorded model request of that side was forwarded with the cap; when one was not,
+  the outcome is "precondition not reached" with the record, as for a missing tool call. The cap
+  does not apply in canned-response mode. The conductor closes D-054 when the driver of
+  C001-TS-01015 has run with the cap and its outcome is recorded.
+- **Thinking removed in the rewrite mode (critic CR-130; 10-spec questions-log Round 52,
+  Q-d054-02, "Gateway drops thinking"):** a thinking budget is at least 1024 tokens, so a request
+  that kept a `thinking` parameter with `max_tokens` 16 would be rejected by the API, and the side
+  would end with an API error instead of stop reason `max_tokens`. In the same mode, the gateway
+  therefore also removes the top-level `thinking` field from every `POST /v1/messages` body of
+  both sides before it forwards it, whatever its type (`enabled`, `adaptive` or `disabled`), and
+  records per request whether the received body held one. A body without the field is forwarded
+  without it. The runner checks after each side's run that every recorded model request of that
+  side was forwarded without `thinking`, as for the cap.
+- **Precondition of C001-TS-01015 (note under the scenario; SW-C-04 driver rule):** besides the
+  forwarding checks, the runner requires that the gateway recorded, for each side, at least one
+  response with stop reason `max_tokens`. When a side has none (for example an HTTP 400 or a
+  response that ended for another reason), the outcome is "precondition not reached" with the
+  gateway record of that side, never a match and never a parity note. The driver format gains an
+  optional field that names the stop reason a side must reach, set to `max_tokens` by the driver of
+  C001-TS-01015.
+- **Approval probe (SW-C-05):** the approval probe records each permission request: on the oracle side through
   Claude Code's permission-prompt tool hook, an MCP tool that logs the request and answers as the
   driver says; on the SDK side through the permission callback.
 - **Grep golden run (SW-C-11):** the `rg` command line is stated in `oracle/grep_golden/` per Grep
@@ -80,6 +113,9 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
   platform.
 - **Size:** L (was M). The gateway, the approval probe, the spend ledger with the ceiling and the
   isolated oracle setup are more than one day of work on top of the runner (`40-work-breakdown.md`).
+  The rewrite mode of D-054 is one body rewrite in the gateway, one driver field and one runner
+  check; with the thinking removal and the stop-reason precondition of Q-d054-02 it is two
+  rewrites, two driver fields and three runner checks; it keeps L.
 - **DoD:** C001-DOD-013 (started), DOD-G-07.
 
 ## Targets
@@ -89,9 +125,10 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
 | add | `oracle/` › harness runner, fixture-repository copy, outcome comparison, report writer | Outside the published crates; reads `ANTHROPIC_API_KEY` and the Claude Code path; per run an empty Claude Code configuration directory, a temporary home and auto-update off; stops unless `claude --version` prints 2.1.332 and records it (SW-C-03); transcript check, 2 retries and the "precondition not reached" outcome (SW-C-04) |
 | add | `oracle/budget` › cost estimate, ceiling check and partial report | Estimate before each dispatch; stop at the shared $80 ceiling; partial report (SW-C-02) |
 | add | `oracle/spend-ledger.md` › recorded spend of all C001-M-07 real-API runs | One line per dispatch: date, runner, scenario, side, cost; read by the `oracle` and `eval` runners |
-| add | `oracle/gateway` › forwarding recording gateway | Forwards and records requests and responses; header values redacted, credential headers as fingerprints; canned-response mode (SW-C-05, SW-C-06) |
+| add | `oracle/gateway` › forwarding recording gateway | Forwards and records requests and responses; header values redacted, credential headers as fingerprints; canned-response mode (SW-C-05, SW-C-06); rewrite mode that sets `max_tokens` of every `POST /v1/messages` body of both sides to the driver's cap and removes its `thinking` field before forwarding, recording the received and the forwarded `max_tokens` and whether a `thinking` field was removed (D-054, Q-d054-02) |
 | add | `oracle/approval_probe` › approval probe | MCP permission-prompt tool on the oracle side, permission callback on the SDK side; each request logged and answered as the driver says (SW-C-05) |
-| add | `oracle/drivers/` › driver format and the driver of C001-TS-01015 | One driver per scenario; fields of the driver-format note above, the expected token counts included (seeded default, replaced after the first dispatch; CR-81) |
+| add | `oracle/drivers/` › driver format and the driver of C001-TS-01015 | One driver per scenario; fields of the driver-format note above, the expected token counts (seeded default, replaced after the first dispatch; CR-81), the optional `max_tokens` cap and the optional required stop reason included; the driver of C001-TS-01015 sets the cap 16 (D-054) and the required stop reason `max_tokens` (CR-130) |
+| add | `oracle/` › runner checks after each side | Every model request forwarded with the cap and without `thinking`; at least one recorded response with the driver's required stop reason; otherwise "precondition not reached" with the gateway record (CR-130) |
 | add | `oracle/grep_golden/` › golden comparison of the three Grep modes against `rg` on `search-tree` | C001-ADR-006 tests; stated `rg` command lines, pinned `rg` version, normalised paths, sorted-set comparison, masked differences listed (SW-C-11) |
 | add | `.gitattributes` › LF rule and binary fixtures | `oracle/** text eol=lf`, `eval/** text eol=lf` (SW-C-17), then `eval/**/*.bundle binary`, `oracle/**/*.bundle binary` and a `binary` line for every other non-text fixture type under `oracle/` or `eval/` (CR-77) |
 | add | `.github/workflows/oracle.yml` › manual dispatch job with secrets | Never on pull requests |
@@ -103,10 +140,10 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
 
 ## Step outline (no production code)
 
-1. Define the driver format: fixture repository, the two invocations, the observable outcome named by the scenario, the needed tool call, the environment removals, the optional setup hook, the gateway mode and the expected token counts per side (default 100 000 input and 8 000 output tokens until the first dispatch measures them; CR-81).
-2. Build the gateway and the approval probe; check on a dummy key that no header value and no key reaches a recorded file.
+1. Define the driver format: fixture repository, the two invocations, the observable outcome named by the scenario, the needed tool call, the environment removals, the optional setup hook, the gateway mode, the optional `max_tokens` cap (D-054), the optional required stop reason (CR-130) and the expected token counts per side (default 100 000 input and 8 000 output tokens until the first dispatch measures them; CR-81).
+2. Build the gateway and the approval probe; check on a dummy key that no header value and no key reaches a recorded file. Check the rewrite mode without the real API: with the gateway forwarding to a local stub upstream, a request whose body holds `max_tokens` 32000 and one that holds 8 reach the stub with 16, a request whose body holds `thinking` of type `enabled` with a budget of 1024 and one with type `adaptive` reach it without `thinking`, every other body field unchanged, and the record holds the received and forwarded values; a `count_tokens` request and a request in canned-response mode are not rewritten. Check the precondition rule on the stub: a side whose stub answers HTTP 400, or a stop reason other than `max_tokens`, gives "precondition not reached".
 3. Build the runner: isolated oracle setup and version check; copy the fixture repository per side; cost estimate from the driver's expected token counts and ceiling check before each dispatch; after a driver's first dispatch, write the measured token counts into its expected-token field; run both sides with the pinned model through the gateway; check each transcript for the needed call and retry up to 2 times; compare outcomes; write match, difference or "precondition not reached" with evidence; add the spend to the ledger; write a partial report when the ceiling stops the run.
-4. Write the driver of C001-TS-01015 and run it end to end.
+4. Write the driver of C001-TS-01015 with the cap 16 and the required stop reason `max_tokens`, and run it end to end; the runner's checks that every model request of both sides was forwarded with 16 and without `thinking`, and that each side recorded a `max_tokens` response, pass before the outcomes are compared; otherwise the outcome is "precondition not reached".
 5. Add the Grep golden comparison against the pinned `rg`.
 6. Add `.gitattributes` and record the outcomes in the parity notes.
 
@@ -114,10 +151,12 @@ self-test; the other 16 drivers are C001-T-107 and C001-T-108.
 
 - Manual dispatch of the `oracle` workflow, or `oracle/run.sh C001-TS-01015` and `oracle/run.sh --grep-golden` on an operator machine
 - A dry run with the ledger set just below $80 stops before the dispatch and writes the partial report
+- The gateway's rewrite-mode check against a local stub upstream (step 2), with no key and no network access beyond the loopback interface
 
 ## Done when
 
-- [ ] C001-TS-01015 and the Grep golden run have recorded outcomes in `docs/parity-notes.md`, with the Claude Code version 2.1.332 and the operator platform
+- [ ] C001-TS-01015 and the Grep golden run have recorded outcomes in `docs/parity-notes.md`, with the Claude Code version 2.1.332 and the operator platform; the C001-TS-01015 record shows every model request of both sides forwarded with `max_tokens` 16 and without `thinking` (D-054, Q-d054-02), and either a `max_tokens` response on each side or the outcome "precondition not reached" with the gateway record (CR-130)
+- [ ] The rewrite mode passes its stub-upstream check (step 2), the thinking removal and the precondition rule included, and the driver format documents the optional `max_tokens` cap and the optional required stop reason for C001-T-107 and C001-T-108
 - [ ] The driver format is documented for C001-T-107 and C001-T-108, with the expected-token field, its stated default and the rule that the first dispatch replaces it with the measured counts; the driver of C001-TS-01015 holds its measured counts after its first run (CR-81)
 - [ ] `.gitattributes` marks the git bundles and every other non-text fixture under `oracle/` and `eval/` `binary` (CR-77)
 - [ ] The spend ledger holds every dispatch of this task, and the ceiling check stops a dispatch that would pass $80

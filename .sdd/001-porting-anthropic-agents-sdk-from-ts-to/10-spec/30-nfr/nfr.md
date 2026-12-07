@@ -134,11 +134,11 @@ C001-NFR-012, NFR-D-07 → C001-NFR-015.
 ### C001-NFR-011 — Machine-readable output matches its documented schema
 - **Category:** Compatibility / interoperability
 - **Statement:** WHERE the output format is `json` or JSON-lines, THE CLI app SHALL write records that validate against the JSON Schema documented for that format, within the threshold.
-- **Metric:** share of records that validate against the published, versioned schema of their format.
+- **Metric:** share of records that validate against the published, versioned schema of their format: C001-IF-005 for `json`, C001-IF-006 for JSON-lines, and C001-IF-016 for the session list in either format.
 - **Threshold:** 100 % of records.
-- **Method:** schema validation test over the records of scripted CLI runs with the mocked Messages API (C001-SC-07): single-turn and line-based runs, success, error result, permission denial, interrupted turn and compaction.
+- **Method:** schema validation test over the records of scripted CLI runs with the mocked Messages API (C001-SC-07): single-turn and line-based runs, success, error result, permission denial, interrupted turn and compaction; and `--list-sessions` runs in the `json` and JSON-lines formats, in a working directory without a session and in one that holds the sessions of those runs together with a session without an exchange and a session whose first prompt holds control characters and more than 50 characters.
 - **Environment:** CI matrix: Linux, macOS, Windows.
-- **Rationale:** C001-DEC-010 and C001-CON-09 (the app's own documented format); C001-SC-07; C001-REQ-1206, C001-REQ-1207.
+- **Rationale:** C001-DEC-010 and C001-CON-09 (the app's own documented format); C001-SC-07; C001-REQ-1206, C001-REQ-1207; the session list records of C001-REQ-1260 (Q-clilist-01, questions-log Round 48).
 - **DoD:** C001-DOD-026 — evidence type: test-report.
 
 ## 5. Maintainability

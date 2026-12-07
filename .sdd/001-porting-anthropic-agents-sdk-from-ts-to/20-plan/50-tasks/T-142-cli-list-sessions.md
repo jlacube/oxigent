@@ -1,0 +1,144 @@
+---
+id: "C001-T-142"
+title: "CLI --list-sessions: the session list of a folder in text and JSON, without side effects"
+change: "CHG-001"
+phase: 20-plan
+artifact: plan/task
+milestone: "C001-M-07"
+status: todo
+depends_on: [C001-T-078, C001-T-081, C001-T-082, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-139, C001-T-140, C001-T-141]
+implements: [C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-NFR-011]
+satisfies_ac: []
+verified_by: [C001-TS-1336, C001-TS-1337, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1378, C001-TS-1380, C001-TS-1382]
+components: [C001-COMP-015]
+risk_refs: [C001-RISK-021, C001-RISK-034]
+estimate: L
+report: { commit: null, completed_at: null, notes: null }
+---
+
+# C001-T-142 — CLI --list-sessions: the session list of a folder in text and JSON, without side effects
+
+## Intent
+
+Add the `--list-sessions` flag to the `oxigent` binary: it lists the sessions of the working
+directory, newest first, one line per session in the `text` format or one C001-IF-016 record per
+session in `json` and `jsonl`, and exits. The listing goes through `oxigent::list_sessions`, so it
+opens no session, sends no model request, needs no credential, reads no settings file, asks no
+trust question, takes no lock, writes no file and never reads standard input.
+
+- **Decision:** Q-clilist-01 (10-spec questions-log Round 48, "--list-sessions flag"),
+  Q-clilistjson-01 (Round 51, "Cut, same as text").
+- **Interfaces:** C001-IF-004 "Synopsis", "Commands", "Session list" items 1 to 6, "Signals"
+  (Ctrl+C and termination during a listing), "Exit codes", "Output"; C001-IF-016
+  (`cli-session-list.schema.json`); errors.md §4 (ERR-CLI-001, ERR-CLI-003, ERR-CLI-007).
+- **Schema copy (`handoff.md`, rule "Schema copies"):** the revision adds
+  `10-spec/50-interfaces/cli-session-list.schema.json`, and the `metadata` job's check
+  (`scripts/ci/check_schemas.py`) fails while `schemas/v1/` has no byte-identical copy. Step 1 of
+  this task, the copy, is therefore the first commit after the revised spec is committed, ahead of
+  the rest of the task and of the tasks before it in `handoff.md` (as C001-T-126's copy was).
+- **Placement:** every part the scenarios need is in the closure: `list_sessions` and its
+  reads-only guarantees (C001-T-140, C001-T-141), the flag parser and usage errors (C001-T-078),
+  the `json` and JSON-lines renderers (C001-T-081), the escape (C001-T-082), the line-based
+  conversation that holds a session open in C001-TS-1367 (C001-T-084), the trust prompt that
+  C001-TS-1365 shows absent (C001-T-086), the continue flag of C001-TS-1358, the warning sink and
+  the exit codes (C001-T-087), the canonical `<home>` and the default "OK" answer (C001-T-137),
+  the transcript-writing helper (C001-T-140), the file-tree snapshot with file modes and the
+  inotify lock watch (C001-T-141) and a Windows harness that does not hang (C001-T-139).
+- **Listing route before standard input is touched (C001-IF-004 "Session list" item 3: standard
+  input is never read; spec critic, "Downstream (20-plan)"):** today `main` runs
+  `check_environment` right after the parse step, and that function reads a non-terminal standard
+  input to its end (`crates/oxigent-cli/src/main.rs:70-83`) before the line-based routing
+  (`main.rs:114`). The `--list-sessions` route therefore branches off after the parse step and the
+  `-C` directory check (`main.rs:61-69`, the same usage error, exit 2) and before line 70: it never
+  calls the standard-input part of `check_environment`, never reaches the line-based or
+  single-turn routing, and creates no `Client`. The `-C` check is split out so that both routes
+  run it unchanged. C001-TS-1337 and C001-TS-1365 (a terminal, nothing written to it) and
+  C001-TS-1342 (an endless pipe, which the app must not read) hold the route in place.
+- **Lock watch of C001-TS-1382 (`@linux`; critic CR-129):** the test uses the inotify helper that
+  C001-T-141 adds to `crates/oxigent-it/tests/support/` (the `inotify` feature of the workspace
+  `nix`, a Linux-only dev-dependency of `oxigent-it`; no new crate). The watch with `IN_OPEN` on the
+  `sessions` directory of the project directory of `<home>/repo` is added before the binary starts
+  and read after it exits; the test fails on any event whose name ends with `.lock`. The test runs
+  under `#[cfg(target_os = "linux")]`.
+- **File tree of C001-TS-1366 (critic CR-129):** the snapshot is that of C001-T-141, file modes
+  included on Linux and macOS. The files that capture the listing's standard output and standard
+  error lie outside `<home>` (a sibling directory of the test's temporary root), so the snapshot
+  after the run does not see them as new paths.
+- **Whole-line check of C001-TS-1380 (critic CR-137):** standard error is compared as one whole
+  line and a line feed: `error: cwd: . does not exist or is not a directory (ERR-CFG-004)` on
+  Linux; on macOS that line, or the same line with the path the operating system reads in place
+  of `.`, which ends with `/gone`. The `.` comes from `build()` (C001-IF-001 §3, ERR-CFG-004 row
+  for an unreadable current directory), which already maps a failed `std::env::current_dir` to
+  option `cwd` and path `.` (`crates/oxigent/src/options.rs`); this task adds no SDK code for it.
+- **Test seam of C001-TS-1371 (the scenario lets 20-plan choose it):** `oxigent-cli` has no
+  library target (D-050), so the scenario runs as a unit test of the listing module: the listing
+  code receives its call of `oxigent::list_sessions` as an injected function and writes to two
+  given writers; the test injects a double that returns `Error::Storage` with path `~/.oxigent`
+  and the Display text "cannot use ~/.oxigent: no home directory", and captures both writers.
+  The binary passes the real function. The unit test is named `listing_ts_1371` (C001-TC-121).
+- **C001-NFR-011 run:** the revised method adds `--list-sessions` runs in `json` and JSON-lines
+  to the schema validation test, in a folder without a session and in one that holds the sessions
+  of the scripted runs plus a session without an exchange and one whose first prompt holds
+  control characters and more than 50 characters. This task adds them in `cli_list_sessions.rs`
+  (C001-TC-121), beside the runs of C001-T-081, C001-T-084 and C001-T-088 in C001-TC-083.
+- **Size:** L at 24 scenarios (C001-TS-1382 added), the top of the 13-to-24 band, with a small
+  implementation (one flag, one module, the wiring) and the schema copy; the inotify helper and the
+  snapshot come from C001-T-141.
+- **DoD:** C001-DOD-012 (C001-TS-1371 drives the session-listing code), C001-DOD-026 (records of
+  C001-TS-1336, C001-TS-1361 and C001-TS-1378 against C001-IF-016).
+
+## Targets
+
+| Kind | Target | Change |
+|---|---|---|
+| add | `schemas/v1/cli-session-list.schema.json` | Byte-identical copy of `10-spec/50-interfaces/cli-session-list.schema.json` (step 1) |
+| modify | `crates/oxigent-cli/src/args.rs` › flag table and conflict checks | `--list-sessions`; usage error ERR-CLI-001, exit 2, naming `--list-sessions` and the other argument, for a `PROMPT` (an empty one included), `-c`, `-r` or `-i`; every other flag value checked as on a run; the `-C` directory check as on a run; the empty-standard-input usage error does not apply to a listing |
+| modify | `crates/oxigent-cli/src/help.rs` › usage text | The flag line of the C001-IF-004 Synopsis |
+| modify | `crates/oxigent-cli/src/main.rs` › `main`, `check_environment` | The `-C` directory check (lines 61-69) split out of `check_environment` and run by both routes; with `--list-sessions`, after the parse step and that check and before the standard-input read of lines 70-83 and the line-based routing of line 114: the listing module runs and the app exits with its status; standard input is never read, no `Client` is created, and no settings, trust, credential, base-URL, proxy, shell or `OXIGENT_*` variable is read |
+| add | `crates/oxigent-cli/src/sessions.rs` › listing module | Builds `Options` with the `cwd` option (the `-C` value when given) and the CLI diagnostics sink (`warning: <message>`, escaped); calls the injected list function; writes one line per entry with a flush after each: `text` per "Session list" item 5 (UTC time cut to whole seconds in `YYYY-MM-DDTHH:MM:SSZ`, `1 turn` or `<n> turns`, prompt start by the white-space step, the 50-character cut with `...` and the escape, no trailing spaces when empty), `json` and `jsonl` as one C001-IF-016 object per line with `first_prompt` after the white-space step and the cut only; an SDK error as `error: <Display text> (<code>)` with exit 3 and nothing on standard output; `#[cfg(test)]` test `listing_ts_1371` of C001-TS-1371 and module tests of the prompt start (white-space step, cut by Unicode scalar values, cut before escape) and of the time format |
+| modify | `crates/oxigent-cli/src/signals.rs` › handling during a listing | Ctrl+C ends a listing with `error: interrupted` (ERR-CLI-007) and exit 130, a termination with 143, no session line (C001-IF-004 "Signals"); module tests, as no scenario covers it |
+| add | `crates/oxigent-it/tests/cli_list_sessions.rs` › CAP-12 listing scenarios | Tests of the scenarios of `verified_by` except C001-TS-1371, through the binary; records validated against `schemas/v1/cli-session-list.schema.json` with the schema harness of C001-T-008; C001-TS-1380 (whole-line check) and the mode-0000 row of C001-TS-1368 under `#[cfg(unix)]`; C001-TS-1382 under `#[cfg(target_os = "linux")]` with the inotify helper of C001-T-141; C001-TS-1366 with the snapshot of C001-T-141 (file modes on Linux and macOS) and its capture files outside `<home>`. Where `60-test-plan.md` gives a scenario another file, the test plan wins |
+| add | `crates/oxigent-it/tests/cli_list_sessions.rs` › C001-NFR-011 listing run | The two `--list-sessions` runs of the revised method (C001-TC-121), in one `<home>` after the scripted runs of the method, each record validated against C001-IF-016 and counted in the schema report |
+
+## Preconditions
+
+- C001-T-139, C001-T-140 and C001-T-141 done; the earlier-milestone tasks of `depends_on` done.
+- The spec revision of 10-spec questions-log Rounds 48 to 52 and this plan revision are approved
+  (G2, G3). Step 1 runs as soon as the revised spec is committed (rule "Schema copies").
+
+## Step outline (no production code)
+
+1. **Schema copy.** Copy `cli-session-list.schema.json` into `schemas/v1/` byte for byte and run
+   `python3 scripts/ci/check_schemas.py`; commit it alone, with this task's ID, right after the
+   revised spec is committed.
+2. Write the tests of the 24 scenarios and of the NFR-011 runs first, with the CAP-12 setup
+   (canonical `<home>`, the mock with the default "OK" answer, the transcript-writing helper of
+   C001-T-140 under `<home>/.oxigent`, the snapshot and the inotify helper of C001-T-141); record
+   which fail.
+3. Add the flag and its conflicts to the parser, with parse-step unit tests of each conflict and
+   of the flags that keep their value checks (C001-TS-1340).
+4. Split the `-C` check out of `check_environment` and branch the listing route off before the
+   standard-input read and the line-based routing (`main.rs:70-83`, `main.rs:114`), so that
+   nothing of a run's start happens before or after the listing; build the listing module and its
+   unit tests.
+5. Add the signal handling of a listing with its module tests.
+6. Run every CLI test file on Linux, macOS and Windows and the `nogitbash_` CLI tests in
+   `test-windows-no-gitbash`; C001-TS-1380 and the mode-0000 row on Linux and macOS;
+   C001-TS-1382 on Linux.
+
+## Verification
+
+- `python3 scripts/ci/check_schemas.py`
+- `cargo test -p oxigent-cli sessions`
+- `cargo test -p oxigent-cli args`
+- `cargo test -p oxigent-it --test cli_list_sessions`
+- The `test` job runs every `cli_*.rs` file green on the three platforms
+
+## Done when
+
+- [ ] `schemas/v1/cli-session-list.schema.json` is byte-identical to the spec file and the `metadata` job passes, from the first commit after the revised spec on
+- [ ] The scenarios of `verified_by` pass on Linux, macOS and Windows through the binary, C001-TS-1380 (standard error compared as a whole line) and the `@unix` row of C001-TS-1368 on Linux and macOS, C001-TS-1382 on Linux with no `IN_OPEN` of a `.lock` file recorded, and C001-TS-1371 as a unit test of the listing module (C001-DOD-012)
+- [ ] The listing route branches off before standard input is read: C001-TS-1342 ends without reading the endless pipe, and C001-TS-1337 and C001-TS-1365 exit without input
+- [ ] Every session-list record of C001-TS-1336, C001-TS-1361 and C001-TS-1378 and of the two NFR-011 listing runs validates against C001-IF-016, and the schema report counts them (C001-DOD-026)
+- [ ] The parse-step, listing and signal module tests pass on the three platforms
+- [ ] Progress reported

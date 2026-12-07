@@ -40,12 +40,13 @@ its own status does not block the archive.
 
 ## Preconditions
 
-- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-138) is `done`.
+- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-144) is `done`; C001-T-139
+  to C001-T-144 reach this task through C001-T-099.
 - `70-dod.md` evidence is filled for every DoD item. The one exception allowed is C001-DOD-031:
   when C001-T-112 ends with a ratio below 80 % (or the $80 ceiling stopped the evaluation) and
   P-01 accepts that, the acceptance is a waiver of C001-DOD-031 recorded at the implementation gate
   with `sdd`, and the defect against C001-NFR-016 is closed with that decision (scenario sweep
-  2026-12-06, SW-C-21). `sdd defect` lists no open defect (D-012, D-013 and D-019 to D-037 closed after C001-T-133, C001-T-134 and C001-T-135, which reach this task through C001-T-085).
+  2026-12-06, SW-C-21). `sdd defect` lists no open defect (D-012, D-013 and D-019 to D-037 closed after C001-T-133, C001-T-134 and C001-T-135, which reach this task through C001-T-085; D-052 closed after C001-T-139, D-053 after C001-T-093, D-054 after C001-T-096, and a defect that C001-T-139 raised for a cause outside the repository closed with P-01's decision).
 - The implementation gate is approved by P-01.
 
 ## Step outline (no production code)

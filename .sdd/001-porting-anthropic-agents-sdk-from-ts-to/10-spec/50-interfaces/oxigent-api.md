@@ -213,6 +213,7 @@ impl OptionsBuilder {
 | budget not finite or ≤ 0 | ERR-CFG-002 | C001-REQ-0135 |
 | budget set and no price for the model or a fallback model | ERR-CFG-003 | C001-REQ-0136 |
 | `cwd` or an added directory missing or not a directory; relative added directories resolved against `cwd` first | ERR-CFG-004 | C001-REQ-0147, C001-REQ-0149 |
+| `cwd` unset and the process's current directory cannot be read (`std::env::current_dir` fails, for example after the directory was removed on Linux): `option` `"cwd"`, `DirectoryNotFound` with `path` `.`, so the message is `cwd: . does not exist or is not a directory`; a current directory that can be read but names no directory gives the row above with the path read | ERR-CFG-004 | C001-REQ-0147, C001-REQ-0148 |
 | fallback equals the model or another fallback after alias resolution | ERR-CFG-005 | C001-REQ-0213 |
 | custom tool name not matching `^[a-zA-Z0-9_-]{1,64}$`, duplicate, or a built-in name | ERR-CFG-006 to ERR-CFG-008 | C001-REQ-0302 |
 | custom tool input schema invalid (C001-IF-012 §2) | ERR-CFG-009 | C001-REQ-0303 |
@@ -621,6 +622,86 @@ resume (C001-REQ-1105, C001-REQ-1106).
   model request (§3, ERR-CFG-004).
 - Additional directories come from the resuming query (C001-REQ-0916). Relative ones were resolved
   against the `cwd` option at `build()` and stay as resolved.
+
+**Reading sessions without opening them** (Q-clilist-01 and Q-clireplay-01, answered by P-01 in
+Round 48 of the 10-spec questions log; the CLI app's C001-REQ-1254 to C001-REQ-1256,
+C001-REQ-1258 to C001-REQ-1261, C001-REQ-1263 to C001-REQ-1267 and C001-REQ-1270 rest on them).
+The CLI app
+lists sessions and shows the last exchanges of a resumed session through these two functions,
+because it is built on this API only (C001-DEC-004, C001-NFR-013) and the transcript format
+belongs to the session store (C001-IF-009). The listing and exchange rules are in C001-IF-010 §4.
+
+`list_sessions` and `recent_exchanges` are public SDK functions for every application, not only
+for the CLI app (Q-sessionhelpers-01, "Add the two SDK functions", answered by P-01 in Round 50
+of the 10-spec questions log). They bring forward part of the session helpers that C001-DEC-005
+defers (F-20 row): `list_sessions` stands for `listSessions`, and `recent_exchanges` for the part
+of `getSessionMessages` that the resume display needs. The other helpers stay deferred: the full
+`getSessionMessages`, rename, tag, delete, archive and `SessionStore` (C001-CAP-09 parity notes).
+Their SDK-level requirements are those of C001-CAP-09: `list_sessions` C001-REQ-0931 to
+C001-REQ-0934; `recent_exchanges` C001-REQ-0935, C001-REQ-0937 to C001-REQ-0939; both functions
+C001-REQ-0936 and C001-REQ-0940 to C001-REQ-0944.
+
+```rust
+use std::time::SystemTime;
+
+/// The sessions of the primary working directory, newest first (C001-IF-010 §4 "Listing").
+/// Reads only: creates no file or directory, takes or tests no lock, sends no model request and
+/// needs no credential. An unreadable transcript is left out with the warning diagnostic
+/// `session.transcript_unreadable` (ERR-DIAG-016). Uses the `cwd`, `storage_dir`, `diagnostics`
+/// and `diagnostics_level` options; every other option is ignored.
+pub async fn list_sessions(options: &Options) -> Result<Vec<SessionSummary>, Error> { unimplemented!() }
+
+/// The last `limit` exchanges of the session's transcript, oldest first; all of them when there
+/// are fewer, none when `limit` is 0 (C001-IF-010 §4 "Exchanges"). Reads only, like
+/// `list_sessions`; uses the `cwd` option for the search order and the `storage_dir` option.
+pub async fn recent_exchanges(options: &Options, session_id: &SessionId, limit: usize) -> Result<Vec<Exchange>, Error> { unimplemented!() }
+
+/// One entry of `list_sessions`.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct SessionSummary {
+    pub session_id: SessionId,
+    /// Modification time of the transcript file.
+    pub modified: SystemTime,
+    /// Number of exchanges.
+    pub turns: u64,
+    /// Whole prompt of the first exchange; empty when the transcript holds no exchange.
+    pub first_prompt: String,
+}
+
+/// One exchange of a transcript: a user prompt, the tool calls and the final reply text recorded
+/// after it and before the next user prompt.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Exchange {
+    /// Text of the prompt record that starts the exchange.
+    pub prompt: String,
+    /// Each tool call of the exchange's responses, in order.
+    pub tool_calls: Vec<RecordedToolCall>,
+    /// Text of the exchange's last response; `None` when it has no text or there is no response.
+    pub reply: Option<String>,
+}
+
+/// A tool call as a transcript records it.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct RecordedToolCall {
+    pub name: String,
+    pub input: serde_json::Value,
+}
+```
+
+| Condition | Error, code | Function | Spec |
+|---|---|---|---|
+| the working directory captured at `build()` no longer exists or is not a directory | `Error::Config` with `option` `"cwd"`, `DirectoryNotFound`, ERR-CFG-004 | both | C001-REQ-0944 |
+| no `storage_dir` option and no home directory | `Error::Storage`, ERR-STO-001 | both | C001-REQ-0943 |
+| `session_id` has no transcript in any project | `Error::SessionNotFound`, ERR-SES-001 | `recent_exchanges` | C001-REQ-0938 |
+| the transcript cannot be read, or holds an invalid line other than a cut last line or a record of an unknown kind (C001-IF-009) | `Error::TranscriptUnreadable`, ERR-SES-004 | `recent_exchanges`; `list_sessions` instead leaves such a transcript out and emits the warning diagnostic ERR-DIAG-016 | C001-REQ-0939; C001-REQ-0933 |
+
+Neither function runs the session-start checks of §3 beyond these: no credential, base URL or
+proxy value check, no settings load, no trust decision, no root check for `bypassPermissions`
+(C001-REQ-0942), and no session lock (C001-REQ-0941). A storage directory, project directory or
+`sessions/` directory that does not exist gives an empty list, not an error (C001-REQ-0934).
 
 ## §11 Environment of tool subprocesses
 Effective `env` entries: `env` settings key overlaid by `env(name, value)` entries;

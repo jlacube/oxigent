@@ -152,8 +152,14 @@ flowchart TB
     C001_T_092["T-092 NFR-006 network (M)"]
     C001_T_093["T-093 NFR-007 and NFR-008 (M)"]
     C001_T_094["T-094 NFR-009 property tests (M)"]
+    C001_T_139["T-139 Windows CLI test hangs, D-052 (M)"]
     C001_T_095["T-095 Coverage, MSRV, semver (M)"]
     C001_T_096["T-096 Oracle harness (L)"]
+    C001_T_140["T-140 SDK session reading (L)"]
+    C001_T_141["T-141 Session reading guarantees, start checks (M)"]
+    C001_T_142["T-142 CLI --list-sessions (L)"]
+    C001_T_143["T-143 CLI resume display (L)"]
+    C001_T_144["T-144 CLI session line (M)"]
     C001_T_107["T-107 Oracle drivers CAP-01 to 04 (L)"]
     C001_T_108["T-108 Oracle drivers CAP-05 to 11 (L)"]
     C001_T_097["T-097 Evaluation harness (M)"]
@@ -497,6 +503,59 @@ flowchart TB
   C001_T_112 --> C001_T_099
   C001_T_115 --> C001_T_099
   C001_T_117 --> C001_T_099
+  C001_T_139 --> C001_T_099
+  C001_T_140 --> C001_T_099
+  C001_T_141 --> C001_T_099
+  C001_T_142 --> C001_T_099
+  C001_T_143 --> C001_T_099
+  C001_T_144 --> C001_T_099
+  C001_T_140 --> C001_T_098
+  C001_T_141 --> C001_T_098
+  C001_T_142 --> C001_T_098
+  C001_T_143 --> C001_T_098
+  C001_T_144 --> C001_T_098
+  C001_T_077 --> C001_T_139
+  C001_T_085 --> C001_T_139
+  C001_T_086 --> C001_T_139
+  C001_T_088 --> C001_T_139
+  C001_T_137 --> C001_T_139
+  C001_T_007 --> C001_T_140
+  C001_T_018 --> C001_T_140
+  C001_T_027 --> C001_T_140
+  C001_T_067 --> C001_T_140
+  C001_T_068 --> C001_T_140
+  C001_T_069 --> C001_T_140
+  C001_T_070 --> C001_T_140
+  C001_T_140 --> C001_T_141
+  C001_T_078 --> C001_T_142
+  C001_T_081 --> C001_T_142
+  C001_T_082 --> C001_T_142
+  C001_T_084 --> C001_T_142
+  C001_T_086 --> C001_T_142
+  C001_T_087 --> C001_T_142
+  C001_T_137 --> C001_T_142
+  C001_T_139 --> C001_T_142
+  C001_T_140 --> C001_T_142
+  C001_T_141 --> C001_T_142
+  C001_T_082 --> C001_T_143
+  C001_T_083 --> C001_T_143
+  C001_T_084 --> C001_T_143
+  C001_T_086 --> C001_T_143
+  C001_T_087 --> C001_T_143
+  C001_T_137 --> C001_T_143
+  C001_T_139 --> C001_T_143
+  C001_T_140 --> C001_T_143
+  C001_T_141 --> C001_T_143
+  C001_T_081 --> C001_T_144
+  C001_T_083 --> C001_T_144
+  C001_T_084 --> C001_T_144
+  C001_T_087 --> C001_T_144
+  C001_T_088 --> C001_T_144
+  C001_T_137 --> C001_T_144
+  C001_T_139 --> C001_T_144
+  C001_T_140 --> C001_T_144
+  C001_T_142 --> C001_T_144
+  C001_T_143 --> C001_T_144
   C001_T_070 --> C001_T_101
   C001_T_071 --> C001_T_101
   C001_T_075 --> C001_T_101
@@ -657,8 +716,14 @@ flowchart TB
 | C001-M-07 | C001-T-092 | NFR-006 network isolation test and the release-build feature check | M | C001-T-050, C001-T-063, C001-T-064, C001-T-079 |
 | C001-M-07 | C001-T-093 | NFR-007 file-mode test and NFR-008 kill-injection test | M | C001-T-035, C001-T-046, C001-T-054, C001-T-069, C001-T-102 |
 | C001-M-07 | C001-T-094 | NFR-009 property tests on every malformed-input kind | M | C001-T-013, C001-T-020, C001-T-033, C001-T-039, C001-T-067, C001-T-073 |
+| C001-M-07 | C001-T-139 | Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052) | M | C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137 |
 | C001-M-07 | C001-T-095 | Coverage gate, MSRV and semver-check evidence | M | C001-T-076, C001-T-088, C001-T-093, C001-T-094 |
 | C001-M-07 | C001-T-096 | Opt-in Claude Code oracle harness, workflow and the Grep golden run | L | C001-T-066, C001-T-076, C001-T-088 |
+| C001-M-07 | C001-T-140 | SDK session reading: list_sessions, recent_exchanges and the exchanges of a transcript | L | C001-T-007, C001-T-018, C001-T-027, C001-T-067, C001-T-068, C001-T-069, C001-T-070 |
+| C001-M-07 | C001-T-141 | SDK session reading: the reads-only guarantees and the start checks of list_sessions and recent_exchanges | M | C001-T-140 |
+| C001-M-07 | C001-T-142 | CLI --list-sessions: the session list of a folder in text and JSON, without side effects | L | C001-T-078, C001-T-081, C001-T-082, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-139, C001-T-140, C001-T-141 |
+| C001-M-07 | C001-T-143 | CLI resume display: the resumed session's ID and its last three exchanges | L | C001-T-082, C001-T-083, C001-T-084, C001-T-086, C001-T-087, C001-T-137, C001-T-139, C001-T-140, C001-T-141 |
+| C001-M-07 | C001-T-144 | CLI session line: the ID of the session a conversation leaves, at every end | M | C001-T-081, C001-T-083, C001-T-084, C001-T-087, C001-T-088, C001-T-137, C001-T-139, C001-T-140, C001-T-142, C001-T-143 |
 | C001-M-07 | C001-T-107 | Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04 | L | C001-T-096 |
 | C001-M-07 | C001-T-108 | Oracle drivers, batch 2: the @oracle scenarios of CAP-05 to CAP-11 | L | C001-T-096 |
 | C001-M-07 | C001-T-097 | NFR-016 evaluation harness and scenario format | M | C001-T-096 |
@@ -666,12 +731,24 @@ flowchart TB
 | C001-M-07 | C001-T-110 | Evaluation scenario repositories and checks ev11 to ev20 | L | C001-T-097 |
 | C001-M-07 | C001-T-111 | NFR-016 evaluation run and report | M | C001-T-109, C001-T-110 |
 | C001-M-07 | C001-T-112 | Time-boxed prompt and description rework after the evaluation | L | C001-T-111 |
-| C001-M-07 | C001-T-098 | Crate documentation and published schemas | M | C001-T-081, C001-T-088 |
-| C001-M-07 | C001-T-099 | Release review records, CHANGELOG and parity notes | M | C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117 |
+| C001-M-07 | C001-T-098 | Crate documentation and published schemas | M | C001-T-081, C001-T-088, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144 |
+| C001-M-07 | C001-T-099 | Release review records, CHANGELOG and parity notes | M | C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144 |
 | C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132, C001-T-136, C001-T-137, C001-T-138 |
 
-Totals: 138 tasks, 18 S, 56 M, 64 L, about 193 person-days; with one implementer and serial
-milestones about 191 working days of calendar (`10-strategy.md` §6). The plan update for D-051
+Totals: 144 tasks, 18 S, 59 M, 67 L, about 202 person-days; with one implementer and serial
+milestones about 200 working days of calendar (`10-strategy.md` §6). The plan update for the CLI
+session additions and defects D-052 to D-054 (10-spec questions-log Rounds 48 to 51; 20-plan
+questions-log Round 21) added six C001-M-07 tasks (+9): C001-T-139 at M for D-052, with the edges
+C001-T-077, C001-T-085, C001-T-086, C001-T-088 and C001-T-137 → C001-T-139 and C001-T-139 →
+C001-T-099, C001-T-142, C001-T-143, C001-T-144; C001-T-140 at L and C001-T-141 at M for the SDK
+functions (the edges from C001-T-007, C001-T-018, C001-T-027 and C001-T-067 to C001-T-070 into
+C001-T-140, then C001-T-140 → C001-T-141); C001-T-142 at L, C001-T-143 at L and C001-T-144 at M
+for the CLI, each after C001-T-139, C001-T-140 and C001-T-141 (C001-T-144 through C001-T-142) and
+the CLI tasks of C001-M-06 whose parts their scenarios use; and C001-T-140 to C001-T-144 →
+C001-T-098 and → C001-T-099, which document and review them. The spec critic fixes of 10-spec
+questions-log Round 52 add the edges C001-T-140 → C001-T-144 and C001-T-143 → C001-T-144, with no
+estimate change (critical path paragraphs). C001-T-093 (D-053) and C001-T-096
+(D-054) gain Targets and steps with no estimate or edge change. The plan update for D-051
 (Q-d051-01 and Q-slownfr-01, 20-plan questions-log Rounds 19 and 20) added C001-T-138 at S (+0.5)
 with the edges C001-T-069 → C001-T-138 (the C001-TS-0906 loop it renames; plan critic CR-86),
 C001-T-102 → C001-T-138, C001-T-105 → C001-T-138 and C001-T-138 → C001-T-101; C001-T-090 and
@@ -709,11 +786,14 @@ re-estimated C001-T-032 and C001-T-033 (M to S), C001-T-036 (S to L), C001-T-056
 to L) and added the edge C001-T-119 → C001-T-044; the sizing rule is in `10-strategy.md` §6.
 
 ## Critical path
-Longest chain of dependent tasks by estimate (S = 0.5, M = 1, L = 2 days): 41.5 days since the
-scenario sweep of 2026-12-06 raised C001-T-096 to L; 40.5 days from the D-043 edge C001-T-081 →
-C001-T-084 until then (39.5 before), unchanged by D-046, C001-T-137 and C001-T-138 (see the D-043,
-D-046, sweep, C001-T-137 and C001-T-138 paragraphs of this section). It is a
-dependency view only: with one implementer the calendar is the sum of all estimates.
+Longest chain of dependent tasks by estimate (S = 0.5, M = 1, L = 2 days): 44.5 days since the
+plan update for the CLI session additions and D-052, unchanged by the spec critic fixes of 10-spec
+questions-log Round 52 (last two paragraphs of this section); 41.5 days
+from the scenario sweep of 2026-12-06, which raised C001-T-096 to L, until then; 40.5 days from
+the D-043 edge C001-T-081 → C001-T-084 until the sweep (39.5 before), unchanged by D-046,
+C001-T-137 and C001-T-138 (see the D-043, D-046, sweep, C001-T-137 and C001-T-138 paragraphs of
+this section). It is a dependency view only: with one implementer the calendar is the sum of all
+estimates.
 
 1. C001-T-001 — Workspace skeleton (M)
 2. C001-T-003 — Dependency verification (L)
@@ -733,14 +813,16 @@ dependency view only: with one implementer the calendar is the sum of all estima
 16. C001-T-079 — CLI single-turn run (L)
 17. C001-T-081 — json and JSON-lines output (L)
 18. C001-T-084 — Line-based conversation (L)
-19. C001-T-088 — Signals (M)
-20. C001-T-096 — Oracle harness (L)
-21. C001-T-097 — Evaluation harness (M)
-22. C001-T-109 — Evaluation scenarios ev01 to ev10 (L)
-23. C001-T-111 — Evaluation run and report (M)
-24. C001-T-112 — Prompt rework time box (L)
-25. C001-T-099 — Release reviews (M)
-26. C001-T-101 — Archive change (S)
+19. C001-T-085 — Permission prompts (L)
+20. C001-T-087 — Session flags, exit codes (L)
+21. C001-T-086 — Trust prompts (L)
+22. C001-T-137 — CLI harness rules, revised scenarios (M)
+23. C001-T-139 — Windows CLI test hangs, D-052 (M)
+24. C001-T-142 — CLI --list-sessions (L)
+25. C001-T-144 — CLI session line (M)
+26. C001-T-098 — Docs and schemas (M)
+27. C001-T-099 — Release reviews (M)
+28. C001-T-101 — Archive change (S)
 
 The plan re-review moved the chain. Before, it ran from C001-T-043 through C001-T-051 and
 C001-T-058 (4 days) to C001-T-066. C001-T-042 falls from L to M, so the chain grows by 2 days net,
@@ -855,6 +937,41 @@ C001-T-069 is done and already precedes C001-T-101 through C001-T-087. Under ser
 C001-T-138 runs after C001-T-137 and after rollout steps 2 and 3 of C001-M-06 (0fcc8bc), before
 the step 1 check, the merge of #11 and the tag (step 4; `75-rollout.md`, "C001-M-06 pre-release";
 `handoff.md`, rule "Real-API test names (D-051)"). The calendar grows by its half day.
+
+The plan update for the CLI session additions and D-052 (10-spec questions-log Rounds 48 to 51;
+20-plan questions-log Round 21; `10-strategy.md` §6) moves the chain. The new chain leaves the old
+one after C001-T-084 (ends on day 31) and runs through the CLI prompt tasks: C001-T-085 ends on day
+33, C001-T-087 on day 35, C001-T-086 on day 37 and C001-T-137 on day 38 (their days of the D-046
+and C001-T-137 paragraphs above). C001-T-139 (M) depends on C001-T-137 and ends on day 39.
+C001-T-142 (L) waits for C001-T-139 and ends on day 41, C001-T-144 (M) after it on day 42,
+C001-T-098 (M), which now documents both, on day 43, C001-T-099 on day 44 and C001-T-101 on day
+44.5. The chain grows from 41.5 to 44.5 days. The other new tasks are off it:
+- C001-T-140 (L) follows C001-T-069, which ends on day 23, and ends on day 25; C001-T-141 (M) ends
+  on day 26, long before C001-T-142 starts on day 39;
+- C001-T-143 (L) ends on day 41, like C001-T-142, one day before C001-T-098 starts;
+- the old chain through C001-T-088 (day 32), C001-T-096 (day 34), the evaluation and C001-T-112
+  (day 40) now reaches C001-T-099 three days before C001-T-098 is done, so it has 3 days of slack.
+
+Without the edge C001-T-139 → C001-T-142 the chain would be one day shorter (43.5 days); the edge
+stays because the listing's Windows scenarios run in the harness whose hangs C001-T-139 removes
+(D-052). The calendar, the sum of the estimates, grows by the 9 days of the six tasks, from 191 to
+200 working days. Under serial milestones and the order of `handoff.md`, C001-T-139 runs after
+C001-T-093 and C001-T-094 and the five feature tasks after C001-T-096, so their days add to the
+calendar of C001-M-07 whatever the dependency view says.
+
+The plan update for the spec critic fixes CR-127 to CR-139 (10-spec questions-log Round 52:
+Q-cliexitid-03, Q-d054-02; 20-plan questions-log Round 22: Q-cievidence-01; `60-test-plan.md`
+§11 item 86) changes no estimate and adds two edges into C001-T-144, both off the chain:
+- C001-T-140 → C001-T-144: the read-back check of a new session calls `recent_exchanges`
+  (Q-cliexitid-03). C001-T-140 ends on day 25 and was already in the closure through C001-T-142;
+- C001-T-143 → C001-T-144: C001-T-143 builds the `pty` mixed modes and the `mock-api` hold step
+  that C001-T-144's scenarios use (`60-test-plan.md` §2 `pty` row). C001-T-143 ends on day 41,
+  like C001-T-142, so C001-T-144 still starts on day 41 and ends on day 42.
+
+C001-T-144 keeps M at 9 scenarios (C001-TS-1381 and C001-TS-1383 added), C001-T-142 keeps L at 24
+(C001-TS-1382), C001-T-141 keeps M at 7 (C001-TS-0977), C001-T-143 keeps L with the harness
+extensions, and C001-T-096 keeps L with the thinking removal; C001-T-139 keeps its 10 clean runs.
+The critical path stays at 44.5 days and the calendar at about 200 working days.
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to

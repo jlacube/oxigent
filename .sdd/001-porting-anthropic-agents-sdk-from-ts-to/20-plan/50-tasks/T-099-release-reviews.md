@@ -6,7 +6,7 @@ phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
 status: todo
-depends_on: [C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117]
+depends_on: [C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144]
 implements: [C001-REQ-0102, C001-REQ-0116, C001-REQ-0122, C001-REQ-0144, C001-REQ-0152, C001-REQ-0211, C001-REQ-0212, C001-REQ-0217, C001-REQ-0219, C001-REQ-0232, C001-REQ-0607, C001-REQ-1003, C001-REQ-1102]
 satisfies_ac: []
 verified_by: [C001-TS-01003, C001-TS-01031, C001-TS-01042, C001-TS-01086, C001-TS-01099, C001-TS-02023, C001-TS-02025, C001-TS-1103]
@@ -28,6 +28,15 @@ C001-DOD-035; prompts and descriptions written from scratch with versions (C001-
 CHANGELOG entry (DOD-G-05) and the parity notes (DOD-G-07). Each review is done by a reviewer other
 than the implementer.
 
+- **CLI session additions and D-052 (10-spec questions-log Rounds 48 to 51; C001-T-139 to
+  C001-T-144):** the reviews cover them like every other site: the new diagnostic
+  `session.transcript_unreadable` and the CLI's ERR-CLI-010 warning in the C001-DOD-017 list (they
+  name a path and a reason, no secret); the public types `SessionSummary`, `Exchange` and
+  `RecordedToolCall` declared `#[non_exhaustive]` in the C001-DOD-033 review; the CHANGELOG entry
+  names `list_sessions`, `recent_exchanges`, `--list-sessions`, the resume display and the session
+  line; the parity notes carry the CAP-09 row for C001-REQ-0931 to C001-REQ-0944 (Rust-specific,
+  the session helpers of C001-DEC-005 narrowed by Q-sessionhelpers-01) and the outcome of D-052
+  when C001-T-139 ended with a cause outside the repository.
 - **DoD:** C001-DOD-017, C001-DOD-021, C001-DOD-032, C001-DOD-033, C001-DOD-035, C001-DOD-036, DOD-G-05, DOD-G-06, DOD-G-07.
 
 ## Targets
@@ -35,12 +44,13 @@ than the implementer.
 | Kind | Target | Change |
 |---|---|---|
 | add | `docs/reviews/` › one review record per DoD item | Reviewer, date, scope, findings, outcome |
-| modify | `CHANGELOG.md` › first entry | SDK and CLI app |
+| modify | `CHANGELOG.md` › first entry | SDK and CLI app, the session-reading functions and the CLI session additions included |
 | modify | `docs/parity-notes.md` › final form | Reference versions, every Parity note of the requirements, every `@oracle` outcome (C001-T-096, C001-T-107, C001-T-108), the final evaluation result (C001-T-111, C001-T-112), ADR parity items (Grep `.gitignore` per the parity note of C001-REQ-0449; the process-tree residual risks of architecture §6.1 "Host machine resources" (Job Object assignment by suspended start, no residual risk on that point, C001-T-003 outcome); JSON Schema look-around and backreference rejection per the parity note of C001-REQ-0326; WebFetch `<meta charset>` not read per the parity note of C001-REQ-0632; mintty behaviour of C001-T-083; the macOS `Unknown` case rule accepted by P-01 in Q-macoscase-01 (architecture §6.1 "User files outside the project", C001-RISK-018); the Windows inherited "ignore Ctrl+C" caveat of C001-ADR-011 rule 8 and C001-RISK-028; the own HTML converter of C001-ADR-012 that replaced htmd (C001-T-005)) |
 
 ## Preconditions
 
-- The listed tasks done (C001-T-052 for the directory report file of C001-IF-012 §9 and its residual case in architecture §6.1; C001-T-115 and C001-T-117, which run C001-TS-02023, C001-TS-02025 and C001-TS-01099 of this task's `verified_by`, `60-test-plan.md` §11 item 46).
+- The listed tasks done (C001-T-139 to C001-T-144 for the CLI session additions and D-052;
+  C001-T-052 for the directory report file of C001-IF-012 §9 and its residual case in architecture §6.1; C001-T-115 and C001-T-117, which run C001-TS-02023, C001-TS-02025 and C001-TS-01099 of this task's `verified_by`, `60-test-plan.md` §11 item 46).
 
 ## Step outline (no production code)
 
@@ -59,5 +69,5 @@ than the implementer.
 ## Done when
 
 - [ ] Review records exist for C001-DOD-017, 021, 032, 033, 035 and 036
-- [ ] CHANGELOG and parity notes are complete (DOD-G-05, DOD-G-07)
+- [ ] CHANGELOG and parity notes are complete (DOD-G-05, DOD-G-07), the CLI session additions and the CAP-09 parity row of C001-REQ-0931 to C001-REQ-0944 included
 - [ ] Progress reported

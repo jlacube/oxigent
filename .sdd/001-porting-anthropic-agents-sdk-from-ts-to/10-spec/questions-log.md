@@ -1320,3 +1320,139 @@ Scenario-wording sweep of the 22 open tasks (`.sdd/_notes/chg001-scenario-sweep-
 - **Sources:** architect hand-back (SW-A-07); C001-IF-014 §2; test `proxy_other_variables_are_ignored`
 - **Answer:** Keep as built (Recommended)
 - **Extracted instructions:** none
+
+## Round 48 — 2026-12-06
+
+P-01's requests after a manual try of the `oxigent` CLI (alpha.6): "add both + on exit (3 ways) show up the id of the session that was quit" (both = show the resumed session and its last turns; list a folder's sessions).
+
+### Q-cliplacement-01 — Where should the three CLI additions go?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 3 (presented in full)
+- **Why it matters:** scope of CHG-001; reopens G2 and G3.
+- **Options:**
+  1. Revise CHG-001 now (Recommended) — spec revision, then plan revision with new M-07 tasks; ships in v0.1.0.
+  2. New change later — note now, CHG-002 after the archive.
+  3. New change now — CHG-002 alongside M-07, same CLI crate.
+- **Rejected (added for CR-138):** Drop the requests — against P-01's instruction ("add both + …"); no fourth placement exists beyond this change, a later change, or a parallel change.
+- **Answer:** Revise CHG-001 now (Recommended)
+- **Extracted instructions:** none
+
+### Q-clireplay-01 — When a session is resumed (--continue or --resume), what should the CLI show before the new turn?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (none; ID only; ID + last 3; ID + full transcript; ID + last N with flag)
+- **Why it matters:** new C001-IF-004 output and CAP-12 requirements.
+- **Options:**
+  1. ID + last 3 exchanges (Recommended) — at a terminal only: a "resumed session <id>" line, then the last 3 user prompts and final reply texts, escaped, on standard error; tool calls one line each; JSON and piped runs show nothing extra.
+  2. ID + full transcript — complete, floods long sessions.
+  3. ID + last N, flag — `--replay <N>`; one more flag.
+- **Rejected:** none (no context, against P-01's request); ID only (P-01 asked for the turns).
+- **Answer:** ID + last 3 exchanges (Recommended)
+- **Extracted instructions:** none
+
+### Q-clilist-01 — How should the CLI list the sessions of a folder?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (flag; picker on bare --resume; both; `sessions` subcommand)
+- **Why it matters:** new C001-IF-004 flag and output.
+- **Options:**
+  1. --list-sessions flag (Recommended) — sessions of the working folder (or --cwd), newest first: ID, last-modified time, turn count, start of the first prompt; text, or one record per line with json/jsonl; no model call.
+  2. Picker on bare --resume — changes --resume syntax, terminal only.
+  3. Both — about twice the work.
+- **Rejected:** `oxigent sessions` subcommand — C001-IF-004 has no subcommands; adds a grammar.
+- **Answer:** --list-sessions flag (Recommended)
+- **Extracted instructions:** none
+
+### Q-cliexitid-01 — When a conversation ends (exit, end of input, Ctrl+C at the prompt), which runs print the ID of the session that ended?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** standard-error content of every run kind.
+- **Options:**
+  1. Conversations only (Recommended) — one "session <id>" line on standard error at every end of a terminal conversation, termination (143) included; single-turn runs unchanged.
+  2. Every run — single-turn text runs also print it.
+- **Answer:** Conversations only (Recommended)
+- **Extracted instructions:** none
+
+## Round 49 — 2026-12-06
+
+Defect D-054 (implementer, C001-T-096).
+
+### Q-d054-01 — C001-TS-01015 assumes "the SDK uses a maximum of 16 output tokens", but nothing sets it (the SDK always sends the model table's max_output_tokens). How is it settled?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 3 (presented in full)
+- **Why it matters:** blocks the C001-TS-01015 oracle driver of C001-T-096.
+- **Options:**
+  1. Gateway caps it (Recommended) — in the oracle run the gateway rewrites max_tokens to 16 on both sides and the Given says so; no SDK scope change.
+  2. New SDK option — max_output_tokens option (maybe a CLI flag); scope change.
+  3. Mock-only scenario — drop @oracle; loses the parity check.
+- **Rejected (added for CR-138):** The oracle's own output-token variable (CLAUDE_CODE_MAX_OUTPUT_TOKENS) with a gateway cap on the SDK side only — two different mechanisms for one Given, so a difference could come from the mechanism rather than the SDK.
+- **Sources:** D-054; C001-TS-01015; `50-interfaces/messages-api-usage.md`
+- **Answer:** Gateway caps it (Recommended)
+- **Extracted instructions:** none
+
+## Round 50 — 2026-12-06
+
+Spec-writer questions on the Round 48 additions.
+
+### Q-clireplay-02 — When a resumed session's last 3 exchanges are shown at a terminal, should long prompts and replies be cut?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-REQ-1255 shows them in full; a piped prompt can hold up to 10 MiB (C001-REQ-1238).
+- **Options:**
+  1. Show in full (Recommended) — matches Round 48 and the C001-IF-004 draft; no extra rule.
+  2. Cut at 20 lines — "… N more lines" mark; one more layout rule.
+- **Sources:** C001-REQ-1255, Q-clireplay-01, C001-IF-004
+- **Answer:** Show in full (Recommended)
+- **Extracted instructions:** none
+
+### Q-sessionhelpers-01 — Listing and the resume display need two new public SDK functions, list_sessions and recent_exchanges, bringing forward part of the session helpers C001-DEC-005 defers. Accept?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 2 (presented in full)
+- **Why it matters:** public API scope; C001-DEC-005 (F-20 row) and CAP-09 parity notes.
+- **Options:**
+  1. Add the two SDK functions (Recommended) — small public facade functions over C001-IF-010; the deferral narrowed to the helpers still deferred.
+  2. CLI-internal only — hidden functions; bends "built on the public crates only" of C001-IF-004.
+- **Rejected (added for CR-138):** The CLI reading the storage directory itself — the CLI may not read transcripts (C001-IF-009) and would duplicate the storage format; a `Client` method — listing needs no connection or session, so a free function over `Options` fits better (architecture §6.2).
+- **Sources:** spec-writer hand-back; C001-DEC-005; CAP-09 parity notes
+- **Answer:** Add the two SDK functions (Recommended)
+- **Extracted instructions:** none
+
+## Round 51 — 2026-12-06
+
+Test-designer question and a conductor question on the Round 48 additions.
+
+### Q-cliexitid-02 — When a new conversation ends before any message was sent, should the CLI still print the session line?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-REQ-1268 prints it at every end; C001-IF-004 leaves it out (no transcript, --resume fails with ERR-SES-001).
+- **Options:**
+  1. Leave it out (Recommended) — only when the session can be resumed; C001-REQ-1268 narrowed.
+  2. Always print it — literal Round 48; prints an ID --resume rejects.
+- **Sources:** C001-REQ-1268, C001-IF-004, Q-cliexitid-01
+- **Answer:** Leave it out (Recommended)
+- **Extracted instructions:** none
+
+### Q-clilistjson-01 — In the --list-sessions JSON records, is first_prompt cut like the text listing or whole?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-REQ-1260 and C001-IF-016 (maxLength 53 with the marker); record size for piped prompts up to 10 MiB.
+- **Options:**
+  1. Cut, same as text (Recommended) — 50 characters plus "...", one rule; whole prompt via recent_exchanges.
+  2. Whole prompt in JSON — no marker; records up to 10 MiB.
+- **Sources:** architect hand-back (C001-IF-016), C001-REQ-1259, C001-REQ-1260
+- **Answer:** Cut, same as text (Recommended)
+- **Extracted instructions:** none
+
+## Round 52 — 2026-12-07
+
+Critic questions on the session additions (CR-127, CR-130).
+
+### Q-cliexitid-03 — The Round 51 rule prints the session line only when the session can be resumed; C001-IF-004 prints it after any successful send. Follow the rule exactly or accept the rare case?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** session-line condition in C001-IF-004, architecture §6.2, C001-REQ-1268 (CR-127).
+- **Options:**
+  1. Follow exactly (Recommended) — for a new session the app checks at exit with recent_exchanges (limit 0) and writes the line only if it succeeds; one scenario added.
+  2. Accept the rare case — keep the send rule; C001-REQ-1268/1269 state the exception.
+- **Rejected:** decide from turn results — a termination in the first turn arrives before any result; always print with "(not saved)" — same check, second line format.
+- **Sources:** CR-127, Q-cliexitid-02, C001-REQ-1268, C001-IF-004
+- **Answer:** Follow exactly (Recommended)
+- **Extracted instructions:** none
+
+### Q-d054-02 — C001-TS-01015 caps max_tokens at 16 in the gateway, but a thinking budget (minimum 1024) makes the API reject every request. How does the scenario avoid that?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-TS-01015 cannot run otherwise (CR-130).
+- **Options:**
+  1. Gateway drops thinking (Recommended) — in this mode the gateway also removes the thinking parameter on both sides.
+  2. Thinking off on both sides — the Given configures both sides; relies on a setting on each side.
+- **Sources:** CR-130, D-054, Q-d054-01
+- **Answer:** Gateway drops thinking (Recommended)
+- **Extracted instructions:** none

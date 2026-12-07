@@ -46,14 +46,20 @@ Test setup shared by every scenario of this file:
   page server.
 - Tags: `@windows-gitbash` and
   `@windows-no-gitbash` = the Windows CI jobs with and without Git for Windows (C001-NFR-015);
-  `@unix` = Linux and macOS jobs only. Answers applied: Q-trustno-01 (C001-TS-1299),
+  `@unix` = Linux and macOS jobs only; `@linux` = Linux job only, because the scenario watches
+  file opens with inotify (C001-TS-1382). Answers applied: Q-trustno-01 (C001-TS-1299),
   Q-typeahead-02 (C001-TS-1294, C001-TS-1295, C001-TS-1310 to C001-TS-1314, C001-TS-1324),
   Q-trustcli-01 (C001-TS-1319), Q-proxycli-01 (C001-TS-1322, C001-TS-1323), Q-clistarrule-01
   (C001-TS-1335, the last two rows of C001-TS-1282), Q-ts1331windows-01 (C001-TS-1331),
   Q-restorewindows-01 (C001-TS-1326 to C001-TS-1330, C001-TS-1333), Q-ctrlwindows-01
   (C001-TS-1301, C001-TS-1302, C001-TS-1320, C001-TS-1321), Q-resumecwd-01
   (C001-TS-1325; confirmed by P-01 in Q-assumptions-01, so no scenario rests on an assumption),
-  Q-ts1289exit-01 (C001-TS-1289), Q-d049order-01 (C001-TS-1296, C001-TS-1333).
+  Q-ts1289exit-01 (C001-TS-1289), Q-d049order-01 (C001-TS-1296, C001-TS-1333), Q-clireplay-01
+  (C001-TS-1338, C001-TS-1339, C001-TS-1343 to C001-TS-1355), Q-clireplay-02 (C001-TS-1352,
+  prompts and replies shown whole), Q-clilist-01 (C001-TS-1336, C001-TS-1337, C001-TS-1340 to
+  C001-TS-1342, C001-TS-1356 to C001-TS-1371, C001-TS-1380), Q-cliexitid-01 (C001-TS-1372 to
+  C001-TS-1377, C001-TS-1383), Q-clilistjson-01 (C001-TS-1378), Q-cliexitid-02 (C001-TS-1379)
+  and Q-cliexitid-03 (C001-TS-1381).
 - Scenarios that need an approval prompt use a Bash command outside the read-only command set of
   C001-IF-011 §5 (for example `touch` or `rm`); `echo`, `pwd` and the other listed commands are
   approved without a prompt (C001-REQ-0733).
@@ -61,6 +67,32 @@ Test setup shared by every scenario of this file:
   in its order and unescaped; scenarios find it by comparing the raw bytes of standard error. A
   "**control character that triggers it**" is one of U+0000 to U+0008, U+000B to U+001F and U+007F
   to U+009F. Unless a scenario says otherwise, the mock's texts hold no such character.
+- "The app's session storage holds session S1 … for `<dir>`" means that the test writes, before
+  the run, a transcript of C001-IF-009 named by the ID of S1 into the project directory of `<dir>`
+  (C001-IF-010 §3, §4). S1, S2, … have distinct lowercase UUIDs; "the ID of S1" is that UUID.
+  "With the modification time `<t>`" means that the test sets the file's modification time to `<t>`
+  after writing it. "With `<n>` exchanges P1/R1 to P`<n>`/R`<n>`" means that exchange `<k>` is a
+  message record of origin `prompt` with the text "P`<k>`" followed by one response record with the
+  text "R`<k>`" (the exchange of the C001-CAP-12 conventions, C001-IF-010 §4 "Exchanges").
+- At a terminal, the **text** of standard error is what the harness reads from the
+  pseudo-terminal with the control sequences that the pseudo-terminal itself adds removed (the
+  ConPTY sequences on Windows, D-045); the **bytes** of standard error are its raw bytes. A step
+  about the bytes of standard error at a terminal makes its scenario `@unix` (D-044, D-045), and the
+  note under the scenario names its Windows check. On Windows the text has no line ends: ConPTY
+  renders a line feed as a cursor move (D-045), which the removal takes out. A step that checks
+  exact lines of the text at a terminal (a whole line, lines in a given order, a line directly
+  followed by another, or no other line) therefore makes its scenario `@unix` too, and the note
+  under the scenario names its Windows check, for the resume display a row of the resume-display
+  capture. A scenario that runs on Windows checks only that texts occur, or do not occur, in the
+  text of standard error, and, where it says so, that the first occurrence of one text comes after
+  the first occurrence of another. Scenarios of the resume display open the pseudo-terminal with
+  200 columns; a text such a scenario checks on Windows does not depend on where a longer line
+  wraps.
+- The **resume-display capture** is the CLI app's resume-display code (C001-IF-004 "Resume
+  display") run in the test process: it is given the options the app builds for `<home>/repo` and a
+  session ID, the terminal check of standard error is injected and answers that standard error is a
+  terminal, and standard error is a byte capture. 20-plan chooses the seam. Scenarios that use it
+  run on Linux, macOS and Windows.
 
 ## C001-REQ-1201
 
@@ -328,6 +360,23 @@ Scenario: C001-TS-1225 — A usage error writes nothing to standard output
   And the process exits with status <U>
 ```
 
+```gherkin
+Scenario Outline: C001-TS-1336 — A session listing in <format> writes only session records to standard output
+  Given the app's session storage holds sessions S1 and S2 with 1 exchange P1/R1 each for "<home>/repo"
+  And it holds session S3 for "<home>/repo" whose transcript holds the complete line "not json" after its session_start record
+  When the user runs oxigent with the list-sessions flag and the output-format flag "<format>" without a terminal
+  Then standard output holds exactly 2 lines, each one JSON object that validates against C001-IF-016, one naming the ID of S1 and one the ID of S2
+  And standard error holds the warning "warning: transcript <path> is unreadable, left out of the list: <reason>" (ERR-DIAG-016), whose path names the transcript file of S3
+  And the process exits with status 0
+
+  Examples:
+    | format     |
+    | json       |
+    | JSON-lines |
+```
+The session line of a line-based conversation in a JSON format goes to standard error too
+(C001-TS-1373).
+
 ## C001-REQ-1209
 
 #### C001-AC-1209.1 — Without a prompt argument at a terminal a line-based conversation starts
@@ -338,6 +387,15 @@ Scenario: C001-TS-1226 — Lines become messages of one session
   When the user starts oxigent without a prompt argument with a terminal and enters "What is 2+2?" and then "And 3+3?"
   Then the mock receives a first request whose last user message is "What is 2+2?"
   And the request for the second turn holds "What is 2+2?", "4" and "And 3+3?"
+```
+
+```gherkin
+Scenario: C001-TS-1337 — With the list-sessions flag at a terminal no conversation starts
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  When the user starts oxigent with the list-sessions flag and without a prompt argument, with a terminal
+  Then standard output holds one line, which starts with the ID of S1
+  And the process exits with status 0 without reading standard input
+  And the mock receives no request
 ```
 Lines entered while a turn runs are C001-AC-1243.1; input around prompts is C001-AC-1244.1 and
 C001-AC-1245.1.
@@ -752,7 +810,7 @@ decide before the trust record (C001-REQ-0825, critic CR-1).
 
 ## C001-REQ-1242
 
-#### C001-AC-1242.1 — Control and bidirectional formatting characters in values written to standard error (prompts, warnings, error reports) are shown as visible escape sequences
+#### C001-AC-1242.1 — Control and bidirectional formatting characters in values written to standard error (prompts, warnings, error reports, the resume display) are shown as visible escape sequences
 
 ```gherkin
 @unix
@@ -868,6 +926,42 @@ TS-1240; a settings warning and an error report on standard error, as in TS-1320
 TS-1223 (without a terminal); and the `json` record of an API failure in TS-1215. Probe part (a) recorded the parsed
 `json` record of TS-1321 on Windows, with the raw U+001B and U+0007 in its message. C001-DOD-037
 records the Windows escaping check.
+
+```gherkin
+@unix
+Scenario: C001-TS-1338 — Transcript values in the resume display are escaped
+  Given the app's session storage holds session S1 for "<home>/repo" with one exchange: the prompt "look" followed by U+001B, "]0;x", U+0007 and "up"; a response holding a Bash call whose command is "echo" followed by U+009B and "x"; its tool result; and a response with the text "done" followed by U+202E and "txt"
+  When the user runs oxigent "Go on" with the resume flag and the ID of S1, with a terminal
+  Then the bytes of standard error hold the line "  user: look\u{1b}]0;x\u{7}up"
+  And they hold the line "  tool: Bash {"command":"echo\u{9b}x"}"
+  And they hold the line "  model: done\u{202e}txt"
+  And they hold no raw U+001B, U+0007, U+009B or U+202E
+```
+
+```gherkin
+Scenario Outline: C001-TS-1339 — The resume-display capture escapes <value>
+  Given the app's session storage holds session S1 for "<home>/repo" with one exchange whose <part> is <raw>, the other parts plain text
+  When the resume-display capture writes the display of S1
+  Then the captured bytes hold the line <line>
+  And they hold no control or bidirectional formatting character of C001-REQ-1242 other than the line feeds that end the display lines
+
+  Examples:
+    | value                       | part                                      | raw                                               | line                                       |
+    | ESC and BEL in a prompt     | prompt                                    | "look" followed by U+001B, "]0;x", U+0007 and "up" | "  user: look\u{1b}]0;x\u{7}up"             |
+    | a carriage return in a reply | final reply text                         | "x" followed by U+000D and "y"                    | "  model: x\u{d}y"                          |
+    | U+202E in a reply           | final reply text                          | "done" followed by U+202E and "txt"               | "  model: done\u{202e}txt"                  |
+    | U+009B in a tool input      | command of its only Bash call             | "echo" followed by U+009B and "x"                 | "  tool: Bash {"command":"echo\u{9b}x"}"    |
+    | ESC in a tool input         | command of its only Bash call             | "a" followed by U+001B and "b"                    | "  tool: Bash {"command":"a\u001bb"}"       |
+```
+TS-1338 is `@unix` because it reads the bytes of standard error at a terminal (D-045). Its Windows
+check is TS-1339, which runs on Linux, macOS and Windows through the resume-display capture and
+holds the same values; TS-1345, TS-1347, TS-1348 and TS-1355 show a resume display at a terminal on
+Windows. In the last row of
+TS-1339 the JSON serialiser has already written U+001B as `\u001b` (C001-IF-004 "Resume display"),
+so no visible escape `\u{1b}` appears. In TS-1338 the mock answers "Go on" with "OK", so standard
+output receives no control character that triggers the restore sequence, and its check for raw
+U+001B holds (C001-REQ-1248). A carriage return directly before a line feed is dropped rather than
+escaped (TS-1351, first row).
 
 ## C001-REQ-1248
 
@@ -1609,6 +1703,40 @@ Scenario Outline: C001-TS-1309 — <case> is a usage error
     | No prompt and an empty pipe                   | without a prompt argument and with an empty pipe on standard input                        |
 ```
 
+```gherkin
+Scenario Outline: C001-TS-1340 — With the list-sessions flag, <flag> is still a usage error
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  When the user runs oxigent with the list-sessions flag and <arguments> without a terminal
+  Then standard error names <flag>
+  And the process exits with status <U>
+  And standard output is empty
+  And the mock receives no request
+
+  Examples:
+    | flag                 | arguments                                                    |
+    | "--max-turns"        | the max-turns flag "0"                                       |
+    | "--output-format"    | the output-format flag "xml"                                 |
+    | "--disallowed-tools" | the disallowed-tools flag "Web*"                             |
+    | "--permission-mode"  | the permission-mode flag "bypassPermissions" without the bypass opt-in flag |
+```
+
+```gherkin
+Scenario Outline: C001-TS-1341 — With the list-sessions flag, <stdin> on standard input is no usage error
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  When the user runs oxigent with the list-sessions flag, without a prompt argument and with <stdin> on standard input
+  Then standard output holds one line, which starts with the ID of S1
+  And the process exits with status 0
+  And the mock receives no request
+
+  Examples:
+    | stdin                                  |
+    | an empty pipe                          |
+    | a pipe holding the text " \n\t\n"      |
+    | /dev/null (NUL on Windows)             |
+```
+The conflicts of the list-sessions flag with a prompt argument, the continue, resume and
+interactive flags are C001-TS-1363.
+
 ## C001-REQ-1236
 
 #### C001-AC-1236.1 — Piped input without a prompt argument becomes the prompt
@@ -1626,6 +1754,18 @@ Scenario: C001-TS-1284 — Piped input of exactly 10 485 760 bytes is accepted
   When the user pipes a text of 10 485 760 bytes into oxigent without a prompt argument
   Then the mock receives 1 request whose last user message holds the 10 485 760 bytes
 ```
+
+```gherkin
+Scenario: C001-TS-1342 — A session listing does not read piped standard input
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  When the user pipes an endless stream of the byte "a" into oxigent with the list-sessions flag
+  Then standard output holds one line, which starts with the ID of S1
+  And the process exits with status 0
+  And standard error does not state that the input exceeds 10 485 760 bytes
+  And the mock receives no request
+```
+The harness stops writing when the pipe closes; a write error on the closed pipe is expected and
+is not a failure of the scenario.
 
 ## C001-REQ-1237
 
@@ -1705,6 +1845,791 @@ Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
   And entering "exit" then ends the process with status 0
 ```
 
+## C001-REQ-1254
+
+#### C001-AC-1254.1 — In the text format with a terminal, a continued or resumed session shows its ID and its last three exchanges before the first new turn
+
+```gherkin
+@unix
+Scenario: C001-TS-1343 — A resumed conversation shows the session ID and the last 3 of 5 exchanges
+  Given the app's session storage holds session S1 with 5 exchanges P1/R1 to P5/R5 for "<home>/repo"
+  When the user starts oxigent with the resume flag and the ID of S1, without a prompt argument, with a terminal
+  Then, before the user enters a line, the text of standard error holds these lines, in this order:
+    """
+    resumed session <ID of S1>
+      user: P3
+      model: R3
+      user: P4
+      model: R4
+      user: P5
+      model: R5
+    """
+  And it holds none of the lines "  user: P1", "  model: R1", "  user: P2" and "  model: R2"
+```
+
+```gherkin
+@unix
+Scenario Outline: C001-TS-1344 — A session with <n> exchanges shows <shown>
+  Given the app's session storage holds session S1 with <n> exchanges for "<home>/repo"
+  When the user runs oxigent "Go on" with the resume flag and the ID of S1, with a terminal
+  Then the text of standard error starts with the line "resumed session <ID of S1>"
+  And that line is followed by <shown>, each shown exchange k as the two lines "  user: P<k>" and "  model: R<k>", oldest first, and by no other line
+  And the process exits with status 0
+
+  Examples:
+    | n | shown                         |
+    | 0 | no line                       |
+    | 1 | exchange 1                    |
+    | 2 | exchanges 1 and 2             |
+    | 3 | exchanges 1, 2 and 3          |
+    | 4 | exchanges 2, 3 and 4          |
+```
+TS-1343 and TS-1344 are `@unix` because they check exact lines of the text of standard error at a
+terminal, which has no line ends on Windows (D-045, CAP-12 test setup). Their Windows check is the
+resume-display capture: rows 2 to 7 of TS-1351 hold the same sessions and the exact display bytes,
+on Linux, macOS and Windows. At binary level on Windows, TS-1345, TS-1347 and TS-1348 show the
+display at a terminal.
+
+```gherkin
+Scenario: C001-TS-1345 — A single-turn run with the continue flag shows the display before its turn ends
+  Given the app's session storage holds session S1 with 2 exchanges P1/R1 and P2/R2 for "<home>/repo"
+  And the mock holds its answer to the first request until the test releases it
+  When the user runs oxigent "Go on" with the continue flag, with a terminal
+  Then, while the mock holds its answer, the text of standard error holds "resumed session <ID of S1>", "user: P1", "model: R1", "user: P2" and "model: R2"
+  And after the test releases the answer, standard output is "OK\n" and the text of standard error grows no further
+  And the process exits with status 0
+```
+The start of a turn cannot be ordered against a write to the terminal from outside the process;
+TS-1345 checks that the display is complete while the first new turn waits for the model, and
+C001-IF-004 "Resume display" places it before the turn is sent. It checks texts, not lines, so it
+runs on Windows too; the order and layout of the lines are those of TS-1344 and of row 4 of
+TS-1351.
+
+```gherkin
+Scenario: C001-TS-1346 — A continue that finds no session shows no display
+  Given the app's session storage holds no session for "<home>/repo"
+  When the user runs oxigent "Go on" with the continue flag, with a terminal
+  Then standard error states that no matching session exists (ERR-SES-001)
+  And the text of standard error holds no line that starts with "resumed session"
+  And the process exits with status 3
+  And the mock receives no request
+```
+
+```gherkin
+Scenario: C001-TS-1347 — Exchanges recorded before a compaction are shown
+  Given the app's session storage holds session S1 for "<home>/repo" whose transcript holds the exchanges P1/R1, P2/R2 and P3/R3, then a compaction record with the summary "SUMMARY-TEXT", then the exchange P4/R4
+  When the user runs oxigent "Go on" with the resume flag and the ID of S1, with a terminal
+  Then the text of standard error holds "resumed session <ID of S1>", "user: P2", "model: R2", "user: P3", "model: R3", "user: P4" and "model: R4"
+  And it holds neither "user: P1" nor "model: R1"
+  And it does not hold "SUMMARY-TEXT"
+```
+
+```gherkin
+Scenario: C001-TS-1348 — The display follows the start's warnings
+  Given the directory "<home>/other" exists
+  And the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  When the user runs oxigent "Go on" with the resume flag and the ID of S1 from "<home>/other", with a terminal
+  Then the text of standard error holds "warning: session <ID of S1> continues in its recorded directory ", the start of the session.cwd_restored warning (ERR-DIAG-015, C001-REQ-0930)
+  And the first occurrence of "resumed session <ID of S1>" comes after the first occurrence of that warning text
+  And the text of standard error holds "user: P1" and "model: R1"
+```
+TS-1347 and TS-1348 check texts, not lines, so they run on Windows. TS-1348 checks the start of the
+warning, which comes before both directory paths: the whole warning line is longer than 200
+characters on the Windows runner. The paths that the warning names are checked by C001-TS-0944.
+
+## C001-REQ-1255
+
+#### C001-AC-1255.1 — Each shown exchange holds its prompt, one line per tool call in call order and its final reply text, oldest first, with prompt and reply whole
+
+```gherkin
+@unix
+Scenario: C001-TS-1349 — An exchange with tool calls shows the prompt, the calls in order and the reply
+  Given the app's session storage holds session S1 for "<home>/repo" with one exchange: the prompt "Read notes"; a response with a Read call {"file_path": "notes.txt"}; the tool result "buy milk"; a response with a Bash call {"command": "wc -l notes.txt"} and then a Grep call {"pattern": "milk"}; their tool results "1 notes.txt" and "notes.txt"; and a response with the text "Done."
+  When the user runs oxigent "Go on" with the resume flag and the ID of S1, with a terminal
+  Then the line "resumed session <ID of S1>" is followed by exactly these lines:
+    """
+      user: Read notes
+      tool: Read {"file_path":"notes.txt"}
+      tool: Bash {"command":"wc -l notes.txt"}
+      tool: Grep {"pattern":"milk"}
+      model: Done.
+    """
+  And the text of standard error holds neither "buy milk" nor "1 notes.txt"
+```
+
+```gherkin
+@unix
+Scenario: C001-TS-1350 — An exchange whose last response holds no text shows no reply line
+  Given the app's session storage holds session S1 for "<home>/repo" whose transcript holds two exchanges
+  And exchange 1 is the prompt "Run it"; a response with the text "Let me check." and a Read call {"file_path": "a.txt"}; its tool result; a response that holds only a Bash call {"command": "sleep 60"}; and a record of origin interrupted with the synthetic result of that call
+  And exchange 2 is the prompt "Next"; a message of origin context with the text "CONTEXT-TEXT"; and a response with the text "Fine."
+  When the user runs oxigent "Go on" with the resume flag and the ID of S1, with a terminal
+  Then the line "resumed session <ID of S1>" is followed by exactly these lines:
+    """
+      user: Run it
+      tool: Read {"file_path":"a.txt"}
+      tool: Bash {"command":"sleep 60"}
+      user: Next
+      model: Fine.
+    """
+  And the text of standard error holds neither "Let me check." nor "CONTEXT-TEXT"
+```
+
+```gherkin
+Scenario Outline: C001-TS-1351 — The resume-display capture writes exactly the display of <case>
+  Given the app's session storage holds session S1 for "<home>/repo" with <exchanges>
+  When the resume-display capture writes the display of S1
+  Then the captured bytes are exactly <bytes>
+
+  Examples:
+    | case                                   | exchanges                                                                                                                                    | bytes                                                                                                                                                              |
+    | prompts and replies with line feeds    | one exchange whose prompt is "line A" U+000D U+000A "line B" U+000A U+000A "line D" and whose final reply text is "one" U+000D U+000A "two" | "resumed session <ID of S1>\n  user: line A\n  user: line B\n  user: \n  user: line D\n  model: one\n  model: two\n"                                                |
+    | a session with 0 exchanges             | 0 exchanges                                                                                                                                  | "resumed session <ID of S1>\n"                                                                                                                                     |
+    | a session with 1 exchange              | 1 exchange P1/R1                                                                                                                             | "resumed session <ID of S1>\n  user: P1\n  model: R1\n"                                                                                                            |
+    | a session with 2 exchanges             | 2 exchanges P1/R1 and P2/R2                                                                                                                  | "resumed session <ID of S1>\n  user: P1\n  model: R1\n  user: P2\n  model: R2\n"                                                                                   |
+    | a session with 3 exchanges             | 3 exchanges P1/R1 to P3/R3                                                                                                                   | "resumed session <ID of S1>\n  user: P1\n  model: R1\n  user: P2\n  model: R2\n  user: P3\n  model: R3\n"                                                          |
+    | a session with 4 exchanges             | 4 exchanges P1/R1 to P4/R4                                                                                                                   | "resumed session <ID of S1>\n  user: P2\n  model: R2\n  user: P3\n  model: R3\n  user: P4\n  model: R4\n"                                                          |
+    | a session with 5 exchanges             | 5 exchanges P1/R1 to P5/R5                                                                                                                   | "resumed session <ID of S1>\n  user: P3\n  model: R3\n  user: P4\n  model: R4\n  user: P5\n  model: R5\n"                                                          |
+    | an exchange with tool calls            | the one exchange of the Given of TS-1349                                                                                                     | "resumed session <ID of S1>\n  user: Read notes\n  tool: Read {"file_path":"notes.txt"}\n  tool: Bash {"command":"wc -l notes.txt"}\n  tool: Grep {"pattern":"milk"}\n  model: Done.\n" |
+    | an exchange without reply text         | the two exchanges of the Given of TS-1350                                                                                                    | "resumed session <ID of S1>\n  user: Run it\n  tool: Read {"file_path":"a.txt"}\n  tool: Bash {"command":"sleep 60"}\n  user: Next\n  model: Fine.\n"             |
+```
+
+```gherkin
+Scenario: C001-TS-1352 — The resume-display capture shows a long prompt and a long reply whole
+  Given the app's session storage holds session S1 with one exchange for "<home>/repo" whose prompt is 250 lines of 40 characters each, "line 001" to "line 250" padded with "x", joined by line feeds, and whose final reply text is one line of 5 000 characters "y"
+  When the resume-display capture writes the display of S1
+  Then the captured bytes hold 250 lines "  user: " followed by each prompt line unchanged, in order
+  And they hold the line "  model: " followed by the 5 000 characters "y"
+  And they hold no "..."
+```
+TS-1351 and TS-1352 check exact bytes through the resume-display capture, so they run on Linux,
+macOS and Windows; through a pseudo-terminal a carriage return or a long text would mix with the
+pseudo-terminal's own output processing. TS-1349 and TS-1350 are `@unix` because they check exact
+lines of the text of standard error at a terminal (D-045, CAP-12 test setup); their Windows check
+is rows 8 and 9 of TS-1351, and rows 2 to 7 are the Windows check of TS-1343 and TS-1344 (note under
+TS-1344). Rows 8 and 9 also show that the display holds no tool result, no text of an earlier
+response and no message of origin context, since the bytes are exact. TS-1352 applies the answer to
+Q-clireplay-02 (questions-log Round 50, "Show in full").
+
+## C001-REQ-1256
+
+#### C001-AC-1256.1 — A tool-call line holds the tool name and the first 80 characters of the input serialised as JSON on one line, then "..." when the input is longer
+
+```gherkin
+Scenario Outline: C001-TS-1353 — The resume-display capture writes the tool line for a command of <case>
+  Given the app's session storage holds session S1 with one exchange for "<home>/repo": the prompt "Do it", a response holding one Bash call whose command is <command>, its tool result and a response with the text "Done."
+  When the resume-display capture writes the display of S1
+  Then the captured bytes hold the line <line> between "  user: Do it" and "  model: Done."
+
+  Examples:
+    | case                                   | command                                      | line                                                                                         |
+    | 80 serialised characters               | 66 times "a"                                 | "  tool: Bash " followed by {"command":" and 66 times "a" and "}                            |
+    | 81 serialised characters               | 67 times "a"                                 | "  tool: Bash " followed by {"command":" and 67 times "a" and " and "..."                   |
+    | 81 serialised two-byte characters      | 67 times "é"                                 | "  tool: Bash " followed by {"command":" and 67 times "é" and " and "..."                   |
+    | a line feed                            | "echo 1" U+000A "echo 2"                     | "  tool: Bash {"command":"echo 1\necho 2"}", with a backslash and "n" in place of the line feed |
+    | an escaped character after the cut point | 60 times "a", U+009B and 10 times "b"      | "  tool: Bash " followed by {"command":", 60 times "a", "\u{9b}", 7 times "b" and "..."      |
+    | two keys, cut                          | 60 times "a", the transcript line of the call's input holding the key "timeout" with the value 5000 before the key "command" | "  tool: Bash " followed by {"command":", 60 times "a", ","timeo and "..."                    |
+```
+The serialised input of a Bash call is `{"command":"` (12 characters), the command and `"}`
+(2 characters). In the row with two keys the keys are written sorted, whatever their order in the
+transcript line (C001-IF-004 "Resume display", layout item 2.2): `{"command":"`, the 60 "a" and
+`","timeout":5000}` (17 characters) make 89 characters, cut to 80. In the transcript's order the
+line would start with `{"timeout":5000,` instead. In the third row the cut counts Unicode scalar values, not bytes. In the last row
+the input is cut to 80 characters before U+009B is escaped, so the escape is whole and the line is
+longer (C001-IF-004 "Resume display"). TS-1349 shows tool lines through the binary.
+
+## C001-REQ-1257
+
+#### C001-AC-1257.1 — The JSON formats and a run without a terminal show no resume display
+
+```gherkin
+Scenario Outline: C001-TS-1354 — No resume display when <case>
+  Given the app's session storage holds session S1 with 2 exchanges P1/R1 and P2/R2 for "<home>/repo"
+  When the user runs oxigent with the resume flag and the ID of S1, <run>
+  Then standard error holds no line that starts with "resumed session", "  user: ", "  tool: " or "  model: "
+  And the first request holds "P1", "R2" and "Go on"
+  And the process exits with status 0
+
+  Examples:
+    | case                                       | run                                                                                                     |
+    | the output format is json                  | the prompt argument "Go on", the output-format flag "json" and a terminal                               |
+    | the output format is JSON-lines            | the prompt argument "Go on", the output-format flag "JSON-lines" and a terminal                         |
+    | standard error is not a terminal           | the prompt argument "Go on", standard input a pseudo-terminal and standard error captured to a file     |
+    | standard input is a pipe                   | no prompt argument, the text "Go on" piped on standard input and standard error a pseudo-terminal       |
+```
+The last row follows the requirement's term "a terminal is attached" (standard input and standard
+error both terminals, as C001-IF-004 "Resume display" states) and Q-clireplay-01 ("piped runs show
+nothing extra").
+
+## C001-REQ-1270
+
+#### C001-AC-1270.1 — Exchanges that cannot be read give a warning after the resumed-session line, and the run goes on with its usual exit status
+
+```gherkin
+Scenario: C001-TS-1355 — A transcript that becomes unreadable after the session opened gives the ERR-CLI-010 warning
+  Given the app's session storage holds session S1 with 2 exchanges P1/R1 and P2/R2 for "<home>/repo"
+  And "<home>/repo/.claude/settings.json" holds "env": {"FOO": "bar"} and no trust record exists
+  And the user has run oxigent "Go on" with the resume flag and the ID of S1, with a terminal, and the trust question has appeared
+  And the test has then appended the complete line "not json" to the transcript of S1
+  When the user answers "n" at the trust question
+  Then the text of standard error holds "warning: cannot show the last exchanges: transcript " (ERR-CLI-010 with the message of ERR-SES-004)
+  And the first occurrence of that text comes after the first occurrence of "resumed session <ID of S1>", which comes after the first occurrence of the trust question
+  And the text of standard error holds the file name "<ID of S1>.jsonl" and "(ERR-SES-004)"
+  And it holds no "user: "
+  And the mock receives one request, which holds "P1", "R2" and "Go on"
+  And standard output is "OK\n" and the process exits with status 0
+```
+TS-1355 checks texts, not lines, so it runs on Windows; on the Windows runner the warning line is
+longer than 200 characters, and the checked texts do not depend on where it wraps (CAP-12 test
+setup). The warning's layout, `warning: cannot show the last exchanges: <Display text> (<code>)`,
+is that of C001-IF-004 "Resume display", item "Failure".
+The resume reads the transcript before the trust question (resume flow,
+`60-architecture/sequences/resume.md`), and the display reads it again after `Client::connect`
+(C001-IF-004 "Resume display"), so the line appended
+while the question waits reaches only the display. The question fixes the order of the two reads,
+so the scenario needs no timing. An appended line that ends with a line feed and is not a valid
+record makes the transcript unreadable (C001-IF-010 §4 "Listing", item 5).
+
+## C001-REQ-1258
+
+#### C001-AC-1258.1 — The list-sessions flag lists the sessions of the working directory, newest first, and exits with status 0
+
+```gherkin
+Scenario: C001-TS-1356 — Sessions of the folder, newest first
+  Given the app's session storage holds, for "<home>/repo", session S1 with no exchange and the modification time 2026-12-01T07:15:45.900Z, session S2 with 1 exchange whose prompt is "hello" and the modification time 2026-12-02T08:00:00Z, and session S3 with 2 exchanges whose first prompt is "fix the build" and the modification time 2026-12-03T09:30:00Z
+  And it holds session S4 with 1 exchange for "<home>/other", modified after S3
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then standard output is exactly these 3 lines:
+    """
+    <ID of S3>  2026-12-03T09:30:00Z  2 turns  fix the build
+    <ID of S2>  2026-12-02T08:00:00Z  1 turn  hello
+    <ID of S1>  2026-12-01T07:15:45Z  0 turns
+    """
+  And standard error is empty
+  And the process exits with status 0
+  And the mock receives no request
+```
+The time of S1 is cut to whole seconds, not rounded (C001-IF-004 "Session list"); its line ends
+after "0 turns" without trailing spaces.
+
+```gherkin
+Scenario: C001-TS-1357 — The working-directory flag decides which folder is listed
+  Given the directory "<home>/other" exists
+  And the app's session storage holds session S1 with 1 exchange for "<home>/repo" and session S4 with 1 exchange for "<home>/other"
+  When the user runs oxigent with the list-sessions flag and the working-directory flag "<home>/other" from "<home>/repo"
+  Then standard output holds one line, which starts with the ID of S4
+  And the process exits with status 0
+```
+
+```gherkin
+Scenario: C001-TS-1358 — The first entry is the session that the continue flag continues
+  Given the app's session storage holds, for "<home>/repo", session SA "11111111-1111-4111-8111-111111111111" with the message "SA-TEXT" and session SB "22222222-2222-4222-8222-222222222222" with the message "SB-TEXT", both with the modification time 2026-12-03T09:30:00Z
+  And it holds session SC with the message "SC-TEXT" and the modification time 2026-12-02T09:30:00Z for "<home>/repo"
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then the lines of standard output start with the IDs of SB, SA and SC, in this order
+  And a following run of oxigent "Go on" with the continue flag sends a first request that holds "SB-TEXT"
+```
+For equal modification times the larger file name comes first, as for a continue (C001-IF-010 §4).
+
+## C001-REQ-1259
+
+#### C001-AC-1259.1 — A text line holds the session ID, the time, the turn count and the prompt start: white space trimmed at both ends and each inner run as one space, at most 50 characters, then "..." when longer, escaped
+
+```gherkin
+Scenario Outline: C001-TS-1359 — The prompt start of a first prompt of <case>
+  Given the app's session storage holds session S1 for "<home>/repo" with the modification time 2026-12-03T09:30:00Z and <exchanges>
+  When the user runs oxigent with the list-sessions flag and the output-format flag "text" without a terminal
+  Then standard output is exactly "<ID of S1>  2026-12-03T09:30:00Z  " followed by <rest> and a line feed
+
+  Examples:
+    | case                         | exchanges                                                                 | rest                                    |
+    | white space runs             | 1 exchange whose prompt is "fix   the" U+0009 "build" U+000A "now"        | "1 turn  fix the build now"             |
+    | white space at both ends     | 1 exchange whose prompt is "  " U+0009 "hello" U+000D U+000A "world" U+000A " " | "1 turn  hello world"             |
+    | leading white space before 50 characters | 1 exchange whose prompt is 3 spaces followed by 50 times "a"  | "1 turn  " and 50 times "a"             |
+    | 50 characters                | 1 exchange whose prompt is 50 times "a"                                   | "1 turn  " and 50 times "a"             |
+    | 51 characters                | 1 exchange whose prompt is 51 times "a"                                   | "1 turn  ", 50 times "a" and "..."      |
+    | 51 two-byte characters       | 3 exchanges, the first prompt 51 times "é"                                | "3 turns  ", 50 times "é" and "..."     |
+    | an image and no text         | 1 exchange whose prompt holds one image block and no text block           | "1 turn"                                |
+    | white space only             | 1 exchange whose prompt is " " U+0009 U+000A                              | "1 turn"                                |
+```
+White space is removed at both ends before the cut, so the row with leading white space keeps all
+50 characters without "..."; an empty prompt start ends the line after the turn count, without the
+two spaces (C001-IF-004 "Session list").
+
+```gherkin
+Scenario Outline: C001-TS-1360 — The prompt start on standard output escapes <value>
+  Given the app's session storage holds session S1 for "<home>/repo" with 1 exchange whose prompt is <prompt>
+  When the user runs oxigent with the list-sessions flag and the output-format flag "text" without a terminal
+  Then the line of S1 on standard output ends with "1 turn  " followed by <start>
+  And standard output holds no control or bidirectional formatting character of C001-REQ-1242 other than the line feed that ends the line
+
+  Examples:
+    | value                        | prompt                                       | start                                  |
+    | ESC                          | "say" U+001B "[2Jhi"                         | "say\u{1b}[2Jhi"                       |
+    | U+202E                       | "abc" U+202E "def"                           | "abc\u{202e}def"                       |
+    | a character at the cut point | 49 times "a", U+001B and "xyz"               | 49 times "a", "\u{1b}" and "..."       |
+```
+Standard output is captured to a file in TS-1359 and TS-1360, so their byte checks run on Linux,
+macOS and Windows.
+
+## C001-REQ-1260
+
+#### C001-AC-1260.1 — The json and JSON-lines formats write one C001-IF-016 record per session, with the prompt start of the text format, cut and marked the same way, unescaped
+
+```gherkin
+Scenario Outline: C001-TS-1361 — Session records in <format>
+  Given the app's session storage holds, for "<home>/repo", session S1 with 2 exchanges whose first prompt is "fix the build" and the modification time 2026-12-03T09:30:00Z, session S2 with 1 exchange whose prompt is "say" U+001B "hi" and the modification time 2026-12-02T08:00:00Z, and session S3 with no exchange and the modification time 2026-12-01T07:15:45Z
+  When the user runs oxigent with the list-sessions flag and the output-format flag "<format>" without a terminal
+  Then standard output holds exactly 3 lines, each one JSON object that validates against C001-IF-016
+  And the first object, parsed, is {"session_id": "<ID of S1>", "modified": "2026-12-03T09:30:00Z", "turns": 2, "first_prompt": "fix the build"}
+  And the second object, parsed, holds the session_id of S2, "modified" "2026-12-02T08:00:00Z", "turns" 1 and a first_prompt of "say", the raw U+001B and "hi"
+  And the second line holds the JSON escape "\u001b" and no raw U+001B and no "\u{1b}"
+  And the third object, parsed, is {"session_id": "<ID of S3>", "modified": "2026-12-01T07:15:45Z", "turns": 0, "first_prompt": ""}
+
+  Examples:
+    | format     |
+    | json       |
+    | JSON-lines |
+```
+The prompts of TS-1361 are at most 50 characters long and hold no run of white space, so the
+record's prompt start equals the prompt. S3 is the session without an exchange of the C001-NFR-011
+method: `turns` 0 and the empty `first_prompt` are the lower bounds of C001-IF-016.
+
+```gherkin
+Scenario Outline: C001-TS-1378 — The first_prompt of a session record in <format> is the cut prompt start (<case>)
+  Given the app's session storage holds session S1 for "<home>/repo" with the modification time 2026-12-03T09:30:00Z and 1 exchange whose prompt is <prompt>
+  When the user runs oxigent with the list-sessions flag and the output-format flag "<format>" without a terminal
+  Then standard output holds exactly 1 line, one JSON object that validates against C001-IF-016
+  And the object, parsed, holds the session_id of S1, "modified" "2026-12-03T09:30:00Z", "turns" 1 and a first_prompt of <first prompt>
+
+  Examples:
+    | case                                     | format     | prompt                                                                    | first prompt                                                                 |
+    | 51 characters                            | json       | 51 times "a"                                                              | 50 times "a" followed by "...", 53 characters                                |
+    | 51 characters                            | JSON-lines | 51 times "a"                                                              | 50 times "a" followed by "...", 53 characters                                |
+    | 50 characters                            | json       | 50 times "a"                                                              | 50 times "a", without "..."                                                  |
+    | 51 two-byte characters                   | JSON-lines | 51 times "é"                                                              | 50 times "é" followed by "..."                                               |
+    | white space trimmed and folded, then cut | json       | "  " U+0009 "fix" U+000A U+000A "the   build " followed by 50 times "b"     | "fix the build " followed by 36 times "b" and "...", 53 characters           |
+    | white space only                         | json       | " " U+0009 U+000A                                                         | the empty text                                                               |
+    | a control character at the cut point     | JSON-lines | 49 times "a", U+001B and "xyz"                                            | 49 times "a", the raw U+001B and "...", with no "\u{1b}"                     |
+```
+TS-1378 applies P-01's answer "Cut, same as text" to Q-clilistjson-01 (questions-log Round 51): the
+record's first_prompt takes the white-space step and the cut with the "..." marker of the text
+format, and no visible escape (C001-IF-004 "Session list", steps 1 and 2), so it holds at most 53
+characters. In the fifth row the white-space step gives "fix the build " (14 characters) followed
+by the 50 times "b", and the cut keeps its first 50 characters.
+
+## C001-REQ-1261
+
+#### C001-AC-1261.1 — A working directory without a session lists nothing and exits with status 0
+
+```gherkin
+Scenario Outline: C001-TS-1362 — Empty list when <case>
+  Given <storage>
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then standard output is empty
+  And standard error is empty
+  And the process exits with status 0
+
+  Examples:
+    | case                                       | storage                                                                                          |
+    | the storage directory does not exist       | "<home>/.oxigent" does not exist                                                                 |
+    | only another folder has sessions           | the app's session storage holds session S4 with 1 exchange for "<home>/other" and none for "<home>/repo" |
+    | the folder's sessions directory is empty   | the project directory of "<home>/repo" exists with an empty "sessions" directory                 |
+```
+In the first row "<home>/.oxigent" still does not exist after the run (C001-REQ-1264, TS-1366).
+
+## C001-REQ-1262
+
+#### C001-AC-1262.1 — The list-sessions flag together with a prompt argument, the continue, resume or interactive flag is a usage error with exit status 2
+
+```gherkin
+Scenario Outline: C001-TS-1363 — The list-sessions flag with <other>
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  When the user runs oxigent with the list-sessions flag and <arguments> with a terminal
+  Then standard error holds a usage error that names "--list-sessions" and <other> (ERR-CLI-001)
+  And the process exits with status 2
+  And standard output is empty
+  And the mock receives no request
+
+  Examples:
+    | other           | arguments                                                         |
+    | "[PROMPT]"      | the prompt argument "Say hello"                                   |
+    | "[PROMPT]"      | the empty prompt argument ""                                      |
+    | "--continue"    | the continue flag                                                 |
+    | "--resume"      | the resume flag and the ID of S1                                  |
+    | "--interactive" | the interactive flag                                              |
+```
+Standard output stays empty although S1 exists, so session storage was not listed.
+
+## C001-REQ-1263
+
+#### C001-AC-1263.1 — A listing sends no model request, shows no prompt and needs no credential
+
+```gherkin
+Scenario Outline: C001-TS-1364 — A listing succeeds when <case>
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  And <environment>
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then standard output holds one line, which starts with the ID of S1
+  And standard error is empty
+  And the process exits with status 0
+  And the mock receives no request
+
+  Examples:
+    | case                                  | environment                                                                                  |
+    | no credential source is available     | ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN are unset and no settings file names a key helper |
+    | the base URL is invalid               | ANTHROPIC_BASE_URL is "not a url"                                                            |
+    | a proxy variable is invalid           | HTTPS_PROXY is "proxy.local:3128" and the other proxy variables are unset                    |
+```
+
+```gherkin
+Scenario: C001-TS-1365 — A listing at a terminal asks no trust question and reads no settings file
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  And "<home>/repo/.claude/settings.json" holds "env": {"FOO": "bar"} and no trust record exists
+  And the user settings file under "<home>/.oxigent" holds the text "{ not json"
+  When the user runs oxigent with the list-sessions flag, with a terminal
+  Then the text of standard error holds no "Trust this folder?" question and no "warning:" line
+  And standard output holds one line, which starts with the ID of S1
+  And the process exits with status 0 without reading standard input
+  And no trust record under "<home>/.oxigent" holds "<home>/repo"
+```
+
+## C001-REQ-1264
+
+#### C001-AC-1264.1 — A listing creates, modifies and deletes no file or directory
+
+```gherkin
+Scenario Outline: C001-TS-1366 — The file tree under <home> is unchanged after a listing <case>
+  Given <storage>
+  And the test has recorded the path, kind, size, content, modification time and, on Linux and macOS, file mode of every file and directory under "<home>"
+  When the user runs oxigent with the list-sessions flag and the output-format flag "<format>" without a terminal
+  Then the process exits with status 0
+  And the file tree under "<home>" has the same paths, kinds, sizes, contents, modification times and, on Linux and macOS, file modes as recorded
+
+  Examples:
+    | case                         | storage                                                                                                                  | format |
+    | on a fresh home              | "<home>/.oxigent" does not exist                                                                                         | text   |
+    | of a used storage directory  | the app's session storage holds sessions S1 and S2 with 1 exchange each for "<home>/repo", the lock file of S1 from an earlier, closed run and its project.json | text   |
+    | in json                      | the app's session storage holds session S1 with 2 exchanges for "<home>/repo"                                           | json   |
+```
+Access times are not compared.
+
+## C001-REQ-1265
+
+#### C001-AC-1265.1 — A listing neither takes nor waits for a session lock
+
+```gherkin
+Scenario: C001-TS-1367 — A session that another process holds open is listed, and that process goes on
+  Given another oxigent process holds session S1 of "<home>/repo" open: a line-based conversation with a terminal whose first turn "Hello" has ended with "OK" and that waits for input
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then the process exits with status 0 while the other process still waits for input
+  And standard output holds one line, which starts with the ID of S1 and ends with "1 turn  Hello"
+  And when the user then enters "More" in the other process, the mock receives a request that holds "Hello" and "More"
+```
+The other process holds the session lock of S1 for the whole listing (C001-IF-010 §5), so a
+listing that waited for the lock would not exit while the other process waits for input. A listing
+that tried to take the held lock would fail to get it without a visible effect, so TS-1367 detects
+waiting only; TS-1366 shows that a listing leaves a lock file unchanged, and TS-1382 that it opens
+none.
+
+```gherkin
+@linux
+Scenario: C001-TS-1382 — A listing opens no lock file of the sessions directory
+  Given the app's session storage holds sessions S1 and S2 with 1 exchange each for "<home>/repo", and the lock files of S1 and S2 from an earlier, closed run, which no process holds
+  And the test has added an inotify watch for IN_OPEN events on the "sessions" directory of the project directory of "<home>/repo"
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then the process exits with status 0
+  And standard output holds 2 lines, which start with the IDs of S1 and S2
+  And the watch has recorded no IN_OPEN event whose file name ends with ".lock" between the start of the process and its exit
+```
+TS-1382 is the check with a certain outcome for the free lock, the case in which a probe would make
+a resume started at that moment fail (C001-REQ-1265 rationale; C001-IF-010 §5 "Readers that take no
+lock": the listing opens no lock file). Opening a lock file is the first step of any test, take or
+wait, so a listing that probed the lock would record an IN_OPEN of "<ID of S1>.lock" or
+"<ID of S2>.lock" every time. It is `@linux` because inotify exists on Linux only; on macOS and
+Windows, TS-1366 and TS-1367 cover C001-REQ-1265; C001-TS-0977 checks the same rule for the SDK
+functions on Linux.
+
+## C001-REQ-1266
+
+#### C001-AC-1266.1 — An unreadable transcript is left out with a warning that names it, and the other sessions are listed with status 0
+
+```gherkin
+Scenario Outline: C001-TS-1368 — A transcript that <case> is left out with a warning
+  Given the app's session storage holds sessions S1 and S2 with 1 exchange each for "<home>/repo"
+  And it holds session S3 for "<home>/repo" whose transcript <case>
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then standard output holds 2 lines, which start with the IDs of S1 and S2
+  And standard error holds one line "warning: transcript <path> is unreadable, left out of the list: <reason>" (ERR-DIAG-016), whose path names the transcript file of S3
+  And the process exits with status 0
+
+  Examples:
+    | case                                                                         |
+    | holds the complete line "not json" after its session_start record            |
+    | holds a complete message record whose content is the number 5                |
+
+  @unix
+  Examples:
+    | case                                                                         |
+    | cannot be opened for reading (file mode 0000, the test running as a user other than root) |
+```
+
+```gherkin
+Scenario Outline: C001-TS-1369 — A file that <case> gives no warning
+  Given the app's session storage holds session S1 with 1 exchange for "<home>/repo"
+  And the "sessions" directory of "<home>/repo" holds the file "33333333-3333-4333-8333-333333333333.jsonl" that <case>
+  When the user runs oxigent with the list-sessions flag without a terminal
+  Then standard output holds <lines>
+  And standard error is empty
+  And the process exits with status 0
+
+  Examples:
+    | case                                                                                           | lines                                                                                     |
+    | is a transcript with 2 exchanges whose last line is a record cut before its line feed           | 2 lines: one for S1 and one that starts with "33333333-3333-4333-8333-333333333333" and holds "2 turns" |
+    | is empty                                                                                       | 1 line, for S1                                                                            |
+    | starts with a complete message record instead of a session_start record                        | 1 line, for S1                                                                            |
+```
+A cut last line is skipped as the reading rules of C001-IF-009 say; a file without a complete
+session_start first line is no transcript and is left out without a warning, as a continue skips it
+(C001-IF-010 §4).
+
+## C001-REQ-1267
+
+#### C001-AC-1267.1 — A missing working directory or an unresolvable storage directory fails the listing as it fails a run, with nothing on standard output
+
+```gherkin
+Scenario Outline: C001-TS-1370 — The working-directory flag names <case>
+  Given "<home>/notes.txt" is a file and "<home>/does-not-exist" does not exist
+  And a run of oxigent "Say hello" with the working-directory flag "<dir>" has been recorded with its standard error and exit status (C001-TS-1264)
+  When the user runs oxigent with the list-sessions flag and the working-directory flag "<dir>" without a terminal
+  Then standard error holds the error line of that run, naming "<dir>"
+  And the process exits with the exit status of that run, which is the usage-error status <U>
+  And standard output is empty
+  And the mock receives no request
+
+  Examples:
+    | case                   | dir                      |
+    | a missing directory    | <home>/does-not-exist    |
+    | a file                 | <home>/notes.txt         |
+```
+The working-directory flag's value is checked as a usage error before session storage is read
+(C001-REQ-1267, C001-REQ-1262), as in the run of TS-1264.
+
+```gherkin
+@unix
+Scenario: C001-TS-1380 — A current directory that no longer exists ends the listing with ERR-CFG-004 and status 3
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  And the directory "<home>/gone" exists
+  When a shell whose current directory is "<home>/gone" removes that directory and then starts oxigent with the list-sessions flag and without the working-directory flag, without a terminal
+  Then standard error is exactly one line "error: cwd: <p> does not exist or is not a directory (ERR-CFG-004)" and a line feed, where <p> is "." on Linux, and on macOS "." when the operating system cannot read the removed current directory and otherwise the path it reads, which ends with "/gone"
+  And the process exits with status 3
+  And standard output is empty
+  And "<home>/gone" does not exist
+```
+TS-1380 is `@unix` because only Linux and macOS let a process keep a removed directory as its
+current directory; Windows refuses to remove a directory that a process uses as its current
+directory. The shell removes the directory before it starts the binary, so the scenario needs no
+timing. On Windows this case of C001-REQ-1267 cannot occur through the binary. The line is that of
+C001-IF-004 "Session list" item 4 and C001-IF-001 §3: `build()` reports a current directory that it
+cannot read with the option `cwd` and the path `.`, and Linux cannot read a removed current
+directory; a path that `build()` reads but that names no directory is reported with that path.
+
+```gherkin
+Scenario: C001-TS-1371 — An unresolvable storage directory ends the listing with ERR-STO-001
+  Given the CLI app's session-listing code (C001-IF-004 "Session list") runs in the test with its standard output and standard error captured
+  And its call of oxigent::list_sessions is replaced by a test double that returns the storage error ERR-STO-001 with the Display text "cannot use ~/.oxigent: no home directory"
+  When the listing code runs for "<home>/repo"
+  Then the captured standard error is the line "error: cannot use ~/.oxigent: no home directory (ERR-STO-001)"
+  And the captured standard output is empty
+  And the listing code returns the exit status 3 (ERR-CLI-003)
+```
+TS-1371 is below the system boundary: an end-to-end run cannot reach a process without a home
+directory (C001-TS-0948, critic CR-64). 20-plan chooses the seam for the test double.
+
+## C001-REQ-1268
+
+#### C001-AC-1268.1 — Every end of a line-based conversation whose session has a transcript writes "session <ID>" to standard error as its last line
+
+```gherkin
+Scenario Outline: C001-TS-1372 — The conversation ends when the user <end>
+  Given standard input is a pseudo-terminal and standard error is captured to a file
+  And a line-based conversation whose first turn "Hello" has ended with "OK"
+  And <state>
+  When the user <end>
+  Then the process exits with status <status>
+  And the last line of the file that captured standard error is exactly "session <ID>" followed by a line feed, where <ID> is the file name, without ".jsonl", of the only transcript under "<home>/.oxigent"
+  And the file holds that line once
+
+  Examples:
+    | end                              | state                                                                 | status |
+    | enters the line "exit"           | the app waits for input                                               | 0      |
+    | ends standard input (Ctrl+D)     | the app waits for input                                               | 0      |
+    | sends an interrupt               | the app waits for input                                               | 0      |
+    | sends a termination              | the app waits for input                                               | 143    |
+    | sends a termination              | the user has entered "More" and the mock holds its answer to that request | 143    |
+```
+
+```gherkin
+Scenario Outline: C001-TS-1373 — The session line in <format> goes to standard error
+  Given standard input is a pseudo-terminal and standard error is captured to a file
+  And a line-based conversation started with the output-format flag "<format>" whose first turn "Hello" has ended
+  When the user enters the line "exit"
+  Then every line of standard output parses as one JSON object, and none is a session line
+  And the last line of the file that captured standard error is "session " followed by the session_id of the JSON objects
+  And the process exits with status 0
+
+  Examples:
+    | format     |
+    | json       |
+    | JSON-lines |
+```
+
+```gherkin
+@unix
+Scenario: C001-TS-1374 — The session line comes after the restore sequence, as the last line
+  Given a line-based conversation with a terminal whose first turn has written the result text "A" followed by U+001B, "[8m" and "B"
+  When the user enters the line "exit"
+  Then the bytes of standard error end with the restore sequence directly followed by "session <ID>" and the line end, where <ID> is the session ID of the conversation
+  And the process exits with status 0
+```
+TS-1374 is `@unix` because it reads the bytes of standard error at a terminal (D-044). The line end
+is the line feed after the pseudo-terminal's output processing (a U+000D that it adds before the
+line feed counts as part of the line end). Its Windows check: on Windows, with the setup of check
+(5) under TS-1332 (standard error redirected to a capture, the terminal check of standard error
+injected, the console-mode query succeeding with `ENABLE_VIRTUAL_TERMINAL_PROCESSING` set), in a
+fresh run per end of TS-1372, the part of the CLI app that ends a line-based conversation writes
+after the result text "A" followed by U+001B, "[8m" and "B" bytes that end with the restore
+sequence directly followed by "session <ID>" and a line feed; with the result text "Plain." the
+bytes end with the session line and hold no restore sequence. C001-DOD-038 records this check.
+
+```gherkin
+Scenario: C001-TS-1375 — A resumed conversation ends with the resumed session's ID
+  Given standard input is a pseudo-terminal and standard error is captured to a file
+  And the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  When the user starts oxigent with the resume flag and the ID of S1, without a prompt argument, and enters the line "exit" at the first input prompt
+  Then the last line of the file that captured standard error is exactly "session <ID of S1>" followed by a line feed
+  And the process exits with status 0
+  And the mock receives no request
+```
+
+```gherkin
+Scenario Outline: C001-TS-1376 — A start that fails writes no session line (<case>)
+  Given standard input is a pseudo-terminal and standard error is captured to a file
+  And the app's session storage holds no session for "<home>/repo"
+  When the user starts oxigent without a prompt argument and with <flag>
+  Then the process exits with status <status>
+  And the file that captured standard error holds no line that starts with "session "
+
+  Examples:
+    | case                   | flag                     | status |
+    | no session to continue | the continue flag        | 3      |
+    | unknown flag           | the flag "--frobnicate"  | <U>    |
+```
+TS-1372 and TS-1373 check a conversation in which a turn has ended, and TS-1375 a resumed
+conversation without a new turn. A new conversation that ends before a user message was sent in it
+writes no line (C001-REQ-1269, C001-TS-1379).
+
+```gherkin
+Scenario Outline: C001-TS-1381 — A new conversation whose turn failed its setup writes no session line (<end>)
+  Given standard input is a pseudo-terminal and standard error is captured to a file
+  And the app's session storage holds no session for "<home>/repo"
+  And the project directory of "<home>/repo" exists with its project.json, and a regular file occupies its "sessions" path
+  And the user has started oxigent without a prompt argument and without the continue and resume flags, and has entered the line "Hello"
+  And the turn of "Hello" has ended with a result of terminal reason turn_setup_failed, which the app has reported on standard error, and the app waits for input again
+  When the user <end>
+  Then the process exits with status <status>
+  And the file that captured standard error holds no line that starts with "session "
+  And the mock receives no request
+  And no transcript exists under "<home>/.oxigent"
+  And the "sessions" path of the project directory of "<home>/repo" is still that regular file
+
+  Examples:
+    | end                          | status |
+    | enters the line "exit"       | 0      |
+    | ends standard input (Ctrl+D) | 0      |
+    | sends a termination          | 143    |
+```
+TS-1381 applies P-01's answer "Follow exactly" to Q-cliexitid-03 (questions-log Round 52): a user
+message was sent, but the session has no transcript, so `--resume` of its ID would fail
+(ERR-SES-001) and the app writes no line (C001-IF-004 "Session line", check for a new session). The
+storage failure is the one C001-IF-010 §1 defines for the files of a new session: creating
+`sessions/` fails at the first turn's setup, which ends the turn with `turn_setup_failed` and sends
+no model request (C001-REQ-0145), and the session stays open (C001-REQ-1213). A regular file in the
+place of `sessions/` makes that step fail on Linux, macOS and Windows alike, as in C001-TS-0947,
+so the scenario needs no file mode and no `@unix` tag.
+
+```gherkin
+Scenario Outline: C001-TS-1383 — An SDK error that ends a conversation after the start writes the session line when <case>
+  Given the CLI app's line-based conversation code (C001-IF-004 "Session line") runs in the test with its standard error captured and its input lines given by the test
+  And its session is a test double whose session ID is <id>, whose send of the line "Hello" returns Ok and ends that turn with the success result "OK", and whose send of the line "More" returns the SDK error ERR-SES-003 with the Display text "the session is closed"
+  And <start>
+  And <storage>
+  When the test gives the line "Hello" and then the line "More"
+  Then the conversation code returns the exit status 3
+  And the captured standard error holds the line "error: the session is closed (ERR-SES-003)"
+  And <last>
+
+  Examples:
+    | case                                  | id            | start                                                               | storage                                                                         | last                                                                                                   |
+    | the session was resumed               | the ID of S1  | the conversation was started with the resume flag and the ID of S1  | the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo" | the last line of the captured standard error is exactly "session <ID of S1>"                           |
+    | a new session has a transcript        | the ID of S2  | the conversation was started without the continue and resume flags | the app's session storage holds session S2 with 1 exchange "Hello"/"OK" for "<home>/repo" | the last line of the captured standard error is exactly "session <ID of S2>"                           |
+    | a new session has no transcript       | the ID of S3  | the conversation was started without the continue and resume flags | the app's session storage holds no transcript of S3                             | the captured standard error holds no line that starts with "session ", and its last line is the error line |
+```
+TS-1383 covers the fifth end of C001-IF-004 "Session line": an SDK error that ends the app after
+`Client::connect` has succeeded, with exit status 3. It runs below the binary: no end-to-end run
+reaches such an error, because a failed turn keeps the conversation open (C001-REQ-1213) and the
+SDK errors of `Client::send` (C001-IF-001 §3, ERR-SES-003) need a closed session or an input the
+CLI app never sends. The test double stands for the session; the check for a new session calls
+the real `recent_exchanges` with the options of the conversation (storage-directory option on
+"<home>/.oxigent", as for the resume-display capture), where the test has written the transcript of
+the row. The error line comes before the session line (C001-IF-004 "Session line", order at the
+end). 20-plan chooses the seam.
+
+## C001-REQ-1269
+
+#### C001-AC-1269.1 — Single-turn runs, session listings and new conversations that end before a first user message write no session line
+
+```gherkin
+Scenario Outline: C001-TS-1377 — No session line after <run>
+  Given the app's session storage holds session S1 with 1 exchange P1/R1 for "<home>/repo"
+  And <mock>
+  When the user runs oxigent <arguments>
+  Then the process exits with status <status>
+  And standard error holds no line that starts with "session "
+
+  Examples:
+    | run                                   | mock                                                                         | arguments                                                                                                      | status |
+    | a single-turn run in the text format  | the mock answers with the end_turn text "Hello."                             | "Say hello" with standard input a pseudo-terminal and standard error captured to a file                       | 0      |
+    | a single-turn run in json             | the mock answers with the end_turn text "Hello."                             | "Say hello" with the output-format flag "json" without a terminal                                             | 0      |
+    | an interrupted single-turn run        | the mock streams the response "aaaa…" at one event every 500 ms              | "Write a long text" with standard input a pseudo-terminal and standard error captured to a file, and the user sends an interrupt after the first event | 130    |
+    | a terminated single-turn run          | the mock streams the response "aaaa…" at one event every 500 ms              | "Write a long text" with standard input a pseudo-terminal and standard error captured to a file, and the test sends a termination after the first event | 143    |
+    | a session listing                     | the mock has no script                                                       | with the list-sessions flag, standard input a pseudo-terminal and standard error captured to a file           | 0      |
+```
+
+```gherkin
+Scenario Outline: C001-TS-1379 — A new conversation that ends before a first user message writes no session line (<end>)
+  Given standard input is a pseudo-terminal and standard error is captured to a file
+  And the app's session storage holds no session for "<home>/repo"
+  And the user has started oxigent without a prompt argument and without the continue and resume flags, and the app waits for input at its first input prompt
+  And <before>
+  When the user <end>
+  Then the process exits with status <status>
+  And the file that captured standard error holds no line that starts with "session "
+  And the mock receives no request
+  And no transcript exists under "<home>/.oxigent"
+
+  Examples:
+    | end                              | before                                                                           | status |
+    | enters the line "exit"           | the user has entered no line                                                     | 0      |
+    | ends standard input (Ctrl+D)     | the user has entered no line                                                     | 0      |
+    | sends an interrupt               | the user has entered no line                                                     | 0      |
+    | sends a termination              | the user has entered no line                                                     | 143    |
+    | enters the line "exit"           | the user has entered the line "   ", which sends nothing (C001-REQ-1212), and the app waits for input again | 0      |
+```
+TS-1379 applies P-01's answer "Leave it out" to Q-cliexitid-02 (questions-log Round 51). A
+conversation of a continued or resumed session writes the line even without a new turn
+(C001-TS-1375).
+
 ## Coverage table
 
 | REQ | happy | alternate | boundary | error | authorization | concurrency/idempotency | abuse |
@@ -1716,8 +2641,8 @@ Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
 | C001-REQ-1205 | TS-1212 | TS-1213 | n/a: no limit in the requirement | TS-1212 | TS-1213 | n/a | n/a: no user input beyond the environment |
 | C001-REQ-1206 | TS-1214 | TS-1216, TS-1293 | TS-1217 | TS-1215, TS-1293 | n/a | TS-1216 | TS-1217 |
 | C001-REQ-1207 | TS-1218 | TS-1219 | TS-1221 | TS-1220 | n/a | n/a: messages come from one SDK stream in order | TS-1222 |
-| C001-REQ-1208 | TS-1223 | TS-1224 | TS-1225 | TS-1223 | n/a | n/a | TS-1222 |
-| C001-REQ-1209 | TS-1226 | TS-1227 | TS-1231 | TS-1233 | n/a | n/a: lines entered while a turn runs are C001-REQ-1243 | n/a: lines go to the SDK unchanged |
+| C001-REQ-1208 | TS-1223 | TS-1224, TS-1336, TS-1373 | TS-1225 | TS-1223, TS-1336 | n/a | n/a | TS-1222 |
+| C001-REQ-1209 | TS-1226 | TS-1227 | TS-1231, TS-1337 | TS-1233 | n/a | n/a: lines entered while a turn runs are C001-REQ-1243 | n/a: lines go to the SDK unchanged |
 | C001-REQ-1210 | TS-1227 | TS-1228 | n/a: no limit in the requirement | TS-1309 | n/a | n/a | n/a: no user input beyond the lines |
 | C001-REQ-1211 | TS-1229 | TS-1229 | TS-1230 | n/a: ending has no failure path | n/a | n/a | n/a: no user input beyond the lines |
 | C001-REQ-1212 | TS-1231 | TS-1232 | TS-1231 | n/a: no failure path | n/a | TS-1232 | n/a: blank input is the misuse covered by TS-1231 |
@@ -1731,7 +2656,7 @@ Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
 | C001-REQ-1218 | TS-1241 | TS-1242, TS-1297 | TS-1243, TS-1298 | n/a: no failure path | TS-1241 | TS-1298 | TS-1249 |
 | C001-REQ-1219 | TS-1244 | TS-1299 | TS-1246, TS-1299 | n/a: writing the trust record is C001-CAP-08 | TS-1244, TS-1299 | TS-1244 | TS-1246 |
 | C001-REQ-1220 | TS-1247 | TS-1248, TS-1300, TS-1319 | TS-1277 | n/a: no failure path | TS-1247, TS-1319 | n/a | TS-1249 |
-| C001-REQ-1242 | TS-1301 | TS-1302, TS-1303, TS-1320, TS-1321 | TS-1301, TS-1304 | n/a: escaping has no failure path | n/a | n/a | TS-1301, TS-1302, TS-1303, TS-1318, TS-1320, TS-1321 |
+| C001-REQ-1242 | TS-1301 | TS-1302, TS-1303, TS-1320, TS-1321, TS-1338, TS-1339 | TS-1301, TS-1304, TS-1339 | n/a: escaping has no failure path | n/a | n/a | TS-1301, TS-1302, TS-1303, TS-1318, TS-1320, TS-1321, TS-1338 |
 | C001-REQ-1248 | TS-1326 | TS-1327, TS-1328, TS-1329, TS-1330 | TS-1331 | TS-1332 | n/a: the restore sequence changes no permission or trust decision; the decisions are C001-REQ-1214 to C001-REQ-1220 | TS-1333 | TS-1326 |
 | C001-REQ-1244 | TS-1311 | TS-1313 | TS-1312 | n/a: discarding has no failure path | TS-1311, TS-1313 | TS-1311 | TS-1311, TS-1312, TS-1313 |
 | C001-REQ-1245 | TS-1314 | TS-1310, TS-1314 | n/a: no limit in the requirement | n/a: no failure path | n/a | TS-1310 | TS-1314 |
@@ -1751,12 +2676,29 @@ Scenario: C001-TS-1291 — Interrupted turn then a follow-up in the same session
 | C001-REQ-1232 | TS-1274 | TS-1275, TS-1308 | TS-1308 | TS-1274, TS-1308 | n/a | n/a | n/a: secret values in output are C001-NFR-003 |
 | C001-REQ-1233 | TS-1276 | TS-1279 | TS-1277 | n/a: no failure path | TS-1276 | TS-1279 | TS-1278 |
 | C001-REQ-1234 | TS-1280 | TS-1281 | TS-1280 | n/a: no failure path beyond the threshold of C001-NFR-002 | n/a | n/a: a second signal during the shutdown is not specified | n/a |
-| C001-REQ-1235 | TS-1282 | TS-1262, TS-1309 | TS-1282, TS-1309 | TS-1282, TS-1309 | n/a | n/a | n/a: flag values are parsed and checked, never executed |
-| C001-REQ-1236 | TS-1283 | TS-1286 | TS-1284 | TS-1309 | n/a | n/a | TS-1288 |
+| C001-REQ-1235 | TS-1282 | TS-1262, TS-1309, TS-1340 | TS-1282, TS-1309, TS-1341 | TS-1282, TS-1309, TS-1340 | n/a | n/a | n/a: flag values are parsed and checked, never executed |
+| C001-REQ-1236 | TS-1283 | TS-1286, TS-1341 | TS-1284 | TS-1309 | n/a | n/a | TS-1288, TS-1342 |
 | C001-REQ-1237 | TS-1285 | TS-1286 | TS-1286 | TS-1287 | n/a | n/a | TS-1288 |
 | C001-REQ-1238 | TS-1287 | TS-1288 | TS-1284, TS-1287 | TS-1287 | n/a | n/a | TS-1288 |
 | C001-REQ-1239 | TS-1289 | TS-1290 | TS-1289 | n/a: no failure path beyond the threshold of C001-NFR-002; a Windows parent that ignores Ctrl+C is an accepted residual risk (Q-ctrlcinherit-01) | n/a | n/a: a second interrupt during the shutdown is not specified | n/a |
 | C001-REQ-1240 | TS-1291 | n/a: one path | n/a: no limit in the requirement | n/a: no failure path | n/a | n/a | n/a |
+| C001-REQ-1254 | TS-1343, TS-1351 | TS-1345, TS-1348 | TS-1344, TS-1347, TS-1351 | TS-1346 | n/a | n/a: one session per process; a line typed while the display is written waits in the terminal (C001-IF-004) | TS-1338 |
+| C001-REQ-1255 | TS-1349, TS-1351 | TS-1350, TS-1351 | TS-1351, TS-1352 | n/a: the layout has no failure path; a read failure is C001-REQ-1270 (TS-1355) | n/a | n/a | TS-1338, TS-1339 |
+| C001-REQ-1256 | TS-1349, TS-1351 | TS-1353 | TS-1353 | n/a: the line has no failure path | n/a | n/a | TS-1353, TS-1339 |
+| C001-REQ-1257 | TS-1354 | TS-1354 | TS-1354 | n/a: leaving the display out has no failure path | n/a | n/a | n/a: the rule only leaves output out |
+| C001-REQ-1270 | TS-1355 | n/a: one failure path reaches the binary; every error of the exchange read gives the same warning (ERR-CLI-010) | n/a: no limit in the requirement | TS-1355 | n/a | TS-1355 | n/a: the warning text is escaped by C001-REQ-1242 |
+| C001-REQ-1258 | TS-1356 | TS-1357, TS-1337 | TS-1358 | TS-1368, TS-1370 | n/a | TS-1367 | TS-1369 |
+| C001-REQ-1259 | TS-1356 | TS-1359 | TS-1359 | n/a: formatting has no failure path | n/a | n/a | TS-1360 |
+| C001-REQ-1260 | TS-1361 | TS-1361, TS-1336, TS-1378 | TS-1378 | TS-1336 | n/a | n/a | TS-1361, TS-1378 |
+| C001-REQ-1261 | TS-1362 | TS-1362 | TS-1362 | n/a: an empty list is a result; an unusable working directory is C001-REQ-1267 (TS-1370) | n/a | n/a | n/a |
+| C001-REQ-1262 | TS-1363 | TS-1363 | TS-1363 | TS-1363 | n/a | n/a | n/a: the flags are checked before session storage is read |
+| C001-REQ-1263 | TS-1364 | TS-1365 | TS-1364 | n/a: the listing has no credential or request path that could fail | TS-1365 | n/a | TS-1364 |
+| C001-REQ-1264 | TS-1366 | TS-1366 | TS-1366, TS-1362 | n/a: the rule forbids writes; no failure path | n/a | TS-1367 | n/a |
+| C001-REQ-1265 | TS-1367 | TS-1382 | n/a: no limit in the requirement | n/a: no failure path | n/a | TS-1367, TS-1382 | n/a |
+| C001-REQ-1266 | TS-1368 | TS-1368 | TS-1369 | TS-1368 | n/a | TS-1369 | TS-1368 |
+| C001-REQ-1267 | TS-1370 | TS-1371, TS-1380 | TS-1370 | TS-1370, TS-1371, TS-1380 | n/a | n/a | n/a: the flag names a directory the user chose |
+| C001-REQ-1268 | TS-1372 | TS-1373, TS-1375, TS-1383 | TS-1372, TS-1374 | TS-1376, TS-1381, TS-1383 | n/a | TS-1372 | n/a: the session ID is a UUID from the SDK and holds no character to escape (C001-IF-004) |
+| C001-REQ-1269 | TS-1377 | TS-1377, TS-1379 | TS-1377, TS-1379 | n/a: leaving the line out has no failure path | n/a | n/a | n/a |
 
 Notes on the n/a cells:
 
@@ -1771,8 +2713,21 @@ Notes on the n/a cells:
   (Q-ts1331windows-01, Q-restorewindows-01). On Windows, the checks in the note under TS-1332 and
   C001-DOD-037 cover it.
 - The C001-REQ-1242 row is Unix-only at binary level except TS-1304: TS-1301, TS-1302, TS-1320
-  and TS-1321 are `@unix` (Q-ctrlwindows-01, D-045), and so are TS-1303 and TS-1318. On Windows,
-  the Windows escaping check in the note under TS-1321, the escape-module tests of C001-TC-084 and
-  C001-DOD-037 cover it.
+  and TS-1321 are `@unix` (Q-ctrlwindows-01, D-045), and so are TS-1303, TS-1318 and TS-1338. On
+  Windows, the Windows escaping check in the note under TS-1321, the escape-module tests of
+  C001-TC-084, TS-1339 and C001-DOD-037 cover it.
+- In the C001-REQ-1268 row only TS-1374 is `@unix` (D-044); TS-1372, TS-1373, TS-1375, TS-1376 and
+  TS-1381 read standard error from a file on every platform, and C001-DOD-038 records the Windows
+  check of TS-1374. TS-1339, TS-1351, TS-1352, TS-1353, TS-1371 and TS-1383 run below the binary,
+  through the resume-display capture, the CLI app's session-listing code or its line-based
+  conversation code; TS-1368 has one `@unix` example. In the C001-REQ-1267 row TS-1380 is `@unix`
+  (a removed current directory, which Windows does not allow); TS-1370 and TS-1371 run on every
+  platform.
+- In the C001-REQ-1254 and C001-REQ-1255 rows TS-1343, TS-1344, TS-1349 and TS-1350 are `@unix`,
+  because they check exact lines at a terminal (CAP-12 test setup, D-045); on Windows rows 2 to 9 of
+  TS-1351 check the same displays through the resume-display capture, and TS-1345, TS-1347, TS-1348
+  and TS-1355 show the display at a terminal by its texts.
+- In the C001-REQ-1265 row TS-1382 is `@linux` (an inotify watch); on macOS and Windows, TS-1366
+  and TS-1367 cover the row.
 - TS-1246 is `@unix` because its Given creates a symbolic link; on Windows the boundary cell of
   C001-REQ-1219 is covered by TS-1299, and its abuse cell has no binary-level scenario.

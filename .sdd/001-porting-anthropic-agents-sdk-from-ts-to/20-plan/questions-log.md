@@ -525,3 +525,42 @@ Test-designer question raised by the D-051 revision.
 - **Sources:** D-051, Q-d051-01, C001-T-102, C001-T-090, C001-T-093, C001-TC-092, C001-TC-096
 - **Answer:** Second rule nfr_loop (Recommended)
 - **Extracted instructions:** none
+
+## Round 21 — 2026-12-06
+
+Defects D-053 and D-052 (implementer), asked while 10-spec is in revision for the CLI session additions (10-spec Round 48) and D-054 (10-spec Round 49).
+
+### Q-d053-01 — The Bash spill file gets mode 0644 under umask 0022 (bash/output.rs bounded() uses std::fs::write); the fix is outside C001-T-093's targets and C001-T-093 is blocked. Who fixes it?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-NFR-007 / C001-REQ-0907 fail on Linux and macOS; C001-T-093 blocked.
+- **Options:**
+  1. Extend C001-T-093 (Recommended) — bash/output.rs added to its Targets; its failing nfr007 mode check is the test-first evidence.
+  2. New fix task — separate small M-07 task with a Bash-spill variant of TS-0911; C001-T-093 depends on it.
+- **Sources:** D-053; C001-T-093; C001-TS-0911
+- **Answer:** Extend C001-T-093 (Recommended)
+- **Extracted instructions:** none
+
+### Q-d052-01 — CLI terminal tests on Windows hang for 90 s intermittently (TS-0823 twice, TS-1237 twice) and stop the Windows test job early. How does the plan handle it?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** Windows evidence of later test binaries goes missing; cause unknown (CLI or harness).
+- **Options:**
+  1. Investigation task (Recommended) — new M-07 task: on a hang, dump the PTY transcript and process state, find CLI or harness fault, fix; Windows test job gets --no-fail-fast.
+  2. Retry + investigate — same, with one retry on Windows meanwhile.
+  3. Watch only — no task.
+- **Sources:** D-052; C001-T-086, C001-T-085, C001-TS-0823, C001-TS-1237
+- **Answer:** Investigation task (Recommended)
+- **Extracted instructions:** none
+
+## Round 22 — 2026-12-07
+
+Planner question on C001-T-139.
+
+### Q-cievidence-01 — How many consecutive green Windows CI runs on the fix commit close D-052 in C001-T-139?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-T-139 Done-when and the CI time before the CLI session tasks start.
+- **Options:**
+  1. 10 runs (Recommended) — hangs came within a few runs; 10 clean runs make a remaining fault at that rate unlikely.
+  2. 5 runs — half the CI time; a 1-in-5-to-10 fault could pass.
+- **Sources:** D-052, Q-d052-01, C001-T-139
+- **Answer:** 10 runs (Recommended)
+- **Extracted instructions:** none

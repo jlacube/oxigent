@@ -23,7 +23,7 @@ one capability; the feature and capability details stay in C001-R-001 (F-nn) and
 | WebFetch and WebSearch tools under the user-initiated network rule — F-13; RC-18, RC-19; C001-DEC-006 | C001-CAP-06 |
 | Permission modes, rules, callback, Bash command analysis, path rules, saved permission updates, mid-session mode change — F-12 (part), F-15 (set permission mode); RC-24, RC-25, RC-26; C001-DEC-009 | C001-CAP-07 |
 | Settings sources and precedence, project settings files, user-level settings, programmatic settings, workspace trust — F-24; RC-29; C001-DEC-009 | C001-CAP-08 |
-| Sessions: persist, continue, resume, fork in the app's own storage — F-20 (part); RC-30; C001-DEC-009 | C001-CAP-09 |
+| Sessions: persist, continue, resume, fork in the app's own storage — F-20 (part); RC-30; C001-DEC-009; listing sessions and reading their last exchanges (F-20 part, Q-sessionhelpers-01) | C001-CAP-09 |
 | Automatic context compaction — F-33 (part); RC-08 | C001-CAP-10 |
 | System prompt configuration, context assembly, CLAUDE.md loading — F-10, F-25 (part); RC-07, RC-31 | C001-CAP-11 |
 | Thin CLI app: headless mode, output formats, basic flags, line-based multi-turn, terminal approval and trust prompts — RC-41, RC-44 (subset of C001-DEC-010); C001-DEC-004, C001-DEC-010 | C001-CAP-12 |
@@ -31,11 +31,17 @@ one capability; the feature and capability details stay in C001-R-001 (F-nn) and
 ## 2. Out of scope
 - The non-goals C001-NG-01 to C001-NG-07 ([problem-and-goals.md §4](problem-and-goals.md#4-non-goals)).
 - F-02 (CLI discovery): dropped, there is no CLI to discover (C001-DEC-005).
-- Every C001-R-001 feature or part marked later in the C001-DEC-005 table, every C001-R-001
-  feature classed later and not listed there, and every C001-R-003 capability classed later other
-  than RC-08, RC-18, RC-19, RC-41 and the C001-DEC-010 subset of RC-44
-  ([ideation §5](../../00-ideation/ideation.md#5-scope-boundary)). Their details stay in the
-  research notes; stories name the neighbouring later items in their **Out of scope** field.
+- Every C001-R-001 feature or part marked later in the C001-DEC-005 table, narrowed by
+  Q-sessionhelpers-01 (10-spec questions-log Round 50: listing sessions and reading their last
+  exchanges are in scope, §1), every C001-R-001 feature classed later and not listed there, and
+  every C001-R-003 capability classed later other than RC-08, RC-18, RC-19, RC-41 and the
+  C001-DEC-010 subset of RC-44 ([ideation §5](../../00-ideation/ideation.md#5-scope-boundary)).
+  Their details stay in the research notes; stories name the neighbouring later items in their
+  **Out of scope** field.
+- Refinement note for C001-DEC-005, to carry into the decision at the next ideation revision:
+  Q-sessionhelpers-01 brings two session helper functions of the F-20 row forward into CHG-001
+  (listing sessions, reading a session's last exchanges; C001-IF-001 §10); the other session
+  helpers stay later (C001-CAP-09 parity notes).
 
 ## 3. Assumptions
 | ID | Assumption | If wrong |

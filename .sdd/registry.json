@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-06T21:12:20Z",
+  "generated_at": "2026-12-07T00:50:55Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -19,12 +19,12 @@
         },
         "10-spec": {
           "status": "approved",
-          "approved_hash": "sha256:55747070dff1b18e638eb84f50da23473d82ceb80428048da592b2664f23e59d",
-          "approved_at": "2026-12-06",
+          "approved_hash": "sha256:c2d1418dc6160226cd989dbb7c0925a617f28fd7a9b85840b5574e00cfb2234b",
+          "approved_at": "2026-12-07",
           "approved_by": "Jerome LACUBE"
         },
         "20-plan": {
-          "status": "approved",
+          "status": "in-revision",
           "approved_hash": "sha256:8f3ad82235e790a303ce8b48601170322bf2bd8d388758088033fe6bc030cd96",
           "approved_at": "2026-12-06",
           "approved_by": "Jerome LACUBE"
@@ -33,7 +33,7 @@
       "implementation": {
         "status": "in-progress",
         "tasks": {
-          "total": 138,
+          "total": 144,
           "done": 124,
           "blocked": 1,
           "in_progress": 2

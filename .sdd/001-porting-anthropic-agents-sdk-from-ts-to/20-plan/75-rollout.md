@@ -185,6 +185,25 @@ dated checks (spec G2 065fd8e; scenario sweep 2026-12-06):
 - **Evaluation result:** the report names the C001-DOD-031 outcome of C001-T-111 or C001-T-112, or
   the open defect against C001-NFR-016 that P-01 decides at the implementation gate (C001-T-112
   step 4; a waiver there, C001-T-101).
+- **CLI session additions (10-spec questions-log Rounds 48 to 51; C001-T-140 to C001-T-144):**
+  alpha.7 is the first tag with the public SDK functions `list_sessions` and `recent_exchanges`
+  and the CLI's `--list-sessions` flag, resume display and session line. The CHANGELOG entry of
+  C001-T-099 names them. They change no existing output: the resume display is written only with
+  `-c` or `-r` in the `text` format at a terminal, the session line only on standard error at the
+  end of a line-based conversation, and the listing only with its new flag; standard output of
+  every existing run kind and the `json` and JSON-lines records are unchanged. The session line
+  names only a session that `--resume` can open: a continued or resumed one, or a new one whose
+  transcript can be read back (Q-cliexitid-03). The new published
+  schema `schemas/v1/cli-session-list.schema.json` (C001-IF-016) is added by C001-T-142 and is
+  checked by the `metadata` job from its first commit. No migration: the functions read the
+  session storage that alpha.5 and alpha.6 already write (C001-IF-009, C001-IF-010), so sessions
+  created by earlier pre-releases are listed and shown.
+- **Windows test evidence (D-052, C001-T-139):** the milestone report names the 10 consecutive CI
+  runs (Q-cievidence-01, 20-plan questions-log Round 22) whose Windows legs were green, or the defect that names a cause outside the repository and
+  P-01's decision on it; from C001-T-139 on, both Windows test steps run with `--no-fail-fast`.
+- **Defects:** D-052, D-053 (C001-T-093) and D-054 (C001-T-096) are closed before the tag; the
+  D-054 record shows the C001-TS-01015 run with `max_tokens` 16 and without `thinking` on both
+  sides (Q-d054-02).
 
 C001-RB-001 applies to this tag as to any other.
 
