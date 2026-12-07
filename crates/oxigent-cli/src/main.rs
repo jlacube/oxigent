@@ -10,6 +10,7 @@ mod input;
 mod output;
 mod prompts;
 mod run;
+mod sessions;
 mod signals;
 mod stdin;
 mod terminal;
@@ -53,20 +54,47 @@ fn usage_error(error: &UsageError) -> ExitCode {
     ExitCode::from(USAGE_ERROR)
 }
 
+/// The `-C` check (C001-REQ-1226, C001-REQ-1267): a path that does not exist or is not a
+/// directory is a usage error, for a run and for `--list-sessions` alike.
+fn check_cwd(args: &CliArgs) -> Result<(), UsageError> {
+    match &args.cwd {
+        Some(dir) if !dir.is_dir() => Err(UsageError::InvalidValue {
+            flag: args::CWD,
+            value: dir.display().to_string(),
+            detail: Detail::Reason("no such directory".to_owned()),
+        }),
+        _ => Ok(()),
+    }
+}
+
+/// `--list-sessions` (C001-T-142): after the parse step and the `-C` check, before standard
+/// input is touched and before any run routing; no `Client` is created.
+fn list_sessions(args: &CliArgs) -> ExitCode {
+    let runtime = match runtime() {
+        Ok(runtime) => runtime,
+        Err(code) => return code,
+    };
+    let code = runtime.block_on(async {
+        let mut signals = signals::Signals::install();
+        sessions::listing(
+            sessions::options(args.cwd.as_deref()),
+            args.output_format,
+            oxigent::list_sessions,
+            &mut signals,
+            &mut std::io::stdout(),
+            &mut std::io::stderr(),
+        )
+        .await
+    });
+    ExitCode::from(code)
+}
+
 /// The usage checks that need I/O, run right after the parse step and before any SDK call
 /// (C001-ADR-007 rule 2): the working directory exists; `--interactive` and a missing prompt
 /// need a terminal, or text, on standard input (ERR-CLI-005). Returns what a non-terminal
 /// standard input held (C001-T-080), `None` for a terminal.
 fn check_environment(args: &CliArgs) -> Result<Option<stdin::Piped>, UsageError> {
-    if let Some(dir) = &args.cwd
-        && !dir.is_dir()
-    {
-        return Err(UsageError::InvalidValue {
-            flag: args::CWD,
-            value: dir.display().to_string(),
-            detail: Detail::Reason("no such directory".to_owned()),
-        });
-    }
+    check_cwd(args)?;
     let stdin = std::io::stdin();
     let terminal = stdin.is_terminal();
     if args.interactive && !terminal {
@@ -102,6 +130,13 @@ fn main() -> ExitCode {
         Ok(Command::Run(args)) => args,
         Err(error) => return usage_error(&error),
     };
+    // C001-IF-004 "Session list" item 3: standard input is never read for a listing.
+    if args.list_sessions {
+        if let Err(error) = check_cwd(&args) {
+            return usage_error(&error);
+        }
+        return list_sessions(&args);
+    }
     let (piped, terminal) = match check_environment(&args) {
         Ok(Some(stdin::Piped::TooLarge)) => return too_large(),
         Ok(Some(stdin::Piped::Text(text))) => (Some(text), false),

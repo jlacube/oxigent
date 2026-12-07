@@ -41,6 +41,68 @@ fn usage(args: &[&str]) -> UsageError {
     }
 }
 
+// C001-T-142: --list-sessions (C001-IF-004 "Synopsis", "Session list" item 1).
+
+#[test]
+fn list_sessions_flag_reaches_its_field_with_the_flags_that_keep_no_effect() {
+    let a = run(&[
+        "--list-sessions",
+        "-o",
+        "jsonl",
+        "-C",
+        "dir",
+        "-m",
+        "m",
+        "--max-turns",
+        "3",
+        "--allowed-tools",
+        "Read",
+    ]);
+    assert!(a.list_sessions);
+    assert_eq!(a.output_format, OutputFormat::Jsonl);
+    assert_eq!(a.cwd, Some(PathBuf::from("dir")));
+}
+
+#[test]
+fn list_sessions_conflicts_name_both_arguments() {
+    for (args, other) in [
+        (&["--list-sessions", "Say hello"][..], "[PROMPT]"),
+        (&["--list-sessions", ""][..], "[PROMPT]"),
+        (&["Say hello", "--list-sessions"][..], "[PROMPT]"),
+        (&["--list-sessions", "-c"][..], "--continue"),
+        (&["--continue", "--list-sessions"][..], "--continue"),
+        (&["--list-sessions", "-r", "x"][..], "--resume <SESSION_ID>"),
+        (&["--list-sessions", "-i"][..], "--interactive"),
+    ] {
+        let e = usage(args);
+        assert_eq!(e.code(), "ERR-CLI-001", "{args:?}");
+        let m = e.message();
+        assert!(
+            m.contains("'--list-sessions'") && m.contains(&format!("'{other}'")),
+            "{args:?}: {m}"
+        );
+    }
+}
+
+#[test]
+fn list_sessions_keeps_the_value_checks_of_the_other_flags() {
+    for (args, flag) in [
+        (&["--list-sessions", "--max-turns", "0"][..], "--max-turns"),
+        (&["--list-sessions", "-o", "xml"][..], "--output-format"),
+        (
+            &["--list-sessions", "--disallowed-tools", "Web*"][..],
+            "--disallowed-tools",
+        ),
+        (
+            &["--list-sessions", "--permission-mode", "bypassPermissions"][..],
+            "bypassPermissions",
+        ),
+    ] {
+        let m = usage(args).message();
+        assert!(m.contains(flag), "{args:?}: {m}");
+    }
+}
+
 #[test]
 fn no_arguments_is_a_run_with_defaults() {
     let a = run(&[]);
