@@ -5,6 +5,8 @@
 # Trigger: only a push to the milestone branch that changes this file (a workflow off the default
 # branch cannot be dispatched; route of f4e23e7), or a re-run of such a run. Removed in a commit of
 # C001-T-139 when step 3 ends, so no counted-run commit holds it.
+# Runs from a0c7b87 on carry the nfr008_kill orphan reaping (C001-T-093), so a step-level hang
+# from an orphan bash no longer hides the D-052 symptom this workflow looks for.
 name: d052-repro
 
 on:
