@@ -656,8 +656,9 @@ mod end_tests {
     use crate::resume::tests::{Store, exchanges, prompt, reply};
     use crate::terminal::ModeQuery;
 
-    /// One input step of a run.
+    /// One input step of a run. `End` and `Signal` serve the Windows checks only.
     #[derive(Clone, Copy)]
+    #[cfg_attr(not(windows), allow(dead_code))]
     enum Step {
         Line(&'static str),
         /// End of input (Ctrl+D).
