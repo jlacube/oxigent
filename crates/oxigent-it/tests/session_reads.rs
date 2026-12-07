@@ -11,6 +11,9 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
+#[cfg(target_os = "linux")]
+#[path = "support/lock_watch.rs"]
+mod lock_watch;
 mod support;
 
 use std::io::{BufRead, BufReader, Write};
@@ -539,7 +542,7 @@ async fn ts_0977_no_read_opens_a_lock_file_of_the_sessions_directory() {
     write_file(&d.storage, &proj, &format!("{s1}.lock"), b"");
     write_file(&d.storage, &proj, &format!("{s2}.lock"), b"");
     let opts = options(&proj, &d.storage, &RecordingSink::new());
-    let watch = support::lock_watch::LockWatch::on(&sessions_dir(&d.storage, &proj));
+    let watch = lock_watch::LockWatch::on(&sessions_dir(&d.storage, &proj));
     assert_eq!(list_sessions(&opts).await.unwrap().len(), 2);
     assert_eq!(recent_exchanges(&opts, &s1, 3).await.unwrap().len(), 1);
     let opened = watch.opened();

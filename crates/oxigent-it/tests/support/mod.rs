@@ -3,8 +3,8 @@
 #![allow(dead_code)]
 
 pub mod calls;
-#[cfg(target_os = "linux")]
-pub mod lock_watch;
+// `lock_watch.rs` (Linux) is declared by the test files that use it, with `#[path]`: this module
+// is also included by tests of the `oxigent` crate, which has no `nix` dev-dependency.
 
 use std::path::PathBuf;
 
