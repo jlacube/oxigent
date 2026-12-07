@@ -287,7 +287,7 @@ fn restore(
             DiagnosticLevel::Warning,
             Some(DiagnosticCode::SessionCwdRestored),
             format!(
-                "session {} runs in its recorded working directory {}, not in {}",
+                "session {} continues in its recorded directory {}, not {}",
                 found.session_id,
                 restored.cwd,
                 o.cwd.display()
