@@ -216,6 +216,35 @@ fn lines_of(child: &mut Child) -> Receiver<String> {
     rx
 }
 
+/// Windows: ends what the killed child left running and returns one line ("<pid> <name>") per
+/// process found. `TerminateProcess` ends the child alone; a child process it started (the Bash
+/// tool's `bash`) normally ends by itself, but d052-repro 47807610825 attempt 4 job 4 kept an
+/// orphan `bash` started during this test for 77 minutes. Its inherited copy of the test step's
+/// output pipe kept `cargo test | Tee-Object` from ending after every test had passed. The
+/// orphans still name the dead child as their parent, so they are found by that ID and ended
+/// with their own trees. Linux and macOS: nothing to do (the Bash call ends within 200 ms).
+fn reap_orphans(pid: u32) -> Vec<String> {
+    if !cfg!(windows) {
+        return Vec::new();
+    }
+    let script = format!(
+        "Get-CimInstance Win32_Process -Filter 'ParentProcessId={pid}' | ForEach-Object {{ \"$($_.ProcessId) $($_.Name)\"; taskkill /T /F /PID $_.ProcessId *> $null }}"
+    );
+    match Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .stdin(Stdio::null())
+        .output()
+    {
+        Ok(out) => String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .map(str::to_owned)
+            .collect(),
+        Err(e) => vec![format!("orphan query failed: {e}")],
+    }
+}
+
 /// A small seeded generator (xorshift64*).
 struct Rng(u64);
 
@@ -358,6 +387,7 @@ async fn kill_injection(kills: u32, name: &str) {
     let mut rng = Rng(seed);
     let (mut inside, mut draws, mut while_tool_ran) = (0u32, 0u32, 0u32);
     let mut reported_counts = Vec::new();
+    let mut orphans: Vec<String> = Vec::new();
     let started = Instant::now();
     // The expected length of the child's run after its first record, widened by every run that
     // ended before its kill; starts at 10 answers of 50 ms and 5 Bash calls of 200 ms.
@@ -395,9 +425,11 @@ async fn kill_injection(kills: u32, name: &str) {
             }
         }
         let running = child.try_wait().unwrap().is_none() && !ended;
+        let child_id = child.id();
         child.kill().unwrap();
         child.wait().unwrap();
         if !running {
+            orphans.extend(reap_orphans(child_id));
             span = span.max(first.elapsed());
             continue;
         }
@@ -412,6 +444,11 @@ async fn kill_injection(kills: u32, name: &str) {
             while_tool_ran += 1;
         }
         reported_counts.push(kill.reported);
+        // After the checks, so a Bash process that outlives the kill still runs as it would.
+        orphans.extend(reap_orphans(child_id));
+    }
+    for orphan in &orphans {
+        println!("C001-TC-096 seed {seed}: reaped a process the killed child left: {orphan}");
     }
     let report = json!({
         "nfr": "C001-NFR-008",
@@ -426,6 +463,7 @@ async fn kill_injection(kills: u32, name: &str) {
         "kills_while_a_tool_ran": while_tool_ran,
         "reported_records_per_kill": reported_counts,
         "span_ms": span.as_millis(),
+        "orphans_reaped": orphans,
         "elapsed_s": started.elapsed().as_secs(),
     });
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
