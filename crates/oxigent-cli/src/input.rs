@@ -123,6 +123,7 @@ impl LineReader {
         }
         #[cfg(windows)]
         if !self.asked {
+            crate::terminal::diag_console_mode("before read");
             self.asked = self.want.send(()).is_ok();
         }
         let item = self.lines.recv().await.unwrap_or(Input::End);

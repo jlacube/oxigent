@@ -26,6 +26,20 @@ pub const RESTORE: &str = concat!(
     "\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\",
 );
 
+/// TEMPORARY (C001-T-139 step 2, D-052): with `OXIGENT_DIAG_CONSOLE_MODE` set, Windows writes the
+/// console mode of standard input to standard error before each read of a line, so a hang report
+/// shows the mode at the read that never returned. Removed when step 3 ends.
+pub fn diag_console_mode(at: &str) {
+    #[cfg(windows)]
+    if std::env::var_os("OXIGENT_DIAG_CONSOLE_MODE").is_some() {
+        let mode =
+            windows::stdin_mode().map_or_else(|| "failed".to_owned(), |m| format!("0x{m:x}"));
+        let _ = writeln!(io::stderr(), "[diag {at}: stdin console mode {mode}]");
+    }
+    #[cfg(not(windows))]
+    let _ = at;
+}
+
 /// The console-mode answer for the standard-error handle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code, reason = "each platform constructs only its own variants")]
