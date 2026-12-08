@@ -4,7 +4,7 @@
 //! - [`helper`] builds the helper program `tools/console-check` once per test process, from the
 //!   repository root, with the cargo of the test run, into `target/console-check`; a failed build
 //!   or a missing executable fails the test, never skips it.
-//! - [`runtime_process`] starts the runtime test process: this test binary re-run with an exact
+//! - `runtime_process` (Windows only) starts the runtime test process: this test binary re-run with an exact
 //!   test-name filter and [`CHILD`] set, with `CREATE_NEW_CONSOLE` ("the runtime process has a
 //!   console") or `DETACHED_PROCESS` ("has no console") through std's safe `creation_flags`.
 //!   Neither process calls a Windows console function.
