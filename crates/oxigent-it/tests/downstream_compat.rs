@@ -96,7 +96,9 @@ fn ts_01042_semver_checks_accepts_the_probe_variants_as_a_minor_release() {
             .is_ok_and(|o| o.status.success())
     };
     if !runs(&["semver-checks", "--version"]) {
-        println!("notice: cargo-semver-checks is not installed; the semver step of C001-TS-01042 is skipped");
+        println!(
+            "notice: cargo-semver-checks is not installed; the semver step of C001-TS-01042 is skipped"
+        );
         return;
     }
     if !runs(&[NIGHTLY, "--version"]) {
