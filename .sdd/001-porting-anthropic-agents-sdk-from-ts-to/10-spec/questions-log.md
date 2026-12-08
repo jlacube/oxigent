@@ -1525,3 +1525,18 @@ Defect D-058, raised by the implementer under C001-T-142 (mailbox impl-0019).
 - **Sources:** D-058, C001-TS-1340, ERR-CLI-002, C001-REQ-1223
 - **Answer:** Fix the scenario row (Recommended)
 - **Extracted instructions:** none. Applied by the conductor: C001-TS-1340 Examples row 4, <flag> "--allow-bypass-permissions".
+
+## Round 56 — 2026-12-08
+
+Critic question on the Windows line reader touch-up (CR-146). D-062 was ruled outside a round on 2026-12-08: "Use a priced model (Recommended)" (mailbox cnd-0038).
+
+### Q-minttyahead-01 — Under Git Bash's mintty (stdin is a pipe), the Windows reader reads one line only when asked, so a line typed during a turn stays in the pipe and the next approval or trust prompt reads it as its answer. Read ahead there, or accept?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-REQ-1244 (Must) and architecture §6.1 accept only a partial line surviving under mintty. As written, a typed-ahead "a" can answer "allow always" with no ERR-CLI-009 notice.
+- **Options:**
+  1. Read ahead on a pipe (Recommended): when stdin is not a console, the Windows reader reads lines as they arrive, as on Linux and macOS, so they enter the type-ahead queue and are dropped at a prompt.
+  2. Accept the residual: the spec states that under mintty a whole typed-ahead line can answer the next prompt (C001-RISK-016).
+- **Rejected:** no prompts under mintty (against Q-mintty-01); peek and drain the pipe (needs unsafe, C001-CON-16).
+- **Sources:** CR-146, C001-IF-004, C001-REQ-1244, C001-RISK-016, Q-mintty-01, Q-adr010-01, impl-0052
+- **Answer:** Read ahead on a pipe (Recommended)
+- **Extracted instructions:** none

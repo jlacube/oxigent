@@ -7,7 +7,7 @@ status: active
 phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
-  10-spec: { status: in-revision, approved_hash: "sha256:31e9f3db7e783bd1dad0ac5a61dff9d1cc88cec42c1f222baae204f4fb7492b9", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:e2a8747ceff8a03a29eabfd40a86db9187a61978190c0974841e4409009d34ca", approved_at: 2026-12-08, approved_by: "Jerome LACUBE" }
   20-plan: { status: stale, approved_hash: "sha256:d02c435c5799c7c400a87beb56b2a6933cb242bc331180fe9a77e07ef1fb2119", approved_at: 2026-12-07, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
@@ -148,3 +148,4 @@ waivers: []
 | 2026-12-07 | G3 (plan) | **Revise** | "D-057 follow-up of the approved 10-spec revision (G2 2026-12-07): C001-T-145 and C001-T-146 for C001-REQ-0242, 0243, 0532, 0775; mechanism ADR; C001-T-139 closing count of 100 Windows CLI jobs under load plus the 10 counted runs (10-spec Q-winconsole-02); T-141 and T-142 lock_watch declaration (P-01, cnd-0018)" | none | unavailable |
 | 2026-12-07 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-08 | G2 (spec) | **Revise** | "Touch-up: D-062 (C001-TS-0816 names a priced model of the release table instead of m-user; P-01 ruling 2026-12-08 'Use a priced model (Recommended)'); check C001-IF-004 against the Windows reader rewrite of D-052 (20-plan Q-adr010-01: cooked-editor extras dropped)" | none | unavailable |
+| 2026-12-08 | G2 (spec) | **Approved** | "Approve" | none | unavailable |

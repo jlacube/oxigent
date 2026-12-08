@@ -133,11 +133,13 @@ questions log):
   drain also removes a partial line typed while no read was pending (C001-T-003 probe under a
   pseudo console, `docs/dependencies.md`).
 - **Best effort:** the terminal flush or drain can fail, for example under Git Bash's mintty
-  without a pseudo console, where standard input is an MSYS pseudo terminal and every console call
-  fails. The app then still drops its own queued lines and buffered bytes, writes the ERR-CLI-009
-  notice for them, and shows the prompt: a failed flush neither fails nor skips the prompt. A
-  partial line held by the pseudo-terminal layer can survive into the prompt's answer (residual
-  risk, architecture.md §6.1).
+  without a pseudo console, where standard input is a pipe from an MSYS pseudo terminal and every
+  console call fails. The app then still drops its own queued lines and buffered bytes, writes the
+  ERR-CLI-009 notice for them, and shows the prompt: a failed flush neither fails nor skips the
+  prompt. On such a pipe the reader reads ahead (see "Line reading on a Windows console"), so each
+  complete line typed during the turn is among the dropped queued lines; only a partial line held
+  by the pseudo-terminal layer can survive into the prompt's answer (residual risk,
+  architecture.md §6.1).
 
 **Line reading on a Windows console** (Q-d052fix-01 and Q-adr010-01, answered by P-01 in Round 34
 of the 20-plan questions log). The console's own line editing is not used. The reader reads key
@@ -146,13 +148,32 @@ conversation or a prompt waits for a line, and builds the line itself:
 
 - it echoes each character it adds to the line to the console screen buffer (`CONOUT$`), never to
   standard output or standard error, so the stream rules of "Output" stay as they are;
-- Backspace removes the last character of the line, and Enter ends the line;
-- a line whose first character is Ctrl+Z (U+001A) is the end of input once Enter follows;
+- the line is the characters that these key rules add, in order, without a line end:
+  - a key press counts once per repeat count (a count of 0 counts as 1), except Enter, which ends
+    one line whatever its count; a key release does nothing, except a release of Alt that carries
+    a character (Alt+numpad entry), which adds that character once;
+  - a UTF-16 surrogate pair is one character; a surrogate half without its partner adds nothing;
+  - Backspace, or a key that gives U+0008 (Ctrl+H), removes the last character of the line and
+    erases one cell of its echo (after a Tab or a double-width character the screen can keep part of
+    the echo; the line itself is right); on an empty line it does nothing;
+  - Ctrl+Z (U+001A) on an empty line makes the line the end of input and is echoed `^Z`; every
+    later key is then ignored, except Backspace, which removes the `^Z`, and Enter, which ends the
+    input;
+  - only a press of the Enter key (with any modifier, Ctrl+Enter included) or of a key that gives a
+    carriage return (Ctrl+M) ends the line; it echoes a line end;
+  - any other control character (U+0000 to U+001F and U+007F to U+009F) except Tab (U+0009), such
+    as Esc, a line feed (Ctrl+J), DEL or Ctrl+Z on a line that holds a character, adds nothing and is
+    not echoed; a key
+    that gives no character (Shift, Alt, arrow and function keys) adds nothing either;
 - the console's editing keys and history (arrow keys, Esc, F7, Insert) are not offered;
 - the console mode stays unchanged, so Ctrl+C stays an interrupt (see "Signals").
 
-When the console calls on standard input fail, because standard input is no console (Git Bash's
-mintty without a pseudo console), the reader reads standard input as text, one line per request.
+When the console calls on standard input fail, because standard input is no console (under Git
+Bash's mintty without a pseudo console it is a pipe), the reader reads standard input as text, as
+on Linux and macOS: it reads each line as it arrives, also while a turn runs. A line typed during a
+turn therefore enters the type-ahead queue (C001-REQ-1243), and an approval or trust prompt shown
+before that line is sent drops it with the ERR-CLI-009 notice (C001-REQ-1244; Q-minttyahead-01,
+answered by P-01 in Round 56 of the 10-spec questions log).
 
 **Permission handler** (C001-REQ-1214 to C001-REQ-1217, C001-REQ-1233, C001-REQ-1246). With a
 terminal attached, it discards typed-ahead input (above) and writes to standard error, in this

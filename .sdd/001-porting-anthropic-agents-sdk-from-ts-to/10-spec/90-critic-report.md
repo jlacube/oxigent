@@ -4,9 +4,88 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-REQ-0532, C001-REQ-0242, C001-REQ-0775, C001-US-0505, C001-US-0202, C001-US-0705, C001-AC-0532.1, C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-AC-0242.1, C001-TS-02100, C001-AC-0775.1, C001-TS-07546, C001-DOD-002, C001-DOD-005, C001-DOD-007, C001-DOD-032, C001-IF-012, C001-IF-011, C001-COMP-016, C001-COMP-012, C001-COMP-010, C001-CAP-02, C001-CAP-05, C001-CAP-07, C001-REQ-0518, C001-REQ-0519, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-REQ-0502, C001-REQ-0137, C001-REQ-1239, C001-NFR-002, C001-ADR-003, C001-CON-16]
+reviewed_ids: [C001-TS-0816, C001-IF-004, C001-AC-0814.1, C001-REQ-0814, C001-US-0802, C001-REQ-0232, C001-REQ-0234, C001-DOD-002, C001-DOD-008, C001-DOD-035, C001-REQ-1208, C001-REQ-1209, C001-REQ-1211, C001-REQ-1232, C001-REQ-1239, C001-REQ-1240, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-AC-1209.1, C001-AC-1211.1, C001-AC-1243.1, C001-AC-1244.1, C001-AC-1268.1, C001-TS-1229, C001-TS-1294, C001-TS-1295, C001-TS-1310, C001-TS-1311, C001-TS-1312, C001-TS-1313, C001-TS-1324, C001-TS-1372, C001-US-1203, C001-US-1204, C001-US-1205, C001-COMP-015, C001-DOD-012, C001-DOD-037]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-062 and the Windows line reader (2026-12-08)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Scope, checks, findings and wording are the critic's, condensed. Statuses are the conductor's.*
+
+**Scope.** C001-TS-0816 (D-062) and C001-IF-004 "Terminal input": the Windows bullet and the new paragraph "Line reading on a Windows console". The basis is P-01's answers Q-d052fix-01 and Q-adr010-01 (20-plan Round 34) and impl-0049, impl-0051, cnd-0040, impl-0052.
+
+**Checks run (critic).**
+- Lint 0/0. TR-01 to TR-08 are at 100 %, and TR-11 confirms the task graph is acyclic.
+- D-062: `claude-haiku-5-5` has prices in the release table (`crates/oxigent-model/data/model-table.json:270-299`), so no C001-REQ-0234 warning fires. Pass, apart from CR-149 and CR-150.
+- IF-004 against CAP-12, pass:
+  - echo to `CONOUT$` (C001-REQ-1208, 1232, 1242);
+  - console mode unchanged (1211, 1239, 1240);
+  - nothing read during a turn (1243, 1245);
+  - the console drain (1244 on a console).
+- Findings: CR-146 (mintty), CR-147 (line content), CR-148 (end-of-input key).
+
+**Limitations.** No cargo command and no Windows run. The code was read only to understand the text.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 1 | 1 | 3 |
+
+### CR-146 — Under mintty, "one line per request" leaves whole typed-ahead lines in the pipe, where the next prompt reads them as its answer
+- **Severity:** blocker · **Refs:** C001-IF-004, C001-REQ-1244, C001-REQ-1243, C001-COMP-015
+- **Evidence:**
+  - The new text: "the reader reads standard input as text, one line per request" (`oxigent-cli.md:154-155`).
+  - "a line typed ahead can never approve, deny or trust" (`:114-115`).
+  - Architecture §6.1 accepts only a partial line under mintty (`architecture.md:251`).
+  - C001-REQ-1244 (`CAP-12-cli-app/requirements.md:250`).
+  - The code waits for a request on every Windows source (`input.rs:102-105`, `:85`).
+- **Why it matters:** a line such as "a" typed during a turn stays in the pipe. The next approval prompt reads it as "allow always", with no ERR-CLI-009 notice.
+- **Suggested fix:** P-01's answer to Q-minttyahead-01.
+- **Status:** resolved. P-01 answered "Read ahead on a pipe (Recommended)" (Round 56). In IF-004, on a non-console stdin the reader reads each line as it arrives, also during a turn. Those lines enter the type-ahead queue and are dropped at a prompt with ERR-CLI-009. The Best-effort bullet now matches §6.1, so only a partial line survives. The code follows under C001-T-139 (cnd-0043).
+
+### CR-147 — The contract does not say which key events give which characters of the line
+- **Severity:** major · **Refs:** C001-IF-004, C001-REQ-1209, C001-AC-1209.1, C001-REQ-1245
+- **Evidence:** `oxigent-cli.md:143-151` states echo, Backspace, Enter and the dropped extras only. The code (`line_editor.rs`) decides several cases on its own:
+  - control characters, Esc and a Ctrl+Z after the first position;
+  - Alt+numpad and surrogate pairs;
+  - the repeat count;
+  - line feed.
+- **Why it matters:** a tester cannot derive the expected user message for such input.
+- **Suggested fix:** one bullet that states the key-to-character rules.
+- **Status:** resolved. IF-004 now states the rules:
+  - repeat count;
+  - Alt+numpad release;
+  - surrogate pairs, with a lone half adding nothing;
+  - Backspace/Ctrl+H, erasing one cell of echo, with the cosmetic limit stated;
+  - leading Ctrl+Z;
+  - Enter/Ctrl+M;
+  - control characters U+0000–U+001F and U+007F–U+009F except Tab.
+
+  The conductor set the U+007F–U+009F range, consistent with the escape rule of IF-004 "Output". The code still adds U+007F–U+009F, and the fix follows under C001-T-139 (standing approval, cnd-0044).
+
+### CR-148 — TS-1229 and TS-1372 name Ctrl+D as end of input, which a Windows console does not treat as end of input
+- **Severity:** minor · **Refs:** C001-TS-1229, C001-TS-1372, C001-REQ-1211, C001-DOD-012
+- **Evidence:** "ends standard input (Ctrl+D)" (`CAP-12-cli-app/acceptance.md:435`, `:2466`) against IF-004's Ctrl+Z rule (`oxigent-cli.md:150`).
+- **Suggested fix:** "ends standard input (Ctrl+D; on Windows a line that starts with Ctrl+Z, then Enter)".
+- **Status:** resolved. TS-1229 and TS-1372 are fixed, and TS-1379 and TS-1381 carry the same wording.
+
+### CR-149 — TS-0816's "no warning" depends on a model-table entry that its Given does not state
+- **Severity:** minor · **Refs:** C001-TS-0816, C001-REQ-0234, C001-DOD-035
+- **Evidence:** `CAP-08-settings-and-workspace-trust/acceptance.md:275`, `:278`. CAP-02 states the same precondition explicitly (`CAP-02-model-client-and-auth/acceptance.md:1255`).
+- **Suggested fix:** add "And the release's model table gives prices for "claude-haiku-5-5"" to the Given.
+- **Status:** resolved. The Given now states it.
+
+### CR-150 — C001-AC-0814.1 says ten keys; C001-REQ-0814 lists eleven
+- **Severity:** minor · **Refs:** C001-AC-0814.1, C001-REQ-0814
+- **Evidence:** `CAP-08-settings-and-workspace-trust/acceptance.md:271` against `requirements.md:134` and `:336`.
+- **Suggested fix:** "Eleven keys are honoured; others are ignored silently".
+- **Status:** resolved. The title is fixed.
+
+**Post-fix check (conductor, 2026-12-08).** `sdd lint 001 --phase 10-spec` reports 0 errors and 0 warnings. Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set (D-057)
+
+[C001-REQ-0532, C001-REQ-0242, C001-REQ-0775, C001-US-0505, C001-US-0202, C001-US-0705, C001-AC-0532.1, C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-AC-0242.1, C001-TS-02100, C001-AC-0775.1, C001-TS-07546, C001-DOD-002, C001-DOD-005, C001-DOD-007, C001-DOD-032, C001-IF-012, C001-IF-011, C001-COMP-016, C001-COMP-012, C001-COMP-010, C001-CAP-02, C001-CAP-05, C001-CAP-07, C001-REQ-0518, C001-REQ-0519, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-REQ-0502, C001-REQ-0137, C001-REQ-1239, C001-NFR-002, C001-ADR-003, C001-CON-16]
 
 ## Revision re-review — D-057, console of the runtime process (2026-12-07)
 

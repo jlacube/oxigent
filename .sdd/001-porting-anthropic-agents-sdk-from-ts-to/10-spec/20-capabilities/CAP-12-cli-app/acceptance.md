@@ -431,10 +431,10 @@ Scenario Outline: C001-TS-1229 — Ending the conversation at the input prompt
   And the mock receives no further request
 
   Examples:
-    | action                                   |
-    | ends standard input (Ctrl+D)             |
-    | enters the line "exit"                   |
-    | sends an interrupt                       |
+    | action                                                                         |
+    | ends standard input (Ctrl+D; on Windows a line that starts with Ctrl+Z, then Enter) |
+    | enters the line "exit"                                                         |
+    | sends an interrupt                                                             |
 ```
 
 ```gherkin
@@ -2463,7 +2463,7 @@ Scenario Outline: C001-TS-1372 — The conversation ends when the user <end>
   Examples:
     | end                              | state                                                                 | status |
     | enters the line "exit"           | the app waits for input                                               | 0      |
-    | ends standard input (Ctrl+D)     | the app waits for input                                               | 0      |
+    | ends standard input (Ctrl+D; on Windows a line that starts with Ctrl+Z, then Enter) | the app waits for input                                               | 0      |
     | sends an interrupt               | the app waits for input                                               | 0      |
     | sends a termination              | the app waits for input                                               | 143    |
     | sends a termination              | the user has entered "More" and the mock holds its answer to that request | 143    |
@@ -2546,7 +2546,7 @@ Scenario Outline: C001-TS-1381 — A new conversation whose turn failed its setu
   Examples:
     | end                          | status |
     | enters the line "exit"       | 0      |
-    | ends standard input (Ctrl+D) | 0      |
+    | ends standard input (Ctrl+D; on Windows a line that starts with Ctrl+Z, then Enter) | 0      |
     | sends a termination          | 143    |
 ```
 TS-1381 applies P-01's answer "Follow exactly" to Q-cliexitid-03 (questions-log Round 52): a user
@@ -2621,7 +2621,7 @@ Scenario Outline: C001-TS-1379 — A new conversation that ends before a first u
   Examples:
     | end                              | before                                                                           | status |
     | enters the line "exit"           | the user has entered no line                                                     | 0      |
-    | ends standard input (Ctrl+D)     | the user has entered no line                                                     | 0      |
+    | ends standard input (Ctrl+D; on Windows a line that starts with Ctrl+Z, then Enter) | the user has entered no line                                                     | 0      |
     | sends an interrupt               | the user has entered no line                                                     | 0      |
     | sends a termination              | the user has entered no line                                                     | 143    |
     | enters the line "exit"           | the user has entered the line "   ", which sends nothing (C001-REQ-1212), and the app waits for input again | 0      |

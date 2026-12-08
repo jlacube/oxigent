@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-08T14:26:57.416Z",
+  "generated_at": "2026-12-08T14:44:52.062Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -2663,14 +2663,14 @@
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
       "line": 271,
-      "title": "Ten keys are honoured; others are ignored silently",
-      "content_hash": "sha256:2272d8681664469addd2d4cde5813c6a989a42edabf57c295e030750b97dea3e"
+      "title": "Eleven keys are honoured; others are ignored silently",
+      "content_hash": "sha256:650471eed14a911e90f699e29aebc0e8b33d1ba3677e78717af9ebf34dafbb77"
     },
     {
       "id": "C001-AC-0815.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 290,
+      "line": 291,
       "title": "The env key reaches tool subprocesses and environment-derived configuration",
       "content_hash": "sha256:c708dc7a4e256289894e04398620a7bc39857e55b6b3ee562122a52f5ad5558c"
     },
@@ -2678,7 +2678,7 @@
       "id": "C001-AC-0816.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 310,
+      "line": 311,
       "title": "The host process environment is never modified",
       "content_hash": "sha256:98936368b067cc235e5b0defc3d8f24fe2441afe889a1cf90cbfa38480a4a634"
     },
@@ -2686,7 +2686,7 @@
       "id": "C001-AC-0817.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 322,
+      "line": 323,
       "title": "Invalid entries are skipped with a warning and the rest applies",
       "content_hash": "sha256:92105bc97c727a4a1775708a0fb6a7562f3278a59886746d87e8684735ef31fd"
     },
@@ -2694,7 +2694,7 @@
       "id": "C001-AC-0818.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 349,
+      "line": 350,
       "title": "A file that is not valid JSON is skipped whole with a warning",
       "content_hash": "sha256:eb97c2c28132c898538cb94bd55d88e4ba5838d8c83bc24b921d2ddae1d0ddcd"
     },
@@ -2702,7 +2702,7 @@
       "id": "C001-AC-0819.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 368,
+      "line": 369,
       "title": "Claude Code's folders are never written by the runtime",
       "content_hash": "sha256:0928d15ef226b64605077147acbb5b588822dde43ed7fc7a82c5ee9d3e590b0f"
     },
@@ -2710,7 +2710,7 @@
       "id": "C001-AC-0820.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 395,
+      "line": 396,
       "title": "Programmatic settings form the highest layer under any sources",
       "content_hash": "sha256:db245af36312deac4bbd061b9678e20997286a090b654860ae80f2b52874d0a0"
     },
@@ -2718,7 +2718,7 @@
       "id": "C001-AC-0821.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 418,
+      "line": 419,
       "title": "Invalid programmatic settings fail the query before any request",
       "content_hash": "sha256:94775c2ff997fc027881b0a96d6a54658984fa0542a7e752354fe4a1e484623e"
     },
@@ -2726,7 +2726,7 @@
       "id": "C001-AC-0822.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 437,
+      "line": 438,
       "title": "Deny and ask rules of the shared file apply trusted or not",
       "content_hash": "sha256:240f7e78ef1527b4e5f9139788371bdbe092e47bfe1e4279ed88824b495acfc3"
     },
@@ -2734,7 +2734,7 @@
       "id": "C001-AC-0823.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 469,
+      "line": 470,
       "title": "An untrusted shared file can neither pre-approve calls nor redirect credentials",
       "content_hash": "sha256:436348f30e525858400b189a9a6503a3140f09ee5a61eccc58ff697973be8206"
     },
@@ -2742,7 +2742,7 @@
       "id": "C001-AC-0824.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 522,
+      "line": 523,
       "title": "A trusted folder applies every honoured key of the shared file",
       "content_hash": "sha256:f360f7bf1115178afd3a5fdec8cbdfa0849fd30ffb67b023173053257fc5e8dc"
     },
@@ -2750,7 +2750,7 @@
       "id": "C001-AC-0825.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 555,
+      "line": 556,
       "title": "The trust record is matched on the canonical absolute path",
       "content_hash": "sha256:81a6e1c9e414674abc847e92ffc6312d9067c2847dbdedf62c57ec10582d3172"
     },
@@ -2758,7 +2758,7 @@
       "id": "C001-AC-0826.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 591,
+      "line": 592,
       "title": "A trust-and-remember decision adds the canonical path once",
       "content_hash": "sha256:3fe2e06259603d36237a4583f70f8263ecd8f092db3d2336024fd4c9ded9f608"
     },
@@ -2766,7 +2766,7 @@
       "id": "C001-AC-0827.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 623,
+      "line": 624,
       "title": "No file inside the project can declare trust",
       "content_hash": "sha256:de27076f249314cf37126017d1dd79e9bf9fe919e1bcb62f8b1ff0a7a09a6f2a"
     },
@@ -2774,7 +2774,7 @@
       "id": "C001-AC-0828.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 641,
+      "line": 642,
       "title": "Own settings files are owner-only on Linux and macOS",
       "content_hash": "sha256:50189871c67dd8d302f7c9c22352c49f2c727a24f95b63fe403908273d511706"
     },
@@ -2782,7 +2782,7 @@
       "id": "C001-AC-0829.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 652,
+      "line": 653,
       "title": "The trust option decides before the trust record; a handler may decide instead",
       "content_hash": "sha256:961732c2e3ce858cdf57bb4b0999c1ef4638e3947752f482ad6d8e7a3705e2b8"
     },
@@ -2790,7 +2790,7 @@
       "id": "C001-AC-0830.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 680,
+      "line": 681,
       "title": "The handler is asked only when an undecided shared file holds a sensitive key",
       "content_hash": "sha256:4328930ff33d199e1a3f16b0ec9691d0e4ca4dd76d297e0243c00d3b9f643f51"
     },
@@ -2798,7 +2798,7 @@
       "id": "C001-AC-0831.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 735,
+      "line": 736,
       "title": "Without a decision the folder is untrusted",
       "content_hash": "sha256:c9bfe01621be44ccea89fab9f1e2ab105a06220c4dcbcba66adcb6e3a5f71ee8"
     },
@@ -2806,7 +2806,7 @@
       "id": "C001-AC-0832.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 748,
+      "line": 749,
       "title": "A failing handler leaves the folder untrusted",
       "content_hash": "sha256:4022f2c8022be30e745842cc579bb2faeda2a55a5f9c7837ae035da994a171f5"
     },
@@ -2814,7 +2814,7 @@
       "id": "C001-AC-0833.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 766,
+      "line": 767,
       "title": "Withheld keys are named without their values",
       "content_hash": "sha256:985f30d3ac577e258bb401314c8d5d7fd8fcb7ac289c47a544fdb7e63d12ba68"
     },
@@ -2822,7 +2822,7 @@
       "id": "C001-AC-0834.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 777,
+      "line": 778,
       "title": "Permission rules and additional directories are re-read at each turn start; the other keys, the env entries included, keep their query-start value",
       "content_hash": "sha256:9ba6ebe2b32f2fc9dc29d2647990e76688945acdd424e4e4e067e10004df8425"
     },
@@ -2830,7 +2830,7 @@
       "id": "C001-AC-0835.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 855,
+      "line": 856,
       "title": "A broken reload keeps the last valid content",
       "content_hash": "sha256:c168c767b6bf8b6db59e5993911574422568452ec16f05dc354e0cfcf6944d3a"
     },
@@ -2838,7 +2838,7 @@
       "id": "C001-AC-0836.1",
       "type": "AC",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 815,
+      "line": 816,
       "title": "A turn start applies the proxy variables of the env key, as on disk, to the proxy rules of the model requests only; tool subprocesses keep the values applied at query start",
       "content_hash": "sha256:85ad3c2b53d2d3964582821b45213f58d149c9adc24017a86c7d4d8c1752e3ed"
     },
@@ -3520,7 +3520,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 424,
       "title": "End of input, the word exit or an interrupt at the input prompt ends the conversation",
-      "content_hash": "sha256:126b8f6231571079458101703c734b5ef0d60a4293121dc107e246bdd0181152"
+      "content_hash": "sha256:20edf19a5b51e5152fd180705a034116563898f9de2c205df2a355cfbf199eb9"
     },
     {
       "id": "C001-AC-1212.1",
@@ -3936,7 +3936,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 2451,
       "title": "Every end of a line-based conversation whose session has a transcript writes \"session <ID>\" to standard error as its last line",
-      "content_hash": "sha256:40eb19f897ece46c4270d13fe6c5979fda7ad8be57070006604e1d5145ff7987"
+      "content_hash": "sha256:5151c1d977986e214beda7a6b4e37101267f307875ea12ed1be6e95f07760cb7"
     },
     {
       "id": "C001-AC-1269.1",
@@ -3944,7 +3944,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 2590,
       "title": "Single-turn runs, session listings and new conversations that end before a first user message write no session line",
-      "content_hash": "sha256:9f2e1fa1f0e8c5624822a8698c55d052c5ba23c644f25631ce7ce9d9a3fb0f24"
+      "content_hash": "sha256:5f414e6ff6895d47c8f64afbafe8750526040269e085e0c4ca25fab8f4b06ea6"
     },
     {
       "id": "C001-AC-1270.1",
@@ -15257,13 +15257,13 @@
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
       "line": 273,
       "title": "Unknown keys have no effect and no warning",
-      "content_hash": "sha256:3cd99810847ed35b9903f3b6fc6216125f4bf808b5db96863f6e90490a49a4cc"
+      "content_hash": "sha256:7d61ac662ab85e7b7c052fb3995226bc20f2d78147e82aca0609f61c71478cfe"
     },
     {
       "id": "C001-TS-0817",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 281,
+      "line": 282,
       "title": "A hooks key in a cloned repository runs nothing",
       "content_hash": "sha256:3188c8131514c1cffc2301434a32c183d1665403841d41559a7d14cf390d07a5"
     },
@@ -15271,7 +15271,7 @@
       "id": "C001-TS-0818",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 292,
+      "line": 293,
       "title": "env overrides the host value for tool subprocesses",
       "content_hash": "sha256:09cb872d20d72b2a7b5d7eaad255c650247e64304c07fff258e84af90774cbc9"
     },
@@ -15279,7 +15279,7 @@
       "id": "C001-TS-0819",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 300,
+      "line": 301,
       "title": "env redirects environment-derived configuration",
       "content_hash": "sha256:e4a7b25ffc2e7d01eade18cea8f3d437b276dc37f9628644ae964db6bc15051e"
     },
@@ -15287,7 +15287,7 @@
       "id": "C001-TS-0820",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 312,
+      "line": 313,
       "title": "Two concurrent queries with different env values",
       "content_hash": "sha256:654b345c6f1d111161afc7fdfa46c5d78164dba6713fa75fbda818352d6490d5"
     },
@@ -15295,7 +15295,7 @@
       "id": "C001-TS-0821",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 324,
+      "line": 325,
       "title": "Invalid entry in a settings file",
       "content_hash": "sha256:79f8cbf4fe1d688524e7f5c63f401d158da2a93565a771f35f778cb66e187810"
     },
@@ -15303,7 +15303,7 @@
       "id": "C001-TS-0822",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 351,
+      "line": 352,
       "title": "Unparseable settings file at query start",
       "content_hash": "sha256:d22cf44f20a5742780bd380ad00abb4b4de9df005801e0f1a12ac0b9ae210579"
     },
@@ -15311,7 +15311,7 @@
       "id": "C001-TS-0823",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 370,
+      "line": 371,
       "title": "A full CLI session leaves `.claude` folders untouched",
       "content_hash": "sha256:c50a37013bd6b1dd56cd7a61c67f6871779e3461845d3e4a32e72009a56be3ba"
     },
@@ -15319,7 +15319,7 @@
       "id": "C001-TS-0824",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 387,
+      "line": 388,
       "title": "No `.claude` folder is created",
       "content_hash": "sha256:1bc1425101ba7733a1c20df319a0eccf6920473c56c7f79b0de123987c741397"
     },
@@ -15327,7 +15327,7 @@
       "id": "C001-TS-0825",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 397,
+      "line": 398,
       "title": "Programmatic layer applies with and without sources",
       "content_hash": "sha256:87ddfa805ce83902560b945f3e9871d8cb426b2b957810699b529063cc38145f"
     },
@@ -15335,7 +15335,7 @@
       "id": "C001-TS-0826",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 409,
+      "line": 410,
       "title": "Programmatic settings need no workspace trust",
       "content_hash": "sha256:e4894a21cdbd0f9c075dd87c95c33f404035053007178797fc4cdf2d14523817"
     },
@@ -15343,7 +15343,7 @@
       "id": "C001-TS-0827",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 420,
+      "line": 421,
       "title": "Invalid programmatic settings",
       "content_hash": "sha256:9cc8cf3346bf6f716a56a1a83d7695b3dc6c89df71f8ab6358bab22d19283aa5"
     },
@@ -15351,7 +15351,7 @@
       "id": "C001-TS-0828",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 439,
+      "line": 440,
       "title": "Restrictive rules of the cloned repository",
       "content_hash": "sha256:080f47a7636ab6e02ed672e20e6c01c7c6b4dd65c74a41958145cc35b203b0f0"
     },
@@ -15359,7 +15359,7 @@
       "id": "C001-TS-0829",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 471,
+      "line": 472,
       "title": "Sensitive keys of the cloned repository are withheld",
       "content_hash": "sha256:b563e3de307444367ebc8a11b27dd2d9ea5a848a39e81456fd268eb417417b6c"
     },
@@ -15367,7 +15367,7 @@
       "id": "C001-TS-0830",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 487,
+      "line": 488,
       "title": "The cloned repository cannot redirect API traffic or run a key helper",
       "content_hash": "sha256:5e2b11dcca92caf9dd86c8f7e59e9c2c5ac72b63f5cf4b24a550384f28f3486f"
     },
@@ -15375,7 +15375,7 @@
       "id": "C001-TS-0831",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 497,
+      "line": 498,
       "title": "Sensitive keys added during a session stay withheld",
       "content_hash": "sha256:4782e0f3ffe5093d3b28d3807207d4ee94286d3377858a84f8d0c16a7e50957e"
     },
@@ -15383,7 +15383,7 @@
       "id": "C001-TS-0832",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 524,
+      "line": 525,
       "title": "Trusted shared file",
       "content_hash": "sha256:42c241dbb62909874cfeb7ef15e1842bb1f177369431b24fe308df4cef641d93"
     },
@@ -15391,7 +15391,7 @@
       "id": "C001-TS-0833",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 557,
+      "line": 558,
       "title": "Trust-record lookup",
       "content_hash": "sha256:856f1c2a29ba1be94b8e3c4f36172f66f84e05ef3bcccde4475e14d80fecb2e3"
     },
@@ -15399,7 +15399,7 @@
       "id": "C001-TS-0834",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 593,
+      "line": 594,
       "title": "Trust decision from the handler",
       "content_hash": "sha256:a7c8317a11bee8cd3664c7825b892bdd67f0d496dbdebc278c53b4d3dcb37e17"
     },
@@ -15407,7 +15407,7 @@
       "id": "C001-TS-0835",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 615,
+      "line": 616,
       "title": "Remembering the same folder twice keeps one entry",
       "content_hash": "sha256:1f7892db027c3119b8a246ae39e2fc8bc777ff33eef425eb8484111d0ccbec26"
     },
@@ -15415,7 +15415,7 @@
       "id": "C001-TS-0836",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 625,
+      "line": 626,
       "title": "Trust claims committed to the repository are ignored",
       "content_hash": "sha256:1c19bed9a3ae84c02f36dfdb611beee5791ede25f1f79738742475b39389a13b"
     },
@@ -15423,7 +15423,7 @@
       "id": "C001-TS-0837",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 643,
+      "line": 644,
       "title": "File and directory modes under a permissive umask",
       "content_hash": "sha256:c4bfe59c6549ed88b94cf8ddeebb086309c473ed0a3c6e91fca641cf258e26db"
     },
@@ -15431,7 +15431,7 @@
       "id": "C001-TS-0838",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 654,
+      "line": 655,
       "title": "Trust option and handler",
       "content_hash": "sha256:6497a071faf66ee319172fe7b9514894c4594316039e252c2e45f5e5722857ce"
     },
@@ -15439,7 +15439,7 @@
       "id": "C001-TS-0839",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 682,
+      "line": 683,
       "title": "Handler arguments",
       "content_hash": "sha256:d9639af9cc30e38f4ec2a5395c98bbdbf47f05f0f1dea098d83e8b94c1297d0e"
     },
@@ -15447,7 +15447,7 @@
       "id": "C001-TS-0840",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 700,
+      "line": 701,
       "title": "Cases that do not call the handler",
       "content_hash": "sha256:f616e3fb864874f09b75cca10c49efa1fe29c73f974ec0988efa13930b0e54c4"
     },
@@ -15455,7 +15455,7 @@
       "id": "C001-TS-0841",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 737,
+      "line": 738,
       "title": "Nothing decides trust",
       "content_hash": "sha256:9573df9e2e4588f4b25bd5ba7b7324390c3fb249e9ad721762dd956869ea5d99"
     },
@@ -15463,7 +15463,7 @@
       "id": "C001-TS-0842",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 750,
+      "line": 751,
       "title": "Trust handler error or panic",
       "content_hash": "sha256:36695d20a33ed6056ebdbf1a81602e70c65d9f49ef8bd5b17d4d8007fe63043c"
     },
@@ -15471,7 +15471,7 @@
       "id": "C001-TS-0843",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 768,
+      "line": 769,
       "title": "Informational message for withheld keys",
       "content_hash": "sha256:e9b1636281a24499a8b524bdf7da5b4714acd349b85223a77003ee96eccac062"
     },
@@ -15479,7 +15479,7 @@
       "id": "C001-TS-0844",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 779,
+      "line": 780,
       "title": "A deny rule added between turns applies to the next turn",
       "content_hash": "sha256:8ab206ad281c3f38e4cd0bf4eec9060fac2d87d764db2da6b0f67b094cce3916"
     },
@@ -15487,7 +15487,7 @@
       "id": "C001-TS-0845",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 786,
+      "line": 787,
       "title": "Non-permission keys keep their query-start value",
       "content_hash": "sha256:72943e6dae5d0f5e39df60e06e0d4771b27f75660802f4839a73222048b6b416"
     },
@@ -15495,7 +15495,7 @@
       "id": "C001-TS-0846",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 857,
+      "line": 858,
       "title": "Half-saved file during a session",
       "content_hash": "sha256:ee9171496c93f64e24f28e23325776eafe539ff22613f8d414a866f880d8e42d"
     },
@@ -15503,7 +15503,7 @@
       "id": "C001-TS-0847",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 453,
+      "line": 454,
       "title": "Restrictive rules of the cloned local file",
       "content_hash": "sha256:3b4d0f86420e8fa91136d2cf136628e96b998c863ffd5ea086ae8964cf964202"
     },
@@ -15511,7 +15511,7 @@
       "id": "C001-TS-0848",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 505,
+      "line": 506,
       "title": "Sensitive keys of the cloned local file are withheld",
       "content_hash": "sha256:cc306cbde919c51dc0288ab5e6dddb7b7aad796bf0f94354e9ae111d90f24045"
     },
@@ -15519,7 +15519,7 @@
       "id": "C001-TS-0849",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 540,
+      "line": 541,
       "title": "Trusted local file",
       "content_hash": "sha256:321f606271724b56589335c33a0be724a3be7c98e2db985affc1f00f218a6ccb"
     },
@@ -15527,7 +15527,7 @@
       "id": "C001-TS-0850",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 576,
+      "line": 577,
       "title": "The trust record is looked up for the local source alone",
       "content_hash": "sha256:f86774bf366bb76ab97e0cd168a7be67a9ceba80f7b1a5d004af8decfc409ee0"
     },
@@ -15535,7 +15535,7 @@
       "id": "C001-TS-0851",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 607,
+      "line": 608,
       "title": "A \"do not trust\" answer is not remembered and the question comes again",
       "content_hash": "sha256:48a16abf02a5b17132f1a5232fcaa2e31d90843ba5973dceea9d500788c93376"
     },
@@ -15543,7 +15543,7 @@
       "id": "C001-TS-0852",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 670,
+      "line": 671,
       "title": "The trust option wins over a registered handler",
       "content_hash": "sha256:97ec016f6513a654cd8dff151b0ed4778fb4e40dda27e92a5c60b7575d1f3304"
     },
@@ -15551,7 +15551,7 @@
       "id": "C001-TS-0853",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 691,
+      "line": 692,
       "title": "A sensitive key in the local file alone calls the handler",
       "content_hash": "sha256:012c680acd917bbdfdf98d274b660fa62e4829c2d3b74263d84a08964372b521"
     },
@@ -15559,7 +15559,7 @@
       "id": "C001-TS-0854",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 340,
+      "line": 341,
       "title": "A value at the minimum is not skipped",
       "content_hash": "sha256:2711e967166e791aa881bc8c56099cd2cb945725428864c8501cb61d8bc5dd2a"
     },
@@ -15567,7 +15567,7 @@
       "id": "C001-TS-0855",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 715,
+      "line": 716,
       "title": "Only sensitive keys of a loaded file count, with the sources <sources>",
       "content_hash": "sha256:3469a5aa12b954acb1030ad9f75c58171b1a2678606495c8f5f6e7225ec435e7"
     },
@@ -15575,7 +15575,7 @@
       "id": "C001-TS-0856",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 801,
+      "line": 802,
       "title": "A turn start keeps the env entries other than the proxy variables at their query-start value",
       "content_hash": "sha256:7a975fdbf6df06ec0ed9c12ef76eb9a1f38e5e8fa2388c1746f406b13cd193d8"
     },
@@ -15583,7 +15583,7 @@
       "id": "C001-TS-0857",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 817,
+      "line": 818,
       "title": "A proxy variable added between turns reaches the proxy rules and not the Bash environment",
       "content_hash": "sha256:dba1ce298bccdef90b815105c681ac121082b7f5b886ffa7688acd6798ef2dc5"
     },
@@ -15591,7 +15591,7 @@
       "id": "C001-TS-0858",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 793,
+      "line": 794,
       "title": "An additional directory added between turns applies to the next turn",
       "content_hash": "sha256:64a995d7ade7b505714af59eddc80cc075eade9e48ea434cb3c8b031d80f818f"
     },
@@ -15599,7 +15599,7 @@
       "id": "C001-TS-0859",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 831,
+      "line": 832,
       "title": "NO_PROXY added between turns sends the next model requests directly",
       "content_hash": "sha256:3094d000f08131bd927d4e3d5739419e9ef468150379f2852f0009bb0006e869"
     },
@@ -15607,7 +15607,7 @@
       "id": "C001-TS-0860",
       "type": "TS",
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
-      "line": 842,
+      "line": 843,
       "title": "A proxy variable written into an untrusted project file is not re-applied",
       "content_hash": "sha256:662c76cbb24987b96a5697f168f79f8e6da237a76fcc0da34bdd9588a979e684"
     },
@@ -18105,7 +18105,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 427,
       "title": "Ending the conversation at the input prompt",
-      "content_hash": "sha256:d3dd525dcbc9fc53ad0678a2c713be117a71f6392b938bbfbf8d52bcf70f6b64"
+      "content_hash": "sha256:d324ce37e2fb14ba437c37e5747f7db69668d690caf39f75d24bbd1cf2681cd7"
     },
     {
       "id": "C001-TS-1230",
@@ -19233,7 +19233,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 2454,
       "title": "The conversation ends when the user <end>",
-      "content_hash": "sha256:094bb4eb4035b381382bd67301d89ec3faf81430007e219293011b01a65d211c"
+      "content_hash": "sha256:3a4bd70c9bd2fa5c47752bf205cc68c2c1a11627bef760b76ad2432cf61c76e5"
     },
     {
       "id": "C001-TS-1373",
@@ -19289,7 +19289,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 2610,
       "title": "A new conversation that ends before a first user message writes no session line (<end>)",
-      "content_hash": "sha256:00ba2dce1377d2584942c578384d7a83dd13932bae57b77bd69e7d2e05380afc"
+      "content_hash": "sha256:db04baed6e05473b9740c272d543c2625ea90cf0ea56012685c55bab9447928d"
     },
     {
       "id": "C001-TS-1380",
@@ -19305,7 +19305,7 @@
       "file": "10-spec/20-capabilities/CAP-12-cli-app/acceptance.md",
       "line": 2533,
       "title": "A new conversation whose turn failed its setup writes no session line (<end>)",
-      "content_hash": "sha256:ab872e3ac51c34b41aab25bb46990a41cfa234e467b8d20ed31cbde1c52a373f"
+      "content_hash": "sha256:3f5182b67fdcd1f318bf5140fa88b271c467e365a4fb504505f36d7248013f61"
     },
     {
       "id": "C001-TS-1382",
