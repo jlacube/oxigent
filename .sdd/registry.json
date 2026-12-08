@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-08T08:19:18Z",
+  "generated_at": "2026-12-08T08:46:00Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -630,6 +630,26 @@
           "status": "closed",
           "resolution": "P-01 ruling Q-d059-01 'Fix under T-143 (Recommended)' (20-plan Round 30, cnd-0020): start.rs writes the exact ERR-DIAG-015 text of errors.md in ed8c677 under C001-T-143; ci 47923459168 / 1 on b5c09d1 all green incl. test-windows-cli, C001-TS-1348 green (impl-0026, impl-0027).",
           "closed_at": "2026-12-07"
+        },
+        {
+          "id": "D-060",
+          "ref": "C001-T-107",
+          "summary": "Oracle run 48021133127, C001-TS-04506: an allow_large Read of a 1 048 576-byte file (estimate 262 144 tokens) returned the full text with autoCompactWindow 100000, though C001-REQ-0453 requires an error when the estimate exceeds the remaining context; crates/oxigent/src/start.rs sizes allow_large reads against ContextAccount::new(table, &model, None).threshold(), the model's default threshold as a constant, ignoring the effective compaction threshold (option or autoCompactWindow) and the context already used that builtin-tools.md section 3 defines; Claude Code refused the read",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-08",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-061",
+          "ref": "C001-T-107",
+          "summary": "Oracle run 48021133127, C001-TS-02070: the SDK reported total_cost_usd 0.0 for 4445 input and 232 output tokens on claude-haiku-4-5, which the model table prices at 1 and 5 USD per million; the API answered with the dated model ID claude-haiku-4-5-20251001 and the SDK priced that ID (model_usage key), which the table does not list, while C001-REQ-0232 prices each request by the model the session sent it to (C001-REQ-0234 counts 0 only for a model without a price)",
+          "reporter": "Jerome LACUBE",
+          "date": "2026-12-08",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
         }
       ],
       "waivers": []
