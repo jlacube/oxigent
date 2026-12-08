@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144, C001-T-146]
 implements: [C001-REQ-0819, C001-REQ-1215, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-NFR-015]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0823, C001-TS-1237]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-016, C001-RISK-021, C001-RISK-027]
 estimate: L
-report: { commit: null, completed_at: null, notes: "step 3 under cnd-0039 (P-01: rewrite the Windows reader); 16 h box from the first step-3 commit; approach question impl-0051 (ADR-010 fit)" }
+report: { commit: d9de1a5, completed_at: 2026-12-09, notes: "D-052 fixed by the Windows console line reader (3ee77fc, 287a7ac, 1c648ba, 0dbfa81; C001-ADR-015); closing count 100/100 (d057-count 48100656645 /1-10 on 949836f); counted runs on d9de1a5: ci 48149211267 /1-9 clean, /10 every test green with deny red only for the serde 1.0.229 yank, waived by P-01 (Q-countedyank-01, 20-plan Round 35)" }
 ---
 
 # C001-T-139 — Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)
