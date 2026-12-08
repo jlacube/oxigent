@@ -401,7 +401,7 @@ recurrence and the Windows CLI job", point 2, and "Mailbox and standing approval
 
 | Decision | Plan change | Task |
 |---|---|---|
-| Q-t145retry-01 (Round 32, "Allow under T-145") | `RetryState::step` awaits a cancelled attempt instead of dropping it (bea2bce); a Targets row | C001-T-145 (done; keeps M) |
+| Q-t145retry-01 (Round 32, "Allow under T-145") | `Driver::step` (the private retry driver of `retry.rs`) awaits a cancelled attempt instead of dropping it (bea2bce); a Targets row | C001-T-145 (done; keeps M) |
 | Standing approval (Round 32, extracted instruction; mailbox `PROTOCOL.md`, "Who decides what") | The conductor decides small fixes that the approved spec and plan already require; each gets its Targets row in the next touch-up. Applied in cnd-0027 (C001-T-143), cnd-0036 (D-060, D-061 under C001-T-107) and cnd-0044 (C001-T-139) | `handoff.md` rule "Mailbox and standing approval" |
 | cnd-0027 (standing approval) | `#[cfg_attr(not(unix), allow(dead_code))]` on the `@unix`-only helpers of `cli_resume_display.rs` (2871070); a Targets row | C001-T-143 (done; keeps L) |
 | D-062 (P-01 ruling "Use a priced model", mailbox cnd-0038; spec G2 2026-12-08) | After G2, the C001-TS-0816 test uses "claude-haiku-5-5" and drops the `model.price_missing` filter of e707eae; that commit with a green `ci` run closes D-062 | C001-T-034 (done; one test-only commit) |

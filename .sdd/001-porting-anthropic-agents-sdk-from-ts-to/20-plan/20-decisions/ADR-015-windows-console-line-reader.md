@@ -66,6 +66,8 @@ cancels and re-issues the cooked read (`unsafe`, and it treats the symptom).
     no `unsafe` code; if any of them turns out to be needed, stop and ask.
   - Q-minttyahead-01, Round 56 of the [10-spec questions log](../../10-spec/questions-log.md).
     P-01's answer (verbatim): "Read ahead on a pipe (Recommended)".
+  - Status `accepted`: P-01 decided it in Round 34 (Q-d052fix-01, Q-adr010-01), and G3 of the
+    20-plan touch-up that records it confirms it.
 - **Supersedes:** in [C001-ADR-010](ADR-010-terminal-input-and-vt.md), the reading of a line on a
   Windows console, which the sentence "keeps the line-based reader of C001-IF-004" fixed as the
   cooked read. The rest of that ADR is unchanged (see "Form of this record").
@@ -99,8 +101,8 @@ Rules fixed by this decision (C001-COMP-015, Windows only):
    - Enter is virtual key 0x0D or the unit U+000D, Backspace is virtual key 0x08 or U+0008, and an
      Alt+numpad character arrives on the release of Alt (virtual key 0x12);
    - the control characters U+0000 to U+001F and U+007F to U+009F add nothing and are not echoed,
-     except Tab (U+0009). The code of 1c648ba filters only the range below U+0020; the filter of
-     U+007F to U+009F and its unit test are owed by C001-T-139 (mailbox cnd-0044);
+     except Tab (U+0009). Commit 0dbfa81 added the filter of U+007F to U+009F and its unit test to
+     the filter below U+0020 of 1c648ba (mailbox cnd-0044);
    - Backspace erases one cell of echo (backspace, space, backspace), and two cells for the `^Z`
      mark. After a Tab or a double-width character the screen can keep part of the echo; the line
      itself is right;
@@ -172,15 +174,16 @@ Rules fixed by this decision (C001-COMP-015, Windows only):
   - After a Tab or a double-width character, Backspace can leave part of the echo on the screen.
   - Whether D-052 is fixed is shown only by the closing count of C001-T-139.
 - **Components:** C001-COMP-015 only. No library crate is affected (C001-CON-13).
-- **Constraints:** C001-CON-16 (met: safe calls only), C001-CON-13 (no new crate).
+- **Constraints:** C001-CON-16 (met: safe calls only), C001-CON-13 (met: no workspace dependency
+  changes). No new crate: constitution Principle 7, C001-NFR-005 and the ruling of mailbox cnd-0040.
 - **Interfaces and requirements:** C001-IF-004 "Terminal input" and "Line reading on a Windows
   console"; C001-REQ-1243, C001-REQ-1244, C001-REQ-1245; ERR-CLI-009.
 - **Risks:** C001-RISK-016 (mintty), C001-RISK-021 (CI flakiness while D-052 is open),
   C001-RISK-033 (the Windows test harness sees the terminal through ConPTY).
 - **Tasks:**
-  - C001-T-139 step 3 applies rules 1 to 11: commits 3ee77fc (the reader), 1c648ba (Alt+numpad)
-    and 287a7ac (read-ahead when standard input is no console). It still owes the U+007F to U+009F
-    filter (rule 5) and the closing count.
+  - C001-T-139 step 3 applies rules 1 to 11: commits 3ee77fc (the reader), 1c648ba (Alt+numpad),
+    287a7ac (read-ahead when standard input is no console) and 0dbfa81 (the U+007F to U+009F
+    filter, rule 5). It still owes the closing count.
   - C001-T-083: the drain is unchanged.
   - C001-T-084: the line reader's two modes, on request and read-ahead.
 - **Related decisions:** C001-ADR-010 (the rest stands), C001-ADR-013 (D-057, the outside cause

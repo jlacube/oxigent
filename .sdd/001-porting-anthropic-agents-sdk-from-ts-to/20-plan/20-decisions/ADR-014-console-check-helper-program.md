@@ -3,7 +3,7 @@ id: "C001-ADR-014"
 artifact: plan/adr
 change: "CHG-001"
 phase: 20-plan
-status: proposed
+status: accepted
 ---
 # C001-ADR-014 — The console-check helper program: a standalone package with no dependency
 
@@ -56,9 +56,9 @@ Rejected in C001-OA-015:
 
 ## Decision outcome
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
-- **Decider:** P-01, at G3 with the plan revision for D-057. Q-consoletest-01 already chose a helper
+- **Decider:** P-01, at G3 with the plan revision for D-057 (approved 2026-12-07, commit 3fe6dab). Q-consoletest-01 already chose a helper
   outside the workspace that holds the console calls. The chosen option adds no dependency, no
   exception to a constraint and no third-party code outside `cargo deny`, so it needs no separate
   question. Choosing B or the `windows` crate instead would add a dependency in a lock file that the

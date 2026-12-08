@@ -145,8 +145,8 @@ E = 0.30 + 1.00 + 0.60 + 0.50 + 0.50 + 0.50 = 3.40.
 
 A leads D by 0.40 and B by 0.80.
 
-- **A against D.** D would lead only if the "no new crate" weight fell to 0 and its 10 points went
-  to "input always read": A 4.20, D 4.30. Not plausible: P-01's ruling on Q-adr010-01 (mailbox
+- **A against D.** D would lead only if the "no new crate" weight fell below 2 % with its points
+  moved to "input always read" (at 0: A 4.20, D 4.30). Not plausible: P-01's ruling on Q-adr010-01 (mailbox
   cnd-0040) makes a new crate a reason to stop and ask, and A's gap on that criterion is a delay of
   up to 10 ms, not a lost line. If D's queue proved harmless (typed-ahead 5), D would score 4.10 and
   still trail A.

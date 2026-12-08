@@ -4,9 +4,48 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-ADR-013, C001-OA-014, C001-ADR-014, C001-OA-015, C001-T-145, C001-T-146, C001-TC-123, C001-TC-124, C001-RISK-035, C001-RB-006, C001-T-139, C001-T-141, C001-T-142, C001-T-143, C001-REQ-0242, C001-REQ-0243, C001-REQ-0532, C001-REQ-0775, C001-AC-0242.1, C001-AC-0243.1, C001-AC-0532.1, C001-AC-0775.1, C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-TS-02100, C001-TS-02101, C001-TS-02102, C001-TS-02103, C001-TS-07546, C001-TS-0823, C001-TS-1237, C001-TS-1348, C001-TS-0977, C001-TS-1382, C001-TC-092, C001-TC-119, C001-TC-120, C001-TC-121, C001-IF-001, C001-IF-011, C001-IF-012, C001-COMP-003, C001-COMP-005, C001-COMP-010, C001-COMP-012, C001-COMP-014, C001-COMP-016, C001-CON-12, C001-CON-13, C001-CON-16, C001-NFR-002, C001-NFR-005, C001-NFR-015, C001-DOD-002, C001-DOD-005, C001-DOD-007, C001-DOD-030, C001-DOD-032, C001-RISK-005, C001-RISK-020, C001-RISK-021, C001-RB-001, C001-ADR-003, C001-T-030, C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-096, C001-T-134, C001-T-144, C001-M-07]
+reviewed_ids: [C001-ADR-015, C001-OA-016, C001-ADR-013, C001-ADR-010, C001-ADR-014, C001-T-139, C001-T-145, C001-T-143, C001-T-034, C001-T-107, C001-RISK-002, C001-RISK-016, C001-RISK-021, C001-IF-004, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-0819, C001-REQ-1215, C001-REQ-0243, C001-REQ-0234, C001-REQ-0232, C001-REQ-0453, C001-TS-0816, C001-TS-0823, C001-TS-1237, C001-TS-1234, C001-TS-02102, C001-TS-02103, C001-TC-124, C001-NFR-015, C001-DOD-030, C001-COMP-015, C001-CON-13, C001-CON-16, C001-M-07]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — touch-up after G2 of 2026-12-08 (2026-12-08)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Scope, checks, findings and wording are the critic's, condensed. Statuses and the post-fix check are the conductor's.*
+
+**Scope.** `git diff 3fe6dab -- 20-plan/` plus the new C001-ADR-015 and C001-OA-016. Also: the ADR-013 verification outcome, the ADR-010 banner, C001-T-139, T-145, T-143 and T-034, RISK-002, RISK-016 and RISK-021, `handoff.md`, strategy §4.10 and §6, the work breakdown, test plan §7, and questions log Rounds 32 to 34.
+
+**Checks run (critic).**
+- Lint 0/0/0. TR-06, TR-07 and TR-08 are at 100 %, and TR-11 confirms the task graph is acyclic.
+- The OA-016 totals are correct (A 4.30, D 3.90, B 3.50, E 3.40, C 2.50).
+- ADR-015 rules 1 to 10 match C001-IF-004 and the code (`input.rs`, `terminal/windows.rs`, `line_editor.rs`), except for the line limit (CR-120).
+- The box times match the commits in UTC.
+- The T-143 and T-034 rows match their commits.
+- The calendar shows 207 days everywhere.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 2 | 7 |
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| CR-120 | major | T-139 (:87, :415, :518) and handoff.md:671 ask for "line limits", which ADR-015 rule 5 and cnd-0046 exclude | resolved: removed; the line-editor row reads "no line-length limit (C001-ADR-015 rule 5)" |
+| CR-121 | major | The standing-approval rule gives each fix a Targets row, but cnd-0036's fixes under C001-T-107 had none, and handoff.md:448 said "No plan task changes" | resolved: T-107 has three `modify` rows (bd23fde, 3d08775, e707eae), and the hand-off points to them |
+| CR-122 | minor | T-145 and strategy :404 name `RetryState::step`, which does not exist | resolved: `Driver::step` |
+| CR-123 | minor | RISK-002 claims every task fits the L cap | resolved: the T-139 exception is stated, and T-139 is in Refs |
+| CR-124 | minor | Test plan §7 lags T-139 on the stop rule, the count commit and the new tests | resolved: step-3 stop condition, a count commit holding the step-3 end commit, and the new tests named (TC-085 and TC-122 extended, no new TC) |
+| CR-125 | minor | ADR-015 cites C001-CON-13 for "no new crate" | resolved: CON-13 is cited as met for dependency direction; Principle 7, C001-NFR-005 and cnd-0040 are cited for "no new crate" |
+| CR-126 | minor | OA-016 says D leads only at a 0 % "no new crate" weight; the threshold is below 2 % | resolved: wording corrected |
+| CR-127 | minor | ADR-013 and ADR-014 still `proposed` after their G3 | resolved: both `accepted` (G3 3fe6dab); ADR-015 `accepted`, with a decider line |
+| CR-128 | minor | Three T-139 lines contradict the reader path (blocked on T-144, Preconditions status, box labels) | resolved |
+
+Known item: the DEL/C1 filter landed in 0dbfa81, which ADR-015 and T-139 now name.
+
+**Post-fix check (conductor, 2026-12-08).** `sdd lint 001 --phase 20-plan` reports 0 errors. Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set (D-057 fix)
+
+[C001-ADR-013, C001-OA-014, C001-ADR-014, C001-OA-015, C001-T-145, C001-T-146, C001-TC-123, C001-TC-124, C001-RISK-035, C001-RB-006, C001-T-139, C001-T-141, C001-T-142, C001-T-143, C001-REQ-0242, C001-REQ-0243, C001-REQ-0532, C001-REQ-0775, C001-AC-0242.1, C001-AC-0243.1, C001-AC-0532.1, C001-AC-0775.1, C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-TS-02100, C001-TS-02101, C001-TS-02102, C001-TS-02103, C001-TS-07546, C001-TS-0823, C001-TS-1237, C001-TS-1348, C001-TS-0977, C001-TS-1382, C001-TC-092, C001-TC-119, C001-TC-120, C001-TC-121, C001-IF-001, C001-IF-011, C001-IF-012, C001-COMP-003, C001-COMP-005, C001-COMP-010, C001-COMP-012, C001-COMP-014, C001-COMP-016, C001-CON-12, C001-CON-13, C001-CON-16, C001-NFR-002, C001-NFR-005, C001-NFR-015, C001-DOD-002, C001-DOD-005, C001-DOD-007, C001-DOD-030, C001-DOD-032, C001-RISK-005, C001-RISK-020, C001-RISK-021, C001-RB-001, C001-ADR-003, C001-T-030, C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-096, C001-T-134, C001-T-144, C001-M-07]
 
 ## Revision re-review — D-057 fix (2026-12-07)
 

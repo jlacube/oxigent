@@ -444,8 +444,8 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   - **D-060 and D-061** (closed 2026-12-08): two differences from C001-REQ-0453 and C001-REQ-0232
     found by oracle run 48021133127. The conductor had them fixed under C001-T-107 by the standing
     approval (mailbox cnd-0036; rule "Mailbox and standing approval") in bd23fde, 3d08775 and
-    e707eae, each with a regression test; `ci` 48032350356 on e707eae was all green. No plan task
-    changes.
+    e707eae, each with a regression test; `ci` 48032350356 on e707eae was all green. The three
+    commits are `modify` rows of the Targets of C001-T-107, which stays done.
   - **D-062** (open; P-01's ruling "Use a priced model (Recommended)", mailbox cnd-0038; spec G2
     approved 2026-12-08, a0dcb76): C001-TS-0816 now names "claude-haiku-5-5". C001-T-034 takes one
     test-only commit under its own ID that names D-062: the TS-0816 test of
@@ -668,8 +668,8 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
        - Q-d052fix-01 and Q-adr010-01: step 3 rebuilds the CLI's Windows reader under C001-T-139's
          ID. It polls the console input event count about every 10 ms through the pinned
          `crossterm_winapi` and builds the line itself by the key rules of C001-IF-004, "Line
-         reading on a Windows console". It keeps echo, Ctrl+Z then Enter, Ctrl+C, the line limits
-         and the discard of C001-T-083. The console's editing extras are dropped and recorded in
+         reading on a Windows console". It keeps echo, Ctrl+Z then Enter, Ctrl+C and the
+         discard of C001-T-083. The console's editing extras are dropped and recorded in
          `docs/parity-notes.md`.
        - Q-minttyahead-01: when standard input is no console (mintty), the reader reads ahead, so
          a prompt drops the lines typed during a turn. The line editor also filters DEL and the C1

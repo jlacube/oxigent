@@ -3,7 +3,7 @@ id: "C001-ADR-013"
 artifact: plan/adr
 change: "CHG-001"
 phase: 20-plan
-status: proposed
+status: accepted
 ---
 # C001-ADR-013 — Windows: the process runner starts every shell with `CREATE_NO_WINDOW` through `process-wrap`
 
@@ -73,9 +73,9 @@ Rejected in C001-OA-014:
 
 ## Decision outcome
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-07
-- **Decider:** P-01, at G3 with the plan revision for D-057. The spec already names the mechanism
+- **Decider:** P-01, at G3 with the plan revision for D-057 (approved 2026-12-07, commit 3fe6dab). The spec already names the mechanism
   as expected (C001-IF-012 §9 item 2; the G2 Revise row of 2026-12-07 in `change.md`). The decision
   adds no crate and no exception to a constraint, so it needs no separate question.
 

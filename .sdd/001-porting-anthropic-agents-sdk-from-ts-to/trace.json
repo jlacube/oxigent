@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-08T15:00:05.109Z",
+  "generated_at": "2026-12-08T15:19:20.192Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4068,8 +4068,8 @@
       "file": "20-plan/20-decisions/ADR-013-windows-console-of-runner-starts.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:0fc10bb255236b9c390d38e882f0a891753baa904fdc3859fca40247ec09ab02",
-      "status": "proposed"
+      "content_hash": "sha256:e8f49e503bad45c0d2872c6106d13e6a5b58d81f5d6708868cea470cf82ce849",
+      "status": "accepted"
     },
     {
       "id": "C001-ADR-014",
@@ -4077,8 +4077,8 @@
       "file": "20-plan/20-decisions/ADR-014-console-check-helper-program.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:892b6bcda005a558efb32d7344e2c2f5d2887bc18b5e898f975ce85994cde0f6",
-      "status": "proposed"
+      "content_hash": "sha256:a9b02141292c2f4e3b4ff149e7735af4ef57953812e838b4a81174cb09051670",
+      "status": "accepted"
     },
     {
       "id": "C001-ADR-015",
@@ -4086,7 +4086,7 @@
       "file": "20-plan/20-decisions/ADR-015-windows-console-line-reader.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:fd35742912ac642578140a20774ddfbff9a17f9940a8cd6e967dd348e5783866",
+      "content_hash": "sha256:b0a71fe8e8c3b8c3531ce7c87774bb0d70ca8c2d88184bf495ecbdf9e35831d4",
       "status": "accepted"
     },
     {
@@ -5580,7 +5580,7 @@
       "file": "20-plan/20-decisions/OA-016-windows-console-line-reader.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:d3b0e66fe1b5ed1b21b99e07e5dbfd446cc4580b86cc81b017bff7ae5c48e44b",
+      "content_hash": "sha256:e1c03ae8e0085e41186e1d687db93f62a0858067c91d09c47ff4b1bad08e41d5",
       "status": "draft"
     },
     {
@@ -9633,7 +9633,7 @@
       "file": "20-plan/70-risks.md",
       "line": 21,
       "title": "RK-2: the slice is large (146 tasks, about 206 person-days, about 207 working days for the one implementer of Q-staffing-01, `10-strategy.md` §6; the CLI session additions and D-052 added 9 person-days to C001-M-07 on 2026-12-07, the D-052 recurrence 1 more, C001-T-139 at L, and the D-057 fix 3 more, C001-T-145 and C001-T-146; on 2026-12-08 the step-2 and step-3 time boxes of C001-T-139 added about 3 working days of calendar beyond its estimate) and may stall before a usable increment exists",
-      "content_hash": "sha256:9146fd1eabcdc84044445870b43d6ce77e524e42032d5f57ec2dd8837a1732cb"
+      "content_hash": "sha256:51412f236332b954e6722284b628085320ee63154e8cabc80935fde54025f46c"
     },
     {
       "id": "C001-RISK-003",
@@ -10915,7 +10915,7 @@
       "file": "20-plan/50-tasks/T-107-oracle-drivers-cap01-cap04.md",
       "line": 1,
       "title": "Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04",
-      "content_hash": "sha256:2495286df84adb3856a46e643724c8274bc8f52646ae241e6d3d6dd6508f9720",
+      "content_hash": "sha256:539b9dca17c08aaae5dc1e6230f4abbb80d0bdbf1a992632c448cb32c230b3e4",
       "status": "done"
     },
     {
@@ -11203,7 +11203,7 @@
       "file": "20-plan/50-tasks/T-139-windows-pty-hang-investigation.md",
       "line": 1,
       "title": "Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)",
-      "content_hash": "sha256:3bc1adddd28a48f5b35204ddb2832987b7a2b0cba64ac2ed4931dd6d6ba6dcbd",
+      "content_hash": "sha256:78b5b286482aeecd2c3714f69c0d1d6ae58556b8fb6542eec92eb9554304029a",
       "status": "in-progress"
     },
     {
@@ -11257,7 +11257,7 @@
       "file": "20-plan/50-tasks/T-145-key-helper-interrupt-and-cancel.md",
       "line": 1,
       "title": "Key helper: an interrupt or cancel ends the run and its process tree (D-057, Q-helperinterrupt-01)",
-      "content_hash": "sha256:fd458bbc91359d6e8f4aea3ecfdf81f68c30522f31063d704d9737a9d71e78da",
+      "content_hash": "sha256:f744ed52b6a4fded907df6599795c38b5f6fb363a46d0f4a750764d95f0e0c78",
       "status": "done"
     },
     {
@@ -11947,7 +11947,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 246,
       "title": "C001-TS-1311",
-      "content_hash": "sha256:2170400d11f8eb150ad8e3bf90958bb197a004c79edfa2729e400544bb9cfd60"
+      "content_hash": "sha256:6a937d7768317848bb59fda8688da8cff209d2a814cea0f69268a7b229070b0a"
     },
     {
       "id": "C001-TC-086",
@@ -12235,7 +12235,7 @@
       "file": "20-plan/60-test-plan.md",
       "line": 292,
       "title": "C001-TS-1372",
-      "content_hash": "sha256:485e19a9ca06a4bb02a5beebdb409af6a55bbccdda26ac92927f1e63eeb4dba3"
+      "content_hash": "sha256:30f6741b7b4e792d3fc0c7348fe5daaa88b6af5c58c52c83c12176bb609e2e9d"
     },
     {
       "id": "C001-TC-123",
@@ -31105,6 +31105,11 @@
     {
       "from": "C001-ADR-015",
       "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-NFR-005",
       "relation": "references"
     },
     {
@@ -80819,6 +80824,11 @@
     },
     {
       "from": "C001-T-107",
+      "to": "C001-REQ-0232",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-107",
       "to": "C001-REQ-0302",
       "relation": "implements"
     },
@@ -80849,6 +80859,11 @@
     },
     {
       "from": "C001-T-107",
+      "to": "C001-REQ-0453",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-107",
       "to": "C001-RISK-003",
       "relation": "mitigates"
     },
@@ -80861,6 +80876,11 @@
       "from": "C001-T-107",
       "to": "C001-RISK-015",
       "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-107",
+      "to": "C001-T-034",
+      "relation": "references"
     },
     {
       "from": "C001-T-107",
@@ -80891,6 +80911,11 @@
       "from": "C001-T-107",
       "to": "C001-TS-0474",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-107",
+      "to": "C001-TS-0816",
+      "relation": "references"
     },
     {
       "from": "C001-T-107",
@@ -96614,6 +96639,11 @@
     },
     {
       "from": "C001-TC-085",
+      "to": "C001-M-07",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-085",
       "to": "C001-REQ-1201",
       "relation": "references"
     },
@@ -96730,6 +96760,11 @@
     {
       "from": "C001-TC-085",
       "to": "C001-T-106",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-085",
+      "to": "C001-T-139",
       "relation": "references"
     },
     {
@@ -99320,6 +99355,11 @@
     {
       "from": "C001-TC-122",
       "to": "C001-T-088",
+      "relation": "references"
+    },
+    {
+      "from": "C001-TC-122",
+      "to": "C001-T-139",
       "relation": "references"
     },
     {
