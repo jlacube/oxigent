@@ -1,0 +1,20 @@
+{
+  "scenario": "C001-TS-0459",
+  "title": "Compare the empty old_string handling with Claude Code",
+  "model": "claude-haiku-5-5",
+  "fixture": "edit-foo",
+  "prompt": "First use the Read tool on f.txt. Then call the Edit tool on f.txt with old_string set to the empty string and new_string set to \"bar\". Then tell me what the Edit tool answered.",
+  "sdk": {},
+  "sdk_env": {},
+  "oracle_args": [],
+  "oracle_env": {},
+  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "setup": null,
+  "gateway": "forward",
+  "needed_tool_call": {"name": "Edit", "input_contains": "\"old_string\": \"\""},
+  "retries": 2,
+  "decisions": {"*": "allow"},
+  "collect_files": ["f.txt"],
+  "compare": ["subtype"],
+  "notes": "Then: the parity notes record both Edit results (the tool_result of each side's Edit call) and the content of f.txt each side left (collected after each side)."
+}
