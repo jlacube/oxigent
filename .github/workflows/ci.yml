@@ -460,7 +460,13 @@ jobs:
       - name: Links of C001-DOD-034 in the built documentation (C001-T-098)
         # A link to each of the five targets, none broken (SW-C-18, CR-125); the two generated
         # lists match their source tables.
+        # The oxigent-cli binary is also named `oxigent`, so `cargo doc --workspace` can overwrite
+        # target/doc/oxigent/index.html with the binary's page (output filename collision). The
+        # facade's library docs are rebuilt alone first, so the check reads the crate docs.
+        env:
+          RUSTDOCFLAGS: -D warnings
         run: |
+          cargo doc -p oxigent --lib --no-deps
           python3 scripts/ci/doc_links.py target/doc
           python3 scripts/ci/doc_lists.py --check
       # Signature sheets (C001-T-008): syn parse of every rust block of C001-IF-001 and
