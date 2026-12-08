@@ -1482,7 +1482,14 @@ impl Session {
     }
 
     fn record_usage(&mut self, assembler: &Assembler) {
-        self.record_response(assembler.usage());
+        // C001-REQ-0232 (D-061): each request is priced by the model the session sent it to. The
+        // answer can name a dated snapshot ID (claude-haiku-4-5-20251001) that the model table
+        // does not list, which would count as 0 USD.
+        let mut usage = assembler.usage().clone();
+        if usage.model.is_some() {
+            usage.model = Some(self.model.clone());
+        }
+        self.record_response(&usage);
     }
 
     /// Adds the usage of the secondary requests made since the last drain (C001-REQ-0627).

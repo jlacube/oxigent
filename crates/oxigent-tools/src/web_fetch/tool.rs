@@ -256,6 +256,8 @@ impl WebFetchTool {
             }
         }
         if let Some(ledger) = &self.ledger {
+            // C001-REQ-0232 (D-061): priced by the model the request was sent to.
+            usage.model = Some(self.model.clone());
             ledger.push(usage);
         }
         match failure {

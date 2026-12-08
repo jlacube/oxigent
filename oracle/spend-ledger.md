@@ -6,6 +6,12 @@ C001-T-107, C001-T-108) and the evaluation runs (C001-T-097, C001-T-109 to C001-
 recorded spend plus the estimate stays within the ceiling, and append one row per side afterwards
 with the cost that side reported. Edit by hand only to correct a row, with a note.
 
+Corrections:
+- 2026-12-08, row "2026-12-08 08:39 | C001-TS-02070 | sdk": cost 0.0000 corrected to 0.0056
+  (4 445 input tokens at 1 USD and 232 output tokens at 5 USD per million, `claude-haiku-4-5`).
+  The SDK had reported 0 because it priced the API's dated model ID `claude-haiku-4-5-20251001`,
+  which the model table does not list (defect D-061, fixed under C001-T-107).
+
 | Date (UTC) | Runner | Scenario | Side | Model | Input tokens | Output tokens | Cost (USD) |
 |---|---|---|---|---|---|---|---|
 | 2026-12-07 11:18 | oracle | C001-TS-01015 | sdk | claude-haiku-5-5 | 2277 | 16 | 0.0003 |
@@ -16,7 +22,7 @@ with the cost that side reported. Edit by hand only to correct a row, with a not
 | 2026-12-08 08:39 | oracle | C001-TS-01061 | oracle | claude-haiku-5-5 | 20100 | 107 | 0.0026 |
 | 2026-12-08 08:39 | oracle | C001-TS-02016 | sdk | claude-haiku-5-5 | 2274 | 4 | 0.0000 |
 | 2026-12-08 08:39 | oracle | C001-TS-02016 | oracle | claude-haiku-5-5 | 20117 | 4 | 0.0010 |
-| 2026-12-08 08:39 | oracle | C001-TS-02070 | sdk | claude-haiku-4-5 | 4445 | 232 | 0.0000 |
+| 2026-12-08 08:39 | oracle | C001-TS-02070 | sdk | claude-haiku-4-5 | 4445 | 232 | 0.0056 |
 | 2026-12-08 08:39 | oracle | C001-TS-02070 | oracle | claude-haiku-4-5 | 71861 | 355 | 0.0368 |
 | 2026-12-08 08:39 | oracle | C001-TS-03035 | sdk | claude-haiku-5-5 | 4877 | 212 | 0.0002 |
 | 2026-12-08 08:39 | oracle | C001-TS-03035 | oracle | claude-haiku-5-5 | 40697 | 172 | 0.0013 |
