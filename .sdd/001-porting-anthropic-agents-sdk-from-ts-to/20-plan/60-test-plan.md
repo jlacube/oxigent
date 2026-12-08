@@ -569,7 +569,7 @@ C001-TS-0823), and the "not reproduced" outcome of Q-d052repro-01 is dropped:
      - a job counts when it ends green and no CLI test in it reached its harness timeout;
      - a CLI test that reaches its harness timeout resets the count to 0; it is D-052 evidence with
        its hang report and sends C001-T-139 back to step 2, within what remains of its time box
-       (2 h 01 min since D-057; C001-T-139, Intent, "Time box and stop rule");
+       (what remains of the step-3 box of 16 h from 2334c95, Q-d052fix-01; C001-T-139, Intent, "Time box and stop rule" and "Time used");
      - a job that ends red from a failing CLI test resets the count to 0 and sends C001-T-139 back
        to step 2 the same way, unless its report shows a cause other than unread input (a lost
        input record can end in a wrong answer instead of a wait); a red job with such another

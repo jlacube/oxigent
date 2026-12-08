@@ -65,6 +65,7 @@ is gone, and it ends with the outcome of C001-REQ-0243.
 | modify | `crates/oxigent/src/start.rs` › `HelperHook::run`, and the `TurnStart` impls of `TurnHooks` and `ReloadHook` | Runs every setup attempt under a child of the turn's token, not a fresh token, so an interrupt and a cancel of the query or session reach it; the other impls take the new parameter and pass it on |
 | modify | `crates/oxigent-core/src/credential/helper.rs` › helper run | Runs the helper under the token it is given. On cancel it stops the tree through the runner's stop (C001-REQ-0518) and returns only after the tree is gone, with the stopped outcome (Intent, "A stopped run is no failed attempt"); no further attempt follows |
 | modify | `crates/oxigent-core/src/process/runner.rs` › `run` | Only if the runner has no cancellable run that waits for the tree to be gone; otherwise unchanged |
+| modify | `crates/oxigent-model/src/retry.rs` › `RetryState::step` | Q-t145retry-01 (20-plan questions-log Round 32, "Allow under T-145"): when the token fires during an attempt, the retry layer awaits that attempt, which already ends on the token, instead of dropping it, then records `ModelFailure::Cancelled`. So the rerun of C001-REQ-0208 ends only after the helper's tree is gone (C001-TS-02102, C001-TS-02103 on Linux and macOS). No public API change. Built in bea2bce |
 | add | `crates/oxigent/tests/key_helper_interrupt.rs` | C001-TC-123: C001-TS-02101 to C001-TS-02103 |
 
 ## Preconditions

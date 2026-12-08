@@ -7,11 +7,11 @@ artifact: plan/task
 milestone: "C001-M-07"
 status: in-progress
 depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144, C001-T-146]
-implements: [C001-REQ-0819, C001-REQ-1215, C001-NFR-015]
+implements: [C001-REQ-0819, C001-REQ-1215, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-NFR-015]
 satisfies_ac: []
 verified_by: [C001-TS-0823, C001-TS-1237]
 components: [C001-COMP-015]
-risk_refs: [C001-RISK-021, C001-RISK-027]
+risk_refs: [C001-RISK-016, C001-RISK-021, C001-RISK-027]
 estimate: L
 report: { commit: null, completed_at: null, notes: "step 3 under cnd-0039 (P-01: rewrite the Windows reader); 16 h box from the first step-3 commit; approach question impl-0051 (ADR-010 fit)" }
 ---
@@ -64,6 +64,49 @@ cause, and then brings those tests back into the blocking leg.
     questions-log Round 53, "100 under load"), whose jobs run the full Windows test step
     (Q-d057count-01, 20-plan questions-log Round 31, "Full step, like the repro"; "Closing count"
     below), and then step 4.
+- **The Windows reader, the cause named on 2026-12-08 (20-plan questions-log Rounds 33 and 34;
+  10-spec questions-log Round 56; C001-ADR-015):**
+  - *Closing count reset.* The first attempt of the closing count, d057-count 47962695670 / 1 on
+    the count commit 84c8808, had 9 green jobs. Job 6 (147128823641) reset the count:
+    C001-TS-1234 reached its harness timeout, and the answer typed after the prompt was never
+    echoed (mailbox impl-0036). That test starts no Git Bash before its prompt, so D-057's inferred
+    cause does not explain the hang. The return to step 2 ran from 02:04Z to 03:46Z, 1 h 42 min of
+    the 2 h 01 min left. It gave 40 green jobs and no reading at a lost read, so the stop rule
+    applied (1fae187; impl-0037, impl-0038).
+  - *Q-d052stop-02 (Round 33, "One more day of repro").* A new step-2 time box of 8 h ("Time box
+    and stop rule", "Time used"). The extended diagnostic gave a reading at the lost read:
+    d052-repro 48004076871, attempt 17 (impl-0049). The CLI's Windows reader, a line-mode
+    `ReadConsoleW` through std's standard input, stayed pending for 88 s with the 6 end-of-input
+    key events unread in the console input buffer. The input had been typed ahead of the first
+    read. None of the readings of step 2 explains this: no input was discarded, the harness kept
+    reading, and the child was still running. The box ended before a fix could be built, so the
+    stop rule applied (63364e5; impl-0050).
+  - *Q-d052fix-01 (Round 34, "Rewrite Windows reader").* This reading is the named cause candidate
+    of D-052. The fault is the CLI's own reader, so step 3 fixes it under this task's ID: the
+    Windows reader stops relying on a blocking line-mode read and builds the line from key events.
+    It keeps echo, Ctrl+Z, Ctrl+C, the line limits and the discard of C001-T-083 (mailbox
+    cnd-0039). A regression test types ahead, then ends the input. The step-3 time box is 2
+    working days ("Time box and stop rule"). The fix stays free of `unsafe` code (C001-CON-16).
+  - *Q-adr010-01 (Round 34, "Amend ADR-010, poll").* The pinned `crossterm_winapi` gives no safe
+    wait with a timeout, so the reader polls the console input event count, about every 10 ms, on
+    the reader thread only. No new crate, no new feature and no console-mode change. The console's
+    editing extras (arrow-key line editing, F7 history, Insert/overtype) are dropped and recorded
+    as a parity note (mailbox cnd-0040). C001-ADR-015 records this choice and supersedes the
+    Windows reader part of C001-ADR-010. C001-IF-004, "Line reading on a Windows console", states
+    the key rules as built (G2 of 2026-12-08, a0dcb76).
+  - *Q-minttyahead-01 (10-spec Round 56, "Read ahead on a pipe"; critic CR-146).* When standard
+    input is no console, as under Git Bash's mintty, the Windows reader reads lines as they arrive,
+    as on Linux and macOS. A line typed during a turn then enters the type-ahead queue, and the
+    next prompt drops it with the ERR-CLI-009 notice (C001-REQ-1243, C001-REQ-1244). Only a partial
+    line held by the MSYS layer can survive (architecture §6.1; C001-RISK-016). Mailbox cnd-0043;
+    built in 287a7ac.
+  - *DEL and C1 filter (mailbox cnd-0044, under P-01's standing approval).* The line editor adds
+    and echoes nothing for U+007F to U+009F, as for U+0000 to U+001F except Tab, so no raw C1
+    control such as U+009B reaches a VT console. It gets a unit test.
+  - D-057 stays a fix of C001-T-145 and C001-T-146: its console checks (C001-TC-124) passed in every
+    job of the count. D-052 and D-057 still close together when this task is done. "Closing
+    count", "Counted runs" and the closing rule are unchanged, except that the count commit now
+    holds the step-3 commits and D-052's resolution names them.
 - **D-052 evidence of Round 26** (recorded here and in `handoff.md`, rule "D-052 recurrence and the
   Windows CLI job"; the CLI has no command to add evidence to an open defect): PR #13 (`oracle.yml`
   only, no code change), `ci` run 47769870441 attempt 1, job `test (windows-latest)`, on main's
@@ -114,6 +157,11 @@ cause, and then brings those tests back into the blocking leg.
     longer blocked "for P-01".
   - The first job of the closing count, after C001-T-146 and C001-T-144 are reported done, moves
     the task to `in-progress` ("Closing count").
+  - **Now (2026-12-08, the Windows reader):** the stop rules of 03:46Z and 13:51Z left the task
+    `blocked` for P-01. Since P-01's answer to Q-d052fix-01 (mailbox cnd-0039) it is `in-progress`
+    for step 3. C001-T-144 and C001-T-146 are done, so after the step-3 end commit the closing count
+    follows at once, and the task stays `in-progress`. A stop at the end of the step-3 time box
+    sets it `blocked` for P-01 ("Time box and stop rule").
   - The restoring commit of step 4 comes after C001-T-144 is reported done and after the closing
     count holds. It is the first counted-run commit ("Counted runs").
 - **Windows CLI job (Q-d052windows-01; `handoff.md`, rule "D-052 recurrence and the Windows CLI
@@ -156,7 +204,8 @@ cause, and then brings those tests back into the blocking leg.
   runner change counts as a hang after a fix (next points).
   - While steps 2 and 3 are under way, the report goes into step 2.
   - After a fix, the hang sends this task back to step 2 with that report, within what remains of
-    its time box (2 h 01 min since D-057; "Time box and stop rule", "Time used").
+    its time box (since 2026-12-08, what remains of the step-3 box; "Time box and stop rule", "Time
+    used").
   - After a stop or an outside-cause defect, the report goes to P-01 with the others.
   - The task in progress goes on. Its Windows evidence is a later green attempt of
     `test-windows-cli` on its commit (`handoff.md`, same rule). A hang in a blocking leg is rerun
@@ -181,7 +230,9 @@ cause, and then brings those tests back into the blocking leg.
     `.github/workflows/d057-count.yml` starts the count workflow: the push that adds the file, or a
     later push that changes only that file (for example one comment line). It comes after the last
     commit that resets the count ("Commits during the count"). It holds every commit of C001-T-146
-    and C001-T-144, both reported done, with the split of step 1 still in place. All 100 jobs run on
+    and C001-T-144, both reported done, and, since 2026-12-08, the step-3 end commit of this task
+    (the Windows reader fixed, the reproduction workflow and its diagnostic removed), with the split
+    of step 1 still in place. All 100 jobs run on
     it: the run that the push starts and the re-runs of all its jobs, which repeat the same commit.
   - **Workflow and load (Q-d057count-01):** the temporary workflow `.github/workflows/d057-count.yml`,
     on the route of the step 2 workflow (`push` to the milestone branch with `paths` limited to its
@@ -203,7 +254,8 @@ cause, and then brings those tests back into the blocking leg.
     at 100. A CLI test, here, is a test that drives the CLI binary: the `cli_*` targets of
     `oxigent-it` and the CLI variants of the `nfr002_latency` smoke run.
     - A CLI test that reaches its harness timeout in any job of the count resets the count to 0. It
-      is D-052 evidence with its hang report, and it shows that C001-T-146 did not remove the hang.
+      is D-052 evidence with its hang report, and it shows that the fixes on the count commit
+      (C001-T-146 and, since 2026-12-08, the Windows reader of step 3) did not remove the hang.
     - A red job in which a CLI test fails without a timeout also resets the count to 0, because a
       dropped input record can end in a wrong answer instead of a wait. It does not reset only when
       its hang report or test report shows a cause other than unread input; the report names that
@@ -281,16 +333,35 @@ cause, and then brings those tests back into the blocking leg.
     (mailbox impl-0003). P-01 set one working day at 8 h, so the box ended at 19:11Z (mailbox
     cnd-0008, "8 h, ends 20:11"). Steps 2 and 3 ended at 17:10Z with D-057 (impl-0013), so 2 h
     01 min remain.
-  - **Use of the remainder:** every return to step 2 after the D-057 fix draws on those 2 h 01 min:
-    a reset of the closing count by a hang or a failing CLI test ("Closing count"), a hang in a
+  - **Time used on 2026-12-08 (20-plan questions-log Rounds 33 and 34):**
+    - The return to step 2 after the reset of the closing count ran from 02:04Z to 03:46Z: 1 h 42
+      min of the 2 h 01 min, without a named cause. The stop rule applied (1fae187; mailbox
+      impl-0038).
+    - **Step-2 box of Q-d052stop-02:** 8 h of implementer time, CI waits included, as above
+      (mailbox cnd-0031). It started at 05:51Z with the first new reproduction attempt (8d61c24
+      re-added the workflow and the extended diagnostic) and ended at 13:51Z. The reading at the
+      lost read came at 13:09Z, after 7 h 18 min (impl-0049). The box ended before P-01 had
+      answered, so the stop rule applied (63364e5; impl-0050).
+    - **Step-3 box of Q-d052fix-01:** 2 working days, 16 h of implementer time, for step 3 (mailbox
+      cnd-0039, cnd-0040). It counts from the first step-3 commit, 2334c95 at 14:20Z on 2026-12-08,
+      which re-added the reproduction workflow and the diagnostic (impl-0052). CI waits count as
+      above. The closing count is outside the box: it costs CI time, about one working day
+      (Q-d052fix-01). Step 3 ends with the step-3 end commit, which removes the workflow and the
+      diagnostic. If the box ends first, the stop rule applies.
+  - **Use of the remainder:** every return to step 2 after the D-057 fix drew on those 2 h 01 min.
+    Since the step-3 box, a return draws on what remains of that box when step 3 ends, under the
+    same rules. A return is a reset of the closing count by a hang or a failing CLI test ("Closing
+    count"), a hang in a
     counted attempt ("Counted runs"), or a hang on a commit with C001-T-146's runner change in any
     other job ("A hang while C001-T-140 to C001-T-144 run"). The clock runs from the first action of
     the return, the reading of the hang report included, and counts as above (CI waits count). It
     stops when that step 3 ends with a fix committed (then a new closing count on a new count
     commit) or with an outside-cause defect. A later return uses what the earlier ones left. When
     the remainder is used without a named cause, the stop rule applies.
-  - Stop rule: when the day ends without a named cause, whether or not the hang reproduced, the
-    task stops at a commit boundary. The implementer keeps step 1 and the Windows CLI job, which
+  - Stop rule: when the day, or a later box that P-01 set, ends without a named cause, whether or
+    not the hang reproduced, the task stops at a commit boundary. The same holds when the step-3
+    box ends before the step-3 end commit, that is without the fix committed and its regression
+    test green on the three platforms. The implementer keeps step 1 and the Windows CLI job, which
     protect the other tasks, removes the temporary reproduction workflow of step 2 in a commit
     under this task's ID (Targets), and reports the task `blocked` with the hang reports gathered
     and the readings of step 2 that they rule out. P-01 then decides the next step.
@@ -308,9 +379,20 @@ cause, and then brings those tests back into the blocking leg.
   45 min (mailbox impl-0011). Ten attempts, one at a time, make the count about one working day of
   CI time before the restoring commit. The implementer only starts and records the attempts, so
   the estimate stays L.
+  - **Above the L cap since 2026-12-08:** P-01 set two more time boxes for this task: 8 h for step
+    2 (Q-d052stop-02) and 2 working days for step 3 (Q-d052fix-01). They add up to 3 working days
+    of implementer time on top of the 1¾ days above, which is more than the 2 days of the sizing
+    rule (`10-strategy.md` §6). The task is not split, because P-01 placed both boxes in it and
+    the work runs under its ID. The estimate stays L in the totals. The 3 days are added to the
+    calendar of C001-M-07 outside the sum of the estimates (`10-strategy.md` §4.10 and §6;
+    `40-work-breakdown.md`).
 - **Requirements:** C001-REQ-0819 and C001-REQ-1215 are the requirements of the two hanging
   scenarios, built by C001-T-086 and C001-T-085; this task lists them because a CLI-side fix
-  changes their code path. C001-NFR-015 is the Windows leg of the CI matrix.
+  changes their code path. C001-NFR-015 is the Windows leg of the CI matrix. C001-REQ-1243,
+  C001-REQ-1244 and C001-REQ-1245 (the type-ahead queue, the discard before a prompt and the
+  answer never sent as a message, built by C001-T-083 to C001-T-085 and C001-T-106) are listed
+  since step 3: the Windows reader of C001-ADR-015 and the read-ahead on a pipe
+  (Q-minttyahead-01) change how their lines are read on Windows.
 - **DoD:** C001-DOD-030 (the CI matrix passes 100 % of tests on Windows). The counted runs are its
   Windows evidence for the CLI terminal tests, because they run with the `cli_*` targets back in the
   blocking leg. After an outside-cause defect, the evidence is whatever P-01's ruling states.
@@ -326,8 +408,13 @@ cause, and then brings those tests back into the blocking leg.
 | modify | `.github/workflows/ci.yml` › job `test-windows-no-gitbash`, step "Run the nogitbash_ groups" | Built in a48f47a: `python scripts/ci/run_filtered_tests.py nogitbash_ --workspace --no-fail-fast`. The job is not split (Intent, "Windows CLI job") |
 | modify | `.github/workflows/ci.yml` › job `test`, step "cargo test --workspace --all-targets (Windows, from PowerShell)" (the first commit now, and again after a hang during the count) | Built with `--no-fail-fast` and the `cli-hang-report` upload in a48f47a. While D-052 is open, the step runs every test target of the workspace except the `cli_*` test targets of `oxigent-it`, still from PowerShell, with `--no-fail-fast` and its current features. It prints the names of the targets it leaves out. The implementer chooses how it selects the targets (for example the workspace without `oxigent-it`, then `oxigent-it` with its targets named from `cargo metadata`). Every-target check (critic CR-108): the expected list is every target that `cargo test --workspace --all-targets` with the features of `test` runs, that is the lib, bin, integration-test, example and bench targets of every workspace package. The check compares that list with the union of the targets this step selects and those `test-windows-cli` selects, prints the list, and fails the step when a target of the list is in neither. The Linux and macOS step is unchanged |
 | add | `.github/workflows/ci.yml` › job `test-windows-cli` (the first commit now, and again after a hang during the count) | `windows-latest`, with the triggers and the `if` of `test`, `continue-on-error: true` and `shell: pwsh` (C001-ADR-011 rule 5). It runs only the `cli_*` test targets of `oxigent-it` with `--no-fail-fast` and the features of `test` (cargo's `--test` takes a glob, for example `--test 'cli_*'`), and on failure uploads `target/cli-hang/` as the artifact `cli-hang-report-cli` |
-| add | temporary reproduction workflow under `.github/workflows/` (step 2) | Repeats the full Windows test step as `test` ran it before the split: `cargo test --workspace --all-targets --no-fail-fast` with the features of `test`, from PowerShell, with the default number of test threads, `cli_*` targets included. It keeps the hang reports and the test report of each attempt as artifacts. Identical parallel jobs (a matrix) are allowed. Trigger (critic CR-107, CR-110; the route of f4e23e7): `push` to the milestone branch, with `paths` limited to the workflow file itself, because a workflow that is not on the default branch cannot be dispatched (C001-T-096, "Oracle route"). New attempts come from a re-run of its run or from a push that changes the file; no pull request, other push or schedule starts it. Removed in a commit of this task when step 3 ends, in every way it ends (the fix committed, an outside-cause defect raised, or a stop at the time box); re-added on a return to step 2 (a hang after a fix or during the count) and removed again when that step 3 ends. No counted-run commit holds it |
-| modify | the code at fault, once found (step 3) | In the CLI app (`crates/oxigent-cli/src/`) or in the harness (`crates/oxigent-it/src/cli/`); named in the report with the evidence that points to it. For D-057 the fix lies in the process runner and is built by C001-T-146 (and C001-T-145), not under this task's ID (Intent, "D-057, the cause found") |
+| add | temporary reproduction workflow under `.github/workflows/` (step 2) | Repeats the full Windows test step as `test` ran it before the split: `cargo test --workspace --all-targets --no-fail-fast` with the features of `test`, from PowerShell, with the default number of test threads, `cli_*` targets included. It keeps the hang reports and the test report of each attempt as artifacts. Identical parallel jobs (a matrix) are allowed. Trigger (critic CR-107, CR-110; the route of f4e23e7): `push` to the milestone branch, with `paths` limited to the workflow file itself, because a workflow that is not on the default branch cannot be dispatched (C001-T-096, "Oracle route"). New attempts come from a re-run of its run or from a push that changes the file; no pull request, other push or schedule starts it. Removed in a commit of this task when step 3 ends, in every way it ends (the fix committed, an outside-cause defect raised, or a stop at the time box); re-added on a return to step 2 (a hang after a fix or during the count) and removed again when that step 3 ends. No counted-run commit holds it. File `.github/workflows/d052-repro.yml`, with the extended console-mode diagnostic (mode and input events waiting) in `crates/oxigent-cli/src/input.rs`, `terminal/mod.rs` and `terminal/windows.rs`. On 2026-12-08 it was re-added in 8d61c24 for the step-2 box and removed by the stop rule in 63364e5. It was re-added in 2334c95, the first step-3 commit (mailbox cnd-0040), to run the type-ahead regression test looped under CPU load. The step-3 end commit removes it with the diagnostic (mailbox cnd-0039) |
+| modify | the code at fault, once found (step 3) | In the CLI app (`crates/oxigent-cli/src/`) or in the harness (`crates/oxigent-it/src/cli/`); named in the report with the evidence that points to it. For D-057 the fix lies in the process runner and is built by C001-T-146 (and C001-T-145), not under this task's ID (Intent, "D-057, the cause found"). For the lost wake-up of the Windows console read (impl-0049), the fix is the CLI's Windows reader, under this task's ID: the next five rows (Intent, "The Windows reader"; C001-ADR-015) |
+| modify | `crates/oxigent-cli/src/input.rs` › `LineReader::stdin` and its read mode (step 3; C001-ADR-015 rules 2, 3 and 9) | The read mode is chosen at the start (Q-minttyahead-01). For a Windows console it is the on-request mode: the reader thread reads only while the conversation or a prompt asks for a line, through the key-event reader of the next row (3ee77fc). The ask-one-line protocol of C001-T-100 stays as it is. For every other standard input (a pipe or a file, Git Bash's mintty included) it is the read-ahead mode: lines are read as they arrive, as on Linux and macOS, into the type-ahead queue, so the prompt's discard drops them with the ERR-CLI-009 count (C001-REQ-1243, C001-REQ-1244; mailbox cnd-0043; 287a7ac). Unit test `read_ahead_on_a_pipe_a_line_entered_during_a_turn_is_discarded_at_the_prompt` on every platform |
+| modify | `crates/oxigent-cli/src/terminal/windows.rs` › `ConsoleLines` (step 3; C001-ADR-015 rules 4, 6, 7, 8 and 10) | No blocking line-mode read stays pending. On the reader thread the reader polls `number_of_console_input_events` about every 10 ms. Once an event exists, it takes events one at a time with `read_single_input_event`, so a line's later keys stay in the console buffer for the next read and for the discard of C001-T-083, which is unchanged. It echoes to `CONOUT$`. The console mode is never changed, so Ctrl+C stays a `CTRL_C_EVENT`. It uses only the safe API of the pinned `crossterm_winapi` 0.9.1: no new crate, no new feature and no `unsafe` code (C001-CON-16, C001-ADR-015). Built in 3ee77fc |
+| add | `crates/oxigent-cli/src/terminal/line_editor.rs` › `LineEditor` (step 3; C001-ADR-015 rule 5) | A line editor that builds the line from key events and works on every platform, by the key rules of C001-IF-004, "Line reading on a Windows console": repeat count; Alt+numpad characters on the Alt release (1c648ba); surrogate pairs, with a lone half dropped; Backspace and Ctrl+H; Ctrl+Z as a line's first character, then Enter, as the end of input; Enter or Ctrl+M ends the line; the line limits of the piped-input bound. Control characters U+0000 to U+001F except Tab, and U+007F to U+009F (DEL and the C1 range; mailbox cnd-0044), add nothing and are not echoed. Unit tests of each rule, the DEL and C1 range included. Module declared in `terminal/mod.rs`. Built in 3ee77fc and 1c648ba; the DEL and C1 filter comes in a later step-3 commit |
+| modify | `crates/oxigent-it/tests/cli_session_line.rs` › `cli_session_line_type_ahead_then_end_of_input_d052` (step 3) | The regression test of the lost read, in the order of the hang: input typed before the first read, then the end of input (Ctrl+Z, Enter) right after the answer. 25 runs per test on the three platforms, and looped under CPU load in the reproduction workflow while it exists (mailbox cnd-0039, cnd-0040; 3ee77fc) |
+| modify | `docs/parity-notes.md` and `docs/dependencies.md` (step 3) | `docs/parity-notes.md`, section "C001-CAP-12 — CLI app", row C001-IF-004 "Terminal input": the console editing extras that the Windows reader no longer offers (arrow-key line editing, F7 history, Insert/overtype), Q-adr010-01 (3ee77fc). `docs/dependencies.md`: a section for C001-ADR-015 that records the calls of the pinned `crossterm_winapi` 0.9.1 the reader uses (its rule 10), with no new crate or feature |
 | add | `.github/workflows/d057-count.yml` (closing count) | Temporary workflow of the closing count (Intent, "Closing count"; Q-d057count-01): `push` to the milestone branch with `paths` limited to this file, the push's head being the count commit; a matrix of 10 identical `windows-latest` jobs, each the job of d052-repro 47854825460 / 1 without its console-mode diagnostic: the setup of the Windows leg of `test` with the console-check helper build of C001-ADR-014, then one `shell: pwsh` step that sets the CPU load of d052-repro and runs `cargo test --workspace --all-targets --no-fail-fast` with the features of `test` and the default number of test threads, `cli_*` targets included; it keeps `target/cli-hang/` and the test report as artifacts and lists the processes left after the step. A later push that changes only this file (a comment line) makes a new count commit after a reset |
 | delete | `.github/workflows/d057-count.yml` (step 4, the restoring commit; or the first commit of a return to step 2) | Removed in the restoring commit, so no counted-run commit holds it; also removed in the first commit of a return to step 2 after a reset in the count, and added again by the next closing count |
 | modify | `.github/workflows/ci.yml` › job `test`, Windows step (step 4, the restoring commit) | Back to the command of a48f47a: every test target, the `cli_*` targets of `oxigent-it` included, with `--no-fail-fast` and the `cli-hang-report` upload |
@@ -347,6 +434,10 @@ cause, and then brings those tests back into the blocking leg.
   have ended (D-057); the task waits `blocked` until then (Intent, "Status").
 - No new crate (`handoff.md`, rule "No `unsafe` code"): the process state comes from the
   `portable-pty` child handle and the standard library.
+- For step 3 of the Windows reader: P-01's answers Q-d052fix-01 and Q-adr010-01 (mailbox cnd-0039,
+  cnd-0040) and C001-IF-004, "Line reading on a Windows console", as approved at G2 on 2026-12-08.
+  C001-ADR-015 records the reader; the reader uses only the safe API of the pinned
+  `crossterm_winapi` 0.9.1.
 
 ## Step outline (no production code)
 
@@ -387,6 +478,9 @@ cause, and then brings those tests back into the blocking leg.
      - the hang needs the conditions of the full step that the isolated loop lacked: the default
        number of test threads, or the state that earlier test binaries leave (load, leftover
        processes or consoles).
+
+     The reading of 2026-12-08 (impl-0049) fits none of these. The CLI's pending console read was
+     not woken while key events waited in the console buffer (Intent, "The Windows reader").
    - The temporary workflow runs on a push to the milestone branch that changes its own file, and
      on nothing else (Targets; route of f4e23e7). Start each further attempt by re-running its run
      or by pushing a change to the file. Remove it in a commit of this task when step 3 ends,
@@ -407,12 +501,34 @@ cause, and then brings those tests back into the blocking leg.
    - **D-057 (ended this way on 2026-12-07):** the cause lies in the process runner, so step 5
      applied and P-01 ruled an in-repo fix (Intent, "D-057, the cause found"). The fix and its
      regression tests are C001-T-146 (with C001-T-145), not a commit of this task.
+   - **The Windows reader (since 2026-12-08; Q-d052fix-01, Q-adr010-01, Q-minttyahead-01;
+     C001-ADR-015):** the reading at the lost read names the CLI's console read (Intent, "The
+     Windows reader"). Step 3 runs within its 2-day box ("Time box and stop rule"):
+     1. First step-3 commit: re-add the reproduction workflow and the extended diagnostic
+        (2334c95). The box counts from it.
+     2. Rebuild the Windows console reader on polled key events and the line editor (Targets,
+        `input.rs`, `terminal/windows.rs`, `terminal/line_editor.rs`; 3ee77fc, 1c648ba). Read
+        ahead when standard input is no console (287a7ac). Filter DEL and the C1 range, with its
+        unit test (mailbox cnd-0044).
+     3. Add the type-ahead regression test (Targets, `cli_session_line.rs`). Run it 25 times per
+        test on the three platforms, and loop it under CPU load in the reproduction workflow, as
+        part of the full Windows test step. A hang with the new reader in that loop goes into the
+        report as a step-2 reading.
+     4. Keep the existing CLI scenarios green on Linux, macOS and Windows; they are the guard of
+        echo, Ctrl+Z, Ctrl+C, the line limits and the discard of C001-T-083.
+     5. Record the dropped editor extras in `docs/parity-notes.md` and the C001-ADR-015 section in
+        `docs/dependencies.md`.
+     6. If the fix turns out to need a new crate, a new `crossterm_winapi` feature, a console-mode
+        change or `unsafe` code, stop and ask: that goes to P-01 (mailbox cnd-0040).
+     7. Step-3 end commit: remove the reproduction workflow and the diagnostic (mailbox cnd-0039).
+        The closing count of step 4 follows on a count commit that holds it.
 4. **Closing count, restore and counted runs.**
-   - **Closing count (D-057):** after C001-T-146 and C001-T-144 are reported done, push the count
+   - **Closing count (D-057):** after C001-T-146 and C001-T-144 are reported done, and since
+     2026-12-08 after the step-3 end commit, push the count
      workflow of the Targets; the head of that push is the count commit. Run its attempts, one at a
      time, each a re-run of all its jobs, until 100 green jobs count under the count rule (Intent,
      "Closing count"). A hang, or a failing CLI test with no cause other than unread input shown,
-     resets the count and sends the task back to step 2, within the 2 h 01 min left of the time box
+     resets the count and sends the task back to step 2, within what remains of the step-3 box
      (Intent, "Time box and stop rule"); that return removes the count workflow in its first
      commit. A commit that breaks the freeze resets the count; push a change to the count workflow
      (a comment line) to start it again on a new count commit.
@@ -448,6 +564,10 @@ cause, and then brings those tests back into the blocking leg.
 - `cargo test -p oxigent-it --test cli_harness`
 - `cargo test -p oxigent-it --test cli_trust`
 - `cargo test -p oxigent-it --test cli_permission`
+- `cargo test -p oxigent-cli line_editor`
+- `cargo test -p oxigent-cli read_ahead`
+- `cargo test -p oxigent-it --test cli_session_line type_ahead`
+- `cargo clippy --workspace --all-targets -- -D warnings` on Windows (the reader code is `#[cfg(windows)]`)
 - The Windows legs of `test` and `test-windows-no-gitbash` run with `--no-fail-fast`. A run with one deliberately failing test (a temporary commit, reverted) showed the later test binaries ran and the step failed
 - On the `ci` run of the first commit, the Windows step of `test` names the `cli_*` targets it leaves out, prints the list of the every-target check (every lib, bin, integration-test, example and bench target of `cargo test --workspace --all-targets`) and that check passes, and `test-windows-cli` runs every `cli_*` target from PowerShell without blocking the run
 - Every reproduction attempt of step 2 is in the report as "run ID / attempt", with its outcome and its hang report, and so is every hung attempt of `test-windows-cli`
@@ -462,8 +582,10 @@ cause, and then brings those tests back into the blocking leg.
 - [ ] From the first commit until the restoring commit, `test-windows-cli` ran the `cli_*` targets of `oxigent-it`, every test target of the workspace ran in it or in the Windows step of `test`, and no test was marked ignored
 - [ ] The temporary reproduction workflow of step 2 ran only on a push to the milestone branch that changed its own file (`paths` limited to that file) or on a re-run of such a run, and was removed when step 3 ended (after a stop too), so no counted-run commit holds it
 - [ ] One of these holds:
-  - the cause is named in the report with its evidence (the readings of step 2 confirmed or ruled out) and fixed in the module at fault, with a regression test where the cause allows one (for D-057: C001-T-146 and C001-T-145 done, with C001-TC-124 as the regression tests); for D-057, the closing count holds: 100 green jobs of the count workflow, each running the full Windows test step under CPU load, on the count commit under the count rule, before the restoring commit (Q-winconsole-02, Q-d057count-01); the restoring commit brought the `cli_*` targets back into the Windows step of `test` and removed `test-windows-cli`; and 10 counted runs in a row on the counted-run commit (Intent, "Counted runs"; Q-cievidence-01, Q-d055-01, Q-d052windows-01) count under the counted-run rule: each a new run or a re-run of all jobs, with every job green, both Windows legs included, and no CLI test reaching its harness timeout, each recorded as "run ID / attempt";
+  - the cause is named in the report with its evidence (the readings of step 2 confirmed or ruled out) and fixed in the module at fault, with a regression test where the cause allows one (for D-057: C001-T-146 and C001-T-145 done, with C001-TC-124 as the regression tests; for the lost console read: the Windows reader of step 3, with the type-ahead regression test); for D-057, the closing count holds: 100 green jobs of the count workflow, each running the full Windows test step under CPU load, on the count commit under the count rule, before the restoring commit (Q-winconsole-02, Q-d057count-01); the restoring commit brought the `cli_*` targets back into the Windows step of `test` and removed `test-windows-cli`; and 10 counted runs in a row on the counted-run commit (Intent, "Counted runs"; Q-cievidence-01, Q-d055-01, Q-d052windows-01) count under the counted-run rule: each a new run or a re-run of all jobs, with every job green, both Windows legs included, and no CLI test reaching its harness timeout, each recorded as "run ID / attempt";
   - a defect names a cause outside the repository, with the hang reports as evidence (step 5), P-01 has ruled how CI treats it, and CI follows that ruling
+- [ ] The Windows reader of step 3 (C001-ADR-015) is committed under this task's ID. Its unit tests (`line_editor`, the DEL and C1 range included, and the read-ahead on a pipe) and the type-ahead regression test `cli_session_line_type_ahead_then_end_of_input_d052` pass on Linux, macOS and Windows. The existing CLI scenarios pass on the three platforms. No crate, `crossterm_winapi` feature, console-mode change or `unsafe` code was added. The dropped editor extras are in `docs/parity-notes.md` and the C001-ADR-015 section is in `docs/dependencies.md`
+- [ ] The step-3 time boxes are in the report with their time used (Q-d052stop-02: 05:51Z to 13:51Z on 2026-12-08; Q-d052fix-01: from 2334c95), and the step-3 end commit removed the reproduction workflow and its diagnostic before the count commit
 - [ ] Every reset of the count is in the report with its cause, and each product or harness fault among them has its defect
 - [ ] C001-TS-0823 and C001-TS-1237 pass on the three platforms (on Windows in the counted runs, or as P-01's ruling of step 5 states)
-- [ ] Progress reported. The conductor closes D-052 and D-057 together when this task is done after the D-057 fix: D-057 as fixed in the repository by C001-T-145 and C001-T-146 and confirmed by the closing count, D-052 as fixed by the same commits with the 10 counted runs; each resolution names the commits of C001-T-146, the count commit with its 100 jobs and the counted-run commit with its 10 attempts (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", "Closing rule"). The stop rule of the Intent leaves the task `blocked` and both defects open
+- [ ] Progress reported. The conductor closes D-052 and D-057 together when this task is done after the D-057 fix: D-057 as fixed in the repository by C001-T-145 and C001-T-146 and confirmed by the closing count, D-052 as fixed by the same commits and the Windows reader of step 3 with the 10 counted runs; each resolution names the commits of C001-T-146 (for D-052 also the step-3 commits of this task), the count commit with its 100 jobs and the counted-run commit with its 10 attempts (`handoff.md`, rule "D-052 recurrence and the Windows CLI job", "Closing rule"). The stop rule of the Intent leaves the task `blocked` and both defects open

@@ -390,6 +390,30 @@ The revision adds two tasks (+3 person-days) and the edges C001-T-030, C001-T-04
 C001-T-145; C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-134, C001-T-145 → C001-T-146;
 and C001-T-146 → C001-T-139. The critical path stays at 44.5 days (§6).
 
+### 4.10 The Windows reader and the follow-ups of 2026-12-08 (20-plan Rounds 32 to 34; 10-spec Round 56)
+The first attempt of C001-T-139's closing count was reset by a hang that D-057 does not explain.
+A new step-2 box then gave a reading at the lost read: the CLI's line-mode console read missed
+key events that were waiting (C001-T-139, Intent, "The Windows reader"). G2 of 2026-12-08
+(a0dcb76) approved C001-IF-004, "Line reading on a Windows console", and C001-TS-0816 (D-062).
+C001-ADR-015 records the reader and supersedes the Windows reader part of C001-ADR-010. The rules
+that bind the implementer are in `handoff.md`: "Defects D-052, D-053 and D-054", "D-052
+recurrence and the Windows CLI job", point 2, and "Mailbox and standing approval".
+
+| Decision | Plan change | Task |
+|---|---|---|
+| Q-t145retry-01 (Round 32, "Allow under T-145") | `RetryState::step` awaits a cancelled attempt instead of dropping it (bea2bce); a Targets row | C001-T-145 (done; keeps M) |
+| Standing approval (Round 32, extracted instruction; mailbox `PROTOCOL.md`, "Who decides what") | The conductor decides small fixes that the approved spec and plan already require; each gets its Targets row in the next touch-up. Applied in cnd-0027 (C001-T-143), cnd-0036 (D-060, D-061 under C001-T-107) and cnd-0044 (C001-T-139) | `handoff.md` rule "Mailbox and standing approval" |
+| cnd-0027 (standing approval) | `#[cfg_attr(not(unix), allow(dead_code))]` on the `@unix`-only helpers of `cli_resume_display.rs` (2871070); a Targets row | C001-T-143 (done; keeps L) |
+| D-062 (P-01 ruling "Use a priced model", mailbox cnd-0038; spec G2 2026-12-08) | After G2, the C001-TS-0816 test uses "claude-haiku-5-5" and drops the `model.price_missing` filter of e707eae; that commit with a green `ci` run closes D-062 | C001-T-034 (done; one test-only commit) |
+| Q-d052stop-02 (Round 33, "One more day of repro") | A new step-2 time box of 8 h for C001-T-139, 05:51Z to 13:51Z on 2026-12-08, used up with a reading at the lost read | C001-T-139 (keeps L; +1 calendar day) |
+| Q-d052fix-01 (Round 34, "Rewrite Windows reader") | Step 3 fixes the CLI's Windows reader under C001-T-139, with a type-ahead regression test looped under load; a step-3 box of 2 working days from 2334c95; then the closing count and the counted runs as planned | C001-T-139 (keeps L; +2 calendar days) |
+| Q-adr010-01 (Round 34, "Amend ADR-010, poll") | The reader polls the console event count about every 10 ms through the pinned `crossterm_winapi`; no crate, feature, console-mode change or `unsafe` code; the editor extras become a parity note; C001-ADR-015 | C001-T-139 |
+| Q-minttyahead-01 (10-spec Round 56, "Read ahead on a pipe") | On Windows, a standard input that is no console reads ahead into the type-ahead queue (287a7ac); C001-RISK-016 updated | C001-T-139 |
+| cnd-0044 (standing approval; C001-IF-004) | The line editor adds and echoes nothing for U+007F to U+009F; a unit test | C001-T-139 |
+
+This update adds no task, no edge and no estimate change. C001-T-139's time boxes add about 3
+working days to the calendar outside the sum of the estimates (§6).
+
 ## 5. Outcome rules for the "to verify" items
 Every to-verify item of C001-ADR-001 to C001-ADR-010 and of the pseudo-terminal spike has a row. A
 check that fails applies its rule; a failed check without a row stops the task (`blocked`) and goes
@@ -465,8 +489,9 @@ is an ADR choice like the others (plan critic CR-27). It passed the checks of th
 ## 6. Effort and calendar
 146 tasks: 18 S, 59 M, 69 L, about 206 person-days at S = ½ day, M = 1 day, L = 2 days. Under
 Q-staffing-01 one implementer builds the milestones strictly in sequence, so the calendar is the sum
-of the estimates: about 204 working days (C001-T-100's 2 days are spec-writer and planner effort;
-C001-T-112's 2 days are used only when the evaluation falls short). C001-T-100 has a calendar
+of the estimates, about 204 working days, plus the time boxes P-01 set for C001-T-139 on
+2026-12-08 beyond its L estimate: about 207 working days (C001-T-100's 2 days are spec-writer and
+planner effort; C001-T-112's 2 days are used only when the evaluation falls short). C001-T-100 has a calendar
 allowance of up to 5 working days for the spec critic review and the G2 and G3 re-approvals, of
 which C001-T-006 to C001-T-008 overlap 4; a longer wait adds directly to the calendar
 (C001-RISK-014). The spec revision for defects D-012, D-013 and D-019 to D-037 runs while C001-M-05
@@ -804,6 +829,15 @@ on day 35 after C001-T-090, long before C001-T-139 starts on day 41 after C001-T
 (`40-work-breakdown.md`). The calendar grows by the 3 days to about 204 working days; the 100 jobs
 of the closing count add about one working day of CI time before the restoring commit of
 C001-T-139, outside the sum of the estimates, as the wait for the counted runs does.
+
+The plan update of 2026-12-08 (§4.10; 20-plan questions-log Rounds 32 to 34, 10-spec
+questions-log Round 56) adds no task, no edge and no estimate change. Two P-01 time boxes take
+C001-T-139 above the 2 days of the sizing rule: 8 h for step 2 (Q-d052stop-02) and 2 working days
+for step 3 (Q-d052fix-01), about 3 working days beyond the 1¾ days of its L estimate. The task is
+not split, because P-01 placed both boxes in it and its step-3 work is under way under its ID. It
+stays L in the table, and the 3 days add to the calendar of C001-M-07 outside the sum of the
+estimates, as the CI time of its closing count does: about 207 working days. The critical path by
+estimate stays at 44.5 days (`40-work-breakdown.md`).
 
 The critical path of `40-work-breakdown.md` (44.5 days since C001-T-139 rose to L for the D-052
 recurrence; 43.5 days from the D-055 reorder until then; 44.5 days from the plan update for the CLI session additions until then, unchanged by the Round 52 fixes and by the CR-89 to CR-96 fixes; 41.5 days since C001-T-096 rose to L in the sweep update, unchanged by C001-T-137 and C001-T-138; 40.5 days from the D-043 edge until then) shows the dependency chain only. Risks are

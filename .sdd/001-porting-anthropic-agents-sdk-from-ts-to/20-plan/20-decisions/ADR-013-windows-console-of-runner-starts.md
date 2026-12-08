@@ -182,3 +182,33 @@ Rules fixed by this decision:
   - C001-T-139 holds the closing count of D-057 and D-052 (Q-winconsole-02).
   - C001-T-145 (key-helper interrupt) does not depend on this decision.
 - **Related decision:** C001-ADR-014 (the console-check helper program of the tests).
+
+## Verification outcome (C001-T-146)
+
+Source: the C001-T-146 report (mailbox impl-0034; commits 74c2230, 64c90c6, ec1f335, d13142a and
+9fe074b) and `docs/dependencies.md`, section "C001-ADR-013". The checks of rule 6:
+
+- **Done run:** ci 47956902699 / 1 on d13142a, all green. The 26 console checks of C001-TC-124 pass
+  in the blocking Windows step, and the existing tests pass on the three platforms.
+- **Crate feature (rule 2):** no new crate and no new `windows` feature. The same 11 `windows`
+  features are enabled before and after; `cargo deny check` passes; `Cargo.lock` is unchanged.
+- **Job emptying (check 2):** pass. The interrupt row of C001-TS-0572 checks that the shell, both
+  probes and the console's `conhost.exe` are gone when the call has ended.
+- **C001-NFR-002 on Windows (check 3):** pass. Dispatch 47956972518 / 1 on d13142a, 50 runs per
+  variant, none repeated, none failed. Maxima: `sdk_interrupt` 39.5 ms, `sdk_cancel` 38.5 ms,
+  `cli_ctrl_c` 57.0 ms, `cli_terminate` 46.2 ms. The `nfr` job is also green on Linux and macOS.
+- **Start-up cost** (Consequences, "Bad"): about +40 ms per start, median 150 ms against 109 ms
+  (debug build, development machine). No NFR bounds it.
+
+The decision stands; the outcome rule (rule 7) did not apply.
+
+**D-057 and D-052.** The closing count that followed showed a D-052 hang (C001-T-139; mailbox
+impl-0036 and impl-0037):
+
+- d057-count 47962695670 / 1 on 84c8808, job 6: C001-TS-1234 hung after its prompt;
+- that test starts no Git Bash before its prompt, and the console checks of C001-TC-124 passed in
+  every job.
+
+D-057's inferred cause is therefore at most a partial cause of D-052. D-057 stays open until the
+closing count of C001-T-139. The cause found later at the CLI's console read (mailbox impl-0049) is
+decided in C001-ADR-015.

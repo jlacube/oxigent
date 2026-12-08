@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-08T14:44:52.062Z",
+  "generated_at": "2026-12-08T15:00:05.109Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -4041,7 +4041,7 @@
       "file": "20-plan/20-decisions/ADR-010-terminal-input-and-vt.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:16341d2fd8e39e1fb9f32949e08fbd2030c21451065225fe7fbbe26390161109",
+      "content_hash": "sha256:e91ada57ed3146ad77c98096a56f78df76c4b5edb24bd816404e40736191dfd8",
       "status": "accepted"
     },
     {
@@ -4068,7 +4068,7 @@
       "file": "20-plan/20-decisions/ADR-013-windows-console-of-runner-starts.md",
       "line": 1,
       "title": "",
-      "content_hash": "sha256:04795a60334885a5f6ead9efcc5720268303e52d41ac3421bf7a3aaba306818a",
+      "content_hash": "sha256:0fc10bb255236b9c390d38e882f0a891753baa904fdc3859fca40247ec09ab02",
       "status": "proposed"
     },
     {
@@ -4079,6 +4079,15 @@
       "title": "",
       "content_hash": "sha256:892b6bcda005a558efb32d7344e2c2f5d2887bc18b5e898f975ce85994cde0f6",
       "status": "proposed"
+    },
+    {
+      "id": "C001-ADR-015",
+      "type": "ADR",
+      "file": "20-plan/20-decisions/ADR-015-windows-console-line-reader.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:fd35742912ac642578140a20774ddfbff9a17f9940a8cd6e967dd348e5783866",
+      "status": "accepted"
     },
     {
       "id": "C001-AS-01",
@@ -5563,6 +5572,15 @@
       "line": 1,
       "title": "",
       "content_hash": "sha256:164093daf4d99eb3bc71b4e0b31b8b9f746b30282fca442c6454e144b46a6eb1",
+      "status": "draft"
+    },
+    {
+      "id": "C001-OA-016",
+      "type": "OA",
+      "file": "20-plan/20-decisions/OA-016-windows-console-line-reader.md",
+      "line": 1,
+      "title": "",
+      "content_hash": "sha256:d3b0e66fe1b5ed1b21b99e07e5dbfd446cc4580b86cc81b017bff7ae5c48e44b",
       "status": "draft"
     },
     {
@@ -9614,8 +9632,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 21,
-      "title": "RK-2: the slice is large (146 tasks, about 206 person-days, about 204 working days for the one implementer of Q-staffing-01, `10-strategy.md` §6; the CLI session additions and D-052 added 9 person-days to C001-M-07 on 2026-12-07, the D-052 recurrence 1 more, C001-T-139 at L, and the D-057 fix 3 more, C001-T-145 and C001-T-146) and may stall before a usable increment exists",
-      "content_hash": "sha256:7eab6f8255dbcc61ae9a6fb6984d44b5dbb200df337c1da34184d686b7ec6c35"
+      "title": "RK-2: the slice is large (146 tasks, about 206 person-days, about 207 working days for the one implementer of Q-staffing-01, `10-strategy.md` §6; the CLI session additions and D-052 added 9 person-days to C001-M-07 on 2026-12-07, the D-052 recurrence 1 more, C001-T-139 at L, and the D-057 fix 3 more, C001-T-145 and C001-T-146; on 2026-12-08 the step-2 and step-3 time boxes of C001-T-139 added about 3 working days of calendar beyond its estimate) and may stall before a usable increment exists",
+      "content_hash": "sha256:9146fd1eabcdc84044445870b43d6ce77e524e42032d5f57ec2dd8837a1732cb"
     },
     {
       "id": "C001-RISK-003",
@@ -9726,8 +9744,8 @@
       "type": "RISK",
       "file": "20-plan/70-risks.md",
       "line": 35,
-      "title": "Windows terminals: under Git Bash's mintty without a pseudo console the input flush is best-effort, so a typed-ahead line may answer a prompt; console behaviour differs between Windows Terminal, conhost and mintty",
-      "content_hash": "sha256:db6ddf294ca2eedd54d800d4995c50209902bc558ea4c3889353dbbf57f7ef92"
+      "title": "Windows terminals: under Git Bash's mintty without a pseudo console the input flush is best-effort. Since Q-minttyahead-01 (10-spec questions-log Round 56, \"Read ahead on a pipe\") the reader reads ahead when standard input is no console, so whole lines typed during a turn are queued and dropped at the next prompt with the ERR-CLI-009 notice; only a partial line held by the MSYS layer can survive into a prompt's answer (architecture §6.1, accepted residual). Console behaviour differs between Windows Terminal, conhost and mintty, and since C001-ADR-015 the Windows console reader builds the line itself, so the console's editing extras are not offered",
+      "content_hash": "sha256:cfc5a9e7638a4248bd0eff2f6ded88410a595acc517bf59908018546d6e43b11"
     },
     {
       "id": "C001-RISK-017",
@@ -9767,7 +9785,7 @@
       "file": "20-plan/70-risks.md",
       "line": 40,
       "title": "CI time and flakiness: the three-OS matrix, the job without Git Bash, 200 kill-injection runs, 10 000 property cases per input kind and 50 latency runs per variant slow pull requests or fail at random. It has happened on Windows: CLI tests driven through the pseudo-terminal harness hang now and then until their 90 s timeout (C001-TS-0823, C001-TS-1237; D-052), pass on a rerun, and stop the Windows test step before the later test binaries, whose Windows evidence is then missing from that run (for example C001-T-091's canary test)",
-      "content_hash": "sha256:30cde7b5b3c4f6c32c7f4ae74b2e2a294c5a1d5a5b74757e18c254dade494297"
+      "content_hash": "sha256:f569b322e9e2f8ecc4402df5c1edde0fc5d76295eb5c9305505e4a390f47a2eb"
     },
     {
       "id": "C001-RISK-022",
@@ -10240,7 +10258,7 @@
       "file": "20-plan/50-tasks/T-034-settings-merge.md",
       "line": 1,
       "title": "Settings merge, honoured keys and the session environment",
-      "content_hash": "sha256:6a813b73dc5cc82641c69ca262ad26a075f585bf0ed5a4e760f7a9a50251b031",
+      "content_hash": "sha256:ecbefbf2b1b672561adc3ff335a5f747bb1a88701f7c61178e28cee860d4740a",
       "status": "done"
     },
     {
@@ -11185,7 +11203,7 @@
       "file": "20-plan/50-tasks/T-139-windows-pty-hang-investigation.md",
       "line": 1,
       "title": "Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)",
-      "content_hash": "sha256:f2e8a535fd2444f1ac682a552645db8d3924257a93bc9f191f4e1b2186188946",
+      "content_hash": "sha256:3bc1adddd28a48f5b35204ddb2832987b7a2b0cba64ac2ed4931dd6d6ba6dcbd",
       "status": "in-progress"
     },
     {
@@ -11221,7 +11239,7 @@
       "file": "20-plan/50-tasks/T-143-cli-resume-display.md",
       "line": 1,
       "title": "CLI resume display: the resumed session's ID and its last three exchanges",
-      "content_hash": "sha256:e62c04af685644fdc8e13c2adaf0ead2def28c66ed2b6fa93fbebfe58d5b54e6",
+      "content_hash": "sha256:6da99e965584f7177c219cb3cb893a957119534b760d4336d279d6d6877f9a59",
       "status": "done"
     },
     {
@@ -11239,7 +11257,7 @@
       "file": "20-plan/50-tasks/T-145-key-helper-interrupt-and-cancel.md",
       "line": 1,
       "title": "Key helper: an interrupt or cancel ends the run and its process tree (D-057, Q-helperinterrupt-01)",
-      "content_hash": "sha256:3336840f20dfc456ffa6b00921fc9ed42db166d50b3d3c84cc2284815fe8b965",
+      "content_hash": "sha256:fd458bbc91359d6e8f4aea3ecfdf81f68c30522f31063d704d9737a9d71e78da",
       "status": "done"
     },
     {
@@ -30411,6 +30429,11 @@
     },
     {
       "from": "C001-ADR-010",
+      "to": "C001-ADR-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-010",
       "to": "C001-COMP-015",
       "relation": "references"
     },
@@ -30776,6 +30799,11 @@
     },
     {
       "from": "C001-ADR-013",
+      "to": "C001-ADR-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-013",
       "to": "C001-COMP-005",
       "relation": "references"
     },
@@ -30931,6 +30959,11 @@
     },
     {
       "from": "C001-ADR-013",
+      "to": "C001-TS-1234",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-013",
       "to": "C001-TS-02100",
       "relation": "references"
     },
@@ -31037,6 +31070,96 @@
     {
       "from": "C001-ADR-014",
       "to": "C001-TS-07546",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-ADR-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-ADR-010",
+      "relation": "supersedes"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-ADR-013",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-COMP-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-CON-13",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-CON-16",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-OA-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-REQ-1243",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-REQ-1244",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-REQ-1245",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-RISK-016",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-RISK-021",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-RISK-033",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-T-084",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-T-100",
+      "relation": "references"
+    },
+    {
+      "from": "C001-ADR-015",
+      "to": "C001-T-139",
       "relation": "references"
     },
     {
@@ -41892,6 +42015,66 @@
     {
       "from": "C001-OA-015",
       "to": "C001-TS-07546",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-ADR-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-ADR-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-COMP-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-CON-16",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-NFR-005",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-OA-009",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-REQ-1243",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-REQ-1244",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-REQ-1245",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-T-083",
+      "relation": "references"
+    },
+    {
+      "from": "C001-OA-016",
+      "to": "C001-T-139",
       "relation": "references"
     },
     {
@@ -55336,6 +55519,11 @@
     },
     {
       "from": "C001-RISK-016",
+      "to": "C001-ADR-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-016",
       "to": "C001-COMP-015",
       "relation": "references"
     },
@@ -55367,6 +55555,11 @@
     {
       "from": "C001-RISK-016",
       "to": "C001-T-106",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-016",
+      "to": "C001-T-139",
       "relation": "references"
     },
     {
@@ -55531,6 +55724,11 @@
     },
     {
       "from": "C001-RISK-021",
+      "to": "C001-ADR-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-021",
       "to": "C001-T-002",
       "relation": "references"
     },
@@ -55602,6 +55800,11 @@
     {
       "from": "C001-RISK-021",
       "to": "C001-TS-0823",
+      "relation": "references"
+    },
+    {
+      "from": "C001-RISK-021",
+      "to": "C001-TS-1234",
       "relation": "references"
     },
     {
@@ -62946,6 +63149,11 @@
     },
     {
       "from": "C001-T-034",
+      "to": "C001-REQ-0234",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-034",
       "to": "C001-REQ-0239",
       "relation": "implements"
     },
@@ -63071,6 +63279,11 @@
     },
     {
       "from": "C001-T-034",
+      "to": "C001-T-107",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-034",
       "to": "C001-TC-032",
       "relation": "references"
     },
@@ -63103,6 +63316,11 @@
       "from": "C001-T-034",
       "to": "C001-TS-0815",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-034",
+      "to": "C001-TS-0816",
+      "relation": "references"
     },
     {
       "from": "C001-T-034",
@@ -87546,6 +87764,11 @@
     },
     {
       "from": "C001-T-139",
+      "to": "C001-ADR-010",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
       "to": "C001-ADR-011",
       "relation": "references"
     },
@@ -87561,12 +87784,22 @@
     },
     {
       "from": "C001-T-139",
+      "to": "C001-ADR-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
       "to": "C001-CAP-12",
       "relation": "references"
     },
     {
       "from": "C001-T-139",
       "to": "C001-COMP-015",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-CON-16",
       "relation": "references"
     },
     {
@@ -87582,6 +87815,11 @@
     {
       "from": "C001-T-139",
       "to": "C001-IF-004",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-M-07",
       "relation": "references"
     },
     {
@@ -87636,7 +87874,42 @@
     },
     {
       "from": "C001-T-139",
+      "to": "C001-REQ-1243",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-REQ-1243",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
       "to": "C001-REQ-1244",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-REQ-1244",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-REQ-1245",
+      "relation": "implements"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-REQ-1245",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-RISK-016",
+      "relation": "mitigates"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-RISK-016",
       "relation": "references"
     },
     {
@@ -87662,6 +87935,11 @@
     {
       "from": "C001-T-139",
       "to": "C001-T-077",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-T-083",
       "relation": "references"
     },
     {
@@ -87707,6 +87985,16 @@
     {
       "from": "C001-T-139",
       "to": "C001-T-096",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-T-100",
+      "relation": "references"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-T-106",
       "relation": "references"
     },
     {
@@ -87773,6 +88061,11 @@
       "from": "C001-T-139",
       "to": "C001-TS-0823",
       "relation": "verified-by"
+    },
+    {
+      "from": "C001-T-139",
+      "to": "C001-TS-1234",
+      "relation": "references"
     },
     {
       "from": "C001-T-139",

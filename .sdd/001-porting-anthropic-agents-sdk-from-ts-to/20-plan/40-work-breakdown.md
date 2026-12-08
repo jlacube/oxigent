@@ -748,7 +748,9 @@ flowchart TB
 | C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132, C001-T-136, C001-T-137, C001-T-138 |
 
 Totals: 146 tasks, 18 S, 59 M, 69 L, about 206 person-days; with one implementer and serial
-milestones about 204 working days of calendar (`10-strategy.md` §6). The D-057 fix (10-spec
+milestones about 207 working days of calendar, the time boxes of C001-T-139 of 2026-12-08
+included (`10-strategy.md` §4.10 and §6). The plan update of 2026-12-08 changes no estimate, no
+edge and no task count. The D-057 fix (10-spec
 questions-log Rounds 53 and 54, 20-plan questions-log Round 30; `10-strategy.md` §4.9) adds
 C001-T-145 at M and C001-T-146 at L (+3), with the edges C001-T-030, C001-T-049 and C001-T-050 →
 C001-T-145; C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-134 and C001-T-145 →
@@ -1047,6 +1049,12 @@ C001-T-139's closing count of 100 Windows jobs runs after them, before its resto
 their 3 days and the CI time of the count (each job the full Windows test step under load since
 Q-d057count-01, 20-plan questions-log Round 31: about one working day) add to the calendar of
 C001-M-07 whatever the dependency view says. The calendar grows by 3 days to about 204 working days.
+
+The plan update of 2026-12-08 (`10-strategy.md` §4.10: the Windows reader of C001-T-139 step 3,
+C001-ADR-015) does not move the chain, which stays at 44.5 days by estimate: C001-T-139 keeps L
+and no edge changes. In the schedule, its 8 h step-2 box (Q-d052stop-02) and its 2-day step-3 box
+(Q-d052fix-01) run before its closing count and add about 3 working days to the calendar of
+C001-M-07 outside the estimates. The calendar grows to about 207 working days.
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to
