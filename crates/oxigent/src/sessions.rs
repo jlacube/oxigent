@@ -120,6 +120,20 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> 
 /// - [`Error::Storage`] (ERR-STO-001): no `storage_dir` option and no home directory.
 ///
 /// A storage, project or `sessions/` directory that does not exist gives an empty list.
+///
+/// # Examples
+///
+/// ```no_run
+/// # async fn run() -> Result<(), oxigent::Error> {
+/// let options = oxigent::Options::builder().cwd("/work/proj").build()?;
+/// let sessions = oxigent::list_sessions(&options).await?;
+/// println!("{} stored session(s)", sessions.len());
+/// if let Some(newest) = sessions.first() {
+///     println!("--resume {}", newest.session_id);
+/// }
+/// # Ok(())
+/// # }
+/// ```
 pub async fn list_sessions(options: &Options) -> Result<Vec<SessionSummary>, Error> {
     list_sessions_with(options, std::env::home_dir).await
 }
@@ -180,6 +194,28 @@ async fn list_sessions_with(
 /// - [`Error::SessionNotFound`] (ERR-SES-001): no project holds a transcript of `session_id`.
 /// - [`Error::TranscriptUnreadable`] (ERR-SES-004): the transcript cannot be read, or holds an
 ///   invalid line other than a cut last line or a record of an unknown kind.
+///
+/// # Examples
+///
+/// The last three exchanges of the newest session of a directory:
+///
+/// ```no_run
+/// # async fn run() -> Result<(), oxigent::Error> {
+/// let options = oxigent::Options::builder().cwd("/work/proj").build()?;
+/// if let Some(newest) = oxigent::list_sessions(&options).await?.first() {
+///     for exchange in oxigent::recent_exchanges(&options, &newest.session_id, 3).await? {
+///         println!("user: {}", exchange.prompt);
+///         for call in &exchange.tool_calls {
+///             println!("tool: {} {}", call.name, call.input);
+///         }
+///         if let Some(reply) = &exchange.reply {
+///             println!("model: {reply}");
+///         }
+///     }
+/// }
+/// # Ok(())
+/// # }
+/// ```
 pub async fn recent_exchanges(
     options: &Options,
     session_id: &SessionId,

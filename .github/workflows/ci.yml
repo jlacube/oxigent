@@ -457,6 +457,12 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --workspace --no-deps
+      - name: Links of C001-DOD-034 in the built documentation (C001-T-098)
+        # A link to each of the five targets, none broken (SW-C-18, CR-125); the two generated
+        # lists match their source tables.
+        run: |
+          python3 scripts/ci/doc_links.py target/doc
+          python3 scripts/ci/doc_lists.py --check
       # Signature sheets (C001-T-008): syn parse of every rust block of C001-IF-001 and
       # C001-IF-002, then a lookup of each documented item in the rustdoc JSON of its crate.
       # Rustdoc JSON is unstable, so it comes from a pinned nightly; items not implemented yet
