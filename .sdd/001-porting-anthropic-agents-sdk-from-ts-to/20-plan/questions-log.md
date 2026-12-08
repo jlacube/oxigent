@@ -787,3 +787,18 @@ C001-T-139 step 2 reading at the lost read (mailbox impl-0049; d052-repro 480040
 - **Sources:** impl-0051, C001-ADR-010, C001-CON-16, C001-IF-004, C001-T-083, D-052
 - **Answer:** Amend ADR-010, poll (Recommended)
 - **Extracted instructions:** none. The architect records the amendment as a new ADR that supersedes the Windows reader part of C001-ADR-010, in the 20-plan touch-up (G3).
+
+## Round 35 — 2026-12-09
+
+Counted run 10 of C001-T-139 (mailbox impl-0067): only the `deny` job failed, because serde, serde_core and serde_derive 1.0.229 were yanked on crates.io between runs 9 and 10. Every test passed, and no CLI test reached its harness timeout.
+
+### Q-countedyank-01 — The counted-run rule resets the count on any red leg. Follow it (lock fix, 10 runs from 0) or waive run 10's deny job?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Follow the rule (Recommended): a Cargo.lock-only commit (serde 1.0.230) becomes the new counted-run commit, and the 10 runs restart from 0.
+  2. Waive run 10's deny job: T-139 reports done on d9de1a5 with 9 clean runs plus run 10 with all tests green. The lock fix lands separately with its own green ci.
+- **Sources:** impl-0067, C001-T-139, handoff "D-052 recurrence and the Windows CLI job" point 4 (counted-run rule), D-052, D-057
+- **Answer:** "2 - plan should take into account failure for external reason with possibility to fix and recover from failure without starting from scratch again"
+- **Extracted instructions:**
+  1. Waive run 10's red `deny` job for the C001-T-139 counted runs only (D-052, D-057).
+  2. Change the counted-run rule in the next 20-plan touch-up (G3): a red leg whose cause is external to the repository (for example a crates.io yank or advisory, or a runner outage) and whose tests are all green does not reset the count. It is fixed in a separate commit with its own green ci, and the count recovers instead of restarting from 0. A hang or a failing test still resets.
