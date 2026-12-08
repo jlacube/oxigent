@@ -98,9 +98,7 @@ impl LineReader {
                     if asked.recv().is_err() {
                         return;
                     }
-                    crate::terminal::diag_pending(true);
                     let item = read_line(&mut input);
-                    crate::terminal::diag_pending(false);
                     let end = item.is_none();
                     if tx.send(item.map_or(Input::End, Input::Line)).is_err() || end {
                         return;
@@ -125,7 +123,6 @@ impl LineReader {
         }
         #[cfg(windows)]
         if !self.asked {
-            crate::terminal::diag_console_mode("before read");
             self.asked = self.want.send(()).is_ok();
         }
         let item = self.lines.recv().await.unwrap_or(Input::End);
