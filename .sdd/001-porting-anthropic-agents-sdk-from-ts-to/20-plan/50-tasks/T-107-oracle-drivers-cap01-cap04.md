@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-096]
 implements: [C001-REQ-0132, C001-REQ-0207, C001-REQ-0220, C001-REQ-0302, C001-REQ-0303, C001-REQ-0319, C001-REQ-0425, C001-REQ-0433, C001-REQ-0453]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01061, C001-TS-02016, C001-TS-02070, C001-TS-03035, C001-T
 components: [C001-COMP-015, C001-COMP-014]
 risk_refs: [C001-RISK-003, C001-RISK-007, C001-RISK-015]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: e707eae, completed_at: 2026-12-08, notes: "Oracle run 48021133127 outcomes recorded in parity-notes; D-060 (bd23fde) and D-061 (3d08775, e707eae) fixed with failing-first tests; ci 48032350356 green" }
 ---
 
 # C001-T-107 — Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04
