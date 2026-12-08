@@ -57,7 +57,7 @@ side's compact-boundary record:
 | Side | Transcript | Compact-boundary record |
 |---|---|---|
 | runtime | `<home>/.oxigent/projects/<key>/sessions/<id>.jsonl` (C001-IF-009) | a record with `"kind": "compaction"` |
-| oracle | `<CLAUDE_CONFIG_DIR>/projects/<project>/<session>.jsonl` | an entry with `"type": "system"` and `"subtype": "compact_boundary"`; this form is what the runner matches, and the self-test's first run on 2.1.332 confirms it (the confirmation is recorded here) |
+| oracle | `<CLAUDE_CONFIG_DIR>/projects/<project>/<session>.jsonl` | an entry with `"type": "system"` and `"subtype": "compact_boundary"`; this form is what the runner matches. The self-test's first run (eval run 48063277621, 2026-12-08, Claude Code 2.1.332) confirmed the transcript's location but does not compact, so its transcript holds no such entry; the first compacting scenario of C001-T-109 or C001-T-110 confirms the form and records it here |
 
 The report records, per run, whether a compact boundary occurred, apart from completion (SW-C-12).
 

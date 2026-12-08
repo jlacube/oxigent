@@ -51,3 +51,9 @@ Corrections:
 | 2026-12-08 09:03 | oracle | C001-TS-1136 | oracle | claude-haiku-5-5 | 20513 | 4 | 0.0011 |
 | 2026-12-08 09:04 | oracle | C001-TS-1137 | sdk | claude-haiku-5-5 | 2498 | 4 | 0.0001 |
 | 2026-12-08 09:04 | oracle | C001-TS-1137 | oracle | claude-haiku-5-5 | 20585 | 4 | 0.0011 |
+| 2026-12-08 12:49 | eval | ev00-selftest | runtime | claude-haiku-5-5 | 8593 | 169 | 0.0005 |
+| 2026-12-08 12:50 | eval | ev00-selftest | runtime | claude-haiku-5-5 | 8593 | 167 | 0.0005 |
+| 2026-12-08 12:50 | eval | ev00-selftest | runtime | claude-haiku-5-5 | 8593 | 169 | 0.0005 |
+| 2026-12-08 12:50 | eval | ev00-selftest | oracle | claude-haiku-5-5 | 54449 | 258 | 0.0014 |
+| 2026-12-08 12:50 | eval | ev00-selftest | oracle | claude-haiku-5-5 | 54449 | 256 | 0.0014 |
+| 2026-12-08 12:50 | eval | ev00-selftest | oracle | claude-haiku-5-5 | 54449 | 248 | 0.0014 |
