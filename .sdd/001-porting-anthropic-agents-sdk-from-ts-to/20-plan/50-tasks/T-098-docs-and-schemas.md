@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-081, C001-T-088, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144]
 implements: [C001-REQ-0151, C001-REQ-0905, C001-REQ-0411, C001-REQ-0732, C001-NFR-011]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01097, C001-TS-0908, C001-TS-0423, C001-TS-0742]
 components: [C001-COMP-014, C001-COMP-015]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: d5b60fa, completed_at: 2026-12-08, notes: "commits 8e4b217 d5b60fa; done run ci 48013395557 / 1 on d5b60fa all green: doc job link check ok for the five targets of C001-DOD-034 (DiagnosticSink page; docs/transcript-format.md; cli-json-result and cli-jsonl-record schemas; docs/read-binary-extensions.md; docs/safe-variables.md) and the generated lists match their source tables; shown to fail on a removed link (MISSING) and a renamed docs file (BROKEN); list_sessions and recent_exchanges doctests pass (oxigent doctests 24); CLI README documents --list-sessions (C001-IF-016), resume display, session line; first CI run on 8e4b217 (48010162654) failed doc on the oxigent bin/lib doc filename collision, fixed in d5b60fa" }
 ---
 
 # C001-T-098 — Crate documentation and published schemas
