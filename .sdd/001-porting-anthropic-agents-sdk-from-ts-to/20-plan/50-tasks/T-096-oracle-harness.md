@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-066, C001-T-076, C001-T-088]
 implements: [C001-REQ-0107]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01015, C001-TC-099]
 components: [C001-COMP-015, C001-COMP-014]
 risk_refs: [C001-RISK-003, C001-RISK-007, C001-RISK-015]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 186506c, completed_at: 2026-12-08, notes: "commits edd6dfe 5edbe6c 45c76b2 d8b7e3f e96e203 186506c; outcomes in docs/parity-notes.md: TS-01015 parity note (oracle run 47821321013, Claude Code 2.1.332, Linux x86_64, max_tokens 16 and no thinking on both sides) and the Grep golden run match (47807710256); driver capped at 16 with required stop reason max_tokens and measured counts; ledger total $0.0094; done run: the first ci run after 186506c with every leg green, run R ci 47906816674 / 1 on 7c09efd; no commit of this task during T-139's counted runs" }
 ---
 
 # C001-T-096 — Opt-in Claude Code oracle harness, workflow and the Grep golden run
