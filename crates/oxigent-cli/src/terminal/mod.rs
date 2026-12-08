@@ -7,10 +7,20 @@
 use std::collections::VecDeque;
 use std::io::{self, IsTerminal, Write};
 
+#[cfg(any(windows, test))]
+mod line_editor;
 #[cfg(unix)]
 mod unix;
 #[cfg(windows)]
 mod windows;
+
+/// Windows: the console reader of standard input (C001-T-139 step 3, D-052; C001-ADR-010 as
+/// amended by Q-adr010-01), or `None` when standard input is no console (a pipe, a file, or
+/// mintty without a pseudo console), where the standard read applies.
+#[cfg(windows)]
+pub fn console_lines() -> Option<impl std::io::Read + Send + 'static> {
+    windows::ConsoleLines::open()
+}
 
 /// The restore sequence of C001-IF-004 "Terminal state", in its order: scroll region (with the
 /// cursor saved and restored), SGR 0, G0 US-ASCII selected, replace mode, autowrap on, cursor

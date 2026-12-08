@@ -193,6 +193,24 @@ async fn cli_session_line_ts_1372_end_of_input() {
     ts_1372(|p, _| p.close_stdin().unwrap(), 0, None).await;
 }
 
+/// D-052 regression (C001-T-139 step 3): the line typed ahead of the first read, then the end of
+/// input right after the answer, the order of the hang of d052-repro 48004076871 attempt 17 (a
+/// pending cooked console read never took the end-of-input keys waiting in the buffer). Looped,
+/// as the hang was rare; each run must end with exit 0 within the harness's wait.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cli_session_line_type_ahead_then_end_of_input_d052() {
+    for run in 0..25 {
+        let (out, _) = mixed(vec![sse("OK")], &[], none, |p, _| {
+            // Written at spawn, before the CLI's first read.
+            p.type_line("Hello").unwrap();
+            p.wait_for_stdout("OK\n", WAIT).unwrap();
+            p.close_stdin().unwrap();
+        })
+        .await;
+        assert_eq!(out.exit.code, Some(0), "run {run}: {out:?}");
+    }
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn cli_session_line_ts_1372_an_interrupt_at_the_input_prompt() {
     ts_1372(|p, _| p.interrupt().unwrap(), 0, None).await;

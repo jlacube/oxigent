@@ -77,6 +77,11 @@ impl LineReader {
     /// Starts the reader thread on standard input, with the terminal's discard of C001-T-083.
     /// The thread is detached: the process may exit while it waits for input.
     pub fn stdin() -> Self {
+        // Windows console: lines built from key events (C001-T-139 step 3, D-052).
+        #[cfg(windows)]
+        if let Some(console) = crate::terminal::console_lines() {
+            return Self::new(console, crate::terminal::discard_pending_input);
+        }
         Self::new(std::io::stdin(), crate::terminal::discard_pending_input)
     }
 
