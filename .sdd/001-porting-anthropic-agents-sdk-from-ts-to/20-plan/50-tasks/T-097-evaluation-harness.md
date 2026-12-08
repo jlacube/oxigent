@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: in-progress
 depends_on: [C001-T-096]
 implements: [C001-NFR-016, C001-REQ-1003, C001-REQ-1102]
 satisfies_ac: []
