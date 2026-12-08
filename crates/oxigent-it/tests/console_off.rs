@@ -51,6 +51,34 @@ fn exists(pid: u32) -> bool {
     String::from_utf8_lossy(&out.stdout).contains(&format!(",\"{pid}\","))
 }
 
+/// The creation time (Windows file time, UTC) of each process among `ids` that exists now, from
+/// one query; a process that does not exist is left out (D-063, cnd-0049).
+fn creation_times(ids: &[u32]) -> std::collections::HashMap<u32, i64> {
+    let filter = ids
+        .iter()
+        .map(|id| format!("ProcessId={id}"))
+        .collect::<Vec<_>>()
+        .join(" OR ");
+    let out = std::process::Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-Command",
+            &format!(
+                "Get-CimInstance Win32_Process -Filter \"{filter}\" | ForEach-Object {{ \"$($_.ProcessId) $($_.CreationDate.ToFileTimeUtc())\" }}"
+            ),
+        ])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "the process query failed: {out:?}");
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|l| {
+            let (id, time) = l.trim().split_once(' ')?;
+            Some((id.parse().ok()?, time.parse().ok()?))
+        })
+        .collect()
+}
+
 fn runtime_pid() -> u32 {
     std::process::id()
 }
@@ -322,6 +350,18 @@ async fn ts_0572(interrupt: bool, timeout_ms: u64) {
         "no console host under the tree's console {members:?}"
     );
     let ids: Vec<u32> = ids.into_iter().chain(hosts).collect();
+    // D-063 (cnd-0049): the creation time of each process of the tree, so a PID that Windows
+    // recycles after the tree has ended is not taken for the tree's process. In the interrupt row
+    // the tree waits for the test, so every process must be seen here; in the timeout row the 3 s
+    // timeout may already have ended some of them, and a PID listed later is then another process.
+    let started = creation_times(&ids);
+    if interrupt {
+        assert_eq!(
+            started.len(),
+            ids.len(),
+            "every process of the waiting tree is listed: {started:?} of {ids:?}"
+        );
+    }
     if interrupt {
         let c = client.clone();
         tokio::spawn(async move { c.interrupt().await });
@@ -330,8 +370,19 @@ async fn ts_0572(interrupt: bool, timeout_ms: u64) {
         .await
         .expect("the turn's result within the wait")
         .unwrap();
-    let left: Vec<u32> = ids.iter().copied().filter(|id| exists(*id)).collect();
-    assert!(left.is_empty(), "still running: {left:?} of {ids:?}");
+    // The instant check right after the call's result (C001-REQ-0518: the tree is terminated
+    // before the call is reported as ended): a process of the tree still listed is one with the
+    // same PID and the same creation time.
+    let now = creation_times(&ids);
+    let left: Vec<(u32, i64)> = ids
+        .iter()
+        .filter_map(|id| Some((*id, *now.get(id)?)))
+        .filter(|(id, time)| started.get(id) == Some(time))
+        .collect();
+    assert!(
+        left.is_empty(),
+        "still running (PID, creation time): {left:?} of {ids:?}; listed now {now:?}, at the start {started:?}"
+    );
     client.close().await.unwrap();
 }
 
