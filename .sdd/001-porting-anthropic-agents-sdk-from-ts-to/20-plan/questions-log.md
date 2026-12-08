@@ -763,3 +763,17 @@ C001-T-139 stop rule after the step-2 return (mailbox impl-0038).
 - **Sources:** impl-0036, impl-0037, impl-0038, C001-T-139, D-052, D-057, C001-T-146
 - **Answer:** One more day of repro (Recommended)
 - **Extracted instructions:** none. This is a new time box for C001-T-139 (8 h of implementer time, CI waits included), recorded in the next 20-plan touch-up.
+
+## Round 34 — 2026-12-08
+
+C001-T-139 step 2 reading at the lost read (mailbox impl-0049; d052-repro 48004076871 attempt 17).
+
+### Q-d052fix-01 — The CLI's Windows reader (line-mode ReadConsoleW through std's stdin) stayed pending 88 s with the 6 end-of-input key events unread in the console buffer, after input typed ahead of the first read. The time box has run out. How should we go on?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Rewrite Windows reader (Recommended): wait on the console input handle with a timeout, read key events and build the line in the CLI. Echo, Ctrl+Z, Ctrl+C and the C001-T-083 discard stay unchanged. A regression test types ahead, then ends input. Then the closing count. New time box about 2 working days plus about 1 day of CI. It stays free of unsafe code (C001-CON-16) and within C001-ADR-010, or comes back as an ADR change.
+  2. Watchdog on the read: cancel and re-issue a read that is pending with events waiting. Smaller, but it treats the symptom.
+  3. Stop and accept residual: D-052 stays open with this cause candidate, and test-windows-cli stays non-blocking. Plan touch-up.
+- **Sources:** impl-0049, C001-T-139, C001-T-083, C001-ADR-010, C001-CON-16, D-052, D-057
+- **Answer:** Rewrite Windows reader (Recommended)
+- **Extracted instructions:** none. New C001-T-139 step-3 time box of about 2 working days plus the closing count, recorded in the 20-plan touch-up. An ADR-010 deviation or any unsafe code goes back to P-01.
