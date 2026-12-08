@@ -636,6 +636,23 @@ Windows start of the runner: the Bash tool, the key helper and the session query
   (`sdk_cancel`), 57.0 ms (`cli_ctrl_c`) and 46.2 ms (`cli_terminate`). The `nfr` jobs of Linux and
   macOS in the same run are green.
 
+## C001-ADR-015 — Windows console line reader
+
+C001-T-139 step 3 (D-052; 3ee77fc, 287a7ac, 1c648ba, 0dbfa81) builds each line of a Windows console
+standard input from key events (`crates/oxigent-cli/src/terminal/windows.rs` › `ConsoleLines`, the
+editor in `terminal/line_editor.rs`).
+
+- **Calls of the pinned `crossterm_winapi` 0.9.1** (rule 10): `Handle::input_handle` (the
+  standard-input handle; a standard handle is not closed on drop), `Console::number_of_console_input_events`
+  (the console test of `ConsoleLines::open`, and the 10 ms poll), `Console::read_single_input_event`
+  (one event per call, only once one is waiting, so it never blocks and never reads past a line's
+  Enter). The echo goes to `CONOUT$` through `std::fs::OpenOptions`. The drain of C001-ADR-010
+  (`Handle::current_in_handle`, `Console::read_console_input`) is unchanged.
+- **No new crate, no new feature, no `unsafe` code.** `Cargo.toml` and `Cargo.lock` are unchanged
+  since 2334c95; `cargo tree -e features -i crossterm_winapi --target x86_64-pc-windows-msvc` lists
+  only its `default` feature, used by `oxigent-cli`. The console mode is never read for the reader
+  or changed.
+
 ## Spec questions raised during implementation (for C001-T-100)
 
 - **C001-IF-002 §1 vs C001-REQ-0118 (unknown fields).** §1 says unknown fields "are ignored";
