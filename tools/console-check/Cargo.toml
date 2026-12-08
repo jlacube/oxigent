@@ -1,0 +1,17 @@
+[package]
+name = "console-check"
+description = "Console probe, console-list reader and Git Bash wrapper of the Windows console checks (C001-ADR-014, C001-T-146); test tool, never published."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Own workspace: a test tool, not a member of the oxigent workspace (C001-ADR-014 rule 1).
+[workspace]
+
+# No dependency of any kind (C001-ADR-014 rule 2).
+[dependencies]
+
+[lints.rust]
+unsafe_code = "deny"
