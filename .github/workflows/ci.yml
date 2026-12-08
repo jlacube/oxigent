@@ -345,10 +345,18 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - run: cargo llvm-cov --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector --lcov --output-path lcov.info
-      - name: Per-crate line coverage (report only; gate from C001-T-095)
+        env:
+          # C001-TS-01055 (C001-T-095): the shared test helpers append the terminal reason of each
+          # result message they read to this file.
+          OXIGENT_TERMINAL_REASONS: ${{ github.workspace }}/terminal-reasons.txt
+      - name: Per-crate line coverage (gate, C001-T-095; C001-NFR-012, C001-DOD-027)
+        # Fails when one of the five library crates is below 80 % line coverage.
         run: |
-          python3 scripts/ci/coverage_by_crate.py lcov.info | tee coverage-by-crate.md
+          set -o pipefail
+          python3 scripts/ci/coverage_by_crate.py lcov.info --min 80 | tee coverage-by-crate.md
           cat coverage-by-crate.md >> "$GITHUB_STEP_SUMMARY"
+      - name: terminal-reasons (C001-TS-01055, C001-DOD-001)
+        run: python3 scripts/ci/terminal_reasons.py terminal-reasons.txt
       - uses: actions/upload-artifact@v4
         with:
           name: coverage
