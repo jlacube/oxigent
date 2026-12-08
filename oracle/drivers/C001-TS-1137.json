@@ -4,16 +4,41 @@
   "model": "claude-haiku-5-5",
   "fixture": "claude-md-comments",
   "prompt": "Reply with the single word: ok",
-  "sdk": {"setting_sources": ["project"], "max_turns": 1},
+  "sdk": {
+    "setting_sources": [
+      "project"
+    ],
+    "max_turns": 1
+  },
   "sdk_env": {},
-  "oracle_args": ["--max-turns", "1"],
+  "oracle_args": [
+    "--max-turns",
+    "1"
+  ],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
   "needed_tool_call": null,
   "retries": 0,
-  "decisions": {"*": "deny"},
-  "compare": ["subtype"],
-  "notes": "R's CLAUDE.md holds the six contents of C001-TS-1134 and the block comments of C001-TS-1118 and C001-TS-1119, separated by blank lines; the unclosed comment comes last so it cannot hide another case. Markers: GONE, KEPT-TAIL, INLINE-KEPT, CODE-KEPT, FENCE-KEPT, OPEN-KEPT, maintainer note, HIDDEN-1, HIDDEN-2, Line A, Line B, Keep me, Keep me too. Then: the parity notes record, for each marker, whether each side's project context (gateway record of the first request) holds it."
+  "decisions": {
+    "*": "deny"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "R's CLAUDE.md holds the six contents of C001-TS-1134 and the block comments of C001-TS-1118 and C001-TS-1119, separated by blank lines; the unclosed comment comes last so it cannot hide another case. Markers: GONE, KEPT-TAIL, INLINE-KEPT, CODE-KEPT, FENCE-KEPT, OPEN-KEPT, maintainer note, HIDDEN-1, HIDDEN-2, Line A, Line B, Keep me, Keep me too. Then: the parity notes record, for each marker, whether each side's project context (gateway record of the first request) holds it.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 20585,
+      "output": 4
+    },
+    "oracle": {
+      "input": 20585,
+      "output": 4
+    }
+  },
+  "expected_tokens_measured": true
 }

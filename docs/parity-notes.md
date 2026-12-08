@@ -72,6 +72,8 @@ outcome of an `@oracle` run. Status is `match` or `parity note`.
 | C001-REQ-0514 | Persistence through `CLAUDE_ENV_FILE` or a SessionStart hook | Not ported (hooks are RC-36) | parity note | CAP-05 requirements |
 | C001-REQ-0515 | The TypeScript SDK replaces the child environment with `env` (F-09) | Merged, as the Python SDK does; replacement through `empty_base_env` (C001-REQ-0517); `env` reaches tool subprocesses and the key helper, not the runtime's own configuration | parity note | CAP-05 requirements; C001-IF-001 §11 |
 | C001-REQ-0519 | A PowerShell tool, automatic on Windows without Git Bash (RC-16) | No PowerShell tool; a warning names the missing Git Bash | parity note | Q-winshell-01; later change |
+| C001-REQ-0504 (C001-TS-0509, `@oracle`) | Oracle run 48023554679 (2026-12-08, Claude Code 2.1.332, `claude-haiku-5-5`): the Bash call `sleep 610; echo late` with timeout 900000 is **blocked before it runs** ("Blocked: sleep 610 followed by: echo late. To wait for a condition, use Monitor …"); the run takes 4 s | The timeout is capped at the 600 000 ms maximum; the call ends with "Command timed out after 600000 ms."; the run takes 602 s | parity note | C001-T-108 operator run; report `oracle-20261208-090401.json` (artifact `oracle-run`) |
+| C001-REQ-0511 (C001-TS-0520, `@oracle`) | Oracle run 48023554679: `cd sub && exit 4` ends with exit code 4; the next call's `pwd` prints W (the repository copy), not W/sub | Same: exit code 4, then `pwd` prints W | match | C001-T-108 operator run |
 
 ## C001-CAP-06 — Web tools
 
@@ -86,6 +88,9 @@ outcome of an `@oracle` run. Status is `match` or `parity note`.
 | C001-REQ-0635 | Accepts and decodes gzip, deflate and brotli | A coded body is refused before it is read | parity note | C001-IF-012 §10; additive later |
 | C001-REQ-0624 | Interactive per-session search cap with hourly refill (RC-19) | 200 search calls per turn | parity note | CAP-06 requirements |
 | C001-REQ-0620 | Server-side web search tool version not stated for the SDK | `web_search_20250305`, which every model with web search accepts; `web_search_20260209` (dynamic filtering) only some models | parity note | C001-IF-014 §6 verify item, checked 2026-12-01; C001-T-065 |
+| C001-REQ-0605 (C001-TS-0615, `@oracle`) | Oracle run 48023554679, allow rule `WebFetch(domain:*.example.test)`: a WebFetch of `http://example.test/page` **asks** for approval (the approval probe logs it and denies) | Same: the call asks for approval (`Permission denied: Denied by the oracle approval probe.`); the wildcard does not match the apex domain on either side | match | C001-T-108 operator run; approval-probe logs |
+| C001-REQ-0618 (C001-TS-0637, `@oracle`) | Oracle run 48023554679, public URLs (SW-C-08) `https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf` (application/pdf) and `https://www.w3.org/assets/logos/w3c-2025-transitional/w3c-72x48.png` (image/png): both fetched and **summarised** from their raw bytes and metadata | Both refused: "Content type application/pdf is not supported." and "Content type image/png is not supported." | parity note | C001-T-108 operator run; the URLs answered 200 with these media types on 2026-12-08 (checked before the run) |
+| C001-REQ-0626 (C001-TS-0650, `@oracle`) | Oracle run 48023554679: the search request (the one carrying the `web_search` tool) uses `claude-haiku-5-5`, the query model | Same: the search request uses `claude-haiku-5-5` | match | C001-T-108 operator run; gateway records |
 
 ## C001-CAP-07 — Permissions
 
@@ -153,6 +158,7 @@ outcome of an `@oracle` run. Status is `match` or `parity note`.
 | C001-REQ-0919 | Two writers can lose messages (RC-30) | Typed session-in-use error | parity note | CAP-09 requirements: Difference: safer, by choice in this step |
 | C001-REQ-0926, C001-REQ-0927 | Spill location with persistence off not documented | Per-query temporary directory (`oxigent-spill-<16 hex>` under the system temporary directory), deleted at the end | parity note | CAP-09 requirements: Rust-specific |
 | — | Session helpers (`listSessions`, `getSessionMessages`, rename, tag, delete, archive), `SessionStore` (F-20, F-21) | Not in CHG-001 | parity note | CAP-09 requirements: Later (C001-DEC-005) |
+| C001-REQ-0909 (C001-TS-0939, `@oracle`) | Oracle run 48023554679: `-p --continue` in an empty directory with no earlier session **starts a new session** and answers (subtype `success`) | Same: the continue option with no earlier session starts a new session (subtype `success`); no error | match | C001-T-108 operator run |
 
 ## C001-CAP-10 — Context compaction
 
@@ -180,6 +186,8 @@ outcome of an `@oracle` run. Status is `match` or `parity note`.
 | C001-REQ-1107 | `CLAUDE.md` and `.claude/CLAUDE.md` in one directory (RC-31) | Both loaded, `CLAUDE.md` first | parity note | CAP-11 requirements: To be compared with the oracle by a differential test (C001-AS-01), not yet run |
 | C001-REQ-1109 | "Block-level HTML comments" stripped (RC-31); exact rule not documented | CommonMark-style block comment outside code blocks; inline and unterminated comments kept | parity note | CAP-11 requirements: To be compared with the oracle by a differential test (C001-AS-01), not yet run |
 | C001-REQ-1107 | TypeScript SDK loads all settings sources by default, so CLAUDE.md files load by default (F-24) | SDK loads no source by default, so no CLAUDE.md file loads unless the caller lists sources; the CLI app enables user, project and local | parity note | CAP-11 requirements: Difference (Q-settingsdefault-01) |
+| C001-REQ-1107 (C001-TS-1136, `@oracle`) | Oracle run 48023554679: the first request's project context holds `ROOT-RULE` (CLAUDE.md) and then `DOT-RULE` (.claude/CLAUDE.md) | Same: both, in the same order | match | C001-T-108 operator run; gateway record of each side's first request |
+| C001-REQ-1109 (C001-TS-1137, `@oracle`) | Oracle run 48023554679: removes the one-line and the 4-line block comments (`maintainer note`, `HIDDEN-1`, `HIDDEN-2` absent) and the comment before `KEPT-TAIL`; **keeps the comment indented by 3 spaces** (`   <!-- GONE -->`); keeps `INLINE-KEPT`, `CODE-KEPT`, `FENCE-KEPT` and `OPEN-KEPT` | Same, except that the comment indented by 3 spaces **is removed** (as C001-TS-1134 requires) | parity note | C001-T-108 operator run; gateway record of each side's first request |
 
 ## C001-CAP-12 — CLI app
 

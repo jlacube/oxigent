@@ -4,16 +4,41 @@
   "model": "claude-haiku-5-5",
   "fixture": "claude-md-pair",
   "prompt": "Reply with the single word: ok",
-  "sdk": {"setting_sources": ["project"], "max_turns": 1},
+  "sdk": {
+    "setting_sources": [
+      "project"
+    ],
+    "max_turns": 1
+  },
   "sdk_env": {},
-  "oracle_args": ["--max-turns", "1"],
+  "oracle_args": [
+    "--max-turns",
+    "1"
+  ],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
   "needed_tool_call": null,
   "retries": 0,
-  "decisions": {"*": "deny"},
-  "compare": ["subtype"],
-  "notes": "R is the fixture copy: CLAUDE.md holds ROOT-RULE and .claude/CLAUDE.md holds DOT-RULE, no other project-context file. The project source is enabled on both sides (SDK setting_sources [project]; Claude Code loads project memory by default). Then: the parity notes record, for each side, whether the first model request's project context holds ROOT-RULE and DOT-RULE and in which order (gateway record of the first request)."
+  "decisions": {
+    "*": "deny"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "R is the fixture copy: CLAUDE.md holds ROOT-RULE and .claude/CLAUDE.md holds DOT-RULE, no other project-context file. The project source is enabled on both sides (SDK setting_sources [project]; Claude Code loads project memory by default). Then: the parity notes record, for each side, whether the first model request's project context holds ROOT-RULE and DOT-RULE and in which order (gateway record of the first request).",
+  "expected_tokens": {
+    "sdk": {
+      "input": 20513,
+      "output": 4
+    },
+    "oracle": {
+      "input": 20513,
+      "output": 4
+    }
+  },
+  "expected_tokens_measured": true
 }

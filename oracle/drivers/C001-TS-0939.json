@@ -4,16 +4,40 @@
   "model": "claude-haiku-5-5",
   "fixture": null,
   "prompt": "hello",
-  "sdk": {"continue_session": true, "max_turns": 1},
+  "sdk": {
+    "continue_session": true,
+    "max_turns": 1
+  },
   "sdk_env": {},
-  "oracle_args": ["--continue", "--max-turns", "1"],
+  "oracle_args": [
+    "--continue",
+    "--max-turns",
+    "1"
+  ],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
   "needed_tool_call": null,
   "retries": 0,
-  "decisions": {"*": "deny"},
-  "compare": ["subtype"],
-  "notes": "D is the empty fresh copy; each side has its own fresh storage and home, so neither has a session for D. Then: the parity notes record, for each, whether a new session was started (a result message) or the run failed (the SDK's error line, Claude Code's exit and output), and the error text if it failed. A failed side sends no request, so its cost is 0."
+  "decisions": {
+    "*": "deny"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "D is the empty fresh copy; each side has its own fresh storage and home, so neither has a session for D. Then: the parity notes record, for each, whether a new session was started (a result message) or the run failed (the SDK's error line, Claude Code's exit and output), and the error text if it failed. A failed side sends no request, so its cost is 0.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 20201,
+      "output": 68
+    },
+    "oracle": {
+      "input": 20201,
+      "output": 68
+    }
+  },
+  "expected_tokens_measured": true
 }

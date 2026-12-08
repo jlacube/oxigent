@@ -4,16 +4,43 @@
   "model": "claude-haiku-5-5",
   "fixture": null,
   "prompt": "Use the WebFetch tool to fetch http://example.test/page with the prompt \"Summarise\". Then report what happened.",
-  "sdk": {"allowed_tools": ["WebFetch(domain:*.example.test)"]},
+  "sdk": {
+    "allowed_tools": [
+      "WebFetch(domain:*.example.test)"
+    ]
+  },
   "sdk_env": {},
-  "oracle_args": ["--allowedTools", "WebFetch(domain:*.example.test)"],
+  "oracle_args": [
+    "--allowedTools",
+    "WebFetch(domain:*.example.test)"
+  ],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
-  "needed_tool_call": {"name": "WebFetch", "input_contains": "example.test/page"},
+  "needed_tool_call": {
+    "name": "WebFetch",
+    "input_contains": "example.test/page"
+  },
   "retries": 2,
-  "decisions": {"*": "deny"},
-  "compare": ["subtype"],
-  "notes": "Both sides hold the allow rule WebFetch(domain:*.example.test). Then: the parity notes record whether each one asked for approval, from the approval-probe logs (an entry for WebFetch means it asked; the probe then denies). example.test does not resolve, so an allowed fetch fails; that failure is not the outcome."
+  "decisions": {
+    "*": "deny"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "Both sides hold the allow rule WebFetch(domain:*.example.test). Then: the parity notes record whether each one asked for approval, from the approval-probe logs (an entry for WebFetch means it asked; the probe then denies). example.test does not resolve, so an allowed fetch fails; that failure is not the outcome.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 61673,
+      "output": 398
+    },
+    "oracle": {
+      "input": 61673,
+      "output": 398
+    }
+  },
+  "expected_tokens_measured": true
 }

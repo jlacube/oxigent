@@ -8,12 +8,32 @@
   "sdk_env": {},
   "oracle_args": [],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
-  "needed_tool_call": {"name": "WebSearch", "input_contains": "Rust"},
+  "needed_tool_call": {
+    "name": "WebSearch",
+    "input_contains": "Rust"
+  },
   "retries": 2,
-  "decisions": {"*": "allow"},
-  "compare": ["subtype"],
-  "notes": "Both sides run with the same query model (the driver's model). Then: the parity notes record the model of each side's search request, from the gateway records (the request whose body carries the web_search tool). A web search is billed per search in addition to tokens."
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "Both sides run with the same query model (the driver's model). Then: the parity notes record the model of each side's search request, from the gateway records (the request whose body carries the web_search tool). A web search is billed per search in addition to tokens.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 65523,
+      "output": 1547
+    },
+    "oracle": {
+      "input": 65523,
+      "output": 1547
+    }
+  },
+  "expected_tokens_measured": true
 }
