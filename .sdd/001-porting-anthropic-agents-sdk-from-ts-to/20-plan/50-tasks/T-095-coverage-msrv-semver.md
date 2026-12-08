@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-076, C001-T-088, C001-T-093, C001-T-094]
 implements: [C001-NFR-010, C001-NFR-012, C001-NFR-014, C001-REQ-0122]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01042, C001-TS-01043, C001-TS-01055]
 components: [C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-COMP-011, C001-COMP-014]
 risk_refs: [C001-RISK-022]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 5893f66, completed_at: 2026-12-08, notes: "commits 3af3467 453a741 5893f66; done run ci 48004081626 / 1 on 0df5ca6 all green (coverage gate >=80 % per library crate; terminal-reasons: 10824 results all within the nine; semver step 208 pass 71 skip, no semver update required, both crates; msrv ran the compile-fail cases of downstream_compat and facade, test legs skip them with a notice captured by libtest); coverage-doctests dispatch 48005875287 / 1 with doc tests: oxigent 89.6, core 92.2, model 97.4, protocol 97.3, tools 89.5 %; msrv_equality 2026-12-08 equal (stable 1.100.1, 1.98); CI tools in docs/dependencies.md" }
 ---
 
 # C001-T-095 — Coverage gate, MSRV and semver-check evidence
