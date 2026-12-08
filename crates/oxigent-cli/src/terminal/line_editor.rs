@@ -117,9 +117,12 @@ impl LineEditor {
                 self.end = true;
                 let _ = echo.write_all(b"^Z");
             }
-            // No character (modifiers, arrows, function keys) or another control character.
+            // No character (modifiers, arrows, function keys) or another C0 control character.
             0 => {}
             unit if unit < 0x20 && unit != u16::from(b'\t') => {}
+            // DEL and the C1 range: never added or echoed, so no raw C1 control such as U+009B
+            // reaches a VT console (C001-IF-004, cnd-0044).
+            0x7F..=0x9F => {}
             unit => self.push(unit, echo),
         }
     }
@@ -255,6 +258,21 @@ mod tests {
             type_text(&mut editor, "a\tb\r", &mut echo),
             Step::Line("a\tb".to_owned())
         );
+    }
+
+    #[test]
+    fn line_editor_del_and_c1_controls_add_nothing_and_are_not_echoed() {
+        let mut editor = LineEditor::default();
+        let mut echo = Vec::new();
+        for unit in [0x7F, 0x80, 0x9B, 0x9F] {
+            editor.key(Key::press(0x41, unit), &mut echo);
+        }
+        // U+00A0, right after the C1 range, is a character.
+        assert_eq!(
+            type_text(&mut editor, "a\u{a0}\r", &mut echo),
+            Step::Line("a\u{a0}".to_owned())
+        );
+        assert_eq!(echo, "a\u{a0}\r\n".as_bytes());
     }
 
     #[test]
