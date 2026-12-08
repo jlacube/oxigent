@@ -1,0 +1,15 @@
+{
+  "id": "ev00-selftest",
+  "title": "Runner self-test: write the greeting of hello.txt into done.txt",
+  "counted": false,
+  "model": "claude-haiku-5-5",
+  "prompt": "Read hello.txt and write its greeting, the single word it holds, into a new file named done.txt. Nothing else.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {"input": 100000, "output": 8000},
+    "oracle": {"input": 100000, "output": 8000}
+  },
+  "expected_tokens_measured": false
+}

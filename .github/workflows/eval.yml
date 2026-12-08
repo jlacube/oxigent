@@ -1,0 +1,66 @@
+# Opt-in evaluation suite of C001-NFR-016 (C001-T-097; C001-TC-100). Manual dispatch only, before
+# each prompt-changing milestone and before the implementation gate. The runs bill the
+# ANTHROPIC_API_KEY secret under the shared 80 USD ceiling of every C001-M-07 real-API run
+# (oracle/spend-ledger.md; the runner estimates each run first and stops at the ceiling with a
+# partial report). The updated ledger, the scenarios' measured token counts and the reports are
+# uploaded as the `eval-run` artifact; the operator commits the ledger rows after the run.
+name: eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "Runner arguments: scenario IDs, --all or --dry-run"
+        required: true
+        default: "--dry-run ev00-selftest"
+
+permissions:
+  contents: read
+
+concurrency:
+  # One real-API run at a time across the oracle and the eval suite: both read the same ledger.
+  group: oracle
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CLAUDE_CODE_VERSION: "2.1.332"
+
+jobs:
+  eval:
+    name: eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pinned Claude Code (SW-C-03)
+        run: |
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude --version
+      - name: Build the oxigent binary
+        run: cargo build --release -p oxigent-cli
+      - name: Harness self-tests (no API)
+        run: python3 -m unittest discover -s eval/tests -v
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_ARGS: ${{ inputs.args }}
+        # The arguments come from the dispatch input through the environment, never inlined.
+        run: |
+          read -r -a args <<< "$EVAL_ARGS"
+          eval/run.sh "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-run
+          path: |
+            oracle/spend-ledger.md
+            eval/scenarios/*/scenario.json
+            target/eval-reports/
+          if-no-files-found: ignore
