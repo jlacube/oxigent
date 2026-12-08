@@ -123,19 +123,36 @@ questions log):
 - **Linux and macOS:** the reader's queued lines and buffered bytes are dropped, then the
   terminal's input queue is flushed (`tcflush` with `TCIFLUSH` on standard input), which also
   removes a partial line held by the line discipline.
-- **Windows console:** while a turn runs, the stdin reader keeps no cooked console read pending,
-  so a line typed during the turn stays in the console input buffer; when the turn ends without a
-  prompt, those lines are read one by one and handled as queued entries (C001-REQ-1243). Before a
-  prompt, the buffer is drained at event level: console input records are read from `CONIN$`
-  until none is pending, and each Enter key-down among them counts as one discarded line for
-  ERR-CLI-009. The drain also removes a partial line typed while no read was pending (C001-T-003
-  probe under a pseudo console, `docs/dependencies.md`).
+- **Windows console:** while a turn runs, the stdin reader reads no console input (see "Line
+  reading on a Windows console" below), so a line typed during the turn stays in the console input
+  buffer; when the turn ends without a prompt, those lines are read one by one and handled as
+  queued entries (C001-REQ-1243). Before a prompt, the input the reader has already read past the
+  end of its last line is dropped, and the buffer is drained at event level: console input records
+  are read from `CONIN$` until none is pending. Each complete line among the dropped input, and
+  each Enter key-down among the drained records, counts as one discarded line for ERR-CLI-009. The
+  drain also removes a partial line typed while no read was pending (C001-T-003 probe under a
+  pseudo console, `docs/dependencies.md`).
 - **Best effort:** the terminal flush or drain can fail, for example under Git Bash's mintty
   without a pseudo console, where standard input is an MSYS pseudo terminal and every console call
   fails. The app then still drops its own queued lines and buffered bytes, writes the ERR-CLI-009
   notice for them, and shows the prompt: a failed flush neither fails nor skips the prompt. A
   partial line held by the pseudo-terminal layer can survive into the prompt's answer (residual
   risk, architecture.md §6.1).
+
+**Line reading on a Windows console** (Q-d052fix-01 and Q-adr010-01, answered by P-01 in Round 34
+of the 20-plan questions log). The console's own line editing is not used. The reader reads key
+events from the console input buffer through the standard-input handle, only while the
+conversation or a prompt waits for a line, and builds the line itself:
+
+- it echoes each character it adds to the line to the console screen buffer (`CONOUT$`), never to
+  standard output or standard error, so the stream rules of "Output" stay as they are;
+- Backspace removes the last character of the line, and Enter ends the line;
+- a line whose first character is Ctrl+Z (U+001A) is the end of input once Enter follows;
+- the console's editing keys and history (arrow keys, Esc, F7, Insert) are not offered;
+- the console mode stays unchanged, so Ctrl+C stays an interrupt (see "Signals").
+
+When the console calls on standard input fail, because standard input is no console (Git Bash's
+mintty without a pseudo console), the reader reads standard input as text, one line per request.
 
 **Permission handler** (C001-REQ-1214 to C001-REQ-1217, C001-REQ-1233, C001-REQ-1246). With a
 terminal attached, it discards typed-ahead input (above) and writes to standard error, in this
