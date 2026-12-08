@@ -7,6 +7,10 @@
 //!
 //! - `prompt`, `model`, `cwd`, `storage_dir`;
 //! - `allowed_tools` (optional), `max_turns` (optional);
+//! - optional, from C001-T-107: `key_helper` (the key-helper command), `thinking_budget` (thinking
+//!   enabled with that budget), `settings` (a settings JSON object, for example
+//!   `{"autoCompactWindow": 100000}`) and `custom_tools` (a list of `{name, description,
+//!   input_schema}`, each an echo tool whose result is its input as JSON text);
 //! - `probe_log`: the approval-probe log file; `decisions`: tool name to `"allow"` or `"deny"`,
 //!   with `"*"` as the default (`allow` when unset).
 //!
@@ -50,6 +54,28 @@ async fn main() {
     }
     if let Some(turns) = request["max_turns"].as_u64() {
         builder = builder.max_turns(u32::try_from(turns).expect("max_turns"));
+    }
+    // C001-T-107 fields (all optional).
+    if let Some(helper) = text("key_helper") {
+        builder = builder.key_helper(helper);
+    }
+    if let Some(budget) = request["thinking_budget"].as_u64() {
+        builder = builder.thinking(oxigent::Thinking::Enabled {
+            budget_tokens: u32::try_from(budget).expect("thinking_budget"),
+        });
+    }
+    if let Some(settings) = request["settings"].as_object() {
+        builder = builder.settings_json(Value::Object(settings.clone()).to_string());
+    }
+    for spec in request["custom_tools"].as_array().into_iter().flatten() {
+        // An echo tool: its result is its input as JSON text (C001-TS-02070, C001-TS-03046).
+        let echo = oxigent::tool(
+            spec["name"].as_str().expect("custom tool name"),
+            spec["description"].as_str().unwrap_or("Echoes its input."),
+            spec["input_schema"].clone(),
+            |input: Value, _ctx| async move { Ok(oxigent::ToolOutput::text(input.to_string())) },
+        );
+        builder = builder.custom_tool(echo);
     }
     let builder = builder.can_use_tool(move |req: PermissionRequest| {
         let decisions = Arc::clone(&decisions);

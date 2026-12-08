@@ -183,6 +183,10 @@ def fresh_copy(driver: dict[str, Any], work: Path, side: str) -> Path:
 
 def side_env(driver: dict[str, Any], base_url: str, home: Path) -> dict[str, str]:
     env = dict(os.environ)
+    # C001-T-107 (SW-C-06, C001-TS-02016): a key-helper driver removes the key variables on both
+    # sides; its helper prints ORACLE_HELPER_KEY, a copy of the key that no file or log holds.
+    if driver.get("helper_key") and driver["gateway"] == "forward":
+        env["ORACLE_HELPER_KEY"] = os.environ.get("ANTHROPIC_API_KEY", "")
     for name in driver["env_remove"]:
         env.pop(name, None)
     for name in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
@@ -226,10 +230,15 @@ def run_oracle(driver: dict[str, Any], claude: str, repo: Path, work: Path, env:
     for name, value in driver.get("oracle_env", {}).items():
         env[name] = value
     mcp = work / "oracle" / "mcp.json"
-    mcp.write_text(json.dumps({"mcpServers": {"probe": {
+    servers: dict[str, Any] = {"probe": {
         "command": sys.executable, "args": [str(HERE / "approval_probe.py")], "env": {
             "ORACLE_PROBE_LOG": env["ORACLE_PROBE_LOG"],
-            "ORACLE_PROBE_DECISIONS": env["ORACLE_PROBE_DECISIONS"]}}}}), encoding="utf-8")
+            "ORACLE_PROBE_DECISIONS": env["ORACLE_PROBE_DECISIONS"]}}}
+    # C001-T-107 (SW-C-07): extra MCP servers of the oracle side, as {name: script under oracle/};
+    # each runs with this Python, for example the `echo` fixture of C001-TS-02070.
+    for name, script in driver.get("oracle_mcp_servers", {}).items():
+        servers[name] = {"command": sys.executable, "args": [str(HERE / script)]}
+    mcp.write_text(json.dumps({"mcpServers": servers}), encoding="utf-8")
     args = [claude, "-p", driver["prompt"], "--model", driver["model"],
             "--output-format", "stream-json", "--verbose",
             "--mcp-config", str(mcp), "--strict-mcp-config",
@@ -263,7 +272,10 @@ def has_call(msgs: list[dict[str, Any]], needed: dict[str, Any] | None) -> bool:
             continue
         content = (m.get("message") or {}).get("content") or m.get("content") or []
         for block in content if isinstance(content, list) else []:
-            if block.get("type") == "tool_use" and block.get("name") == needed["name"]:
+            name = str(block.get("name", ""))
+            # An MCP tool of the oracle side is named mcp__<server>__<tool> (C001-T-107, SW-C-07).
+            if block.get("type") == "tool_use" and (
+                    name == needed["name"] or name.endswith("__" + needed["name"])):
                 text = json.dumps(block.get("input", {}))
                 if needed.get("input_contains", "") in text:
                     return True
@@ -319,7 +331,7 @@ def dispatch_side(side: str, driver: dict[str, Any], ctx: dict[str, Any], attemp
         if not decision.allowed:
             raise CeilingReached(decision.line())
     if ctx["dry_run"]:
-        return [], (0, 0), 0.0, [], None
+        return [], (0, 0), 0.0, [], None, {}
     work = ctx["work"] / f"{driver['scenario']}-{side}-{attempt}"
     work.mkdir(parents=True)
     repo = fresh_copy(driver, work, side)
@@ -337,6 +349,11 @@ def dispatch_side(side: str, driver: dict[str, Any], ctx: dict[str, Any], attemp
         records = gateway.records()
     (work / "stdout.jsonl").write_text(run.stdout, encoding="utf-8")
     (work / "stderr.txt").write_text(run.stderr, encoding="utf-8")
+    # C001-T-107 (C001-TS-0459): the content each side left in the listed files of its copy.
+    collected = {}
+    for rel in driver.get("collect_files", []):
+        path = repo / rel
+        collected[rel] = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
     msgs = messages(run.stdout)
     tokens = usage_of(records)
     result = result_of(msgs) or {}
@@ -346,7 +363,7 @@ def dispatch_side(side: str, driver: dict[str, Any], ctx: dict[str, Any], attemp
     if driver["gateway"] == "forward":
         budget.append("oracle", driver["scenario"], side, driver["model"], tokens[0], tokens[1],
                       spent, ctx["ledger"])
-    return msgs, tokens, spent, records, record
+    return msgs, tokens, spent, records, record, collected
 
 
 def run_driver(driver: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
@@ -354,14 +371,18 @@ def run_driver(driver: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
                                "gateway": driver["gateway"], "sides": {}}
     finals: dict[str, dict[str, Any]] = {}
     measured: dict[str, tuple[int, int]] = {}
-    for side in SIDES:
+    # C001-T-107 (C001-TS-03046): a driver may run a subset of the sides.
+    sides = [s for s in SIDES if s in driver.get("sides", SIDES)]
+    for side in sides:
         reached = False
         for attempt in range(1, driver["retries"] + 2):
-            msgs, tokens, spent, records, record = dispatch_side(side, driver, ctx, attempt)
+            msgs, tokens, spent, records, record, collected = dispatch_side(side, driver, ctx, attempt)
             measured[side] = tokens
-            outcome["sides"].setdefault(side, []).append(
-                {"attempt": attempt, "tokens": tokens, "cost_usd": round(spent, 6),
-                 "gateway_record": str(record) if record else None})
+            entry = {"attempt": attempt, "tokens": tokens, "cost_usd": round(spent, 6),
+                     "gateway_record": str(record) if record else None}
+            if collected:
+                entry["files"] = collected
+            outcome["sides"].setdefault(side, []).append(entry)
             # 1. Forwarding checks of the rewrite mode: a miss is a harness failure (CR-93).
             faults = forwarding_faults(records, driver.get("max_tokens_cap"))
             if faults:
@@ -385,10 +406,15 @@ def run_driver(driver: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     if ctx["dry_run"]:
         outcome["outcome"] = "dry run"
         return outcome
-    differences = compare(driver, finals["sdk"], finals["oracle"])
-    outcome["results"] = {side: {k: finals[side].get(k) for k in driver["compare"]} for side in SIDES}
-    outcome["outcome"] = "match" if not differences else "parity note"
-    outcome["differences"] = differences
+    outcome["results"] = {side: {k: finals[side].get(k) for k in driver["compare"]} for side in sides}
+    if "oracle" not in sides:
+        # SW-C-07: the SDK's real-API outcome alone, recorded as having no oracle counterpart.
+        outcome["outcome"] = "no oracle counterpart"
+        outcome["differences"] = []
+    else:
+        differences = compare(driver, finals["sdk"], finals["oracle"])
+        outcome["outcome"] = "match" if not differences else "parity note"
+        outcome["differences"] = differences
     if driver["gateway"] == "forward" and not driver.get("expected_tokens_measured"):
         # CR-81: the first dispatch replaces the seeded default with the larger side's counts.
         big_in = max(t[0] for t in measured.values())

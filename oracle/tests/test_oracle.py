@@ -102,7 +102,11 @@ class BudgetTest(unittest.TestCase):
     def test_a_dry_run_just_below_the_ceiling_stops_and_writes_a_partial_report(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Path(tmp) / "ledger.md"
-            budget.append("eval", "earlier runs", "both", "claude-haiku-5-5", 0, 0, 79.99, ledger)
+            # Just below the ceiling by half of one side's estimate, whatever the driver's expected
+            # tokens are (seeded, or measured after its first run; CR-81).
+            side = budget.estimate(runner.load_driver("C001-TS-01015"), ["sdk"])
+            row = round(80.0 - side / 2, 4)
+            budget.append("eval", "earlier runs", "both", "claude-haiku-5-5", 0, 0, row, ledger)
             before = sorted(runner.REPORTS.glob("oracle-partial-dry-run-*.json")) \
                 if runner.REPORTS.exists() else []
             code = runner.main(["--dry-run", "--ledger", str(ledger), "C001-TS-01015"])
@@ -113,10 +117,10 @@ class BudgetTest(unittest.TestCase):
             report = json.loads(new[0].read_text(encoding="utf-8"))
             self.assertTrue(report["partial"])
             self.assertEqual(report["not_run"], ["C001-TS-01015"])
-            self.assertAlmostEqual(report["spent_usd"], 79.99)
+            self.assertAlmostEqual(report["spent_usd"], row, places=4)
             self.assertIn("over the ceiling", report["stopped_by"])
             # Nothing was dispatched: the ledger holds only the earlier row.
-            self.assertAlmostEqual(budget.spent(ledger), 79.99)
+            self.assertAlmostEqual(budget.spent(ledger), row, places=4)
 
 
 class ApprovalProbeTest(unittest.TestCase):
