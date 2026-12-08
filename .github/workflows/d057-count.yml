@@ -8,7 +8,8 @@
 # re-run of all jobs of such a run (same commit). Removed in the restoring commit of step 4.
 # Count of 2026-12-08 after step 3 (cnd-0047): the count commit holds the Windows console reader
 # of D-052 (3ee77fc, 287a7ac, 1c648ba, 0dbfa81), the D-062 commit 51ba18b and the step-3 end
-# commit 6654bd3.
+# commit 6654bd3. Attempt 1 on 1de4b5e (48092479787) was reset by D-063; the count restarts from 0
+# on this new count commit, which adds the test fixes of D-063 (a65c371) and D-064 (c32a32a).
 name: d057-count
 
 on:
