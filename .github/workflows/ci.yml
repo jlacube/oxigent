@@ -286,6 +286,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector
       - run: cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector
+        env:
+          # C001-T-095 (SW-B-20, CR-76): the compile-fail cases of downstream_compat.rs and
+          # facade.rs compare compiler output pinned to this toolchain, so they run here only.
+          OXIGENT_PINNED_TOOLCHAIN: "1"
 
   deny:
     name: deny
@@ -364,6 +368,35 @@ jobs:
             lcov.info
             coverage-by-crate.md
 
+  coverage-doctests:
+    name: coverage-doctests
+    # C001-T-095 (SW-B-23, CR-80): cargo llvm-cov counts doc tests only on nightly. The per-crate
+    # figure with doc tests (C001-NFR-012 Metric) is reported; the pull-request gate keeps the
+    # stable figure of the coverage job, the stricter one.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-11-28
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: cargo +nightly-2026-11-28 llvm-cov --workspace --features oxigent-model/mock,oxigent-model/test-connector --doctests --lcov --output-path lcov-doctests.info
+      - name: Per-crate line coverage with doc tests (report)
+        run: |
+          python3 scripts/ci/coverage_by_crate.py lcov-doctests.info | tee coverage-doctests-by-crate.md
+          cat coverage-doctests-by-crate.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-doctests
+          path: |
+            lcov-doctests.info
+            coverage-doctests-by-crate.md
+
   metadata:
     name: metadata
     if: github.event_name != 'schedule'
@@ -399,6 +432,17 @@ jobs:
           fi
           cargo install cargo-semver-checks --locked
           cargo semver-checks -p oxigent -p oxigent-protocol
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          # The rustdoc JSON toolchain of the semver step (SW-B-19), the doc job's nightly.
+          toolchain: nightly-2026-11-28
+      - name: Install cargo-semver-checks (pinned, reads the rustdoc JSON format of that nightly)
+        run: cargo +stable install cargo-semver-checks --version 0.52.0 --locked
+      - name: C001-TS-01042 semver step (downstream_compat, C001-T-095)
+        # Rustdoc JSON of the normal and the cfg(oxigent_semver_probe) build of oxigent-protocol
+        # and oxigent; the pinned cargo-semver-checks with --release-type minor expects no
+        # failure. The compile-fail cases print their skip notice here (msrv job only).
+        run: cargo +stable test -p oxigent-it --test downstream_compat -- --nocapture
 
   doc:
     name: doc

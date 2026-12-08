@@ -342,10 +342,19 @@ async fn facade_build_validation_of_the_option_checks() {
     assert_eq!(code(b().custom_tool(echo).build()), "ERR-CFG-006");
 }
 
-/// C001-TS-01096: the compile-fail suite (expected compiler output pinned on Linux).
+/// C001-TS-01096: the compile-fail suite (expected compiler output pinned on Linux). The output
+/// matches one compiler version, so it runs only when `OXIGENT_PINNED_TOOLCHAIN` is set: in the
+/// `msrv` job, on the declared `rust-version` (C001-T-095; CR-76).
 #[cfg(target_os = "linux")]
 #[test]
 fn ts_01096_a_wrongly_typed_value_does_not_compile() {
+    if std::env::var_os("OXIGENT_PINNED_TOOLCHAIN").is_none() {
+        println!(
+            "notice: compile-fail cases of C001-TS-01096 skipped: they run on the declared \
+             rust-version with OXIGENT_PINNED_TOOLCHAIN set (the msrv job)"
+        );
+        return;
+    }
     let cases = trybuild::TestCases::new();
     cases.compile_fail("tests/ui/*.rs");
 }

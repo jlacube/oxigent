@@ -601,6 +601,16 @@ advisories are checked by `cargo deny check` on every pull request.
 | `process-wrap` 11.0.0 (C001-ADR-003 pin), feature `creation-flags` added | C001-T-146 | `oxigent-core` | C001-ADR-013 rule 2: the `CreationFlags(CREATE_NO_WINDOW)` wrapper of the runner's Windows starts (D-057). No new third-party crate and no new `windows` feature (section "C001-ADR-013" below); `Cargo.lock` unchanged |
 | console-check helper program, no dependency | C001-T-146 | `tools/console-check/` (own workspace, test tool, not shipped) | C001-ADR-014: the console probe, the console-list reader and the Git Bash wrapper of the console checks (C001-TC-124). One foreign declaration, `GetConsoleProcessList` (kernel32), in its one `#[allow(unsafe_code)]` module; the package denies `unsafe_code` elsewhere. Built by `cargo build --locked --release --manifest-path tools/console-check/Cargo.toml --target-dir target/console-check` from the repository root (the Windows step of the `test` job and `crates/oxigent-it/src/console.rs`). CI: `cargo deny --manifest-path tools/console-check/Cargo.toml --config deny.toml check licenses bans advisories sources` in `deny` (cargo-deny 0.22: both options are top-level, before `check`), `cargo fmt --check --manifest-path tools/console-check/Cargo.toml` in `fmt`, `cargo clippy --locked --manifest-path tools/console-check/Cargo.toml --target x86_64-pc-windows-msvc -- -D warnings` in `clippy` |
 
+## CI tools (C001-T-095)
+
+Tools that CI installs, not crates of the workspace (SW-B-19, SW-B-23, plan critic CR-80):
+
+| Tool | Version | Job | Purpose |
+|---|---|---|---|
+| Rust toolchain `nightly-2026-11-28` | pinned | `doc`, `semver`, `coverage-doctests` | Rustdoc JSON (format version 61) for the signature sheets and the semver step of C001-TS-01042; doc-test coverage, which `cargo llvm-cov --doctests` counts on nightly only |
+| `llvm-tools-preview` of `nightly-2026-11-28` | the toolchain's | `coverage-doctests` | Coverage instrumentation of that nightly, with the features of the `coverage` job (`oxigent-model/mock,oxigent-model/test-connector`) |
+| `cargo-semver-checks` | 0.52.0 (`cargo install --version 0.52.0 --locked`) | `semver` | Reads rustdoc JSON format version 61 of `nightly-2026-11-28`; compares the normal and the `cfg(oxigent_semver_probe)` builds of `oxigent-protocol` and `oxigent` with `--release-type minor` |
+
 ## C001-ADR-013 — Windows console of runner starts
 
 C001-T-146 registers `process-wrap`'s `CreationFlags(CREATE_NO_WINDOW)` (`0x0800_0000`, a private
