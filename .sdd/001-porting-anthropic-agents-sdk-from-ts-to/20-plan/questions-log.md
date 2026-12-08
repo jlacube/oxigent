@@ -736,3 +736,30 @@ Plan critic re-review of the D-057 revision (CR-116).
 - **Sources:** CR-116, Q-winconsole-02, C001-T-139, d052-repro 47854825460 / 1
 - **Answer:** Full step, like the repro (Recommended)
 - **Extracted instructions:** none
+
+## Round 32 — 2026-12-08
+
+Implementer question (mailbox impl-0030).
+
+### Q-t145retry-01 — During the 401/403 rerun, RetryState::step (oxigent-model/src/retry.rs) drops the in-flight attempt when the token fires, cutting short the runner's wait for the helper's tree (TS-02102, TS-02103 fail on Linux and macOS). May the fix be made under T-145?
+- **Blocking:** yes · **Material:** no
+- **Options:**
+  1. Allow under T-145 (Recommended): on cancel, await the attempt (it already ends on the token) instead of dropping it, then record ModelFailure::Cancelled. About 6 lines, no public API change; added as a T-145 Targets row.
+  2. Separate rerun task: the rerun runs as a spawned task the session waits for. Needs a new seam and a new plan task.
+- **Sources:** impl-0030, C001-T-145, C001-REQ-0243, C001-TS-02102, C001-TS-02103, ci 47937266020
+- **Answer:** Allow under T-145 (Recommended)
+- **Extracted instructions:** P-01's next message, verbatim: "you get permanent approval for things related to fixing issues like this one. escalate to me only for deviation to the plan/spec etc or when you don't really have a good recommendation". Recorded as the standing approval in `.sdd/_mailbox/CHG-001/PROTOCOL.md` ("Who decides what"). Gates and waivers stay with P-01.
+
+## Round 33 — 2026-12-08
+
+C001-T-139 stop rule after the step-2 return (mailbox impl-0038).
+
+### Q-d052stop-02 — T-139 hit its stop rule with no named cause. Since the D-057 fix: 1 hang in 50 Windows jobs under load (2 in 50 before; not significant). TS-1234 runs no Git Bash before its prompt. How should we go on?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. One more day of repro (Recommended): a new T-139 time box of 1 working day. The reproduction with the extended diagnostic runs until a hang gives a reading at the lost read. test-windows-cli stays non-blocking meanwhile, and ready tasks (T-095, T-098, T-096) go on in parallel.
+  2. Accept the residual: stop the search. test-windows-cli stays non-blocking for this release, D-052 is recorded as a known Windows test-harness hang, and C001-DOD-030 is evidenced without it. Needs a plan touch-up at G3.
+  3. Also move `cmd /C ver` off the console: a spec change (a fourth start), then re-run the count. Speculative.
+- **Sources:** impl-0036, impl-0037, impl-0038, C001-T-139, D-052, D-057, C001-T-146
+- **Answer:** One more day of repro (Recommended)
+- **Extracted instructions:** none. This is a new time box for C001-T-139 (8 h of implementer time, CI waits included), recorded in the next 20-plan touch-up.
