@@ -34,23 +34,35 @@ class NormaliseTest(unittest.TestCase):
 
 
 class ProofTest(unittest.TestCase):
-    """The proof rule (eval/FORMAT.md): every check that compares model-written text passes each
-    solved variant in proof/ and fails each wrong answer."""
+    """The proof rule (eval/FORMAT.md) through eval/selftest.py: every check fails its unsolved
+    snapshot, passes each solved variant in proof/ and fails each wrong answer; a text check has at
+    least 3 solved variants and 1 wrong answer."""
 
-    def test_every_check_passes_its_solved_variants_and_fails_its_wrong_answers(self) -> None:
-        checked = 0
-        for proof in sorted((EVAL / "scenarios").glob("*/proof")):
-            scenario = json.loads((proof.parent / "scenario.json").read_text(encoding="utf-8"))
-            solved = sorted(proof.glob("solved-*"))
-            wrong = sorted(proof.glob("wrong-*"))
-            self.assertGreaterEqual(len(solved), 3, proof)
-            self.assertGreaterEqual(len(wrong), 1, proof)
-            for variant in solved + wrong:
-                code = subprocess.run([sys.executable, str(proof.parent / scenario["check"]),
-                                       "runtime", "", str(variant)], capture_output=True).returncode
-                self.assertEqual(code == 0, variant.name.startswith("solved-"), variant)
-                checked += 1
-        self.assertGreaterEqual(checked, 4)
+    def test_every_check_passes_its_self_test(self) -> None:
+        import selftest
+
+        dirs = sorted(p.parent for p in (EVAL / "scenarios").glob("*/scenario.json"))
+        self.assertTrue(dirs)
+        for d in dirs:
+            with self.subTest(scenario=d.name):
+                self.assertEqual(selftest.selftest(d), [])
+
+    def test_a_variant_is_the_snapshot_with_the_variant_laid_over_it(self) -> None:
+        import selftest
+
+        with tempfile.TemporaryDirectory() as tmp:
+            scenario = Path(tmp) / "s"
+            (scenario / "repo").mkdir(parents=True)
+            (scenario / "repo" / "kept.txt").write_text("kept\n", encoding="utf-8")
+            variant = scenario / "proof" / "solved-1"
+            variant.mkdir(parents=True)
+            (variant / "added.txt").write_text("added\n", encoding="utf-8")
+            (variant / "_apply.sh").write_text("mv kept.txt moved.txt\n", encoding="utf-8")
+            (variant / "_transcript.oracle.jsonl").write_text("{}\n", encoding="utf-8")
+            target = Path(tmp) / "out"
+            transcripts = selftest.build_variant(scenario, variant, target)
+            self.assertEqual(sorted(p.name for p in target.iterdir()), ["added.txt", "moved.txt"])
+            self.assertEqual(list(transcripts), ["oracle"])
 
 
 class MajorityTest(unittest.TestCase):

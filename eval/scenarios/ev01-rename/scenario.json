@@ -1,0 +1,15 @@
+{
+  "id": "ev01-rename",
+  "title": "Rename the function load_cfg to load_config everywhere",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "In this Rust crate, rename the function `load_cfg` to `load_config` everywhere it appears (code, comments and documentation), and make sure the crate still builds.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {"input": 100000, "output": 8000},
+    "oracle": {"input": 100000, "output": 8000}
+  },
+  "expected_tokens_measured": false
+}
