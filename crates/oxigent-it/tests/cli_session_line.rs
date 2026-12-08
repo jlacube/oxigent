@@ -114,6 +114,24 @@ fn sse(text: &str) -> Response {
     Response::sse(&text_response("msg_t", text))
 }
 
+/// [`wait_requests`] for a live run in the first mixed mode: on a timeout the message also holds
+/// the run's standard-error file, so a lost input line (D-052) keeps what the app wrote, the
+/// diagnostic lines of C001-T-139 step 2 included.
+fn wait_requests_of(p: &CliProcess, mock: &MockApi, n: usize) {
+    let start = Instant::now();
+    while mock.requests().len() < n {
+        if start.elapsed() >= WAIT {
+            let err = std::fs::read_to_string(p.home().join("captured-stderr.txt"))
+                .unwrap_or_else(|e| format!("(no standard-error file: {e})"));
+            panic!(
+                "{} request(s) after {WAIT:?}, expected {n}\n--- standard error ---\n{err}",
+                mock.requests().len()
+            );
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
 /// Waits until the mock has received `n` requests.
 fn wait_requests(mock: &MockApi, n: usize) {
     let start = Instant::now();
@@ -190,7 +208,7 @@ async fn cli_session_line_ts_1372_a_termination_while_a_turn_runs() {
     ts_1372(
         |p, mock| {
             p.type_line("More").unwrap();
-            wait_requests(mock, 2);
+            wait_requests_of(p, mock, 2);
             p.terminate().unwrap();
         },
         143,

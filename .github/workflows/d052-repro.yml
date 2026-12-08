@@ -10,6 +10,8 @@
 # Re-added after the closing-count reset (d057-count 47962695670 / 1, job 6, TS-1234) with
 # C001-T-146 in place; the diagnostic now also reports the input events waiting in the console
 # buffer at each reading.
+# New run on 2026-12-08 after d052-repro 47997425993 / 2, job 147253505100: TS-1372 lost its
+# "More" line (1 request); cli_session_line.rs now keeps the standard-error file in that message.
 name: d052-repro
 
 on:

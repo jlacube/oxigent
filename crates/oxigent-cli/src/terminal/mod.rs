@@ -29,6 +29,7 @@ pub const RESTORE: &str = concat!(
 /// TEMPORARY (C001-T-139 step 2, D-052): with `OXIGENT_DIAG_CONSOLE_MODE` set, Windows writes the
 /// console mode of standard input to standard error before each read of a line, so a hang report
 /// shows the mode at the read that never returned. Removed when step 3 ends.
+#[cfg_attr(not(windows), allow(dead_code))] // its callers are Windows-only
 pub fn diag_console_mode(at: &str) {
     #[cfg(windows)]
     if std::env::var_os("OXIGENT_DIAG_CONSOLE_MODE").is_some() {
