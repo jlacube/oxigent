@@ -35,6 +35,23 @@ pub fn drain() -> io::Result<usize> {
     Ok(enters)
 }
 
+/// TEMPORARY (C001-T-139 step 2, D-052; return after the closing-count reset): the number of
+/// input events waiting in the console input buffer, read only (not consumed).
+pub fn stdin_pending_events() -> Option<u32> {
+    use crossterm_winapi::{Console, Handle};
+    Console::from(Handle::current_in_handle().ok()?)
+        .number_of_console_input_events()
+        .ok()
+}
+
+/// TEMPORARY (C001-T-139 step 2, D-052): the console mode of the standard-input handle, read only.
+pub fn stdin_mode() -> Option<u32> {
+    use crossterm_winapi::{ConsoleMode, Handle};
+    ConsoleMode::from(Handle::current_in_handle().ok()?)
+        .mode()
+        .ok()
+}
+
 /// The console mode of the standard-error handle, read only.
 pub fn stderr_mode() -> ModeQuery {
     match winapi_util::console::mode(winapi_util::HandleRef::stderr()) {
