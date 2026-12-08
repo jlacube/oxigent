@@ -256,6 +256,32 @@ async fn recorded(w: &Path, api: &MockApi) -> Vec<u32> {
     }
 }
 
+/// The process IDs attached to the tree's console, as the first probe of `w` listed them.
+fn console_members(w: &Path) -> Vec<u32> {
+    let text = std::fs::read_to_string(w.join("probe1.log")).unwrap_or_default();
+    probe_lines(&text)
+        .first()
+        .and_then(|p| p.console.clone())
+        .unwrap_or_default()
+}
+
+/// The `conhost.exe` processes whose parent is `pid`.
+fn conhosts(pid: u32) -> Vec<u32> {
+    let filter = format!("ParentProcessId={pid} AND Name='conhost.exe'");
+    let out = std::process::Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-Command",
+            &format!("(Get-CimInstance Win32_Process -Filter \"{filter}\").ProcessId"),
+        ])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|l| l.trim().parse().ok())
+        .collect()
+}
+
 async fn ts_0572(interrupt: bool, timeout_ms: u64) {
     let w = temp_dir("ts0572");
     let api = MockApi::start().await.unwrap();
@@ -283,6 +309,19 @@ async fn ts_0572(interrupt: bool, timeout_ms: u64) {
         console::holds_none(list.as_deref(), &ids),
         "the runtime's console list {list:?} holds a process of the tree {ids:?}"
     );
+    // C001-ADR-013 rule 6, item 2: the console host that Windows starts for the shell's own
+    // console is recorded too, and must be gone when the call ends (the job is empty).
+    // The console's processes are those the probe lists; Windows parents the host to the one
+    // that created the console.
+    let members = console_members(&w);
+    let hosts: Vec<u32> = members.iter().flat_map(|p| conhosts(*p)).collect();
+    // In the timeout row the 3 s timeout can end the tree before the lookup ends, so the host is
+    // required in the interrupt row only, where the tree waits for the test.
+    assert!(
+        !interrupt || !hosts.is_empty(),
+        "no console host under the tree's console {members:?}"
+    );
+    let ids: Vec<u32> = ids.into_iter().chain(hosts).collect();
     if interrupt {
         let c = client.clone();
         tokio::spawn(async move { c.interrupt().await });

@@ -65,7 +65,7 @@ encoding_rs = "0.8.44"
 # C001-ADR-002 (oxigent-core only)
 brush-parser = "0.5.0"
 # C001-ADR-003 (oxigent-core only)
-process-wrap = { version = "11.0.0", default-features = false, features = ["tokio1", "job-object", "kill-on-drop", "process-group"] }
+process-wrap = { version = "11.0.0", default-features = false, features = ["tokio1", "job-object", "kill-on-drop", "process-group", "creation-flags"] }
 # C001-ADR-003, C001-ADR-008, C001-ADR-010 (Unix targets only)
 nix = { version = "0.32.0", features = ["signal", "process", "fs", "feature", "user", "term"] }
 # C001-ADR-004 (oxigent-core only; dev-dependency elsewhere)

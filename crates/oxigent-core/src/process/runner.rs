@@ -21,6 +21,11 @@ use process_wrap::tokio::{ChildWrapper, CommandWrap, KillOnDrop};
 use tokio::io::AsyncReadExt;
 use tokio_util::sync::CancellationToken;
 
+/// `CREATE_NO_WINDOW` of the Win32 process-creation flags: the process starts with no console
+/// (C001-ADR-013 rules 1 and 3; no other creation flag is set, rule 4).
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 /// One command to run.
 #[derive(Debug, Clone)]
 pub struct RunCommand {
@@ -88,7 +93,13 @@ pub async fn run(
     #[cfg(unix)]
     wrap.wrap(process_wrap::tokio::ProcessGroup::leader());
     #[cfg(windows)]
-    wrap.wrap(process_wrap::tokio::JobObject);
+    {
+        // C001-ADR-013: every start runs off the runtime's console (C001-IF-012 §9 "Console on
+        // Windows"; D-057). The flag goes through the wrapper, because `JobObject::pre_spawn`
+        // replaces the creation flags set on the inner command.
+        wrap.wrap(process_wrap::tokio::CreationFlags(CREATE_NO_WINDOW));
+        wrap.wrap(process_wrap::tokio::JobObject);
+    }
     wrap.wrap(KillOnDrop);
     let mut child = wrap.spawn()?;
     // C001-REQ-0502: an empty standard input, closed at once.

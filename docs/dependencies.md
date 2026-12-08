@@ -598,6 +598,29 @@ advisories are checked by `cargo deny check` on every pull request.
 | `oxigent-core` (path), `oxigent` feature `tracing`, `tracing` 0.1 | C001-T-028, C001-T-117 | dev-dependencies of `oxigent-it` | The shared session-test helpers and the session task for C001-TC-007, and a minimal recording `tracing` subscriber for C001-TS-01103. No new third-party crate |
 
 | `rcgen` 0.14.10 (no default features, `ring`, `pem`, `crypto`; MIT OR Apache-2.0) | C001-T-064 | dev-dependency of `oxigent-it` | Generates, per test run, the test root and the leaf certificate of the TLS page server that C001-TC-108 needs ("over TLS with a certificate the test trusts"); no key material is committed. The ring backend keeps `aws-lc-sys` out (C001-NFR-004 check (b)) |
+| `process-wrap` 11.0.0 (C001-ADR-003 pin), feature `creation-flags` added | C001-T-146 | `oxigent-core` | C001-ADR-013 rule 2: the `CreationFlags(CREATE_NO_WINDOW)` wrapper of the runner's Windows starts (D-057). No new third-party crate and no new `windows` feature (section "C001-ADR-013" below); `Cargo.lock` unchanged |
+| console-check helper program, no dependency | C001-T-146 | `tools/console-check/` (own workspace, test tool, not shipped) | C001-ADR-014: the console probe, the console-list reader and the Git Bash wrapper of the console checks (C001-TC-124). One foreign declaration, `GetConsoleProcessList` (kernel32), in its one `#[allow(unsafe_code)]` module; the package denies `unsafe_code` elsewhere. Built by `cargo build --locked --release --manifest-path tools/console-check/Cargo.toml --target-dir target/console-check` from the repository root (the Windows step of the `test` job and `crates/oxigent-it/src/console.rs`). CI: `cargo deny check licenses bans advisories sources --manifest-path tools/console-check/Cargo.toml` in `deny`, `cargo fmt --check --manifest-path tools/console-check/Cargo.toml` in `fmt`, `cargo clippy --locked --manifest-path tools/console-check/Cargo.toml --target x86_64-pc-windows-msvc -- -D warnings` in `clippy` |
+
+## C001-ADR-013 — Windows console of runner starts
+
+C001-T-146 registers `process-wrap`'s `CreationFlags(CREATE_NO_WINDOW)` (`0x0800_0000`, a private
+constant of `crates/oxigent-core/src/process/runner.rs`) with `JobObject` and `KillOnDrop` for every
+Windows start of the runner: the Bash tool, the key helper and the session query.
+
+- **No new crate, no new `windows` feature.** `cargo tree -e features -i windows --target
+  x86_64-pc-windows-msvc` before and after the change lists the same 11 `windows` features
+  (`windows` v0.62.2); the only new lines are the edges of `process-wrap` feature
+  `creation-flags`. `cargo deny check`: `advisories ok, bans ok, licenses ok, sources ok`.
+  `Cargo.lock` is unchanged.
+- **Start-up time per command** (Windows 11 dev machine, debug build, `bash --noprofile --norc -c
+  true` through `runner::run`, 30 starts after one warm-up, two series each): with the flag a median
+  of 148 to 151 ms (p90 163 to 246 ms); without it 108 to 110 ms (p90 118 to 146 ms). The flag adds
+  about 40 ms per start: Windows creates a hidden console and its console host for the shell.
+- **The job still empties when the tree ends** (rule 6, item 2): pass. C001-TS-0572, row "the
+  developer interrupts the turn", records the shell, its two probes and the `conhost.exe` that
+  Windows starts for the tree's console (a child of a process of that console), and checks that
+  none exists when the call has ended.
+- **C001-NFR-002 on Windows** (rule 6, item 3): pending: the dispatched `nfr` run of C001-T-146.
 
 ## Spec questions raised during implementation (for C001-T-100)
 
