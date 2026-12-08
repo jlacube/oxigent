@@ -655,19 +655,22 @@ fn prepare_with(
     // C001-T-066: the eight built-in tools by default, or those the tool selection names
     // (C001-REQ-0312, C001-REQ-0313); the file tools share one read state per session.
     let read_state = Arc::new(oxigent_tools::read_state::ReadState::default());
+    // D-060: the remaining context of allow_large reads, published by the session.
+    let context_remaining = Arc::new(std::sync::atomic::AtomicU64::new(
+        oxigent_core::context::account::ContextAccount::new(table, &model, None).threshold(),
+    ));
     let selected =
         |tool: crate::tool::BuiltinTool| o.tools.as_ref().is_none_or(|t| t.contains(&tool));
     if selected(crate::tool::BuiltinTool::Read) {
         let schema = oxigent_tools::read::input_schema();
         tools.push(DispatchTool {
-            // allow_large reads are sized against the model's compaction threshold until the
-            // session feeds the context account of C001-T-026 (compaction, C001-T-074).
+            // allow_large reads are sized against the context space the session publishes: the
+            // effective compaction threshold minus the context already used (C001-REQ-0453,
+            // C001-IF-012 §3; D-060). The session sets the gauge before its first turn.
             handler: Arc::new(
                 oxigent_tools::read::ReadTool::new(Arc::clone(&read_state)).with_remaining({
-                    let threshold =
-                        oxigent_core::context::account::ContextAccount::new(table, &model, None)
-                            .threshold();
-                    Arc::new(move || threshold)
+                    let gauge = Arc::clone(&context_remaining);
+                    Arc::new(move || gauge.load(std::sync::atomic::Ordering::SeqCst))
                 }),
             ),
             schema: Arc::new(compile(&schema).map_err(|e| {
@@ -1051,6 +1054,7 @@ fn prepare_with(
         context_loader: Some(context_loader),
         // C001-REQ-1016: the option, else the `autoCompactWindow` settings key.
         compaction_threshold: o.compaction_threshold.or(effective.auto_compact_window),
+        context_remaining: Some(context_remaining),
         prompt_rebuild: Some(prompt_rebuild),
         thinking: o.thinking.map(crate::values::Thinking::runtime),
         effort: o.effort.map(crate::values::Effort::runtime),

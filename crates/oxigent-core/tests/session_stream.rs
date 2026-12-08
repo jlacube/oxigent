@@ -39,6 +39,7 @@ fn spec() -> SessionSpec {
         project_context: None,
         context_loader: None,
         compaction_threshold: None,
+        context_remaining: None,
         prompt_rebuild: None,
         thinking: None,
         effort: None,

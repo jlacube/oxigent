@@ -86,6 +86,10 @@ pub struct SessionSpec {
     pub context_loader: Option<Arc<crate::prompt::context::ContextLoader>>,
     /// The configured compaction threshold, already checked (C001-REQ-1016, C001-REQ-1017).
     pub compaction_threshold: Option<u64>,
+    /// Where the session publishes the context space remaining for `allow_large` reads: the
+    /// effective compaction threshold minus the context already used (C001-REQ-0453, C001-IF-012
+    /// §3). The Read tool reads it (D-060). `None` publishes nothing.
+    pub context_remaining: Option<Arc<std::sync::atomic::AtomicU64>>,
     /// Builds the system prompt again from the session's configuration after a compaction
     /// (C001-REQ-1006); `None` keeps the current prompt.
     pub prompt_rebuild: Option<PromptRebuild>,
@@ -467,6 +471,8 @@ async fn run(
         refills: 0,
         first_after_compaction: false,
     };
+    // D-060: before the first response the remaining space is the effective threshold.
+    session.publish_remaining();
     // C001-REQ-0927: a per-query spill directory is removed when the session ends, before the
     // output stream closes (locals drop in reverse order), also on cancel and drop.
     let _spill = SpillEnd(session.spec.spill.clone());
@@ -534,6 +540,17 @@ async fn run(
 }
 
 impl Session {
+    /// Publishes the context space remaining for `allow_large` reads (D-060; C001-REQ-0453): the
+    /// effective threshold minus the context already used.
+    fn publish_remaining(&self) {
+        if let Some(gauge) = &self.spec.context_remaining {
+            gauge.store(
+                self.account.remaining(),
+                std::sync::atomic::Ordering::SeqCst,
+            );
+        }
+    }
+
     async fn emit(&self, message: Message) -> Result<(), StreamDropped> {
         self.output.send(message).await.map_err(|_| StreamDropped)
     }
@@ -1007,6 +1024,7 @@ impl Session {
             // C001-REQ-1001: the context size of the latest agent-loop response decides whether
             // the next request is preceded by a compaction.
             self.account.record_response(&assembler.usage().usage);
+            self.publish_remaining();
             if self.account.threshold_reached() {
                 // C001-REQ-1014: the first response after a compaction that reaches the
                 // threshold again counts as a refill; any other resets the count.
@@ -1167,6 +1185,7 @@ impl Session {
             ),
         );
         self.account.set_model(&next);
+        self.publish_remaining();
         self.model = next;
         true
     }
