@@ -777,3 +777,13 @@ C001-T-139 step 2 reading at the lost read (mailbox impl-0049; d052-repro 480040
 - **Sources:** impl-0049, C001-T-139, C001-T-083, C001-ADR-010, C001-CON-16, D-052, D-057
 - **Answer:** Rewrite Windows reader (Recommended)
 - **Extracted instructions:** none. New C001-T-139 step-3 time box of about 2 working days plus the closing count, recorded in the 20-plan touch-up. An ADR-010 deviation or any unsafe code goes back to P-01.
+
+### Q-adr010-01 — The only safe rewrite of the Windows reader polls the console input event count (about every 10 ms) through the pinned crossterm_winapi and builds the line in the CLI, which drops the cooked editor's extras (arrow-key line editing, F7 history, Insert/overtype). That amends C001-ADR-010. Which way?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Amend ADR-010, poll (Recommended): no new crate, no unsafe code, no console-mode change. The editor extras are dropped and recorded as a parity note.
+  2. Safe wait via unsafe wrapper: a wait-with-timeout through the windows crate behind a safe wrapper. Needs an exception to C001-CON-16.
+  3. Keep ADR-010, no fix: D-052 stays open, and test-windows-cli stays non-blocking.
+- **Sources:** impl-0051, C001-ADR-010, C001-CON-16, C001-IF-004, C001-T-083, D-052
+- **Answer:** Amend ADR-010, poll (Recommended)
+- **Extracted instructions:** none. The architect records the amendment as a new ADR that supersedes the Windows reader part of C001-ADR-010, in the 20-plan touch-up (G3).

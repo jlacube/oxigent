@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-07T22:09:39.393Z",
+  "generated_at": "2026-12-08T14:15:25.239Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -2664,7 +2664,7 @@
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
       "line": 271,
       "title": "Ten keys are honoured; others are ignored silently",
-      "content_hash": "sha256:aeba4536312abcce5e93fe52ac53a0c4f1ce1721ec7b3c418c1cde6c98278ef6"
+      "content_hash": "sha256:2272d8681664469addd2d4cde5813c6a989a42edabf57c295e030750b97dea3e"
     },
     {
       "id": "C001-AC-0815.1",
@@ -10790,7 +10790,7 @@
       "line": 1,
       "title": "Coverage gate, MSRV and semver-check evidence",
       "content_hash": "sha256:92aeab83d8465e7298a97466880ec947399f202624c3cbac210188ca4c28cd80",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-096",
@@ -10799,7 +10799,7 @@
       "line": 1,
       "title": "Opt-in Claude Code oracle harness, workflow and the Grep golden run",
       "content_hash": "sha256:4db7d768d2f27c388c6621d217b9055dc5d30bf552aabfb13c5c721970f4a041",
-      "status": "in-progress"
+      "status": "done"
     },
     {
       "id": "C001-T-097",
@@ -10808,7 +10808,7 @@
       "line": 1,
       "title": "NFR-016 evaluation harness and scenario format",
       "content_hash": "sha256:406719d7ed320ad6e0c6fe32e77675b99d82dfcd06fb2fc6c319305c5d157cb5",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-098",
@@ -10817,7 +10817,7 @@
       "line": 1,
       "title": "Crate documentation and published schemas",
       "content_hash": "sha256:0ab659d96f3820a5db63a7e95c712a8418b5ca992188a85e426c45155ccf741b",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-099",
@@ -10898,7 +10898,7 @@
       "line": 1,
       "title": "Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04",
       "content_hash": "sha256:2495286df84adb3856a46e643724c8274bc8f52646ae241e6d3d6dd6508f9720",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-108",
@@ -10907,7 +10907,7 @@
       "line": 1,
       "title": "Oracle drivers, batch 2: the @oracle scenarios of CAP-05 to CAP-11",
       "content_hash": "sha256:8d3549d9725b6dfcee9ceca7b461115b6eceb35281973e060bbcdd25afca4cdf",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-109",
@@ -11186,7 +11186,7 @@
       "line": 1,
       "title": "Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)",
       "content_hash": "sha256:f2e8a535fd2444f1ac682a552645db8d3924257a93bc9f191f4e1b2186188946",
-      "status": "blocked"
+      "status": "in-progress"
     },
     {
       "id": "C001-T-140",
@@ -11231,7 +11231,7 @@
       "line": 1,
       "title": "CLI session line: the ID of the session a conversation leaves, at every end",
       "content_hash": "sha256:59f18720acfd14be352eb00fe2f4e5345c7aa949c87e82350871a8da6f0be8cb",
-      "status": "in-progress"
+      "status": "done"
     },
     {
       "id": "C001-T-145",
@@ -11240,7 +11240,7 @@
       "line": 1,
       "title": "Key helper: an interrupt or cancel ends the run and its process tree (D-057, Q-helperinterrupt-01)",
       "content_hash": "sha256:3336840f20dfc456ffa6b00921fc9ed42db166d50b3d3c84cc2284815fe8b965",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-T-146",
@@ -11249,7 +11249,7 @@
       "line": 1,
       "title": "Windows: start Bash commands, key-helper runs and the session query off the runtime's console (D-057)",
       "content_hash": "sha256:b0edbcb1f925c2583f11bf977835634dbcfc113d85562aa0a631cca9b81f3c84",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "C001-TC-001",
@@ -15257,7 +15257,7 @@
       "file": "10-spec/20-capabilities/CAP-08-settings-and-workspace-trust/acceptance.md",
       "line": 273,
       "title": "Unknown keys have no effect and no warning",
-      "content_hash": "sha256:60bcd65f279a0c54bc9278d553eb461813c141cce0a54967c53b6bdb66ed0f54"
+      "content_hash": "sha256:3cd99810847ed35b9903f3b6fc6216125f4bf808b5db96863f6e90490a49a4cc"
     },
     {
       "id": "C001-TS-0817",

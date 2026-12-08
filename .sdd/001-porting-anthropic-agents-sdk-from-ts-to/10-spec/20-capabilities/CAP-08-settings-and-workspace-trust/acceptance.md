@@ -272,9 +272,9 @@ Scenario: C001-TS-0815 — A higher layer cannot cancel a lower layer's deny rul
 ```gherkin
 Scenario: C001-TS-0816 — Unknown keys have no effect and no warning
   Given the settings sources are [user]
-  And the user settings file holds {"model":"m-user","statusLine":{"type":"command"},"enabledPlugins":{"x":true},"cleanupPeriodDays":1}
+  And the user settings file holds {"model":"claude-haiku-5-5","statusLine":{"type":"command"},"enabledPlugins":{"x":true},"cleanupPeriodDays":1}
   When the application starts the query
-  Then the first model request names the model "m-user"
+  Then the first model request names the model "claude-haiku-5-5"
   And the diagnostics channel holds no warning
 ```
 ```gherkin
