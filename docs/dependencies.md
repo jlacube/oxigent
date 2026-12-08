@@ -620,7 +620,11 @@ Windows start of the runner: the Bash tool, the key helper and the session query
   developer interrupts the turn", records the shell, its two probes and the `conhost.exe` that
   Windows starts for the tree's console (a child of a process of that console), and checks that
   none exists when the call has ended.
-- **C001-NFR-002 on Windows** (rule 6, item 3): pending: the dispatched `nfr` run of C001-T-146.
+- **C001-NFR-002 on Windows** (rule 6, item 3): pass. The dispatched `ci` run 47956972518 / 1 on
+  `d13142a` (job `nfr (windows-latest)`, `nfr002_nfr_loop_50_runs_per_variant`, release build): 50
+  runs per variant with 0 repeated and 0 failed; maximum 39.5 ms (`sdk_interrupt`), 38.5 ms
+  (`sdk_cancel`), 57.0 ms (`cli_ctrl_c`) and 46.2 ms (`cli_terminate`). The `nfr` jobs of Linux and
+  macOS in the same run are green.
 
 ## Spec questions raised during implementation (for C001-T-100)
 
