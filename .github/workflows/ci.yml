@@ -43,6 +43,8 @@ jobs:
         with:
           components: rustfmt
       - run: cargo fmt --all --check
+      # The console-check helper program, outside the workspace (C001-ADR-014 rule 6).
+      - run: cargo fmt --check --manifest-path tools/console-check/Cargo.toml
 
   clippy:
     name: clippy
@@ -53,10 +55,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+          # The console-check helper program is linted for its Windows target (C001-ADR-014
+          # rule 6); a check build needs no Windows linker.
+          targets: x86_64-pc-windows-msvc
       - uses: Swatinem/rust-cache@v2
       # Test-only features of oxigent-model: the mocked model client (mock, C001-T-009) and the
       # test connector (test-connector, C001-T-011). Enabling them builds and runs their tests.
       - run: cargo clippy --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector -- -D warnings
+      - run: cargo clippy --locked --manifest-path tools/console-check/Cargo.toml --target x86_64-pc-windows-msvc -- -D warnings
 
   test:
     name: test (${{ matrix.os }})
@@ -101,6 +107,13 @@ jobs:
         run: |
           set -o pipefail
           cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | tee test-report.txt
+      - name: Build the console-check helper program
+        # C001-ADR-014 rule 5 (C001-T-146): from the repository root, before the Windows test
+        # step; a build failure fails this step before any test runs. The console checks of
+        # console_off.rs find the program in target/console-check.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cargo build --locked --release --manifest-path tools/console-check/Cargo.toml --target-dir target/console-check
       - name: cargo test --workspace --all-targets (Windows, from PowerShell)
         # C001-ADR-011 rule 5 (C001-T-077): the CLI harness targets deliver Ctrl+C, and a process
         # started from Git Bash inherits its "ignore Ctrl+C" flag, so cargo test starts from
@@ -288,6 +301,8 @@ jobs:
         run: |
           set -o pipefail
           cargo deny check licenses bans advisories sources 2>&1 | tee deny-report.txt
+      - name: cargo deny check of the console-check helper program (C001-ADR-014 rule 6)
+        run: cargo deny --manifest-path tools/console-check/Cargo.toml --config deny.toml check licenses bans advisories sources
       - name: Keep the cargo deny report of a tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
