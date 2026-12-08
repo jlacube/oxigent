@@ -17,6 +17,8 @@ use std::io::Write;
 const VK_RETURN: u16 = 0x0D;
 /// The virtual-key code of Backspace.
 const VK_BACK: u16 = 0x08;
+/// The virtual-key code of Alt.
+const VK_MENU: u16 = 0x12;
 /// The character Ctrl+Z gives.
 const CTRL_Z: u16 = 0x1A;
 
@@ -72,6 +74,12 @@ impl LineEditor {
     /// Applies one key event; the echo goes to `echo`, whose failures are ignored (the console
     /// screen may be gone while the input still works).
     pub fn key(&mut self, key: Key, echo: &mut impl Write) -> Step {
+        // Alt+numpad entry: the console delivers the composed character on the release of Alt.
+        if !key.down && key.virtual_key == VK_MENU && key.unit != 0 {
+            self.unit(key, echo);
+            let _ = echo.flush();
+            return Step::Pending;
+        }
         if !key.down {
             return Step::Pending;
         }
@@ -246,6 +254,28 @@ mod tests {
         assert_eq!(
             type_text(&mut editor, "a\tb\r", &mut echo),
             Step::Line("a\tb".to_owned())
+        );
+    }
+
+    #[test]
+    fn line_editor_alt_numpad_character_arrives_on_the_release_of_alt() {
+        let mut editor = LineEditor::default();
+        let mut echo = Vec::new();
+        // Alt down, numpad 1, 3, 0 (no character), then the release of Alt with "é" (Alt+130).
+        editor.key(Key::press(VK_MENU, 0), &mut echo);
+        for numpad in [0x61, 0x63, 0x60] {
+            editor.key(Key::press(numpad, 0), &mut echo);
+        }
+        let mut release = Key::press(VK_MENU, u16::from(b'\xe9'));
+        release.down = false;
+        editor.key(release, &mut echo);
+        // Any other key release, even with a character, adds nothing.
+        let mut other = Key::press(0x41, u16::from(b'a'));
+        other.down = false;
+        editor.key(other, &mut echo);
+        assert_eq!(
+            type_text(&mut editor, "\r", &mut echo),
+            Step::Line("é".to_owned())
         );
     }
 
