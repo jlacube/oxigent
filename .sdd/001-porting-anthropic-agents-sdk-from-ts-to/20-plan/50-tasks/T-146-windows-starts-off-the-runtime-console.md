@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-134, C001-T-145]
 implements: [C001-REQ-0532, C001-REQ-0242, C001-REQ-0775]
 satisfies_ac: [C001-AC-0532.1, C001-AC-0242.1, C001-AC-0775.1]
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-TS-02
 components: [C001-COMP-016, C001-COMP-012, C001-COMP-010, C001-COMP-005]
 risk_refs: [C001-RISK-005, C001-RISK-020, C001-RISK-021, C001-RISK-035]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: d13142a, completed_at: 2026-12-08, notes: "commits 74c2230 64c90c6 ec1f335 d13142a (+ docs NFR-002 line); test-first: must-fail check passes, 10/26 red without the flag, 26/26 green with it; done run ci 47956902699 / 1 on d13142a all green (console checks in the blocking Windows step; deny, fmt, clippy cover tools/console-check); nfr dispatch 47956972518 / 1 green on 3 OS (Windows max 57.0 ms); ADR-013 outcomes in docs/dependencies.md" }
 ---
 
 # C001-T-146 — Windows: start Bash commands, key-helper runs and the session query off the runtime's console
