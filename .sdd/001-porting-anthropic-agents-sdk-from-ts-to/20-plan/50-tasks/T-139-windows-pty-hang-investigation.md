@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: blocked
 depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144, C001-T-146]
 implements: [C001-REQ-0819, C001-REQ-1215, C001-NFR-015]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0823, C001-TS-1237]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-021, C001-RISK-027]
 estimate: L
-report: { commit: null, completed_at: null, notes: "blocked: stop rule (cnd-0029): closing count reset at attempt 1 (d057-count 47962695670 / 1, job 6 147128823641: TS-1234 harness timeout, D-052 symptom unchanged, artifact d057-count-attempt1-6) with C001-T-146 in place; no Git Bash start precedes TS-1234's prompt, so D-057's cause does not explain it; step-2 return (time box 2 h 01 min used) d052-repro 47969057004 attempts 1-4: 40/40 green, no hang, 320 readings 'mode 0x1f7, 0 input events waiting'; candidate finding cmd /C ver (prompt/environment.rs, default flags, on the CLI's console, exits before the prompt), no evidence for or against; D-052 and D-057 stay open; P-01 decides" }
+report: { commit: null, completed_at: null, notes: "blocked: stop rule (cnd-0031 time box ended 13:51Z): d052-repro 48004076871 attempt 17 hung in TS-1372 with a pending console read and 6 input events waiting for 88 s (lost wake-up after type-ahead); attempts 1-16 160/160 green; workflow and diagnostic removed in 63364e5; fix options in impl-0049; D-052 stays open; P-01 decides" }
 ---
 
 # C001-T-139 — Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)
