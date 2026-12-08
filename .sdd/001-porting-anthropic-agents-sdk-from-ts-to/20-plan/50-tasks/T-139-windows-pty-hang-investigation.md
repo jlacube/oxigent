@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: blocked
+status: in-progress
 depends_on: [C001-T-077, C001-T-085, C001-T-086, C001-T-088, C001-T-137, C001-T-144, C001-T-146]
 implements: [C001-REQ-0819, C001-REQ-1215, C001-NFR-015]
 satisfies_ac: []
