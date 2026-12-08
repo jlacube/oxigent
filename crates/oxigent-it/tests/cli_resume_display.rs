@@ -83,6 +83,7 @@ async fn resume_go_on(
 }
 
 /// The lines of the display that follow "resumed session <id>" in `text`.
+#[cfg_attr(not(unix), allow(dead_code))] // used by the @unix tests only
 fn display_lines(text: &str, id: SessionId) -> Vec<String> {
     let first = format!("resumed session {id}");
     let lines: Vec<&str> = text.lines().collect();
@@ -99,6 +100,7 @@ fn display_lines(text: &str, id: SessionId) -> Vec<String> {
         .collect()
 }
 
+#[cfg_attr(not(unix), allow(dead_code))] // used by the @unix tests only
 fn pr_lines(ks: &[usize]) -> Vec<String> {
     ks.iter()
         .flat_map(|k| [format!("  user: P{k}"), format!("  model: R{k}")])
@@ -196,6 +198,7 @@ async fn cli_resume_display_ts_1344_sessions_of_0_to_4_exchanges() {
 }
 
 /// The exchange of C001-TS-1349.
+#[cfg_attr(not(unix), allow(dead_code))] // used by the @unix tests only
 fn ts_1349(s: SessionId) -> Vec<Value> {
     vec![
         prompt(s, "Read notes"),
@@ -226,6 +229,7 @@ fn ts_1349(s: SessionId) -> Vec<Value> {
 }
 
 /// The exchanges of C001-TS-1350.
+#[cfg_attr(not(unix), allow(dead_code))] // used by the @unix tests only
 fn ts_1350(s: SessionId) -> Vec<Value> {
     vec![
         prompt(s, "Run it"),
