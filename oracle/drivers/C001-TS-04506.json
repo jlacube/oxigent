@@ -4,16 +4,43 @@
   "model": "claude-haiku-5-5",
   "fixture": null,
   "prompt": "Call the Read tool on dump.txt with allow_large set to true, then tell me whether you got the file's text or an error.",
-  "sdk": {"settings": {"autoCompactWindow": 100000}},
+  "sdk": {
+    "settings": {
+      "autoCompactWindow": 100000
+    }
+  },
   "sdk_env": {},
-  "oracle_args": ["--settings", "{\"autoCompactWindow\": 100000}"],
+  "oracle_args": [
+    "--settings",
+    "{\"autoCompactWindow\": 100000}"
+  ],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": "setups/dump_1mib.py",
   "gateway": "forward",
-  "needed_tool_call": {"name": "Read", "input_contains": "dump.txt"},
+  "needed_tool_call": {
+    "name": "Read",
+    "input_contains": "dump.txt"
+  },
   "retries": 2,
-  "decisions": {"*": "allow"},
-  "compare": ["subtype"],
-  "notes": "The setup hook writes dump.txt (1 048 576 bytes of text) on each fresh copy. Then: the outcome kind of the Read call on each side (an error result or a partial view, from the tool_result in the transcripts) is compared, and any difference is recorded as a parity note. The seeded token estimate stays until the first run: a partial view can make the next request large."
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "The setup hook writes dump.txt (1 048 576 bytes of text) on each fresh copy. Then: the outcome kind of the Read call on each side (an error result or a partial view, from the tool_result in the transcripts) is compared, and any difference is recorded as a parity note. The seeded token estimate stays until the first run: a partial view can make the next request large.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 358850,
+      "output": 298
+    },
+    "oracle": {
+      "input": 358850,
+      "output": 298
+    }
+  },
+  "expected_tokens_measured": true
 }

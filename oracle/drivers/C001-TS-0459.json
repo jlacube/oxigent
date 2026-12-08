@@ -8,13 +8,35 @@
   "sdk_env": {},
   "oracle_args": [],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
-  "needed_tool_call": {"name": "Edit", "input_contains": "\"old_string\": \"\""},
+  "needed_tool_call": {
+    "name": "Edit",
+    "input_contains": "\"old_string\": \"\""
+  },
   "retries": 2,
-  "decisions": {"*": "allow"},
-  "collect_files": ["f.txt"],
-  "compare": ["subtype"],
-  "notes": "Then: the parity notes record both Edit results (the tool_result of each side's Edit call) and the content of f.txt each side left (collected after each side)."
+  "decisions": {
+    "*": "allow"
+  },
+  "collect_files": [
+    "f.txt"
+  ],
+  "compare": [
+    "subtype"
+  ],
+  "notes": "Then: the parity notes record both Edit results (the tool_result of each side's Edit call) and the content of f.txt each side left (collected after each side).",
+  "expected_tokens": {
+    "sdk": {
+      "input": 61766,
+      "output": 620
+    },
+    "oracle": {
+      "input": 61766,
+      "output": 620
+    }
+  },
+  "expected_tokens_measured": true
 }

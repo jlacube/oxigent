@@ -4,17 +4,43 @@
   "model": "claude-haiku-5-5",
   "fixture": null,
   "prompt": "Reply with the single word: hello",
-  "sdk": {"max_turns": 1, "key_helper": "printf %s \"$ORACLE_HELPER_KEY\""},
+  "sdk": {
+    "max_turns": 1,
+    "key_helper": "printf %s \"$ORACLE_HELPER_KEY\""
+  },
   "sdk_env": {},
-  "oracle_args": ["--max-turns", "1", "--settings", "{\"apiKeyHelper\": \"printf %s \\\"$ORACLE_HELPER_KEY\\\"\"}"],
+  "oracle_args": [
+    "--max-turns",
+    "1",
+    "--settings",
+    "{\"apiKeyHelper\": \"printf %s \\\"$ORACLE_HELPER_KEY\\\"\"}"
+  ],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "helper_key": true,
   "setup": null,
   "gateway": "forward",
   "needed_tool_call": null,
   "retries": 2,
-  "decisions": {"*": "deny"},
-  "compare": ["subtype"],
-  "notes": "SW-C-06: the key variables are removed on both sides, so each side's credential comes from the same apiKeyHelper. Then: the authentication headers of each side's first request are compared from the gateway records (header names and the credential fingerprint, never a value); any Authorization header that the oracle sends is recorded as a match or a parity note."
+  "decisions": {
+    "*": "deny"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "SW-C-06: the key variables are removed on both sides, so each side's credential comes from the same apiKeyHelper. Then: the authentication headers of each side's first request are compared from the gateway records (header names and the credential fingerprint, never a value); any Authorization header that the oracle sends is recorded as a match or a parity note.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 20117,
+      "output": 4
+    },
+    "oracle": {
+      "input": 20117,
+      "output": 4
+    }
+  },
+  "expected_tokens_measured": true
 }

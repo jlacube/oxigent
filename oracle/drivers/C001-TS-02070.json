@@ -10,20 +10,55 @@
       {
         "name": "echo",
         "description": "Echoes its input.",
-        "input_schema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
       }
     ]
   },
   "sdk_env": {},
   "oracle_args": [],
-  "oracle_env": {"MAX_THINKING_TOKENS": "2048"},
-  "oracle_mcp_servers": {"echo": "fixtures/mcp-echo/server.py"},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "oracle_env": {
+    "MAX_THINKING_TOKENS": "2048"
+  },
+  "oracle_mcp_servers": {
+    "echo": "fixtures/mcp-echo/server.py"
+  },
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
-  "needed_tool_call": {"name": "echo", "input_contains": "hello"},
+  "needed_tool_call": {
+    "name": "echo",
+    "input_contains": "hello"
+  },
   "retries": 2,
-  "decisions": {"*": "allow"},
-  "compare": ["subtype", "terminal_reason"],
-  "notes": "claude-haiku-4-5 is the cheapest model whose model-table entry accepts thinking enabled with a budget (thinking.enabled true). SW-C-07: the SDK side has the custom tool echo, the oracle side the same tool from the MCP fixture (mcp__echo__echo). Then: the request after the tool round is answered with HTTP 200, not an invalid_request_error about thinking blocks (gateway record of each side); the outcome is a match or a parity note against the oracle."
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype",
+    "terminal_reason"
+  ],
+  "notes": "claude-haiku-4-5 is the cheapest model whose model-table entry accepts thinking enabled with a budget (thinking.enabled true). SW-C-07: the SDK side has the custom tool echo, the oracle side the same tool from the MCP fixture (mcp__echo__echo). Then: the request after the tool round is answered with HTTP 200, not an invalid_request_error about thinking blocks (gateway record of each side); the outcome is a match or a parity note against the oracle.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 71861,
+      "output": 355
+    },
+    "oracle": {
+      "input": 71861,
+      "output": 355
+    }
+  },
+  "expected_tokens_measured": true
 }

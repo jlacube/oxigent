@@ -8,12 +8,32 @@
   "sdk_env": {},
   "oracle_args": [],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
-  "needed_tool_call": {"name": "Bash", "input_contains": "echo b"},
+  "needed_tool_call": {
+    "name": "Bash",
+    "input_contains": "echo b"
+  },
   "retries": 2,
-  "decisions": {"*": "allow"},
-  "compare": ["subtype"],
-  "notes": "Then: the wall-clock time of the two calls on each side, from the transcripts (the tool_use message and the matching tool_result timestamps, or the duration fields where a side records them), is compared; whether the oracle ran them concurrently (about 1 s for both) is recorded as a match or a parity note. Both calls must sit in one assistant response on each side; a side whose model split them is recorded as such in the notes."
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "Then: the wall-clock time of the two calls on each side, from the transcripts (the tool_use message and the matching tool_result timestamps, or the duration fields where a side records them), is compared; whether the oracle ran them concurrently (about 1 s for both) is recorded as a match or a parity note. Both calls must sit in one assistant response on each side; a side whose model split them is recorded as such in the notes.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 40697,
+      "output": 212
+    },
+    "oracle": {
+      "input": 40697,
+      "output": 212
+    }
+  },
+  "expected_tokens_measured": true
 }

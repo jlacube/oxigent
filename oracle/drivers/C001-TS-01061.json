@@ -4,16 +4,41 @@
   "model": "claude-haiku-5-5",
   "fixture": "readme",
   "prompt": "Use the Read tool to read README.md, then tell me its first line.",
-  "sdk": {"max_turns": 1},
+  "sdk": {
+    "max_turns": 1
+  },
   "sdk_env": {},
-  "oracle_args": ["--max-turns", "1"],
+  "oracle_args": [
+    "--max-turns",
+    "1"
+  ],
   "oracle_env": {},
-  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
   "setup": null,
   "gateway": "forward",
-  "needed_tool_call": {"name": "Read", "input_contains": "README.md"},
+  "needed_tool_call": {
+    "name": "Read",
+    "input_contains": "README.md"
+  },
   "retries": 2,
-  "decisions": {"*": "allow"},
-  "compare": ["subtype"],
-  "notes": "Then: the SDK's result subtype equals the oracle's (compared). Whether the oracle ran the Read call (a tool_result after the tool_use in its transcript) is recorded as a match or a parity note from the transcripts; with max_turns 1 the SDK's documented behaviour is checked against it (C001-REQ-0132)."
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "Then: the SDK's result subtype equals the oracle's (compared). Whether the oracle ran the Read call (a tool_result after the tool_use in its transcript) is recorded as a match or a parity note from the transcripts; with max_turns 1 the SDK's documented behaviour is checked against it (C001-REQ-0132).",
+  "expected_tokens": {
+    "sdk": {
+      "input": 20100,
+      "output": 107
+    },
+    "oracle": {
+      "input": 20100,
+      "output": 107
+    }
+  },
+  "expected_tokens_measured": true
 }

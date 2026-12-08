@@ -263,10 +263,33 @@ def result_of(msgs: list[dict[str, Any]]) -> dict[str, Any] | None:
     return found[-1] if found else None
 
 
+#: The text a side gives for a call of a tool it does not offer; such a call does not meet the
+#: precondition (oracle run 48021133127, C001-TS-0474: Claude Code 2.1.332 answered a Glob call
+#: with "No such tool available: Glob").
+UNAVAILABLE = "No such tool available"
+
+
+def unavailable_ids(msgs: list[dict[str, Any]]) -> set[str]:
+    """The IDs of the tool calls that the side answered as calls of a tool it does not offer."""
+    ids = set()
+    for m in msgs:
+        content = (m.get("message") or {}).get("content") or m.get("content") or []
+        for block in content if isinstance(content, list) else []:
+            if block.get("type") != "tool_result":
+                continue
+            body = block.get("content")
+            text = json.dumps(body) if not isinstance(body, str) else body
+            if UNAVAILABLE in text:
+                ids.add(str(block.get("tool_use_id")))
+    return ids
+
+
 def has_call(msgs: list[dict[str, Any]], needed: dict[str, Any] | None) -> bool:
-    """Whether a side's transcript holds the tool call the scenario needs (SW-C-04)."""
+    """Whether a side's transcript holds the tool call the scenario needs (SW-C-04). A call that
+    the side answered as a call of a tool it does not offer does not count."""
     if not needed:
         return True
+    rejected = unavailable_ids(msgs)
     for m in msgs:
         if m.get("type") != "assistant":
             continue
@@ -277,7 +300,8 @@ def has_call(msgs: list[dict[str, Any]], needed: dict[str, Any] | None) -> bool:
             if block.get("type") == "tool_use" and (
                     name == needed["name"] or name.endswith("__" + needed["name"])):
                 text = json.dumps(block.get("input", {}))
-                if needed.get("input_contains", "") in text:
+                if needed.get("input_contains", "") in text \
+                        and str(block.get("id")) not in rejected:
                     return True
     return False
 
