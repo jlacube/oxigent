@@ -1,0 +1,19 @@
+{
+  "scenario": "C001-TS-0650",
+  "title": "Compare the search request's model with Claude Code",
+  "model": "claude-haiku-5-5",
+  "fixture": null,
+  "prompt": "Use the WebSearch tool once with the query \"Rust programming language release notes\". Then give a one-line answer.",
+  "sdk": {},
+  "sdk_env": {},
+  "oracle_args": [],
+  "oracle_env": {},
+  "env_remove": ["ANTHROPIC_AUTH_TOKEN"],
+  "setup": null,
+  "gateway": "forward",
+  "needed_tool_call": {"name": "WebSearch", "input_contains": "Rust"},
+  "retries": 2,
+  "decisions": {"*": "allow"},
+  "compare": ["subtype"],
+  "notes": "Both sides run with the same query model (the driver's model). Then: the parity notes record the model of each side's search request, from the gateway records (the request whose body carries the web_search tool). A web search is billed per search in addition to tokens."
+}

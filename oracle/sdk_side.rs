@@ -11,6 +11,8 @@
 //!   enabled with that budget), `settings` (a settings JSON object, for example
 //!   `{"autoCompactWindow": 100000}`) and `custom_tools` (a list of `{name, description,
 //!   input_schema}`, each an echo tool whose result is its input as JSON text);
+//! - optional, from C001-T-108: `continue_session` (true) and `setting_sources` (a list of
+//!   `"user"`, `"project"`, `"local"`);
 //! - `probe_log`: the approval-probe log file; `decisions`: tool name to `"allow"` or `"deny"`,
 //!   with `"*"` as the default (`allow` when unset).
 //!
@@ -54,6 +56,20 @@ async fn main() {
     }
     if let Some(turns) = request["max_turns"].as_u64() {
         builder = builder.max_turns(u32::try_from(turns).expect("max_turns"));
+    }
+    // C001-T-108 fields (optional): `continue_session` (C001-TS-0939) and `setting_sources`, a
+    // list of "user", "project", "local" (C001-TS-1136, C001-TS-1137).
+    if request["continue_session"].as_bool() == Some(true) {
+        builder = builder.continue_session(true);
+    }
+    if let Some(sources) = request["setting_sources"].as_array() {
+        builder =
+            builder.setting_sources(sources.iter().filter_map(Value::as_str).map(|s| match s {
+                "user" => oxigent::SettingSource::User,
+                "project" => oxigent::SettingSource::Project,
+                "local" => oxigent::SettingSource::Local,
+                other => panic!("unknown setting source {other}"),
+            }));
     }
     // C001-T-107 fields (all optional).
     if let Some(helper) = text("key_helper") {
