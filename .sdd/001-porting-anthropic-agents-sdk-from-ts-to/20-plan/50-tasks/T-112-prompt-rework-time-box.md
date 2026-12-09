@@ -35,6 +35,11 @@ at once with the note "no rework needed".
     much as the C001-T-111 run, so check the room left in the ledger before each re-run. A re-run
     that does not fit is not started; the defect of step 4 then names the ceiling as the reason.
 - **DoD:** C001-DOD-031 (final report).
+- **Outcome (closed 2026-12-09, 780a507; mailbox cnd-0064):** the C001-T-111 ratio is 100 %
+  (eval 48241406090, `docs/evaluation/README.md`), so step 1 applied: the task is `done` with the
+  note "no rework needed" and the C001-T-111 report as its evidence, not dropped. No prompt or
+  description changed, no re-run was dispatched and no spend was added; its 2 days were not used
+  (`10-strategy.md` §6). The C001-T-111 report is the final report of C001-DOD-031.
 
 ## Targets
 

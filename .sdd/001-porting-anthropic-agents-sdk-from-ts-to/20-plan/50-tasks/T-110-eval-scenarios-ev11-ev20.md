@@ -49,12 +49,31 @@ require a compact-boundary record in the transcript.
   - SW-C-02: the format run of step 4 dispatches within the shared $80 ceiling, and its spend goes
     into the ledger.
 - **DoD:** feeds C001-DOD-031.
+- **Outcome (done 2026-12-09, 3a87f40; mailbox impl-0070 to impl-0074, cnd-0057 to cnd-0063):**
+  - **Model and key:** claude-haiku-5-5 on both sides, the API key only (Q-evalformat-01, 20-plan
+    questions-log Round 36; C001-T-109, Outcome).
+  - **Check choices** (cnd-0057, decided under the standing approval; each at least as strict as
+    `60-test-plan.md` §9, no scenario intent changed): ev13 also rejects any decoy in
+    `summary.txt`; ev14 and ev15 also require every snapshot function to remain, and ev15 also
+    builds; ev18 compares its protected file with the snapshot's bytes; the large and generated
+    snapshots (ev13, ev14, ev16, ev17, ev19) keep a seeded `make_*.py` beside the check.
+  - **Deny rules (Q-evcompact-01, Round 37, "Deny rules + re-run"; cnd-0062):** in format run 2
+    (eval 48201872173) both sides solved ev13 and ev14 with `cat` and grep, so neither reached a
+    compact boundary. Each scenario's settings now deny the shortcut tools, which both sides
+    honour in bypass mode (C001-REQ-0706): ev13 denies Bash and Grep (Glob, Read and Write stay);
+    ev14 denies Bash and its prompt asks to read each module in full before editing it. The checks
+    are unchanged (62daf0b). `60-test-plan.md` §9 (ev13, ev14) records the rules.
+  - **Format runs:** eval 48199613104 (ev11, ev12 and ev15 to ev20 green on both sides) and eval
+    48207305689 (ev13 and ev14 green with a compact boundary on both sides). The measured token
+    counts replace the seeded ones (ee6f556, 266d6d2).
 
 ## Targets
 
 | Kind | Target | Change |
 |---|---|---|
 | add | `eval/scenarios/ev11-*` to `eval/scenarios/ev20-*` › repository snapshot, prompt, check script, check proof | As specified in `60-test-plan.md` §9; ev13 and ev14 set the auto-compaction threshold to 100 000; ev13 values that no search pattern finds (design rule above); ev19 as a git bundle; ev17 and ev19 checks through the normalisation helpers, each with its proof of at least 3 solved variants and 1 wrong answer beside it (CR-79) |
+| modify | `eval/scenarios/ev13-compaction-notes/scenario.json`, `eval/scenarios/ev14-compaction-docs/scenario.json` › settings and prompt (Q-evcompact-01; 62daf0b) | ev13 denies Bash and Grep; ev14 denies Bash and asks to read each module in full before editing it; checks unchanged |
+| modify | `eval/scenarios/ev11-*` to `ev20-*` › `scenario.json` token counts (ee6f556, 266d6d2) | The measured input and output tokens of format runs 1 and 2 replace the seeded counts, with the ledger rows |
 
 ## Preconditions
 

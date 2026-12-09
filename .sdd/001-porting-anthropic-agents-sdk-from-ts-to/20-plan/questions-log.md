@@ -816,6 +816,9 @@ Implementer question (mailbox impl-0070): real-API format runs for C001-T-109 an
 - **Sources:** impl-0070, C001-T-109, C001-T-110, C001-T-111, C001-NFR-016, C001-DOD-031
 - **Answer:** Approve, Haiku 5.5 (Recommended)
 - **Extracted instructions:** none. T-111's own runs are asked separately (cnd-0057).
+- **P-01's follow-up messages (verbatim), 2026-12-09:**
+  1. "make sure to use the api key to run these, not my subscription - I got some spare money there. will confirm soon". Relayed as cnd-0058: hold the runs, and check that both sides use the API key.
+  2. "got 105$ available on the API key - until Dec 20th". Relayed as cnd-0059: go once the credential check passes. The $80 ledger ceiling is unchanged, and the real-API work is to finish before 2026-12-20.
 
 ## Round 37 — 2026-12-09
 

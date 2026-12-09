@@ -40,13 +40,19 @@ its own status does not block the archive.
 
 ## Preconditions
 
-- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-144) is `done`; C001-T-139
-  to C001-T-144 reach this task through C001-T-099.
+- Every other task (C001-T-001 to C001-T-100 and C001-T-102 to C001-T-146) is `done`; C001-T-139
+  to C001-T-146 reach this task through C001-T-099.
+- The follow-ups of 2026-12-09 are reported (`handoff.md`, rule "Defects D-065 and D-066,
+  observations O1 and O2, and the evaluation"): the D-066 rows of C001-T-072, the O1 and O2 rows of
+  C001-T-018, the URL user-info runs of C001-T-091 and the C001-DOD-032 re-review of C001-T-099,
+  each with its commits and a green `ci` run; D-065 and D-066 are closed and the touch-up of G2 and
+  G3 of 2026-12-09 is approved. The conductor says when to start, and P-01 confirms the archive
+  preview (mailbox cnd-0066).
 - `70-dod.md` evidence is filled for every DoD item. The one exception allowed is C001-DOD-031:
   when C001-T-112 ends with a ratio below 80 % (or the $80 ceiling stopped the evaluation) and
   P-01 accepts that, the acceptance is a waiver of C001-DOD-031 recorded at the implementation gate
   with `sdd`, and the defect against C001-NFR-016 is closed with that decision (scenario sweep
-  2026-12-06, SW-C-21). `sdd defect` lists no open defect (D-012, D-013 and D-019 to D-037 closed after C001-T-133, C001-T-134 and C001-T-135, which reach this task through C001-T-085; D-052 closed after C001-T-139, D-053 after C001-T-093, D-054 after C001-T-096, and a defect that C001-T-139 raised for a cause outside the repository closed with P-01's decision).
+  2026-12-06, SW-C-21). `sdd defect` lists no open defect (D-012, D-013 and D-019 to D-037 closed after C001-T-133, C001-T-134 and C001-T-135, which reach this task through C001-T-085; D-052 closed after C001-T-139, D-053 after C001-T-093, D-054 after C001-T-096, D-065 after C001-T-109, D-066 after the D-066 follow-up of C001-T-072, and a defect that C001-T-139 raised for a cause outside the repository closed with P-01's decision).
 - The implementation gate is approved by P-01.
 
 ## Step outline (no production code)

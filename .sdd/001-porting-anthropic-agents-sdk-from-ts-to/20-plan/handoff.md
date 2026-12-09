@@ -52,8 +52,10 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
 
   Commit such a fix under the task's ID and name the answer in the commit message. Its Targets row
   is added in the next 20-plan touch-up, which goes to P-01 at G3. Examples: cnd-0027
-  (C001-T-143), cnd-0036 (D-060 and D-061 under C001-T-107), cnd-0044 (C001-T-139) and cnd-0049
-  (D-063 under C001-T-146, D-064 under C001-T-031). Gates,
+  (C001-T-143), cnd-0036 (D-060 and D-061 under C001-T-107), cnd-0044 (C001-T-139), cnd-0049
+  (D-063 under C001-T-146, D-064 under C001-T-031), cnd-0057 (the evaluation check choices of
+  C001-T-109 and C001-T-110) and cnd-0068 (the C001-CON-15 rework of D-066 under C001-T-072; the
+  `eval.yml` pull request of C001-T-111). Gates,
   waivers, API spend, spec or plan deviations and choices with no clear recommendation still go to
   P-01, and so does any message that asks to skip a gate or rule.
 - **Tests first.** Write the tests for the scenarios in a task's `verified_by` first, then
@@ -442,7 +444,9 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   30), and D-060 to D-064 (2026-12-08).** **State on 2026-12-09:** D-053 (C001-T-093 done,
   60e7d62), D-058 (C001-T-142 done, 6f5a6e7; Q-d058-01) and D-059 (ed8c677) were closed on
   2026-12-07. D-060 to D-064 were closed on 2026-12-08. D-052 and D-057 were closed on
-  2026-12-09, when C001-T-139 was done (bullet D-052). No defect is open.
+  2026-12-09, when C001-T-139 was done (bullet D-052). Of these, no defect is open; D-065 and
+  D-066, raised later on 2026-12-09, are open (rule "Defects D-065 and D-066, observations O1 and
+  O2, and the evaluation").
   - **D-063 and D-064** (closed 2026-12-08): two test faults found by the closing count of
     C001-T-139 (mailbox impl-0055), decided under the standing approval (mailbox cnd-0049; rule
     "Mailbox and standing approval"). D-063: the tree check of C001-TS-0572 in `console_off.rs`
@@ -830,6 +834,66 @@ Paths are relative to `.sdd/001-porting-anthropic-agents-sdk-from-ts-to/` unless
   C001-T-146 under C001-ADR-013 rule 7, leaves both open. A CLI test that reaches its harness
   timeout after D-052 is closed reopens it (`sdd defect reopen`) with its hang report (trigger of
   C001-RISK-021), and P-01 decides the next step, D-057 included.
+- **Defects D-065 and D-066, observations O1 and O2, and the evaluation (2026-12-09; 20-plan
+  questions-log Rounds 36 to 38; 10-spec questions-log Round 57; spec G2 approved in e4173e5;
+  `10-strategy.md` §4.12).** **State on 2026-12-09:** C001-T-109, C001-T-110, C001-T-111,
+  C001-T-112 and C001-T-099 are done; D-065 and D-066 are open until this touch-up is approved at
+  G3 and their fixes are reported.
+  1. **Rulings and where they came from (mailbox cnd-0057 to cnd-0071).**
+     - P-01's answers: cnd-0057 (format runs on claude-haiku-5-5, Q-evalformat-01, Round 36),
+       cnd-0058 (the API key, not the subscription) and cnd-0059 (the API key's funds), both
+       logged under Round 36, cnd-0061 (D-065, Q-ev09-01, Round 37), cnd-0062 (deny rules,
+       Q-evcompact-01, Round 37), cnd-0063 (the C001-T-111 run, Q-evalrun-01, Round 38),
+       cnd-0065 (D-066, Q-d066-01; AI review records, Q-dodreview-01) and cnd-0066 (O1 and O2,
+       Q-dod017obs-01), the last three in 10-spec Round 57.
+     - Decided by the conductor under the standing approval (rule "Mailbox and standing
+       approval"): cnd-0057 (the check choices of C001-T-109 and C001-T-110, each at least as
+       strict as `60-test-plan.md` §9) and cnd-0068 (the C001-CON-15 rework of D-066 under
+       C001-T-072, with the first poll of `query()` returning Pending, which P-01 confirms with
+       the G3 approval of this touch-up, `10-strategy.md` §4.12; the one-file `eval.yml` pull
+       request).
+     - Instructions that apply the approved spec and plan: cnd-0060 (the key check), cnd-0064
+       (C001-T-112 closed by its own step 1, `done` with the note "no rework needed", not
+       dropped), cnd-0067, cnd-0069, cnd-0070 and cnd-0071 (build D-066, O1 and O2 to the
+       revised spec).
+  2. **Spend and key (cnd-0058 to cnd-0060, cnd-0064).** Every real-API run uses P-01's API key
+     only, never P-01's Claude subscription: both workflows set only `ANTHROPIC_API_KEY` from the
+     repository secret, Claude Code runs with a temporary home and an empty configuration
+     directory, and the runners stop unless Claude Code reports its `apiKeySource` as the API key
+     (e5a13b7; C001-T-109, Targets). The key's $105, valid until 2026-12-20, is a funding fact,
+     not a new ceiling: the shared ceiling stays $80. The ledger stands at **$2.60 of $80**
+     (format runs 1 to 3 $0.5856, the C001-T-111 run $1.8575, earlier runs $0.158). Any further
+     real-API spend and any release action (tag, publish) go to P-01 first.
+  3. **The evaluation.** C001-T-109 and C001-T-110 are done (06694b3, 3a87f40), each with its
+     outcome in its task file. C001-T-111 is done (6203123): eval 48241406090, ratio 100 %, spend
+     $1.8575. C001-T-112 is done with the note "no rework needed" (780a507). The `fetch-depth: 0`
+     fix of `eval.yml` goes to `main` as a one-file pull request that P-01 merges; the milestone
+     branch keeps `main`'s bytes (a257815; C001-T-111, Targets).
+  4. **D-065** (on C001-T-109; Q-ev09-01): ev09 asks for the title of https://example.com
+     (06694b3), green on both sides in eval 48207305689. `60-test-plan.md` §9 records the ev09
+     prompt and the ev13 and ev14 deny rules of Q-evcompact-01 (62daf0b, C001-T-110). **Closing
+     rule:** the conductor closes D-065 when this touch-up is approved at G3; the commit and the
+     green run are in (cnd-0061, cnd-0063).
+  5. **D-066** (on C001-T-072; Q-d066-01): the OS-version lookup goes through the process runner
+     as the fourth allowed start of C001-DOD-032 (C001-REQ-1113 to C001-REQ-1115; C001-IF-012 §9
+     "Console on Windows", item 7). C001-T-072 holds the rows marked D-066: `cmd /D /C ver`,
+     `unknown` for blank output, the first completed lookup reused and a stopped one not kept, the
+     async lookup on the caller's runtime with its C001-CON-15 done-check, the lookup seam as a
+     non-default feature, C001-TS-1138 to C001-TS-1142 in C001-TC-125, and the CHANGELOG entry
+     for the first poll of `query()`. fe20914 is the first commit; the rework follows. C001-T-072
+     stays `done` until the implementer reports the fix, as for D-063. **Closing rule:** the
+     conductor closes D-066 on the fix commits, a green `ci` run and the approval of this
+     touch-up; C001-T-099 then re-runs the C001-DOD-032 review (its Targets row).
+  6. **O1 and O2** (Q-dod017obs-01; observations of the C001-DOD-017 review, no defect): the rows
+     marked O1 and O2 of C001-T-018 (errors.md "URLs in texts": rule 1 for ERR-CFG-016, the `://`
+     rule for other texts, `Debug` of `Options` masked by rule 2, tool output unchanged; a
+     secret list that takes the key-helper keys later), and the URL user-info runs of C001-T-091
+     (C001-NFR-003). Both tasks stay `done` until the implementer reports these rows.
+  7. **Order:** the D-066 rework of C001-T-072, then O1 and O2 under C001-T-018, then the
+     C001-T-091 runs, then the C001-DOD-032 re-review of C001-T-099 (cnd-0068). Each commit names
+     its task and the defect or observation. C001-T-101 starts only when D-065 and D-066 are
+     closed, this touch-up is approved and the conductor says so; P-01 confirms the archive
+     preview (cnd-0066).
 - **Open spec minors.** The spec critic left minors CR-36 (scenario part) and CR-37 to CR-42 open
   (`10-spec/90-critic-report.md`). C001-T-052, C001-T-122, C001-T-064 and C001-T-123 state the
   reading of C001-IF-012 §9 and §10 they implement; none of them decides a point the spec leaves
@@ -868,7 +932,7 @@ extending tasks of that milestone done.
 | C001-M-04 Built-in tools | C001-TC-046 to C001-TC-067 with their extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108), C001-TC-102, C001-TC-104 and C001-TC-108 pass, `@windows-no-gitbash` included; the C001-T-053 extension of C001-TC-045, the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 pass; real-API WebSearch check recorded; after the spec revision of 2026-12-02: C001-T-018, C001-T-030, C001-T-046, C001-T-050, C001-T-051 and C001-T-125 to C001-T-132 done, the C001-T-125 to C001-T-132 extensions of C001-TC-002, C001-TC-004, C001-TC-008, C001-TC-012, C001-TC-013, C001-TC-014, C001-TC-016, C001-TC-022 and C001-TC-035 passing on the three platforms (C001-TS-01087 on Linux in the `doc` job), the `metadata` job's schema check passing with the revised `model-table.schema.json` (C001-T-126) and `message.schema.json` (C001-T-125, D-014), D-014 and D-015 closed, and `v0.1.0-alpha.4.1` tagged |
 | C001-M-05 Sessions, compaction and prompts | C001-TC-068 to C001-TC-077 with their extensions of this milestone (C001-T-124 for C001-TC-074) and the C001-T-124 extension of C001-TC-024 pass; the spec revisions for D-012, D-013 and D-019 to D-037 and for D-038 to D-041 (Round 39) are approved (G2 and G3); C001-T-133, C001-T-134 and C001-T-135 are done, with the C001-T-133 extension of C001-TC-043 (without the rows that C001-TC-112 runs) and of C001-TC-037 (rows 6 and 7 of C001-TS-0743), C001-TC-109 to C001-TC-113 of C001-T-134 (C001-TC-110 also in its release-build step) and C001-TC-114 to C001-TC-116 and the C001-T-135 extension of C001-TC-039 passing on their platforms, the D-023 and D-031 confirmation outcomes, the session-query format and `/cygdrive` outcome on `win-gb`, the D-037 test-first check and the D-040 analysis times (8 nested `case` commands and 7 steps of `( case x in a) …;; esac )`, debug and release) recorded in the report of C001-T-134 and the C001-TS-07533 test-first run in the report of C001-T-135; D-012, D-013 and D-019 to D-041 are closed; C001-T-067 is done against the revision of 10-spec Rounds 27 and 28, the moved scenarios pass in C001-T-069 and C001-T-074, C001-TS-0906 with its 200 runs per platform in the latest `nfr` run, and D-016, D-017 and D-018 are closed; `v0.1.0-alpha.5` is tagged |
 | C001-M-06 CLI app | C001-TC-078 to C001-TC-090 pass through the PTY harness (C001-TC-079 with its C001-T-079, C001-T-081 and C001-T-087 extensions; C001-TC-080 with its C001-T-081, C001-T-084 and C001-T-087 extensions and C001-TC-081 with its C001-T-087 extension, rule D-042; C001-TC-083 with its C001-T-084, C001-T-085, C001-T-087 and C001-T-088 extensions, rule D-043; C001-TC-085 with the `@unix` scenarios on Linux and macOS and checks (4) and (5) in `win-gb`, exit statuses `<F>` and 3 in C001-T-087, rule D-044; C001-TC-084 with C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 on Linux and macOS and the Windows escaping check in `win-gb` from C001-T-086, C001-T-087 and C001-T-106, rule "Escaping on Windows"), the Windows leg of the `test` job started from PowerShell; the ConPTY probe of C001-T-083 recorded (a2a3d48) and D-045, which it raised, answered (Q-ctrlwindows-01); JSON records validate, the line-based and interrupted-turn runs included; C001-TC-086 with its C001-T-085, C001-T-086 and C001-T-106 extensions (rule "Placement sweep"); C001-TS-1302 and C001-TS-1328 as handler unit tests on Linux and macOS (rule "Handler tests of D-050"); D-043 to D-048, D-050 and D-051 closed; C001-T-136 done (turn-start proxy merge on Windows); C001-T-137 done (canonical `<home>` and the end_turn "OK" answer in the CLI harness, the 14 revised CAP-12 scenarios passing as revised at G2 065fd8e); C001-T-138 done (D-051 and Q-slownfr-01: the `slow-tests` job skips the `real_api_` tests and the `nfr_loop` tests, and a dispatched run on the milestone branch is green on the three platforms with C001-TS-0506, C001-TS-0508 and C001-TS-0631 passed and no `real_api_` or `nfr_loop` test run; the 200-run loop of C001-TS-0906 is renamed with `nfr_loop`, and a dispatched `nfr` run is green on the three platforms with it); the alpha.6 CHANGELOG names the compaction order change (Q-compactorder-01) and the proxy-merge fix |
-| C001-M-07 Hardening and release readiness | C001-TC-091 to C001-TC-101 and the C001-T-095 extension of C001-TC-003 have recorded evidence; every DoD item has evidence, C001-DOD-009, C001-DOD-012 and C001-DOD-026 with the scenarios of the CLI session additions (C001-T-140 to C001-T-144) and C001-DOD-038 with the Windows check of C001-TS-1374; C001-T-093, C001-T-094, C001-T-140 and C001-T-141 reported done on the first all-green `ci` run after C001-T-142 landed, by run ID, all-green meaning every blocking leg (rules "D-055 order and evidence (20-plan questions-log Round 24)" and "D-052 recurrence and the Windows CLI job", point 4), a green rerun attempt of a run whose blocking leg hung counting by "run ID / attempt" (Q-d052blocking-01); the Windows evidence of every scenario in a `cli_*` target of C001-T-142 to C001-T-144 a green attempt of `test-windows-cli` on the task's commit, by "run ID / attempt", and that of the `oxigent-cli` unit tests (C001-TS-1339, the Windows check of C001-TS-1374 for C001-DOD-038) the blocking Windows leg of `test`; C001-T-145 done with C001-TC-123 passing on the three platforms; C001-T-146 done with C001-TC-124 passing on `win-gb` in the blocking Windows step of `test` after its helper build step, `tools/console-check/` covered by `deny`, `fmt` and `clippy`, and the job check and the Windows loop of C001-NFR-002 recorded (C001-ADR-013, C001-ADR-014); C001-T-139 done in one of its two ways: the cause fixed (for D-057 by C001-T-145 and C001-T-146, and for the lost console read by the Windows reader of its step 3, C001-ADR-015), the closing count of 100 green Windows jobs of the full test step under CPU load, under its count rule, before the restoring commit (Q-winconsole-02, Q-d057count-01), the `cli_*` targets back in the Windows leg of `test` and `test-windows-cli` removed by its restoring commit, and 10 counted runs on the counted-run commit that count under the counted-run rule, every job green, both Windows legs included (rule "D-052 recurrence and the Windows CLI job", point 4; C001-NFR-015, C001-DOD-030; run 10's red `deny` leg, an external cause, waived by P-01 under Q-countedyank-01), or an outside-cause defect ruled on by P-01, with CI and the C001-DOD-030 evidence as that ruling states (rule "D-052 recurrence and the Windows CLI job", points 5 and 6); D-052 and D-057 closed as fixed or as P-01's ruling states, D-053, D-054, D-058 and D-059 to D-064 closed (D-053, D-058 and D-059 on 2026-12-07, D-060 and D-061 on 2026-12-08, D-062 on C001-T-034's follow-up commit, D-063 and D-064 on 2026-12-08; rules "Defects D-052, D-053 and D-054" and "D-052 recurrence and the Windows CLI job") and D-055 closed at the G3 approval of the D-055 plan revision (same D-055 rule, "Closing rule"); coverage at least 80 % per library crate; C001-T-101 archives the change |
+| C001-M-07 Hardening and release readiness | C001-TC-091 to C001-TC-101 and the C001-T-095 extension of C001-TC-003 have recorded evidence; every DoD item has evidence, C001-DOD-009, C001-DOD-012 and C001-DOD-026 with the scenarios of the CLI session additions (C001-T-140 to C001-T-144) and C001-DOD-038 with the Windows check of C001-TS-1374; C001-T-093, C001-T-094, C001-T-140 and C001-T-141 reported done on the first all-green `ci` run after C001-T-142 landed, by run ID, all-green meaning every blocking leg (rules "D-055 order and evidence (20-plan questions-log Round 24)" and "D-052 recurrence and the Windows CLI job", point 4), a green rerun attempt of a run whose blocking leg hung counting by "run ID / attempt" (Q-d052blocking-01); the Windows evidence of every scenario in a `cli_*` target of C001-T-142 to C001-T-144 a green attempt of `test-windows-cli` on the task's commit, by "run ID / attempt", and that of the `oxigent-cli` unit tests (C001-TS-1339, the Windows check of C001-TS-1374 for C001-DOD-038) the blocking Windows leg of `test`; C001-T-145 done with C001-TC-123 passing on the three platforms; C001-T-146 done with C001-TC-124 passing on `win-gb` in the blocking Windows step of `test` after its helper build step, `tools/console-check/` covered by `deny`, `fmt` and `clippy`, and the job check and the Windows loop of C001-NFR-002 recorded (C001-ADR-013, C001-ADR-014); C001-T-139 done in one of its two ways: the cause fixed (for D-057 by C001-T-145 and C001-T-146, and for the lost console read by the Windows reader of its step 3, C001-ADR-015), the closing count of 100 green Windows jobs of the full test step under CPU load, under its count rule, before the restoring commit (Q-winconsole-02, Q-d057count-01), the `cli_*` targets back in the Windows leg of `test` and `test-windows-cli` removed by its restoring commit, and 10 counted runs on the counted-run commit that count under the counted-run rule, every job green, both Windows legs included (rule "D-052 recurrence and the Windows CLI job", point 4; C001-NFR-015, C001-DOD-030; run 10's red `deny` leg, an external cause, waived by P-01 under Q-countedyank-01), or an outside-cause defect ruled on by P-01, with CI and the C001-DOD-030 evidence as that ruling states (rule "D-052 recurrence and the Windows CLI job", points 5 and 6); D-052 and D-057 closed as fixed or as P-01's ruling states, D-053, D-054, D-058 and D-059 to D-064 closed (D-053, D-058 and D-059 on 2026-12-07, D-060 and D-061 on 2026-12-08, D-062 on C001-T-034's follow-up commit, D-063 and D-064 on 2026-12-08; rules "Defects D-052, D-053 and D-054" and "D-052 recurrence and the Windows CLI job") and D-055 closed at the G3 approval of the D-055 plan revision (same D-055 rule, "Closing rule"); C001-T-111 has recorded the C001-NFR-016 ratio (100 %, eval 48241406090) and C001-T-112 is done with "no rework needed"; D-065 and D-066 closed, with the D-066 rows of C001-T-072 (C001-TC-125 passing on its platforms), the O1 and O2 rows of C001-T-018, the URL user-info runs of C001-T-091 and the C001-DOD-032 re-review of C001-T-099 reported (rule "Defects D-065 and D-066, observations O1 and O2, and the evaluation"); coverage at least 80 % per library crate; C001-T-101 archives the change |
 
 ## Ordered task list
 
@@ -1058,7 +1122,9 @@ and fill `report.commit`, `report.completed_at` and `report.notes`.
 ## Definition of change done
 
 - Every task C001-T-001 to C001-T-100 and C001-T-102 to C001-T-146 is `done` (C001-T-101, the
-  archive task, runs last).
+  archive task, runs last), the follow-up rows of C001-T-018, C001-T-072, C001-T-091 and
+  C001-T-099 included (rule "Defects D-065 and D-066, observations O1 and O2, and the
+  evaluation").
 - Every DoD item of `10-spec/70-dod.md` and the global DoD has its evidence recorded, collected as
   `78-observability.md` describes; `sdd trace 001` shows every requirement traced to a passing test
   (DOD-G-06).

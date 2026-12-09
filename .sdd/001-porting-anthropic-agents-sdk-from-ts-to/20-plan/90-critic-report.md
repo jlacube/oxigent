@@ -4,9 +4,46 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-T-139, C001-T-146, C001-T-031, C001-RISK-021, C001-M-07, C001-NFR-015, C001-DOD-030, C001-TS-0572, C001-TC-124, C001-REQ-0518]
+reviewed_ids: [C001-T-072, C001-T-018, C001-T-091, C001-T-099, C001-T-101, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-TC-125, C001-TC-025, C001-TC-100, C001-M-07, C001-RISK-002, C001-RISK-005, C001-RISK-008, C001-RISK-015, C001-RISK-025, C001-REQ-1113, C001-REQ-1114, C001-REQ-1115, C001-TS-1138, C001-TS-1139, C001-TS-1140, C001-TS-1141, C001-TS-1142, C001-REQ-0236, C001-REQ-0237, C001-TS-02076, C001-TS-02078, C001-NFR-003, C001-NFR-016, C001-DOD-016, C001-DOD-031, C001-DOD-032, C001-CON-15, C001-IF-001, C001-IF-012]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — touch-up after G2 of 2026-12-09 (2026-12-09)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Findings are the critic's, condensed. Statuses are the conductor's.*
+
+**Scope.** `git diff bf0e66d -- 20-plan/`:
+- C001-T-072, T-018, T-091, T-099, T-101 and T-109 to T-112;
+- handoff rule "Defects D-065 and D-066, observations O1 and O2, and the evaluation";
+- strategy §3, §4.12 and §6; work breakdown; risks;
+- test plan §1, §4.2, §4.10, §8, §9 and §11 item 93;
+- Rounds 36 to 38.
+
+**Checks (critic).**
+- Lint 0/0/0. TR-06, TR-07 and TR-08 at 100 % (1103 TS); TR-11 acyclic.
+- Totals: 146 tasks (18 S, 58 M, 70 L), 207 person-days, 208 calendar days; T-072 is L with 17 scenarios. Critical path 44.5 days.
+- T-072 agrees with C001-REQ-1113 to -1115 and C001-IF-012 §9 item 7, and with TC-125 (one exception, CR-137).
+- T-099 agrees with C001-DOD-032. Rounds 37 and 38 match cnd-0061 to cnd-0063. Ledger $2.60.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 2 | 4 |
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| CR-133 | major | T-072 recorded query()'s first poll returning Pending as accepted by P-01; the conductor accepted it under the standing approval (cnd-0068) | resolved: T-072, §4.12 and the handoff say the conductor accepted it and P-01 confirms it at G3 |
+| CR-134 | major | The plan added `base_url` to OptionsBuilder's Debug, beyond C001-IF-001 §3, with a rule-1 planner reading | resolved: only `Options` Debug masks `base_url` (rule 2). The builder stays as built (cwd, model). The conductor corrected its own cnd-0069 in cnd-0071. Q-builderdebug-01 was not needed: the fix follows the approved spec. |
+| CR-135 | minor | §9 credited the passes to format runs 48199613104 and 48201872173, which failed | resolved: passes credited to 48207305689 and 48241406090; the earlier runs named as the D-065 and no-compaction failures |
+| CR-136 | minor | T-091 asked for a base-URL option run through the CLI, which has none | resolved: the runs are split by surface (SDK 3 invalid-base-URL runs, CLI 2) |
+| CR-137 | minor | TC-125 did not check the first session's block in TS-1141 | resolved: both sessions' blocks checked, the first before the second session starts |
+| CR-138 | minor | cnd-0058 filed as a conductor instruction, cnd-0064 as a standing-approval decision; P-01's key messages not logged | resolved: handoff point 1 refiled; P-01's two messages logged verbatim under Round 36 |
+
+**Post-fix check (conductor, 2026-12-09).** Lint 0/0/0 (planner, test designer). Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set (Round 35)
+
+[C001-T-139, C001-T-146, C001-T-031, C001-RISK-021, C001-M-07, C001-NFR-015, C001-DOD-030, C001-TS-0572, C001-TC-124, C001-REQ-0518]
 
 ## Revision re-review — external cause in counted runs, Round 35 (2026-12-09)
 

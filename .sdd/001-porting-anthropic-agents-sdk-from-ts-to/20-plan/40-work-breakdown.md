@@ -117,7 +117,7 @@ flowchart TB
     C001_T_069["T-069 Resume (L)"]
     C001_T_070["T-070 Fork (M)"]
     C001_T_071["T-071 Persistence off (M)"]
-    C001_T_072["T-072 System prompt (M)"]
+    C001_T_072["T-072 System prompt (L)"]
     C001_T_073["T-073 Project context (L)"]
     C001_T_074["T-074 Compaction (L)"]
     C001_T_075["T-075 Post-compaction rebuild (L)"]
@@ -695,7 +695,7 @@ flowchart TB
 | C001-M-05 | C001-T-069 | Resume | L | C001-T-016, C001-T-034, C001-T-042, C001-T-068 |
 | C001-M-05 | C001-T-070 | Fork sessions | M | C001-T-068 |
 | C001-M-05 | C001-T-071 | Persistence off and per-query temporary spill directories | M | C001-T-054, C001-T-067 |
-| C001-M-05 | C001-T-072 | System prompt | M | C001-T-027, C001-T-048, C001-T-067 |
+| C001-M-05 | C001-T-072 | System prompt | L | C001-T-027, C001-T-048, C001-T-067 |
 | C001-M-05 | C001-T-073 | Project context | L | C001-T-034, C001-T-055, C001-T-072 |
 | C001-M-05 | C001-T-074 | Client-side compaction | L | C001-T-015, C001-T-026, C001-T-067, C001-T-072 |
 | C001-M-05 | C001-T-075 | Rebuild after compaction | L | C001-T-057, C001-T-073, C001-T-074 |
@@ -747,9 +747,11 @@ flowchart TB
 | C001-M-07 | C001-T-099 | Release review records, CHANGELOG and parity notes | M | C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144 |
 | C001-M-07 | C001-T-101 | Archive CHG-001 into the living specs (archive task) | S | C001-T-070, C001-T-071, C001-T-075, C001-T-080, C001-T-086, C001-T-087, C001-T-089, C001-T-090, C001-T-099, C001-T-106, C001-T-113, C001-T-114, C001-T-116, C001-T-118, C001-T-119, C001-T-120, C001-T-121, C001-T-122, C001-T-124, C001-T-125, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132, C001-T-136, C001-T-137, C001-T-138 |
 
-Totals: 146 tasks, 18 S, 59 M, 69 L, about 206 person-days; with one implementer and serial
-milestones about 207 working days of calendar, the time boxes of C001-T-139 of 2026-12-08
-included (`10-strategy.md` §4.10 and §6). The plan update of 2026-12-08 changes no estimate, no
+Totals: 146 tasks, 18 S, 58 M, 70 L, about 207 person-days; with one implementer and serial
+milestones about 208 working days of calendar, the time boxes of C001-T-139 of 2026-12-08
+included (`10-strategy.md` §4.10 and §6). The plan update of 2026-12-09 for D-065, D-066 and the
+observations O1 and O2 (`10-strategy.md` §4.12) adds no task and no edge and raises C001-T-072
+from M to L (+1) for the D-066 follow-up. The plan update of 2026-12-08 changes no estimate, no
 edge and no task count. The D-057 fix (10-spec
 questions-log Rounds 53 and 54, 20-plan questions-log Round 30; `10-strategy.md` §4.9) adds
 C001-T-145 at M and C001-T-146 at L (+3), with the edges C001-T-030, C001-T-049 and C001-T-050 →
@@ -1055,6 +1057,20 @@ C001-ADR-015) does not move the chain, which stays at 44.5 days by estimate: C00
 and no edge changes. In the schedule, its 8 h step-2 box (Q-d052stop-02) and its 2-day step-3 box
 (Q-d052fix-01) run before its closing count and add about 3 working days to the calendar of
 C001-M-07 outside the estimates. The calendar grows to about 207 working days.
+
+The plan update of 2026-12-09 (`10-strategy.md` §4.12: D-065, D-066, O1 and O2) does not move
+the chain, which stays at 44.5 days. It adds no edge, and the one estimate change, C001-T-072 from
+M to L for the D-066 follow-up, lies off the chain:
+- C001-T-072 starts on day 14, after C001-T-027 (C001-T-048 ends on day 8 and C001-T-067 on day
+  9), and now ends on day 16 instead of 15;
+- C001-T-074 (L) then ends on day 18 instead of 17, C001-T-076 (M) on day 19; C001-T-073 still
+  starts on day 21 after C001-T-034 and ends on day 23, and C001-T-079 still starts on day 25, so
+  no task of the chain moves;
+- C001-T-096 waits for C001-T-088 (day 32), long after C001-T-076.
+
+The calendar, the sum of the estimates, grows by 1 day to about 208 working days. The follow-up
+rows of C001-T-018 and C001-T-091 and the re-review of C001-T-099 change no estimate.
+C001-T-112's 2 days were not used (no rework needed), which the dependency view does not show.
 
 C001-T-100 lies on this chain: its calendar allowance for the spec critic review and the G2 and G3
 re-approvals (`10-strategy.md` §6) adds to the calendar when it exceeds the 4 days of C001-T-006 to

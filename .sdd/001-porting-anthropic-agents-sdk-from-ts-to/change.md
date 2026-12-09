@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 10-spec
+phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:225ba38fe201d1822260c9636dc71773e0fc577920c3d3e31a03bba646371534", approved_at: 2026-12-09, approved_by: "Jerome LACUBE" }
-  20-plan: { status: stale, approved_hash: "sha256:e9b11db7e86b020a06bd02272d5fd94c470627f30baa9e6c8d4fcf508e2dfeed", approved_at: 2026-12-09, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:4365a002f1e3096e7f0bb13a2900536776680782de097cfbd9697d602eb9824d", approved_at: 2026-12-09, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -159,3 +159,5 @@ waivers: []
 | 2026-12-09 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-09 | G2 (spec) | **Revise** | "D-066 (C001-DOD-032 release review): the OS-version lookup of C001-REQ-1106 starts a process outside the runner; P-01 Q-d066-01 'Route through the runner (Recommended)' - name it as the fourth allowed start in C001-DOD-032 and the console requirements" | none | unavailable |
 | 2026-12-09 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-09 | G3 (plan) | **Revise** | "Touch-up after G2 2026-12-09: D-066 (C001-T-072 rows for C001-REQ-1113..1115, cmd /D, blank -> unknown, stopped lookup not kept, seam raw_arg; C001-T-099/DOD-032), DOD-017 O1/O2 (C001-T-018, C001-T-091 canary runs), D-065 (60-test-plan §9: ev09 title prompt, ev13/ev14 deny rules; Q-ev09-01, Q-evcompact-01), standing-approval rulings cnd-0065..0070" | none | unavailable |
+| 2026-12-09 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
