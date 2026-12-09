@@ -48,6 +48,9 @@ cause, and then brings those tests back into the blocking leg.
     runs outside the `cli_*` targets stay blocking, and a hung attempt of a blocking leg is
     recorded in D-052 and rerun by hand, its green rerun attempt counting for the other tasks'
     evidence, not for this task's counted runs ("Windows CLI job", "Counted runs").
+  - Q-countedyank-01 (Round 35, option 2): run 10's red `deny` leg waived ("Outcome"), and a red
+    leg with an external cause and every test green no longer resets a count ("Counted runs" and
+    "Closing count", bullets "External cause").
 - **D-057, the cause found (steps 2 and 3 ended 2026-12-07, 17:10Z, before the time box ended;
   "Time box and stop rule", "Time used"):** the
   MSYS2 console master thread of the Bash tool's Git Bash, started on the CLI's console, takes a
@@ -107,6 +110,18 @@ cause, and then brings those tests back into the blocking leg.
     job of the count. D-052 and D-057 still close together when this task is done. "Closing
     count", "Counted runs" and the closing rule are unchanged, except that the count commit now
     holds the step-3 commits and D-052's resolution names them.
+- **Outcome (2026-12-09; done on d9de1a5, reported in f3f81f1):**
+  - Counted runs 1 to 9 on the counted-run commit d9de1a5, `ci` 48149211267 / 1 to 9, were clean.
+  - Run 10 (48149211267 / 10): every test green and no CLI test at its harness timeout; only the
+    `deny` job was red, because serde, serde_core and serde_derive 1.0.229 were yanked on
+    crates.io between runs 9 and 10 (mailbox impl-0067). P-01 waived that red leg for these
+    counted runs (Q-countedyank-01, 20-plan questions-log Round 35; mailbox cnd-0055).
+  - Lock fix 55881ad under this task's ID, after the `done` report: `Cargo.lock` only, serde,
+    serde_core and serde_derive to 1.0.230 (Targets). Green in `ci` 48185019326, `deny` included
+    (mailbox impl-0068, impl-0069).
+  - The conductor closed D-052 and D-057 on 2026-12-09.
+  - P-01's answer also changed the rule for later counts: a red leg with an external cause no
+    longer resets the count ("Counted runs", bullet "External cause").
 - **D-052 evidence of Round 26** (recorded here and in `handoff.md`, rule "D-052 recurrence and the
   Windows CLI job"; the CLI has no command to add evidence to an open defect): PR #13 (`oracle.yml`
   only, no code change), `ci` run 47769870441 attempt 1, job `test (windows-latest)`, on main's
@@ -270,6 +285,13 @@ cause, and then brings those tests back into the blocking leg.
       cause, and a product or harness fault gets its defect.
     - A runner fault (a job that ends before its test step ends without a failing test, for example
       a lost runner or a failed setup step) and a cancelled job neither count nor reset.
+    - **External cause (Q-countedyank-01, Round 35; planner reading (c), `10-strategy.md`
+      §4.11):** a job red for a cause outside the repository
+      with every test passed is covered by the bullet above: it neither counts nor resets. It is
+      classified, reported, recorded and fixed as in "Counted runs", bullet "External cause". When its
+      cause needs a fix commit (for example a `Cargo.lock` update), that commit does not reset the
+      count under "Commits during the count": the count goes on from where it was on a new count
+      commit, a push after the fix that changes `d057-count.yml`.
     - After a reset by a hang or a failing CLI test, the task goes back to step 2 with that report,
       within what remains of its time box ("Time box and stop rule", "Time used"). When none
       remains, the stop rule applies: `blocked`, P-01 decides, and D-052 and D-057 stay open.
@@ -279,7 +301,8 @@ cause, and then brings those tests back into the blocking leg.
     and the restoring commit, except the restoring commit itself. The freeze binds every task;
     C001-T-096 commits nothing from the count commit to the 10th counted run (`handoff.md`, rule
     "Defects D-052, D-053 and D-054", bullet "C001-T-096 and C001-T-139"). A commit that breaks the
-    freeze resets the count to 0. The count then needs a new count commit: a push after it that
+    freeze resets the count to 0, except the fix of an external cause ("Count rule", bullet
+    "External cause"), which carries the count on. The count then needs a new count commit: a push after it that
     changes `d057-count.yml` (a comment line is enough), because the `paths` filter starts no run on
     the new head and a re-run repeats the old commit. Commits that change only `.sdd/` or `docs/`
     neither reset the count nor move the count commit; the re-runs still run on the count commit.
@@ -298,7 +321,8 @@ cause, and then brings those tests back into the blocking leg.
     return to step 2, the closing count runs again on a new count commit before the next restoring
     commit. After a reset that brought new
     commits of this task (a fix, a regression test, a review fix), it is the head after the last of
-    them. This task reports `done` with that commit.
+    them. Or it is the fix commit of an external cause, the count spanning both commits (bullet
+    "External cause"). This task reports `done` with that commit.
   - **Counted-run rule** (Q-cievidence-01, "10 clean runs"; critic CR-111): a counted attempt is a
     new `ci` run on the counted-run commit, or a re-run of all its jobs, started after the previous
     attempt ended; a re-run of failed jobs only is never a counted attempt. An attempt counts when
@@ -307,21 +331,50 @@ cause, and then brings those tests back into the blocking leg.
     targets and the `nfr002_latency` smoke run included, resets the count to 0 and is D-052
     evidence. Such a hang shows that the fault reproduced, so it sends C001-T-139 back to step 2,
     and its next commit restores the split (critic CR-105). Any other red leg also resets the count
-    to 0. The rerun rule of Q-d052blocking-01 (Round 29) does not apply to counted runs. This is
-    the consistent reading of the existing rules, not a new decision.
+    to 0, except a leg with an external cause (next bullet). The rerun rule of Q-d052blocking-01
+    (Round 29) does not apply to counted runs. The rule as it stood before Round 35 is the
+    consistent reading of the existing rules, not a new decision; the external-cause exception
+    comes from Q-countedyank-01 with the planner readings (a) to (c) of `10-strategy.md` §4.11.
+  - **External cause (Q-countedyank-01, 20-plan questions-log Round 35, extracted instruction 2;
+    planner readings (a) and (b), `10-strategy.md` §4.11):**
+    a red leg whose cause lies outside the repository does not reset the count, when every test
+    that ran in the attempt passed and no test reached its harness timeout. Examples: a crates.io
+    yank or a new advisory that turns the `deny` job red; a runner outage; a network outage of
+    the runner (a download or a setup step that fails).
+    - *Who classifies:* the implementer, with evidence from the job log (for example the
+      `error[yanked]` line with crate and version, the advisory ID, or the runner or network
+      error). The implementer reports the classification and its evidence to the conductor at
+      once, before the next counted attempt starts. A case that is not clearly outside the
+      repository, or in which it is not clear that every test passed, goes to P-01, and no
+      counted attempt starts before the ruling.
+    - *Record:* the report records the attempt as "run ID / attempt" with its cause and its
+      evidence. The attempt does not count, does not reset and does not break "in a row": the
+      count stays where it was.
+    - *Fix:* when the cause needs a change in the repository (for example a `Cargo.lock` update
+      away from a yanked version), the fix is a separate commit under this task's ID that changes
+      only what the cause needs, with its own green `ci` run. That commit becomes the counted-run
+      commit, and the count goes on from where it was instead of restarting from 0, spanning both
+      commits; its green
+      `ci` run, when it is a counted attempt, is the next one. When the fix needs more than
+      `Cargo.lock` or a CI setup step (a manifest, product code or a test), the case goes to P-01
+      before the fix is committed. When the cause needs no change (an outage), the next counted
+      attempt runs on the same commit.
+    - A failing test, a test that reaches its harness timeout and a hang still reset the count to
+      0, whatever their cause; a hang of a CLI test still sends the task back to step 2.
   - The report records each counted attempt as "run ID / attempt" with its outcome, and every hang
     with its hang report (the `cli-hang-report` artifact where the job uploads one, otherwise the
     failure message in the job log). After a hang, the split stays until the task is back at step 4
-    ("Windows CLI job"). For any other red leg (another failing test, a runner fault) the report
-    names its cause; when the cause is a product or harness fault, a new defect is raised for it
+    ("Windows CLI job"). For any other red leg (another failing test, or an external cause of the
+    bullet above) the report names its cause; when the cause is a product or harness fault, a new defect is raised for it
     (`sdd defect add --ref C001-T-139`).
   - An attempt cancelled before its jobs end does not count and does not reset the count.
   - Every commit of the task comes before the counted runs: the regression test, the removal of the
     temporary reproduction workflow of step 2, the count workflow of the closing count, the
     restoring commit and any review fix. Any commit
     on the branch before the 10th counted run, of this task or of any other, becomes the new
-    counted-run commit and starts the count again at 0. So no other task commits to the branch
-    while the count runs.
+    counted-run commit and starts the count again at 0, except the fix of an external cause
+    (bullet "External cause"), with which the count goes on. So no other task commits to the
+    branch while the count runs.
 
   The hangs of D-052 came within a few CI runs of each other, so 10 green attempts in a row make
   it unlikely that the fault is still there at that rate, at the cost of CI time only. P-01 chose
@@ -420,6 +473,7 @@ cause, and then brings those tests back into the blocking leg.
 | delete | `.github/workflows/d057-count.yml` (step 4, the restoring commit; or the first commit of a return to step 2) | Removed in the restoring commit, so no counted-run commit holds it; also removed in the first commit of a return to step 2 after a reset in the count, and added again by the next closing count |
 | modify | `.github/workflows/ci.yml` › job `test`, Windows step (step 4, the restoring commit) | Back to the command of a48f47a: every test target, the `cli_*` targets of `oxigent-it` included, with `--no-fail-fast` and the `cli-hang-report` upload |
 | delete | `.github/workflows/ci.yml` › job `test-windows-cli` (step 4, the restoring commit) | Removed together with the restore of the row above |
+| modify | `Cargo.lock` › `serde`, `serde_core`, `serde_derive` (after the `done` report) | 1.0.229, yanked on crates.io between counted runs 9 and 10, to 1.0.230; nothing else changes (`cargo update -p serde`). The fix of the external cause of run 10, a separate commit with its own green `ci` (48185019326), as P-01's waiver states (Q-countedyank-01; mailbox cnd-0055; Intent, "Outcome"). Built in 55881ad |
 
 ## Preconditions
 
@@ -546,7 +600,9 @@ cause, and then brings those tests back into the blocking leg.
      until it is back here (Intent, "Windows CLI job"). A rerun of a hung attempt does not save
      the count. Any other red leg resets the count; name its cause in the report and raise a
      defect when it is a product or harness fault. Any new commit on the branch restarts the count
-     on that commit.
+     on that commit. The exception is a red leg with an external cause and every test passed: it
+     neither counts nor resets, and its fix commit, if one is needed, carries the count on
+     (Intent, "Counted runs", bullet "External cause").
 5. **Outside cause (used once: D-057).** When the reports point to a cause outside the repository
    (for example the ConPTY of the runner image or the GitHub runner itself), raise a defect that
    names it, with the reports as evidence (`sdd defect add --ref C001-T-139`), and stop there. P-01

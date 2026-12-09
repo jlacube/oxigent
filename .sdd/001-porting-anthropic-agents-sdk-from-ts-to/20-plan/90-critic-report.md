@@ -4,9 +4,45 @@ artifact: critic-report
 change: "CHG-001"
 phase: 20-plan
 status: draft
-reviewed_ids: [C001-ADR-015, C001-OA-016, C001-ADR-013, C001-ADR-010, C001-ADR-014, C001-T-139, C001-T-145, C001-T-143, C001-T-034, C001-T-107, C001-RISK-002, C001-RISK-016, C001-RISK-021, C001-IF-004, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-0819, C001-REQ-1215, C001-REQ-0243, C001-REQ-0234, C001-REQ-0232, C001-REQ-0453, C001-TS-0816, C001-TS-0823, C001-TS-1237, C001-TS-1234, C001-TS-02102, C001-TS-02103, C001-TC-124, C001-NFR-015, C001-DOD-030, C001-COMP-015, C001-CON-13, C001-CON-16, C001-M-07]
+reviewed_ids: [C001-T-139, C001-T-146, C001-T-031, C001-RISK-021, C001-M-07, C001-NFR-015, C001-DOD-030, C001-TS-0572, C001-TC-124, C001-REQ-0518]
 ---
 # Critic report — CHG-001 20-plan
+
+## Revision re-review — external cause in counted runs, Round 35 (2026-12-09)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Findings and wording are the critic's, condensed. Statuses are the conductor's.*
+
+**Scope.** `git diff 75d6e18 -- 20-plan/`:
+- handoff, rule "D-052 recurrence and the Windows CLI job", points 2 and 4;
+- C001-T-139: "Count rule", "Commits during the count", "Counted runs", Outcome and the Cargo.lock row;
+- C001-RISK-021;
+- strategy §4.8, §4.11 and the M-07 exit; test plan §7 and §8;
+- the Targets rows of C001-T-146 and C001-T-031;
+- Round 35.
+
+**Checks (critic).**
+- Lint 0/0/0, and no defect open.
+- Round 35 is verbatim.
+- 55881ad, a65c371 and c32a32a match their Targets rows.
+- The exception matches P-01's words and is testable: the implementer classifies with evidence from the job log, and an unclear case goes to P-01.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 1 | 3 |
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| CR-129 | major | handoff:778-780, "such a job" points to the failing-test, timeout and hang sentence, so a hang would neither count nor reset in the closing count | resolved: replaced with the external-cause wording, other closing-count outcomes as in C001-T-139 "Count rule"; tagged planner reading (c) |
+| CR-130 | minor | The planner's readings (a) "an external-cause attempt does not count", (b) "a fix beyond Cargo.lock or CI setup goes to P-01 first" and (c) "extends to the closing count" are attributed to P-01's instruction | resolved: a "Planner readings (Round 35)" row in §4.11 with reasons, confirmed by G3; "consistent reading" limited to the rule before Round 35 |
+| CR-131 | minor | The counted-run commit definition and the M-07 exit rows leave out the external-cause fix commit | resolved: third case "or the fix commit of an external cause, the count spanning both commits" in T-139, the strategy and the test plan; an external-cause attempt does not break "in a row" |
+| CR-132 | minor | Four restatements leave out the P-01 gate; the closing-count bullet does not say it applies | resolved: gate added with a link to handoff point 4 (§4.11, RISK-021, test plan §7 and §8); T-139 "classified, reported, recorded and fixed as in "Counted runs"" |
+
+**Post-fix check (conductor, 2026-12-09).** Lint 0/0/0 (planner and test designer). Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set (touch-up after G2 of 2026-12-08)
+
+[C001-ADR-015, C001-OA-016, C001-ADR-013, C001-ADR-010, C001-ADR-014, C001-T-139, C001-T-145, C001-T-143, C001-T-034, C001-T-107, C001-RISK-002, C001-RISK-016, C001-RISK-021, C001-IF-004, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-0819, C001-REQ-1215, C001-REQ-0243, C001-REQ-0234, C001-REQ-0232, C001-REQ-0453, C001-TS-0816, C001-TS-0823, C001-TS-1237, C001-TS-1234, C001-TS-02102, C001-TS-02103, C001-TC-124, C001-NFR-015, C001-DOD-030, C001-COMP-015, C001-CON-13, C001-CON-16, C001-M-07]
 
 ## Revision re-review — touch-up after G2 of 2026-12-08 (2026-12-08)
 

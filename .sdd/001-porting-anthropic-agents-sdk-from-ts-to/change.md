@@ -8,7 +8,7 @@ phase: 20-plan
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
   10-spec: { status: approved, approved_hash: "sha256:e2a8747ceff8a03a29eabfd40a86db9187a61978190c0974841e4409009d34ca", approved_at: 2026-12-08, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:44c8314eb6925325cf6ff184f1cd02f0002418cc6d1f01b7e8b83377ee842e9d", approved_at: 2026-12-08, approved_by: "Jerome LACUBE" }
+  20-plan: { status: approved, approved_hash: "sha256:e9b11db7e86b020a06bd02272d5fd94c470627f30baa9e6c8d4fcf508e2dfeed", approved_at: 2026-12-09, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -153,3 +153,5 @@ waivers: []
 | 2026-12-08 | G2 (spec) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-08 | G3 (plan) | **Revise** | "Touch-up after G2 2026-12-08: C001-ADR-015 (Windows line reader, Q-d052fix-01, Q-adr010-01, Q-minttyahead-01); ADR-013 verification outcome (T-146 report); T-145 retry.rs row (Q-t145retry-01); T-143 clippy cfg_attr row (cnd-0027); T-139 time boxes (Q-d052stop-02, Q-d052fix-01) and step-3 targets; C001-RISK-016 for read-ahead under mintty; D-062 follow-up in T-034" | none | unavailable |
 | 2026-12-08 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-09 | G3 (plan) | **Revise** | "Touch-up: counted-run rule for external causes (P-01, Q-countedyank-01, 20-plan Round 35); C001-T-139 run 10 waiver and lock fix 55881ad; Targets rows for D-063 (C001-T-146, a65c371) and D-064 (C001-T-031, c32a32a) decided under the standing approval (cnd-0049)" | none | unavailable |
+| 2026-12-09 | G3 (plan) | **Approved** | "Approve" | none | unavailable |

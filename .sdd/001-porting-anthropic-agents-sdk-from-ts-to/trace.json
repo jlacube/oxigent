@@ -1,6 +1,6 @@
 {
   "change": "CHG-001",
-  "generated_at": "2026-12-08T15:19:20.192Z",
+  "generated_at": "2026-12-09T00:39:30.043Z",
   "nodes": [
     {
       "id": "C001-AC-0101.1",
@@ -5253,7 +5253,7 @@
       "file": "20-plan/10-strategy.md",
       "line": 119,
       "title": "Hardening, NFR evidence, CLI session additions and release readiness",
-      "content_hash": "sha256:12ad8afeb1eb4f021145ee5430cb3c3dba0d6dadd482a5068118a9d3d6b6ac8a"
+      "content_hash": "sha256:9c9d154049717063e7e69a7a1abfb857601938bc347cec8dfa1347340d39e3b1"
     },
     {
       "id": "C001-NFR-001",
@@ -9785,7 +9785,7 @@
       "file": "20-plan/70-risks.md",
       "line": 40,
       "title": "CI time and flakiness: the three-OS matrix, the job without Git Bash, 200 kill-injection runs, 10 000 property cases per input kind and 50 latency runs per variant slow pull requests or fail at random. It has happened on Windows: CLI tests driven through the pseudo-terminal harness hang now and then until their 90 s timeout (C001-TS-0823, C001-TS-1237; D-052), pass on a rerun, and stop the Windows test step before the later test binaries, whose Windows evidence is then missing from that run (for example C001-T-091's canary test)",
-      "content_hash": "sha256:f569b322e9e2f8ecc4402df5c1edde0fc5d76295eb5c9305505e4a390f47a2eb"
+      "content_hash": "sha256:6ac86bef391885ca391e8bbef39b17e14fea3622ea72842d364a6fb75ace8020"
     },
     {
       "id": "C001-RISK-022",
@@ -10231,7 +10231,7 @@
       "file": "20-plan/50-tasks/T-031-storage-directory.md",
       "line": 1,
       "title": "Storage directory, project key, locks and atomic replace",
-      "content_hash": "sha256:d59453973c9d11fe7c2513b57cb5a7b80e6b862715bd06d97ac7ed77f1159ab3",
+      "content_hash": "sha256:42324b94010ebdc7d0ef3302f46bc08810abeb3bf7a06a8d7f6663246f47d499",
       "status": "done"
     },
     {
@@ -10934,7 +10934,7 @@
       "line": 1,
       "title": "Evaluation scenario repositories and checks ev01 to ev10",
       "content_hash": "sha256:cc5eb01ecc576e442337e0c294b410dd5057adf46ca44b2efc5fea6baf047158",
-      "status": "todo"
+      "status": "in-progress"
     },
     {
       "id": "C001-T-110",
@@ -10943,7 +10943,7 @@
       "line": 1,
       "title": "Evaluation scenario repositories and checks ev11 to ev20",
       "content_hash": "sha256:1a122c35e9b0cf721700f398c9a83a6f810db82c676d740f85c15854ddd2a13f",
-      "status": "todo"
+      "status": "in-progress"
     },
     {
       "id": "C001-T-111",
@@ -11203,8 +11203,8 @@
       "file": "20-plan/50-tasks/T-139-windows-pty-hang-investigation.md",
       "line": 1,
       "title": "Windows CLI terminal tests that hang: diagnose, fix and stop a hang from hiding other test binaries (D-052)",
-      "content_hash": "sha256:78b5b286482aeecd2c3714f69c0d1d6ae58556b8fb6542eec92eb9554304029a",
-      "status": "in-progress"
+      "content_hash": "sha256:5e1b95ff9ae6af53117cc30a8c9a061d83b27d1869cfeca23d4d1cf01caf7d77",
+      "status": "done"
     },
     {
       "id": "C001-T-140",
@@ -11266,7 +11266,7 @@
       "file": "20-plan/50-tasks/T-146-windows-starts-off-the-runtime-console.md",
       "line": 1,
       "title": "Windows: start Bash commands, key-helper runs and the session query off the runtime's console (D-057)",
-      "content_hash": "sha256:b0edbcb1f925c2583f11bf977835634dbcfc113d85562aa0a631cca9b81f3c84",
+      "content_hash": "sha256:6ddf377f76a49d502e73fa4a9b3c0a124075d893594520a97b8e061339408ff0",
       "status": "done"
     },
     {
@@ -90171,6 +90171,11 @@
       "from": "C001-T-146",
       "to": "C001-REQ-0242",
       "relation": "implements"
+    },
+    {
+      "from": "C001-T-146",
+      "to": "C001-REQ-0518",
+      "relation": "references"
     },
     {
       "from": "C001-T-146",

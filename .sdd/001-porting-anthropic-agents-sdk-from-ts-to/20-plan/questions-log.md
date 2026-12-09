@@ -802,3 +802,17 @@ Counted run 10 of C001-T-139 (mailbox impl-0067): only the `deny` job failed, be
 - **Extracted instructions:**
   1. Waive run 10's red `deny` job for the C001-T-139 counted runs only (D-052, D-057).
   2. Change the counted-run rule in the next 20-plan touch-up (G3): a red leg whose cause is external to the repository (for example a crates.io yank or advisory, or a runner outage) and whose tests are all green does not reset the count. It is fixed in a separate commit with its own green ci, and the count recovers instead of restarting from 0. A hang or a failing test still resets.
+
+## Round 36 — 2026-12-09
+
+Implementer question (mailbox impl-0070): real-API format runs for C001-T-109 and C001-T-110.
+
+### Q-evalformat-01 — Approve the evaluation format runs, and on which model?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Approve, Haiku 5.5 (Recommended): claude-haiku-5-5 on both sides. Run 1 (18 scenarios, 36 runs) and run 2 (ev13 and ev14, 4 runs), worst case $6.50. Anything above its worst case comes back to P-01.
+  2. Approve, Sonnet 5.5: about 20 times the cost. The T-111 evaluation would pass the $80 ceiling.
+  3. Not now.
+- **Sources:** impl-0070, C001-T-109, C001-T-110, C001-T-111, C001-NFR-016, C001-DOD-031
+- **Answer:** Approve, Haiku 5.5 (Recommended)
+- **Extracted instructions:** none. T-111's own runs are asked separately (cnd-0057).
