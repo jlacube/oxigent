@@ -1,12 +1,14 @@
 //! The line reader of a line-based conversation (C001-T-084; C001-IF-004 "Terminal input",
 //! C001-ADR-010): one reader owns standard input and hands over complete lines.
 //!
-//! - **Linux and macOS:** a background thread reads lines as they are entered; a line entered
-//!   while a turn runs waits in the reader's queue, in entry order, until the conversation asks
-//!   for the next line (the type-ahead queue, C001-REQ-1243).
-//! - **Windows:** the reader thread starts a read only when the conversation asks for a line, so
-//!   no cooked console read is pending while a turn runs; a line typed during the turn stays in
-//!   the console input buffer and is read after the turn has ended (C001-T-100, Q-specrev-01).
+//! - **Read ahead** (Linux and macOS; on Windows a standard input that is no console, such as a
+//!   pipe from Git Bash's mintty, 10-spec Round 56): a background thread reads lines as they are
+//!   entered; a line entered while a turn runs waits in the reader's queue, in entry order, until
+//!   the conversation asks for the next line (the type-ahead queue, C001-REQ-1243).
+//! - **On request** (a Windows console): the reader thread reads a line only when the
+//!   conversation asks for one, so nothing reads the console while a turn runs; a line typed
+//!   during the turn stays in the console input buffer and is read after the turn has ended
+//!   (C001-T-100, Q-specrev-01). The line is built from key events (C001-T-139, D-052).
 //!
 //! Before every prompt the queue hook ([`Prompts::discard`]) discards the queued lines and the
 //! terminal's pending input; the prompt then takes its answer through the answer read
@@ -49,14 +51,23 @@ pub(crate) trait Prompts {
 /// The discard the queue hook hands the queued lines to: the terminal's discard of C001-T-083.
 type Discard = Box<dyn FnMut(&mut VecDeque<String>) -> usize + Send>;
 
+/// When the reader thread reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Mode {
+    /// As lines arrive, into the type-ahead queue.
+    ReadAhead,
+    /// One line per request of the conversation (a Windows console).
+    OnRequest,
+}
+
 /// The line reader on this process's standard input.
 pub struct LineReader {
     lines: mpsc::UnboundedReceiver<Input>,
-    /// Windows: asks the reader thread for one line.
-    #[cfg(windows)]
+    /// When the reader thread reads.
+    mode: Mode,
+    /// On request: asks the reader thread for one line.
     want: std::sync::mpsc::Sender<()>,
-    /// Windows: a request is out and its line has not been received yet.
-    #[cfg(windows)]
+    /// On request: a request is out and its line has not been received yet.
     asked: bool,
     /// The end of input has been received; every later call returns it again.
     ended: bool,
@@ -77,25 +88,37 @@ impl LineReader {
     /// Starts the reader thread on standard input, with the terminal's discard of C001-T-083.
     /// The thread is detached: the process may exit while it waits for input.
     pub fn stdin() -> Self {
-        Self::new(std::io::stdin(), crate::terminal::discard_pending_input)
+        // Windows console: lines built from key events, read on request (C001-T-139, D-052).
+        #[cfg(windows)]
+        if let Some(console) = crate::terminal::console_lines() {
+            return Self::new(
+                console,
+                crate::terminal::discard_pending_input,
+                Mode::OnRequest,
+            );
+        }
+        Self::new(
+            std::io::stdin(),
+            crate::terminal::discard_pending_input,
+            Mode::ReadAhead,
+        )
     }
 
-    /// Starts the reader thread on `source`; the queue hook hands the queued lines to
+    /// Starts the reader thread on `source` in `mode`; the queue hook hands the queued lines to
     /// `discard`, which returns the number of discarded lines.
     pub(crate) fn new(
         source: impl Read + Send + 'static,
         discard: impl FnMut(&mut VecDeque<String>) -> usize + Send + 'static,
+        mode: Mode,
     ) -> Self {
         let (tx, lines) = mpsc::unbounded_channel();
-        #[cfg(windows)]
         let (want, asked) = std::sync::mpsc::channel::<()>();
         let _ = thread::Builder::new()
             .name("oxigent-stdin".to_owned())
             .spawn(move || {
                 let mut input = BufReader::new(source);
                 loop {
-                    #[cfg(windows)]
-                    if asked.recv().is_err() {
+                    if mode == Mode::OnRequest && asked.recv().is_err() {
                         return;
                     }
                     let item = read_line(&mut input);
@@ -107,29 +130,24 @@ impl LineReader {
             });
         Self {
             lines,
-            #[cfg(windows)]
+            mode,
             want,
-            #[cfg(windows)]
             asked: false,
             ended: false,
             discard: Box::new(discard),
         }
     }
 
-    /// The next item of the reader: Windows asks the reader thread for exactly one line.
+    /// The next item of the reader: on request, asks the reader thread for exactly one line.
     async fn read(&mut self) -> Input {
         if self.ended {
             return Input::End;
         }
-        #[cfg(windows)]
-        if !self.asked {
+        if self.mode == Mode::OnRequest && !self.asked {
             self.asked = self.want.send(()).is_ok();
         }
         let item = self.lines.recv().await.unwrap_or(Input::End);
-        #[cfg(windows)]
-        {
-            self.asked = false;
-        }
+        self.asked = false;
         self.ended = item == Input::End;
         item
     }
@@ -143,9 +161,9 @@ impl Lines for LineReader {
 
 impl Prompts for LineReader {
     fn discard(&mut self) -> usize {
-        // Linux and macOS: the lines the background reader has read during the turn. Windows:
-        // none, as no read was pending; the typed-ahead lines are still in the console buffer,
-        // which the discard drains.
+        // Read ahead: the lines the background reader has read during the turn. On request
+        // (Windows console): none, as no read was pending; the typed-ahead lines are still in
+        // the console buffer, which the discard drains.
         let mut queued = VecDeque::new();
         if !self.ended {
             while let Ok(item) = self.lines.try_recv() {
@@ -262,12 +280,49 @@ mod tests {
     /// counted (`tcflush`).
     fn reader(keyboard: &Keyboard) -> LineReader {
         let terminal = keyboard.clone();
-        LineReader::new(keyboard.clone(), move |queue| {
-            crate::terminal::discard_with(queue, || {
-                let removed = terminal.take_unread();
-                Ok(if cfg!(windows) { removed } else { 0 })
-            })
-        })
+        let mode = if cfg!(windows) {
+            Mode::OnRequest
+        } else {
+            Mode::ReadAhead
+        };
+        LineReader::new(
+            keyboard.clone(),
+            move |queue| {
+                crate::terminal::discard_with(queue, || {
+                    let removed = terminal.take_unread();
+                    Ok(if cfg!(windows) { removed } else { 0 })
+                })
+            },
+            mode,
+        )
+    }
+
+    /// A standard input that is no console, on every platform (on Windows, a pipe from Git
+    /// Bash's mintty; 10-spec Round 56, CR-146): the reader reads ahead, and a line entered
+    /// during a turn waits in the queue until the prompt's discard drops it with its count
+    /// (C001-REQ-1244); the console drain fails there and counts nothing.
+    #[test]
+    fn read_ahead_on_a_pipe_a_line_entered_during_a_turn_is_discarded_at_the_prompt() {
+        let keyboard = Keyboard::default();
+        let mut lines = LineReader::new(
+            keyboard.clone(),
+            |queue| {
+                crate::terminal::discard_with(queue, || {
+                    Err(io::Error::other("no console on a pipe"))
+                })
+            },
+            Mode::ReadAhead,
+        );
+        keyboard.enter("typed during the turn");
+        // Started its second read: the line is in the reader's queue, not in the pipe.
+        keyboard.wait_reads(2);
+        assert_eq!(keyboard.unread(), 0);
+
+        assert_eq!(lines.discard(), 1, "the queued line counts for ERR-CLI-009");
+        keyboard.enter("y");
+        assert_eq!(block_on(lines.answer()), Input::Line("y".to_owned()));
+        keyboard.close();
+        assert_eq!(block_on(lines.next()), Input::End);
     }
 
     fn block_on<F: Future>(future: F) -> F::Output {

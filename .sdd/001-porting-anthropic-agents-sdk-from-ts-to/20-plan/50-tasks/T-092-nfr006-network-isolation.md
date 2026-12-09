@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: done
 depends_on: [C001-T-050, C001-T-063, C001-T-064, C001-T-079]
 implements: [C001-NFR-006, C001-REQ-0602, C001-REQ-0628, C001-REQ-0629]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-0603, C001-TS-0661, C001-TC-094]
 components: [C001-COMP-002, C001-COMP-013, C001-COMP-015]
 risk_refs: []
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: d799650, completed_at: 2026-12-06, notes: "PR run 47687779732 green: nfr006 SDK and CLI sessions (web tools denied; approved WebFetch without and with the proxy opt-in; key helper) pass on Linux, macOS and Windows with 0 unexpected connections and proxy requests only for docs.example.test in the opt-in session; deny job release-features step on and passing, with a self-check that it sees test-connector when switched on. RecordingProxy target_hosts/session_report red then green. Note: the connector records the model client's name lookups, so IP-literal base URLs are not recorded. Reports in network-report-<os> artifacts." }
 ---
 
 # C001-T-092 — NFR-006 network isolation test

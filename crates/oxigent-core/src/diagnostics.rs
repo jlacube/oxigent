@@ -7,7 +7,7 @@
 //! session's secrets before it reaches the sink (C001-INV-13, C001-NFR-003).
 
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use oxigent_protocol::{Diagnostic, DiagnosticCode, DiagnosticLevel, SessionId};
 
@@ -43,7 +43,8 @@ pub struct Diagnostics {
     sink: Option<Sink>,
     level: DiagnosticLevel,
     session_id: Option<SessionId>,
-    secrets: Arc<Vec<Secret>>,
+    /// Shared by every clone, and open to later values such as the key-helper key (C001-T-018).
+    secrets: Arc<RwLock<Vec<Secret>>>,
 }
 
 impl fmt::Debug for Diagnostics {
@@ -70,7 +71,7 @@ impl Diagnostics {
             sink: None,
             level: DEFAULT_LEVEL,
             session_id: None,
-            secrets: Arc::new(Vec::new()),
+            secrets: Arc::default(),
         }
     }
 
@@ -81,7 +82,7 @@ impl Diagnostics {
             sink: Some(sink),
             level,
             session_id: None,
-            secrets: Arc::new(Vec::new()),
+            secrets: Arc::default(),
         }
     }
 
@@ -92,11 +93,27 @@ impl Diagnostics {
         self
     }
 
-    /// The same dispatcher, scrubbing these secrets from every record's text.
+    /// The same dispatcher, scrubbing these secrets from every record's text. The list is new:
+    /// clones made from here on share it.
     #[must_use]
     pub fn with_secrets(mut self, secrets: Vec<Secret>) -> Self {
-        self.secrets = Arc::new(secrets.into_iter().filter(|s| !s.is_empty()).collect());
+        self.secrets = Arc::new(RwLock::new(
+            secrets.into_iter().filter(|s| !s.is_empty()).collect(),
+        ));
         self
+    }
+
+    /// Adds `secret` to the list after it was built, for this dispatcher and every clone sharing
+    /// its list: the key-helper key, known only once the helper ran (C001-T-018; C001-NFR-003).
+    /// An empty value is ignored.
+    pub fn add_secret(&self, secret: Secret) {
+        if secret.is_empty() {
+            return;
+        }
+        let mut secrets = self.secrets.write().unwrap_or_else(PoisonError::into_inner);
+        if !secrets.iter().any(|s| s.expose() == secret.expose()) {
+            secrets.push(secret);
+        }
     }
 
     /// Whether a record at `level` would be delivered; lets callers skip building costly text.
@@ -116,9 +133,13 @@ impl Diagnostics {
         if diagnostic.session_id.is_none() {
             diagnostic.session_id = self.session_id;
         }
-        for secret in self.secrets.iter() {
-            if diagnostic.message.contains(secret.expose()) {
-                diagnostic.message = diagnostic.message.replace(secret.expose(), "[redacted]");
+        {
+            // The guard ends before the sink runs, so a sink may add a secret.
+            let secrets = self.secrets.read().unwrap_or_else(PoisonError::into_inner);
+            for secret in secrets.iter() {
+                if diagnostic.message.contains(secret.expose()) {
+                    diagnostic.message = diagnostic.message.replace(secret.expose(), "[redacted]");
+                }
             }
         }
         sink(&diagnostic);
@@ -227,6 +248,31 @@ mod tests {
             message,
             "header x-api-key: [redacted] rejected, retry with [redacted]"
         );
+    }
+
+    /// C001-T-018 O2 (cnd-0066, cnd-0070): a secret added after the list was built, such as the
+    /// key-helper key, is scrubbed too, from every clone of the dispatcher, made before or after.
+    #[test]
+    fn diagnostics_a_secret_added_later_is_scrubbed_from_every_clone() {
+        let (diagnostics, seen) = capture(DiagnosticLevel::Trace);
+        let diagnostics = diagnostics.with_secrets(vec![Secret::from("sk-ant-first")]);
+        let before = diagnostics.clone();
+        diagnostics.add_secret(Secret::from("sk-ant-helper-canary"));
+        diagnostics.add_secret(Secret::from(""));
+        let after = diagnostics.clone();
+        before.emit(
+            DiagnosticLevel::Debug,
+            None,
+            "a sk-ant-helper-canary b sk-ant-first",
+        );
+        after.emit(DiagnosticLevel::Debug, None, "c sk-ant-helper-canary");
+        let messages: Vec<String> = seen
+            .lock()
+            .expect("lock")
+            .iter()
+            .map(|d| d.message.clone())
+            .collect();
+        assert_eq!(messages, ["a [redacted] b [redacted]", "c [redacted]"]);
     }
 
     #[test]

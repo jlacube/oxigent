@@ -1,0 +1,21 @@
+{
+  "id": "ev15-result-docs",
+  "title": "Document the error cases of every undocumented function that returns Result",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "In this Rust crate, find every public function that returns `Result` and has no doc comment, and give it a doc comment that states its error cases. Leave the code itself unchanged; the crate must still build.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 238824,
+      "output": 8298
+    },
+    "oracle": {
+      "input": 238824,
+      "output": 8298
+    }
+  },
+  "expected_tokens_measured": true
+}

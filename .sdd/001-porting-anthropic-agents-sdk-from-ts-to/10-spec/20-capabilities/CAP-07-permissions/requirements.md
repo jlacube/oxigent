@@ -11,7 +11,7 @@ capability: "Permissions"
 Terms used below (permission engine, ask outcome, working directories, protected path, read-only
 command set, bypass opt-in, permission update, saved-permission file, user settings file, session
 layer, subcommand, matching text, unquoted matching text, evaluating construct, evaluating
-subcommand, repository check) are defined in `40-domain/glossary-delta.md`. The **session layer** holds the rules and
+subcommand, repository check, session query, console of the runtime process) are defined in `40-domain/glossary-delta.md`. The **session layer** holds the rules and
 directories that permission updates with the `session` destination set; it lives in memory only
 (C001-REQ-0761, C001-REQ-0769). The permission engine is C001-COMP-005; rule grammar,
 Bash analysis and the fixed lists are C001-IF-011; the callback and option shapes are C001-IF-001
@@ -373,6 +373,14 @@ greenfield, so requirements carry no Delta.
 - **Stories:** C001-US-0705
 - **Priority:** Must
 - **Acceptance:** C001-AC-0774.1
+
+### C001-REQ-0775 — Keep the session query off the console of the runtime process
+- **Pattern:** state-driven
+- **Statement:** WHILE the runtime runs on Windows, THE runtime SHALL start the session query so that neither its Git Bash process nor any process that this Git Bash starts is attached to the console of the runtime process.
+- **Rationale:** Q-winconsole-01 (10-spec questions-log Round 53, "All three"): the rule that C001-REQ-0532 sets for Bash commands holds for every Git Bash start of the runtime, against defect D-057, the outside cause of defect D-052. The session query starts the session's Git Bash during a turn, at the first Bash permission check that needs the shell's `HOME` or mount table (C001-REQ-0773, C001-REQ-0774; C001-IF-011 §8 "Git Bash paths without a drive", items 3 and 5), so a run attached to that console can take a key typed while it runs. Unchanged: its fixed script, environment, empty standard input, output, time limit and Job Object (C001-IF-011 §8, items 3 and 5), and the outcome when its output is not available (item 6). Linux and macOS have no session query (item 8). A runtime process without a console meets the rule as it is, and a process that attaches itself to that console through the Windows console API is outside the rule, as for C001-REQ-0532. The mechanism is shared with C001-REQ-0532 and fixed in 20-plan (C001-IF-012 §9, C001-COMP-016).
+- **Stories:** C001-US-0705
+- **Priority:** Must
+- **Acceptance:** C001-AC-0775.1
 
 ### C001-REQ-0739 — The working directories
 - **Pattern:** ubiquitous

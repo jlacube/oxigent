@@ -19,7 +19,7 @@ shared with Claude Code (C001-DEC-009, Consequences).
 - **Value / outcome:** durable conversations
 - **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-09
 - **Context & notes:** F-20 is kept in part: persist, continue, resume and fork in the app's own storage (C001-DEC-005, C001-DEC-009). The transcript format is the app's own and documented; Claude Code's transcript format and location are never written (C001-NG-07). Own directory: `~/.oxigent` (Q-names-02). Transcript content per RC-30.
-- **Out of scope:** session helper functions such as listing sessions and reading a session's messages (F-20 part, later).
+- **Out of scope:** the session helper functions that C001-DEC-005 still defers (F-20 part, later; CAP-09 parity notes, last row). Listing sessions and reading a session's last exchanges are C001-US-0906 and C001-US-0907 (Q-sessionhelpers-01).
 - **Requirements:** C001-REQ-0901, C001-REQ-0902, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907
 - **Traces to:** C001-GOAL-01, C001-GOAL-03; F-20; RC-30; C001-DEC-005, C001-DEC-009
 
@@ -62,3 +62,35 @@ shared with Claude Code (C001-DEC-009, Consequences).
 - **Context & notes:** F-20 `persistSession: false`; RC-30 (persistence can be suppressed). Spilled tool outputs (C001-US-0305) follow the same switch; requirements state where they go.
 - **Requirements:** C001-REQ-0925, C001-REQ-0926, C001-REQ-0927
 - **Traces to:** C001-GOAL-01; F-20; RC-30
+
+### C001-US-0906 — List the sessions of a working directory
+- **As a** P-02 Rust SDK developer
+- **I want** to list the sessions of a working directory, newest first, each with its session ID, last change, turn count and first prompt
+- **So that** my application can let its user choose a session to resume without reading the transcript format
+- **Value / outcome:** session choice through the public API; the transcript format stays the session store's (C001-IF-009)
+- **Priority:** Must · **Size hint:** S · **Capability:** C001-CAP-09
+- **Context & notes:** Brought forward from the session helpers that C001-DEC-005 defers by Q-sessionhelpers-01 (questions-log Round 50); content per Q-clilist-01 (Round 48). Function `list_sessions` of C001-IF-001 §10; listing rules in C001-IF-010 §4 "Listing". The CLI app's session listing is built on it (C001-US-1212). An unreadable transcript is left out with a warning (C001-REQ-0933).
+- **Out of scope:** the session helpers still deferred (CAP-09 parity notes, last row).
+- **Requirements:** C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0936
+- **Traces to:** C001-GOAL-01; F-20; C001-DEC-005; Q-sessionhelpers-01, Q-clilist-01
+
+### C001-US-0907 — Read the last exchanges of a session
+- **As a** P-02 Rust SDK developer
+- **I want** to read the last exchanges of a session by its ID, each with its user prompt, tool calls and final reply text
+- **So that** my application can show its user where a resumed conversation stopped
+- **Value / outcome:** context on resume without reading the transcript format
+- **Priority:** Must · **Size hint:** S · **Capability:** C001-CAP-09
+- **Context & notes:** Brought forward by Q-sessionhelpers-01 (Round 50); content per Q-clireplay-01 (Round 48). Function `recent_exchanges` of C001-IF-001 §10; exchange rules in C001-IF-010 §4 "Exchanges". The CLI app's resume display is built on it (C001-US-1211).
+- **Out of scope:** reading every message of a session, the remaining part of the deferred session helpers (CAP-09 parity notes, last row).
+- **Requirements:** C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939
+- **Traces to:** C001-GOAL-01; F-20; C001-DEC-005; Q-sessionhelpers-01, Q-clireplay-01
+
+### C001-US-0908 — Read sessions without opening them
+- **As a** P-02 Rust SDK developer
+- **I want** to list sessions and read their last exchanges without a credential, a model request, a session lock or a write to disk
+- **So that** reading never disturbs a session that another query or process holds open, nor the user's storage
+- **Value / outcome:** safe inspection at any time, also on a fresh installation
+- **Priority:** Must · **Size hint:** S · **Capability:** C001-CAP-09
+- **Context & notes:** C001-IF-001 §10 (no session-start checks); C001-IF-010 §5 "Readers that take no lock". The CLI app's listing without side effects rests on it (C001-US-1213). Errors of both functions: C001-REQ-0943, C001-REQ-0944, and for `recent_exchanges` C001-REQ-0938, C001-REQ-0939.
+- **Requirements:** C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944
+- **Traces to:** C001-GOAL-01; F-20; Q-sessionhelpers-01, Q-clilist-01

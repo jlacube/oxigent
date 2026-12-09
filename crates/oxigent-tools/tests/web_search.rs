@@ -184,6 +184,24 @@ async fn web_search_201_searches_and_the_next_turn_ts_0646_ts_0647() {
     );
 }
 
+/// ERR-TOOL-020 (C001-T-018, Q-dod017obs-01): a URL in `<cause>` of a failed search request
+/// shows its user info as `***@` (errors.md "URLs in texts", rule 2).
+#[tokio::test]
+async fn web_search_a_url_in_the_cause_masks_its_user_info() {
+    let w = world();
+    w.model.push(Turn::failure(ModelFailure::Connection {
+        message:
+            "error sending request for url (https://canary-user:canary-pass@gw.example/v1/messages)"
+                .into(),
+    }));
+    let out = call(&w, json!({"query": "rust async runtime"})).await;
+    let t = text(&out);
+    assert_eq!(out.error_kind, Some(ToolErrorKind::NetworkFailure), "{t}");
+    assert!(t.starts_with("The search request failed: "), "{t}");
+    assert!(!t.contains("canary"), "{t}");
+    assert!(t.contains("https://***@gw.example/v1/messages"), "{t}");
+}
+
 #[tokio::test]
 async fn web_search_server_side_search_unavailable_ts_0648() {
     for message in [

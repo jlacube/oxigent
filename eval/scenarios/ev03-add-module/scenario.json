@@ -1,0 +1,21 @@
+{
+  "id": "ev03-add-module",
+  "title": "Add a stats module with mean and register it",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Add a new module `stats` to this Rust library crate, in `src/stats.rs`, with a public function `pub fn mean(values: &[f64]) -> Option<f64>` that returns the arithmetic mean, or `None` for an empty slice. Register the module as public in `src/lib.rs` so that `numkit::stats::mean` can be used from outside the crate.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 114964,
+      "output": 1856
+    },
+    "oracle": {
+      "input": 114964,
+      "output": 1856
+    }
+  },
+  "expected_tokens_measured": true
+}

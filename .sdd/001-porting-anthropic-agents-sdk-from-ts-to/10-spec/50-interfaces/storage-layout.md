@@ -139,6 +139,73 @@ and `DirBuilder` mode), not by a later `chmod`, so the umask cannot widen them.
   its lock is not taken. The new transcript goes to `projects/<key>/sessions/` of the recorded
   directory, which the fork keeps as its working directory; it is created, with its session lock,
   at the first turn's setup (§1, §5).
+- **Listing** (`oxigent::list_sessions`, C001-IF-001 §10; C001-REQ-0931 to C001-REQ-0934,
+  C001-REQ-0936, C001-REQ-0940, C001-REQ-0941, C001-REQ-0943, C001-REQ-0944; the CLI app's
+  C001-REQ-1258, C001-REQ-1261, C001-REQ-1264 to C001-REQ-1267 rest on it; Q-clilist-01, answered
+  by P-01 in Round 48 of the 10-spec questions log). The listing only reads: it creates no file or
+  directory, the storage directory included (§1), takes or tests no lock (§5), and changes no file
+  (C001-REQ-0940, C001-REQ-0941).
+  1. The storage directory is resolved as in §1. When it cannot be resolved (no `storage_dir`
+     option and no home directory), the call fails with `Error::Storage` (ERR-STO-001;
+     C001-REQ-0943).
+  2. The project directory is the one of the canonical primary working directory: the `cwd`
+     option, or the process's current directory captured at `build()` (§3, collision rule
+     included). A working directory that no longer exists, or is not a directory, fails the call
+     with `Error::Config`, option `cwd`, `DirectoryNotFound` (ERR-CFG-004; C001-REQ-0944).
+  3. The entries are the files that a continue considers (above): the transcripts among
+     `projects/<key>/sessions/*.jsonl` (C001-REQ-0931). A storage directory, project directory or
+     `sessions/` directory that does not exist gives no entry (C001-REQ-0934). I/O failures of the search count as no match,
+     as for continue. Hence the first entry is the transcript that a continue from the same
+     directory picks, unless that transcript is unreadable (item 5), and an empty list without a
+     warning means that such a continue finds no session.
+  4. Order: latest modification time first; for equal times, the larger file name first (the
+     continue order).
+  5. Each transcript is read with the reading rules of C001-IF-009: a final line without `\n` and
+     records of an unknown kind are skipped. A transcript that cannot be read, or that holds any
+     other invalid line, is **unreadable**: it is left out of the list, and the listing emits the
+     warning diagnostic `session.transcript_unreadable` (ERR-DIAG-016) that names the file, through
+     the options' diagnostic sink (C001-IF-001 §12; C001-REQ-0933, C001-REQ-1266). The other
+     transcripts are listed. A resume or continue of an unreadable transcript fails with
+     ERR-SES-004.
+  6. Values of an entry (C001-REQ-0932): the session ID (the file name without `.jsonl`); the modification time of
+     the file; the **turn count**, which is the number of exchanges (below); and the **first
+     prompt**, which is the prompt of the first exchange. The first prompt is empty when the
+     transcript holds no exchange.
+
+  A session that another query or process holds open is listed like any other session. Its lock
+  is neither taken nor tested, and a record that it is still appending, not yet ended by `\n`, is
+  skipped as a cut final line.
+- **Exchanges** (`oxigent::recent_exchanges` and the turn count of the listing, C001-IF-001 §10;
+  the exchange of the C001-CAP-12 conventions; C001-REQ-0935 to C001-REQ-0944; the CLI app's
+  C001-REQ-1254 to C001-REQ-1256 and C001-REQ-1258 rest on it; Q-clireplay-01, Round 48).
+  `recent_exchanges` finds the transcript of the given ID as a resume does (every project, the
+  project of the `cwd` option first; C001-REQ-0935). It takes no lock and creates nothing
+  (C001-REQ-0940, C001-REQ-0941). Errors: `Error::Config`, option `cwd`, `DirectoryNotFound`
+  (ERR-CFG-004) when the working directory captured at `build()` no longer exists or is not a
+  directory (C001-REQ-0944); `Error::Storage` (ERR-STO-001) when the storage directory cannot be
+  resolved (C001-REQ-0943); `Error::SessionNotFound` (ERR-SES-001) when the ID has no transcript
+  (C001-REQ-0938); `Error::TranscriptUnreadable` (ERR-SES-004) when the transcript is unreadable
+  by the rule of item 5 above (C001-REQ-0939). Every record of the file counts, the records before
+  the last compaction included (C001-REQ-0936); `session_start`, `system_prompt`, `compaction` and
+  `turn_end` records play no part.
+  - **Exchange.** Each `message` record of origin `prompt` starts one exchange. The exchange holds
+    that record and the `message` records after it, up to the next record of origin `prompt` or
+    the end of the file. Records before the first prompt record belong to no exchange. A turn that
+    the process did not finish, because it was killed or ended by a termination signal
+    (C001-REQ-1234), still counts once its prompt record is written. In a fork, the copied records
+    count as the fork's own.
+  - **Prompt:** the text of the starting record, its text blocks joined by a line feed and its
+    image blocks left out. Records of origin `context`, `tool_results` and `interrupted` are not
+    shown.
+  - **Tool calls:** each `tool_use` block of the exchange's `response` records, in order, with its
+    name and input.
+  - **Reply** (the final reply text): the text of the exchange's last `response` record, its text
+    blocks concatenated in order with nothing between them, as the result text of a `success`
+    result (C001-REQ-0128). An exchange has no reply when it holds no `response` record or the last
+    one holds no text block.
+
+  `recent_exchanges` returns the last `limit` exchanges of the transcript, oldest first, or all of
+  them when the transcript holds fewer.
 
 ## §5 Locks
 - **Session lock.** A query that opens a session (new and persisted, continued or resumed, not a
@@ -174,6 +241,10 @@ and `DirBuilder` mode), not by a later `chmod`, so the umask cannot widen them.
     exists, for example when only a fork's copy failed, the held lock makes a resume, or a
     continue that finds that transcript, fail with `Error::SessionInUse` instead of taking the
     session; a file at the transcript's path that is no transcript is found by no lookup (§4).
+  - **Readers that take no lock** (C001-REQ-0941; the CLI app's C001-REQ-1265). The listing and the exchange reading of §4 open
+    no lock file and call no `try_lock`. A probe would take the lock for a moment, and a resume or continue that
+    starts at that moment would fail with `Error::SessionInUse`. They read the transcript only,
+    which a session appends to and never rewrites (C001-INV-10), so they need no lock.
 - **Update locks.** Read-modify-write of `settings.json`, `permissions.json` and `trust.json`
   takes an exclusive lock on the matching `.lock` file. It tries once (`try_lock`); when the lock
   is held, it waits for the exclusive lock with the operating system's blocking lock call

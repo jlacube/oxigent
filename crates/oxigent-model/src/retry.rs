@@ -327,12 +327,21 @@ impl Driver {
         }
         match &mut self.current {
             None => {
-                let send = self.client.send(self.request.clone(), self.cancel.clone());
-                let attempt = tokio::time::timeout(self.policy.header_timeout, send);
-                let result = tokio::select! {
-                    biased;
-                    () = self.cancel.cancelled() => Err(ModelFailure::Cancelled),
-                    result = attempt => result.unwrap_or(Err(ModelFailure::HeaderTimeout)),
+                let result = {
+                    let send = self.client.send(self.request.clone(), self.cancel.clone());
+                    let attempt = tokio::time::timeout(self.policy.header_timeout, send);
+                    tokio::pin!(attempt);
+                    tokio::select! {
+                        biased;
+                        () = self.cancel.cancelled() => {
+                            // The client sees the same token and ends on its own; the attempt is
+                            // awaited, not dropped, so that a key-helper rerun inside it stops its
+                            // process tree before the turn ends (C001-REQ-0243; Q-t145retry-01).
+                            let _ = attempt.await;
+                            Err(ModelFailure::Cancelled)
+                        }
+                        result = &mut attempt => result.unwrap_or(Err(ModelFailure::HeaderTimeout)),
+                    }
                 };
                 match result {
                     Ok(stream) => self.current = Some(stream),

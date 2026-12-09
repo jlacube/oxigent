@@ -7,6 +7,11 @@ status: accepted
 ---
 # C001-ADR-010 — Terminal input-buffer flush and Windows virtual-terminal query
 
+> **Partly superseded by [C001-ADR-015](ADR-015-windows-console-line-reader.md) on 2026-12-08** (P-01,
+> 20-plan questions-log Round 34, Q-d052fix-01 and Q-adr010-01): only the Windows line-reader part
+> (the cooked console read). ADR-015's "Supersedes" section lists the exact sentences. The rest of this
+> ADR stands.
+
 ## Context and problem
 
 Before every approval or trust prompt, the CLI app (C001-COMP-015) must discard all terminal input

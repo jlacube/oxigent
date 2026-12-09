@@ -289,7 +289,7 @@ async fn ts_1110_environment_block_of_this_host() {
     let cwd = temp_dir("sp1110");
     let system = first_system("sp1110", |b| b.cwd(&cwd).system_prompt(preset(None))).await;
     let block = block_of(&system);
-    let os = oxigent_core::prompt::environment::os_version();
+    let os = oxigent_core::prompt::environment::os_version().await;
     assert_ne!(os, "unknown");
     for fact in [
         format!("Working directory: {}\n", cwd.display()),

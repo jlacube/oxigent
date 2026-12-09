@@ -157,7 +157,13 @@ impl fmt::Debug for Options {
                 "bearer_token",
                 &o.bearer_token.as_ref().map(|_| "[redacted]"),
             )
-            .field("base_url", &o.base_url)
+            // User info shown as `***@` (C001-NFR-003; errors.md "URLs in texts", rule 2).
+            .field(
+                "base_url",
+                &o.base_url
+                    .as_deref()
+                    .map(oxigent_model::url_mask::mask_urls),
+            )
             .field(
                 "custom_tools",
                 &o.custom_tools

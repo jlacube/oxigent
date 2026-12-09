@@ -1953,6 +1953,40 @@ C001-REQ-0773). The wrapper stands in for
 `/proc/mounts`, so the rows run at the system boundary and do not depend on the runner's Git
 installation; the callback answers deny, so no row writes a file.
 
+## C001-REQ-0775
+
+#### C001-AC-0775.1 — On Windows, neither the session query's Git Bash nor a process it starts is attached to the console of the runtime process, and the query's output and time limit are unchanged
+The placeholders `<T>` and `<U>` are those stated under C001-AC-0773.1. "The runtime process has a
+console", "the runtime's console list", "the console probe", its probe line, `OXI_PROBE` and
+"read while the probe waits" and "holds no process of the tree" are defined in the C001-CAP-05 test conventions
+([acceptance.md](../CAP-05-bash-tool/acceptance.md), "Console checks").
+```gherkin
+@windows
+Scenario Outline: C001-TS-07546 — The session query runs off the runtime's console: <case>
+  Given the runtime process has a console
+  And the Git Bash path option names a wrapper that, for the start that runs the session query's fixed script, starts the console probe as its child with the argument <wait> and its probe line appended to a log, waits for it, then runs the real Git Bash with the same arguments, environment and standard input and passes its output and exit status through, and that runs the real Git Bash at once for every other start
+  And the permission mode is "default", the rules are deny "Edit(//<T>/**)" and a recording permission callback is registered
+  When the model requests a Bash call "echo hi > /tmp/<U>-out"
+  Then the log holds exactly one probe line, whose console list does not hold the runtime process's ID
+  And the runtime's console list, read while the probe waits, holds no process of the tree
+  And <outcome>
+  And neither the wrapper nor the probe exists when the permission check has ended
+  And the file "<T>/<U>-out" does not exist
+
+  Examples:
+    | case                                     | wait  | outcome                           |
+    | output within the time limit             | 1500  | the call is denied                |
+    | no output within the 10 000 ms time limit | 15000 | the call asks with no suggestion  |
+```
+The wrapper is the session query's Git Bash process as the runtime starts it, and the probe a
+process that this Git Bash starts. Every process of the tree is alive when the list is read, so
+any of them attached to the runtime's console would show. Row 1: the
+query's output still gives the mount table, so the target maps to `<T>/<U>-out` and the deny rule
+applies (C001-IF-011 §8 "Git Bash paths without a drive", items 2 and 3). Row 2: the query passes
+its time limit and is terminated with its process tree, so the session has no mount table and the
+target cannot be resolved (items 5 and 6); the callback answers deny. The race that D-057 names
+is not scripted; its evidence is the 20-plan count of Q-winconsole-02 (C001-AC-0532.1 note).
+
 ## C001-REQ-0739
 
 #### C001-AC-0739.1 — Working directories come from the four documented sources
@@ -2905,6 +2939,7 @@ Scenario: C001-TS-0783 — Denials listed per turn
 | C001-REQ-0738 | TS-0749 | TS-0750, TS-0786, TS-07536 | TS-0751, TS-0785, TS-07536 | n/a | TS-0750, TS-0785 | n/a | TS-0749, TS-0750, TS-0751, TS-0785, TS-07536 |
 | C001-REQ-0773 | TS-07538 | TS-07538, TS-07539, TS-07541 | TS-07540 | TS-07540, TS-07545 | TS-07538 | TS-07542 | TS-07538, TS-07540 |
 | C001-REQ-0774 | TS-07537, TS-07544 | TS-07537, TS-07538, TS-07544, TS-07545 | TS-07537, TS-07543, TS-07545 | TS-07543, TS-07545 | TS-07537 | TS-07542 | TS-07537, TS-07543 |
+| C001-REQ-0775 | TS-07546 | n/a: one start per session (C001-TS-07542) | TS-07546 | TS-07546 | TS-07546 | n/a: one session query per session (C001-TS-07542) | n/a: the query's fixed script takes no input from the model; a process that attaches itself to the runtime's console through the Windows console API is outside the rule (C001-REQ-0775) |
 | C001-REQ-0739 | TS-0752 | TS-0752 | n/a | n/a | TS-0753 | n/a | TS-0753 |
 | C001-REQ-0740 | TS-0754 | TS-0754 | n/a | n/a | TS-0754 | n/a | n/a |
 | C001-REQ-0741 | TS-0755 | TS-0755 | n/a | n/a | TS-0755 | n/a | TS-0755 |

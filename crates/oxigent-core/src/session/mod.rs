@@ -86,6 +86,10 @@ pub struct SessionSpec {
     pub context_loader: Option<Arc<crate::prompt::context::ContextLoader>>,
     /// The configured compaction threshold, already checked (C001-REQ-1016, C001-REQ-1017).
     pub compaction_threshold: Option<u64>,
+    /// Where the session publishes the context space remaining for `allow_large` reads: the
+    /// effective compaction threshold minus the context already used (C001-REQ-0453, C001-IF-012
+    /// §3). The Read tool reads it (D-060). `None` publishes nothing.
+    pub context_remaining: Option<Arc<std::sync::atomic::AtomicU64>>,
     /// Builds the system prompt again from the session's configuration after a compaction
     /// (C001-REQ-1006); `None` keeps the current prompt.
     pub prompt_rebuild: Option<PromptRebuild>,
@@ -147,7 +151,13 @@ pub struct Resumed {
 /// text, sends no request, and leaves the session open (C001-REQ-0240).
 pub trait TurnStart: Send + Sync {
     /// Runs before the turn's first request; `first` is true for the session's first turn.
-    fn turn_start(&self, first: bool) -> BoxFuture<'static, Result<(), String>>;
+    /// `cancel` is the turn's token: an interrupt of the turn or a cancel of the session cancels
+    /// it, and the work it starts stops with it (C001-REQ-0243; C001-T-145).
+    fn turn_start(
+        &self,
+        first: bool,
+        cancel: &CancellationToken,
+    ) -> BoxFuture<'static, Result<(), String>>;
 }
 
 impl std::fmt::Debug for SessionSpec {
@@ -461,6 +471,8 @@ async fn run(
         refills: 0,
         first_after_compaction: false,
     };
+    // D-060: before the first response the remaining space is the effective threshold.
+    session.publish_remaining();
     // C001-REQ-0927: a per-query spill directory is removed when the session ends, before the
     // output stream closes (locals drop in reverse order), also on cancel and drop.
     let _spill = SpillEnd(session.spec.spill.clone());
@@ -528,6 +540,17 @@ async fn run(
 }
 
 impl Session {
+    /// Publishes the context space remaining for `allow_large` reads (D-060; C001-REQ-0453): the
+    /// effective threshold minus the context already used.
+    fn publish_remaining(&self) {
+        if let Some(gauge) = &self.spec.context_remaining {
+            gauge.store(
+                self.account.remaining(),
+                std::sync::atomic::Ordering::SeqCst,
+            );
+        }
+    }
+
     async fn emit(&self, message: Message) -> Result<(), StreamDropped> {
         self.output.send(message).await.map_err(|_| StreamDropped)
     }
@@ -553,8 +576,14 @@ impl Session {
         self.turns_started += 1;
         // C001-REQ-1014: the refill count starts again in each turn.
         self.refills = 0;
+        // The turn's token exists and is registered from the start of its setup, so that an
+        // interrupt during the setup reaches the key helper's run (C001-REQ-0243; C001-T-145).
+        let turn_cancel = self.cancel.child_token();
+        if let Some(pending) = &self.pending {
+            pending.begin_turn(turn_cancel.clone());
+        }
         let setup = match &self.spec.turn_start {
-            Some(hook) => hook.turn_start(self.turns_started == 1).await,
+            Some(hook) => hook.turn_start(self.turns_started == 1, &turn_cancel).await,
             _ => Ok(()),
         };
         // The transcript is created at the first turn's setup (C001-REQ-0901; D-017).
@@ -593,10 +622,6 @@ impl Session {
                     Ok(()) => {
                         self.conversation
                             .push(json!({"role": "user", "content": content}));
-                        let turn_cancel = self.cancel.child_token();
-                        if let Some(pending) = &self.pending {
-                            pending.begin_turn(turn_cancel.clone());
-                        }
                         self.request(&mut stats, &turn_cancel).await?
                     }
                 }
@@ -999,6 +1024,7 @@ impl Session {
             // C001-REQ-1001: the context size of the latest agent-loop response decides whether
             // the next request is preceded by a compaction.
             self.account.record_response(&assembler.usage().usage);
+            self.publish_remaining();
             if self.account.threshold_reached() {
                 // C001-REQ-1014: the first response after a compaction that reaches the
                 // threshold again counts as a refill; any other resets the count.
@@ -1159,6 +1185,7 @@ impl Session {
             ),
         );
         self.account.set_model(&next);
+        self.publish_remaining();
         self.model = next;
         true
     }
@@ -1455,7 +1482,14 @@ impl Session {
     }
 
     fn record_usage(&mut self, assembler: &Assembler) {
-        self.record_response(assembler.usage());
+        // C001-REQ-0232 (D-061): each request is priced by the model the session sent it to. The
+        // answer can name a dated snapshot ID (claude-haiku-4-5-20251001) that the model table
+        // does not list, which would count as 0 USD.
+        let mut usage = assembler.usage().clone();
+        if usage.model.is_some() {
+            usage.model = Some(self.model.clone());
+        }
+        self.record_response(&usage);
     }
 
     /// Adds the usage of the secondary requests made since the last drain (C001-REQ-0627).

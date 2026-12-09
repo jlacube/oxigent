@@ -50,6 +50,8 @@ pub struct CliArgs {
     pub resume: Option<String>,
     /// `--interactive`.
     pub interactive: bool,
+    /// `--list-sessions` (C001-T-142): list the sessions of the working directory and exit.
+    pub list_sessions: bool,
     /// The prompt argument.
     pub prompt: Option<String>,
 }
@@ -143,6 +145,9 @@ pub const CWD: &str = "--cwd <DIR>";
 const CONTINUE: &str = "--continue";
 const RESUME: &str = "--resume <SESSION_ID>";
 const INTERACTIVE: &str = "--interactive";
+const LIST_SESSIONS: &str = "--list-sessions";
+/// The prompt argument as the usage line names it.
+const PROMPT: &str = "[PROMPT]";
 
 const FORMATS: &[&str] = &["text", "json", "jsonl"];
 const MODES: &[&str] = &["default", "acceptEdits", "dontAsk", "bypassPermissions"];
@@ -348,6 +353,7 @@ fn flag_name(option: &str) -> &'static str {
     match option {
         "--continue" | "-c" => CONTINUE,
         "--interactive" | "-i" => INTERACTIVE,
+        "--list-sessions" => LIST_SESSIONS,
         "--allow-bypass-permissions" => ALLOW_BYPASS,
         "--help" | "-h" => "--help",
         "--version" | "-V" => "--version",
@@ -452,6 +458,7 @@ where
                 set_flag(&mut a.continue_session, CONTINUE)?;
             }
             Short('i') | Long("interactive") => set_flag(&mut a.interactive, INTERACTIVE)?,
+            Long("list-sessions") => set_flag(&mut a.list_sessions, LIST_SESSIONS)?,
             Value(value) => {
                 if a.prompt.is_some() {
                     return Err(UsageError::UnexpectedArgument {
@@ -478,6 +485,27 @@ where
 
     a.output_format = format.unwrap_or_default();
     a.allow_bypass_permissions = seen_bypass;
+    // C001-IF-004 "Session list" item 1: the conflicts of the Synopsis come first, an empty
+    // prompt included, then the other value checks.
+    if a.list_sessions {
+        let other = if a.prompt.is_some() {
+            Some(PROMPT)
+        } else if a.continue_session {
+            Some(CONTINUE)
+        } else if a.resume.is_some() {
+            Some(RESUME)
+        } else if a.interactive {
+            Some(INTERACTIVE)
+        } else {
+            None
+        };
+        if let Some(other) = other {
+            return Err(UsageError::Conflict {
+                flag: LIST_SESSIONS,
+                other,
+            });
+        }
+    }
     if a.permission_mode == Some(PermissionMode::BypassPermissions) && !seen_bypass {
         return Err(UsageError::BypassWithoutOptIn);
     }

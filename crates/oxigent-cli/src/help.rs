@@ -18,6 +18,7 @@ Usage: oxigent [OPTIONS] [PROMPT]
   -C, --cwd <DIR>                     working directory of the session
   -c, --continue                      continue the most recent session of the working directory
   -r, --resume <SESSION_ID>           resume the session with this ID
+      --list-sessions                 list the sessions of the working directory, newest first, and exit
   -i, --interactive                   keep a line-based conversation open after PROMPT
   -h, --help                          print help and exit 0
   -V, --version                       print \"oxigent <version>\" and exit 0

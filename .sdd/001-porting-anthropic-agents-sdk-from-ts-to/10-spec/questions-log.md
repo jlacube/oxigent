@@ -1320,3 +1320,260 @@ Scenario-wording sweep of the 22 open tasks (`.sdd/_notes/chg001-scenario-sweep-
 - **Sources:** architect hand-back (SW-A-07); C001-IF-014 §2; test `proxy_other_variables_are_ignored`
 - **Answer:** Keep as built (Recommended)
 - **Extracted instructions:** none
+
+## Round 48 — 2026-12-06
+
+P-01's requests after a manual try of the `oxigent` CLI (alpha.6): "add both + on exit (3 ways) show up the id of the session that was quit" (both = show the resumed session and its last turns; list a folder's sessions).
+
+### Q-cliplacement-01 — Where should the three CLI additions go?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 3 (presented in full)
+- **Why it matters:** scope of CHG-001; reopens G2 and G3.
+- **Options:**
+  1. Revise CHG-001 now (Recommended) — spec revision, then plan revision with new M-07 tasks; ships in v0.1.0.
+  2. New change later — note now, CHG-002 after the archive.
+  3. New change now — CHG-002 alongside M-07, same CLI crate.
+- **Rejected (added for CR-138):** Drop the requests — against P-01's instruction ("add both + …"); no fourth placement exists beyond this change, a later change, or a parallel change.
+- **Answer:** Revise CHG-001 now (Recommended)
+- **Extracted instructions:** none
+
+### Q-clireplay-01 — When a session is resumed (--continue or --resume), what should the CLI show before the new turn?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (none; ID only; ID + last 3; ID + full transcript; ID + last N with flag)
+- **Why it matters:** new C001-IF-004 output and CAP-12 requirements.
+- **Options:**
+  1. ID + last 3 exchanges (Recommended) — at a terminal only: a "resumed session <id>" line, then the last 3 user prompts and final reply texts, escaped, on standard error; tool calls one line each; JSON and piped runs show nothing extra.
+  2. ID + full transcript — complete, floods long sessions.
+  3. ID + last N, flag — `--replay <N>`; one more flag.
+- **Rejected:** none (no context, against P-01's request); ID only (P-01 asked for the turns).
+- **Answer:** ID + last 3 exchanges (Recommended)
+- **Extracted instructions:** none
+
+### Q-clilist-01 — How should the CLI list the sessions of a folder?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4 (flag; picker on bare --resume; both; `sessions` subcommand)
+- **Why it matters:** new C001-IF-004 flag and output.
+- **Options:**
+  1. --list-sessions flag (Recommended) — sessions of the working folder (or --cwd), newest first: ID, last-modified time, turn count, start of the first prompt; text, or one record per line with json/jsonl; no model call.
+  2. Picker on bare --resume — changes --resume syntax, terminal only.
+  3. Both — about twice the work.
+- **Rejected:** `oxigent sessions` subcommand — C001-IF-004 has no subcommands; adds a grammar.
+- **Answer:** --list-sessions flag (Recommended)
+- **Extracted instructions:** none
+
+### Q-cliexitid-01 — When a conversation ends (exit, end of input, Ctrl+C at the prompt), which runs print the ID of the session that ended?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** standard-error content of every run kind.
+- **Options:**
+  1. Conversations only (Recommended) — one "session <id>" line on standard error at every end of a terminal conversation, termination (143) included; single-turn runs unchanged.
+  2. Every run — single-turn text runs also print it.
+- **Answer:** Conversations only (Recommended)
+- **Extracted instructions:** none
+
+## Round 49 — 2026-12-06
+
+Defect D-054 (implementer, C001-T-096).
+
+### Q-d054-01 — C001-TS-01015 assumes "the SDK uses a maximum of 16 output tokens", but nothing sets it (the SDK always sends the model table's max_output_tokens). How is it settled?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 3 (presented in full)
+- **Why it matters:** blocks the C001-TS-01015 oracle driver of C001-T-096.
+- **Options:**
+  1. Gateway caps it (Recommended) — in the oracle run the gateway rewrites max_tokens to 16 on both sides and the Given says so; no SDK scope change.
+  2. New SDK option — max_output_tokens option (maybe a CLI flag); scope change.
+  3. Mock-only scenario — drop @oracle; loses the parity check.
+- **Rejected (added for CR-138):** The oracle's own output-token variable (CLAUDE_CODE_MAX_OUTPUT_TOKENS) with a gateway cap on the SDK side only — two different mechanisms for one Given, so a difference could come from the mechanism rather than the SDK.
+- **Sources:** D-054; C001-TS-01015; `50-interfaces/messages-api-usage.md`
+- **Answer:** Gateway caps it (Recommended)
+- **Extracted instructions:** none
+
+## Round 50 — 2026-12-06
+
+Spec-writer questions on the Round 48 additions.
+
+### Q-clireplay-02 — When a resumed session's last 3 exchanges are shown at a terminal, should long prompts and replies be cut?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-REQ-1255 shows them in full; a piped prompt can hold up to 10 MiB (C001-REQ-1238).
+- **Options:**
+  1. Show in full (Recommended) — matches Round 48 and the C001-IF-004 draft; no extra rule.
+  2. Cut at 20 lines — "… N more lines" mark; one more layout rule.
+- **Sources:** C001-REQ-1255, Q-clireplay-01, C001-IF-004
+- **Answer:** Show in full (Recommended)
+- **Extracted instructions:** none
+
+### Q-sessionhelpers-01 — Listing and the resume display need two new public SDK functions, list_sessions and recent_exchanges, bringing forward part of the session helpers C001-DEC-005 defers. Accept?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 2 (presented in full)
+- **Why it matters:** public API scope; C001-DEC-005 (F-20 row) and CAP-09 parity notes.
+- **Options:**
+  1. Add the two SDK functions (Recommended) — small public facade functions over C001-IF-010; the deferral narrowed to the helpers still deferred.
+  2. CLI-internal only — hidden functions; bends "built on the public crates only" of C001-IF-004.
+- **Rejected (added for CR-138):** The CLI reading the storage directory itself — the CLI may not read transcripts (C001-IF-009) and would duplicate the storage format; a `Client` method — listing needs no connection or session, so a free function over `Options` fits better (architecture §6.2).
+- **Sources:** spec-writer hand-back; C001-DEC-005; CAP-09 parity notes
+- **Answer:** Add the two SDK functions (Recommended)
+- **Extracted instructions:** none
+
+## Round 51 — 2026-12-06
+
+Test-designer question and a conductor question on the Round 48 additions.
+
+### Q-cliexitid-02 — When a new conversation ends before any message was sent, should the CLI still print the session line?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-REQ-1268 prints it at every end; C001-IF-004 leaves it out (no transcript, --resume fails with ERR-SES-001).
+- **Options:**
+  1. Leave it out (Recommended) — only when the session can be resumed; C001-REQ-1268 narrowed.
+  2. Always print it — literal Round 48; prints an ID --resume rejects.
+- **Sources:** C001-REQ-1268, C001-IF-004, Q-cliexitid-01
+- **Answer:** Leave it out (Recommended)
+- **Extracted instructions:** none
+
+### Q-clilistjson-01 — In the --list-sessions JSON records, is first_prompt cut like the text listing or whole?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-REQ-1260 and C001-IF-016 (maxLength 53 with the marker); record size for piped prompts up to 10 MiB.
+- **Options:**
+  1. Cut, same as text (Recommended) — 50 characters plus "...", one rule; whole prompt via recent_exchanges.
+  2. Whole prompt in JSON — no marker; records up to 10 MiB.
+- **Sources:** architect hand-back (C001-IF-016), C001-REQ-1259, C001-REQ-1260
+- **Answer:** Cut, same as text (Recommended)
+- **Extracted instructions:** none
+
+## Round 52 — 2026-12-07
+
+Critic questions on the session additions (CR-127, CR-130).
+
+### Q-cliexitid-03 — The Round 51 rule prints the session line only when the session can be resumed; C001-IF-004 prints it after any successful send. Follow the rule exactly or accept the rare case?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** session-line condition in C001-IF-004, architecture §6.2, C001-REQ-1268 (CR-127).
+- **Options:**
+  1. Follow exactly (Recommended) — for a new session the app checks at exit with recent_exchanges (limit 0) and writes the line only if it succeeds; one scenario added.
+  2. Accept the rare case — keep the send rule; C001-REQ-1268/1269 state the exception.
+- **Rejected:** decide from turn results — a termination in the first turn arrives before any result; always print with "(not saved)" — same check, second line format.
+- **Sources:** CR-127, Q-cliexitid-02, C001-REQ-1268, C001-IF-004
+- **Answer:** Follow exactly (Recommended)
+- **Extracted instructions:** none
+
+### Q-d054-02 — C001-TS-01015 caps max_tokens at 16 in the gateway, but a thinking budget (minimum 1024) makes the API reject every request. How does the scenario avoid that?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-TS-01015 cannot run otherwise (CR-130).
+- **Options:**
+  1. Gateway drops thinking (Recommended) — in this mode the gateway also removes the thinking parameter on both sides.
+  2. Thinking off on both sides — the Given configures both sides; relies on a setting on each side.
+- **Sources:** CR-130, D-054, Q-d054-01
+- **Answer:** Gateway drops thinking (Recommended)
+- **Extracted instructions:** none
+
+## Round 53 — 2026-12-07
+
+Revision for D-057 (outside cause of D-052; P-01 ruling "Fix in repo: revise spec", mailbox cnd-0014). Questions from the spec-writer on C001-REQ-0532.
+
+### Q-winconsole-01 — On Windows, should only Bash tool commands be kept off the console of the runtime process, or also the runtime's other Git Bash starts: the key helper and the Windows session query?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** which components the D-057 fix covers; the key helper (C001-REQ-0207, C001-REQ-0208) and the session query (C001-IF-011 §8) start Git Bash through C001-COMP-016 and can hit the same race.
+- **Options:**
+  1. All three (Recommended) — one rule in the shared process runner covers Bash commands, the key helper and the session query.
+  2. Bash tool only — matches the ruling's wording; the other two keep the race, recorded as a risk.
+  3. Bash + session query — the two starts during a turn; the key helper keeps the race.
+- **Rejected:** every child process (hooks, stdio MCP servers, status line) — none exists in CHG-001 (RC-36, RC-37 are later changes); a runner-level rule reaches them later.
+- **Sources:** D-057, D-052, C001-REQ-0532, C001-REQ-0207, C001-REQ-0208, C001-IF-011, C001-COMP-016
+- **Answer:** All three (Recommended)
+- **Extracted instructions:** none
+
+### Q-winconsole-02 — After the change, how many clean Windows CLI runs under CPU load confirm the D-057 cause and close D-052?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the cause is inferred (2 hangs in 50 jobs under load, 0 in 39 without); the count sets the closing condition of D-057 and D-052 and when the Windows cli_* tests leave the non-blocking job. The plan's counted-run rule (10 clean runs, no load) alone would pass a 4 % race by chance about 2 times in 3.
+- **Options:**
+  1. 100 under load (Recommended) — 100 Windows CLI jobs under CPU load, 0 hangs, plus the plan's 10 counted runs.
+  2. 50 under load — same, 50 jobs; a clean 50 happens by chance about 13 % of the time.
+  3. Plan's 10 runs only — the existing counted-run rule.
+- **Sources:** D-057, D-052, 20-plan Q-cievidence-01, Q-d052blocking-01
+- **Answer:** 100 under load (Recommended)
+- **Extracted instructions:** none (a 20-plan matter: closing condition of D-057 and D-052 in C001-T-139)
+
+## Round 54 — 2026-12-07
+
+Critic questions on the D-057 revision (CR-140, CR-141, CR-142).
+
+### Q-helperinterrupt-01 — On Windows a key helper that prompts at the console now waits with no input, and a key-helper run has no time limit. What should end such a run?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-IF-012 §9 item 5 names an interrupt as the end of such a run, but C001-REQ-0137 and the turn state machine define no interrupt outcome during a key-helper run (CR-142).
+- **Options:**
+  1. Interrupt ends it (Recommended): a new CAP-02 requirement says an interrupt or cancel during a key-helper run terminates its process tree before the turn ends. Before the first model request, the turn ends with error_during_execution / turn_setup_failed. A state-machine row and one scenario are added.
+  2. Time limit on helper runs: a run that passes a fixed limit is terminated and counts as a failed attempt (C001-REQ-0210). This overturns Q-helpertimeout-01.
+  3. Accept the residual: C001-REQ-0242 and the parity notes state the wait. Ctrl+C does not end such a turn.
+- **Rejected:** exempt the key helper from the console rule (it reverses Q-winconsole-01).
+- **Sources:** CR-142, D-057, C001-REQ-0242, C001-REQ-0137, C001-IF-012, Q-helpertimeout-01
+- **Answer:** Interrupt ends it (Recommended)
+- **Extracted instructions:** none
+
+### Q-consoletest-01 — The console checks need AllocConsole, FreeConsole and GetConsoleProcessList, which are unsafe fn in the pinned windows crate, while workspace crates forbid unsafe (C001-CON-16). Which route should these tests take?
+- **Blocking:** no · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** without a route the six scenarios cannot be written in oxigent-it as specified (CR-140). It also fixes the shared-console flakiness (CR-141).
+- **Options:**
+  1. Safe flags + outside helper (Recommended): the test starts the runtime test process with a console of its own through std's safe creation_flags. The probe and the console-list reader are a small program outside the workspace. C001-CON-16 is unchanged.
+  2. Allow unsafe in test code: a recorded exception to C001-CON-16 for oxigent-it console helpers.
+  3. Vetted dependency in 20-plan: C001-CON-16's escape clause. No known crate offers these calls.
+- **Rejected:** call the pinned windows 0.62.2 crate directly (the calls are unsafe fn).
+- **Sources:** CR-140, CR-141, C001-CON-16, C001-AC-0532.1
+- **Answer:** Safe flags + outside helper (Recommended)
+- **Extracted instructions:** none
+
+## Round 55 — 2026-12-07
+
+Defect D-058, raised by the implementer under C001-T-142 (mailbox impl-0019).
+
+### Q-d058-01 — Row 4 of C001-TS-1340 expects standard error to name "--permission-mode", but ERR-CLI-002's fixed text names only "--allow-bypass-permissions". Which side changes?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** this row is the only failing test on Linux, macOS, msrv and coverage in ci 47897751133. It blocks C001-T-142 and the first all-green run (D-055).
+- **Options:**
+  1. Fix the scenario row (Recommended): row 4's <flag> becomes "--allow-bypass-permissions". Spec only, no code change.
+  2. Change ERR-CLI-002 text: name --permission-mode in the message. Catalogue, code and run-mode scenarios change.
+- **Sources:** D-058, C001-TS-1340, ERR-CLI-002, C001-REQ-1223
+- **Answer:** Fix the scenario row (Recommended)
+- **Extracted instructions:** none. Applied by the conductor: C001-TS-1340 Examples row 4, <flag> "--allow-bypass-permissions".
+
+## Round 56 — 2026-12-08
+
+Critic question on the Windows line reader touch-up (CR-146). D-062 was ruled outside a round on 2026-12-08: "Use a priced model (Recommended)" (mailbox cnd-0038).
+
+### Q-minttyahead-01 — Under Git Bash's mintty (stdin is a pipe), the Windows reader reads one line only when asked, so a line typed during a turn stays in the pipe and the next approval or trust prompt reads it as its answer. Read ahead there, or accept?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 4
+- **Why it matters:** C001-REQ-1244 (Must) and architecture §6.1 accept only a partial line surviving under mintty. As written, a typed-ahead "a" can answer "allow always" with no ERR-CLI-009 notice.
+- **Options:**
+  1. Read ahead on a pipe (Recommended): when stdin is not a console, the Windows reader reads lines as they arrive, as on Linux and macOS, so they enter the type-ahead queue and are dropped at a prompt.
+  2. Accept the residual: the spec states that under mintty a whole typed-ahead line can answer the next prompt (C001-RISK-016).
+- **Rejected:** no prompts under mintty (against Q-mintty-01); peek and drain the pipe (needs unsafe, C001-CON-16).
+- **Sources:** CR-146, C001-IF-004, C001-REQ-1244, C001-RISK-016, Q-mintty-01, Q-adr010-01, impl-0052
+- **Answer:** Read ahead on a pipe (Recommended)
+- **Extracted instructions:** none
+
+## Round 57 — 2026-12-09
+
+Defect D-066, raised in the C001-T-099 release review (C001-DOD-032 failed; mailbox impl-0076).
+
+### Q-d066-01 — The OS-version lookup of C001-REQ-1106 (`cmd /C ver` on Windows, `sw_vers` on macOS) starts a process outside the process runner at each session start, which C001-DOD-032 does not allow. How to fix?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Route through the runner (Recommended): the lookup goes through C001-COMP-016's runner (off the console, Job Object, cleanup), with a test. A spec touch-up names it as a fourth allowed start in C001-DOD-032 and the console requirements. Small code change under C001-T-072.
+  2. File on macOS, runner on Windows: same spec touch-up, slightly more code.
+  3. New crate on Windows: an ADR change and a new dependency.
+- **Candidates considered:** 4
+- **Rejected:** keep the direct start and document it as a fourth allowed start outside the runner. That leaves the lookup on the console with no Job Object, against C001-ADR-013.
+- **Sources:** D-066, impl-0076, C001-DOD-032, C001-REQ-1106, C001-REQ-0532, C001-COMP-016, C001-T-072
+- **Answer:** Route through the runner (Recommended)
+- **Extracted instructions:** none
+
+### Q-dodreview-01 — Are review records by independent AI review agents enough for the DoD review items (017, 021, 032, 033, 035, 036)?
+- **Blocking:** no · **Material:** no
+- **Options:**
+  1. AI reviewers are fine (Recommended): P-01 sees the outcomes at the implementation gate.
+  2. I review some myself.
+- **Sources:** impl-0076, C001-T-099
+- **Answer:** AI reviewers are fine (Recommended)
+- **Extracted instructions:** none
+
+### Q-dod017obs-01 — The C001-DOD-017 review passed with two observations: O1, a base URL with `user:pass@` shows the password in ERR-CFG-016 and in connection errors; O2, a key-helper key is not on the diagnostics scrubber's secret list. What should we do?
+- **Blocking:** no · **Material:** yes
+- **Options:**
+  1. Fix both (Recommended): O1 redacts the userinfo of any URL in errors and diagnostics (`***@`), a small change to the error text recorded in the error catalogue. O2 adds the helper's key to the scrubber's secret list. Tests for both.
+  2. Fix O2 only.
+  3. Record only.
+- **Candidates considered:** 4
+- **Rejected:** drop the value from ERR-CFG-016, as ERR-CFG-021 does. That loses the diagnostic value of the rejected URL.
+- **Sources:** impl-0077, C001-DOD-017, ERR-CFG-016, `docs/reviews/C001-DOD-017.md`
+- **Answer:** Fix both (Recommended)
+- **Extracted instructions:** none. Recorded in the current spec and plan touch-up.

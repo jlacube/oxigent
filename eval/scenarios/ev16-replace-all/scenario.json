@@ -1,0 +1,21 @@
+{
+  "id": "ev16-replace-all",
+  "title": "Change MAX_RETRIES from 3 to 5 everywhere in a large source file",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "In `src/lib.rs`, every service module defines `MAX_RETRIES = 3`. Change the value to 5 everywhere it is defined, and keep the crate building.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 144803,
+      "output": 2095
+    },
+    "oracle": {
+      "input": 144803,
+      "output": 2095
+    }
+  },
+  "expected_tokens_measured": true
+}

@@ -57,8 +57,8 @@ Scope of the capability: [scope.md §1](../../10-context/scope.md#1-in-scope), r
 - **So that** the agent cannot silently touch files outside my project or its sensitive configuration
 - **Value / outcome:** a clear file-access boundary
 - **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-07
-- **Context & notes:** RC-26 (gitignore-style patterns; `//` absolute, `/` relative to the project root, `~/` home; added directories grant file access, not configuration discovery; protected-path list and per-mode behaviour; settings that block access outside the working directories). `Read(...)` deny applies to Grep and Glob on a best-effort basis (RC-26).
-- **Requirements:** C001-REQ-0737, C001-REQ-0738, C001-REQ-0739, C001-REQ-0740, C001-REQ-0741, C001-REQ-0742, C001-REQ-0743, C001-REQ-0744, C001-REQ-0745, C001-REQ-0746, C001-REQ-0747, C001-REQ-0773, C001-REQ-0774
+- **Context & notes:** RC-26 (gitignore-style patterns; `//` absolute, `/` relative to the project root, `~/` home; added directories grant file access, not configuration discovery; protected-path list and per-mode behaviour; settings that block access outside the working directories). `Read(...)` deny applies to Grep and Glob on a best-effort basis (RC-26). On Windows, the session query that gives the shell's `HOME` and mount table does not share the console of the runtime process (defect D-057; Q-winconsole-01).
+- **Requirements:** C001-REQ-0737, C001-REQ-0738, C001-REQ-0739, C001-REQ-0740, C001-REQ-0741, C001-REQ-0742, C001-REQ-0743, C001-REQ-0744, C001-REQ-0745, C001-REQ-0746, C001-REQ-0747, C001-REQ-0773, C001-REQ-0774, C001-REQ-0775
 - **Traces to:** C001-GOAL-03; F-12; RC-26
 
 ### C001-US-0706 — Decide tool calls in code with a permission callback

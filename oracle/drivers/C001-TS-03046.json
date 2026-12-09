@@ -1,0 +1,57 @@
+{
+  "scenario": "C001-TS-03046",
+  "title": "A 64-character tool name and a draft-07 schema are accepted by the real API",
+  "model": "claude-haiku-5-5",
+  "fixture": null,
+  "prompt": "Hi",
+  "sides": [
+    "sdk"
+  ],
+  "sdk": {
+    "max_turns": 1,
+    "custom_tools": [
+      {
+        "name": "tool_name_of_exactly_sixty_four_characters_for_the_api_limit_ok1",
+        "description": "Echoes its input.",
+        "input_schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sdk_env": {},
+  "oracle_args": [],
+  "oracle_env": {},
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
+  "setup": null,
+  "gateway": "forward",
+  "needed_tool_call": null,
+  "retries": 0,
+  "decisions": {
+    "*": "deny"
+  },
+  "compare": [
+    "subtype",
+    "terminal_reason"
+  ],
+  "notes": "SW-C-07: no oracle counterpart (Claude Code offers custom tools only through MCP servers). The SDK side only: the request is answered with HTTP 200 (gateway record) and the outcome is recorded in the parity notes with the statement \"no oracle counterpart\". The tool name has exactly 64 characters.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 2380,
+      "output": 41
+    },
+    "oracle": {
+      "input": 2380,
+      "output": 41
+    }
+  },
+  "expected_tokens_measured": true
+}

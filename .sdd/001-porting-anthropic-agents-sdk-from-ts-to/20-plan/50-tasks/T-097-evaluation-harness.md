@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: done
 depends_on: [C001-T-096]
 implements: [C001-NFR-016, C001-REQ-1003, C001-REQ-1102]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-100]
 components: [C001-COMP-009, C001-COMP-008, C001-COMP-015]
 risk_refs: [C001-RISK-008, C001-RISK-015]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 0bb3c0a, completed_at: 2026-12-08, notes: "Eval run 48063277621: ev00-selftest 3/3 per side, majority both, spend 0.0057 USD; oracle compact-boundary form left to T-109/T-110 (self-test does not compact)" }
 ---
 
 # C001-T-097 — NFR-016 evaluation harness and scenario format

@@ -21,6 +21,26 @@ Test setup shared by every scenario of this file:
   check whether and where its content is sent.
 - `@oracle` = needs the opt-in Claude Code oracle (C001-DEC-003), is not part of the default CI
   run, and the parity notes (DOD-G-07) record any difference from Claude Code 2.1.332.
+- `@windows` = runs in the Windows jobs only. "The runtime process has a console", "the runtime's
+  console list", "the console probe", its probe line, "read while the probe waits" and "holds no
+  process of the tree" are defined in the C001-CAP-05 test conventions
+  ([acceptance.md](../CAP-05-bash-tool/acceptance.md), "Console checks"). `OXI_PROBE`, the probe's
+  path in Git Bash drive form set through the env option, does not apply to the OS-version
+  lookup: the lookup runs no Git Bash and without the session's `env` overlay (C001-IF-012 §9
+  "Console on Windows", item 7), so a lookup command line names the console probe by its Windows
+  path.
+- `@linux` and `@macos` = run in the Linux jobs only and in the macOS jobs only; a scenario with
+  `@windows @macos` runs in both of those jobs.
+- **The lookup seam** (C001-AC-1113.1, C001-AC-1114.1, C001-AC-1115.1): in test builds only, a test process can
+  replace, before it builds its first environment block, the OS-version lookup's program, its
+  arguments, its time limit and the path of the Linux version file. The lookup still goes through
+  the process runner with the settings of C001-IF-012 §9 "Console on Windows", item 7; only the
+  replaced values change. The seam changes no registry value, file or host setting outside the
+  test's own temporary directory `<tmp>`, so a test that fails or is killed leaves nothing behind.
+  Every block of a process states the outcome of the first completed lookup and no lookup starts
+  after it (C001-REQ-1115), so each scenario that uses the seam builds its first environment block
+  in a test process of its own. 20-plan decides the seam's
+  form.
 
 ## C001-REQ-1101
 
@@ -143,6 +163,116 @@ Scenario: C001-TS-1132 — Without a shell for the Bash tool the block says that
   Then the environment block at the end of the system prompt states that no shell is available
   And the environment block names no bash.exe path
 ```
+
+## C001-REQ-1113
+
+#### C001-AC-1113.1 — On Windows, no process of the OS-version lookup's process tree is attached to the console of the runtime process, and the block still states the version
+```gherkin
+@windows
+Scenario: C001-TS-1138 — The OS-version lookup runs off the runtime's console
+  Given the runtime process has a console
+  And the lookup seam keeps the lookup's program "cmd" and replaces its arguments with "/D /C" and a command line that runs the console probe, named by its Windows path, with the argument 1500, appends its probe line to the fresh file "<tmp>/probe.log" and then runs "ver"
+  And the system prompt option selects the preset
+  When the developer starts a query with the prompt "Where am I?"
+  Then "<tmp>/probe.log" holds exactly one probe line, whose console list does not hold the runtime process's ID
+  And the runtime's console list, read while the probe waits, holds no process of the tree
+  And the environment block at the end of the system prompt states the operating-system version that the test reads from "cmd /D /C ver"
+```
+The test uses the lookup seam and changes no registry value: an earlier draft set the current
+user's cmd AutoRun value, a host-wide setting that a failed or killed test could leave in place
+(Round 57). With the seam, the runner starts the same program with the same settings as the
+release build, whose command is `cmd /D /C ver`; only the command line after `/C` differs, and the
+start of `cmd /D /C ver` itself is checked by the windows row of C001-TS-1110. The command line
+names the probe by its Windows path, not by `OXI_PROBE` (test conventions above). The query makes no tool call, so the lookup is the only cmd start of
+the runtime. The tree is the lookup's cmd and the probe that it starts; cmd waits for the probe, so
+both are alive when the list is read, and the probe inherits the console of cmd. The probe line
+goes to the file, so the standard output of the lookup holds only the version line, which the test
+compares with its own run of `cmd /D /C ver`. The race that D-057 names is not scripted; its
+evidence is the 20-plan count of Q-winconsole-02 (C001-AC-0532.1 note).
+
+## C001-REQ-1114
+
+#### C001-AC-1114.1 — When the OS-version lookup gives no version, the block states `unknown` and the session still starts
+
+```gherkin
+@windows @macos
+Scenario Outline: C001-TS-1139 — A lookup that gives no version leaves the version unknown
+  Given the system prompt option selects the preset
+  And the lookup seam sets the lookup's time limit to 1 000 ms and replaces its program with <program>
+  When the developer starts a query with the prompt "Where am I?"
+  Then the environment block at the end of the system prompt states the operating-system version "unknown"
+  And the environment block states the query's working directory, the platform, and the same shell line as a block built in the same job without the seam
+  And the mock receives the first request of the session within 5 000 ms of the query start
+
+  Examples:
+    | case                         | program                                                              |
+    | fails to start               | the path "<tmp>/missing/no-such-program", which does not exist       |
+    | exits with a non-zero status | a program that writes "10.0.1" and exits with status 3               |
+    | writes only white space      | a program that writes "  \r\n\t \r\n" and exits with status 0         |
+    | writes nothing               | a program that writes nothing and exits with status 0                |
+    | exceeds its time limit       | a program that writes "10.0.1" and then waits 30 000 ms              |
+```
+
+```gherkin
+@linux
+Scenario Outline: C001-TS-1140 — A Linux version file that gives no version leaves the version unknown: <case>
+  Given the system prompt option selects the preset
+  And the lookup seam replaces the path of the version file with "<tmp>/<file>", which <state>
+  When the developer starts a query with the prompt "Where am I?"
+  Then the environment block at the end of the system prompt states the operating-system version "unknown"
+  And the mock receives the first request of the session
+
+  Examples:
+    | case                   | file      | state                                                   |
+    | missing file           | osrelease | does not exist                                          |
+    | a directory            | osrelease | is a directory                                          |
+    | only white space       | osrelease | is a readable file that holds "  \n\t \n" and nothing else |
+```
+The "exceeds its time limit" row writes a version before it waits, so the block states `unknown`
+only because the run ended at the time limit and not because the output was empty. "Within
+5 000 ms" lets that row's 1 000 ms limit and the runner's stop pass and fails a start that waits for
+the program's 30 000 ms. "A block built in the same job without the seam" is the environment block
+of a query that the job starts in a test process that does not use the seam, with the same working
+directory. On Linux the lookup starts no process (C001-IF-012 §9 "Console on Windows", item 7), so
+C001-TS-1139 runs on Windows and macOS and C001-TS-1140 on Linux.
+
+## C001-REQ-1115
+
+#### C001-AC-1115.1 — Every environment block of a process states the outcome of the first completed lookup, no lookup starts after it, and a lookup stopped by a cancel is run again
+
+```gherkin
+@windows @macos
+Scenario Outline: C001-TS-1141 — A later session of the process keeps the first lookup's outcome and does not repeat the lookup: <case>
+  Given the lookup seam sets the lookup's time limit to 1 000 ms and replaces its program with a program that appends one line to "<tmp>/starts.log" and then <behaviour>
+  And a first session of the test process with the preset selected has sent its first request, whose environment block states the operating-system version "<version>"
+  When the developer starts a second session in the same test process with the preset selected and the prompt "Where am I?"
+  Then the environment block of the second session's first request states the operating-system version "<version>"
+  And "<tmp>/starts.log" holds exactly one line
+
+  Examples:
+    | case                   | behaviour                                 | version |
+    | a version              | writes "10.0.1" and exits with status 0   | 10.0.1  |
+    | a non-zero exit        | exits with status 3                       | unknown |
+    | the time limit reached | writes "10.0.1" and then waits 30 000 ms  | unknown |
+```
+
+```gherkin
+@windows @macos
+Scenario: C001-TS-1142 — A lookup stopped by a cancel of the session start runs again at the next session start
+  Given the lookup seam sets the lookup's time limit to 60 000 ms and replaces its program with a program that appends one line to "<tmp>/starts.log" and then, when the file held no line before, waits 30 000 ms, and otherwise writes "10.0.1" and exits with status 0
+  And the developer has run query() with the preset selected and the prompt "Hi", and "<tmp>/starts.log" holds one line
+  And the developer has cancelled that query and its stream has ended with the typed cancellation error (Error::Cancelled)
+  When the developer runs query() a second time in the same test process with the preset selected and the prompt "Where am I?"
+  Then the environment block of the second query's first request states the operating-system version "10.0.1"
+  And "<tmp>/starts.log" holds exactly two lines
+  And the mock recorded no request of the first query
+```
+The "the time limit reached" row of C001-TS-1141 checks that a run ended at its time limit counts
+as completed, and C001-TS-1142 that a run stopped by a cancel does not (C001-REQ-1115). In
+C001-TS-1142 the first run's 30 000 ms wait stays inside the 60 000 ms limit, so only the cancel
+stops it. The interrupt and the drop of a session start stop a run in the same way; they are not
+scripted. Both scenarios run on Windows and macOS only: on Linux the lookup reads the version file
+and starts no process.
 
 ## C001-REQ-1107
 
@@ -424,6 +554,9 @@ Scenario: C001-TS-1131 — A bad subdirectory file loaded on demand is skipped w
 | C001-REQ-1110 | TS-1121 | TS-1126 | TS-1125 | TS-1131 | TS-1126 | TS-1122, TS-1123 | TS-1124 |
 | C001-REQ-1111 | TS-1127 | TS-1129, TS-1135 | TS-1128 | n/a: the files are never opened, so no read error can occur | TS-1127 | n/a | TS-1128, TS-1135 |
 | C001-REQ-1112 | TS-1130 | TS-1131 | TS-1130 | TS-1130 | n/a | n/a | TS-1130 |
+| C001-REQ-1113 | TS-1138 | n/a: one lookup command on Windows; macOS has no console rule and Linux starts no process (C001-REQ-1113) | TS-1138 | n/a: the rule has no failure output of its own; a lookup that gives no version is C001-REQ-1114 | n/a | n/a: no lookup starts after the first completed one (C001-REQ-1115; TS-1141, TS-1142) | n/a: the lookup's command is fixed and takes no input from the model or the developer; a process that attaches itself to the runtime's console through the Windows console API is outside the rule (C001-REQ-1113) |
+| C001-REQ-1114 | TS-1139 | TS-1140 | TS-1139, TS-1140 | TS-1139, TS-1140 | n/a | n/a: the reuse of the outcome by later blocks is C001-REQ-1115 (TS-1141) | n/a: the lookup's program and the version file are fixed and take no input from the model or the developer |
+| C001-REQ-1115 | TS-1141 | TS-1142 | TS-1141 | TS-1141 | n/a | TS-1141, TS-1142 | n/a: the lookup's program and the version file are fixed and take no input from the model or the developer |
 
 Notes on the n/a cells:
 

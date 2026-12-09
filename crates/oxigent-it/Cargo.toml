@@ -60,14 +60,31 @@ name = "gitbash-recorder"
 path = "src/bin/gitbash_recorder.rs"
 test = false
 
+[[bin]]
+# The stand-in for the OS-version lookup's program of C001-TC-125 (C001-T-072, D-066): logs each
+# start, writes a version, waits or exits with a status, as the lookup seam asks.
+name = "fake-version"
+path = "src/bin/fake_version.rs"
+test = false
+
+[[example]]
+# The SDK side of the opt-in Claude Code oracle (C001-T-096, C001-DEC-003): kept under oracle/,
+# built from this unpublished crate so that no published crate depends on it (C001-CON-01).
+name = "oracle_sdk_side"
+path = "../../oracle/sdk_side.rs"
+
 [dev-dependencies]
 # Downstream-compatibility suite C001-TC-001 (C001-T-006).
 trybuild.workspace = true
+# The C001-NFR-009 generators of C001-TC-097 (C001-T-094).
+proptest.workspace = true
 # Paused-clock self-tests of the mock Messages API server (C001-T-012).
 tokio = { workspace = true, features = ["test-util"] }
 # Transport tests of the HTTPS model client (C001-T-013); the mocked model client of the
 # in-process test C001-TC-007 (C001-T-028); the recording connector of C001-TC-107 (C001-T-116).
 oxigent-model = { workspace = true, features = ["mock", "test-connector"] }
+# The OS-version lookup seam of C001-TS-1138 to C001-TS-1141 (C001-T-072, D-066).
+oxigent-core = { workspace = true, features = ["lookup-seam"] }
 # Tracing forwarding and a recording subscriber for C001-TS-01103 (C001-T-117).
 oxigent = { workspace = true, features = ["tracing"] }
 tracing.workspace = true
@@ -77,6 +94,11 @@ tokio-util.workspace = true
 rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem", "crypto"] }
 rustls.workspace = true
 tokio-rustls.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+# The lock watch of C001-TS-0977 and C001-TS-1382 (C001-T-141): the safe `nix::sys::inotify`
+# module of the pinned nix; no crate added (docs/dependencies.md, C001-ADR-008 section).
+nix = { workspace = true, features = ["inotify"] }
 
 [lints]
 workspace = true

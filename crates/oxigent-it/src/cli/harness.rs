@@ -152,10 +152,39 @@ pub struct CliRun {
     size: (u16, u16),
     home: Arc<TempDir>,
     wrapper: Option<PathBuf>,
+    /// The test that built the run (its thread name), for the hang report's file name.
+    test: String,
+    /// Mixed mode 1 (C001-T-143): standard error captured to a file, input on the terminal.
+    stderr_file: bool,
+    /// Mixed mode 2 (C001-T-143): standard input a pipe holding this text, standard error on the
+    /// terminal.
+    stdin_text: Option<String>,
+}
+
+/// The name of the current test: the test thread's name, set by the test harness. A run built on
+/// a runtime thread (`spawn_blocking` in most CLI tests) has no test name there; it gets
+/// `<thread>-<process id>-<n>`, so two hang reports of one job never share a file (d052-repro
+/// 47854825460: `tokio-rt-worker.txt`). The test's panic message, printed under the test's own
+/// name, names the report file.
+fn current_test() -> String {
+    static UNNAMED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let thread = std::thread::current();
+    match thread.name() {
+        Some(name) if !name.starts_with("tokio-") && name != "main" => name.to_owned(),
+        other => format!(
+            "{}-{}-{}",
+            other.unwrap_or("unnamed"),
+            std::process::id(),
+            UNNAMED.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ),
+    }
 }
 
 /// The file of the run's home that receives standard output in the `pty` capture mode.
 const CAPTURED_STDOUT: &str = "captured-stdout.txt";
+
+/// The file of the run's home that receives standard error in mixed mode 1 (C001-T-143).
+const CAPTURED_STDERR: &str = "captured-stderr.txt";
 
 impl CliRun {
     /// A run of `program` with a new temporary home.
@@ -176,6 +205,9 @@ impl CliRun {
             size: (24, 80),
             home: Arc::new(home),
             wrapper: None,
+            test: current_test(),
+            stderr_file: false,
+            stdin_text: None,
         }
     }
 
@@ -193,6 +225,9 @@ impl CliRun {
             size: (24, 80),
             home,
             wrapper: None,
+            test: current_test(),
+            stderr_file: false,
+            stdin_text: None,
         }
     }
 
@@ -206,6 +241,22 @@ impl CliRun {
     pub fn pty_capture(mut self, wrapper: impl Into<PathBuf>) -> Self {
         self.stdin = StdinMode::PtyCapture;
         self.wrapper = Some(wrapper.into());
+        self
+    }
+
+    /// Mixed mode 1 of the `pty` row (C001-T-143; `60-test-plan.md` §11 item 83), on top of the
+    /// `pty` capture mode: standard input stays on the pseudo terminal, standard error goes to a
+    /// file of the run's home and becomes [`CliOutput::stderr`], standard output is captured apart.
+    pub fn capture_stderr(mut self) -> Self {
+        self.stderr_file = true;
+        self
+    }
+
+    /// Mixed mode 2 of the `pty` row (C001-T-143), on top of the `pty` capture mode: standard input
+    /// is a pipe that holds `text` and then ends, standard error stays on the pseudo terminal
+    /// ([`CliOutput::terminal`]), standard output is captured apart.
+    pub fn piped_input(mut self, text: &str) -> Self {
+        self.stdin_text = Some(text.to_owned());
         self
     }
 
@@ -315,6 +366,12 @@ impl CliRun {
     pub fn spawn(self) -> io::Result<CliProcess> {
         let env = self.environment();
         let mut captured = None;
+        let mut stderr_file = None;
+        if (self.stderr_file || self.stdin_text.is_some()) && self.stdin != StdinMode::PtyCapture {
+            return Err(io::Error::other(
+                "the mixed modes build on the pty capture mode (CliRun::pty_capture)",
+            ));
+        }
         let inner = match self.stdin {
             StdinMode::Pty | StdinMode::PtyCapture => {
                 let mut command = match (&self.stdin, &self.wrapper) {
@@ -324,6 +381,19 @@ impl CliRun {
                         std::fs::File::create(&file)?;
                         captured = Some(CapturedStdout::open(&file)?);
                         let mut command = CommandBuilder::new(wrapper);
+                        if self.stderr_file {
+                            let err_file = self.home.0.join(CAPTURED_STDERR);
+                            std::fs::File::create(&err_file)?;
+                            command.arg("--stderr");
+                            command.arg(&err_file);
+                            stderr_file = Some(err_file);
+                        }
+                        if let Some(text) = &self.stdin_text {
+                            let input = self.home.0.join("stdin-text.txt");
+                            std::fs::write(&input, text)?;
+                            command.arg("--stdin-text");
+                            command.arg(&input);
+                        }
                         command.arg(&file);
                         command.arg(&self.program);
                         command
@@ -384,10 +454,29 @@ impl CliRun {
                 }
             }
         };
+        let base_url = self
+            .env
+            .iter()
+            .rev()
+            .find(|(name, _)| name == "ANTHROPIC_BASE_URL")
+            .and_then(|(_, value)| value.as_ref())
+            .map(|v| v.to_string_lossy().into_owned());
+        let spawn_line = format!(
+            "spawn {} {:?} ({:?}, cwd {})",
+            self.program.display(),
+            self.args,
+            self.stdin,
+            self.cwd.display()
+        );
         Ok(CliProcess {
             inner,
             home: self.home,
             captured,
+            stderr_file,
+            test: self.test,
+            base_url,
+            spawned: Instant::now(),
+            actions: vec![(Duration::ZERO, spawn_line)],
         })
     }
 
@@ -464,6 +553,27 @@ pub struct CliProcess {
     inner: Inner,
     home: Arc<TempDir>,
     captured: Option<CapturedStdout>,
+    /// The standard-error file of mixed mode 1, read when the child has exited.
+    stderr_file: Option<PathBuf>,
+    /// The test that started the run, for the hang report's file name (C001-T-139).
+    test: String,
+    /// The mock Messages API of the run (`ANTHROPIC_BASE_URL`), whose request log the hang
+    /// report reads.
+    base_url: Option<String>,
+    spawned: Instant,
+    /// Every harness action of the run (spawn, writes with their bytes, markers seen), with its
+    /// time after the spawn.
+    actions: Vec<(Duration, String)>,
+}
+
+/// The folder of the hang reports: `target/cli-hang/` of the workspace (C001-T-139).
+fn hang_dir() -> PathBuf {
+    std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(
+            || Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target"),
+            PathBuf::from,
+        )
+        .join("cli-hang")
 }
 
 /// The result of a finished run.
@@ -517,8 +627,105 @@ impl CliProcess {
         matches!(self.inner, Inner::Pty(_))
     }
 
+    fn note(&mut self, action: String) {
+        self.actions.push((self.spawned.elapsed(), action));
+    }
+
+    /// Records a marker seen (or the error of a wait that failed otherwise) and, on a timeout,
+    /// writes the hang report (C001-T-139). `wait` names the wait and its marker.
+    fn after_wait<T>(&mut self, wait: String, result: Result<T, String>) -> Result<T, String> {
+        match result {
+            Ok(value) => {
+                self.note(format!("{wait}: seen"));
+                Ok(value)
+            }
+            Err(error) => Err(self.hang_report(&wait, &error)),
+        }
+    }
+
+    /// Writes the hang report of a timed-out wait to `target/cli-hang/<test>.txt` and returns the
+    /// error with the report (C001-T-139): the output so far of every stream (raw and without
+    /// terminal sequences), whether each ended, the child's process ID and state from a
+    /// non-blocking wait, the captured standard output, the harness actions with their times, and
+    /// the request log of the run's mock Messages API.
+    fn hang_report(&mut self, wait: &str, error: &str) -> String {
+        let waited = self.spawned.elapsed();
+        let mut report = format!(
+            "=== CLI hang report (C001-T-139) ===\ntest: {}\nwait: {wait}\n\
+             time since spawn: {:.3}s\n",
+            self.test,
+            waited.as_secs_f64()
+        );
+        match &mut self.inner {
+            Inner::Pty(pty) => {
+                report.push_str(&format!("{}\n", pty.state_line()));
+                report.push_str("--- terminal ---\n");
+                report.push_str(&pty.output.hang_report());
+            }
+            Inner::Pipe {
+                child,
+                exit,
+                stdout,
+                stderr,
+                ..
+            } => {
+                let state = match exit.clone().map(Ok).unwrap_or_else(|| {
+                    child
+                        .try_wait()
+                        .map(|s| s.map(Exit::from_std).ok_or(()))
+                        .unwrap_or(Err(()))
+                }) {
+                    Ok(exit) => format!("exited ({exit:?})"),
+                    Err(()) => "running".to_owned(),
+                };
+                report.push_str(&format!("child process {}: {state}\n", child.id()));
+                report.push_str("--- stdout pipe ---\n");
+                report.push_str(&stdout.hang_report());
+                report.push_str("--- stderr pipe ---\n");
+                report.push_str(&stderr.hang_report());
+            }
+        }
+        if let Some(captured) = &mut self.captured {
+            report.push_str("--- captured standard output (pty capture mode) ---\n");
+            report.push_str(&captured.collector.hang_report());
+        }
+        report.push_str("--- harness actions (time after spawn) ---\n");
+        for (at, action) in &self.actions {
+            report.push_str(&format!("+{:.3}s {action}\n", at.as_secs_f64()));
+        }
+        report.push_str("--- mock Messages API requests ---\n");
+        match self.base_url.as_deref() {
+            Some(url) => report.push_str(
+                &crate::mock_api::request_log_for(url)
+                    .unwrap_or_else(|| format!("no running in-process mock at {url}\n")),
+            ),
+            None => report.push_str("the run has no ANTHROPIC_BASE_URL\n"),
+        }
+        let dir = hang_dir();
+        let name: String = self
+            .test
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        let file = dir.join(format!("{name}.txt"));
+        let written = std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&file, format!("{error}\n\n{report}")));
+        let place = match written {
+            Ok(()) => format!("hang report written to {}", file.display()),
+            Err(e) => format!("hang report not written to {}: {e}", file.display()),
+        };
+        format!("{error}\n{place}\n\n{report}")
+    }
+
     /// Writes raw bytes to the child's input.
     pub fn write(&mut self, bytes: &[u8]) -> io::Result<()> {
+        self.note(format!("write {:?}", bytes.escape_ascii().to_string()));
         match &mut self.inner {
             Inner::Pipe { stdin, .. } => {
                 let stdin = stdin
@@ -542,6 +749,9 @@ impl CliProcess {
     /// Types `text` one character at a time with `delay` between characters (pseudo terminal),
     /// or writes it at once (pipe).
     pub fn type_slowly(&mut self, text: &str, delay: Duration) -> io::Result<()> {
+        if self.is_pty() {
+            self.note(format!("type {text:?} one character every {delay:?}"));
+        }
         match &mut self.inner {
             Inner::Pty(pty) => pty.type_text(text, delay),
             Inner::Pipe { .. } => self.write(text.as_bytes()),
@@ -551,6 +761,7 @@ impl CliProcess {
     /// Ends the input: closes the pipe; in a pseudo terminal sends the end-of-file character
     /// (Ctrl+D on Unix, Ctrl+Z and Enter on Windows). No-op for a closed input.
     pub fn close_stdin(&mut self) -> io::Result<()> {
+        self.note("end the input".to_owned());
         match &mut self.inner {
             Inner::Pipe { stdin, .. } => {
                 stdin.take();
@@ -569,39 +780,45 @@ impl CliProcess {
     /// Waits until `marker` appears on standard output (the terminal in pseudo-terminal mode,
     /// the captured standard output in the `pty` capture mode) after the previous match.
     pub fn wait_for_stdout(&mut self, marker: &str, timeout: Duration) -> Result<Duration, String> {
-        if let Some(captured) = &mut self.captured {
-            return captured.collector.wait_for(marker, timeout);
-        }
-        match &mut self.inner {
-            Inner::Pipe { stdout, .. } => stdout.wait_for(marker, timeout),
-            Inner::Pty(pty) => pty.output.wait_for(marker, timeout),
-        }
+        let result = if let Some(captured) = &mut self.captured {
+            captured.collector.wait_for(marker, timeout)
+        } else {
+            match &mut self.inner {
+                Inner::Pipe { stdout, .. } => stdout.wait_for(marker, timeout),
+                Inner::Pty(pty) => pty.output.wait_for(marker, timeout),
+            }
+        };
+        self.after_wait(format!("wait_for_stdout({marker:?}, {timeout:?})"), result)
     }
 
     /// Waits for `marker` on standard output and returns its line from the marker on.
     pub fn wait_for_line(&mut self, marker: &str, timeout: Duration) -> Result<String, String> {
-        if let Some(captured) = &mut self.captured {
-            return captured.collector.wait_for_line(marker, timeout);
-        }
-        match &mut self.inner {
-            Inner::Pipe { stdout, .. } => stdout.wait_for_line(marker, timeout),
-            Inner::Pty(pty) => pty.output.wait_for_line(marker, timeout),
-        }
+        let result = if let Some(captured) = &mut self.captured {
+            captured.collector.wait_for_line(marker, timeout)
+        } else {
+            match &mut self.inner {
+                Inner::Pipe { stdout, .. } => stdout.wait_for_line(marker, timeout),
+                Inner::Pty(pty) => pty.output.wait_for_line(marker, timeout),
+            }
+        };
+        self.after_wait(format!("wait_for_line({marker:?}, {timeout:?})"), result)
     }
 
     /// Waits until `marker` appears on standard error. In both pseudo-terminal modes standard
     /// error goes to the terminal, so this waits on the terminal output.
     pub fn wait_for_stderr(&mut self, marker: &str, timeout: Duration) -> Result<Duration, String> {
-        match &mut self.inner {
+        let result = match &mut self.inner {
             Inner::Pipe { stderr, .. } => stderr.wait_for(marker, timeout),
             Inner::Pty(pty) => pty.output.wait_for(marker, timeout),
-        }
+        };
+        self.after_wait(format!("wait_for_stderr({marker:?}, {timeout:?})"), result)
     }
 
     /// Delivers the interrupt: byte `0x03` in a pseudo terminal (SIGINT on Unix, CTRL_C_EVENT on
     /// Windows), SIGINT with pipes on Unix. A Windows child with pipes cannot receive it
     /// (C001-ADR-011 rule 3), so that is an error.
     pub fn interrupt(&mut self) -> io::Result<()> {
+        self.note("interrupt".to_owned());
         match &mut self.inner {
             Inner::Pty(pty) => pty.send(signals::CTRL_C),
             #[cfg(unix)]
@@ -617,6 +834,7 @@ impl CliProcess {
     /// sequence in ConPTY on Windows (CTRL_BREAK_EVENT). A Windows child with pipes cannot
     /// receive it (C001-ADR-011 rule 3), so that is an error.
     pub fn terminate(&mut self) -> io::Result<()> {
+        self.note("terminate".to_owned());
         #[cfg(unix)]
         {
             let pid = self
@@ -668,10 +886,17 @@ impl CliProcess {
                 .map_err(|e| format!("wait for the child: {e}"))?,
         };
         let timed_out = exit.is_none();
+        // The hang report reads the child's state from a non-blocking wait before the kill.
+        let report = timed_out.then(|| {
+            self.hang_report(
+                &format!("wait({timeout:?})"),
+                &format!("the child did not exit within {timeout:?} and was killed"),
+            )
+        });
         if timed_out {
             let _ = self.kill();
         }
-        let (mut stdout, stderr, terminal) = match &mut self.inner {
+        let (mut stdout, mut stderr, terminal) = match &mut self.inner {
             Inner::Pipe { stdout, stderr, .. } => {
                 // The pipes end when the child and every process holding them have exited.
                 stdout.wait_closed(Duration::from_secs(5));
@@ -686,6 +911,9 @@ impl CliProcess {
         if let Some(captured) = &mut self.captured {
             stdout = captured.finish();
         }
+        if let Some(file) = &self.stderr_file {
+            stderr = std::fs::read_to_string(file).unwrap_or_default();
+        }
         match exit {
             Some(exit) => Ok(CliOutput {
                 exit,
@@ -695,7 +923,8 @@ impl CliProcess {
                 home: self.home.clone(),
             }),
             None => Err(format!(
-                "the child did not exit within {timeout:?} and was killed\n--- stdout ---\n{stdout}\n--- stderr ---\n{stderr}"
+                "{}\n--- stdout after the kill ---\n{stdout}\n--- stderr after the kill ---\n{stderr}",
+                report.unwrap_or_default()
             )),
         }
     }

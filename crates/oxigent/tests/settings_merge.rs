@@ -165,7 +165,8 @@ async fn settings_merge_dedicated_options_win_ts_0813() {
 #[tokio::test]
 async fn settings_merge_unknown_keys_have_no_effect_and_no_warning_ts_0816() {
     let f = Fixture::new("ts0816");
-    f.user(json!({"model": "m-user", "statusLine": {"type": "command"}, "enabledPlugins": {"x": true}, "cleanupPeriodDays": 1}));
+    // A model the release's model table prices (D-062): an unpriced one would warn (C001-REQ-0234).
+    f.user(json!({"model": "claude-haiku-5-5", "statusLine": {"type": "command"}, "enabledPlugins": {"x": true}, "cleanupPeriodDays": 1}));
     let api = MockApi::start().await.unwrap();
     let seen: Arc<Mutex<Vec<Diagnostic>>> = Arc::default();
     let sink = Arc::clone(&seen);
@@ -175,14 +176,13 @@ async fn settings_merge_unknown_keys_have_no_effect_and_no_warning_ts_0816() {
         .build()
         .unwrap();
     let (model, _) = first_model(&api, options).await;
-    assert_eq!(model, "m-user");
-    assert!(
-        seen.lock()
-            .unwrap()
-            .iter()
-            .all(|d| d.level > DiagnosticLevel::Warning),
-        "no warning"
-    );
+    assert_eq!(model, "claude-haiku-5-5");
+    let seen = seen.lock().unwrap();
+    let warnings: Vec<_> = seen
+        .iter()
+        .filter(|d| d.level <= DiagnosticLevel::Warning)
+        .collect();
+    assert!(warnings.is_empty(), "no warning: {warnings:?}");
 }
 
 #[tokio::test]

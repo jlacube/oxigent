@@ -20,6 +20,7 @@ stateDiagram-v2
   Idle --> SettingUp : user message or pending inputs
   SettingUp --> Ending : budget already spent
   SettingUp --> Ending : setup failure
+  SettingUp --> Ending : interrupt
   SettingUp --> Compacting : context size reached threshold
   SettingUp --> Requesting : setup done
   Requesting --> Requesting : retry, pause_turn, refusal with fallback
@@ -48,6 +49,7 @@ stateDiagram-v2
 | Idle | user message sent, or turn ended with pending inputs | session open | SettingUp | Record answered message IDs (C001-REQ-0114); reload permission settings (C001-REQ-0834); then, at the first turn of a new persisted session, and at each later turn while its transcript does not exist, create `projects/<key>/` with `project.json` and `sessions/`, take its session lock unless the session already holds it, then create its transcript (C001-REQ-0901, Q-transcriptcreate-01; C001-IF-010 §1, §5; [architecture.md](../60-architecture/architecture.md) §6.2) |
 | SettingUp | turn start | budget set and cumulative cost ≥ budget | Ending | subtype `error_max_budget_usd`, terminal `budget_exhausted`, no request (C001-REQ-0134) |
 | SettingUp | key helper failed 3 times, files of a new session not created, record of the turn's user message not appended, or another failure before the first request | — | Ending | subtype `error_during_execution`, terminal `turn_setup_failed`; the turn's user message is added neither to the history nor to the transcript (C001-REQ-0145, C001-REQ-0210, C001-REQ-0901; C001-IF-010 §1; [architecture.md](../60-architecture/architecture.md) §6.2) |
+| SettingUp | interrupt | key-helper run in progress | Ending | Terminate the run's process tree, then subtype `error_during_execution`, terminal `turn_setup_failed`; no request; the turn's user message is added neither to the history nor to the transcript (C001-REQ-0243, C001-REQ-0145) |
 | SettingUp | turn start | context size of latest response ≥ threshold | Compacting | See §6 (C001-REQ-1001) |
 | SettingUp | turn start | otherwise | Requesting | Append the record of the turn's user message (persisted session, C001-REQ-0903), then add the message to the history, then send agent-loop request |
 | Requesting | transient failure before any assistant message emitted | retries left | Requesting | Emit API retry message, back off (C001-REQ-0221, C001-REQ-0222) |
@@ -64,7 +66,7 @@ stateDiagram-v2
 | Requesting | prompt-too-long rejection | compaction possible for this request | Compacting | Resend once afterwards (C001-REQ-1011) |
 | Requesting | prompt-too-long rejection | no compaction possible | Ending | `error_during_execution`, terminal `prompt_too_long`, errors list stating the cause; replaces the `api_error` result of C001-REQ-0225 (C001-REQ-1013) |
 | Requesting | non-retryable failure, unparseable data, or retries exhausted | no fallback applies | Ending | Assistant message with `error` category; `success`, `is_error` true, terminal `api_error`, HTTP status (C001-REQ-0224, C001-REQ-0225) |
-| Requesting | interrupt | response streaming | Ending | `error_during_execution`, terminal `aborted_streaming`; `message_stop` closes a cut stream when partial messages are on (C001-REQ-0137, C001-REQ-0125) |
+| Requesting | interrupt | response streaming, or key-helper rerun of C001-REQ-0208 in progress | Ending | `error_during_execution`, terminal `aborted_streaming`; `message_stop` closes a cut stream when partial messages are on; a rerun's process tree is terminated first (C001-REQ-0137, C001-REQ-0125, C001-REQ-0243) |
 | RunningTools | last scheduled call finished | context below threshold | Requesting | One user message with all results in call order, then pending inputs (C001-REQ-0105, C001-REQ-0112) |
 | RunningTools | last scheduled call finished | threshold reached | Compacting | (C001-REQ-1001) |
 | RunningTools | interrupt, or callback deny with interrupt flag | — | Ending | Kill process trees, signal handlers; `error_during_execution`, terminal `aborted_tools` (C001-REQ-0137, C001-REQ-0753, C001-REQ-0518) |
@@ -72,7 +74,7 @@ stateDiagram-v2
 | Compacting | summary request failed | — | Ending | terminal `api_error`, no compact boundary (C001-REQ-1015) |
 | Compacting | refill breaker | 3 refilling compactions in the turn | Ending | `error_during_execution`, terminal `rapid_refill_breaker`, errors list stating the cause (C001-REQ-1014) |
 | Ending | — | — | Idle | Error tool result for every unanswered call (C001-REQ-0138); transcript `turn_end` record (C001-REQ-0904) when the session's transcript exists; a turn whose setup could not create it records nothing (C001-IF-010 §1); emit the one result message (C001-REQ-0127); pending inputs start a new turn unless closing (C001-REQ-0113, C001-REQ-0142) |
-| any active state | cancel, or stream or `Client` dropped | — | Cancelled | Stop request and tools; no result; stream ends with `Error::Cancelled` for cancel (C001-REQ-0140, C001-REQ-0141) |
+| any active state | cancel, or stream or `Client` dropped | — | Cancelled | Stop request and tools; on cancel, terminate the process tree of a key-helper run in progress (C001-REQ-0243); no result; stream ends with `Error::Cancelled` for cancel (C001-REQ-0140, C001-REQ-0141) |
 
 **Terminal reasons by cause** (C001-REQ-0130): `completed` (§1 end rows), `max_turns`,
 `budget_exhausted`, `aborted_streaming`, `aborted_tools`, `api_error` (failed model or summary

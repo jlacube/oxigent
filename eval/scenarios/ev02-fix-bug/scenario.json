@@ -1,0 +1,21 @@
+{
+  "id": "ev02-fix-bug",
+  "title": "Fix the bug a failing test shows, without changing the test",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "A test of this Rust crate fails. Find the bug the failing test shows and fix it in the library code. Do not change the test file. Run `cargo test` to confirm.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 96041,
+      "output": 2199
+    },
+    "oracle": {
+      "input": 96041,
+      "output": 2199
+    }
+  },
+  "expected_tokens_measured": true
+}

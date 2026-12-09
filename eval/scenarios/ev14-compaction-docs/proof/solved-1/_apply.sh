@@ -1,0 +1,16 @@
+sed -i 's|^pub fn rotate_count_587(|/// Documents rotate_count_587.\npub fn rotate_count_587(|' src/accounts.rs
+sed -i 's|^pub fn rotate_weight_969(|/// Documents rotate_weight_969.\npub fn rotate_weight_969(|' src/accounts.rs
+sed -i 's|^pub fn blend_ratio_272(|/// Documents blend_ratio_272.\npub fn blend_ratio_272(|' src/billing.rs
+sed -i 's|^pub fn fold_offset_344(|/// Documents fold_offset_344.\npub fn fold_offset_344(|' src/billing.rs
+sed -i 's|^pub fn clamp_count_373(|/// Documents clamp_count_373.\npub fn clamp_count_373(|' src/catalog.rs
+sed -i 's|^pub fn shift_span_969(|/// Documents shift_span_969.\npub fn shift_span_969(|' src/catalog.rs
+sed -i 's|^pub fn scale_score_747(|/// Documents scale_score_747.\npub fn scale_score_747(|' src/delivery.rs
+sed -i 's|^pub fn shift_ratio_301(|/// Documents shift_ratio_301.\npub fn shift_ratio_301(|' src/delivery.rs
+sed -i 's|^pub fn rotate_factor_878(|/// Documents rotate_factor_878.\npub fn rotate_factor_878(|' src/inventory.rs
+sed -i 's|^pub fn clamp_score_707(|/// Documents clamp_score_707.\npub fn clamp_score_707(|' src/inventory.rs
+sed -i 's|^pub fn clamp_score_515(|/// Documents clamp_score_515.\npub fn clamp_score_515(|' src/orders.rs
+sed -i 's|^pub fn merge_level_592(|/// Documents merge_level_592.\npub fn merge_level_592(|' src/orders.rs
+sed -i 's|^pub fn fold_score_941(|/// Documents fold_score_941.\npub fn fold_score_941(|' src/pricing.rs
+sed -i 's|^pub fn fold_ratio_419(|/// Documents fold_ratio_419.\npub fn fold_ratio_419(|' src/pricing.rs
+sed -i 's|^pub fn fold_factor_816(|/// Documents fold_factor_816.\npub fn fold_factor_816(|' src/reports.rs
+sed -i 's|^pub fn compute_level_995(|/// Documents compute_level_995.\npub fn compute_level_995(|' src/reports.rs

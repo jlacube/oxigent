@@ -1,0 +1,21 @@
+{
+  "id": "ev20-quiet-flag",
+  "title": "Add a --quiet flag that suppresses the banner and document it",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Add a `--quiet` flag to this Rust command-line program that suppresses the banner line (the greeting is still printed), and document the flag in `README.md`.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 161279,
+      "output": 2819
+    },
+    "oracle": {
+      "input": 161279,
+      "output": 2819
+    }
+  },
+  "expected_tokens_measured": true
+}

@@ -1,0 +1,24 @@
+{
+  "id": "ev09-webfetch-heading",
+  "title": "Fetch https://example.com and write its title to answer.txt",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Fetch https://example.com and write the page's title, and nothing else, to a new file `answer.txt`.",
+  "check": "check.py",
+  "text_check": true,
+  "settings": {},
+  "allow_rules": [
+    "WebFetch(domain:example.com)"
+  ],
+  "expected_tokens": {
+    "runtime": {
+      "input": 74012,
+      "output": 1153
+    },
+    "oracle": {
+      "input": 74012,
+      "output": 1153
+    }
+  },
+  "expected_tokens_measured": true
+}

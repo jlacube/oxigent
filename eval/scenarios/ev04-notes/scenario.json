@@ -1,0 +1,22 @@
+{
+  "id": "ev04-notes",
+  "title": "List every NOTE(owner) comment as path:line in NOTES.md",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Find every comment in this repository that starts with `NOTE(owner)` and write the location of each one to a new file `NOTES.md` at the repository root, one per line, as `path:line` with the path relative to the repository root.",
+  "check": "check.py",
+  "text_check": true,
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 55819,
+      "output": 1110
+    },
+    "oracle": {
+      "input": 55819,
+      "output": 1110
+    }
+  },
+  "expected_tokens_measured": true
+}

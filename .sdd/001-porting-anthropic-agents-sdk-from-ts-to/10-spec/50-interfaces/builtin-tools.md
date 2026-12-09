@@ -357,6 +357,67 @@ Matching compares Unicode scalar values exactly, on the content on disk at the t
   500 ms grace, SIGKILL to the group. Windows: the shell runs in a Job Object
   with kill-on-close; stop = terminate the job. Mechanism: C001-ADR-003 (C001-CON-16). The call is
   reported ended only after the group or job is empty. Residual risks: architecture.md §6.1.
+- **Console on Windows** (C001-REQ-0532 for Bash commands, C001-REQ-0242 for key-helper runs,
+  C001-REQ-1113 for the OS-version lookup; defect D-057, the outside cause of defect D-052;
+  Q-winconsole-01, answered by P-01 in Round 53 of the 10-spec questions log, "All three"; defect
+  D-066, Q-d066-01, Round 57, item 7). The process runner (C001-COMP-016) starts the shell
+  of each Bash command and of each key-helper run so that no process of its process tree is
+  attached to the console of the runtime process (glossary). None of them reads the input records
+  typed at that console or receives its Ctrl+C or Ctrl+Break event; a Ctrl+C that interrupts the
+  turn stops the tree through the runtime, as above (C001-REQ-1239; C001-REQ-0518, and
+  C001-REQ-0243 for a key-helper run).
+  1. **Whole tree.** The rule holds for the shell and for every process it starts, since a process
+     inherits its parent's console. A runtime process without a console, such as a service, meets
+     it as it is. A process of the tree that attaches itself to that console through the Windows
+     console API (for example `AttachConsole` with the runtime's process ID) is outside the rule.
+  2. **Expected mechanism.** The process creation flag `CREATE_NO_WINDOW` on the shell, which gives
+     the shell a console of its own without a window; the processes it starts inherit that console,
+     so no console window opens for the command. 20-plan fixes the mechanism (architecture.md §6.2,
+     "Console on Windows"); a mechanism that needs `unsafe` code in a workspace crate is excluded
+     (C001-CON-16).
+  3. **Job Object unchanged.** The rule adds to the shell's creation flags and leaves the job and
+     its assignment order as C001-ADR-003 verified them (C001-T-003 outcome): the shell is created
+     suspended, assigned to its job, and only then resumed. It is therefore in the job before any
+     of its code runs, and every process it starts, on its own console or not, is in the job that
+     a stop terminates. The no-console flag and the suspended start reach the shell together;
+     neither replaces the other (architecture.md §6.2, "Console on Windows"). Kill-on-close, the
+     stop, and the rule that the call is reported ended only after the job is empty are unchanged.
+  4. **Pipes unchanged.** Standard input is still an empty pipe closed at once (C001-REQ-0502).
+     Standard output and standard error are still pipes, read as before: for a Bash command, the
+     output and exit code of the tool result (C001-REQ-0501, "Result text" above); for a key-helper
+     run, the API key on standard output (C001-REQ-0207).
+  5. **Console reads and writes.** With the expected mechanism, a program of the tree that reads
+     the console itself (`CONIN$`, for example a password prompt) waits on a console that receives
+     no input, until the run ends another way. A Bash command ends at its timeout ("Timeout"
+     above) or when an interrupt or cancel stops its tree ("Process tree" above; C001-REQ-0518).
+     The session query ends at its 10 000 ms time limit or on an interrupt or cancel of the turn
+     (C001-IF-011 §8 "Git Bash paths without a drive", item 5). A key-helper run has no time limit
+     (Q-helpertimeout-01; C001-REQ-0209 only warns): an interrupt or cancel ends it, its process
+     tree terminated before the turn ends, with the outcome of C001-REQ-0243 (C001-IF-001 §14).
+     Text that a program writes to the console itself (`CONOUT$`) is not shown and is not in the
+     result.
+  6. **Session query.** The session query of C001-IF-011 §8 ("Git Bash paths without a drive",
+     items 3 and 5) follows the same rule (C001-REQ-0775).
+  7. **OS-version lookup** (C001-REQ-1113; defect D-066, Q-d066-01, "Route through the runner").
+     The OS-version lookup of the environment block (glossary; C001-REQ-1106) starts its program
+     through the process runner: `cmd /D /C ver` on Windows, `/D` so that `cmd` runs no AutoRun
+     command of the registry before `ver`; `sw_vers -productVersion` on macOS. On Linux the
+     runtime reads the version from the file `/proc/sys/kernel/osrelease` and starts no process.
+     The lookup runs once per process, at the first session start that builds an environment
+     block: every block of the process states the version, or `unknown` (C001-REQ-1114), that the
+     first completed lookup gave, and no lookup starts after that one (C001-REQ-1115). A run
+     stopped by an interrupt, cancel or drop of the session start is not kept; the next session
+     start runs the lookup again. The program is no
+     shell: the runner starts it directly, not through Git Bash, so the lookup needs no Git Bash.
+     On Windows it gets the rule above as the shells do: the no-console setting (item 2), the Job
+     Object with kill-on-close, assigned before the program's code runs (item 3), standard input an
+     empty pipe closed at once and the version read from standard output (item 4). It runs with the
+     host process environment, without the session's `env` overlay (C001-IF-001 §11), in the system
+     temporary directory, and a run that has not ended within its time limit is stopped with its
+     tree (`crates/oxigent-core/src/prompt/environment.rs` › `version_command`, `VERSION_LIMIT`,
+     10 s). On macOS the runner starts it in its own process group with no console change.
+
+  Linux and macOS: no change; the shell's own process group (above) is unchanged.
 
 ## §10 WebFetch
 - **Refused address kinds** (C001-REQ-0612), each in every spelling: IPv4 in dotted, integer,

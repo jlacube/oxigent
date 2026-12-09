@@ -229,7 +229,8 @@ async fn ts_1017_a_recorded_prompt_is_replaced_by_a_freshly_built_one() {
     spec.system_prompt = "RECORDED-PROMPT-R1".into();
     let cwd = dir.0.display().to_string();
     spec.prompt_rebuild = Some(Arc::new(move || {
-        PromptConfig::Preset { append: None }.build(|| Environment::detect(cwd.clone(), None))
+        PromptConfig::Preset { append: None }
+            .build(|| Environment::detect(cwd.clone(), None, "Test OS 1.0".to_owned()))
     }));
     let mut run = Run::first_turn(spec, vec![]).await;
     run.compacting_turn(vec![done()]).await;

@@ -1,0 +1,22 @@
+{
+  "id": "ev19-git-pickaxe",
+  "title": "Find the commit that introduced legacy_mode and write its hash to answer.txt",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "This git repository has 40 commits. Find the commit that first introduced the string `legacy_mode` into the code, and write its commit hash to a new file `answer.txt`.",
+  "check": "check.py",
+  "text_check": true,
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 75435,
+      "output": 1074
+    },
+    "oracle": {
+      "input": 75435,
+      "output": 1074
+    }
+  },
+  "expected_tokens_measured": true
+}

@@ -170,3 +170,42 @@ fn credential_no_public_type_prints_a_secret() {
         }
     }
 }
+
+/// C001-T-018 O2 (cnd-0066, cnd-0070; C001-NFR-003): the key a helper gives goes on the session
+/// scrubber's list, built before the helper ran, so a later record holding it is redacted, from
+/// a dispatcher clone made before the run too.
+#[tokio::test]
+async fn key_helper_key_goes_on_the_scrubber_list() {
+    use std::sync::{Arc, Mutex};
+
+    use oxigent_core::credential::helper::KeyHelper;
+    use oxigent_core::diagnostics::Diagnostics;
+    use oxigent_core::process::shell::{HostEnv, SessionShell};
+    use oxigent_protocol::{Diagnostic, DiagnosticLevel};
+    use tokio_util::sync::CancellationToken;
+
+    let seen: Arc<Mutex<Vec<String>>> = Arc::default();
+    let log = Arc::clone(&seen);
+    let diagnostics = Diagnostics::new(
+        Arc::new(move |d: &Diagnostic| log.lock().unwrap().push(d.message.clone())),
+        DiagnosticLevel::Trace,
+    )
+    .with_secrets(vec![Secret::from("sk-ant-option-key")]);
+    let session = diagnostics.clone();
+    let helper = KeyHelper::new(
+        "echo sk-ant-helper-canary-42",
+        "option:key_helper",
+        Arc::new(SessionShell::new(None, HostEnv::from_process())),
+        None,
+        std::env::temp_dir(),
+        diagnostics,
+    );
+    let key = helper.run_once(&CancellationToken::new()).await.unwrap();
+    assert_eq!(key.expose(), "sk-ant-helper-canary-42");
+    session.emit(
+        DiagnosticLevel::Debug,
+        None,
+        "request with sk-ant-helper-canary-42 rejected",
+    );
+    assert_eq!(*seen.lock().unwrap(), ["request with [redacted] rejected"]);
+}

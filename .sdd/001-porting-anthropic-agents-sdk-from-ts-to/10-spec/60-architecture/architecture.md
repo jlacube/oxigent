@@ -20,6 +20,7 @@ flowchart LR
   sdk -->|"HTTPS, C001-IF-014"| api["Anthropic Messages API"]
   sdk -->|"HTTPS, approved WebFetch only"| web["Web hosts"]
   sdk -->|"spawn: commands, key helper, Windows session query"| shell["bash, zsh or Git Bash"]
+  sdk -->|"spawn: OS-version lookup, macOS and Windows"| osver["sw_vers or cmd /D /C ver"]
   sdk -->|"read"| proj["Project files: .claude/settings*.json, CLAUDE.md"]
   sdk -->|"read and write"| store["Storage directory ~/.oxigent"]
 ```
@@ -27,10 +28,11 @@ flowchart LR
 | External actor or system | Interaction | Boundary rule |
 |---|---|---|
 | P-02 application | Calls `query()` and `Client` (C001-IF-001, C001-IF-002) | Runs the SDK on its own tokio runtime (C001-CON-15) |
-| P-03 user, scripts | Run the `oxigent` binary (C001-IF-004 to C001-IF-006) | Terminal prompts on standard error only |
+| P-03 user, scripts | Run the `oxigent` binary (C001-IF-004 to C001-IF-006, C001-IF-016) | Terminal prompts on standard error only |
 | Anthropic Messages API | Agent-loop, summary and secondary requests (C001-IF-014) | Base URL configured by the user; rustls only (C001-CON-05, C001-NFR-004) |
 | Web hosts | WebFetch page requests | Only after approval (C001-INV-14, C001-NFR-006) |
-| Shells | Bash tool commands, key helper; on Windows the session query that prints the Git Bash `HOME` and mount table (C001-IF-011 §8) | Process trees terminated on stop (C001-REQ-0518) |
+| Shells | Bash tool commands, key helper; on Windows the session query that prints the Git Bash `HOME` and mount table (C001-IF-011 §8) | Process trees terminated on stop (C001-REQ-0518; C001-REQ-0243 for key-helper runs); on Windows, no process of a tree attached to the console of the runtime process (C001-REQ-0532, C001-REQ-0242, C001-REQ-0775; C001-IF-012 §9 "Console on Windows") |
+| OS-version programs | The OS-version lookup of the environment block: `sw_vers -productVersion` on macOS, `cmd /D /C ver` on Windows, `/D` so that no AutoRun command of the registry runs (C001-REQ-1106; on Linux the file `/proc/sys/kernel/osrelease`, no process) | Started only through the process runner of C001-COMP-016, never as a shell; on Windows, no process of its tree attached to the console of the runtime process (C001-REQ-1113; C001-IF-012 §9 "Console on Windows", item 7) |
 | Project files | Settings and CLAUDE.md read | Never written (C001-INV-12) |
 | Storage directory | Own settings, trust, saved permissions, transcripts, spill files (C001-IF-010) | Owner-only modes, atomic replace (C001-CON-17) |
 | Claude Code CLI | None at run time; opt-in differential test oracle only | C001-CON-01 |
@@ -63,7 +65,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 - **Name:** Agent runtime (crate `oxigent-core`, session and turn engine)
 - **Status:** new
 - **Responsibility:** runs one session per tokio task: the turn state machine (C001-SPEC-STATES §1), message production and ordering, pending inputs, max-turns and budget limits, refusal fallback, interrupt, cancellation and drop, result messages, permission-denied messages and diagnostics dispatch; composes the other core components. Holds the session's secondary-request ledger (module `oxigent_core::session::ledger`), shared with the web tools of C001-COMP-013: it drains the usage they push into the run's usage and cost after each tool batch and at the end of the turn, numbers the turns so that a per-turn limit starts again in each turn, and records the model of the latest agent-loop request (C001-REQ-0627, C001-REQ-0624, C001-REQ-0626; Q-ratifycode-01, code `c50e7b1`).
-- **Realizes:** C001-REQ-0101, C001-REQ-0102, C001-REQ-0103, C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0107, C001-REQ-0108, C001-REQ-0109, C001-REQ-0110, C001-REQ-0111, C001-REQ-0112, C001-REQ-0113, C001-REQ-0114, C001-REQ-0115, C001-REQ-0119, C001-REQ-0120, C001-REQ-0121, C001-REQ-0124, C001-REQ-0125, C001-REQ-0126, C001-REQ-0127, C001-REQ-0128, C001-REQ-0131, C001-REQ-0132, C001-REQ-0133, C001-REQ-0134, C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0145, C001-REQ-0146, C001-REQ-0151, C001-REQ-0152, C001-REQ-0214, C001-REQ-0220, C001-REQ-0225, C001-REQ-0524, C001-REQ-0627, C001-REQ-0712, C001-REQ-0716, C001-REQ-0753, C001-REQ-0765, C001-REQ-0766, C001-REQ-0902, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-009
+- **Realizes:** C001-REQ-0101, C001-REQ-0102, C001-REQ-0103, C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0107, C001-REQ-0108, C001-REQ-0109, C001-REQ-0110, C001-REQ-0111, C001-REQ-0112, C001-REQ-0113, C001-REQ-0114, C001-REQ-0115, C001-REQ-0119, C001-REQ-0120, C001-REQ-0121, C001-REQ-0124, C001-REQ-0125, C001-REQ-0126, C001-REQ-0127, C001-REQ-0128, C001-REQ-0131, C001-REQ-0132, C001-REQ-0133, C001-REQ-0134, C001-REQ-0137, C001-REQ-0138, C001-REQ-0139, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0145, C001-REQ-0146, C001-REQ-0151, C001-REQ-0152, C001-REQ-0214, C001-REQ-0220, C001-REQ-0225, C001-REQ-0243, C001-REQ-0524, C001-REQ-0627, C001-REQ-0712, C001-REQ-0716, C001-REQ-0753, C001-REQ-0765, C001-REQ-0766, C001-REQ-0902, C001-NFR-001, C001-NFR-002, C001-NFR-003, C001-NFR-009
 - **Interfaces:** C001-IF-003 (produces); C001-IF-001 through C001-COMP-014
 - **Depends on:** C001-COMP-001, C001-COMP-002, C001-COMP-004, C001-COMP-005, C001-COMP-006, C001-COMP-007, C001-COMP-008, C001-COMP-009, C001-COMP-010
 - **Owned data:** Session runtime state, Turn, pending inputs, conversation, session totals, secondary-request ledger
@@ -98,8 +100,8 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-007 — Session store
 - **Name:** Session store (crate `oxigent-core`)
 - **Status:** new
-- **Responsibility:** creates, appends to, finds, locks, restores and forks transcripts in session storage, including the recorded working directory that a resumed session runs in (C001-IF-001 §10, C001-IF-010 §4); creates a new session's project directory, `sessions/`, session lock and transcript at the first turn's setup, not at start, and at each later turn's setup while the transcript does not exist, keeping a session lock already taken (C001-IF-010 §1, §5; Q-transcriptcreate-01; §6.2); provides spill directories, persistent or temporary.
-- **Realizes:** C001-REQ-0309, C001-REQ-0321, C001-REQ-0322, C001-REQ-0323, C001-REQ-0901, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-REQ-0908, C001-REQ-0909, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0921, C001-REQ-0922, C001-REQ-0924, C001-REQ-0925, C001-REQ-0926, C001-REQ-0927, C001-REQ-0928, C001-REQ-0929, C001-REQ-0930, C001-REQ-1010, C001-NFR-007, C001-NFR-008
+- **Responsibility:** creates, appends to, finds, locks, restores and forks transcripts in session storage, including the recorded working directory that a resumed session runs in (C001-IF-001 §10, C001-IF-010 §4); creates a new session's project directory, `sessions/`, session lock and transcript at the first turn's setup, not at start, and at each later turn's setup while the transcript does not exist, keeping a session lock already taken (C001-IF-010 §1, §5; Q-transcriptcreate-01; §6.2); provides spill directories, persistent or temporary; lists the transcripts of a working directory with their turn count and first prompt, and reads the exchanges of a transcript, both read-only and without taking or testing a session lock (C001-IF-010 §4 "Listing" and "Exchanges", §5; Q-clilist-01, Q-clireplay-01).
+- **Realizes:** C001-REQ-0309, C001-REQ-0321, C001-REQ-0322, C001-REQ-0323, C001-REQ-0901, C001-REQ-0903, C001-REQ-0904, C001-REQ-0905, C001-REQ-0906, C001-REQ-0907, C001-REQ-0908, C001-REQ-0909, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0921, C001-REQ-0922, C001-REQ-0924, C001-REQ-0925, C001-REQ-0926, C001-REQ-0927, C001-REQ-0928, C001-REQ-0929, C001-REQ-0930, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0943, C001-REQ-0944, C001-REQ-1010, C001-REQ-1254, C001-REQ-1258, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-NFR-007, C001-NFR-008
 - **Interfaces:** C001-IF-009, C001-IF-010
 - **Depends on:** C001-COMP-001
 - **Owned data:** Transcript, TranscriptRecord, session lock, spill directories
@@ -116,18 +118,18 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-009 — Prompt assembler
 - **Name:** Prompt assembler (crate `oxigent-core`, system prompt and project context)
 - **Status:** new
-- **Responsibility:** builds and records the system prompt (custom, preset with append and environment block, or base prompt), loads and orders CLAUDE.md files into the project context, loads subdirectory context on demand, rebuilds both after compaction; holds the versioned prompt texts written from scratch.
-- **Realizes:** C001-REQ-0227, C001-REQ-0743, C001-REQ-1006, C001-REQ-1007, C001-REQ-1009, C001-REQ-1101, C001-REQ-1102, C001-REQ-1103, C001-REQ-1104, C001-REQ-1105, C001-REQ-1106, C001-REQ-1107, C001-REQ-1108, C001-REQ-1109, C001-REQ-1110, C001-REQ-1111, C001-REQ-1112, C001-NFR-016
-- **Interfaces:** C001-IF-014 (§3), C001-IF-010 (§8)
+- **Responsibility:** builds and records the system prompt (custom, preset with append and environment block, or base prompt), loads and orders CLAUDE.md files into the project context, loads subdirectory context on demand, rebuilds both after compaction; holds the versioned prompt texts written from scratch. For the environment block it runs the OS-version lookup on macOS and Windows through the process runner of C001-COMP-016 and starts no process itself (`crates/oxigent-core/src/prompt/environment.rs` › `os_version`; C001-REQ-1113, C001-IF-012 §9 "Console on Windows", item 7; defect D-066, Q-d066-01).
+- **Realizes:** C001-REQ-0227, C001-REQ-0743, C001-REQ-1006, C001-REQ-1007, C001-REQ-1009, C001-REQ-1101, C001-REQ-1102, C001-REQ-1103, C001-REQ-1104, C001-REQ-1105, C001-REQ-1106, C001-REQ-1107, C001-REQ-1108, C001-REQ-1109, C001-REQ-1110, C001-REQ-1111, C001-REQ-1112, C001-REQ-1113, C001-REQ-1114, C001-REQ-1115, C001-NFR-016
+- **Interfaces:** C001-IF-014 (§3), C001-IF-010 (§8), C001-IF-012 (§9 "Console on Windows", item 7, OS-version lookup through C001-COMP-016)
 - **Depends on:** C001-COMP-001, C001-COMP-006, C001-COMP-016
 - **Owned data:** SystemPromptSnapshot, ProjectContext, loaded context directories, prompt texts
 
 ### C001-COMP-010 — Credential resolver
 - **Name:** Credential resolver (crate `oxigent-core`)
 - **Status:** new
-- **Responsibility:** selects the credential by the fixed precedence, runs and refreshes the key helper, reports the credential source, redacts secrets.
-- **Realizes:** C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-NFR-003
-- **Interfaces:** C001-IF-001 (§5), C001-IF-014 (§2)
+- **Responsibility:** selects the credential by the fixed precedence, runs and refreshes the key helper, reports the credential source, redacts secrets, and puts each key that the key helper returns on the secret list of the session's diagnostics, as the API key or bearer token already is (§6 "Security: secrets"; Q-dod017obs-01, observation O2); stops a key-helper run in progress when the turn is interrupted or cancelled, through the tree stop of C001-COMP-016, and makes no further attempt (C001-REQ-0243; §6.2).
+- **Realizes:** C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-REQ-0242, C001-REQ-0243, C001-NFR-003
+- **Interfaces:** C001-IF-001 (§5), C001-IF-014 (§2), C001-IF-012 (§9 "Console on Windows", key-helper runs through C001-COMP-016)
 - **Depends on:** C001-COMP-002, C001-COMP-006, C001-COMP-016
 - **Owned data:** Credential, CredentialSource, key-helper state
 
@@ -144,7 +146,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 - **Name:** Bash tool (crate `oxigent-tools`)
 - **Status:** new
 - **Responsibility:** runs shell commands with timeouts, directory carry-over through a per-command directory report file named in `OXIGENT_CWD_FILE` and written by a fixed epilogue (the Windows path form under Git Bash), a start-directory check that resets a deleted directory with a notice and refuses the command with a `not_found` error result when the query's working directory is gone too (C001-IF-012 §9, C001-REQ-0531), environment overlay, exit-code classification and bounded output; reports single-file shell reads to the Edit tool; gives the tool framework, for each Bash permission check, the directory its next command starts in, from its shell state as the start-directory check would decide it at that time, so that the permission engine checks relative paths against the directory the shell runs in (C001-IF-011 §5 "Directory changes", item 1; defect D-026).
-- **Realizes:** C001-REQ-0322, C001-REQ-0323, C001-REQ-0431, C001-REQ-0501, C001-REQ-0502, C001-REQ-0503, C001-REQ-0504, C001-REQ-0505, C001-REQ-0506, C001-REQ-0507, C001-REQ-0508, C001-REQ-0509, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0514, C001-REQ-0515, C001-REQ-0516, C001-REQ-0517, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0525, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0531
+- **Realizes:** C001-REQ-0322, C001-REQ-0323, C001-REQ-0431, C001-REQ-0501, C001-REQ-0502, C001-REQ-0503, C001-REQ-0504, C001-REQ-0505, C001-REQ-0506, C001-REQ-0507, C001-REQ-0508, C001-REQ-0509, C001-REQ-0510, C001-REQ-0511, C001-REQ-0512, C001-REQ-0513, C001-REQ-0514, C001-REQ-0515, C001-REQ-0516, C001-REQ-0517, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0525, C001-REQ-0527, C001-REQ-0528, C001-REQ-0529, C001-REQ-0530, C001-REQ-0531, C001-REQ-0532
 - **Interfaces:** C001-IF-012, C001-IF-013
 - **Depends on:** C001-COMP-004, C001-COMP-016
 - **Owned data:** ShellState (current directory of the next command)
@@ -161,26 +163,26 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 ### C001-COMP-014 — SDK facade
 - **Name:** SDK facade (crate `oxigent`)
 - **Status:** new
-- **Responsibility:** the public API: `query()`, `Client`, `MessageStream`, options builder and its validation, validation of user input before it reaches the session, tool, permission, trust and diagnostics traits, the error enum; re-exports the protocol types; wires the core and tools crates.
-- **Realizes:** C001-REQ-0101, C001-REQ-0111, C001-REQ-0122, C001-REQ-0135, C001-REQ-0136, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0143, C001-REQ-0144, C001-REQ-0147, C001-REQ-0148, C001-REQ-0149, C001-REQ-0150, C001-REQ-0151, C001-REQ-0153, C001-REQ-0154, C001-REQ-0213, C001-REQ-0235, C001-REQ-0236, C001-REQ-0238, C001-REQ-0526, C001-REQ-0302, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0314, C001-REQ-0710, C001-REQ-0711, C001-REQ-0725, C001-REQ-0801, C001-REQ-0820, C001-REQ-0821, C001-REQ-0829, C001-REQ-0910, C001-REQ-0923, C001-REQ-1017, C001-NFR-005, C001-NFR-010, C001-NFR-012, C001-NFR-014, C001-NFR-015
+- **Responsibility:** the public API: `query()`, `Client`, `MessageStream`, options builder and its validation, validation of user input before it reaches the session, tool, permission, trust and diagnostics traits, the error enum, and the session reading functions `list_sessions` and `recent_exchanges`, which call the session store without opening a session (C001-IF-001 §10 "Reading sessions without opening them"); re-exports the protocol types; wires the core and tools crates.
+- **Realizes:** C001-REQ-0101, C001-REQ-0111, C001-REQ-0122, C001-REQ-0135, C001-REQ-0136, C001-REQ-0140, C001-REQ-0141, C001-REQ-0142, C001-REQ-0143, C001-REQ-0144, C001-REQ-0147, C001-REQ-0148, C001-REQ-0149, C001-REQ-0150, C001-REQ-0151, C001-REQ-0153, C001-REQ-0154, C001-REQ-0213, C001-REQ-0235, C001-REQ-0236, C001-REQ-0238, C001-REQ-0526, C001-REQ-0302, C001-REQ-0303, C001-REQ-0325, C001-REQ-0326, C001-REQ-0314, C001-REQ-0710, C001-REQ-0711, C001-REQ-0725, C001-REQ-0801, C001-REQ-0820, C001-REQ-0821, C001-REQ-0829, C001-REQ-0910, C001-REQ-0923, C001-REQ-0931, C001-REQ-0935, C001-REQ-0942, C001-REQ-0944, C001-REQ-1017, C001-REQ-1258, C001-REQ-1263, C001-NFR-005, C001-NFR-010, C001-NFR-012, C001-NFR-014, C001-NFR-015
 - **Interfaces:** C001-IF-001
-- **Depends on:** C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-COMP-004, C001-COMP-011, C001-COMP-012, C001-COMP-013
+- **Depends on:** C001-COMP-001, C001-COMP-002, C001-COMP-003, C001-COMP-004, C001-COMP-007 (session reading functions only), C001-COMP-011, C001-COMP-012, C001-COMP-013
 - **Owned data:** Options, OptionsBuilder, Query, Client and MessageStream handles
 
 ### C001-COMP-015 — CLI app
 - **Name:** CLI app (cli crate, binary `oxigent`)
 - **Status:** new
-- **Responsibility:** parses flags and rejects usage errors, runs single-turn runs and line-based conversations on `Client` with a type-ahead queue that every prompt discards, renders text, json and JSON-lines output and reports error results on standard error, answers permission and trust requests at the terminal and shows every update that allow always saves, escapes control and bidirectional characters in every value written to standard error, resets terminal state before prompts and at exit once standard output has received a control character, maps outcomes to exit codes, handles Ctrl+C and termination signals, takes the Git Bash path and the WebFetch proxy opt-in from its environment variables; uses only the public crates (C001-IF-004).
-- **Realizes:** C001-REQ-0810, C001-REQ-1201, C001-REQ-1202, C001-REQ-1203, C001-REQ-1204, C001-REQ-1205, C001-REQ-1206, C001-REQ-1207, C001-REQ-1208, C001-REQ-1209, C001-REQ-1210, C001-REQ-1211, C001-REQ-1212, C001-REQ-1213, C001-REQ-1214, C001-REQ-1215, C001-REQ-1216, C001-REQ-1217, C001-REQ-1218, C001-REQ-1219, C001-REQ-1220, C001-REQ-1221, C001-REQ-1222, C001-REQ-1223, C001-REQ-1224, C001-REQ-1225, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1230, C001-REQ-1231, C001-REQ-1232, C001-REQ-1233, C001-REQ-1234, C001-REQ-1235, C001-REQ-1236, C001-REQ-1237, C001-REQ-1238, C001-REQ-1239, C001-REQ-1240, C001-REQ-1241, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-1246, C001-REQ-1247, C001-REQ-1248, C001-NFR-005, C001-NFR-010, C001-NFR-011, C001-NFR-013, C001-NFR-016
-- **Interfaces:** C001-IF-004, C001-IF-005, C001-IF-006
+- **Responsibility:** parses flags and rejects usage errors, runs single-turn runs and line-based conversations on `Client` with a type-ahead queue that every prompt discards, renders text, json and JSON-lines output and reports error results on standard error, answers permission and trust requests at the terminal and shows every update that allow always saves, escapes control and bidirectional characters in every value written to standard error, resets terminal state before prompts and at exit once standard output has received a control character, maps outcomes to exit codes, handles Ctrl+C and termination signals, takes the Git Bash path and the WebFetch proxy opt-in from its environment variables; lists the sessions of a working directory without opening a session, shows the last three exchanges of a resumed or continued session when a terminal is attached, and writes the session line `session <id>` when a line-based conversation ends (C001-IF-004 "Session list", "Resume display", "Session line"; Q-clilist-01, Q-clireplay-01, Q-cliexitid-01); uses only the public crates (C001-IF-004).
+- **Realizes:** C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-REQ-0810, C001-REQ-1201, C001-REQ-1202, C001-REQ-1203, C001-REQ-1204, C001-REQ-1205, C001-REQ-1206, C001-REQ-1207, C001-REQ-1208, C001-REQ-1209, C001-REQ-1210, C001-REQ-1211, C001-REQ-1212, C001-REQ-1213, C001-REQ-1214, C001-REQ-1215, C001-REQ-1216, C001-REQ-1217, C001-REQ-1218, C001-REQ-1219, C001-REQ-1220, C001-REQ-1221, C001-REQ-1222, C001-REQ-1223, C001-REQ-1224, C001-REQ-1225, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1230, C001-REQ-1231, C001-REQ-1232, C001-REQ-1233, C001-REQ-1234, C001-REQ-1235, C001-REQ-1236, C001-REQ-1237, C001-REQ-1238, C001-REQ-1239, C001-REQ-1240, C001-REQ-1241, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-REQ-1246, C001-REQ-1247, C001-REQ-1248, C001-NFR-005, C001-NFR-010, C001-NFR-011, C001-NFR-013, C001-NFR-016
+- **Interfaces:** C001-IF-004, C001-IF-005, C001-IF-006, C001-IF-016
 - **Depends on:** C001-COMP-001, C001-COMP-014
 - **Owned data:** parsed command line, terminal prompt state
 
 ### C001-COMP-016 — Process runner
 - **Name:** Process runner (crate `oxigent-core`)
 - **Status:** new
-- **Responsibility:** locates the shell (bash or zsh; Git Bash on Windows, never the WSL launcher), spawns commands in a process group or Job Object with empty standard input and the session environment overlay, and terminates whole process trees; used by the Bash tool and the key helper. On Windows it also runs the session query of C001-IF-011 §8 for the permission engine: once per session, at the first check that needs it, the located Git Bash, started with the session environment, without start-up files and with a fixed script of builtins that takes no model input, prints its `HOME` and its mount table, under a 10 000 ms limit in its own Job Object; an interrupted run is not kept (Q-gitbashmap-01, Q-tildehome-01).
-- **Realizes:** C001-REQ-0102, C001-REQ-0207, C001-REQ-0502, C001-REQ-0507, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0524, C001-REQ-0773, C001-REQ-0774, C001-NFR-002, C001-NFR-015
+- **Responsibility:** locates the shell (bash or zsh; Git Bash on Windows, never the WSL launcher), spawns commands in a process group or Job Object with empty standard input and the session environment overlay, and terminates whole process trees; used by the Bash tool and the key helper, and, with the host environment and no overlay, by the prompt assembler's OS-version lookup (`sw_vers -productVersion` on macOS, `cmd /D /C ver` on Windows; C001-IF-012 §9 "Console on Windows", item 7). On Windows it also runs the session query of C001-IF-011 §8 for the permission engine: once per session, at the first check that needs it, the located Git Bash, started with the session environment, without start-up files and with a fixed script of builtins that takes no model input, prints its `HOME` and its mount table, under a 10 000 ms limit in its own Job Object; an interrupted run is not kept (Q-gitbashmap-01, Q-tildehome-01). On Windows, every process it starts, the shell of a Bash command, of a key-helper run or of the session query, and the OS-version lookup's `cmd /D /C ver`, which is no shell, starts so that no process of its tree is attached to the console of the runtime process; the pipes, the Job Object and its assignment order stay as they are (C001-IF-012 §9 "Console on Windows"; defect D-057, Q-winconsole-01; for the lookup defect D-066, Q-d066-01).
+- **Realizes:** C001-REQ-0102, C001-REQ-0207, C001-REQ-0242, C001-REQ-0243, C001-REQ-0502, C001-REQ-0507, C001-REQ-0518, C001-REQ-0519, C001-REQ-0520, C001-REQ-0521, C001-REQ-0522, C001-REQ-0523, C001-REQ-0524, C001-REQ-0532, C001-REQ-0773, C001-REQ-0774, C001-REQ-0775, C001-REQ-1113, C001-NFR-002, C001-NFR-015
 - **Interfaces:** C001-IF-012 (§9), C001-IF-011 (§8, session query)
 - **Depends on:** none
 - **Owned data:** shell location, process-group and Job Object handles, the session query run and its output until the permission engine takes it
@@ -189,16 +191,18 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 | Flow | Steps | Realizes |
 |---|---|---|
 | Query with tool use and permission prompt | 1 application or CLI sends a prompt (image data checked first); 2 turn setup: permission rules reloaded; then, at the first turn of a new persisted session and at each later turn while its transcript does not exist, project directory with `project.json`, `sessions/`, session lock (kept once taken) and transcript created; then the prompt's record appended and the prompt added to the history; a failure in this step ending the turn with `turn_setup_failed`, no request and the prompt kept neither in the history nor in the transcript (C001-IF-010 §1, §5; §6.2); 3 agent-loop request streams assistant messages; 4 stop `tool_use`; 5 input validated; 6 permission engine reaches the ask outcome with the narrowest suggested rule; 7 permission callback answers (CLI terminal prompt: typed-ahead input discarded, terminal state restored when earlier standard output held a control character, tool, input and the updates allow always saves shown, escaped); 8 updates applied to the target layer of their destination and saved; a changed input is validated and re-checked against deny rules; 9 tool runs; 10 results in one user message, transcript appended; 11 next request ends with `end_turn`; 12 result message | C001-REQ-0104, C001-REQ-0105, C001-REQ-0106, C001-REQ-0145, C001-REQ-0153, C001-REQ-0305, C001-REQ-0715, C001-REQ-0748, C001-REQ-0749, C001-REQ-0750, C001-REQ-0751, C001-REQ-0757, C001-REQ-0758, C001-REQ-0759, C001-REQ-0767, C001-REQ-0768, C001-REQ-0769, C001-REQ-0901, C001-REQ-0903, C001-REQ-1214, C001-REQ-1216, C001-REQ-1242, C001-REQ-1244, C001-REQ-1246, C001-REQ-1248; C001-TS-01006, C001-TS-01009, C001-TS-01088, C001-TS-0763, C001-TS-0764, C001-TS-0765, C001-TS-1234, C001-TS-1237, C001-TS-1238, C001-TS-1240 |
-| Session start: settings, trust, credential, init | 1 options validated; 2 storage directory resolved (persisted session: `Error::Storage` when it cannot be, C001-IF-010 §1); 3 settings layers loaded; 4 trust decided (option, record, handler) for both project files, the handler asked only for sensitive keys in a loaded project file (CLI: typed-ahead input discarded, path and key names escaped), only a "trust and remember" answer recorded; 5 sensitive keys applied or withheld and reported; 6 credential and base URL selected; 7 new session ID, nothing created before the first turn's setup (C001-IF-010 §1); 8 system prompt and project context built; 9 init message | C001-REQ-0119, C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0237, C001-REQ-0801, C001-REQ-0811, C001-REQ-0822, C001-REQ-0823, C001-REQ-0825, C001-REQ-0826, C001-REQ-0830, C001-REQ-0833, C001-REQ-0901, C001-REQ-1107, C001-REQ-1218, C001-REQ-1219, C001-REQ-1242; C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1241, C001-TS-1244, C001-TS-1248 |
+| Session start: settings, trust, credential, init | 1 options validated; 2 storage directory resolved (persisted session: `Error::Storage` when it cannot be, C001-IF-010 §1); 3 settings layers loaded; 4 trust decided (option, record, handler) for both project files, the handler asked only for sensitive keys in a loaded project file (CLI: typed-ahead input discarded, path and key names escaped), only a "trust and remember" answer recorded; 5 sensitive keys applied or withheld and reported; 6 credential and base URL selected; 7 new session ID, nothing created before the first turn's setup (C001-IF-010 §1); 8 system prompt and project context built; for the first environment block of the process (preset selected), the OS-version lookup run through the process runner on macOS and Windows, `unknown` when it gives no version (C001-IF-012 §9 "Console on Windows", item 7); 9 init message | C001-REQ-0119, C001-REQ-0203, C001-REQ-0205, C001-REQ-0206, C001-REQ-0237, C001-REQ-0801, C001-REQ-0811, C001-REQ-0822, C001-REQ-0823, C001-REQ-0825, C001-REQ-0826, C001-REQ-0830, C001-REQ-0833, C001-REQ-0901, C001-REQ-1106, C001-REQ-1107, C001-REQ-1113, C001-REQ-1114, C001-REQ-1115, C001-REQ-1218, C001-REQ-1219, C001-REQ-1242; C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1138, C001-TS-1241, C001-TS-1244, C001-TS-1248 |
 | Compaction | 1 response context size reaches the threshold; 2 status `compacting`; 3 summary request; 4 history replaced; 5 system prompt rebuilt, project context and recent files re-injected; 6 status cleared (Q-compactorder-01); 7 compact boundary emitted and recorded; 8 next request | C001-REQ-1001, C001-REQ-1003, C001-REQ-1004, C001-REQ-1005, C001-REQ-1006, C001-REQ-1007, C001-REQ-1008, C001-REQ-1010; C001-TS-1001, C001-TS-1009, C001-TS-1012, C001-TS-1015, C001-TS-1017, C001-TS-1019, C001-TS-1023, C001-TS-1033 |
 | Resume | 1 storage directory resolved (persisted session: `Error::Storage` when it cannot be), then ID checked and transcript found in any project; 2 session lock taken, persistence on or off, session-in-use error, or `Error::Storage` for another failure on the lock file; 3 records read (`Error::TranscriptUnreadable` when they cannot be); 4 recorded working directory becomes the primary working directory (warning when the `cwd` option differs, error when it no longer exists); 5 settings and trust of that directory; 6 dangling tool call closed, `Error::Storage` when its interrupted result cannot be appended (C001-IF-010 §1); 7 history from the last compaction, system prompt, model, mode and totals restored; 8 tools, directories and rules from the new options; 9 init and turns appended to the found transcript | C001-REQ-0904, C001-REQ-0911, C001-REQ-0912, C001-REQ-0913, C001-REQ-0914, C001-REQ-0915, C001-REQ-0916, C001-REQ-0917, C001-REQ-0918, C001-REQ-0919, C001-REQ-0920, C001-REQ-0929, C001-REQ-0930, C001-REQ-1105; C001-TS-0916, C001-TS-0917, C001-TS-0918, C001-TS-0919, C001-TS-0920, C001-TS-0922, C001-TS-0923, C001-TS-0924 |
 | Interrupt during a Bash command | 1 interrupt (SDK call or Ctrl+C); 2 process tree terminated; 3 call closed with an interrupted result; 4 result `aborted_tools`; 5 queued messages start the next turn or the CLI waits for input | C001-REQ-0137, C001-REQ-0138, C001-REQ-0311, C001-REQ-0518, C001-REQ-1239, C001-REQ-1240, C001-NFR-002; C001-TS-01071, C001-TS-01073, C001-TS-0534, C001-TS-1289, C001-TS-1291 |
+| List sessions (CLI) | 1 usage checks, the conflicts of `--list-sessions` first, then the flag values, a `-C` path that does not exist or is not a directory included (ERR-CLI-001, exit 2, as for a run); 2 `Options` with the `cwd` option and the diagnostic sink; without `-C`, `build()` captures the current directory (ERR-CFG-004 when it no longer exists, with option `cwd` and the path `.` when it cannot be read, C001-IF-001 §3; exit 3); 3 `list_sessions`: storage directory resolved, nothing created (ERR-STO-001, exit 3); 4 project key of the canonical working directory (ERR-CFG-004 when it is gone), its transcripts found by the first-line rule, no lock file opened, so no lock taken or tested (C001-IF-010 §5); 5 each transcript read: exchanges counted, first prompt taken; an unreadable one left out with the warning ERR-DIAG-016; 6 newest first, the continue order; 7 one line per session on standard output, text escaped or C001-IF-016 records; exit 0. No credential, settings, trust or model request (C001-IF-004 "Session list"; C001-IF-010 §4). Steps 3 to 6 are the SDK's `list_sessions`, the same for any application (C001-IF-001 §10) | C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1208, C001-REQ-1209, C001-REQ-1226, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0936, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-NFR-011, C001-NFR-013; C001-TS-1336, C001-TS-1337, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1378, C001-TS-1380, C001-TS-1382, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0977 |
+| CLI line-based conversation: resume display and session line | 1 `Client::connect` with resume or continue (Resume flow); 2 with a terminal attached (standard input and standard error) in the `text` format, `recent_exchanges(…, 3)` from the session store, no lock file opened (C001-IF-010 §5); 3 `resumed session <id>` and the last 3 exchanges on standard error, `  user: `, `  tool: ` and `  model: ` lines, escaped, or the ERR-CLI-010 warning; 4 turns of the conversation; 5 end by `exit`, end of input or Ctrl+C at the input prompt (close), by a termination signal (cancel), or by an SDK error after `Client::connect` has succeeded; 6 for a new session, the check `recent_exchanges(&options, &id, 0)`, read only, no lock file opened; 7 restore sequence when due; 8 `session <id>` as the last line, when the session was continued or resumed, or is a new session for which `recent_exchanges(&options, &id, 0)` succeeds; 9 exit 0, 143 or 3. Steps 5 to 9 apply to every line-based conversation; a new session whose check fails, for example one that ends before a user message was sent or whose turns all failed their setup, writes no session line (C001-IF-004 "Resume display", "Session line"; Q-cliexitid-02, Round 51; Q-cliexitid-03, Round 52). Step 2 is the SDK's `recent_exchanges`, the same for any application (C001-IF-001 §10) | C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1270, C001-REQ-1268, C001-REQ-1269, C001-REQ-1209, C001-REQ-1211, C001-REQ-1212, C001-REQ-1227, C001-REQ-1228, C001-REQ-1234, C001-REQ-1242, C001-REQ-1248, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944; C001-TS-1229, C001-TS-1265, C001-TS-1267, C001-TS-1281, C001-TS-1330, C001-TS-1338, C001-TS-1339, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1379, C001-TS-1381, C001-TS-1383, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977 |
 
 ## 4. Data view
 | Entity | Owner | Store | Retention |
 |---|---|---|---|
 | Messages, turns, pending inputs | C001-COMP-003 | Memory; persisted as transcript records | Session lifetime; transcript until the user deletes it |
-| Transcript records | C001-COMP-007 | `projects/<key>/sessions/<id>.jsonl` (C001-IF-009, C001-IF-010) | Until the user deletes them (no automatic clean-up) |
+| Transcript records | C001-COMP-007 | `projects/<key>/sessions/<id>.jsonl` (C001-IF-009, C001-IF-010); also read, without a lock, by the session listing and exchange reading (C001-IF-010 §4) | Until the user deletes them (no automatic clean-up) |
 | Session lock | C001-COMP-007 | `sessions/<id>.lock`, OS file lock; new persisted sessions, and resumed or continued sessions whatever their persistence | From the start (resumed or continued session) or the setup of the first turn, or of a later turn while the session's transcript does not exist (new session, C001-IF-010 §5), while the session is open, a failed setup included; released by the OS on process death |
 | Spill files | C001-COMP-007 (location), C001-COMP-004 and C001-COMP-012 (content) | `projects/<key>/spill/<id>/`, or a temporary directory | Persisted: with the transcript; persistence off: deleted at query end |
 | User settings file | C001-COMP-006 | `settings.json` (C001-IF-007) | Until the user changes it |
@@ -218,6 +222,7 @@ C001-COMP-013), `oxigent` facade (C001-COMP-014), cli crate building the `oxigen
 | P-02 application process | Developer's or server host, Linux, macOS or Windows (C001-NFR-015); the application's tokio runtime | Library crates C001-COMP-001 to C001-COMP-014 and C001-COMP-016, linked statically |
 | `oxigent` binary | User's terminal or CI job; its own multi-thread tokio runtime | C001-COMP-015 plus the library crates |
 | Shell processes | Child processes of the runtime, one per Bash command or key-helper run, and on Windows the session query of C001-IF-011 §8, in their own process group or Job Object | bash, zsh, or Git Bash on Windows |
+| OS-version lookup process | Child process of the runtime on macOS and Windows, started by C001-COMP-016 in its own process group or Job Object (C001-IF-012 §9 "Console on Windows", item 7) | `sw_vers -productVersion` on macOS, `cmd /D /C ver` on Windows |
 | Storage directory | Local file system of the user running the process | C001-IF-010 files |
 | Anthropic Messages API, web hosts | Remote, over HTTPS (rustls) | External |
 
@@ -227,7 +232,7 @@ for the RK-1 review (C001-CON-11).
 ## 6. Cross-cutting concerns
 | Concern | Approach |
 |---|---|
-| Security: secrets | `Secret` type with redacted `Debug` and `Display`; `env` values and key-helper output treated as secrets; error and diagnostic texts name sources, never values (C001-INV-13, C001-NFR-003) |
+| Security: secrets | `Secret` type with redacted `Debug` and `Display`; `env` values and key-helper output treated as secrets; error and diagnostic texts name sources, never values (C001-INV-13, C001-NFR-003); a URL in a text the runtime composes (error and diagnostic messages, `Debug` of the options) or in a library error text it inserts shows its user info as `***@`: the rejected base URL of ERR-CFG-016 masked value-wide, so a malformed value is covered, every other URL by the `://` rule, and output of a command or tool carried in a result passes through unchanged ([errors.md](../50-interfaces/errors.md), "URLs in texts"); as a last guard, the session's diagnostics replace each value of their secret list by `[redacted]` in a record's message before the sink, the list holding the session's API key or bearer token and each key that the key helper returns (`crates/oxigent-core/src/diagnostics.rs` › `Diagnostics::record`; Q-dod017obs-01, observations O1 and O2, §6.2) |
 | Security: network | Only the base URL and approved WebFetch targets; server-side web tools only in secondary requests after approval; model requests honour the proxy variables and follow no redirect, so the credential header never reaches a host a redirect names (C001-REQ-0241), WebFetch page requests connect directly unless the application opts in (C001-IF-014 §2, C001-IF-012 §10); no update check or telemetry (C001-INV-14, C001-CON-05, C001-NFR-006) |
 | Security: files | Own files owner-only and atomically replaced (C001-CON-17); Claude Code's files never written (C001-INV-12); storage directory and `.claude` are protected paths (C001-IF-011 §6) |
 | Security: threat model | §6.1 |
@@ -931,6 +936,58 @@ Settled in the same revision, applying P-01's answers in Round 39 of the 10-spec
   keeps a core busy; accepting the risk, which lets a model-written command stall the permission
   check; patching or forking brush-parser, a fork to maintain.
 
+Settled in the revision opened on 2026-12-06, applying P-01's answers in Rounds 48 and 50 to 52
+of the 10-spec questions log (Q-clireplay-01, Q-clilist-01, Q-cliexitid-01; Q-clireplay-02,
+Q-sessionhelpers-01; Q-cliexitid-02, Q-clilistjson-01; Q-cliexitid-03):
+
+- **Session reading in the SDK, not in the CLI app.** The listing and the resume display read
+  transcripts through two new facade functions, `list_sessions` and `recent_exchanges`, which call
+  the session store without opening a session (C001-IF-001 §10; C001-IF-010 §4). Both are public
+  SDK functions for every application (Q-sessionhelpers-01, "Add the two SDK functions", answered
+  by P-01 in Round 50); they bring forward part of the session helpers that C001-DEC-005 defers,
+  and the other helpers stay deferred (C001-IF-001 §10). C001-COMP-014
+  now depends on C001-COMP-007 for them. Not chosen: the CLI app reading the storage directory
+  itself, which breaks C001-DEC-004 and the one-reader rule of C001-IF-009 (the transcript format
+  belongs to the session store), and would copy the project key, collision rule and first-line
+  rule into the app; a `Client` method, which needs an open session, a credential and a lock, all
+  of which the listing must avoid; hidden CLI-only functions, which bend "built on the public
+  crates only" of C001-IF-004 (the option P-01 did not take in Q-sessionhelpers-01).
+- **Readers take no lock.** Neither function opens or tests a session lock (C001-REQ-0941). A
+  probe with `try_lock` would take the lock for a moment and could make a concurrent resume fail
+  with ERR-SES-002 (C001-IF-010 §5).
+- **The listing follows the continue rules** (C001-REQ-0931). Same project directory, same
+  transcript rule, same order, I/O failures counted as no match. The first entry is therefore the
+  session that `--continue` picks, unless that transcript is unreadable: an unreadable transcript
+  is left out with the warning diagnostic `session.transcript_unreadable` (ERR-DIAG-016;
+  C001-REQ-0933), which the CLI app writes as a `warning:` line (C001-REQ-1266). The diagnostic goes through the options' sink, the
+  SDK's one warning mechanism (C001-IF-001 §12), so `SessionSummary` needs no error state.
+- **One turn count for list and display.** A turn is an exchange: a prompt record and the records
+  after it up to the next prompt record (C001-IF-010 §4; the exchange of the C001-CAP-12
+  conventions). A turn killed or ended by a termination signal therefore still counts and shows.
+- **Display formats.** Times are in UTC, RFC 3339 with whole seconds, so that the output needs no
+  time-zone data and is the same on every machine. Prompt starts have their white space trimmed
+  and runs of it reduced to one space, then are cut at 50 characters with the marker `...`
+  (C001-REQ-1259); the JSON record carries the same prompt start without visible escapes
+  (C001-REQ-1260). Tool inputs of the resume display are cut at 80 characters with the same
+  marker (C001-REQ-1256). Prompts and replies of the resume display are shown in full, whatever
+  their length (C001-REQ-1255; Q-clireplay-02, "Show in full", answered by P-01 in Round 50). The
+  display needs a terminal attached, standard input and standard error both (C001-REQ-1254,
+  C001-REQ-1257). User, tool and model lines carry indented
+  prefixes, distinct from the approval prompt's labels. Tool inputs are written as compact JSON
+  with sorted object keys, an order that does not depend on serde_json's features (C001-IF-004
+  "Resume display").
+- **Session line only for a session that can be resumed.** The session line comes after the
+  restore sequence, so that a terminal left in a concealing state shows it. It is written when the
+  session was continued or resumed, or is a new session for which `recent_exchanges(&options,
+  &id, 0)` succeeds; otherwise no line is written (C001-REQ-1268, C001-REQ-1269; Q-cliexitid-02,
+  "Leave it out", Round 51; Q-cliexitid-03, "Follow exactly", Round 52). The check uses the public
+  API, reads only and takes no lock (C001-IF-001 §10), so the CLI app still reads no storage
+  itself, and it runs once, at the end, after the session is closed or cancelled. Not chosen:
+  "a `Client::send` returned `Ok`", which names an ID that `--resume` rejects when every turn
+  failed its setup or was cut short before the transcript was created; deciding from turn
+  results, which a termination signal during the first turn precedes; always writing the line
+  with a "(not saved)" mark, which needs the same check and a second line format.
+
 Residual under RK-6, stated in §6.1: hard links to files outside the working directories; a
 file, link or repository folder changed between the check and the run; the functions, aliases and
 options of the user's start-up files, the configuration of a repository's `.git/` directory and of
@@ -938,6 +995,92 @@ the user's git files, and the drivers of that configuration that a `.gitattribut
 the forms that deny and ask rules still miss (`sh -c`, `eval`, `env -S`, `sudo`, absolute
 command paths, variables, aliases); and, in `bypassPermissions`, the unparseable commands and
 unresolvable targets that the mode approves with no rule checked against them.
+
+Settled in the revision opened on 2026-12-07 for defect D-057, the outside cause of defect D-052,
+applying P-01's answer in Round 53 of the 10-spec questions log (Q-winconsole-01, "All three"):
+
+- **Console on Windows: one rule in the process runner.** The Bash tool, the key helper and the
+  session query all start their Git Bash through C001-COMP-016
+  (`crates/oxigent-core/src/process/runner.rs` › `run`, called from `oxigent-tools`
+  `bash/mod.rs` and from `oxigent-core` `credential/helper.rs`, `permission/gitbash.rs` and, since
+  the revision for defect D-066 (below), `prompt/environment.rs` for the OS-version lookup), so
+  the rule of C001-IF-012 §9 "Console on Windows" (C001-REQ-0532, C001-REQ-0242, C001-REQ-0775,
+  C001-REQ-1113) is one change there that every start gets; C001-COMP-012, C001-COMP-010, the
+  session query's caller and C001-COMP-009 keep their calls. Not chosen: the rule in each caller, which four code paths would
+  repeat and a later caller could miss.
+- **Mechanism: candidate for a 20-plan ADR.** The requirements name the process creation flag
+  `CREATE_NO_WINDOW` as the expected mechanism and leave the choice to 20-plan; the G2 revise row
+  of 2026-12-07 in `change.md` names it too. Fit with C001-ADR-003, checked in the pinned
+  `process-wrap` 11.0.0 (`src/tokio/job_object.rs` › `JobObject::pre_spawn`,
+  `src/tokio/creation_flags.rs` › `CreationFlags`): the Job Object wrapper sets the creation
+  flags of the command itself, `CREATE_SUSPENDED` for the assignment plus the flags of a
+  `CreationFlags` wrapper, so a flag set directly on the inner command is replaced and has no
+  effect. The flag must go through the `CreationFlags` wrapper, which needs the crate's
+  `creation-flags` feature, not among the features pinned now (`tokio1`, `job-object`,
+  `kill-on-drop`, `process-group`; C001-T-003 outcome); the feature brings no new crate. Other
+  mechanisms the ADR can weigh: `DETACHED_PROCESS`, which leaves the shell with no console at all,
+  so what a console program it starts then gets depends on the MSYS2 runtime; a new console with
+  a hidden window, which needs the window show state of the start-up information, offered by
+  `std` only as an unstable API (to confirm in the ADR), hence `unsafe` code on stable Rust
+  (C001-CON-16); a pseudo console, the same or a new dependency. To verify on the
+  Windows runner with the pinned Git for Windows: that the job still empties when the tree ends,
+  also with the console host process that Windows starts for the shell's own console; that
+  C001-NFR-002 still holds; and the closing condition of D-057 and D-052, 100 Windows CLI jobs
+  under CPU load without a hang (Q-winconsole-02).
+
+Settled in the same revision, applying P-01's answer in Round 54 of the 10-spec questions log
+(Q-helperinterrupt-01, "Interrupt ends it"; critic CR-142):
+
+- **A key-helper run ends on the turn's interrupt and cancel signal.** C001-COMP-003 makes the
+  turn's signal exist from the start of setup and hands it, through the turn-start seam
+  (`crates/oxigent-core/src/session/mod.rs` › `TurnStart::turn_start`), to every key-helper run
+  of the turn; C001-COMP-010 runs the helper under it and C001-COMP-016 stops the tree as for a
+  Bash command (C001-REQ-0518), so the turn ends only after the tree is gone (C001-REQ-0243). Two
+  gaps in the code today: the setup hook runs before `Pending::begin_turn` registers the turn's
+  token, so `Client::interrupt` during setup returns at once (`session/pending.rs` ›
+  `Pending::interrupt`), and the facade's wiring runs the setup attempts under a fresh token that
+  nothing cancels (`crates/oxigent/src/start.rs` › `HelperHook::run`), which cancel does not
+  reach either. A setup run stopped this way ends the turn with `turn_setup_failed` and no further
+  attempt of C001-REQ-0210. The rerun of C001-REQ-0208 already runs under the request's token, a
+  child of the turn's (`SwappableClient::send`), so an interrupt there ends the turn with
+  `aborted_streaming` as during a response. Not chosen: a time limit on helper runs, which
+  overturns Q-helpertimeout-01; dropping the setup future, which relies on kill-on-drop and does
+  not wait for the tree to be gone before the turn ends.
+
+Settled in the revision opened on 2026-12-09 for defect D-066 and the two observations of the
+C001-DOD-017 review record, applying P-01's answers in Round 57 of the 10-spec questions log
+(Q-d066-01, "Route through the runner"; Q-dod017obs-01, "Fix both"):
+
+- **OS-version lookup through the process runner.** C001-COMP-009 starts the lookup's program
+  (`cmd /D /C ver` on Windows, `/D` so that no AutoRun command of the registry runs before `ver`;
+  `sw_vers -productVersion` on macOS) only through C001-COMP-016's `run`, so the console rule
+  above holds for it as a fourth start (C001-REQ-1113; C001-IF-012 §9 "Console on Windows",
+  item 7). The program is no shell and needs no Git Bash. Not chosen:
+  reading a file on macOS (Q-d066-01 option 2) and a new crate on Windows (option 3). **Point for
+  the D-066 task:** the lookup is awaited on the caller's runtime once at session start, before the
+  block is built, and creates no runtime and no thread of its own (C001-CON-15; §6 "Performance").
+  The first D-066 commit fe20914 still ran it on a current-thread runtime of its own; the rework
+  under C001-T-072 removes that (mailbox cnd-0068).
+- **User info of URLs masked in error and diagnostic texts** (observation O1). The rule of
+  [errors.md](../50-interfaces/errors.md) "URLs in texts" is applied where a text is made, before
+  it reaches an error value, a message, a tool result, a transcript or a sink, and not by the
+  diagnostics scrubber, which knows only the values on its secret list and never reaches `Error`
+  `Display`. It finds the user info in the text with two rules. The `<url>` of ERR-CFG-016, which
+  is invalid by definition, is masked value-wide: from the end of a leading `<scheme>://`, or from
+  its first character, up to and including its last `@`, so a malformed value (`http//u:p@x`,
+  `//u:p@x`, a space in the password, `u:p@h/v1?next=https://x`) is covered too. A library error
+  text that the runtime inserts, such as a connection failure that embeds the request URL, gets
+  the `://` rule, which masks the authority's user info of each `<scheme>://` URL and matches no
+  text without `://`; no generic `user:pass@` match runs over all texts. Output of a command or
+  tool carried in a result (ERR-TOOL-019, custom tool results) is not a text the runtime composes
+  and passes through unchanged. `ConfigErrorKind::InvalidBaseUrl::url` stores the masked form
+  (C001-IF-001 §13), and the `Debug` of `Options` shows `base_url` masked (C001-IF-001 §3).
+- **Key-helper key on the diagnostics secret list** (observation O2). C001-COMP-010 adds each key
+  the key helper returns to the secret list of the session's diagnostics (§6 "Security:
+  secrets"). Today the list is fixed when the session's diagnostics are built
+  (`crates/oxigent/src/start.rs`, `Diagnostics::with_secrets`), before the helper runs at the
+  first turn's setup, so the list must accept a value added later; a refreshed key
+  (C001-REQ-0208) is added too and the earlier one stays on the list.
 
 ## 7. Constraints
 See [constraints.md](constraints.md).
@@ -981,6 +1124,7 @@ flowchart LR
   C001_COMP_014 --> C001_COMP_002
   C001_COMP_014 --> C001_COMP_003
   C001_COMP_014 --> C001_COMP_004
+  C001_COMP_014 --> C001_COMP_007
   C001_COMP_014 --> C001_COMP_011
   C001_COMP_014 --> C001_COMP_012
   C001_COMP_014 --> C001_COMP_013
@@ -1028,3 +1172,5 @@ One sequence diagram per flow of §3, each naming the TS IDs it realizes:
 - [sequences/compaction.md](sequences/compaction.md) — compaction
 - [sequences/resume.md](sequences/resume.md) — resume
 - [sequences/interrupt.md](sequences/interrupt.md) — interrupt during a Bash command
+- [sequences/list-sessions.md](sequences/list-sessions.md) — list sessions (CLI)
+- [sequences/cli-resume-display-exit.md](sequences/cli-resume-display-exit.md) — CLI line-based conversation: resume display and session line

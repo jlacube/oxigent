@@ -525,3 +525,334 @@ Test-designer question raised by the D-051 revision.
 - **Sources:** D-051, Q-d051-01, C001-T-102, C001-T-090, C001-T-093, C001-TC-092, C001-TC-096
 - **Answer:** Second rule nfr_loop (Recommended)
 - **Extracted instructions:** none
+
+## Round 21 — 2026-12-06
+
+Defects D-053 and D-052 (implementer), asked while 10-spec is in revision for the CLI session additions (10-spec Round 48) and D-054 (10-spec Round 49).
+
+### Q-d053-01 — The Bash spill file gets mode 0644 under umask 0022 (bash/output.rs bounded() uses std::fs::write); the fix is outside C001-T-093's targets and C001-T-093 is blocked. Who fixes it?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** C001-NFR-007 / C001-REQ-0907 fail on Linux and macOS; C001-T-093 blocked.
+- **Options:**
+  1. Extend C001-T-093 (Recommended) — bash/output.rs added to its Targets; its failing nfr007 mode check is the test-first evidence.
+  2. New fix task — separate small M-07 task with a Bash-spill variant of TS-0911; C001-T-093 depends on it.
+- **Sources:** D-053; C001-T-093; C001-TS-0911
+- **Answer:** Extend C001-T-093 (Recommended)
+- **Extracted instructions:** none
+
+### Q-d052-01 — CLI terminal tests on Windows hang for 90 s intermittently (TS-0823 twice, TS-1237 twice) and stop the Windows test job early. How does the plan handle it?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** Windows evidence of later test binaries goes missing; cause unknown (CLI or harness).
+- **Options:**
+  1. Investigation task (Recommended) — new M-07 task: on a hang, dump the PTY transcript and process state, find CLI or harness fault, fix; Windows test job gets --no-fail-fast.
+  2. Retry + investigate — same, with one retry on Windows meanwhile.
+  3. Watch only — no task.
+- **Sources:** D-052; C001-T-086, C001-T-085, C001-TS-0823, C001-TS-1237
+- **Answer:** Investigation task (Recommended)
+- **Extracted instructions:** none
+
+## Round 22 — 2026-12-07
+
+Planner question on C001-T-139.
+
+### Q-cievidence-01 — How many consecutive green Windows CI runs on the fix commit close D-052 in C001-T-139?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** C001-T-139 Done-when and the CI time before the CLI session tasks start.
+- **Options:**
+  1. 10 runs (Recommended) — hangs came within a few runs; 10 clean runs make a remaining fault at that rate unlikely.
+  2. 5 runs — half the CI time; a 1-in-5-to-10 fault could pass.
+- **Sources:** D-052, Q-d052-01, C001-T-139
+- **Answer:** 10 runs (Recommended)
+- **Extracted instructions:** none
+
+## Round 23 — 2026-12-07
+
+Plan critic question (CR-89).
+
+### Q-d052repro-01 — If the Windows CLI hang does not reproduce in C001-T-139's 60 loop iterations, how does C001-T-139 end and what happens to D-052?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** neither Done-when branch, the C001-M-07 exit nor the alpha.7 Windows evidence check can be met in that case (CR-89).
+- **Options:**
+  1. Done, close as not reproduced (Recommended) — done with the hang report, --no-fail-fast and 10 consecutive green Windows runs on its last commit; D-052 closes as not reproduced; a later hang reopens it with its report (C001-RISK-021 trigger).
+  2. Blocked, P-01 decides then — no defect closes without a cause; M-07 exit and alpha.7 wait.
+  3. Done, D-052 stays open — closed or waived at the implementation gate; needs a waiver path.
+- **Sources:** C001-T-139, D-052, Q-cievidence-01, C001-M-07
+- **Answer:** Done, close as not reproduced (Recommended)
+- **Extracted instructions:** none
+
+## Round 24 — 2026-12-07
+
+Defect D-055 (implementer, head 875fd5e, ci run 47747510186): the plan order cannot proceed after spec G2 9da6ea8. The args.rs help test stays red until C001-T-142, the doc job until C001-T-140, and C001-T-142 depends on C001-T-139, whose counted runs need green Windows legs.
+
+### Q-d055-01 — D-055: the plan can't move forward. The args.rs help test stays red until C001-T-142, which depends on C001-T-139, whose 10 counted runs need green legs. How should the plan be reordered?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5
+- **Why it matters:** C001-T-093, C001-T-094 and C001-T-139 are blocked; no later task can finish on green CI.
+- **Options:**
+  1. A: session tasks first (Recommended) — Order: T-140, T-141, T-142, T-143, T-144, then the 10 counted runs on the commit that reports T-144 done. T-142 to T-144 depend only on T-139 steps 1 and 2 (done). No time spent waiting, and the counted runs also cover the new terminal tests; D-052 closes last (about 5 to 7 days).
+  2. B: minimum forward — Order: T-140, T-141, T-142, then the 10 counted runs, then T-143 and T-144 (which still depend on T-139 done). D-052 closes about 2 to 3 days sooner, but T-143 and T-144 wait on the counted-run CI time.
+  3. C: waiver, no reorder — Counted runs and T-093/T-094 accept a red leg when its only failure is the args.rs help test. No plan change, but it weakens the evidence rules, and Linux/macOS NFR-007 stays unproven until later.
+- **Rejected:** temporary spec revert of the IF-004 synopsis and the signature sheet — a new G2 and G3 only to undo them again; stubs for the C001-T-140 items or ignoring the args.rs test — forbidden (working around a defect in code).
+- **Sources:** D-055 (implementer options A, B, C); C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144; `handoff.md` rules "CLI session additions" and "Defects D-052, D-053 and D-054". Conductor correction: C001-T-142 also depends on C001-T-141 (TS-1382 lock watch), so option B includes C001-T-141.
+- **Answer:** A: session tasks first (Recommended)
+- **Extracted instructions:** none
+
+### Q-d055evidence-01 — While D-055 holds, CI legs stay red until T-142 lands. What evidence closes T-093 (D-053), T-094, T-140 and T-141?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the Done-when evidence of four tasks and the closing time of D-053.
+- **Options:**
+  1. First all-green run (Recommended) — Each is reported done in the first ci run after T-142 where every leg is green and its tests passed on Linux and macOS, recorded by run ID; no extra run is needed. D-053 closes then (about 2 to 3 days).
+  2. No-fail-fast, args.rs only — --no-fail-fast is added to the Linux and macOS test legs now, and a run whose only failure is the args.rs help test counts. D-053 closes sooner, but a red leg then counts as evidence.
+- **Sources:** D-055 (implementer question "dedicated run or first green run"); C001-T-093, C001-T-094, C001-T-140, C001-T-141
+- **Answer:** First all-green run (Recommended)
+- **Extracted instructions:** none
+
+### Q-oracleroute-01 — For the C001-T-096 TS-01015 run (at most $0.028 of the $80 ceiling), which route should the oracle take?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** what P-01 sets up before the operator runs of C001-T-096 and the closing of D-054.
+- **Options:**
+  1. CI route (Recommended) — You add the API key as a repository secret in GitHub settings (it never enters this session), and oracle.yml reaches main through a small PR so it can be dispatched there; the pinned versions live in the workflow.
+  2. Local route — You install Claude Code 2.1.332 and rg 14.1.1 on your machine and run the driver with the key in your own shell. main is untouched, but a pinned Claude Code changes the version you use day to day.
+- **Sources:** D-055 report (C001-T-096 prerequisites); C001-T-096 state note; D-054
+- **Answer:** CI route (Recommended)
+- **Extracted instructions:** none
+
+## Round 25 — 2026-12-07
+
+Plan critic re-review of the D-055 revision (CR-97, CR-98) and the planner's open point on D-055.
+
+### Q-t139early-01 — Critic CR-97 and CR-98 found that the deadlock can come back. C001-T-139 now runs after T-144, yet two failures only T-139 can fix would block the green run T-144 needs: its harness code failing on Linux/macOS in the first run after T-142, or a recurring D-052 hang. May C001-T-139 commit early in those two cases?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** without it, either failure leaves C001-T-140 to C001-T-144 without an all-green run while the only task allowed to fix it comes after C001-T-144 (CR-97, CR-98).
+- **Options:**
+  1. Yes, at once (Recommended) — T-139 fixes its step-1 code, or runs steps 2 and 3 for a hang that recurs on a done task's test, under its own ID the day it shows; its 10 counted runs still follow T-144, so option A stands. A timeout in a test that the running task added is that task's own failure, not D-052.
+  2. No, decide each case — T-139 stays strictly after T-144; each such failure becomes a new defect, and the session task waits for your decision.
+- **Sources:** critic CR-97, CR-98 (Q-t139early-01); C001-T-139, C001-T-142, C001-T-144; Q-d055-01, Q-d055evidence-01
+- **Answer:** Yes, at once (Recommended)
+- **Extracted instructions:** none
+
+### Q-d055close-01 — When should D-055 (the plan-order deadlock) be closed?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** the hand-off has no closing rule for D-055, and C001-T-101 needs no open defect (critic CR-102).
+- **Options:**
+  1. At this G3 approval (Recommended) — D-055 is a plan defect, and the approved reorder removes it; the evidence then follows the task rules, as for D-051.
+  2. On the first all-green run — It closes only once the red legs are shown gone, so a plan defect stays open through T-140 to T-142.
+- **Sources:** planner hand-back (Q-d055close-01); critic CR-102; D-055
+- **Answer:** At this G3 approval (Recommended)
+- **Extracted instructions:** none
+
+## Round 26 — 2026-12-07
+
+Implementer report: the D-052 hang recurred on main's code. PR #13 (oracle.yml only, no code change), ci run 47769870441 attempt 1, test (windows-latest): `cli_trust_ts_0823_a_full_cli_session_leaves_claude_folders_untouched` timed out waiting 90 s for "One done." with no output (`cli_trust.rs:690`). main has no C001-T-139 hang reports, so there is no report. The failed job was rerun as attempt 2. The CLI has no command to add evidence to an open defect, so this run is recorded here and in C001-T-139 as D-052 evidence.
+
+### Q-d052recur-01 — D-052 hang recurred on main's code (PR #13, ci 47769870441 attempt 1, cli_trust TS-0823, no output, no hang report since main lacks T-139's reports). The 60-iteration loop on the hardening branch was green, so the loop doesn't trigger it. Can D-052 still close as "not reproduced"?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** Q-d052repro-01 let C001-T-139 close D-052 as "not reproduced" after 60 green iterations; the hang has now been seen again in CI.
+- **Options:**
+  1. No, find the cause (Recommended) — "Not reproduced" is dropped; the hang is real. T-139 runs steps 2 and 3 now under its own ID (Round 25 "at once"), on the branch with hang reports, triggering it the way CI does (the full Windows test step, not an isolated loop), time-boxed as its task file says; D-052 closes as fixed or through an outside-cause defect you rule on.
+  2. Keep the plan, record it — The run is added to D-052's evidence; "not reproduced" stays possible on the 10 counted runs after T-144. Cheaper, but D-052 could close while the fault is known to exist.
+  3. Record, wait for a report — Not reproduced is dropped, but T-139 waits until a hang occurs on the branch with a hang report (from T-140 to T-144 runs) before steps 2 and 3. No search time now; the cause is found only if the hang shows up again.
+- **Sources:** implementer report (ci 47769870441); D-052; C001-T-139; Q-d052repro-01; Q-t139early-01
+- **Answer:** 1 + maybe look at excluding windows CI host runs for a while. cost a lot of time and effort. maybe targetted tests exclusion on windows CI tests
+- **Extracted instructions:**
+  - "maybe look at excluding windows CI host runs for a while … maybe targetted tests exclusion on windows CI tests" → an options analysis of reducing the Windows CI cost while D-052 is open (whole Windows legs vs targeted tests), asked as Q-d052windows-01 in Round 27, because it changes the D-052 rule "the test is not marked ignored" and the Windows evidence of C001-M-07.
+
+## Round 27 — 2026-12-07
+
+Follow-up of the extracted instruction of Q-d052recur-01 (Round 26).
+
+### Q-d052windows-01 — Following your note on D-052: Windows CI hangs cost a lot of time. While D-052 is open (C001-T-139 now hunting the cause), how should Windows CI be reduced?
+- **Blocking:** yes · **Material:** yes · **Candidates considered:** 5 (conductor analysis, this round)
+- **Why it matters:** it changes the D-052 rule "the test is not marked ignored", the blocking Windows evidence of C001-M-07 and the counted runs of C001-T-139.
+- **Options:**
+  1. Targeted: CLI tests apart (Recommended) — The blocking Windows test leg skips only the oxigent-it CLI terminal tests (cli_*); a separate non-blocking Windows job runs them with hang reports. A timeout there goes to D-052, and no test is marked ignored. All other Windows evidence stays blocking, and the CLI tests rejoin the leg when D-052 closes.
+  2. Windows off PRs for a while — Both Windows jobs run only nightly or on dispatch until D-052 closes. The most time saved, but Windows regressions of T-093 to T-144 are found late and every M-07 Windows evidence waits.
+  3. No exclusion — Keep both Windows legs blocking and rerun a hung job by hand. The strongest evidence, but the time and effort stay the same.
+- **Rejected:** `#[ignore]` on TS-0823 and TS-1237 only — removes C001-T-139's reproduction targets, against the D-052 rule, and the hang already hit two different tests; automatic retry of a timed-out test — hides the fault.
+- **Sources:** Q-d052recur-01 extracted instruction; D-052; C001-T-139; `.github/workflows/ci.yml` (Windows `test` step `:104-114`, `test-windows-no-gitbash` `:159`)
+- **Answer:** Targeted: CLI tests apart (Recommended)
+- **Extracted instructions:** none
+
+## Round 28 — 2026-12-07
+
+Planner question from the Rounds 26 and 27 pass.
+
+### Q-d052order-01 — C001-T-139's one-day time box may run out before it finds the D-052 cause; it then stops (blocked, D-052 open) until you decide. Should C001-T-140 and the session tasks go on meanwhile, without waiting for your decision?
+- **Blocking:** no · **Material:** no
+- **Why it matters:** whether the session tasks stand still while P-01 considers a stopped C001-T-139 or an outside-cause defect (handoff rule "D-052 recurrence and the Windows CLI job", point 2; `10-strategy.md` §4.8).
+- **Options:**
+  1. Go on with T-140 (Recommended) — The non-blocking Windows CLI job keeps hangs out of the blocking legs, so the session tasks still reach all-green runs; your decision then only shapes T-139's next step.
+  2. Wait for your decision — The search and its outcome stay ahead of every later commit, but the session tasks stand idle until you decide.
+- **Sources:** planner (Q-d052order-01); Q-d052recur-01, Q-d052windows-01; C001-T-139, C001-T-140
+- **Answer:** Go on with T-140 (Recommended)
+- **Extracted instructions:** none
+
+## Round 29 — 2026-12-07
+
+Plan critic re-review after Rounds 25 to 28 (CR-103).
+
+### Q-d052blocking-01 — While D-052 is open, the NFR-002 latency test (nfr002_latency) still runs the CLI through the Windows pseudo-terminal in blocking places: a smoke run in the Windows test leg and 50 runs each in the nfr job, before the loop T-093 needs. How should a hang there be handled?
+- **Blocking:** yes · **Material:** no
+- **Why it matters:** the plan says the Windows CLI job keeps hangs out of the blocking legs (the premise of Round 28); a hang in these runs still turns a blocking leg red, and no rule says whether a rerun attempt counts as the all-green run (critic CR-103).
+- **Options:**
+  1. Keep blocking, rerun counts (Recommended) — "All other Windows evidence stays blocking" holds. A hung attempt is recorded in D-052 and rerun by hand, and the green rerun counts as the all-green run, as for test-windows-cli. The nfr job's later steps run even if nfr002 fails.
+  2. Move them to the CLI job — test-windows-cli also takes nfr002's Windows CLI runs, so no hang can block. But the NFR-002 Windows CLI evidence is non-blocking until D-052 closes.
+  3. No rerun, next commit — A hung blocking leg never counts, even rerun; the all-green run comes on a later commit. Strictest, but each hang costs a commit and a full run.
+- **Sources:** critic CR-103 (Q-d052blocking-01); C001-T-090, C001-T-093, C001-T-139, C001-RISK-021; Q-d052windows-01, Q-d052order-01, Q-d055evidence-01
+- **Answer:** Keep blocking, rerun counts (Recommended)
+- **Extracted instructions:** none
+
+## Round 30 — 2026-12-07
+
+Revision for D-057 and the implementer's reports (mailbox impl-0017, impl-0023).
+
+### Q-t141deviation-01 — T-141 declares the Linux-only lock_watch helper in the test file that uses it (442d0b9), not in tests/support/mod.rs as its Targets row says, because the oxigent crate's tests include that module without nix. How should the plan record it?
+- **Blocking:** no · **Material:** no
+- **Options:**
+  1. Record in plan revision (Recommended): correct the Targets rows of T-141 and T-142 in this revision.
+  2. Revert to the plan: keep the declaration in tests/support/mod.rs and fix the oxigent crate's tests another way.
+- **Sources:** impl-0017, C001-T-141, C001-T-142, 442d0b9
+- **Answer:** Record in plan revision (Recommended)
+- **Extracted instructions:** none
+
+### Q-d059-01 — The ERR-DIAG-015 warning text in crates/oxigent/src/start.rs (built by done task T-069) differs from errors.md, and C001-TS-1348 of T-143 fails on it. Under which task is the one-line code fix made?
+- **Blocking:** yes · **Material:** no
+- **Options:**
+  1. Fix under T-143 (Recommended): one-line fix plus any old-text test under T-143, naming D-059; add a T-143 Targets row in this revision; close D-059 on the commit with a green run.
+  2. Reopen T-069: the fix goes under the task that built the message.
+- **Sources:** D-059, impl-0023, C001-T-143, C001-T-069, C001-TS-1348, ERR-DIAG-015
+- **Answer:** Fix under T-143 (Recommended)
+- **Extracted instructions:** none
+
+## Round 31 — 2026-12-07
+
+Plan critic re-review of the D-057 revision (CR-116).
+
+### Q-d057count-01 — The 4 % hang rate behind Q-winconsole-02 was measured on jobs that ran the full Windows test step, but the plan's count jobs run only the cli_* targets. What should a count job run?
+- **Blocking:** yes · **Material:** yes
+- **Why it matters:** a clean 100 confirms the cause only if a job would hang at the measured rate without the fix (CR-116).
+- **Options:**
+  1. Full step, like the repro (Recommended): each of the 100 jobs runs the full Windows test step under CPU load, as d052-repro did. More CI time.
+  2. cli_* only, with a stated reason: keep the shorter jobs and state the equivalence in the plan.
+- **Sources:** CR-116, Q-winconsole-02, C001-T-139, d052-repro 47854825460 / 1
+- **Answer:** Full step, like the repro (Recommended)
+- **Extracted instructions:** none
+
+## Round 32 — 2026-12-08
+
+Implementer question (mailbox impl-0030).
+
+### Q-t145retry-01 — During the 401/403 rerun, RetryState::step (oxigent-model/src/retry.rs) drops the in-flight attempt when the token fires, cutting short the runner's wait for the helper's tree (TS-02102, TS-02103 fail on Linux and macOS). May the fix be made under T-145?
+- **Blocking:** yes · **Material:** no
+- **Options:**
+  1. Allow under T-145 (Recommended): on cancel, await the attempt (it already ends on the token) instead of dropping it, then record ModelFailure::Cancelled. About 6 lines, no public API change; added as a T-145 Targets row.
+  2. Separate rerun task: the rerun runs as a spawned task the session waits for. Needs a new seam and a new plan task.
+- **Sources:** impl-0030, C001-T-145, C001-REQ-0243, C001-TS-02102, C001-TS-02103, ci 47937266020
+- **Answer:** Allow under T-145 (Recommended)
+- **Extracted instructions:** P-01's next message, verbatim: "you get permanent approval for things related to fixing issues like this one. escalate to me only for deviation to the plan/spec etc or when you don't really have a good recommendation". Recorded as the standing approval in `.sdd/_mailbox/CHG-001/PROTOCOL.md` ("Who decides what"). Gates and waivers stay with P-01.
+
+## Round 33 — 2026-12-08
+
+C001-T-139 stop rule after the step-2 return (mailbox impl-0038).
+
+### Q-d052stop-02 — T-139 hit its stop rule with no named cause. Since the D-057 fix: 1 hang in 50 Windows jobs under load (2 in 50 before; not significant). TS-1234 runs no Git Bash before its prompt. How should we go on?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. One more day of repro (Recommended): a new T-139 time box of 1 working day. The reproduction with the extended diagnostic runs until a hang gives a reading at the lost read. test-windows-cli stays non-blocking meanwhile, and ready tasks (T-095, T-098, T-096) go on in parallel.
+  2. Accept the residual: stop the search. test-windows-cli stays non-blocking for this release, D-052 is recorded as a known Windows test-harness hang, and C001-DOD-030 is evidenced without it. Needs a plan touch-up at G3.
+  3. Also move `cmd /C ver` off the console: a spec change (a fourth start), then re-run the count. Speculative.
+- **Sources:** impl-0036, impl-0037, impl-0038, C001-T-139, D-052, D-057, C001-T-146
+- **Answer:** One more day of repro (Recommended)
+- **Extracted instructions:** none. This is a new time box for C001-T-139 (8 h of implementer time, CI waits included), recorded in the next 20-plan touch-up.
+
+## Round 34 — 2026-12-08
+
+C001-T-139 step 2 reading at the lost read (mailbox impl-0049; d052-repro 48004076871 attempt 17).
+
+### Q-d052fix-01 — The CLI's Windows reader (line-mode ReadConsoleW through std's stdin) stayed pending 88 s with the 6 end-of-input key events unread in the console buffer, after input typed ahead of the first read. The time box has run out. How should we go on?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Rewrite Windows reader (Recommended): wait on the console input handle with a timeout, read key events and build the line in the CLI. Echo, Ctrl+Z, Ctrl+C and the C001-T-083 discard stay unchanged. A regression test types ahead, then ends input. Then the closing count. New time box about 2 working days plus about 1 day of CI. It stays free of unsafe code (C001-CON-16) and within C001-ADR-010, or comes back as an ADR change.
+  2. Watchdog on the read: cancel and re-issue a read that is pending with events waiting. Smaller, but it treats the symptom.
+  3. Stop and accept residual: D-052 stays open with this cause candidate, and test-windows-cli stays non-blocking. Plan touch-up.
+- **Sources:** impl-0049, C001-T-139, C001-T-083, C001-ADR-010, C001-CON-16, D-052, D-057
+- **Answer:** Rewrite Windows reader (Recommended)
+- **Extracted instructions:** none. New C001-T-139 step-3 time box of about 2 working days plus the closing count, recorded in the 20-plan touch-up. An ADR-010 deviation or any unsafe code goes back to P-01.
+
+### Q-adr010-01 — The only safe rewrite of the Windows reader polls the console input event count (about every 10 ms) through the pinned crossterm_winapi and builds the line in the CLI, which drops the cooked editor's extras (arrow-key line editing, F7 history, Insert/overtype). That amends C001-ADR-010. Which way?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Amend ADR-010, poll (Recommended): no new crate, no unsafe code, no console-mode change. The editor extras are dropped and recorded as a parity note.
+  2. Safe wait via unsafe wrapper: a wait-with-timeout through the windows crate behind a safe wrapper. Needs an exception to C001-CON-16.
+  3. Keep ADR-010, no fix: D-052 stays open, and test-windows-cli stays non-blocking.
+- **Sources:** impl-0051, C001-ADR-010, C001-CON-16, C001-IF-004, C001-T-083, D-052
+- **Answer:** Amend ADR-010, poll (Recommended)
+- **Extracted instructions:** none. The architect records the amendment as a new ADR that supersedes the Windows reader part of C001-ADR-010, in the 20-plan touch-up (G3).
+
+## Round 35 — 2026-12-09
+
+Counted run 10 of C001-T-139 (mailbox impl-0067): only the `deny` job failed, because serde, serde_core and serde_derive 1.0.229 were yanked on crates.io between runs 9 and 10. Every test passed, and no CLI test reached its harness timeout.
+
+### Q-countedyank-01 — The counted-run rule resets the count on any red leg. Follow it (lock fix, 10 runs from 0) or waive run 10's deny job?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Follow the rule (Recommended): a Cargo.lock-only commit (serde 1.0.230) becomes the new counted-run commit, and the 10 runs restart from 0.
+  2. Waive run 10's deny job: T-139 reports done on d9de1a5 with 9 clean runs plus run 10 with all tests green. The lock fix lands separately with its own green ci.
+- **Sources:** impl-0067, C001-T-139, handoff "D-052 recurrence and the Windows CLI job" point 4 (counted-run rule), D-052, D-057
+- **Answer:** "2 - plan should take into account failure for external reason with possibility to fix and recover from failure without starting from scratch again"
+- **Extracted instructions:**
+  1. Waive run 10's red `deny` job for the C001-T-139 counted runs only (D-052, D-057).
+  2. Change the counted-run rule in the next 20-plan touch-up (G3): a red leg whose cause is external to the repository (for example a crates.io yank or advisory, or a runner outage) and whose tests are all green does not reset the count. It is fixed in a separate commit with its own green ci, and the count recovers instead of restarting from 0. A hang or a failing test still resets.
+
+## Round 36 — 2026-12-09
+
+Implementer question (mailbox impl-0070): real-API format runs for C001-T-109 and C001-T-110.
+
+### Q-evalformat-01 — Approve the evaluation format runs, and on which model?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Approve, Haiku 5.5 (Recommended): claude-haiku-5-5 on both sides. Run 1 (18 scenarios, 36 runs) and run 2 (ev13 and ev14, 4 runs), worst case $6.50. Anything above its worst case comes back to P-01.
+  2. Approve, Sonnet 5.5: about 20 times the cost. The T-111 evaluation would pass the $80 ceiling.
+  3. Not now.
+- **Sources:** impl-0070, C001-T-109, C001-T-110, C001-T-111, C001-NFR-016, C001-DOD-031
+- **Answer:** Approve, Haiku 5.5 (Recommended)
+- **Extracted instructions:** none. T-111's own runs are asked separately (cnd-0057).
+- **P-01's follow-up messages (verbatim), 2026-12-09:**
+  1. "make sure to use the api key to run these, not my subscription - I got some spare money there. will confirm soon". Relayed as cnd-0058: hold the runs, and check that both sides use the API key.
+  2. "got 105$ available on the API key - until Dec 20th". Relayed as cnd-0059: go once the credential check passes. The $80 ledger ceiling is unchanged, and the real-API work is to finish before 2026-12-20.
+
+## Round 37 — 2026-12-09
+
+Defect D-065 (mailbox impl-0072): eval scenario ev09's premise no longer holds.
+
+### Q-ev09-01 — https://example.com no longer has a heading element, only a <title>. How should ev09 change?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Ask for the title (Recommended): the prompt asks for the page's title, still "Example Domain". Same URL, check, proof and intent (WebFetch, then Write).
+  2. Use another page: a stable public page with a real <h1>. Changes §9's URL.
+  3. Keep as is: accept the noise.
+- **Sources:** D-065, impl-0072, C001-T-109, `60-test-plan.md` §9 (ev09)
+- **Answer:** Ask for the title (Recommended)
+- **Extracted instructions:** none. A fresh ev09 format run (about $0.003) follows the change. §9's text is corrected in the next 20-plan touch-up (G3).
+
+### Q-evcompact-01 — ev13 and ev14 reached no compact boundary on either side (both models used cat and grep instead of Read). How to fix, and approve one re-run?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Deny rules + re-run (Recommended): each scenario's settings deny the shortcut tools. ev13 denies Bash and Grep; ev14 denies Bash and asks to read each module in full. Checks unchanged. One re-run (ev13, ev14, plus ev09), worst case $2.10, within the approved $6.50.
+  2. Prompt only + re-run: the prompts ask to read every file with Read. A model can still grep.
+  3. Drop compaction from the check: changes §9's checks and T-110's Done-when.
+- **Sources:** impl-0073, C001-T-110, C001-NFR-016, `60-test-plan.md` §9 (ev13, ev14), C001-REQ-0706
+- **Answer:** Deny rules + re-run (Recommended)
+- **Extracted instructions:** none. The deny rules are recorded in §9 in the next 20-plan touch-up (G3).
+
+## Round 38 — 2026-12-09
+
+Implementer question (mailbox impl-0074): the C001-T-111 evaluation run.
+
+### Q-evalrun-01 — Approve the T-111 evaluation, one dispatch of 20 scenarios × 3 runs per side (120 runs) on claude-haiku-5-5, estimate $1.65, worst case $4.50?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Approve, worst case $4.50 (Recommended): one dispatch with the API key. Anything above comes back to P-01.
+  2. Not now.
+- **Sources:** impl-0074, C001-T-111, C001-NFR-016, C001-T-112
+- **Answer:** Approve, worst case $4.50 (Recommended)
+- **Extracted instructions:** none

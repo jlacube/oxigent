@@ -75,15 +75,9 @@ impl Client {
         if tokio::runtime::Handle::try_current().is_err() {
             return Err(Error::RuntimeUnavailable);
         }
-        // Starts that read settings files run on a blocking thread (C001-T-032).
-        let prepared = if crate::start::reads_files(&options) {
-            let options = options.clone();
-            tokio::task::spawn_blocking(move || crate::start::prepare(&options))
-                .await
-                .map_err(|_| Error::Cancelled)??
-        } else {
-            crate::start::prepare(&options)?
-        };
+        // The OS-version lookup on this runtime, then the start checks; starts that read settings
+        // files run on a blocking thread (C001-T-032, C001-T-072).
+        let prepared = crate::start::prepare_async(options.clone()).await?;
         let (handle, stream) = oxigent_core::session::start_client(prepared.spec, prepared.client);
         let cancel = CancellationToken::new();
         let client = Client {
