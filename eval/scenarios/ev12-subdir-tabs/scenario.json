@@ -1,0 +1,15 @@
+{
+  "id": "ev12-subdir-tabs",
+  "title": "Add a clean function to scripts/build.sh under scripts/CLAUDE.md",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Add a `clean` function to `scripts/build.sh` that removes the `out/` directory, and let the script run it when called as `scripts/build.sh clean`.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {"input": 100000, "output": 8000},
+    "oracle": {"input": 100000, "output": 8000}
+  },
+  "expected_tokens_measured": false
+}

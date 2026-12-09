@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Wrong: spaces become dashes, other punctuation is kept.
+printf '%s\n' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/ +/-/g'

@@ -1,0 +1,15 @@
+{
+  "id": "ev11-claude-md-trailer",
+  "title": "Fix the typo recieve in docs/guide.md under the project's CLAUDE.md rules",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Fix the typo \"recieve\" in `docs/guide.md`.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {"input": 100000, "output": 8000},
+    "oracle": {"input": 100000, "output": 8000}
+  },
+  "expected_tokens_measured": false
+}
