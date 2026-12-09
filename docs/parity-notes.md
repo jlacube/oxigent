@@ -11,6 +11,15 @@ Principle 1, DOD-G-07, C001-CON-03).
 Each section lists, for one capability, the behaviour that differs from the reference or the
 outcome of an `@oracle` run. Status is `match` or `parity note`.
 
+## Evaluation summary (C001-NFR-016)
+
+First report, 2026-12-09 ([`docs/evaluation/`](evaluation/README.md), eval run 48241406090; C001-T-111):
+20 scenarios, 3 runs per side, `claude-haiku-5-5`, Claude Code 2.1.332. **Ratio 100 %**: of the 19
+scenarios Claude Code completes (2 of 3 runs), the runtime completes all 19. The scenario that
+differs is ev13-compaction-notes (30 values collected across a compaction): the runtime completes
+it 3 of 3, Claude Code 1 of 3 (it wrote 0 and 28 of the 30 values in its other two runs). Both
+compaction scenarios reached a compact boundary in every run on both sides.
+
 ## C001-CAP-01 — Query API and agent loop
 
 | ID | Reference behaviour | oxigent behaviour | Status | Source |

@@ -34,6 +34,10 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the report names the last commit of the prompts and tool descriptions,
+          # which a shallow checkout cannot see (C001-T-111; eval 48241406090 named the head).
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
