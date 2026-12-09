@@ -8,7 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the `o
 
 ## [Unreleased]
 
-C001-M-07 hardening, the planned `0.1.0-alpha.7`: the session-reading functions and the CLI's
+## [0.1.0-alpha.7] - 2026-12-09
+
+C001-M-07 pre-release (hardening): the session-reading functions and the CLI's
 session additions, Windows fixes for the console and the line reader, the NFR test suite, the
 crate documentation, and the parity checks against Claude Code and the TypeScript SDK. No crate is
 published (`publish = false`).

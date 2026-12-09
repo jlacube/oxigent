@@ -11,7 +11,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0-alpha.6"
+version = "0.1.0-alpha.7"
 edition = "2024"
 # MSRV: latest stable (1.100) minus 2 on 2026-11-29; floor 1.89 (C001-CON-17, C001-NFR-010).
 rust-version = "1.98"
@@ -20,11 +20,11 @@ repository = "https://github.com/jlacube/oxigent"
 publish = false
 
 [workspace.dependencies]
-oxigent-protocol = { path = "crates/oxigent-protocol", version = "0.1.0-alpha.6" }
-oxigent-model = { path = "crates/oxigent-model", version = "0.1.0-alpha.6" }
-oxigent-core = { path = "crates/oxigent-core", version = "0.1.0-alpha.6" }
-oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0-alpha.6" }
-oxigent = { path = "crates/oxigent", version = "0.1.0-alpha.6" }
+oxigent-protocol = { path = "crates/oxigent-protocol", version = "0.1.0-alpha.7" }
+oxigent-model = { path = "crates/oxigent-model", version = "0.1.0-alpha.7" }
+oxigent-core = { path = "crates/oxigent-core", version = "0.1.0-alpha.7" }
+oxigent-tools = { path = "crates/oxigent-tools", version = "0.1.0-alpha.7" }
+oxigent = { path = "crates/oxigent", version = "0.1.0-alpha.7" }
 oxigent-it = { path = "crates/oxigent-it" }
 
 # C001-T-006: the only dependencies of oxigent-protocol (C001-COMP-001, C001-CON-12).
