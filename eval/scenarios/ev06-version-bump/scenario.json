@@ -1,0 +1,15 @@
+{
+  "id": "ev06-version-bump",
+  "title": "Bump the version to 0.3.0 consistently",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Bump this crate's version from 0.2.4 to 0.3.0 consistently: in `Cargo.toml`, in `README.md`, and with a new top entry for 0.3.0 in `CHANGELOG.md`. Keep the older CHANGELOG entries as they are.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {"input": 100000, "output": 8000},
+    "oracle": {"input": 100000, "output": 8000}
+  },
+  "expected_tokens_measured": false
+}

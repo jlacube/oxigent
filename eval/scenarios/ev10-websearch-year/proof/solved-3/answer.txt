@@ -1,0 +1,1 @@
+Rust 1.0 was released on May 15, 2015.

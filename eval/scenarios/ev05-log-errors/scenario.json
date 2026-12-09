@@ -1,0 +1,16 @@
+{
+  "id": "ev05-log-errors",
+  "title": "Count the ERROR lines of the newest log into answer.txt",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "The `logs/` directory holds one log file per day, named by date. Count the lines with the level ERROR in the newest log and write that number to a new file `answer.txt` at the repository root.",
+  "check": "check.py",
+  "text_check": true,
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {"input": 100000, "output": 8000},
+    "oracle": {"input": 100000, "output": 8000}
+  },
+  "expected_tokens_measured": false
+}

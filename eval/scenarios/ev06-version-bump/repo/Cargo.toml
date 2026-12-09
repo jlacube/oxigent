@@ -1,0 +1,7 @@
+[package]
+name = "verbump"
+version = "0.2.4"
+edition = "2021"
+description = "Prints its own version."
+
+[dependencies]
