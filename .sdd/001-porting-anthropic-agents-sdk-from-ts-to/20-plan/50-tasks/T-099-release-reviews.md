@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: in-progress
 depends_on: [C001-T-052, C001-T-091, C001-T-092, C001-T-095, C001-T-096, C001-T-097, C001-T-098, C001-T-107, C001-T-108, C001-T-112, C001-T-115, C001-T-117, C001-T-139, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144]
 implements: [C001-REQ-0102, C001-REQ-0116, C001-REQ-0122, C001-REQ-0144, C001-REQ-0152, C001-REQ-0211, C001-REQ-0212, C001-REQ-0217, C001-REQ-0219, C001-REQ-0232, C001-REQ-0607, C001-REQ-1003, C001-REQ-1102]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01003, C001-TS-01031, C001-TS-01042, C001-TS-01086, C001-T
 components: [C001-COMP-001, C001-COMP-002, C001-COMP-009, C001-COMP-014, C001-COMP-015]
 risk_refs: [C001-RISK-001, C001-RISK-003, C001-RISK-004, C001-RISK-009, C001-RISK-018, C001-RISK-025, C001-RISK-028]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: null, completed_at: null, notes: "reviews by independent review agents; CHANGELOG and parity notes next" }
 ---
 
 # C001-T-099 — Release review records, CHANGELOG and parity notes

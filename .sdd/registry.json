@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-09T07:03:04Z",
+  "generated_at": "2026-12-09T07:10:47Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -36,7 +36,7 @@
           "total": 146,
           "done": 144,
           "blocked": 0,
-          "in_progress": 0
+          "in_progress": 1
         },
         "last_report": "2026-12-09T00:00:00Z"
       },
@@ -685,6 +685,16 @@
           "id": "D-065",
           "ref": "C001-T-109",
           "summary": "ev09 premise no longer holds: 60-test-plan.md §9 asks for the main heading of https://example.com ('Example Domain'), but the page (577 bytes, 2026-12-09) has no heading element, only <title>Example Domain; format run 1 (eval 48199613104) runtime declined to answer, oracle wrote the title",
+          "reporter": "impl",
+          "date": "2026-12-09",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
+        },
+        {
+          "id": "D-066",
+          "ref": "C001-T-072",
+          "summary": "C001-DOD-032 review (docs/reviews/C001-DOD-032.md): oxigent-core prompt/environment.rs:73 starts cmd /C ver (Windows) and sw_vers (macOS) at every session start with a plain std::process::Command, a start outside the three that DOD-032 allows (Bash tool, key helper, Windows session query) that bypasses the process runner (no CREATE_NO_WINDOW, job or kill-on-drop)",
           "reporter": "impl",
           "date": "2026-12-09",
           "status": "open",
