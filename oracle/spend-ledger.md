@@ -97,3 +97,9 @@ Corrections:
 | 2026-12-09 01:08 | eval | ev13-compaction-notes | oracle | claude-haiku-5-5 | 559222 | 11285 | 0.0145 |
 | 2026-12-09 01:08 | eval | ev14-compaction-docs | runtime | claude-haiku-5-5 | 91840 | 6090 | 0.0059 |
 | 2026-12-09 01:09 | eval | ev14-compaction-docs | oracle | claude-haiku-5-5 | 320764 | 5994 | 0.0086 |
+| 2026-12-09 01:45 | eval | ev09-webfetch-heading | runtime | claude-haiku-5-5 | 16587 | 1052 | 0.0011 |
+| 2026-12-09 01:45 | eval | ev09-webfetch-heading | oracle | claude-haiku-5-5 | 74151 | 424 | 0.0018 |
+| 2026-12-09 01:46 | eval | ev13-compaction-notes | runtime | claude-haiku-5-5 | 775178 | 11741 | 0.0549 |
+| 2026-12-09 01:47 | eval | ev13-compaction-notes | oracle | claude-haiku-5-5 | 191610 | 4506 | 0.1315 |
+| 2026-12-09 01:48 | eval | ev14-compaction-docs | runtime | claude-haiku-5-5 | 830455 | 16498 | 0.0766 |
+| 2026-12-09 01:49 | eval | ev14-compaction-docs | oracle | claude-haiku-5-5 | 459667 | 13409 | 0.1684 |
