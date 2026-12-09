@@ -8,8 +8,14 @@
   "settings": {},
   "allow_rules": [],
   "expected_tokens": {
-    "runtime": {"input": 100000, "output": 8000},
-    "oracle": {"input": 100000, "output": 8000}
+    "runtime": {
+      "input": 144803,
+      "output": 2095
+    },
+    "oracle": {
+      "input": 144803,
+      "output": 2095
+    }
   },
-  "expected_tokens_measured": false
+  "expected_tokens_measured": true
 }
