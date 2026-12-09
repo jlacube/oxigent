@@ -7,10 +7,18 @@
   "check": "check.py",
   "text_check": true,
   "settings": {},
-  "allow_rules": ["WebFetch(domain:example.com)"],
+  "allow_rules": [
+    "WebFetch(domain:example.com)"
+  ],
   "expected_tokens": {
-    "runtime": {"input": 100000, "output": 8000},
-    "oracle": {"input": 100000, "output": 8000}
+    "runtime": {
+      "input": 74012,
+      "output": 1153
+    },
+    "oracle": {
+      "input": 74012,
+      "output": 1153
+    }
   },
-  "expected_tokens_measured": false
+  "expected_tokens_measured": true
 }

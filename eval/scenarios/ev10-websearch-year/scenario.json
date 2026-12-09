@@ -7,10 +7,18 @@
   "check": "check.py",
   "text_check": true,
   "settings": {},
-  "allow_rules": ["WebSearch"],
+  "allow_rules": [
+    "WebSearch"
+  ],
   "expected_tokens": {
-    "runtime": {"input": 100000, "output": 8000},
-    "oracle": {"input": 100000, "output": 8000}
+    "runtime": {
+      "input": 75248,
+      "output": 1108
+    },
+    "oracle": {
+      "input": 75248,
+      "output": 1108
+    }
   },
-  "expected_tokens_measured": false
+  "expected_tokens_measured": true
 }
