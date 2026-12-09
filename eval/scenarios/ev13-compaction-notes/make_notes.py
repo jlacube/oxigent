@@ -143,7 +143,11 @@ def main() -> None:
     }
     for variant, (summary, compaction, newline) in proofs.items():
         base = HERE / "proof" / variant
-        write(base / "summary.txt", summary, newline)
+        # eval/** is LF in every checkout (.gitattributes), so CR LF is added when the variant is
+        # built, not stored.
+        write(base / "summary.txt", summary)
+        if newline == "\r\n":
+            write(base / "_apply.sh", "# This form has CR LF line endings.\nsed -i 's/$/\\r/' summary.txt\n")
         for side in ("runtime", "oracle"):
             write(base / f"_transcript.{side}.jsonl", transcript(side, compaction))
 
