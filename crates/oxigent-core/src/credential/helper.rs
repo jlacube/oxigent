@@ -140,7 +140,11 @@ impl KeyHelper {
                 if key.is_empty() {
                     Err(HelperFailure::Empty)
                 } else {
-                    Ok(Secret::from(key))
+                    let key = Secret::from(key);
+                    // The session's scrubber learns the key as soon as it is known (C001-T-018,
+                    // C001-NFR-003): the list was built before the helper ran.
+                    self.diagnostics.add_secret(key.clone());
+                    Ok(key)
                 }
             }
         }

@@ -64,6 +64,13 @@ published (`publish = false`).
   (D-061), and an `allow_large` Read is sized against the context left in the session (D-060)
   (C001-T-107).
 - The Bash tool's spill file is owner-only (D-053; C001-T-093).
+- URL user info no longer shows in library texts; it reads `***@` instead. This covers the
+  rejected base URL of ERR-CFG-016 (masked across the whole value, also in
+  `InvalidBaseUrl::url`), a connection failure that names the request URL (ERR-API-008), the
+  `<cause>` of WebFetch and WebSearch failures (ERR-TOOL-020), and `base_url` in the `Debug`
+  output of `Options`. Command and tool output in results is unchanged (C001-T-018, C001-NFR-003).
+- The key a key helper gives goes on the session's diagnostics scrubber list as soon as the
+  helper runs (C001-T-018, C001-NFR-003).
 
 ## [0.1.0-alpha.6] - 2026-12-06
 
