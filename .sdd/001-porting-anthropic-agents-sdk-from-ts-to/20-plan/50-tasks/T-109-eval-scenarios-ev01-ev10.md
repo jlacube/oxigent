@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: in-progress
+status: done
 depends_on: [C001-T-097]
 implements: [C001-NFR-016, C001-REQ-1102]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1103, C001-TC-100]
 components: [C001-COMP-015]
 risk_refs: [C001-RISK-008, C001-RISK-015]
 estimate: L
-report: { commit: null, completed_at: null, notes: "scenarios ev01-ev10 mock-only per cnd-0056; real-API format run after P-01's spend answer" }
+report: { commit: 06694b3, completed_at: 2026-12-09, notes: "ev01-ev10 built and self-tested from a fresh clone; format runs eval 48199613104 (ev01-ev08, ev10 green both sides) and 48207305689 (ev09 green both sides after D-065's title prompt); harness: selftest, check-selftest.sh, --runs, API-key guard" }
 ---
 
 # C001-T-109 — Evaluation scenario repositories and checks ev01 to ev10
