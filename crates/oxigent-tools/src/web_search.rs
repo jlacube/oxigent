@@ -192,8 +192,12 @@ impl WebSearchTool {
                 format!("The search request failed (HTTP {status}): {message}"),
                 Some(ToolErrorKind::NetworkFailure),
             ),
+            // A URL in the cause shows its user info as `***@` (ERR-TOOL-020; errors.md "URLs in
+            // texts", rule 2).
             other => output(
-                format!("The search request failed: {other:?}"),
+                oxigent_model::url_mask::mask_urls(&format!(
+                    "The search request failed: {other:?}"
+                )),
                 Some(ToolErrorKind::NetworkFailure),
             ),
         };

@@ -83,7 +83,10 @@ pub struct HttpSettings {
 impl fmt::Debug for HttpSettings {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("HttpSettings")
-            .field("base_url", &self.base_url.as_str())
+            .field(
+                "base_url",
+                &crate::url_mask::mask_urls(self.base_url.as_str()),
+            )
             .field("credential", &self.credential)
             .field("proxy", &self.proxy)
             .field("header_timeout", &self.header_timeout)
@@ -244,8 +247,9 @@ impl HttpModelClient {
         let response = match tokio::time::timeout(self.settings.header_timeout, send).await {
             Err(_) => return Err(ModelFailure::HeaderTimeout),
             Ok(Err(e)) => {
+                // The text names the request URL: its user info is masked (ERR-API-008).
                 return Err(ModelFailure::Connection {
-                    message: e.to_string(),
+                    message: crate::url_mask::mask_urls(&e.to_string()),
                 });
             }
             Ok(Ok(response)) => response,
@@ -365,7 +369,9 @@ fn event_stream(bytes: ByteStream, cancel: CancellationToken) -> EventStream {
                     }
                     Some(Err(e)) => {
                         state.ready.push_back(Err(ModelFailure::Connection {
-                            message: format!("the response stream broke off: {e}"),
+                            message: crate::url_mask::mask_urls(&format!(
+                                "the response stream broke off: {e}"
+                            )),
                         }));
                     }
                     None => {

@@ -19,4 +19,5 @@ pub mod seam;
 pub mod sse;
 pub mod table;
 pub mod tls;
+pub mod url_mask;
 pub mod usage;

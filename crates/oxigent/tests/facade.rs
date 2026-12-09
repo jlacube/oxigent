@@ -404,6 +404,23 @@ async fn ts_02002_the_key_is_absent_from_debug_output_of_the_options() {
     }
 }
 
+/// C001-NFR-003, C001-IF-001 §3 (C001-T-018, Q-dod017obs-01, cnd-0071): the Debug text of
+/// `Options` shows the base URL's user info as `***@` (errors.md "URLs in texts", rule 2).
+#[tokio::test]
+async fn options_debug_masks_the_user_info_of_the_base_url() {
+    let tmp = temp_dir("optdebug");
+    let options = Options::builder()
+        .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
+        .persist_session(false)
+        .cwd(&tmp)
+        .base_url("https://canary-user:canary-pass@gw.example/llm")
+        .build()
+        .expect("built");
+    let shown = format!("{options:?}");
+    assert!(!shown.contains("canary"), "{shown}");
+    assert!(shown.contains("https://***@gw.example/llm"), "{shown}");
+}
+
 #[tokio::test]
 async fn ts_02073_retry_policies_with_a_defect_are_rejected() {
     use std::time::Duration;
@@ -478,16 +495,44 @@ async fn ts_02074_retry_policies_at_the_edge_are_accepted() {
     }
 }
 
+/// Every `@` of `text` is part of `***@` (C001-TS-02076, C001-TS-02078; C001-NFR-003).
+fn at_only_masked(text: &str) -> bool {
+    text.matches('@').count() == text.matches("***@").count()
+}
+
+/// The ERR-CFG-016 checks of C001-TS-02076 and C001-TS-02078: the code, the shown value in the
+/// Display text, and `@` only as `***@` in the Display and Debug texts.
+fn assert_invalid_base_url(error: &oxigent::Error, shown: &str) {
+    assert_eq!(error.code(), "ERR-CFG-016");
+    let display = error.to_string();
+    let debug = format!("{error:?}");
+    assert!(display.contains(shown), "{shown}: {display}");
+    assert!(at_only_masked(&display), "{display}");
+    assert!(at_only_masked(&debug), "{debug}");
+}
+
 #[tokio::test]
 async fn ts_02076_base_url_options_that_are_rejected() {
     let api = MockApi::start().await.expect("mock api");
     let tmp = temp_dir("02076");
-    for url in [
-        "127.0.0.1:8080",
-        "/v1",
-        "ftp://gateway.local",
-        "file:///tmp/socket",
-        "http//missing-colon",
+    for (url, shown) in [
+        ("127.0.0.1:8080", "127.0.0.1:8080"),
+        ("/v1", "/v1"),
+        ("ftp://gateway.local", "ftp://gateway.local"),
+        ("file:///tmp/socket", "file:///tmp/socket"),
+        ("http//missing-colon", "http//missing-colon"),
+        ("ftp://u:p@gateway.local", "ftp://***@gateway.local"),
+        ("u:p@gateway.local:8080", "***@gateway.local:8080"),
+        (
+            "file://user:p@ss@host/tmp/socket",
+            "file://***@host/tmp/socket",
+        ),
+        ("http//u:p@gateway.local", "***@gateway.local"),
+        ("ftp://u:p w@gateway.local", "ftp://***@gateway.local"),
+        (
+            "u:p@gateway.local/v1?next=https://x",
+            "***@gateway.local/v1?next=https://x",
+        ),
     ] {
         let error = Options::builder()
             .storage_dir(std::env::temp_dir().join(format!("oxigent-store-{}", std::process::id())))
@@ -496,8 +541,7 @@ async fn ts_02076_base_url_options_that_are_rejected() {
             .base_url(url)
             .build()
             .expect_err(url);
-        assert_eq!(error.code(), "ERR-CFG-016");
-        assert!(error.to_string().contains(url), "{error}");
+        assert_invalid_base_url(&error, shown);
     }
     assert!(api.requests().is_empty());
 }
@@ -536,18 +580,29 @@ async fn ts_02078_an_invalid_anthropic_base_url_fails_the_start() {
             .build()
             .expect("built")
     };
-    let items: Vec<_> = query("Hi", options("gateway.local:8080")).collect().await;
-    assert_eq!(items.len(), 1);
-    let error = items[0].as_ref().expect_err("start error");
-    assert_eq!(error.code(), "ERR-CFG-016");
-    assert_eq!(option_of(error), "ANTHROPIC_BASE_URL");
-    assert!(error.to_string().contains("gateway.local:8080"));
-
-    let error = Client::connect(options("ftp://gateway.local"))
-        .await
-        .expect_err("start error");
-    assert_eq!(error.code(), "ERR-CFG-016");
-    assert!(error.to_string().contains("ftp://gateway.local"));
+    for (url, shown) in [
+        ("gateway.local:8080", "gateway.local:8080"),
+        ("u:p@gateway.local:8080", "***@gateway.local:8080"),
+    ] {
+        let items: Vec<_> = query("Hi", options(url)).collect().await;
+        assert_eq!(items.len(), 1);
+        let error = items[0].as_ref().expect_err("start error");
+        assert_eq!(option_of(error), "ANTHROPIC_BASE_URL");
+        assert_invalid_base_url(error, shown);
+    }
+    for (url, shown) in [
+        ("ftp://gateway.local", "ftp://gateway.local"),
+        ("ftp://u:p@gateway.local", "ftp://***@gateway.local"),
+        (
+            "u:p@gateway.local/v1?next=https://x",
+            "***@gateway.local/v1?next=https://x",
+        ),
+    ] {
+        let error = Client::connect(options(url))
+            .await
+            .expect_err("start error");
+        assert_invalid_base_url(&error, shown);
+    }
     assert!(api.requests().is_empty());
 }
 

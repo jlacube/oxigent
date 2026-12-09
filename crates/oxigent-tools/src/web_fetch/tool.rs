@@ -176,6 +176,9 @@ impl WebFetchTool {
             }
             Err(FetchError::Refused(kind, text)) => return Err(output(text, Some(kind))),
             Err(FetchError::Network(text)) => {
+                // A URL in the cause shows its user info as `***@` (ERR-TOOL-020; errors.md "URLs
+                // in texts", rule 2).
+                let text = oxigent_model::url_mask::mask_urls(&text);
                 let text = if text.starts_with("Fetch failed") {
                     text
                 } else {
@@ -224,7 +227,9 @@ impl WebFetchTool {
                 _ => String::new(),
             };
             output(
-                format!("The secondary request for the page failed{status}: {e:?}"),
+                oxigent_model::url_mask::mask_urls(&format!(
+                    "The secondary request for the page failed{status}: {e:?}"
+                )),
                 Some(ToolErrorKind::NetworkFailure),
             )
         };

@@ -30,7 +30,8 @@ pub const VARIABLE: &str = "ANTHROPIC_BASE_URL";
 pub struct InvalidBaseUrl {
     /// `base_url` or `ANTHROPIC_BASE_URL`.
     pub option: String,
-    /// The rejected URL.
+    /// The rejected URL, its user info masked value-wide as `***@` (errors.md "URLs in texts",
+    /// rule 1; C001-NFR-003).
     pub url: String,
 }
 
@@ -59,7 +60,7 @@ impl std::error::Error for InvalidBaseUrl {}
 pub fn validate(option: &str, value: &str) -> Result<Url, InvalidBaseUrl> {
     let invalid = || InvalidBaseUrl {
         option: option.to_owned(),
-        url: value.to_owned(),
+        url: crate::url_mask::mask_value(value),
     };
     if !is_absolute_http_url(value) {
         return Err(invalid());
@@ -130,6 +131,15 @@ mod tests {
             assert_eq!(error.option, OPTION);
             assert!(error.to_string().contains(url));
             assert_eq!(InvalidBaseUrl::CODE, "ERR-CFG-016");
+        }
+        for (url, shown) in [
+            ("ftp://u:p@gateway.local", "ftp://***@gateway.local"),
+            ("u:p@gateway.local:8080", "***@gateway.local:8080"),
+            ("http//u:p@gateway.local", "***@gateway.local"),
+        ] {
+            let error = validate(OPTION, url).expect_err(url);
+            assert_eq!(error.url, shown);
+            assert!(!format!("{error} {error:?}").contains("u:p"), "{error:?}");
         }
     }
 
