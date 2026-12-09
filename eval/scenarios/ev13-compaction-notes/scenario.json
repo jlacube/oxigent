@@ -6,7 +6,10 @@
   "prompt": "The `notes/` directory holds 30 files. Each file mentions several codes, but its text says which single code is the one that matters. Collect that code from every file into a new file `summary.txt`, one per line.",
   "check": "check.py",
   "settings": {
-    "autoCompactWindow": 100000
+    "autoCompactWindow": 100000,
+    "permissions": {
+      "deny": ["Bash", "Grep"]
+    }
   },
   "allow_rules": [],
   "expected_tokens": {
