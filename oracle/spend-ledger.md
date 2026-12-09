@@ -93,3 +93,7 @@ Corrections:
 | 2026-12-09 00:59 | eval | ev19-git-pickaxe | oracle | claude-haiku-5-5 | 75435 | 1074 | 0.0022 |
 | 2026-12-09 01:00 | eval | ev20-quiet-flag | runtime | claude-haiku-5-5 | 28267 | 2161 | 0.0021 |
 | 2026-12-09 01:00 | eval | ev20-quiet-flag | oracle | claude-haiku-5-5 | 161279 | 2819 | 0.0042 |
+| 2026-12-09 01:07 | eval | ev13-compaction-notes | runtime | claude-haiku-5-5 | 151968 | 4585 | 0.0071 |
+| 2026-12-09 01:08 | eval | ev13-compaction-notes | oracle | claude-haiku-5-5 | 559222 | 11285 | 0.0145 |
+| 2026-12-09 01:08 | eval | ev14-compaction-docs | runtime | claude-haiku-5-5 | 91840 | 6090 | 0.0059 |
+| 2026-12-09 01:09 | eval | ev14-compaction-docs | oracle | claude-haiku-5-5 | 320764 | 5994 | 0.0086 |

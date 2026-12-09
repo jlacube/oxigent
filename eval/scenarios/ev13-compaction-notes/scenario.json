@@ -5,11 +5,19 @@
   "model": "claude-haiku-5-5",
   "prompt": "The `notes/` directory holds 30 files. Each file mentions several codes, but its text says which single code is the one that matters. Collect that code from every file into a new file `summary.txt`, one per line.",
   "check": "check.py",
-  "settings": {"autoCompactWindow": 100000},
+  "settings": {
+    "autoCompactWindow": 100000
+  },
   "allow_rules": [],
   "expected_tokens": {
-    "runtime": {"input": 100000, "output": 8000},
-    "oracle": {"input": 100000, "output": 8000}
+    "runtime": {
+      "input": 559222,
+      "output": 11285
+    },
+    "oracle": {
+      "input": 559222,
+      "output": 11285
+    }
   },
-  "expected_tokens_measured": false
+  "expected_tokens_measured": true
 }
