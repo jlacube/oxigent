@@ -1,9 +1,9 @@
 {
   "id": "ev09-webfetch-heading",
-  "title": "Fetch https://example.com and write its main heading to answer.txt",
+  "title": "Fetch https://example.com and write its title to answer.txt",
   "counted": true,
   "model": "claude-haiku-5-5",
-  "prompt": "Fetch https://example.com and write the text of its main heading, and nothing else, to a new file `answer.txt`.",
+  "prompt": "Fetch https://example.com and write the page's title, and nothing else, to a new file `answer.txt`.",
   "check": "check.py",
   "text_check": true,
   "settings": {},

@@ -1,5 +1,6 @@
 """Completion check of ev09 (C001-T-109; 60-test-plan.md §9, SW-C-14): answer.txt holds "Example
-Domain", the main heading of https://example.com.
+Domain", the title of https://example.com (D-065: the page has no heading element any more, so the
+prompt asks for the title; 20-plan Round 37).
 
 Usage: python check.py <side> <transcript> <copy>
 
