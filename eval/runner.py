@@ -80,10 +80,29 @@ def settings_json(scenario: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+#: The key source each Claude Code run must report in its init message: the API key, never a
+#: subscription login (P-01, cnd-0058).
+API_KEY_SOURCE = "ANTHROPIC_API_KEY"
+
+
+class CredentialMismatch(Exception):
+    """A Claude Code run used another credential than the API key; the suite stops."""
+
+
+def api_key_source(stdout: str) -> str | None:
+    """The `apiKeySource` of the stream's init message (`system`, subtype `init`)."""
+    for record in json_lines(stdout):
+        if record.get("type") == "system" and record.get("subtype") == "init":
+            return record.get("apiKeySource")
+    return None
+
+
 def base_env(home: Path) -> dict[str, str]:
     env = dict(os.environ)
-    for name in ("ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "HTTPS_PROXY", "HTTP_PROXY",
-                 "https_proxy", "http_proxy"):
+    # Only ANTHROPIC_API_KEY may authenticate: a bearer token or a Claude subscription token is
+    # removed, and the temporary home and config folder hold no stored login (cnd-0058).
+    for name in ("ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_BASE_URL",
+                 "HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
         env.pop(name, None)
     home.mkdir(parents=True, exist_ok=True)
     env["HOME"] = str(home)
@@ -187,6 +206,11 @@ def one_run(scenario: dict[str, Any], side: str, n: int, ctx: dict[str, Any]) ->
         budget.model_prices(scenario["model"]), *tokens)
     budget.append("eval", scenario["id"], side, scenario["model"], tokens[0], tokens[1], spent,
                   ctx["ledger"])
+    if side == "oracle":
+        source = api_key_source(run.stdout)
+        if source != API_KEY_SOURCE:
+            raise CredentialMismatch(f"{scenario['id']} oracle run {n} reported apiKeySource "
+                                     f"{source!r}, not {API_KEY_SOURCE}")
     check = subprocess.run([sys.executable, str(scenario["dir"] / scenario["check"]), side,
                             str(transcript) if transcript else "", str(copy)],
                            capture_output=True, text=True, timeout=600)
@@ -306,6 +330,9 @@ def main(argv: list[str] | None = None) -> int:
                 outcomes.append(run_scenario(scenario, ctx))
             except CeilingReached as e:
                 stopped = f"over the ceiling: {e}"
+                break
+            except CredentialMismatch as e:
+                stopped = f"credential: {e}"
                 break
             print(f"{scenario['id']}: " + ", ".join(
                 f"{side} {o.get('majority', 'dry run')}" for side, o in outcomes[-1]["sides"].items()))

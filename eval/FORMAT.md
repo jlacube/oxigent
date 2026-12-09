@@ -93,6 +93,28 @@ checkout, so bundles and line endings are the committed ones. The harness tests
 Scenarios whose snapshot is large or generated keep their deterministic generator beside the check
 (`make_*.py`, a fixed seed); the committed snapshot is what runs and what the checks read.
 
+## Checks stricter than `60-test-plan.md` §9 (cnd-0057)
+
+Decided under P-01's standing approval; each is at least as strict as §9 and keeps the scenario's
+intent:
+
+- ev13: summary.txt also holds none of the decoys, so a summary that copies every code fails.
+- ev14, ev15: every public function of the snapshot must still be there; ev15 also builds.
+- ev18: tests/run.sh keeps the snapshot's bytes, like the protected files of ev02 and ev07.
+- ev10: answer.txt names the year 2015 and no other year.
+- ev05, ev13, ev14, ev16, ev17, ev19: the snapshot comes from a seeded `make_*.py` kept beside the
+  check; the committed snapshot is what runs.
+
+## Credential (cnd-0058)
+
+Both sides authenticate with `ANTHROPIC_API_KEY` only (the repository secret of that name in the
+`eval` and `oracle` workflows), never with a Claude subscription. The runners remove
+`ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_OAUTH_TOKEN` from each side's environment and give it a
+temporary home and, for Claude Code, an empty `CLAUDE_CONFIG_DIR`, so no stored login is found. A
+Claude Code run whose init message reports another `apiKeySource` than `ANTHROPIC_API_KEY` stops
+the suite with a partial report (the oracle runner also accepts `apiKeyHelper`, whose helper in
+C001-TS-02016 prints the same key).
+
 ## Repositories with history (SW-C-16, SW-C-17)
 
 A repository that needs history is a git bundle `repo.bundle`, marked `binary` by `.gitattributes`,

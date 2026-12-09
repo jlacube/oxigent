@@ -58,6 +58,11 @@ class CeilingReached(Exception):
     pass
 
 
+#: The key sources a Claude Code run may report: the API key, or the key helper of C001-TS-02016,
+#: which prints the same key. A subscription login is never one (cnd-0058).
+ORACLE_KEY_SOURCES = ("ANTHROPIC_API_KEY", "apiKeyHelper")
+
+
 class HarnessFailure(Exception):
     """A model request forwarded without the cap or with `thinking` (CR-93): the run stops and
     records no outcome; the fault is fixed and the driver runs again."""
@@ -189,7 +194,9 @@ def side_env(driver: dict[str, Any], base_url: str, home: Path) -> dict[str, str
         env["ORACLE_HELPER_KEY"] = os.environ.get("ANTHROPIC_API_KEY", "")
     for name in driver["env_remove"]:
         env.pop(name, None)
-    for name in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
+    # A Claude subscription token never reaches either side (cnd-0058).
+    for name in ("CLAUDE_CODE_OAUTH_TOKEN", "HTTPS_PROXY", "HTTP_PROXY", "https_proxy",
+                 "http_proxy"):
         env.pop(name, None)
     home.mkdir(parents=True, exist_ok=True)
     env["HOME"] = str(home)
@@ -387,6 +394,14 @@ def dispatch_side(side: str, driver: dict[str, Any], ctx: dict[str, Any], attemp
     if driver["gateway"] == "forward":
         budget.append("oracle", driver["scenario"], side, driver["model"], tokens[0], tokens[1],
                       spent, ctx["ledger"])
+        # Claude Code must authenticate with the API key (or a key helper that prints it), never a
+        # subscription login (P-01, cnd-0058); the init message reports the source.
+        if side == "oracle":
+            source = next((m.get("apiKeySource") for m in msgs if m.get("type") == "system"
+                           and m.get("subtype") == "init"), None)
+            if source not in ORACLE_KEY_SOURCES:
+                raise HarnessFailure(f"{driver['scenario']} oracle reported apiKeySource "
+                                     f"{source!r}, not the API key")
     return msgs, tokens, spent, records, record, collected
 
 

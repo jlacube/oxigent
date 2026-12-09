@@ -65,6 +65,30 @@ class ProofTest(unittest.TestCase):
             self.assertEqual(list(transcripts), ["oracle"])
 
 
+class CredentialTest(unittest.TestCase):
+    """Both sides use the API key, never a Claude subscription (cnd-0058)."""
+
+    def test_no_bearer_or_subscription_token_reaches_a_side(self) -> None:
+        import os
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {
+                "ANTHROPIC_AUTH_TOKEN": "x", "CLAUDE_CODE_OAUTH_TOKEN": "y",
+                "ANTHROPIC_API_KEY": "k"}):
+            env = runner.base_env(Path(tmp) / "home")
+        self.assertNotIn("ANTHROPIC_AUTH_TOKEN", env)
+        self.assertNotIn("CLAUDE_CODE_OAUTH_TOKEN", env)
+        self.assertEqual(env["ANTHROPIC_API_KEY"], "k")
+
+    def test_the_key_source_comes_from_the_init_message(self) -> None:
+        stream = ('{"type":"system","subtype":"init","apiKeySource":"ANTHROPIC_API_KEY"}\n'
+                  '{"type":"result"}\n')
+        self.assertEqual(runner.api_key_source(stream), "ANTHROPIC_API_KEY")
+        self.assertEqual(runner.api_key_source('{"type":"system","subtype":"init",'
+                                               '"apiKeySource":"none"}'), "none")
+        self.assertIsNone(runner.api_key_source("not json"))
+
+
 class MajorityTest(unittest.TestCase):
     def test_two_of_three(self) -> None:
         self.assertTrue(runner.majority([True, False, True]))
@@ -100,13 +124,12 @@ class CeilingTest(unittest.TestCase):
         """C001-T-109 and C001-T-110 step 4: --runs 1 estimates 2 runs, one per side."""
         with tempfile.TemporaryDirectory() as tmp:
             ledger = Path(tmp) / "ledger.md"
-            before = set(runner.REPORTS.glob("eval-dry-run-*.json")) \
-                if runner.REPORTS.is_dir() else set()
             code = runner.main(["--dry-run", "--runs", "1", "--ledger", str(ledger),
                                 "ev00-selftest"])
             self.assertEqual(code, 0)
-            new = [p for p in runner.REPORTS.glob("eval-dry-run-*.json") if p not in before]
-            report = json.loads(max(new).read_text(encoding="utf-8"))
+            # The newest report: two dry runs in one second share a file name.
+            newest = max(runner.REPORTS.glob("eval-dry-run-*.json"), key=lambda p: p.stat().st_mtime)
+            report = json.loads(newest.read_text(encoding="utf-8"))
             self.assertEqual(report["runs_per_side"], 1)
             sides = report["outcomes"][0]["sides"]
             self.assertEqual([len(s["runs"]) for s in sides.values()], [1, 1])
