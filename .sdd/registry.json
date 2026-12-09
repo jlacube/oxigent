@@ -1,6 +1,6 @@
 {
   "sdd_version": 1,
-  "generated_at": "2026-12-09T00:41:23Z",
+  "generated_at": "2026-12-09T01:05:43Z",
   "changes": [
     {
       "id": "CHG-001",
@@ -680,6 +680,16 @@
           "status": "closed",
           "resolution": "Test timing fault in store_two_concurrent_writers_end_with_one_complete_file (the reader could finish before either writer created the file). Fixed under C001-T-031 in c32a32a (standing approval, cnd-0049): the reader runs until both writers end, reads once more, and needs at least one successful read. Evidence: d057-count 48100656645 / 1 on 949836f, 10/10 green (impl-0057).",
           "closed_at": "2026-12-08"
+        },
+        {
+          "id": "D-065",
+          "ref": "C001-T-109",
+          "summary": "ev09 premise no longer holds: 60-test-plan.md §9 asks for the main heading of https://example.com ('Example Domain'), but the page (577 bytes, 2026-12-09) has no heading element, only <title>Example Domain; format run 1 (eval 48199613104) runtime declined to answer, oracle wrote the title",
+          "reporter": "impl",
+          "date": "2026-12-09",
+          "status": "open",
+          "resolution": null,
+          "closed_at": null
         }
       ],
       "waivers": []
