@@ -436,7 +436,7 @@ fn non_utf8_arguments_on_unix() {
 #[test]
 fn help_text_matches_the_synopsis_of_c001_if_004() {
     let spec = include_str!(
-        "../../../.sdd/001-porting-anthropic-agents-sdk-from-ts-to/10-spec/50-interfaces/oxigent-cli.md"
+        "../../../.sdd/_archive/001-porting-anthropic-agents-sdk-from-ts-to/10-spec/50-interfaces/oxigent-cli.md"
     );
     let start =
         spec.find("## Synopsis\n```text\n").expect("synopsis") + "## Synopsis\n```text\n".len();
