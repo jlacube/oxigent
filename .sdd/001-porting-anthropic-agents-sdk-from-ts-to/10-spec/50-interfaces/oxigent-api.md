@@ -119,7 +119,8 @@ pub enum ImageMediaType { Png, Jpeg, Gif, Webp }
 
 ## §3 Options and builder
 ```rust
-/// Validated options. `Debug` redacts secrets and `env` values (C001-INV-13).
+/// Validated options. `Debug` redacts secrets and `env` values and shows `base_url` with its
+/// user info as `***@` (errors.md "URLs in texts"; C001-INV-13).
 #[derive(Clone)]
 pub struct Options { inner: Private }
 
@@ -213,6 +214,7 @@ impl OptionsBuilder {
 | budget not finite or ≤ 0 | ERR-CFG-002 | C001-REQ-0135 |
 | budget set and no price for the model or a fallback model | ERR-CFG-003 | C001-REQ-0136 |
 | `cwd` or an added directory missing or not a directory; relative added directories resolved against `cwd` first | ERR-CFG-004 | C001-REQ-0147, C001-REQ-0149 |
+| `cwd` unset and the process's current directory cannot be read (`std::env::current_dir` fails, for example after the directory was removed on Linux): `option` `"cwd"`, `DirectoryNotFound` with `path` `.`, so the message is `cwd: . does not exist or is not a directory`; a current directory that can be read but names no directory gives the row above with the path read | ERR-CFG-004 | C001-REQ-0147, C001-REQ-0148 |
 | fallback equals the model or another fallback after alias resolution | ERR-CFG-005 | C001-REQ-0213 |
 | custom tool name not matching `^[a-zA-Z0-9_-]{1,64}$`, duplicate, or a built-in name | ERR-CFG-006 to ERR-CFG-008 | C001-REQ-0302 |
 | custom tool input schema invalid (C001-IF-012 §2) | ERR-CFG-009 | C001-REQ-0303 |
@@ -622,6 +624,86 @@ resume (C001-REQ-1105, C001-REQ-1106).
 - Additional directories come from the resuming query (C001-REQ-0916). Relative ones were resolved
   against the `cwd` option at `build()` and stay as resolved.
 
+**Reading sessions without opening them** (Q-clilist-01 and Q-clireplay-01, answered by P-01 in
+Round 48 of the 10-spec questions log; the CLI app's C001-REQ-1254 to C001-REQ-1256,
+C001-REQ-1258 to C001-REQ-1261, C001-REQ-1263 to C001-REQ-1267 and C001-REQ-1270 rest on them).
+The CLI app
+lists sessions and shows the last exchanges of a resumed session through these two functions,
+because it is built on this API only (C001-DEC-004, C001-NFR-013) and the transcript format
+belongs to the session store (C001-IF-009). The listing and exchange rules are in C001-IF-010 §4.
+
+`list_sessions` and `recent_exchanges` are public SDK functions for every application, not only
+for the CLI app (Q-sessionhelpers-01, "Add the two SDK functions", answered by P-01 in Round 50
+of the 10-spec questions log). They bring forward part of the session helpers that C001-DEC-005
+defers (F-20 row): `list_sessions` stands for `listSessions`, and `recent_exchanges` for the part
+of `getSessionMessages` that the resume display needs. The other helpers stay deferred: the full
+`getSessionMessages`, rename, tag, delete, archive and `SessionStore` (C001-CAP-09 parity notes).
+Their SDK-level requirements are those of C001-CAP-09: `list_sessions` C001-REQ-0931 to
+C001-REQ-0934; `recent_exchanges` C001-REQ-0935, C001-REQ-0937 to C001-REQ-0939; both functions
+C001-REQ-0936 and C001-REQ-0940 to C001-REQ-0944.
+
+```rust
+use std::time::SystemTime;
+
+/// The sessions of the primary working directory, newest first (C001-IF-010 §4 "Listing").
+/// Reads only: creates no file or directory, takes or tests no lock, sends no model request and
+/// needs no credential. An unreadable transcript is left out with the warning diagnostic
+/// `session.transcript_unreadable` (ERR-DIAG-016). Uses the `cwd`, `storage_dir`, `diagnostics`
+/// and `diagnostics_level` options; every other option is ignored.
+pub async fn list_sessions(options: &Options) -> Result<Vec<SessionSummary>, Error> { unimplemented!() }
+
+/// The last `limit` exchanges of the session's transcript, oldest first; all of them when there
+/// are fewer, none when `limit` is 0 (C001-IF-010 §4 "Exchanges"). Reads only, like
+/// `list_sessions`; uses the `cwd` option for the search order and the `storage_dir` option.
+pub async fn recent_exchanges(options: &Options, session_id: &SessionId, limit: usize) -> Result<Vec<Exchange>, Error> { unimplemented!() }
+
+/// One entry of `list_sessions`.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct SessionSummary {
+    pub session_id: SessionId,
+    /// Modification time of the transcript file.
+    pub modified: SystemTime,
+    /// Number of exchanges.
+    pub turns: u64,
+    /// Whole prompt of the first exchange; empty when the transcript holds no exchange.
+    pub first_prompt: String,
+}
+
+/// One exchange of a transcript: a user prompt, the tool calls and the final reply text recorded
+/// after it and before the next user prompt.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Exchange {
+    /// Text of the prompt record that starts the exchange.
+    pub prompt: String,
+    /// Each tool call of the exchange's responses, in order.
+    pub tool_calls: Vec<RecordedToolCall>,
+    /// Text of the exchange's last response; `None` when it has no text or there is no response.
+    pub reply: Option<String>,
+}
+
+/// A tool call as a transcript records it.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct RecordedToolCall {
+    pub name: String,
+    pub input: serde_json::Value,
+}
+```
+
+| Condition | Error, code | Function | Spec |
+|---|---|---|---|
+| the working directory captured at `build()` no longer exists or is not a directory | `Error::Config` with `option` `"cwd"`, `DirectoryNotFound`, ERR-CFG-004 | both | C001-REQ-0944 |
+| no `storage_dir` option and no home directory | `Error::Storage`, ERR-STO-001 | both | C001-REQ-0943 |
+| `session_id` has no transcript in any project | `Error::SessionNotFound`, ERR-SES-001 | `recent_exchanges` | C001-REQ-0938 |
+| the transcript cannot be read, or holds an invalid line other than a cut last line or a record of an unknown kind (C001-IF-009) | `Error::TranscriptUnreadable`, ERR-SES-004 | `recent_exchanges`; `list_sessions` instead leaves such a transcript out and emits the warning diagnostic ERR-DIAG-016 | C001-REQ-0939; C001-REQ-0933 |
+
+Neither function runs the session-start checks of §3 beyond these: no credential, base URL or
+proxy value check, no settings load, no trust decision, no root check for `bypassPermissions`
+(C001-REQ-0942), and no session lock (C001-REQ-0941). A storage directory, project directory or
+`sessions/` directory that does not exist gives an empty list, not an error (C001-REQ-0934).
+
 ## §11 Environment of tool subprocesses
 Effective `env` entries: `env` settings key overlaid by `env(name, value)` entries;
 `env_unset(name)` removes the variable; `empty_base_env(true)` drops the inherited environment
@@ -679,7 +761,9 @@ impl DiagnosticSink for TracingSink {
     fn record(&self, diagnostic: &Diagnostic) { unimplemented!() }
 }
 ```
-Default level: `Warning`. Records hold no secret (C001-INV-13). Codes: [errors.md](errors.md) §5.
+Default level: `Warning`. Records hold no secret (C001-INV-13). A URL in a record's message shows
+its user info as `***@` ([errors.md](errors.md), "URLs in texts"; Q-dod017obs-01). Codes:
+[errors.md](errors.md) §5.
 
 ## §13 Errors
 ```rust
@@ -746,6 +830,8 @@ pub enum ConfigErrorKind {
     ConflictingSessionOptions,
     ForkWithoutSession,
     CompactionThresholdTooLow { value: u64 },
+    /// ERR-CFG-016: `url` holds the rejected value masked value-wide, its user info shown as
+    /// `***@` (errors.md "URLs in texts", rule 1; Q-dod017obs-01); the value as set is never stored.
     InvalidBaseUrl { url: String },
     UnsupportedPermissionMode { mode: String },
     InvalidRetryPolicy { reason: String },
@@ -770,7 +856,9 @@ pub enum InvalidInputKind {
 }
 ```
 Error text names options, models, tools, paths and session IDs, never secret values
-(C001-NFR-003).
+(C001-NFR-003). A URL in it, inserted by the runtime or carried by a library error text that the
+runtime inserts, shows its user info as `***@` ([errors.md](errors.md), "URLs in texts";
+Q-dod017obs-01).
 
 **Scope of the one error enum** (C001-REQ-0144; Q-errscope-01, answered by P-01 in Round 17 of
 the 10-spec questions log; defect D-003). Every public function and method defined in the
@@ -787,14 +875,15 @@ IDs as text (`resume`, §3), and an ID that is not a UUID is `Error::SessionNotF
 ## §14 Interrupt, cancel, close and drop
 | Action | Running request and tools | Result message | Stream end | Session after |
 |---|---|---|---|---|
-| `Client::interrupt` | stopped; process trees killed; handlers signalled | yes, `error_during_execution`, `aborted_streaming` or `aborted_tools` | continues | open; queued messages start a new turn (C001-REQ-0113) |
+| `Client::interrupt` | stopped; process trees killed, the tree of a key-helper run in progress included (C001-REQ-0243); handlers signalled | yes, `error_during_execution`, `aborted_streaming` or `aborted_tools` (C001-REQ-0137); `turn_setup_failed` when it ends a key-helper run started before the turn's first model request, which then sends no request and keeps the turn's user message out of the history and the transcript (C001-REQ-0145), and `aborted_streaming` when it ends a key-helper rerun after HTTP 401 or 403 (C001-REQ-0208, C001-REQ-0243) | continues | open; queued messages start a new turn (C001-REQ-0113) |
 | `Client::close` | running turn interrupted | yes, for the running turn | after the last message, no error item | closed |
 | `Client::close` again, or after cancel or drop of the stream | — | no further message | unchanged | unchanged; `Ok(())` once the stream has ended (C001-REQ-0154) |
-| `cancel()` (`Query`, `Client`, `CancelHandle`) | stopped | no | `Err(Error::Cancelled)` as last item | closed |
+| `cancel()` (`Query`, `Client`, `CancelHandle`) | stopped; a key-helper run in progress stopped too, its process tree terminated (C001-REQ-0243) | no | `Err(Error::Cancelled)` as last item (C001-REQ-0140) | closed |
 | drop of `MessageStream`, `Query`, or of every `Client` clone | stopped | no | — | closed |
 | `send` or `interrupt` after close or cancel | — | — | — | `Err(Error::SessionClosed)` (C001-REQ-0143) |
 
-Latency bound: C001-NFR-002 (threshold per Q-nfr-01).
+Latency bound: C001-NFR-002 (threshold per Q-nfr-01), for Bash commands; a key-helper run has
+none (C001-REQ-0243).
 
 ## §15 Defaults
 | Option | Default | Source |

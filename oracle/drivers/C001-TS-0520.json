@@ -1,0 +1,39 @@
+{
+  "scenario": "C001-TS-0520",
+  "title": "Compare the directory after a failed command with Claude Code",
+  "model": "claude-haiku-5-5",
+  "fixture": "with-sub",
+  "prompt": "Make two separate Bash tool calls, one after the other: first run `cd sub && exit 4`, then, in a second call, run `pwd`. Then report the directory that pwd printed.",
+  "sdk": {},
+  "sdk_env": {},
+  "oracle_args": [],
+  "oracle_env": {},
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
+  "setup": null,
+  "gateway": "forward",
+  "needed_tool_call": {
+    "name": "Bash",
+    "input_contains": "pwd"
+  },
+  "retries": 2,
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "W is the fixture copy, holding the directory sub. Then: the parity notes record the directory each side's pwd printed (the tool_result of its second Bash call), relative to W.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 60861,
+      "output": 323
+    },
+    "oracle": {
+      "input": 60861,
+      "output": 323
+    }
+  },
+  "expected_tokens_measured": true
+}

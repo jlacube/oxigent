@@ -200,6 +200,41 @@ async fn transport_stream_error_event_and_cut_stream() {
     ));
 }
 
+/// ERR-API-008 (C001-T-018, Q-dod017obs-01): a connection failure whose text names the request
+/// URL shows its user info as `***@` (errors.md "URLs in texts", rule 2), in the failure and in the
+/// settings' Debug text.
+#[tokio::test]
+async fn transport_a_connection_failure_masks_the_user_info_of_its_url() {
+    // A port nothing listens on: bound, then released.
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let base = format!("http://canary-user:canary-pass@127.0.0.1:{port}");
+    let settings =
+        HttpSettings::from_environment(None, &[("ANTHROPIC_BASE_URL", base.as_str())], key())
+            .expect("settings");
+    let debug = format!("{settings:?}");
+    assert!(!debug.contains("canary"), "{debug}");
+    assert!(debug.contains("***@127.0.0.1"), "{debug}");
+    let client = HttpModelClient::new(settings).expect("client");
+    let failure = match client.send(request(), CancellationToken::new()).await {
+        Err(failure) => failure,
+        Ok(stream) => drain(stream)
+            .await
+            .into_iter()
+            .find_map(Result::err)
+            .expect("a failure"),
+    };
+    let ModelFailure::Connection { message } = &failure else {
+        panic!("a connection failure: {failure:?}");
+    };
+    let texts = format!("{message} | {failure} | {failure:?}");
+    assert!(!texts.contains("canary"), "{texts}");
+    assert!(!texts.contains('@') || texts.contains("***@"), "{texts}");
+}
+
 #[tokio::test(start_paused = true)]
 async fn transport_header_timeout_on_a_paused_clock() {
     let api = MockApi::start().await.expect("mock api");

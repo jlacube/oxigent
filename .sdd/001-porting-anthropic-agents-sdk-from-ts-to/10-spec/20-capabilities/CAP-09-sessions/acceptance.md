@@ -22,14 +22,44 @@ check it (C001-TS-0922) means the file `<name>` in the test's own temporary dire
 forward slashes in the command: under Git Bash on Windows `/tmp` is `%TEMP%`, not a directory the
 test controls, so the test does not use the literal `/tmp`.
 
+Scenarios of the functions that read sessions without opening them, `list_sessions` and
+`recent_exchanges` (C001-TS-0949 to C001-TS-0977), add these conventions:
+
+- `/home/u`, `/work/proj`, `/work/a`, `/work/b`, `/work/other` and `/work/gone` are directories
+  that the test creates under its own temporary directory, as for `/tmp` above. A path in a step
+  means the canonical absolute path of that directory (C001-IF-010 §3): on macOS it lies under
+  `/private/var`, on Windows it holds no 8.3 short name.
+- The function is called with options whose `cwd` option is `/work/proj`, unless the scenario
+  names another directory, and whose storage-directory option names `/home/u/.oxigent`. No
+  scenario sets or removes an environment variable of the test process; a scenario that needs
+  another environment runs the call in a child process and says so. A query that a scenario runs
+  uses the same `cwd` and storage-directory options.
+- "The test writes the transcript of S1 for `<dir>`" means that the test writes a file of
+  C001-IF-009 records named `<ID of S1>.jsonl`, whose first line is a complete `session_start`
+  record, into the `sessions/` directory of the project directory of `<dir>` (C001-IF-010 §3,
+  §4), and creates the missing directories with `project.json`. "With `<n>` exchanges P1/R1 to
+  P`<n>`/R`<n>`" means that exchange `<k>` is a `message` record of origin `prompt` with the text
+  "P`<k>`" followed by a `message` record of origin `response` with the text "R`<k>`". "With the
+  modification time `<t>`" means that the test sets the file's modification time to `<t>`, a whole
+  second, after the last write. S1, S2, SA, SB … have distinct lowercase UUIDs; "the ID of S1" is
+  that UUID.
+- A **recording diagnostics sink** is a diagnostics sink set in the options that records every
+  diagnostic it receives; the diagnostics level is the default one.
+- A step "with mode 0000" sets that file or directory mode on Linux and macOS, with the test not
+  run as root, and the test restores the mode before it removes its temporary directory.
+
 Tags: `@oracle` = needs the opt-in Claude Code oracle (C001-DEC-003), is not part of the default CI
 run, and the parity notes (DOD-G-07) record any difference from Claude Code 2.1.332. `@unit` =
 the scenario runs as a unit test of the internal function it names, because no end-to-end run
 reaches the behaviour (the note below the scenario says why), as in C001-CAP-02 and C001-CAP-06.
+`@unix` = the examples run in the Linux and macOS jobs only, because they need a file mode.
+`@linux` = the scenario runs in the Linux job only, because it watches file opens with inotify
+(C001-TS-0977).
 Answers
-applied: Q-resumecwd-01 (C001-TS-0940 to C001-TS-0945; confirmed by P-01 in Q-assumptions-01) and
-Q-resumestorage-01 (C001-TS-0946; answered by P-01 in Round 28), so no scenario rests on an
-assumption.
+applied: Q-resumecwd-01 (C001-TS-0940 to C001-TS-0945; confirmed by P-01 in Q-assumptions-01),
+Q-resumestorage-01 (C001-TS-0946; answered by P-01 in Round 28) and Q-sessionhelpers-01, with the
+content of Q-clilist-01 and Q-clireplay-01 (C001-TS-0949 to C001-TS-0977; questions-log Rounds 48
+and 50), so no scenario rests on an assumption.
 
 ## C001-REQ-0901
 
@@ -632,6 +662,483 @@ Scenario Outline: C001-TS-0935 — Spill directory removed at every end
     | the application closing the Client     |
 ```
 
+## C001-REQ-0931
+
+#### C001-AC-0931.1 — `list_sessions` returns one entry per transcript of the primary working directory, latest modification time first, the larger file name first for equal times
+```gherkin
+Scenario: C001-TS-0949 — Sessions of the directory, newest first
+  Given the test writes, for "/work/proj", the transcript of SA "11111111-1111-4111-8111-111111111111" and the transcript of SB "22222222-2222-4222-8222-222222222222", both with 1 exchange and the modification time 2026-12-03T09:30:00Z
+  And it writes the transcript of SC with 1 exchange and the modification time 2026-12-02T09:30:00Z for "/work/proj"
+  And it writes the transcript of SO with 1 exchange and the modification time 2026-12-04T09:30:00Z for "/work/other"
+  And a recording diagnostics sink is set
+  When the application calls list_sessions
+  Then the call returns exactly 3 entries, whose session IDs are those of SB, SA and SC, in this order
+  And no entry holds the ID of SO
+  And the recording diagnostics sink holds no diagnostic
+```
+```gherkin
+Scenario: C001-TS-0950 — The first entry is the session that a continue resumes
+  Given the test writes, for "/work/proj", the transcript of SA with 1 exchange and the modification time 2026-12-02T10:00:00Z and the transcript of SB with 1 exchange and the modification time 2026-12-02T11:00:00Z
+  And list_sessions has returned 2 entries, the first with the ID of SB
+  And the mocked model client answers the next request with the text "OK" and stop reason "end_turn"
+  When a query starts in "/work/proj" with the continue option and the prompt "next"
+  Then the init message carries the ID of SB
+```
+```gherkin
+Scenario Outline: C001-TS-0951 — Every spelling of the working directory lists the same sessions (<spelling>)
+  Given the test writes the transcripts of S1 and S2, each with 1 exchange, for "/work/proj"
+  And the directory "/work/proj/sub" exists
+  When the application calls list_sessions with the cwd option "<cwd>"
+  Then the call returns exactly 2 entries, with the IDs of S1 and S2
+
+  Examples:
+    | spelling              | cwd                   |
+    | a trailing separator  | /work/proj/           |
+    | a "." component       | /work/./proj          |
+    | a ".." component      | /work/proj/sub/..     |
+
+  @unix
+  Examples:
+    | spelling              | cwd                   |
+    | a symbolic link       | /home/u/link-to-proj  |
+```
+In the `@unix` example "/home/u/link-to-proj" is a symbolic link to "/work/proj" that the test
+creates, as in C001-TS-0910.
+```gherkin
+Scenario: C001-TS-0952 — A session resumed from another directory is listed under its recorded directory
+  Given session T and no transcript of "/work/b"
+  And a query in "/work/b" has resumed T and completed one turn
+  When the application calls list_sessions once with the cwd option "/work/a" and once with the cwd option "/work/b"
+  Then the call for "/work/a" returns one entry, with the ID of T
+  And the call for "/work/b" returns no entry
+```
+```gherkin
+Scenario: C001-TS-0953 — A file that is no transcript is no session and gets no warning
+  Given the test writes the transcript of S1 with 1 exchange for "/work/proj"
+  And the "sessions" directory of "/work/proj" also holds these files: an empty file "33333333-3333-4333-8333-333333333333.jsonl"; a file "44444444-4444-4444-8444-444444444444.jsonl" whose first line is a complete message record of origin prompt; a file "55555555-5555-4555-8555-555555555555.jsonl" that holds only a session_start record cut before its line feed; the empty lock file "<ID of S1>.lock"; and a file "notes.txt" holding "hello"
+  And a recording diagnostics sink is set
+  When the application calls list_sessions
+  Then the call returns exactly 1 entry, with the ID of S1
+  And the recording diagnostics sink holds no diagnostic
+```
+
+## C001-REQ-0932
+
+#### C001-AC-0932.1 — Each entry holds the session ID, the file's modification time, the number of exchanges and the whole first prompt
+```gherkin
+Scenario Outline: C001-TS-0954 — Values of the entry of a transcript that holds <case>
+  Given the test writes the transcript of S1 for "/work/proj" with the modification time 2026-12-03T09:30:00Z, whose records after the session_start record are <records>
+  When the application calls list_sessions
+  Then the call returns exactly 1 entry
+  And its session ID is the ID of S1, the file name of the transcript without ".jsonl"
+  And its modification time is 2026-12-03T09:30:00Z
+  And its turn count is <turns>
+  And its first prompt is <first prompt>
+
+  Examples:
+    | case                                     | records                                                                                                                         | turns | first prompt                                                         |
+    | no exchange                              | one system_prompt record and one turn_end record                                                                                | 0     | the empty text                                                       |
+    | records before the first prompt          | a message record of origin context with the text "CTX", then the exchanges P1/R1 and P2/R2                                      | 2     | "P1"                                                                 |
+    | a prompt of two text blocks and an image | one exchange whose prompt record holds the text block "A", an image block and the text block "B", and the response "R1"         | 1     | "A", a line feed and "B"                                             |
+    | a prompt that holds only an image        | one exchange whose prompt record holds one image block, and the response "R1"                                                   | 1     | the empty text                                                       |
+    | a long prompt with white space runs      | one exchange whose prompt is "fix   the" U+0009 "build" U+000A followed by 4 990 times "x", and the response "R1"               | 1     | that whole prompt of 5 006 characters, unchanged                     |
+    | a prompt with control characters         | one exchange whose prompt is "say" U+001B "[2Jhi" U+202E "x", and the response "R1"                                              | 1     | "say", the raw U+001B, "[2Jhi", the raw U+202E and "x"               |
+```
+The SDK returns the whole first prompt with no white-space step, cut or escape; the CLI app forms
+its prompt start from it (C001-REQ-1259, C001-REQ-1260).
+
+## C001-REQ-0933
+
+#### C001-AC-0933.1 — An unreadable transcript is left out with a warning diagnostic that names its file, and the other transcripts are listed
+```gherkin
+Scenario Outline: C001-TS-0955 — A transcript that <case> is left out with ERR-DIAG-016
+  Given the test writes the transcripts of S1 and S2, each with 1 exchange, for "/work/proj"
+  And it writes the transcript of S3 for "/work/proj", which <case>
+  And a recording diagnostics sink is set
+  When the application calls list_sessions
+  Then the call succeeds and returns exactly 2 entries, with the IDs of S1 and S2
+  And the recording diagnostics sink holds exactly 1 diagnostic, of level warning and code "session.transcript_unreadable" (ERR-DIAG-016)
+  And its message has the form "transcript <path> is unreadable, left out of the list: <reason>", where <path> ends with "<ID of S3>.jsonl" and <reason> is not empty
+
+  Examples:
+    | case                                                                                              |
+    | holds the complete line "not json" after its session_start record, followed by 1 exchange         |
+    | holds 1 exchange and then a complete message record of origin prompt whose content is the number 5 |
+
+  @unix
+  Examples:
+    | case                                                                                              |
+    | holds 1 exchange and has mode 0000                                                                |
+```
+```gherkin
+Scenario Outline: C001-TS-0956 — A transcript with <case> is listed without a warning
+  Given the test writes the transcript of S1 for "/work/proj" with the exchanges P1/R1 and P2/R2, <case>
+  And a recording diagnostics sink is set
+  When the application calls list_sessions
+  Then the call returns exactly 1 entry, with the ID of S1, the turn count 2 and the first prompt "P1"
+  And the recording diagnostics sink holds no diagnostic
+
+  Examples:
+    | case                                                                                                                |
+    | followed by a message record of origin prompt with the text "P3" that is cut before its line feed                   |
+    | with a complete record {"v": 1, "kind": "future_kind"} between the two exchanges                                    |
+```
+A cut final line is the record that a session still appends (C001-REQ-0941) or that a kill left;
+the reading rules of C001-IF-009 skip it and records of an unknown kind.
+
+## C001-REQ-0934
+
+#### C001-AC-0934.1 — With no transcript of the primary working directory, the call returns an empty list without an error or a diagnostic
+```gherkin
+Scenario Outline: C001-TS-0957 — Empty list when <case>
+  Given <storage>
+  And a recording diagnostics sink is set
+  When the application calls list_sessions
+  Then the call succeeds and returns no entry
+  And the recording diagnostics sink holds no diagnostic
+
+  Examples:
+    | case                                         | storage                                                                                                                       |
+    | the storage directory does not exist         | "/home/u/.oxigent" does not exist                                                                                             |
+    | only another directory has sessions          | the test writes the transcript of S4 with 1 exchange for "/work/other" and none for "/work/proj"                              |
+    | the project has no sessions directory        | the project directory of "/work/proj" exists with its project.json and without a "sessions" directory                         |
+    | the sessions directory is empty              | the project directory of "/work/proj" exists with an empty "sessions" directory                                               |
+    | the sessions directory holds no transcript   | the "sessions" directory of "/work/proj" holds only an empty file "33333333-3333-4333-8333-333333333333.jsonl" and an empty file "33333333-3333-4333-8333-333333333333.lock" |
+
+  @unix
+  Examples:
+    | case                                         | storage                                                                                                                       |
+    | the sessions directory cannot be listed      | the test writes the transcript of S1 with 1 exchange for "/work/proj", and the "sessions" directory of "/work/proj" has mode 0000 |
+```
+In the first example "/home/u/.oxigent" still does not exist after the call (C001-TS-0970). The
+last example is an I/O failure of the search, which counts as no match, as for a continue
+(C001-IF-010 §4).
+
+## C001-REQ-0935
+
+#### C001-AC-0935.1 — `recent_exchanges` returns the last n exchanges, n the smaller of the limit and the exchange count, oldest first
+```gherkin
+Scenario Outline: C001-TS-0958 — <n> exchanges with the limit <limit>
+  Given the test writes the transcript of S1 for "/work/proj" with <n> exchanges
+  When the application calls recent_exchanges with the ID of S1 and the limit <limit>
+  Then the call returns <returned>, each exchange k with the prompt "P<k>", no tool call and the reply "R<k>"
+
+  Examples:
+    | n | limit                      | returned                                   |
+    | 5 | 3                          | the exchanges 3, 4 and 5, in this order    |
+    | 5 | 1                          | the exchange 5                             |
+    | 5 | 5                          | the exchanges 1 to 5, in this order        |
+    | 5 | 6                          | the exchanges 1 to 5, in this order        |
+    | 5 | 0                          | no exchange                                |
+    | 0 | 3                          | no exchange                                |
+    | 2 | the largest usize value    | the exchanges 1 and 2, in this order       |
+```
+```gherkin
+Scenario: C001-TS-0959 — The transcript of a session of another working directory is found
+  Given the test writes the transcript of T for "/work/a" with the exchanges P1/R1 and P2/R2, and no transcript of "/work/b"
+  When the application calls recent_exchanges with the cwd option "/work/b", the ID of T and the limit 3
+  Then the call returns the exchanges 1 and 2, in this order
+```
+```gherkin
+Scenario Outline: C001-TS-0960 — The project of the cwd option is searched first (<cwd>)
+  Given the test writes a transcript named by the ID of S1 for "/work/a" with 1 exchange whose prompt is "A-PROMPT"
+  And it writes a transcript named by the same ID for "/work/b" with 1 exchange whose prompt is "B-PROMPT"
+  When the application calls recent_exchanges with the cwd option "<cwd>", the ID of S1 and the limit 3
+  Then the call returns exactly 1 exchange, whose prompt is "<prompt>"
+
+  Examples:
+    | cwd      | prompt   |
+    | /work/a  | A-PROMPT |
+    | /work/b  | B-PROMPT |
+```
+The order between other projects is not specified (C001-IF-010 §4), so no scenario depends on it.
+
+## C001-REQ-0936
+
+#### C001-AC-0936.1 — Exchanges count over every record of the transcript, before the last compaction and in a fork's copy included
+```gherkin
+Scenario: C001-TS-0961 — Exchanges before a compaction count
+  Given the test writes the transcript of S1 for "/work/proj" whose records after the session_start record are the exchanges P1/R1, P2/R2 and P3/R3, a compaction record with the summary "SUMMARY-TEXT", and the exchange P4/R4
+  When the application calls list_sessions and then recent_exchanges with the ID of S1 and the limit 3
+  Then the entry of S1 holds the turn count 4 and the first prompt "P1"
+  And recent_exchanges returns the exchanges 2, 3 and 4, in this order
+  And no returned prompt, tool call or reply holds "SUMMARY-TEXT"
+```
+```gherkin
+Scenario: C001-TS-0962 — The records copied into a fork count as the fork's own
+  Given the test writes the transcript of S1 for "/work/proj" with the exchanges P1/R1 and P2/R2
+  And the mocked model client answers the next request with the text "R3" and stop reason "end_turn"
+  And a query has forked S1 with the prompt "P3", and its turn has ended with a result message of subtype "success" that carries the session ID F
+  When the application calls list_sessions and then recent_exchanges with the ID F and the limit 3
+  Then the entry of F holds the turn count 3 and the first prompt "P1"
+  And the entry of S1 holds the turn count 2 and the first prompt "P1"
+  And recent_exchanges returns the exchanges P1/R1, P2/R2 and P3/R3, in this order
+```
+```gherkin
+Scenario: C001-TS-0963 — A turn ended before its first response counts once its prompt is recorded
+  Given the test writes the transcript of S1 for "/work/proj" with the exchange P1/R1 followed by a complete message record of origin prompt with the text "P2" and no later record, as a turn killed before its first response leaves it
+  When the application calls list_sessions and then recent_exchanges with the ID of S1 and the limit 3
+  Then the entry of S1 holds the turn count 2
+  And recent_exchanges returns 2 exchanges: the prompt "P1" with the reply "R1", then the prompt "P2" with no tool call and no reply
+```
+
+## C001-REQ-0937
+
+#### C001-AC-0937.1 — A returned exchange holds the whole prompt, each tool call with name and input in call order, and the whole final reply text or no reply
+```gherkin
+Scenario: C001-TS-0964 — An exchange with tool calls in two responses
+  Given the test writes the transcript of S1 for "/work/proj" with one exchange: a prompt record with the text block "Read", an image block and the text block "notes"; a response with the text "Let me look." and a Read call {"file_path": "notes.txt"}; a tool_results record with the result "buy milk"; a response with a Bash call {"command": "wc -l notes.txt"} and then a Grep call {"pattern": "milk"}; a tool_results record with the results "1 notes.txt" and "notes.txt"; and a response with the text blocks "Done" and "."
+  When the application calls recent_exchanges with the ID of S1 and the limit 3
+  Then the call returns exactly 1 exchange
+  And its prompt is "Read", a line feed and "notes"
+  And its tool calls are, in this order: the name "Read" with the input {"file_path": "notes.txt"}, the name "Bash" with the input {"command": "wc -l notes.txt"}, the name "Grep" with the input {"pattern": "milk"}
+  And its reply is "Done."
+  And no field of the exchange holds "buy milk", "1 notes.txt" or "Let me look."
+```
+```gherkin
+Scenario Outline: C001-TS-0965 — An exchange whose records are <case>
+  Given the test writes the transcript of S1 for "/work/proj" with one exchange: <records>
+  When the application calls recent_exchanges with the ID of S1 and the limit 3
+  Then the call returns exactly 1 exchange, with the prompt "<prompt>", <calls> and <reply>
+  And no field of the exchange holds <absent>
+
+  Examples:
+    | case                                         | records                                                                                                                                                                                                                       | prompt | calls                                                  | reply               | absent                                                         |
+    | a prompt alone                               | a message record of origin context with the text "CTX-BEFORE" before the prompt, then the prompt "Hello" and no later record                                                                                                  | Hello  | no tool call                                           | no reply            | "CTX-BEFORE"                                                   |
+    | an interrupted call after the last response  | the prompt "Run it"; a response with the text "Let me check." and a Read call {"file_path": "a.txt"}; its tool_results record; a response that holds only a Bash call {"command": "sleep 60"}; and a record of origin interrupted with the result "The tool call was interrupted and did not complete." | Run it | the tool calls Read {"file_path": "a.txt"} and Bash {"command": "sleep 60"}, in this order | no reply            | "Let me check." or "The tool call was interrupted"             |
+    | a context message                            | the prompt "Next"; a message record of origin context with the text "CONTEXT-TEXT"; and a response with the text "Fine."                                                                                                      | Next   | no tool call                                           | the reply "Fine."   | "CONTEXT-TEXT"                                                 |
+```
+```gherkin
+Scenario: C001-TS-0966 — Long texts and control characters are returned whole and unchanged
+  Given the test writes the transcript of S1 for "/work/proj" with one exchange whose prompt is 250 lines of 40 characters each, "line 001" to "line 250" padded with "x", joined by line feeds, followed by U+001B and "[2J", and whose response holds the text of 5 000 times "y" followed by U+202E and "txt"
+  When the application calls recent_exchanges with the ID of S1 and the limit 3
+  Then the returned prompt equals that prompt character for character, the raw U+001B included
+  And the returned reply equals that reply text character for character, the raw U+202E included
+```
+The SDK cuts and escapes no text; the CLI app escapes what it shows and cuts only tool inputs
+(C001-REQ-1255, C001-REQ-1256).
+
+## C001-REQ-0938
+
+#### C001-AC-0938.1 — `recent_exchanges` for an ID without a transcript in any working directory fails with session-not-found
+```gherkin
+Scenario Outline: C001-TS-0967 — No transcript for the ID (<case>)
+  Given the test writes the transcript of S1 with 1 exchange for "/work/proj"
+  And <state>
+  When the application calls recent_exchanges with the ID "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b" and the limit 3
+  Then the call fails with the typed session-not-found error (Error::SessionNotFound, code ERR-SES-001), whose Display text is "session 3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b not found"
+  And it fails with no storage error
+
+  Examples:
+    | case                                   | state                                                                                                                                       |
+    | no file of that name                   | no file named "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b.jsonl" exists under "/home/u/.oxigent"                                                 |
+    | an empty file                          | the "sessions" directory of "/work/proj" holds an empty file "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b.jsonl"                                    |
+    | a first line that is no session_start  | the "sessions" directory of "/work/a" holds a file "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b.jsonl" whose first line is a complete message record of origin prompt |
+    | a cut session_start line               | the "sessions" directory of "/work/proj" holds a file "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b.jsonl" that holds only a session_start record cut before its line feed |
+
+  @unix
+  Examples:
+    | case                                   | state                                                                                                                                       |
+    | a project directory that cannot be read | the test writes a transcript named "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b.jsonl" with 1 exchange for "/work/a", and the project directory of "/work/a" has mode 0000 |
+```
+```gherkin
+Scenario: C001-TS-0976 — No storage directory yet
+  Given "/home/u/.oxigent" does not exist
+  When the application calls recent_exchanges with the ID "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b" and the limit 3
+  Then the call fails with the typed session-not-found error (Error::SessionNotFound, code ERR-SES-001)
+  And "/home/u/.oxigent" still does not exist
+```
+A file that is no transcript, a storage directory that does not exist and an I/O failure of the
+search count as no match, as for a resume (C001-IF-010 §4).
+
+## C001-REQ-0939
+
+#### C001-AC-0939.1 — `recent_exchanges` for an unreadable transcript fails with transcript-unreadable
+```gherkin
+Scenario Outline: C001-TS-0968 — The transcript of the ID <case>
+  Given the test writes the transcript of S1 for "/work/proj", which <case>
+  When the application calls recent_exchanges with the ID of S1 and the limit 3
+  Then the call fails with the typed transcript-unreadable error (Error::TranscriptUnreadable, code ERR-SES-004)
+  And its Display text has the form "transcript <path> is unreadable: <reason>", where <path> ends with "<ID of S1>.jsonl" and <reason> is not empty
+
+  Examples:
+    | case                                                                                              |
+    | holds the complete line "not json" after its session_start record, followed by 2 exchanges        |
+    | holds 2 exchanges and then a complete message record of origin prompt whose content is the number 5 |
+
+  @unix
+  Examples:
+    | case                                                                                              |
+    | holds 2 exchanges and has mode 0000                                                               |
+```
+```gherkin
+Scenario Outline: C001-TS-0969 — A transcript with <case> is read without an error
+  Given the test writes the transcript of S1 for "/work/proj" with the exchanges P1/R1 and P2/R2, <case>
+  When the application calls recent_exchanges with the ID of S1 and the limit 3
+  Then the call returns exactly the exchanges P1/R1 and P2/R2, in this order
+
+  Examples:
+    | case                                                                                                                |
+    | followed by a message record of origin prompt with the text "P3" that is cut before its line feed                   |
+    | with a complete record {"v": 1, "kind": "future_kind"} between the two exchanges                                    |
+```
+
+## C001-REQ-0940
+
+#### C001-AC-0940.1 — Reading sessions creates, modifies and deletes no file or directory
+```gherkin
+Scenario Outline: C001-TS-0970 — The file tree is unchanged after <call> on <storage>
+  Given <setup>
+  And the test has recorded the path, kind, size, content, modification time and, on Linux and macOS, file mode of every file and directory under its temporary directory
+  When the application calls <call>
+  Then the call <outcome>
+  And the file tree under the test's temporary directory has the same paths, kinds, sizes, contents, modification times and, on Linux and macOS, file modes as recorded
+
+  Examples:
+    | storage                     | setup                                                                                                                                                         | call                                                                       | outcome                                        |
+    | a fresh home                | "/home/u/.oxigent" does not exist                                                                                                                             | list_sessions                                                              | returns no entry                               |
+    | a fresh home                | "/home/u/.oxigent" does not exist                                                                                                                             | recent_exchanges with the ID "3f2b8c1e-9d4a-4e6b-8a2f-1c5d7e9f0a3b" and the limit 3 | fails with ERR-SES-001                         |
+    | a used storage directory    | the test writes the transcripts of S1 and S2 with 1 exchange each for "/work/proj", and the empty lock file of S1 that an earlier, closed session left           | list_sessions                                                              | returns 2 entries                              |
+    | a used storage directory    | the test writes the transcripts of S1 and S2 with 1 exchange each for "/work/proj", and the empty lock file of S1 that an earlier, closed session left           | recent_exchanges with the ID of S2 and the limit 3                          | returns 1 exchange                             |
+    | a cut final line            | the test writes the transcript of S1 for "/work/proj" with 1 exchange followed by a record cut before its line feed                                            | list_sessions                                                              | returns 1 entry                                |
+    | a cut final line            | the test writes the transcript of S1 for "/work/proj" with 1 exchange followed by a record cut before its line feed                                            | recent_exchanges with the ID of S1 and the limit 3                          | returns 1 exchange                             |
+    | an unreadable transcript    | the test writes the transcript of S3 for "/work/proj", which holds the complete line "not json" after its session_start record                                 | list_sessions                                                              | returns no entry and emits ERR-DIAG-016        |
+    | an unreadable transcript    | the test writes the transcript of S3 for "/work/proj", which holds the complete line "not json" after its session_start record                                 | recent_exchanges with the ID of S3 and the limit 3                          | fails with ERR-SES-004                         |
+```
+Access times are not compared. The used storage directory has no lock file of S2, so the tree
+check also shows that no lock file is created. The cut final line stays in place: a reader does
+not repair a transcript, which only its session or a fork does (C001-IF-009).
+
+## C001-REQ-0941
+
+#### C001-AC-0941.1 — Reading sessions neither takes, tests nor waits for a session lock
+```gherkin
+Scenario Outline: C001-TS-0971 — A session held open by <holder> is listed and read, and its holder goes on
+  Given <holder> has started session S in "/work/proj", its first turn "Hello" has ended with the text "OK", and it holds S open, waiting for its next turn
+  And an exclusive try_lock that the test takes on the session lock file of S fails because the lock is held
+  When the application calls list_sessions and then recent_exchanges with the ID of S and the limit 3, each with a deadline of 10 s
+  Then both calls return before their deadline
+  And list_sessions returns an entry with the ID of S, the turn count 1 and the first prompt "Hello"
+  And recent_exchanges returns exactly 1 exchange, with the prompt "Hello" and the reply "OK"
+  And when the holder then sends the turn "More", which the mocked model client answers with the text "OK2" and stop reason "end_turn", that turn ends with a result message of subtype "success" and the mocked model client's request for it holds "Hello", "OK" and "More"
+
+  Examples:
+    | holder                                                                             |
+    | an open Client in the test process                                                 |
+    | an open Client in a child process, which sends the next turn when the test tells it |
+```
+The holder keeps the session lock for the whole of both calls (C001-IF-010 §5), so a call that
+waited for the lock would miss its deadline: the calls read a few small files. TS-0971 detects
+waiting only. A call that tried to take or test the held lock would fail to get it without a
+visible effect, and the test's try_lock runs before the calls, so neither the holder's later turn
+nor that try_lock shows such an attempt; TS-0977 detects it on Linux.
+```gherkin
+Scenario: C001-TS-0972 — Reads that run while the session is resumed never make a resume fail
+  Given the test writes the transcript of S1 with 2 exchanges for "/work/proj", and S1 is not open anywhere
+  When one task of the test calls list_sessions and recent_exchanges with the ID of S1 and the limit 3 in turn, 200 times each, while another task, 200 times, opens a Client that resumes S1 and then closes it
+  Then each of the 200 resumes opens S1 without the session-in-use error
+  And each list_sessions call returns an entry with the ID of S1, and each recent_exchanges call returns 2 exchanges
+```
+A correct implementation passes TS-0972 in every interleaving of the two tasks. A reader that
+probes the lock fails it only when a probe overlaps the start of a resume, so TS-0972 detects a
+probe with a probability, not with certainty; TS-0970 shows that no read creates or changes a lock
+file, TS-0971 that no read waits for a held lock, and TS-0977, on Linux, that no read opens a lock
+file.
+```gherkin
+@linux
+Scenario: C001-TS-0977 — No read opens a lock file of the sessions directory
+  Given the test writes the transcripts of S1 and S2 with 1 exchange each for "/work/proj", and the empty lock files of S1 and S2 that an earlier, closed session left, which no process holds
+  And the test has added an inotify watch for IN_OPEN events on the "sessions/" directory of the project directory of "/work/proj"
+  When the application calls list_sessions and then recent_exchanges with the ID of S1 and the limit 3
+  Then list_sessions returns 2 entries and recent_exchanges returns 1 exchange
+  And the watch has recorded no IN_OPEN event whose file name ends with ".lock" between the start of the first call and the return of the second
+```
+TS-0977 is the check with a certain outcome of C001-IF-010 §5 "Readers that take no lock": the
+listing and the exchange reading open no lock file. Opening the lock file is the first step of any
+take, test or wait, so a reader that probed the free lock of S1 or S2, the case in which a resume
+started at that moment would fail with ERR-SES-002, records an IN_OPEN of "<ID of S1>.lock" or
+"<ID of S2>.lock" in every run. The opens of the transcripts are recorded too and are allowed. It
+is `@linux` because inotify exists on Linux only; on macOS and Windows, TS-0970 to TS-0972 cover
+C001-REQ-0941.
+
+## C001-REQ-0942
+
+#### C001-AC-0942.1 — Reading sessions sends no model request, calls no trust handler and needs no credential
+```gherkin
+Scenario Outline: C001-TS-0973 — <call> in an environment where a session start would fail
+  Given the test writes the transcript of S1 with 1 exchange for "/work/proj"
+  And "/work/proj/.claude/settings.json" holds "env": {"FOO": "bar"} and the trust record does not hold "/work/proj"
+  And the user settings file "/home/u/.oxigent/settings.json" holds the text "{ not json"
+  And the options set no API key, bearer token or key helper, select the "user" and "project" settings sources, register a recording trust handler and set a recording diagnostics sink
+  And the test runs the call in a child process whose environment holds neither ANTHROPIC_API_KEY nor ANTHROPIC_AUTH_TOKEN, holds ANTHROPIC_BASE_URL "not a url" and HTTPS_PROXY "proxy.local:3128", and holds no other proxy variable
+  When the child process calls <call>
+  Then the call <outcome>
+  And the mocked model client has received 0 requests
+  And the recording trust handler has received 0 calls
+  And the recording diagnostics sink holds no diagnostic
+
+  Examples:
+    | call                                               | outcome                                                    |
+    | list_sessions                                      | returns exactly 1 entry, with the ID of S1                 |
+    | recent_exchanges with the ID of S1 and the limit 3 | returns exactly 1 exchange, with the prompt "P1"           |
+```
+A session start with these options would fail with ERR-AUTH-001 or a configuration error, would
+emit ERR-DIAG-002 for the user settings file and would call the trust handler for the "env" key;
+the empty diagnostics sink and the 0 trust calls show that no settings file was loaded and no trust
+decision taken (C001-IF-001 §10). "No other proxy variable" means no `HTTP_PROXY` and no
+`http_proxy` (C001-IF-014 §2); on Windows, where variable names are compared without regard to
+case, the child's environment holds `HTTPS_PROXY` under exactly that name and no variable named
+`HTTP_PROXY` in any case.
+
+## C001-REQ-0943
+
+#### C001-AC-0943.1 — With no storage-directory option and no home directory, reading sessions fails with a storage error
+```gherkin
+@unit
+Scenario Outline: C001-TS-0974 — Storage directory for <call> (<variant>)
+  Given <storage option>
+  And the reading code resolves the home directory through a resolver that the test injects, which returns no home directory
+  And the test writes the transcript of S1 with 1 exchange for "/work/proj" in "/home/u/.oxigent"
+  When the test runs <call> with these options
+  Then <outcome>
+
+  Examples:
+    | call                                                                     | variant                 | storage option                                                    | outcome                                                                                                                                                                                                                   |
+    | list_sessions                                                            | no option, no home      | the options set no storage-directory option                       | the call fails with the typed storage error (Error::Storage, code ERR-STO-001) whose Display text is "cannot use ~/.oxigent: no home directory", whose path is "~/.oxigent" and whose source is an io::Error of kind NotFound |
+    | recent_exchanges with the ID of S1 and the limit 3                       | no option, no home      | the options set no storage-directory option                       | the call fails with that same typed storage error (the same code, Display text, path and source kind), not with Error::SessionNotFound                                                                                  |
+    | list_sessions                                                            | option set, no home     | the storage-directory option names "/home/u/.oxigent"              | the call returns exactly 1 entry, with the ID of S1                                                                                                                                                                       |
+    | recent_exchanges with the ID of S1 and the limit 3                       | option set, no home     | the storage-directory option names "/home/u/.oxigent"              | the call returns exactly 1 exchange, with the prompt "P1"                                                                                                                                                                 |
+```
+Below the system boundary, as C001-TS-0948 (critic CR-64): an end-to-end run cannot reach a
+process without a home directory. The rule is C001-IF-001 §10, C001-IF-010 §4 "Listing" item 1 and
+the ERR-STO-001 row of [errors.md](../../50-interfaces/errors.md). A refactoring that keeps the
+outcome may rename the resolver seam.
+
+## C001-REQ-0944
+
+#### C001-AC-0944.1 — A working directory that no longer exists or is not a directory fails reading sessions with ERR-CFG-004 for the `cwd` option
+```gherkin
+Scenario Outline: C001-TS-0975 — <call> after the working directory <change>
+  Given the options were built with the cwd option "/work/gone", which existed at that moment
+  And the test writes the transcript of S1 with 1 exchange for "/work/proj"
+  And the test has then <changed>
+  And a recording diagnostics sink is set
+  When the application calls <call> with these options
+  Then the call fails with the typed configuration error (Error::Config, code ERR-CFG-004) whose option is "cwd" and whose kind is DirectoryNotFound
+  And its Display text has the form "cwd: <path> does not exist or is not a directory", where <path> ends with "gone"
+  And the recording diagnostics sink holds no diagnostic
+  And <after>
+
+  Examples:
+    | call                                               | change            | changed                                                                 | after                                          |
+    | list_sessions                                      | was removed       | removed the directory "/work/gone"                                      | "/work/gone" does not exist                    |
+    | recent_exchanges with the ID of S1 and the limit 3 | was removed       | removed the directory "/work/gone"                                      | "/work/gone" does not exist                    |
+    | list_sessions                                      | became a file     | removed the directory "/work/gone" and written a regular file of that name | "/work/gone" is still that regular file        |
+    | recent_exchanges with the ID of S1 and the limit 3 | became a file     | removed the directory "/work/gone" and written a regular file of that name | "/work/gone" is still that regular file        |
+```
+For `recent_exchanges` the transcript of S1 exists in another project, so the error comes from the
+working-directory check, not from the lookup (C001-IF-001 §10).
+
 ## Coverage table
 
 | REQ | happy | alternate | boundary | error | authorization | concurrency/idempotency | abuse |
@@ -666,6 +1173,20 @@ Scenario Outline: C001-TS-0935 — Spill directory removed at every end
 | C001-REQ-0925 | TS-0932 | n/a | n/a | n/a | n/a | n/a | n/a |
 | C001-REQ-0926 | TS-0933 | n/a | n/a | n/a | n/a | TS-0934 | n/a |
 | C001-REQ-0927 | TS-0935 | TS-0935 | n/a | n/a | n/a | n/a | n/a |
+| C001-REQ-0931 | TS-0949 | TS-0950, TS-0951, TS-0952 | TS-0949, TS-0953 | TS-0955 (C001-REQ-0933), TS-0974, TS-0975 | n/a | TS-0971 | TS-0953 |
+| C001-REQ-0932 | TS-0954 | TS-0954 | TS-0954 | n/a: the values have no failure path; an unreadable transcript is C001-REQ-0933 | n/a | n/a | TS-0954 |
+| C001-REQ-0933 | TS-0955 | TS-0955 | TS-0956 | TS-0955 | n/a | TS-0956 | TS-0955 |
+| C001-REQ-0934 | TS-0957 | TS-0957 | TS-0957 | TS-0957 | n/a | n/a | n/a |
+| C001-REQ-0935 | TS-0958 | TS-0959, TS-0960 | TS-0958, TS-0960 | TS-0967, TS-0968 | n/a | TS-0971 | TS-0958 |
+| C001-REQ-0936 | TS-0961 | TS-0962, TS-0963 | TS-0963 | n/a | n/a | n/a | n/a |
+| C001-REQ-0937 | TS-0964 | TS-0965 | TS-0965, TS-0966 | n/a: the content rules have no failure path; read failures are C001-REQ-0938 and C001-REQ-0939 | n/a | n/a | TS-0966 |
+| C001-REQ-0938 | TS-0967 | TS-0967, TS-0976 | TS-0967 | TS-0967, TS-0976 | n/a | n/a | TS-0967 |
+| C001-REQ-0939 | TS-0968 | TS-0969 | TS-0969 | TS-0968 | n/a | n/a | TS-0968 |
+| C001-REQ-0940 | TS-0970 | TS-0970, TS-0976 | TS-0970 | TS-0970 | n/a | TS-0971 | TS-0970 |
+| C001-REQ-0941 | TS-0971 | TS-0971, TS-0977 | n/a | n/a: the rule forbids any use of the lock; no failure path | n/a | TS-0971, TS-0972, TS-0977 | n/a |
+| C001-REQ-0942 | TS-0973 | TS-0973 | n/a | n/a: the rule removes the credential, request and trust paths that could fail | TS-0973 | n/a | TS-0973 |
+| C001-REQ-0943 | TS-0974 | TS-0974 | TS-0974 | TS-0974 | n/a | n/a | n/a |
+| C001-REQ-0944 | TS-0975 | TS-0975 | TS-0975 | TS-0975 | n/a | n/a | n/a: the cwd option names a directory the application chose |
 
 Reasons for a bare `n/a` in a column:
 
@@ -688,3 +1209,12 @@ Reasons for a bare `n/a` in a column:
 
 TS-0948 (`@unit`) appears in the C001-REQ-0901 and C001-REQ-0911 rows as a check below the system
 boundary; the boundary outcomes of the other start failures of ERR-STO-001 are TS-0946.
+
+In the rows C001-REQ-0931 to C001-REQ-0944: TS-0974 (`@unit`) is the check of C001-REQ-0943 below
+the system boundary, for the reason given under it. TS-0951, TS-0955, TS-0957, TS-0967 and TS-0968
+each have one `@unix` example, which needs a file mode or a symbolic link; their other examples run
+on Linux, macOS and Windows. TS-0977 is `@linux` (an inotify watch). The authorization column is
+`n/a` for the reason above: any
+application of the process may read any session in its storage. In the concurrency column a
+session that another query appends to is covered by TS-0971 (held open) and TS-0956 (a record
+still being appended), and resumes that start during reads by TS-0972.

@@ -106,7 +106,7 @@ Sources: `R` = `$CARGO_HOME/registry/src/<index>/`. Probe = `<scratch>/depprobe/
 Notes for C001-T-100
 
 - Pinned names to record: reqwest feature `rustls-no-provider`; `tls_backend_preconfigured` (the ADR's `use_preconfigured_tls` is a deprecated alias); platform verifier through `Verifier::new(provider)` / `Verifier::new_with_extra_roots(roots, provider)`, never `ConfigVerifierExt`.
-- Minimum versions forced by RustSec: rustls ≥ 0.23.46, url ≥ 2.5.9, rustls-webpki ≥ 0.103.16 (transitive), ring ≥ 0.17.12.
+- Minimum versions forced by RustSec: rustls ≥ 0.23.46, url ≥ 2.5.9, rustls-webpki ≥ 0.103.16 (transitive), ring ≥ 0.17.12, serde_json ≥ 1.0.157 (RUSTSEC-2026-0649 and RUSTSEC-2026-0650, published 2026-12-07; `Cargo.lock` bumped from 1.0.154 under D-056, manifest unchanged).
 - No spec wording change needed for ADR-001; no fallback applied.
 
 Notes for the architect
@@ -316,6 +316,7 @@ Notes for the architect
 | `killpg` location and feature (ADR-003 fallback) | `nix-0.32.0/src/sys/signal.rs:1111` `pub fn killpg<T: Into<Option<Signal>>>(pgrp: Pid, signal: T) -> Result<()>`, `#[cfg(not(target_os = "fuchsia"))]`, inside `feature! { #![feature = "signal"] }` (`:484-485`, closing at `:1129`, by brace count). | pass: `nix::sys::signal::killpg`, feature `signal` | — |
 | `nix` version and rust-version against MSRV and process-wrap (one major) | 0.32.0, rust-version 1.69 ≤ 1.98. `cargo tree --target all -i nix` on depprobe shows one `nix v0.32.0`, used by depprobe and process-wrap v11.0.0. | pass | — |
 | `cargo deny check` | Passed on depprobe (advisories, bans, sources; licences checked too). | pass | — |
+| `nix` feature `inotify` for the lock watch of C001-TS-0977 (C001-T-141; test-only, Linux) | `nix-0.32.0/Cargo.toml:68` `inotify = []`. `src/sys/inotify.rs`: `pub fn init(flags: InitFlags) -> Result<Inotify>` (`:149`), `pub fn add_watch(&self, path, mask: AddWatchFlags) -> Result<WatchDescriptor>` (`:162`) and `pub fn read_events(&self) -> Result<Vec<InotifyEvent>>` (`:203`) are safe functions; their `unsafe` blocks are internal to `nix`. With `InitFlags::IN_NONBLOCK` a read with no event pending returns `EAGAIN`. Only `from_owned_fd`/`from_raw_fd` are `unsafe`, and the helper does not call them. Used through a Linux-only dev-dependency of `oxigent-it` (`[target.'cfg(target_os = "linux")'.dev-dependencies]`, the workspace `nix` with `inotify`); no crate is added to `Cargo.lock` | pass: feature `inotify`, no `unsafe` in the repository | — |
 
 Notes for C001-T-100
 - The macOS case-sensitivity query is not available through nix 0.32.0. `case_rule_at` returns `Unknown` on macOS (C001-IF-011 §6 failure path) until a nix release adds the variant. This is a residual risk with a parity note: macOS users on the default case-insensitive volume get a prompt where a case variant would have matched. Add it to architecture §6.1. P-01 confirms during C001-T-100: stay on `Unknown`, or revise C001-IF-011 §6 for the read-only probe (C001-OA-008 option 2).
@@ -597,6 +598,60 @@ advisories are checked by `cargo deny check` on every pull request.
 | `oxigent-core` (path), `oxigent` feature `tracing`, `tracing` 0.1 | C001-T-028, C001-T-117 | dev-dependencies of `oxigent-it` | The shared session-test helpers and the session task for C001-TC-007, and a minimal recording `tracing` subscriber for C001-TS-01103. No new third-party crate |
 
 | `rcgen` 0.14.10 (no default features, `ring`, `pem`, `crypto`; MIT OR Apache-2.0) | C001-T-064 | dev-dependency of `oxigent-it` | Generates, per test run, the test root and the leaf certificate of the TLS page server that C001-TC-108 needs ("over TLS with a certificate the test trusts"); no key material is committed. The ring backend keeps `aws-lc-sys` out (C001-NFR-004 check (b)) |
+| `process-wrap` 11.0.0 (C001-ADR-003 pin), feature `creation-flags` added | C001-T-146 | `oxigent-core` | C001-ADR-013 rule 2: the `CreationFlags(CREATE_NO_WINDOW)` wrapper of the runner's Windows starts (D-057). No new third-party crate and no new `windows` feature (section "C001-ADR-013" below); `Cargo.lock` unchanged |
+| console-check helper program, no dependency | C001-T-146 | `tools/console-check/` (own workspace, test tool, not shipped) | C001-ADR-014: the console probe, the console-list reader and the Git Bash wrapper of the console checks (C001-TC-124). One foreign declaration, `GetConsoleProcessList` (kernel32), in its one `#[allow(unsafe_code)]` module; the package denies `unsafe_code` elsewhere. Built by `cargo build --locked --release --manifest-path tools/console-check/Cargo.toml --target-dir target/console-check` from the repository root (the Windows step of the `test` job and `crates/oxigent-it/src/console.rs`). CI: `cargo deny --manifest-path tools/console-check/Cargo.toml --config deny.toml check licenses bans advisories sources` in `deny` (cargo-deny 0.22: both options are top-level, before `check`), `cargo fmt --check --manifest-path tools/console-check/Cargo.toml` in `fmt`, `cargo clippy --locked --manifest-path tools/console-check/Cargo.toml --target x86_64-pc-windows-msvc -- -D warnings` in `clippy` |
+
+## CI tools (C001-T-095)
+
+Tools that CI installs, not crates of the workspace (SW-B-19, SW-B-23, plan critic CR-80):
+
+| Tool | Version | Job | Purpose |
+|---|---|---|---|
+| Rust toolchain `nightly-2026-11-28` | pinned | `doc`, `semver`, `coverage-doctests` | Rustdoc JSON (format version 61) for the signature sheets and the semver step of C001-TS-01042; doc-test coverage, which `cargo llvm-cov --doctests` counts on nightly only |
+| `llvm-tools-preview` of `nightly-2026-11-28` | the toolchain's | `coverage-doctests` | Coverage instrumentation of that nightly, with the features of the `coverage` job (`oxigent-model/mock,oxigent-model/test-connector`) |
+| `cargo-semver-checks` | 0.52.0 (`cargo install --version 0.52.0 --locked`) | `semver` | Reads rustdoc JSON format version 61 of `nightly-2026-11-28`; compares the normal and the `cfg(oxigent_semver_probe)` builds of `oxigent-protocol` and `oxigent` with `--release-type minor` |
+
+## C001-ADR-013 — Windows console of runner starts
+
+C001-T-146 registers `process-wrap`'s `CreationFlags(CREATE_NO_WINDOW)` (`0x0800_0000`, a private
+constant of `crates/oxigent-core/src/process/runner.rs`) with `JobObject` and `KillOnDrop` for every
+Windows start of the runner: the Bash tool, the key helper and the session query.
+
+- **No new crate, no new `windows` feature.** `cargo tree -e features -i windows --target
+  x86_64-pc-windows-msvc` before and after the change lists the same 11 `windows` features
+  (`windows` v0.62.2); the only new lines are the edges of `process-wrap` feature
+  `creation-flags`. `cargo deny check`: `advisories ok, bans ok, licenses ok, sources ok`.
+  `Cargo.lock` is unchanged.
+- **Start-up time per command** (Windows 11 dev machine, debug build, `bash --noprofile --norc -c
+  true` through `runner::run`, 30 starts after one warm-up, two series each): with the flag a median
+  of 148 to 151 ms (p90 163 to 246 ms); without it 108 to 110 ms (p90 118 to 146 ms). The flag adds
+  about 40 ms per start: Windows creates a hidden console and its console host for the shell.
+- **The job still empties when the tree ends** (rule 6, item 2): pass. C001-TS-0572, row "the
+  developer interrupts the turn", records the shell, its two probes and the `conhost.exe` that
+  Windows starts for the tree's console (a child of a process of that console), and checks that
+  none exists when the call has ended.
+- **C001-NFR-002 on Windows** (rule 6, item 3): pass. The dispatched `ci` run 47956972518 / 1 on
+  `d13142a` (job `nfr (windows-latest)`, `nfr002_nfr_loop_50_runs_per_variant`, release build): 50
+  runs per variant with 0 repeated and 0 failed; maximum 39.5 ms (`sdk_interrupt`), 38.5 ms
+  (`sdk_cancel`), 57.0 ms (`cli_ctrl_c`) and 46.2 ms (`cli_terminate`). The `nfr` jobs of Linux and
+  macOS in the same run are green.
+
+## C001-ADR-015 — Windows console line reader
+
+C001-T-139 step 3 (D-052; 3ee77fc, 287a7ac, 1c648ba, 0dbfa81) builds each line of a Windows console
+standard input from key events (`crates/oxigent-cli/src/terminal/windows.rs` › `ConsoleLines`, the
+editor in `terminal/line_editor.rs`).
+
+- **Calls of the pinned `crossterm_winapi` 0.9.1** (rule 10): `Handle::input_handle` (the
+  standard-input handle; a standard handle is not closed on drop), `Console::number_of_console_input_events`
+  (the console test of `ConsoleLines::open`, and the 10 ms poll), `Console::read_single_input_event`
+  (one event per call, only once one is waiting, so it never blocks and never reads past a line's
+  Enter). The echo goes to `CONOUT$` through `std::fs::OpenOptions`. The drain of C001-ADR-010
+  (`Handle::current_in_handle`, `Console::read_console_input`) is unchanged.
+- **No new crate, no new feature, no `unsafe` code.** `Cargo.toml` and `Cargo.lock` are unchanged
+  since 2334c95; `cargo tree -e features -i crossterm_winapi --target x86_64-pc-windows-msvc` lists
+  only its `default` feature, used by `oxigent-cli`. The console mode is never read for the reader
+  or changed.
 
 ## Spec questions raised during implementation (for C001-T-100)
 

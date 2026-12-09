@@ -13,7 +13,11 @@ persistence, spill directory) are defined in `40-domain/glossary-delta.md`. **Se
 the part of the app's own directory `~/.oxigent` (C001-DEC-009, Q-names-02) that holds
 transcripts; the storage-directory option can move it (C001-REQ-0808). Sessions are realized by
 C001-COMP-007; the layout, lookup and locks are C001-IF-010 and the transcript record format is
-C001-IF-009; the session options are C001-IF-001 §10. Sessions are not shared with Claude Code (C001-DEC-009,
+C001-IF-009; the session options are C001-IF-001 §10. The functions that read sessions without
+opening them, `list_sessions` and `recent_exchanges`, are C001-IF-001 §10 "Reading sessions without
+opening them", with the listing and exchange rules of C001-IF-010 §4; P-01 brought them forward
+from the session helpers that C001-DEC-005 defers (Q-sessionhelpers-01, questions-log Round 50).
+Sessions are not shared with Claude Code (C001-DEC-009,
 Consequences); Claude Code's session files are never written (C001-REQ-0819). The change is
 greenfield, so requirements carry no Delta.
 
@@ -267,6 +271,124 @@ greenfield, so requirements carry no Delta.
 - **Priority:** Should
 - **Acceptance:** C001-AC-0927.1
 
+## Session list (C001-US-0906)
+
+### C001-REQ-0931 — List the sessions of the working directory, newest first
+- **Pattern:** event-driven
+- **Statement:** WHEN an application calls `list_sessions`, THE SDK SHALL return one entry for each transcript of the primary working directory in session storage, ordered from the latest modification time of the transcript file to the earliest, with the larger file name first for equal times.
+- **Rationale:** Q-sessionhelpers-01 (questions-log Round 50) brings the function forward from the session helpers that C001-DEC-005 defers (F-20 row); its content follows Q-clilist-01 (Round 48). The entries are the transcripts that a continue considers, in the continue order (C001-REQ-0908; C001-IF-010 §4 "Listing", items 2 to 4), so the first entry is the session that a continue from the same directory resumes, unless that transcript is unreadable (C001-REQ-0933). A file that is no transcript by the first-line rule of C001-IF-010 §4 is no session and is left out without a diagnostic, as a continue skips it. A session resumed from another directory stays under its recorded directory (C001-REQ-0911), a session held open elsewhere is listed like any other (C001-REQ-0941), and a query with persistence off leaves no transcript to list (C001-REQ-0925). The primary working directory is the `cwd` option, else the process's current directory captured at `build()`; the options that the function reads and the result type `SessionSummary` are in C001-IF-001 §10. The CLI app's session listing rests on it (C001-REQ-1258).
+- **Stories:** C001-US-0906
+- **Priority:** Must
+- **Acceptance:** C001-AC-0931.1
+
+### C001-REQ-0932 — Values of a session entry
+- **Pattern:** ubiquitous
+- **Statement:** THE SDK SHALL give each entry that `list_sessions` returns the session ID, the modification time of the transcript file, the turn count, which is the number of exchanges in the transcript, and the whole user prompt of the first exchange, or an empty prompt when the transcript holds no exchange.
+- **Rationale:** Q-clilist-01 (Round 48: ID, last-modified time, turn count, start of the first prompt). The SDK returns the whole first prompt; the CLI app cuts it for display (C001-REQ-1259, C001-REQ-1260). Exchanges per C001-REQ-0936; the prompt text is formed as in C001-REQ-0937. Values per C001-IF-010 §4 "Listing", item 6; field names and types in `SessionSummary` (C001-IF-001 §10).
+- **Stories:** C001-US-0906
+- **Priority:** Must
+- **Acceptance:** C001-AC-0932.1
+
+### C001-REQ-0933 — Leave an unreadable transcript out of the list, with a warning
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF a transcript of the primary working directory cannot be read, or holds an invalid line other than a cut final line or a record of an unknown kind, when an application calls `list_sessions`, THEN THE SDK SHALL leave that transcript out of the returned list and emit a warning diagnostic that names the transcript file.
+- **Rationale:** C001-IF-010 §4 "Listing", item 5, with the reading rules of C001-IF-009. The other transcripts are listed and the call succeeds, so one damaged file hides no other session; the warning keeps the omission visible (constitution Principle 5). Diagnostic `session.transcript_unreadable`, variant `SessionTranscriptUnreadable` (C001-IF-002), code ERR-DIAG-016 ([errors.md](../../50-interfaces/errors.md) §5), through the diagnostics channel of C001-US-0111. A resume or continue of such a transcript fails with ERR-SES-004 (C001-IF-010 §4), and so does `recent_exchanges` (C001-REQ-0939). The CLI app writes the warning (C001-REQ-1266).
+- **Stories:** C001-US-0906
+- **Priority:** Must
+- **Acceptance:** C001-AC-0933.1
+
+### C001-REQ-0934 — Empty list when the working directory has no session
+- **Pattern:** event-driven
+- **Statement:** WHEN an application calls `list_sessions` and session storage holds no transcript of the primary working directory, THE SDK SHALL return an empty list without an error and without a diagnostic.
+- **Rationale:** Q-clilist-01 (Round 48): an empty list is a result, not an error. The case includes a storage directory, project directory or `sessions/` directory that does not exist, which the call does not create (C001-REQ-0940), and a directory that cannot be listed or a file whose metadata cannot be read, which counts as no match as for continue (C001-IF-010 §4, "Listing" item 3 and "I/O failures of the lookup"). An empty list without a warning therefore means that a continue from that directory finds no session. A storage directory that cannot be resolved is an error (C001-REQ-0943). The CLI app's empty list rests on it (C001-REQ-1261).
+- **Stories:** C001-US-0906
+- **Priority:** Must
+- **Acceptance:** C001-AC-0934.1
+
+## Last exchanges of a session (C001-US-0907)
+
+### C001-REQ-0935 — Return the last exchanges, oldest first
+- **Pattern:** event-driven
+- **Statement:** WHEN an application calls `recent_exchanges` with a session ID and a limit, THE SDK SHALL return the last n exchanges of that session's transcript in session storage, where n is the smaller of the limit and the number of exchanges in the transcript, ordered from the oldest to the newest.
+- **Rationale:** Q-sessionhelpers-01 (questions-log Round 50); content per Q-clireplay-01 (Round 48). A limit of 0 returns no exchange, and a transcript with fewer exchanges than the limit returns all of them (C001-IF-001 §10; C001-IF-010 §4 "Exchanges"). The transcript is found as a resume finds it: in the session storage of every working directory, the project of the `cwd` option first (C001-REQ-0920; C001-IF-010 §4). Oldest first lets a caller print the exchanges with the newest last. The CLI app's resume display calls it with a limit of 3 (C001-REQ-1254, C001-REQ-1255).
+- **Stories:** C001-US-0907
+- **Priority:** Must
+- **Acceptance:** C001-AC-0935.1
+
+### C001-REQ-0936 — Exchanges count over the whole transcript
+- **Pattern:** ubiquitous
+- **Statement:** THE SDK SHALL form the exchanges that `list_sessions` counts and `recent_exchanges` returns from every record of the transcript, the records before the last compaction summary and the records copied into a forked session included.
+- **Rationale:** Exchange boundaries: [glossary-delta.md](../../40-domain/glossary-delta.md), "Exchange", and C001-IF-010 §4 "Exchanges" (each prompt record starts an exchange; records before the first prompt record belong to none). A compaction changes what a resumed session sends the model (C001-REQ-0912), not the conversation the user had, so the turn count of the list and the exchanges of the resume display count the same exchanges (Q-clireplay-01, Round 48). A turn that a kill or a termination signal ended counts once its prompt record is written (C001-REQ-0903, C001-REQ-1234).
+- **Stories:** C001-US-0906, C001-US-0907
+- **Priority:** Must
+- **Acceptance:** C001-AC-0936.1
+
+### C001-REQ-0937 — Content of a returned exchange
+- **Pattern:** ubiquitous
+- **Statement:** THE SDK SHALL give each exchange that `recent_exchanges` returns the whole text of its user prompt, each tool call of its model responses with the tool name and the tool input in call order, and its whole final reply text, or no reply text when the exchange holds no model response or its last model response holds no text.
+- **Rationale:** Q-clireplay-01 (Round 48: user prompts, final reply texts, tool calls). Text rules in C001-IF-010 §4 "Exchanges": the prompt's text blocks are joined by a line feed and its images left out; the final reply text is the text of the last model response, formed as the result text of a `success` result (C001-REQ-0128). Tool results, context messages and the synthetic results of interrupted calls (C001-REQ-0917) belong to no field. The SDK cuts no text; the CLI app shows prompts and replies whole and cuts tool inputs (C001-REQ-1255, C001-REQ-1256; Q-clireplay-02, Round 50). Field names and types in `Exchange` and `RecordedToolCall` (C001-IF-001 §10).
+- **Stories:** C001-US-0907
+- **Priority:** Must
+- **Acceptance:** C001-AC-0937.1
+
+### C001-REQ-0938 — Unknown session for the last exchanges
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the session ID given to `recent_exchanges` matches no transcript in the session storage of any working directory, THEN THE SDK SHALL fail the call with a typed session-not-found error.
+- **Rationale:** The lookup of a resume (C001-REQ-0918, C001-REQ-0920; C001-IF-010 §4): a file that is no transcript, a storage directory that does not exist and an I/O failure of the search all count as no match. A `SessionId` value is always a UUID (C001-IF-002 §2), so the ID cannot name a path outside session storage. Error `Error::SessionNotFound`, code ERR-SES-001 ([errors.md](../../50-interfaces/errors.md) §1). The CLI app turns it into a warning (C001-REQ-1270).
+- **Stories:** C001-US-0907
+- **Priority:** Must
+- **Acceptance:** C001-AC-0938.1
+
+### C001-REQ-0939 — Unreadable transcript for the last exchanges
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the transcript of the session given to `recent_exchanges` cannot be read, or holds an invalid line other than a cut final line or a record of an unknown kind, THEN THE SDK SHALL fail the call with a typed transcript-unreadable error.
+- **Rationale:** The rule of the listing (C001-REQ-0933) and of a resume (C001-IF-010 §4; C001-IF-009); a partial result would present a history with a gap as complete. Error `Error::TranscriptUnreadable`, code ERR-SES-004 ([errors.md](../../50-interfaces/errors.md) §1). The CLI app turns it into a warning (C001-REQ-1270).
+- **Stories:** C001-US-0907
+- **Priority:** Must
+- **Acceptance:** C001-AC-0939.1
+
+## Reading sessions without opening them (C001-US-0908)
+
+### C001-REQ-0940 — Leave every file unchanged while reading sessions
+- **Pattern:** state-driven
+- **Statement:** WHILE a call of `list_sessions` or `recent_exchanges` is in progress, THE SDK SHALL NOT create, modify or delete a file or directory.
+- **Rationale:** Q-clilist-01 (Round 48: no side effects); C001-IF-001 §10. The storage directory is created on the first write, never on a read (C001-IF-010 §1), so a call on a fresh installation leaves no storage directory behind. The CLI app's C001-REQ-1264 rests on it.
+- **Stories:** C001-US-0908
+- **Priority:** Must
+- **Acceptance:** C001-AC-0940.1
+
+### C001-REQ-0941 — Read sessions without a session lock
+- **Pattern:** state-driven
+- **Statement:** WHILE a call of `list_sessions` or `recent_exchanges` is in progress, THE SDK SHALL NOT take, test or wait for a session lock.
+- **Rationale:** A probe takes the lock for a moment, and a resume or continue that starts at that moment fails with session-in-use (C001-REQ-0919; C001-IF-010 §5, "Readers that take no lock"). A session only appends to its transcript and never rewrites it (C001-INV-10), so a reader needs no lock: a session held open by another query or process is listed and read like any other, and a record that it is still appending is skipped as a cut final line (C001-IF-009). The CLI app's C001-REQ-1265 rests on it.
+- **Stories:** C001-US-0908
+- **Priority:** Must
+- **Acceptance:** C001-AC-0941.1
+
+### C001-REQ-0942 — Read sessions without a model request or a credential
+- **Pattern:** event-driven
+- **Statement:** WHEN an application calls `list_sessions` or `recent_exchanges`, THE SDK SHALL produce the result without sending a model request and without calling the trust handler, also when no credential source is set.
+- **Rationale:** C001-IF-001 §10: neither function runs the session-start checks beyond the errors of C001-REQ-0938, C001-REQ-0939, C001-REQ-0943 and C001-REQ-0944; it checks no credential, base URL or proxy value, loads no settings, takes no trust decision and makes no root check for `bypassPermissions`. An application can therefore list sessions before a credential exists. The CLI app's C001-REQ-1263 rests on it.
+- **Stories:** C001-US-0908
+- **Priority:** Must
+- **Acceptance:** C001-AC-0942.1
+
+### C001-REQ-0943 — Fail when the storage directory cannot be resolved
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the storage-directory option is not set and the process has no home directory when an application calls `list_sessions` or `recent_exchanges`, THEN THE SDK SHALL fail the call with a typed storage error.
+- **Rationale:** The rule of a persisted session's start (C001-IF-010 §1; C001-IF-001 §10): error `Error::Storage`, code ERR-STO-001, whose path is the unexpanded default `~/.oxigent` ([errors.md](../../50-interfaces/errors.md) §1). A storage directory that can be resolved but does not exist is no error: the list is empty (C001-REQ-0934), and a session ID matches no transcript (C001-REQ-0938). The CLI app's C001-REQ-1267 rests on it.
+- **Stories:** C001-US-0908
+- **Priority:** Must
+- **Acceptance:** C001-AC-0943.1
+
+### C001-REQ-0944 — Fail when the working directory is gone
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the primary working directory no longer exists or is not a directory when an application calls `list_sessions` or `recent_exchanges`, THEN THE SDK SHALL fail the call with a typed configuration error that names the working-directory option.
+- **Rationale:** C001-IF-001 §10: `Error::Config` with option `cwd` and `DirectoryNotFound`, code ERR-CFG-004 ([errors.md](../../50-interfaces/errors.md) §1), the error of a session start in that case. A mistyped directory is thus not reported as a directory without sessions (C001-REQ-0934). The CLI app's C001-REQ-1267 rests on it.
+- **Stories:** C001-US-0908
+- **Priority:** Must
+- **Acceptance:** C001-AC-0944.1
+
 ## Parity notes (input to DOD-G-07)
 
 Reference: `@anthropic-ai/claude-agent-sdk` 0.3.332 and Claude Code 2.1.332 (C001-DEC-007).
@@ -281,4 +403,5 @@ Reference: `@anthropic-ai/claude-agent-sdk` 0.3.332 and Claude Code 2.1.332 (C00
 | C001-REQ-0914 | Mode restored "with listed exceptions" (RC-30) | `bypassPermissions` restored only with the opt-in | Holds in spirit; exception list not documented |
 | C001-REQ-0919 | Two writers can lose messages (RC-30) | Typed session-in-use error | Difference: safer, by choice in this step |
 | C001-REQ-0926, C001-REQ-0927 | Spill location with persistence off not documented | Per-query temporary directory, deleted at the end | Rust-specific |
-| — | Session helpers (`listSessions`, `getSessionMessages`, rename, tag, delete, archive), `SessionStore` (F-20, F-21) | Not in CHG-001 | Later (C001-DEC-005) |
+| C001-REQ-0931 to C001-REQ-0944 | Session helpers `listSessions` and `getSessionMessages` (C001-R-001, F-20) | `list_sessions` and `recent_exchanges` (C001-IF-001 §10) over the app's own session storage | Brought forward by Q-sessionhelpers-01 (questions-log Round 50) from the session helpers that C001-DEC-005 defers (F-20 row); Rust-specific signatures and results, not compared with the oracle |
+| — | The rest of the session helpers: the other options and results of `listSessions` and `getSessionMessages`, `getSessionInfo`, rename, tag, delete, archive; `SessionStore` (F-20, F-21) | Not in CHG-001 | Later (C001-DEC-005, narrowed by Q-sessionhelpers-01) |

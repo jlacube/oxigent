@@ -92,7 +92,6 @@ pub enum Error {
     Protocol(ProtocolError),
     /// Semver probe of the downstream-compatibility suite C001-TC-001; never in a normal build.
     #[cfg(oxigent_semver_probe)]
-    #[doc(hidden)]
     #[error("semver probe")]
     SemverProbe,
 }

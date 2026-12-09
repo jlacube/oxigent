@@ -102,7 +102,12 @@ fn ts_1110_the_environment_block_per_platform() {
         }
     }
     // The host's own facts: its platform and a version it reports.
-    let host = Environment::detect("/w".to_owned(), None);
+    let version = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(oxigent_core::prompt::environment::os_version());
+    let host = Environment::detect("/w".to_owned(), None, version);
     assert_eq!(host.platform, std::env::consts::OS);
     assert_ne!(host.os_version, "unknown", "the host reports a version");
 }

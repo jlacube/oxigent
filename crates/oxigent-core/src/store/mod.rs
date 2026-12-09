@@ -12,6 +12,7 @@ pub mod fork;
 pub mod key;
 pub mod lock;
 pub mod lookup;
+pub mod reading;
 pub mod record;
 pub mod restore;
 pub mod spill;

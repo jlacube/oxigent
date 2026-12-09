@@ -1,2 +1,24 @@
 crates/oxigent-tools/src/descriptions/*.txt text eol=lf
 crates/oxigent-core/prompts/*.md text eol=lf
+# Oracle and evaluation fixtures keep LF on every platform (C001-T-096, SW-C-17); expected hashes
+# are computed from each run's fresh copy, never stored from a checkout.
+oracle/** text eol=lf
+eval/** text eol=lf
+# Non-text fixtures are binary, so the LF rule never rewrites them (plan critic CR-77): the git
+# bundles of ev08 and ev19 (C001-T-109, C001-T-110), and images and archives.
+oracle/**/*.bundle binary
+eval/**/*.bundle binary
+oracle/**/*.png binary
+eval/**/*.png binary
+oracle/**/*.jpg binary
+eval/**/*.jpg binary
+oracle/**/*.gif binary
+eval/**/*.gif binary
+oracle/**/*.pdf binary
+eval/**/*.pdf binary
+oracle/**/*.zip binary
+eval/**/*.zip binary
+oracle/**/*.gz binary
+eval/**/*.gz binary
+oracle/**/*.bin binary
+eval/**/*.bin binary

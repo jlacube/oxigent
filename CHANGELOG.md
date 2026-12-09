@@ -8,6 +8,72 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the `o
 
 ## [Unreleased]
 
+## [0.1.0-alpha.7] - 2026-12-09
+
+C001-M-07 pre-release (hardening): the session-reading functions and the CLI's
+session additions, Windows fixes for the console and the line reader, the NFR test suite, the
+crate documentation, and the parity checks against Claude Code and the TypeScript SDK. No crate is
+published (`publish = false`).
+
+### Added
+
+- SDK: `list_sessions` lists the sessions of a folder as `SessionSummary` values, and
+  `recent_exchanges` reads the last exchanges of a session as `Exchange` and `RecordedToolCall`
+  values; both only read the session storage and start no session (C001-T-140, C001-T-141).
+- CLI: `--list-sessions` prints the sessions of the working folder in `text`, or in the `json`
+  format with the published schema `schemas/v1/cli-session-list.schema.json` (C001-T-142).
+- CLI: a `-c` or `-r` run at a terminal in the `text` format shows the resume display, the last
+  exchanges of the session, before its first turn (C001-T-143).
+- CLI: a line-based conversation whose session can be resumed ends with the session line, which
+  names the session `--resume` can open (C001-T-144).
+- Crate documentation: links to the diagnostics mechanism, the transcript format, the output
+  schemas, the Read tool's binary extensions and the safe-variable list, checked over the built
+  HTML (C001-T-098).
+- Test suites of the non-functional requirements: per-call overhead, interrupt latency, the canary
+  secret, network isolation, file modes, kill-and-resume and malformed-input property tests
+  (C001-T-089 to C001-T-094); release checks for the MSRV, the semver steps and an 80 % coverage
+  gate per library crate (C001-T-095).
+- Parity checks against Claude Code 2.1.332: the oracle runs (C001-T-096, C001-T-107,
+  C001-T-108) and the opt-in evaluation of 20 scenarios, whose first report gives a C001-NFR-016
+  ratio of 100 % (`docs/evaluation/`; C001-T-097, C001-T-109 to C001-T-111).
+
+### Changed
+
+- **Standard error of the CLI:** a line-based conversation whose session can be resumed now ends
+  with the session line, and a `-c` or `-r` run at a terminal in the `text` format now shows the
+  resume display before its first turn. A script that reads the last line of standard error, or
+  expects it to be empty, sees these new lines. Standard output of every existing run kind, and
+  the `json` and JSON-lines records, are unchanged (`75-rollout.md`, "CLI session additions").
+- CLI on a Windows console: each input line is built from console key events, so input that
+  arrives while a read is waiting is never lost; echo, Backspace, Enter, Ctrl+Z then Enter as the
+  end of input and Ctrl+C are unchanged, while the console's line editing (arrow keys, F7 history,
+  Insert) is no longer offered. A piped standard input, such as Git Bash's mintty, reads ahead like
+  on Linux and macOS (C001-T-139; C001-ADR-015).
+- Windows: every process the runtime starts (the Bash tool, the key helper, the session query,
+  the OS-version lookup) runs off the runtime's console, through the process runner
+  (C001-T-146, C001-T-072; C001-ADR-013, D-066).
+- `query()` always starts as a task on the caller's runtime, which first awaits the OS-version
+  lookup when the preset prompt is used: its first poll returns `Pending` even when the query
+  reads no settings files, where it used to start inline. A start error is still the stream's
+  first item, and no public signature changes (C001-CON-15, D-066).
+
+### Fixed
+
+- Windows: a keystroke could be lost after a prompt, which left the CLI waiting (D-052, D-057;
+  C001-T-139, C001-T-146).
+- An interrupt or cancel now stops a running key helper (C001-T-145).
+- The cost of a request uses the model it was sent to, not the dated model ID of the answer
+  (D-061), and an `allow_large` Read is sized against the context left in the session (D-060)
+  (C001-T-107).
+- The Bash tool's spill file is owner-only (D-053; C001-T-093).
+- URL user info no longer shows in library texts; it reads `***@` instead. This covers the
+  rejected base URL of ERR-CFG-016 (masked across the whole value, also in
+  `InvalidBaseUrl::url`), a connection failure that names the request URL (ERR-API-008), the
+  `<cause>` of WebFetch and WebSearch failures (ERR-TOOL-020), and `base_url` in the `Debug`
+  output of `Options`. Command and tool output in results is unchanged (C001-T-018, C001-NFR-003).
+- The key a key helper gives goes on the session's diagnostics scrubber list as soon as the
+  helper runs (C001-T-018, C001-NFR-003).
+
 ## [0.1.0-alpha.6] - 2026-12-06
 
 C001-M-06 pre-release: the `oxigent` command-line app (C001-IF-004), built on the public crates

@@ -1,0 +1,39 @@
+{
+  "scenario": "C001-TS-0474",
+  "title": "Compare the sort direction with Claude Code",
+  "model": "claude-haiku-5-5",
+  "fixture": "glob-sort",
+  "prompt": "Call the Glob tool with the pattern \"*.rs\" and tell me the files in the exact order the tool returned them.",
+  "sdk": {},
+  "sdk_env": {},
+  "oracle_args": [],
+  "oracle_env": {},
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
+  "setup": "setups/glob_mtimes.py",
+  "gateway": "forward",
+  "needed_tool_call": {
+    "name": "Glob",
+    "input_contains": "*.rs"
+  },
+  "retries": 2,
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "notes": "SW-C-09: the setup hook sets a.rs 10:00, b.rs 12:00 and c.rs 11:00 (UTC, 2026-12-01) on each fresh copy and checks them. Then: the parity notes record both orders, from the tool_result of each side's Glob call.",
+  "expected_tokens": {
+    "sdk": {
+      "input": 61585,
+      "output": 495
+    },
+    "oracle": {
+      "input": 61585,
+      "output": 495
+    }
+  },
+  "expected_tokens_measured": true
+}

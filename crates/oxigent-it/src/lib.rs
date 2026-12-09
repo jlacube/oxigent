@@ -6,9 +6,11 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 pub mod cli;
+pub mod console;
 pub mod handlers;
 pub mod mock_api;
 pub mod recording_proxy;
 pub mod schema;
+pub mod session_files;
 pub mod sink;
 pub mod tools;

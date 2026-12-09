@@ -39,7 +39,7 @@ is `~/.oxigent/` (Q-names-01, Q-names-02, questions-log Rounds 1–2).
 - **So that** I can work with the agent interactively without a full terminal UI
 - **Value / outcome:** conversational use in any terminal
 - **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-12
-- **Context & notes:** C001-DEC-004 (line-based multi-turn). Built on the SDK `Client` (C001-US-0103). How a conversation ends (end of input, exit word) is set in requirements. A line typed while a turn runs becomes a later turn (C001-REQ-1243); when an approval or trust prompt appears, input typed before it is discarded (C001-REQ-1244; Q-typeahead-02, questions-log Round 8).
+- **Context & notes:** C001-DEC-004 (line-based multi-turn). Built on the SDK `Client` (C001-US-0103). How a conversation ends (end of input, exit word) is set in requirements. A line typed while a turn runs becomes a later turn (C001-REQ-1243); when an approval or trust prompt appears, input typed before it is discarded (C001-REQ-1244; Q-typeahead-02, questions-log Round 8). The session ID is printed when a conversation ends (C001-US-1214).
 - **Out of scope:** full terminal UI, slash commands and key bindings (C001-NG-05; RC-42, RC-43, later).
 - **Requirements:** C001-REQ-1209, C001-REQ-1210, C001-REQ-1211, C001-REQ-1212, C001-REQ-1213, C001-REQ-1243
 - **Traces to:** C001-GOAL-04; RC-41; C001-DEC-004; C001-NG-05; Q-typeahead-02
@@ -81,7 +81,7 @@ is `~/.oxigent/` (Q-names-01, Q-names-02, questions-log Rounds 1–2).
 - **So that** I pick up earlier work
 - **Value / outcome:** work that spans terminal sessions
 - **Priority:** Must · **Size hint:** S · **Capability:** C001-CAP-12
-- **Context & notes:** Continue and resume flags of C001-DEC-010, over C001-US-0902 and C001-US-0903. The continue flag requires an existing session (C001-REQ-0928, C001-REQ-1229). A session resumed from another directory continues in the directory it was recorded in (C001-REQ-0929). Sessions are the app's own, not Claude Code's (C001-DEC-009).
+- **Context & notes:** Continue and resume flags of C001-DEC-010, over C001-US-0902 and C001-US-0903. The continue flag requires an existing session (C001-REQ-0928, C001-REQ-1229). A session resumed from another directory continues in the directory it was recorded in (C001-REQ-0929). Sessions are the app's own, not Claude Code's (C001-DEC-009). At a terminal the app shows the resumed session and its last exchanges (C001-US-1211); the sessions of a folder are listed with the list-sessions flag (C001-US-1212).
 - **Requirements:** C001-REQ-1227, C001-REQ-1228, C001-REQ-1229
 - **Traces to:** C001-GOAL-04; F-20; RC-30, RC-44; C001-DEC-009, C001-DEC-010
 
@@ -114,3 +114,45 @@ is `~/.oxigent/` (Q-names-01, Q-names-02, questions-log Rounds 1–2).
 - **Context & notes:** RC-09 (an interrupt signal ends the turn properly; a termination signal exits with the turn unrecorded); SDK interrupt (C001-US-0108); process trees (C001-US-0504). Further key bindings are RC-42 (later).
 - **Requirements:** C001-REQ-1239, C001-REQ-1240
 - **Traces to:** C001-GOAL-04; RC-09, RC-41; C001-DEC-004
+
+### C001-US-1211 — See where a resumed session left off
+- **As a** P-03 CLI app user
+- **I want** the app to show, when I continue or resume a session at a terminal, which session it resumed and its last three exchanges
+- **So that** I know where the work stopped before I type the next message
+- **Value / outcome:** context for work that spans terminal sessions
+- **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-12
+- **Context & notes:** Q-clireplay-01 (questions-log Round 48, "ID + last 3 exchanges"): on standard error, only with a terminal attached and in the `text` format; each prompt and final reply text, tool calls one line each, all escaped (C001-REQ-1242). A single-turn run with the continue or resume flag shows it too, since it continues the session; JSON formats and runs with piped input or redirected standard error show nothing extra. Prompts and replies are shown in full (Q-clireplay-02, Round 50). Builds on C001-US-1207.
+- **Out of scope:** the full transcript and a flag for the number of exchanges (the other options of Q-clireplay-01); a terminal UI history view (C001-NG-05).
+- **Requirements:** C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1270, C001-REQ-1242
+- **Traces to:** C001-GOAL-04; RC-30; Q-cliplacement-01, Q-clireplay-01, Q-clireplay-02
+
+### C001-US-1212 — List the sessions of a folder
+- **As a** P-03 CLI app user
+- **I want** a flag that lists the sessions of the current folder, or of the folder the working-directory flag names, newest first, each with its ID, last-modified time, number of turns and the start of its first prompt
+- **So that** I can find the ID of the session I want to resume
+- **Value / outcome:** sessions found without opening transcript files
+- **Priority:** Must · **Size hint:** M · **Capability:** C001-CAP-12
+- **Context & notes:** Q-clilist-01 (questions-log Round 48, "--list-sessions flag"): text, or one JSON record per line in the `json` and JSON-lines formats, on standard output. The exact flag name is in C001-IF-004 (C001-DEC-010 lets the spec fix further flags). The first entry is the session the continue flag picks (C001-REQ-1227). A folder without sessions gives an empty list with exit status 0. Neither a conversation nor piped input starts with the flag (C001-REQ-1209, C001-REQ-1235, C001-REQ-1236); standard output in the JSON formats holds only the session records (C001-REQ-1208).
+- **Out of scope:** a picker on a bare resume flag and a `sessions` subcommand (the other options of Q-clilist-01); renaming, tagging or deleting sessions (C001-CAP-09 parity notes, later).
+- **Requirements:** C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262
+- **Traces to:** C001-GOAL-04; RC-30; C001-DEC-010; Q-cliplacement-01, Q-clilist-01
+
+### C001-US-1213 — List sessions at any time without side effects
+- **As a** P-03 CLI app user
+- **I want** the session list to work without an API key, without changing any file and while other sessions of the folder run
+- **So that** I can look up a session at any moment without disturbing running work
+- **Value / outcome:** a safe look-up that needs no network
+- **Priority:** Must · **Size hint:** S · **Capability:** C001-CAP-12
+- **Context & notes:** Q-clilist-01 (questions-log Round 48): no model call; session storage (C001-IF-010) read only, with no session lock that could block a running session. A transcript that cannot be read is left out with a warning; a missing working directory fails as it does for a run.
+- **Requirements:** C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267
+- **Traces to:** C001-GOAL-04; C001-DEC-009; Q-clilist-01
+
+### C001-US-1214 — See the session ID when a conversation ends
+- **As a** P-03 CLI app user
+- **I want** the app to print the ID of the session when I leave a conversation with `exit`, end of input or Ctrl+C at the input prompt, when the app is terminated, or when an SDK error ends the app after the session has opened
+- **So that** I can resume that session later with the resume flag
+- **Value / outcome:** no search for the ID of the session just left
+- **Priority:** Must · **Size hint:** S · **Capability:** C001-CAP-12
+- **Context & notes:** Q-cliexitid-01 (questions-log Round 48, "Conversations only"): one `session <id>` line on standard error at every end of a line-based conversation, exit statuses 143 and 3 included, in every output format; single-turn runs and session listings are unchanged. Only for a continued or resumed session, or for a new session that can be resumed, that is whose transcript can be read back (Q-cliexitid-02, questions-log Round 51; Q-cliexitid-03, "Follow exactly", Round 52): a new conversation that ends before a user message was sent, or in which no turn passed its setup, writes no line.
+- **Requirements:** C001-REQ-1268, C001-REQ-1269
+- **Traces to:** C001-GOAL-04; Q-cliplacement-01, Q-cliexitid-01, Q-cliexitid-02, Q-cliexitid-03

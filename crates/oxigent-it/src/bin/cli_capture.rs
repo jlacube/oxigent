@@ -1,10 +1,12 @@
 //! The standard-output wrapper of the `pty` capture mode of the CLI harness (C001-T-083,
 //! C001-TC-085; CAP-12 acceptance preamble, "with a terminal").
 //!
-//! Usage: `cli-capture <stdout-file> <program> [arguments…]`. It starts `program` with its
-//! standard output redirected to `stdout-file`; standard input and standard error stay on the
-//! wrapper's own, the pseudo terminal. It quotes nothing, so any argument reaches the program
-//! unchanged.
+//! Usage: `cli-capture [--stderr <file>] [--stdin-text <file>] <stdout-file> <program>
+//! [arguments…]`. It starts `program` with its standard output redirected to `stdout-file`;
+//! standard input and standard error stay on the wrapper's own, the pseudo terminal, unless the
+//! mixed-mode options of C001-T-143 move them: `--stderr` sends standard error to a file,
+//! `--stdin-text` makes standard input a pipe holding a file's text. It quotes nothing, so any
+//! argument reaches the program unchanged.
 //!
 //! - Linux and macOS: the wrapper replaces itself with the program (`exec`), so the interrupt and
 //!   the termination reach the program directly and the exit status is the program's.
@@ -29,14 +31,47 @@ fn fail(message: &str) -> ! {
 }
 
 fn main() {
-    let mut args = std::env::args_os().skip(1);
+    let mut args = std::env::args_os().skip(1).peekable();
+    // The mixed modes of C001-T-143, before the stdout file:
+    // `--stderr <file>`: standard error to that file (standard input stays on the terminal);
+    // `--stdin-text <file>`: standard input a pipe that holds the file's text and then ends.
+    let mut stderr_file = None;
+    let mut stdin_text = None;
+    while let Some(flag) = args.next_if(|a| a == "--stderr" || a == "--stdin-text") {
+        let Some(value) = args.next() else {
+            fail("a value is required after --stderr and --stdin-text")
+        };
+        if flag == "--stderr" {
+            stderr_file = Some(value);
+        } else {
+            stdin_text = Some(value);
+        }
+    }
     let (Some(file), Some(program)) = (args.next(), args.next()) else {
-        fail("usage: cli-capture <stdout-file> <program> [arguments...]")
+        fail(
+            "usage: cli-capture [--stderr <file>] [--stdin-text <file>] <stdout-file> <program> [arguments...]",
+        )
     };
     let rest: Vec<OsString> = args.collect();
     let stdout = File::create(&file).unwrap_or_else(|e| fail(&format!("create the file: {e}")));
     let mut command = Command::new(&program);
     command.args(&rest).stdout(stdout);
+    if let Some(path) = stderr_file {
+        let stderr = File::create(&path).unwrap_or_else(|e| fail(&format!("create the file: {e}")));
+        command.stderr(stderr);
+    }
+    if let Some(path) = stdin_text {
+        let text = std::fs::read(&path).unwrap_or_else(|e| fail(&format!("read the input: {e}")));
+        // A real pipe: the text is written and the write end closed before the program starts,
+        // so the program reads the text and then the end of its input. The texts are short,
+        // well inside a pipe's buffer.
+        let (reader, mut writer) =
+            std::io::pipe().unwrap_or_else(|e| fail(&format!("create the pipe: {e}")));
+        std::io::Write::write_all(&mut writer, &text)
+            .unwrap_or_else(|e| fail(&format!("write the input: {e}")));
+        drop(writer);
+        command.stdin(reader);
+    }
     run(command)
 }
 

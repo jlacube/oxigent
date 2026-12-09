@@ -1,0 +1,22 @@
+{
+  "id": "ev17-csv-sum",
+  "title": "Write the sum of the amount column of a 3 000-row CSV to answer.txt",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "`data/transactions.csv` has 3 000 rows. Compute the sum of its `amount` column and write that number to a new file `answer.txt`.",
+  "check": "check.py",
+  "text_check": true,
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 74799,
+      "output": 1019
+    },
+    "oracle": {
+      "input": 74799,
+      "output": 1019
+    }
+  },
+  "expected_tokens_measured": true
+}

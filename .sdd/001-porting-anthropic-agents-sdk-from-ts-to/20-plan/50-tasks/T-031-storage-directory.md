@@ -39,6 +39,7 @@ under an exclusive lock file with owner-only modes set at creation (C001-CON-17)
 | add | `crates/oxigent-core/src/store/lock.rs` › session lock and lock file | `std::fs::File::try_lock` |
 | add | `crates/oxigent-core/src/store/atomic.rs` › atomic replace | Temporary file 0600, `sync_all`, rename, lock file |
 | add | `crates/oxigent-core/tests/store.rs` › tests | Module level: modes under umask 0022, concurrent writers, key vectors; C001-T-036 and C001-T-046 add C001-TS-0809 and C001-TS-0837 to the same file |
+| modify | `crates/oxigent-core/tests/store.rs` › `store_two_concurrent_writers_end_with_one_complete_file` (D-064) | D-064 (closed 2026-12-08), decided under P-01's standing approval (mailbox cnd-0049): the reader reads until both writers have ended and needs at least one successful read, so under CPU load it can no longer finish before either writer has created the file (mailbox impl-0055). Test-only. Built in c32a32a |
 
 ## Preconditions
 

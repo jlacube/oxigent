@@ -4,9 +4,299 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-TS-1215, C001-TS-1223, C001-TS-1235, C001-TS-1238, C001-TS-1239, C001-TS-1244, C001-TS-1246, C001-TS-1248, C001-TS-1252, C001-TS-1253, C001-TS-1263, C001-TS-1266, C001-TS-1274, C001-TS-1316, C001-TS-1317, C001-TS-1325, C001-TS-1327, C001-TS-1334, C001-TS-1201, C001-TS-1202, C001-TS-1203, C001-TS-1207, C001-TS-1219, C001-TS-1224, C001-TS-1229, C001-TS-1230, C001-TS-1232, C001-TS-1241, C001-TS-1243, C001-TS-1260, C001-TS-1264, C001-TS-1283, C001-TS-1284, C001-TS-1291, C001-TS-1295, C001-TS-1297, C001-TS-1299, C001-TS-1314, C001-TS-1322, C001-TS-01042, C001-TS-01055, C001-TS-01090, C001-TS-01066, C001-TS-03046, C001-TS-04506, C001-TS-04505, C001-TS-0922, C001-AC-1206.1, C001-REQ-1206, C001-AC-1208.1, C001-REQ-1208, C001-AC-1214.1, C001-REQ-1214, C001-REQ-0772, C001-AC-1216.1, C001-REQ-1216, C001-AC-1246.1, C001-REQ-1246, C001-AC-1219.1, C001-REQ-1219, C001-AC-1220.1, C001-REQ-1220, C001-AC-1248.1, C001-REQ-1248, C001-AC-1221.1, C001-REQ-1221, C001-AC-1222.1, C001-REQ-1222, C001-REQ-0705, C001-AC-1226.1, C001-REQ-1226, C001-AC-1228.1, C001-REQ-1228, C001-AC-1231.1, C001-REQ-1231, C001-AC-1232.1, C001-REQ-1232, C001-AC-0122.1, C001-REQ-0122, C001-AC-0130.1, C001-REQ-0130, C001-AC-0146.1, C001-REQ-0146, C001-REQ-0135, C001-AC-0303.1, C001-REQ-0303, C001-AC-0453.1, C001-REQ-0453, C001-REQ-1017, C001-REQ-1003, C001-AC-0917.1, C001-REQ-0917, C001-REQ-0209, C001-REQ-0239, C001-NFR-001, C001-NFR-003, C001-NFR-010, C001-NFR-012, C001-NFR-016, C001-IF-014, C001-IF-010, C001-IF-011, C001-IF-004, C001-DOD-001, C001-DOD-012, C001-DOD-013, C001-DOD-014, C001-DOD-016, C001-DOD-025, C001-DOD-031, C001-DOD-034, C001-DOD-035]
+reviewed_ids: [C001-REQ-1113, C001-REQ-1114, C001-REQ-1106, C001-REQ-0532, C001-NFR-003, C001-REQ-0236, C001-REQ-0237, C001-AC-1113.1, C001-TS-1138, C001-AC-1114.1, C001-TS-1139, C001-TS-1140, C001-TS-1141, C001-AC-0236.1, C001-TS-02076, C001-AC-0237.1, C001-TS-02078, C001-US-1102, C001-DOD-011, C001-DOD-016, C001-DOD-017, C001-DOD-032, C001-IF-001, C001-IF-011, C001-IF-012, C001-IF-014, C001-COMP-009, C001-COMP-010, C001-COMP-016, C001-CON-15, C001-CON-16, C001-REQ-0242, C001-REQ-0775, C001-REQ-0815, C001-REQ-1105, C001-TS-1110, C001-CAP-02, C001-CAP-11]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-066 and the C001-DOD-017 observations (2026-12-09)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Findings are the critic's, condensed. Statuses and the post-fix check are the conductor's.*
+
+**Scope.** `git diff a0dcb76 -- 10-spec/`. P-01's Round 57 answers: Q-d066-01, Q-dodreview-01, Q-dod017obs-01.
+
+**Checks (critic).**
+- Lint: only the expected TR-06 and TR-08 errors.
+- The lookup rule reads the same across the requirement, C001-IF-012 §9 item 7, the glossary, C001-COMP-009 and -016, C001-DOD-032 and the session-start sequence.
+- O2 passes.
+- The C001-CON-15 breach is a code fix; the constraint text stays as it is.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 3 | 9 |
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| CR-151 | major | "URLs in texts" left the user info visible in malformed ERR-CFG-016 values (`http//u:p@x` and similar) | resolved: errors.md rule 1 masks the whole value up to its last `@`; rule 2 keeps `://` for other texts; rows added to TS-02076 and TS-02078 |
+| CR-152 | major | `Options` `Debug` printed `base_url` unmasked; the rule covered only error and diagnostic texts | resolved: C001-IF-001 §3 states the masking; the scope of "URLs in texts" includes `Debug` of public options types |
+| CR-153 | major | TS-1141 checked "at most once per process", which no requirement stated | resolved: new C001-REQ-1115 and C001-AC-1115.1 (TS-1141 as an outline, new TS-1142 for a stopped lookup) |
+| CR-154 | minor | Blank output gave `macOS `/`Linux `, not `unknown`; the Linux file was not named | resolved: C001-REQ-1114 covers a blank Linux file (TS-1140 row); the rationale names the code fix; `/proc/sys/kernel/osrelease` is named |
+| CR-155 | minor | C001-CON-15 Affects left out C001-COMP-009 and -016; the outcome of a stopped lookup was open | resolved: Affects updated; C001-IF-012 §9 item 7 and C001-REQ-1115 say a stopped run is not kept |
+| CR-156 | minor | `cmd /C ver` without `/D` runs the user's AutoRun commands | resolved: `cmd /D /C ver` everywhere, in C001-DOD-032 and the TS-1138 note |
+| CR-157 | minor | TS-1139's expected values pointed to TS-1110 | resolved: compared with a block built in the same job without the seam |
+| CR-158 | minor | TS-1138 could not reach the probe through `OXI_PROBE` | resolved: the probe is named by its Windows path; the conventions note that `OXI_PROBE` does not apply |
+| CR-159 | minor | No component realized C001-REQ-1114; "three code paths"; the session-start guard | resolved: COMP-009 Realizes and the IF-012 register list REQ-1114 and -1115; "four code paths"; guard corrected |
+| CR-160 | minor | "URLs in texts" reached command output (ERR-TOOL-019) | resolved: limited to texts the runtime composes and library error texts; tool output passes through unchanged |
+| CR-161 | minor | Secret kinds overlapped for `ANTHROPIC_BASE_URL` and the proxy variables set through `env` | resolved: C001-NFR-003 counts only their user info as secret, from any source |
+| CR-162 | minor | Q-d066-01 and Q-dod017obs-01 lacked candidate counts and rejected candidates | resolved: added in Round 57 |
+
+**Post-fix check (conductor, 2026-12-09).**
+- `sdd lint 001` reports 0 errors.
+- Trace is 100 % (497 REQ, 1103 TS). The plan links are in place: C001-T-072 implements C001-REQ-1113 to -1115, and C001-TC-125 maps TS-1138 to TS-1142.
+- Two conductor edits:
+  - the errors.md rule 1 example now uses `ftp://u:p q@x`, because an `https` value with a space passes the parser;
+  - the architecture §6.2 note says that the rework removes the lookup's own runtime.
+- Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set (D-062 and Windows line reader)
+
+[C001-TS-0816, C001-IF-004, C001-AC-0814.1, C001-REQ-0814, C001-US-0802, C001-REQ-0232, C001-REQ-0234, C001-DOD-002, C001-DOD-008, C001-DOD-035, C001-REQ-1208, C001-REQ-1209, C001-REQ-1211, C001-REQ-1232, C001-REQ-1239, C001-REQ-1240, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-AC-1209.1, C001-AC-1211.1, C001-AC-1243.1, C001-AC-1244.1, C001-AC-1268.1, C001-TS-1229, C001-TS-1294, C001-TS-1295, C001-TS-1310, C001-TS-1311, C001-TS-1312, C001-TS-1313, C001-TS-1324, C001-TS-1372, C001-US-1203, C001-US-1204, C001-US-1205, C001-COMP-015, C001-DOD-012, C001-DOD-037]
+
+## Revision re-review — D-062 and the Windows line reader (2026-12-08)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Scope, checks, findings and wording are the critic's, condensed. Statuses are the conductor's.*
+
+**Scope.** C001-TS-0816 (D-062) and C001-IF-004 "Terminal input": the Windows bullet and the new paragraph "Line reading on a Windows console". The basis is P-01's answers Q-d052fix-01 and Q-adr010-01 (20-plan Round 34) and impl-0049, impl-0051, cnd-0040, impl-0052.
+
+**Checks run (critic).**
+- Lint 0/0. TR-01 to TR-08 are at 100 %, and TR-11 confirms the task graph is acyclic.
+- D-062: `claude-haiku-5-5` has prices in the release table (`crates/oxigent-model/data/model-table.json:270-299`), so no C001-REQ-0234 warning fires. Pass, apart from CR-149 and CR-150.
+- IF-004 against CAP-12, pass:
+  - echo to `CONOUT$` (C001-REQ-1208, 1232, 1242);
+  - console mode unchanged (1211, 1239, 1240);
+  - nothing read during a turn (1243, 1245);
+  - the console drain (1244 on a console).
+- Findings: CR-146 (mintty), CR-147 (line content), CR-148 (end-of-input key).
+
+**Limitations.** No cargo command and no Windows run. The code was read only to understand the text.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 1 | 1 | 3 |
+
+### CR-146 — Under mintty, "one line per request" leaves whole typed-ahead lines in the pipe, where the next prompt reads them as its answer
+- **Severity:** blocker · **Refs:** C001-IF-004, C001-REQ-1244, C001-REQ-1243, C001-COMP-015
+- **Evidence:**
+  - The new text: "the reader reads standard input as text, one line per request" (`oxigent-cli.md:154-155`).
+  - "a line typed ahead can never approve, deny or trust" (`:114-115`).
+  - Architecture §6.1 accepts only a partial line under mintty (`architecture.md:251`).
+  - C001-REQ-1244 (`CAP-12-cli-app/requirements.md:250`).
+  - The code waits for a request on every Windows source (`input.rs:102-105`, `:85`).
+- **Why it matters:** a line such as "a" typed during a turn stays in the pipe. The next approval prompt reads it as "allow always", with no ERR-CLI-009 notice.
+- **Suggested fix:** P-01's answer to Q-minttyahead-01.
+- **Status:** resolved. P-01 answered "Read ahead on a pipe (Recommended)" (Round 56). In IF-004, on a non-console stdin the reader reads each line as it arrives, also during a turn. Those lines enter the type-ahead queue and are dropped at a prompt with ERR-CLI-009. The Best-effort bullet now matches §6.1, so only a partial line survives. The code follows under C001-T-139 (cnd-0043).
+
+### CR-147 — The contract does not say which key events give which characters of the line
+- **Severity:** major · **Refs:** C001-IF-004, C001-REQ-1209, C001-AC-1209.1, C001-REQ-1245
+- **Evidence:** `oxigent-cli.md:143-151` states echo, Backspace, Enter and the dropped extras only. The code (`line_editor.rs`) decides several cases on its own:
+  - control characters, Esc and a Ctrl+Z after the first position;
+  - Alt+numpad and surrogate pairs;
+  - the repeat count;
+  - line feed.
+- **Why it matters:** a tester cannot derive the expected user message for such input.
+- **Suggested fix:** one bullet that states the key-to-character rules.
+- **Status:** resolved. IF-004 now states the rules:
+  - repeat count;
+  - Alt+numpad release;
+  - surrogate pairs, with a lone half adding nothing;
+  - Backspace/Ctrl+H, erasing one cell of echo, with the cosmetic limit stated;
+  - leading Ctrl+Z;
+  - Enter/Ctrl+M;
+  - control characters U+0000–U+001F and U+007F–U+009F except Tab.
+
+  The conductor set the U+007F–U+009F range, consistent with the escape rule of IF-004 "Output". The code still adds U+007F–U+009F, and the fix follows under C001-T-139 (standing approval, cnd-0044).
+
+### CR-148 — TS-1229 and TS-1372 name Ctrl+D as end of input, which a Windows console does not treat as end of input
+- **Severity:** minor · **Refs:** C001-TS-1229, C001-TS-1372, C001-REQ-1211, C001-DOD-012
+- **Evidence:** "ends standard input (Ctrl+D)" (`CAP-12-cli-app/acceptance.md:435`, `:2466`) against IF-004's Ctrl+Z rule (`oxigent-cli.md:150`).
+- **Suggested fix:** "ends standard input (Ctrl+D; on Windows a line that starts with Ctrl+Z, then Enter)".
+- **Status:** resolved. TS-1229 and TS-1372 are fixed, and TS-1379 and TS-1381 carry the same wording.
+
+### CR-149 — TS-0816's "no warning" depends on a model-table entry that its Given does not state
+- **Severity:** minor · **Refs:** C001-TS-0816, C001-REQ-0234, C001-DOD-035
+- **Evidence:** `CAP-08-settings-and-workspace-trust/acceptance.md:275`, `:278`. CAP-02 states the same precondition explicitly (`CAP-02-model-client-and-auth/acceptance.md:1255`).
+- **Suggested fix:** add "And the release's model table gives prices for "claude-haiku-5-5"" to the Given.
+- **Status:** resolved. The Given now states it.
+
+### CR-150 — C001-AC-0814.1 says ten keys; C001-REQ-0814 lists eleven
+- **Severity:** minor · **Refs:** C001-AC-0814.1, C001-REQ-0814
+- **Evidence:** `CAP-08-settings-and-workspace-trust/acceptance.md:271` against `requirements.md:134` and `:336`.
+- **Suggested fix:** "Eleven keys are honoured; others are ignored silently".
+- **Status:** resolved. The title is fixed.
+
+**Post-fix check (conductor, 2026-12-08).** `sdd lint 001 --phase 10-spec` reports 0 errors and 0 warnings. Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set (D-057)
+
+[C001-REQ-0532, C001-REQ-0242, C001-REQ-0775, C001-US-0505, C001-US-0202, C001-US-0705, C001-AC-0532.1, C001-TS-0570, C001-TS-0571, C001-TS-0572, C001-TS-0573, C001-AC-0242.1, C001-TS-02100, C001-AC-0775.1, C001-TS-07546, C001-DOD-002, C001-DOD-005, C001-DOD-007, C001-DOD-032, C001-IF-012, C001-IF-011, C001-COMP-016, C001-COMP-012, C001-COMP-010, C001-CAP-02, C001-CAP-05, C001-CAP-07, C001-REQ-0518, C001-REQ-0519, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-REQ-0502, C001-REQ-0137, C001-REQ-1239, C001-NFR-002, C001-ADR-003, C001-CON-16]
+
+## Revision re-review — D-057, console of the runtime process (2026-12-07)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Scope, checks, findings and wording are the critic's, condensed. Statuses are the conductor's.*
+
+**Scope.** Focused re-review of the 10-spec revision for D-057, the outside cause of D-052 (G2 revise row 2026-12-07). It applies P-01's Round 53 answers: Q-winconsole-01 "All three" and Q-winconsole-02 "100 under load". Basis: `git diff -- 10-spec` against HEAD (38e98af).
+- **Changed:** C001-REQ-0532, 0242, 0775; C001-US-0505, 0202, 0705; C001-AC-0532.1 (C001-TS-0570 to 0573) with the CAP-05 "Console checks" convention, C001-AC-0242.1 (C001-TS-02100), C001-AC-0775.1 (C001-TS-07546); C001-DOD-002, 005, 007, 032; C001-IF-012 §9 "Console on Windows", C001-IF-011 §8 items 3 and 5, the register rows; architecture §1 Shells row, C001-COMP-010, 012, 016, §6.2 revision block; two glossary terms; `00-index.md` counts.
+- **Linked IDs read:** C001-REQ-0518, 0519, 0207, 0208, 0209, 0210, 0502, 0137, 1239; C001-NFR-002; C001-ADR-003; C001-CON-16; the turn state machine.
+
+**Checks run (critic).**
+1. Lint: 9 errors, all expected (TR-06 for the three requirements, TR-08 for the six scenarios; 20-plan adds them).
+2. Requirements against interfaces: one rule, in the same terms, in all four places. Pipes, empty stdin, the Job Object and kill-on-close are unchanged. The one gap is the end of a key-helper run (CR-142).
+3. `process-wrap` 11.0.0: `JobObject::pre_spawn` replaces the inner command's creation flags, so only the `CreationFlags` wrapper (feature `creation-flags`, no new crate) keeps them. The spec does not contradict this. Pass.
+4. Testability on a GitHub Windows runner: CR-140, CR-141, CR-143.
+5. Side effect on Bash commands (a `CONIN$` read waits until the command's timeout): acceptable as specified.
+6. Side effect on key-helper runs (no time limit, no interrupt end): CR-142.
+7. Coverage, DoD ranges, register rows and Realizes lists are consistent. Index counts: CR-144. Glossary: CR-145.
+
+**Limitations.** No cargo command and no Windows run. The critic read the pinned crate sources in the local registry.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 3 | 3 |
+
+### CR-140 — The console checks need Win32 calls that are `unsafe fn`, in workspace crates that forbid `unsafe`
+- **Severity:** major
+- **Refs:** C001-AC-0532.1, C001-TS-0570, C001-TS-0573, C001-AC-0242.1, C001-AC-0775.1, C001-CON-16
+- **Evidence:** the convention uses `AllocConsole`/`FreeConsole`/`GetConsoleProcessList` (`CAP-05-bash-tool/acceptance.md:39-42`, `:882`). These are `pub unsafe fn` in the pinned windows 0.62.2 (`Console/mod.rs:22, 93, 250`). The workspace sets `unsafe_code = "forbid"` (`Cargo.toml:91`) and C001-CON-16 says workspace crates contain no `unsafe` code.
+- **Why it matters:** the scenarios cannot be written in `oxigent-it` as specified.
+- **Suggested fix:** route per Q-consoletest-01.
+- **Status:** resolved. Q-consoletest-01 answered "Safe flags + outside helper (Recommended)" (Round 54). The CAP-05 "Console checks" convention now starts the runtime test process through std's safe `creation_flags` (`CREATE_NEW_CONSOLE` or `DETACHED_PROCESS`). The probe and the console-list reader are one helper program outside the workspace crates, and 20-plan places it.
+
+### CR-141 — "Equals L" also sees processes outside the tree whenever the runtime's console is shared
+- **Severity:** major
+- **Refs:** C001-TS-0570, C001-TS-0572, C001-TS-02100, C001-TS-07546
+- **Evidence:** "Then the runtime's console list, read while the probe waits, equals L" (`CAP-05-bash-tool/acceptance.md:840`; same step in CAP-02 `:553` and CAP-07 `:1971`). An inherited CI console is shared with cargo, sibling tests and the test's own `tasklist` calls (`crates/oxigent-core/tests/process_tree.rs:76-81`).
+- **Why it matters:** the check is flaky in the Windows job, whose clean runs D-052 and D-057 depend on.
+- **Suggested fix:** give the runtime process a console of its own, or check that the list "holds none of the process IDs of the tree".
+- **Status:** resolved. Both are applied: the runtime test process has its own console, and the single rule "holds no process of the tree" is stated once in the convention. "Equals L" is gone from C001-TS-0570, 0572, 02100 and 07546.
+
+### CR-142 — A key-helper run that waits on the console has no defined end
+- **Severity:** major
+- **Refs:** C001-REQ-0242, C001-IF-012, C001-REQ-0137, C001-REQ-0209, C001-REQ-0518, C001-US-0202
+- **Evidence:** C001-IF-012 §9 item 5 says such a run ends by "an interrupt or cancel (a key-helper run has no time limit)" (`50-interfaces/builtin-tools.md:387-391`). C001-REQ-0518 covers the Bash tool only. C001-REQ-0137 names no key-helper state. The turn state machine has no interrupt transition from `SettingUp` (`40-domain/state-machines.md:20-43`). "The key helper has no timeout" (`30-nfr/nfr.md:54`).
+- **Why it matters:** on Windows a helper that prompts at the console now waits with no input and no time limit, and Ctrl+C has no specified effect there.
+- **Suggested fix:** per Q-helperinterrupt-01.
+- **Status:** resolved. Q-helperinterrupt-01 answered "Interrupt ends it (Recommended)" (Round 54). The fix adds:
+  - new C001-REQ-0243: an interrupt or cancel ends a key-helper run's tree; before the first request the turn ends with `turn_setup_failed`, during the 401/403 rerun with `aborted_streaming`, and a cancel gives `Error::Cancelled`;
+  - C001-AC-0243.1 with C001-TS-02101 to 02103;
+  - `SettingUp --> Ending : interrupt` in the turn state machine;
+  - C001-IF-001 §14 interrupt and cancel rows, and C001-IF-012 §9 item 5;
+  - C001-COMP-003, 010 and 016 Realizes.
+
+  The architect's §6.2 note records two code gaps for 20-plan: the setup token, and the helper token in `start.rs`, so C001-COMP-014 joins the task.
+
+### CR-143 — Two notes say the runtime's console list holds the tree's processes, the opposite of the steps they explain
+- **Severity:** minor
+- **Refs:** C001-TS-0570, C001-TS-07546
+- **Evidence:** "The list read while the probe waits holds every process of the tree that is alive" (`CAP-05-bash-tool/acceptance.md:850-851`); "the list read while the probe waits holds both" (`CAP-07-permissions/acceptance.md:1981-1982`).
+- **Suggested fix:** say that every process of the tree is alive when the list is read, so any of them attached would show.
+- **Status:** resolved. Both notes are rewritten in the critic's wording.
+
+### CR-144 — Index TS counts do not include the six new scenarios
+- **Severity:** minor
+- **Refs:** C001-CAP-02, C001-CAP-05, C001-CAP-07
+- **Evidence:** `00-index.md:59, 62, 64, 107` show 99/69/143/1089; the acceptance files define 100/73/144/1095.
+- **Suggested fix:** update the counts and name the six scenarios in the counts note.
+- **Status:** resolved. Counts are now CAP-02 103, CAP-05 73, CAP-07 144 and TS 1098, matching trace, and the note names all nine new scenarios.
+
+### CR-145 — Glossary "Session query" says "the one run per session", while C001-IF-011 §8 item 5 runs it again after an interrupt or cancel
+- **Severity:** minor
+- **Refs:** C001-REQ-0775, C001-IF-011
+- **Evidence:** `40-domain/glossary-delta.md:114` against `50-interfaces/permission-rules.md:1274-1276`.
+- **Suggested fix:** "at most once per session unless an interrupt or cancel ends it first (C001-IF-011 §8 item 5)".
+- **Status:** resolved. The glossary term now says this.
+
+**Post-fix check (conductor, 2026-12-07).**
+- Lint: 13 errors, all TR-06 (C001-REQ-0242, 0243, 0532, 0775 have no task) and TR-08 (C001-TS-02100 to 02103, 0570 to 0573, 07546 have no test case). 20-plan adds them.
+- Trace: every REQ has an AC, every AC a TS, every REQ a DoD item.
+- Search: "equals L", "holds every process of the tree", "holds both" and "the one run per session" are gone. The remaining `AllocConsole` mention says not to call it.
+- Open: 0 blockers, 0 majors, 0 minors.
+
+### Downstream (20-plan)
+- **Mechanism ADR:** `CreationFlags(CREATE_NO_WINDOW)` with the `creation-flags` feature, plus a feature line in `docs/dependencies.md`. Verify that the job still empties, including the console host, and that C001-NFR-002 holds.
+- **Tasks and test cases:** for C001-REQ-0242, 0532, 0775 and the six scenarios (TR-06, TR-08).
+- **Test route:** Q-consoletest-01.
+- **Closing condition of D-057 and D-052:** 100 Windows CLI jobs under CPU load, plus the 10 counted runs (Q-winconsole-02), in C001-T-139.
+
+## Previous revision re-review — reviewed set
+
+**Reviewed set of the CLI session additions re-review (2026-12-07).** The frontmatter now holds the set of the D-057 re-review, so the earlier set is kept here: [C001-US-1211, C001-US-1212, C001-US-1213, C001-US-1214, C001-REQ-1254, C001-REQ-1255, C001-REQ-1256, C001-REQ-1257, C001-REQ-1258, C001-REQ-1259, C001-REQ-1260, C001-REQ-1261, C001-REQ-1262, C001-REQ-1263, C001-REQ-1264, C001-REQ-1265, C001-REQ-1266, C001-REQ-1267, C001-REQ-1268, C001-REQ-1269, C001-REQ-1270, C001-AC-1254.1, C001-AC-1255.1, C001-AC-1256.1, C001-AC-1257.1, C001-AC-1258.1, C001-AC-1259.1, C001-AC-1260.1, C001-AC-1261.1, C001-AC-1262.1, C001-AC-1263.1, C001-AC-1264.1, C001-AC-1265.1, C001-AC-1266.1, C001-AC-1267.1, C001-AC-1268.1, C001-AC-1269.1, C001-AC-1270.1, C001-TS-1336, C001-TS-1337, C001-TS-1338, C001-TS-1339, C001-TS-1340, C001-TS-1341, C001-TS-1342, C001-TS-1343, C001-TS-1344, C001-TS-1345, C001-TS-1346, C001-TS-1347, C001-TS-1348, C001-TS-1349, C001-TS-1350, C001-TS-1351, C001-TS-1352, C001-TS-1353, C001-TS-1354, C001-TS-1355, C001-TS-1356, C001-TS-1357, C001-TS-1358, C001-TS-1359, C001-TS-1360, C001-TS-1361, C001-TS-1362, C001-TS-1363, C001-TS-1364, C001-TS-1365, C001-TS-1366, C001-TS-1367, C001-TS-1368, C001-TS-1369, C001-TS-1370, C001-TS-1371, C001-TS-1372, C001-TS-1373, C001-TS-1374, C001-TS-1375, C001-TS-1376, C001-TS-1377, C001-TS-1378, C001-TS-1379, C001-TS-1380, C001-TS-1381, C001-TS-1382, C001-TS-1383, C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236, C001-REQ-1242, C001-AC-1208.1, C001-AC-1209.1, C001-AC-1235.1, C001-AC-1236.1, C001-AC-1242.1, C001-US-1202, C001-US-1203, C001-US-1204, C001-US-1205, C001-US-1207, C001-US-1208, C001-US-1209, C001-REQ-1211, C001-REQ-1212, C001-REQ-1226, C001-REQ-1227, C001-REQ-1228, C001-REQ-1229, C001-REQ-1234, C001-REQ-1237, C001-REQ-1248, C001-TS-1223, C001-TS-1224, C001-TS-1225, C001-TS-1226, C001-TS-1227, C001-TS-1229, C001-TS-1231, C001-TS-1262, C001-TS-1264, C001-TS-1265, C001-TS-1266, C001-TS-1267, C001-TS-1269, C001-TS-1282, C001-TS-1283, C001-TS-1284, C001-TS-1286, C001-TS-1288, C001-TS-1301, C001-TS-1304, C001-TS-1309, C001-TS-1325, C001-TS-1326, C001-TS-1327, C001-TS-1329, C001-TS-1330, C001-TS-1331, C001-TS-1332, C001-TS-1333, C001-US-0901, C001-US-0906, C001-US-0907, C001-US-0908, C001-REQ-0931, C001-REQ-0932, C001-REQ-0933, C001-REQ-0934, C001-REQ-0935, C001-REQ-0936, C001-REQ-0937, C001-REQ-0938, C001-REQ-0939, C001-REQ-0940, C001-REQ-0941, C001-REQ-0942, C001-REQ-0943, C001-REQ-0944, C001-AC-0931.1, C001-AC-0932.1, C001-AC-0933.1, C001-AC-0934.1, C001-AC-0935.1, C001-AC-0936.1, C001-AC-0937.1, C001-AC-0938.1, C001-AC-0939.1, C001-AC-0940.1, C001-AC-0941.1, C001-AC-0942.1, C001-AC-0943.1, C001-AC-0944.1, C001-TS-0949, C001-TS-0950, C001-TS-0951, C001-TS-0952, C001-TS-0953, C001-TS-0954, C001-TS-0955, C001-TS-0956, C001-TS-0957, C001-TS-0958, C001-TS-0959, C001-TS-0960, C001-TS-0961, C001-TS-0962, C001-TS-0963, C001-TS-0964, C001-TS-0965, C001-TS-0966, C001-TS-0967, C001-TS-0968, C001-TS-0969, C001-TS-0970, C001-TS-0971, C001-TS-0972, C001-TS-0973, C001-TS-0974, C001-TS-0975, C001-TS-0976, C001-TS-0977, C001-IF-001, C001-IF-002, C001-IF-004, C001-IF-009, C001-IF-010, C001-IF-014, C001-IF-016, C001-COMP-007, C001-COMP-014, C001-COMP-015, C001-DOD-009, C001-DOD-012, C001-DOD-013, C001-DOD-026, C001-DOD-038, C001-NFR-011, C001-TS-01015, C001-AC-0107.1, C001-REQ-0107, C001-DEC-005]
+
+## Revision re-review — CLI session additions and D-054 (2026-12-07)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool); scope, checks, findings and wording are the critic's, condensed; statuses and the post-fix check are the conductor's.*
+
+**Scope.** Focused re-review of the 10-spec revision for P-01's CLI requests (Round 48: Q-cliplacement-01, Q-clireplay-01, Q-clilist-01, Q-cliexitid-01), Round 50 (Q-clireplay-02, Q-sessionhelpers-01), Round 51 (Q-cliexitid-02, Q-clilistjson-01) and D-054 (Round 49, Q-d054-01). Changed: CAP-12 C001-US-1211 to 1214, C001-REQ-1254 to 1270, C001-TS-1336 to 1380 and the modified C001-REQ-1208, 1209, 1235, 1236, 1242; CAP-09 C001-US-0906 to 0908, C001-REQ-0931 to 0944, C001-TS-0949 to 0976; C001-IF-001 §10, C001-IF-002, C001-IF-004, C001-IF-010 §4–§5, new C001-IF-016, `errors.md`; architecture and two new sequences; C001-DOD-009, 012, 026, 038; C001-NFR-011; C001-TS-01015. C001-DEC-005 read only.
+
+**Checks run (critic).**
+1. Lint: only the expected TR-06/TR-08 for the new IDs (mapped by the parallel 20-plan revision); trace TR-01 to TR-05 at 100 %.
+2. Requirements, C001-IF-004, C001-IF-016, `errors.md` and scenarios agree on line formats, cut lengths (80; 50 + "..."), the terminal condition, exit statuses (2 for a bad `-C`, 3 otherwise; `crates/oxigent-cli/src/main.rs:61-69`) and the JSON cut — except CR-127, CR-131, CR-133.
+3. Modified requirements against existing scenarios (C001-TS-1223 to 1231, 1262, 1282 to 1288, 1301 to 1304, 1309, 1318 to 1321, 1329 to 1332): no conflict.
+4. Sweep fault classes: order, timing pass; platform CR-128; environment CR-130; unverifiable CR-129, CR-137; contradictions CR-127, CR-131, CR-133.
+5. Scope: the new functions stay within Q-sessionhelpers-01; the CLI uses the facade only; scope statement CR-134.
+
+**Post-fix check (conductor).** P-01's Round 52 answers applied (Q-cliexitid-03 "Follow exactly", Q-d054-02 "Gateway drops thinking"). New scenarios C001-TS-0977, 1381, 1382, 1383. `sdd lint 001 --phase 10-spec` 0/0/0 (the new requirements and scenarios are covered by C001-T-139 to C001-T-144 and C001-TC-117 to 122 of the parallel 20-plan revision); `sdd trace 001` TR-08 1089/1089.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 4 | 9 |
+
+### CR-127 — The session-line condition of C001-IF-004 wrote the line for sessions that cannot be resumed, against Q-cliexitid-02
+- **Severity:** major · **Refs:** C001-REQ-1268, C001-REQ-1269, C001-IF-004, C001-AC-1268.1, C001-TS-1379
+- **Evidence:** `oxigent-cli.md:435-436` ("at least one `Client::send` … returned `Ok`") and the "Kept" bullet `:458-462`, against "only when the session can be resumed" (`questions-log.md`, Round 51).
+- **Status:** resolved — P-01 Q-cliexitid-03 "Follow exactly" (Round 52): C001-REQ-1268/1269 "can be read back"; C001-IF-004 "Read-back check" with `recent_exchanges(&options, &id, 0)`, "Kept" bullet removed; architecture §3, §6.2 and the sequence aligned; new C001-TS-1381 (first turn failed its setup: no line).
+
+### CR-128 — On Windows the "text of standard error" loses its line breaks, while resume-display scenarios checked exact lines
+- **Severity:** major · **Refs:** C001-TS-1343, 1344, 1347, 1348, 1349, 1350, 1355, C001-REQ-1254, C001-DOD-012
+- **Evidence:** ConPTY renders line feeds as cursor moves (D-045, `change.md:60`); exact-line steps in non-`@unix` scenarios; two checked lines wider than 200 columns on Windows.
+- **Status:** resolved — C001-TS-1343, 1344, 1349, 1350 `@unix` with their Windows check as rows of the C001-TS-1351 capture outline; C001-TS-1345, 1347, 1348, 1355 check by substring and first-occurrence order; preamble "text" note and C001-DOD-012 updated.
+
+### CR-129 — "Takes no lock" was checked with certainty only against a held lock
+- **Severity:** major · **Refs:** C001-REQ-0941, C001-REQ-1265, C001-TS-0971, 0972, 1367, C001-DOD-009, C001-DOD-012
+- **Evidence:** `CAP-09-sessions/acceptance.md:1039-1041` (probe detected with a probability); the C001-REQ-1265 coverage cell n/a.
+- **Status:** resolved — new `@linux` C001-TS-0977 (SDK) and C001-TS-1382 (CLI): inotify records no IN_OPEN of a `.lock` file; `@linux` defined in both preambles and C001-DOD-009/012; C001-REQ-1265 cell names C001-TS-1382; note under C001-TS-0971 corrected; C001-TS-0970 and 1366 record file modes.
+
+### CR-130 — D-054: C001-TS-01015 capped max_tokens but left thinking open
+- **Severity:** major · **Refs:** C001-TS-01015, C001-AC-0107.1, C001-REQ-0107, C001-DOD-013
+- **Evidence:** a thinking budget is at least 1024 (`messages-api-usage.md:126-128`), so a 16-token cap makes the API reject every request.
+- **Status:** resolved — P-01 Q-d054-02 "Gateway drops thinking" (Round 52): the Given removes the thinking parameter on both sides; "precondition not reached" rule (SW-C-04) noted under the scenario.
+
+### CR-131 — C001-IF-004 had a fifth end of a conversation (SDK error, exit 3) missing from C001-REQ-1268
+- **Severity:** minor · **Status:** resolved — the fifth end is in C001-REQ-1268, C001-US-1214, the glossary and C001-IF-004; new C001-TS-1383 below the binary.
+
+### CR-132 — Glossary and stories described the session line and resume display as before Rounds 50–51
+- **Severity:** minor · **Status:** resolved — glossary and C001-US-1214 carry the Q-cliexitid-02/03 condition; C001-US-1211 cites Q-clireplay-02 "shown in full".
+
+### CR-133 — C001-REQ-1259/1260 left out the trim at both ends
+- **Severity:** minor · **Status:** resolved — C001-REQ-1259 states the trim and the inner-run step before the cut; C001-REQ-1260 refers to it.
+
+### CR-134 — `scope.md` still deferred the two helpers brought forward
+- **Severity:** minor · **Status:** resolved — `10-context/scope.md` §1 CAP-09 row and §2 name Q-sessionhelpers-01; refinement note for C001-DEC-005 kept for the next ideation revision.
+
+### CR-135 — Index counts and sequence titles lagged the revision
+- **Severity:** minor · **Status:** resolved — `00-index.md` counts (AC 490, TS 1089) and the "realizes" lines of both sequences match their lists.
+
+### CR-136 — No scenario named by C001-DOD-026 produced a zero-exchange record
+- **Severity:** minor · **Status:** resolved — C001-TS-1361 adds S3 (`"turns": 0, "first_prompt": ""`); C001-DOD-026 cites it.
+
+### CR-137 — No defined error for a current directory unreadable at `build()`
+- **Severity:** minor · **Status:** resolved — C001-IF-001 §3: ERR-CFG-004 with option `cwd` and path `.` (as built, `crates/oxigent/src/options.rs:652-659`); C001-TS-1380 checks the whole line on Linux.
+
+### CR-138 — Three material questions logged fewer than four candidates
+- **Severity:** minor · **Status:** resolved — rejected candidates added to Q-cliplacement-01, Q-d054-01 and Q-sessionhelpers-01 in `questions-log.md`.
+
+### CR-139 — Key order of tool-line JSON unspecified
+- **Severity:** minor · **Status:** resolved — C001-IF-004: keys sorted at every depth (the transcript already records sorted keys; serde_json without `preserve_order`); C001-TS-1353 two-key row.
+
+### G2 readiness
+CR-127 to CR-139 resolved; no P-01 question open from this review.
+
+### Downstream (20-plan)
+- C001-T-142: the `--list-sessions` route before `check_environment` reads standard input (`main.rs:70-83`) and before line-based routing (`main.rs:114`).
+- Harness: Windows capture rows (CR-128), the Linux inotify helper (CR-129), C001-TS-1366 capture files outside `<home>`.
+- C001-T-096: gateway thinking removal and the precondition outcome (CR-130).
 
 ## Revision re-review — scenario sweep (2026-12-06)
 
@@ -108,6 +398,8 @@ No blocker; CR-120 to CR-126 resolved in this revision; no P-01 question open fr
 - C001-T-098: the C001-DOD-034 check finds each of the five links (CR-125).
 - CLI harness (C001-T-085, T-086, T-087, T-106, C001-TC-079): one script per run (CR-122), canonical `<home>`, default "OK"; the C001-TS-1246 `@unix` list.
 - NFR plan rows: as the sweep note says.
+
+**Reviewed set of the scenario-sweep re-review (2026-12-06).** The frontmatter now holds the set of the CLI session additions re-review, so this set is reproduced here: [C001-TS-1215, C001-TS-1223, C001-TS-1235, C001-TS-1238, C001-TS-1239, C001-TS-1244, C001-TS-1246, C001-TS-1248, C001-TS-1252, C001-TS-1253, C001-TS-1263, C001-TS-1266, C001-TS-1274, C001-TS-1316, C001-TS-1317, C001-TS-1325, C001-TS-1327, C001-TS-1334, C001-TS-1201, C001-TS-1202, C001-TS-1203, C001-TS-1207, C001-TS-1219, C001-TS-1224, C001-TS-1229, C001-TS-1230, C001-TS-1232, C001-TS-1241, C001-TS-1243, C001-TS-1260, C001-TS-1264, C001-TS-1283, C001-TS-1284, C001-TS-1291, C001-TS-1295, C001-TS-1297, C001-TS-1299, C001-TS-1314, C001-TS-1322, C001-TS-01042, C001-TS-01055, C001-TS-01090, C001-TS-01066, C001-TS-03046, C001-TS-04506, C001-TS-04505, C001-TS-0922, C001-AC-1206.1, C001-REQ-1206, C001-AC-1208.1, C001-REQ-1208, C001-AC-1214.1, C001-REQ-1214, C001-REQ-0772, C001-AC-1216.1, C001-REQ-1216, C001-AC-1246.1, C001-REQ-1246, C001-AC-1219.1, C001-REQ-1219, C001-AC-1220.1, C001-REQ-1220, C001-AC-1248.1, C001-REQ-1248, C001-AC-1221.1, C001-REQ-1221, C001-AC-1222.1, C001-REQ-1222, C001-REQ-0705, C001-AC-1226.1, C001-REQ-1226, C001-AC-1228.1, C001-REQ-1228, C001-AC-1231.1, C001-REQ-1231, C001-AC-1232.1, C001-REQ-1232, C001-AC-0122.1, C001-REQ-0122, C001-AC-0130.1, C001-REQ-0130, C001-AC-0146.1, C001-REQ-0146, C001-REQ-0135, C001-AC-0303.1, C001-REQ-0303, C001-AC-0453.1, C001-REQ-0453, C001-REQ-1017, C001-REQ-1003, C001-AC-0917.1, C001-REQ-0917, C001-REQ-0209, C001-REQ-0239, C001-NFR-001, C001-NFR-003, C001-NFR-010, C001-NFR-012, C001-NFR-016, C001-IF-014, C001-IF-010, C001-IF-011, C001-IF-004, C001-DOD-001, C001-DOD-012, C001-DOD-013, C001-DOD-014, C001-DOD-016, C001-DOD-025, C001-DOD-031, C001-DOD-034, C001-DOD-035]
 
 ## Revision re-review — D-049 (2026-12-06)
 

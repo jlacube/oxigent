@@ -639,6 +639,7 @@ pub enum DiagnosticCode {
     ContextFileUnreadable,      // "context.file_unreadable", ERR-DIAG-013
     SessionBypassNotRestored,   // "session.bypass_not_restored", ERR-DIAG-014
     SessionCwdRestored,         // "session.cwd_restored", ERR-DIAG-015
+    SessionTranscriptUnreadable, // "session.transcript_unreadable", ERR-DIAG-016
 }
 
 impl DiagnosticCode {

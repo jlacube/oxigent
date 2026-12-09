@@ -149,6 +149,9 @@ impl WebSearchTool {
         let mut usage = ResponseUsage::default();
         let outcome = self.search(body, ctx, &mut usage).await;
         if usage.id.is_some() {
+            // C001-REQ-0232 (D-061): priced by the model the request was sent to, not by the
+            // model ID the answer names (a dated snapshot ID is not in the model table).
+            usage.model = Some(model);
             self.ledger.push(usage);
         }
         match outcome {
@@ -189,8 +192,12 @@ impl WebSearchTool {
                 format!("The search request failed (HTTP {status}): {message}"),
                 Some(ToolErrorKind::NetworkFailure),
             ),
+            // A URL in the cause shows its user info as `***@` (ERR-TOOL-020; errors.md "URLs in
+            // texts", rule 2).
             other => output(
-                format!("The search request failed: {other:?}"),
+                oxigent_model::url_mask::mask_urls(&format!(
+                    "The search request failed: {other:?}"
+                )),
                 Some(ToolErrorKind::NetworkFailure),
             ),
         };

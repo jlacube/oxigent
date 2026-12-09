@@ -43,6 +43,8 @@ jobs:
         with:
           components: rustfmt
       - run: cargo fmt --all --check
+      # The console-check helper program, outside the workspace (C001-ADR-014 rule 6).
+      - run: cargo fmt --check --manifest-path tools/console-check/Cargo.toml
 
   clippy:
     name: clippy
@@ -53,10 +55,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+          # The console-check helper program is linted for its Windows target (C001-ADR-014
+          # rule 6); a check build needs no Windows linker.
+          targets: x86_64-pc-windows-msvc
       - uses: Swatinem/rust-cache@v2
       # Test-only features of oxigent-model: the mocked model client (mock, C001-T-009) and the
       # test connector (test-connector, C001-T-011). Enabling them builds and runs their tests.
       - run: cargo clippy --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector -- -D warnings
+      - run: cargo clippy --locked --manifest-path tools/console-check/Cargo.toml --target x86_64-pc-windows-msvc -- -D warnings
 
   test:
     name: test (${{ matrix.os }})
@@ -101,6 +107,13 @@ jobs:
         run: |
           set -o pipefail
           cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | tee test-report.txt
+      - name: Build the console-check helper program
+        # C001-ADR-014 rule 5 (C001-T-146): from the repository root, before the Windows test
+        # step; a build failure fails this step before any test runs. The console checks of
+        # console_off.rs find the program in target/console-check.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cargo build --locked --release --manifest-path tools/console-check/Cargo.toml --target-dir target/console-check
       - name: cargo test --workspace --all-targets (Windows, from PowerShell)
         # C001-ADR-011 rule 5 (C001-T-077): the CLI harness targets deliver Ctrl+C, and a process
         # started from Git Bash inherits its "ignore Ctrl+C" flag, so cargo test starts from
@@ -109,13 +122,43 @@ jobs:
         shell: pwsh
         run: |
           Write-Output "cargo test started from $($PSVersionTable.PSEdition) PowerShell $($PSVersionTable.PSVersion)"
-          cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
+          # --no-fail-fast (C001-T-139, D-052): a failing test binary no longer stops the later
+          # ones, so every binary leaves Windows evidence; the step still fails on any failure.
+          cargo test --workspace --all-targets --no-fail-fast --features oxigent-model/mock,oxigent-model/test-connector 2>&1 | Tee-Object -FilePath test-report.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Keep the CLI hang reports (C001-T-139, D-052)
+        if: failure() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-hang-report
+          path: target/cli-hang/
+          if-no-files-found: ignore
       - run: cargo test --workspace --doc
       - name: Converter gate in a release build (C001-T-005, 10 s bound)
         run: cargo test --release -p oxigent-tools --test markdown_gate
       - name: Bash nesting bound in a release build (C001-TC-110, C001-T-134; defect D-031)
         run: cargo test --release -p oxigent-core --test bash_nesting
+      - name: Keep the C001-NFR-003 canary report (C001-DOD-016)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-report-${{ matrix.os }}
+          path: target/nfr-reports/canary-report/
+          if-no-files-found: ignore
+      - name: Keep the C001-NFR-006 network report (C001-DOD-020)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: network-report-${{ matrix.os }}
+          path: target/nfr-reports/network-report/
+          if-no-files-found: ignore
+      - name: Keep the C001-NFR-007 mode report (C001-DOD-022)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: modes-report-${{ matrix.os }}
+          path: target/nfr-reports/modes-report/
+          if-no-files-found: ignore
       - name: Keep the test report of a tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
@@ -157,7 +200,16 @@ jobs:
           if ($found.Count -gt 0) { Write-Error "Git Bash still on PATH: $($found -join ', ')"; exit 1 }
           Write-Output "no Git Bash on PATH"
       - name: Run the nogitbash_ groups
-        run: python scripts/ci/run_filtered_tests.py nogitbash_ --workspace
+        # --no-fail-fast goes to cargo test before `--` (C001-T-139, D-052); the script still
+        # returns the failing exit status.
+        run: python scripts/ci/run_filtered_tests.py nogitbash_ --workspace --no-fail-fast
+      - name: Keep the CLI hang reports (C001-T-139, D-052)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-hang-report-no-gitbash
+          path: target/cli-hang/
+          if-no-files-found: ignore
 
   test-linux-root:
     name: test-linux-root
@@ -201,6 +253,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector
       - run: cargo test --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector
+        env:
+          # C001-T-095 (SW-B-20, CR-76): the compile-fail cases of downstream_compat.rs and
+          # facade.rs compare compiler output pinned to this toolchain, so they run here only.
+          OXIGENT_PINNED_TOOLCHAIN: "1"
 
   deny:
     name: deny
@@ -216,6 +272,8 @@ jobs:
         run: |
           set -o pipefail
           cargo deny check licenses bans advisories sources 2>&1 | tee deny-report.txt
+      - name: cargo deny check of the console-check helper program (C001-ADR-014 rule 6)
+        run: cargo deny --manifest-path tools/console-check/Cargo.toml --config deny.toml check licenses bans advisories sources
       - name: Keep the cargo deny report of a tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-artifact@v4
@@ -229,9 +287,20 @@ jobs:
         # rustls CryptoProvider (C001-T-011).
         run: python3 scripts/ci/no_process_wide_provider.py
       - name: release-features
-        # C001-ADR-009 point 6: `cargo tree -e features` on the release binary shows no
-        # `test-connector`. Switched on by C001-T-092.
-        run: echo "release-features check not yet enabled (C001-T-092)"
+        # C001-ADR-009 point 6 (C001-T-092): `cargo tree -e features` on the release binary (the
+        # normal dependencies of oxigent-cli, default features, every target) shows no
+        # `test-connector`; the job fails otherwise. The second tree, with the feature switched
+        # on, must show it, so the check cannot pass by matching nothing.
+        shell: bash
+        run: |
+          tree() { cargo tree -p oxigent-cli -e features,normal --target all --prefix none --format '{p} [{f}]' "$@"; }
+          found=$(tree | grep 'test-connector' || true)
+          if [ -n "$found" ]; then
+            echo "error: the release binary resolves with test-connector:"; echo "$found"; exit 1
+          fi
+          tree --features test-connector | grep -q 'test-connector' \
+            || { echo "error: the check does not see test-connector when it is on"; exit 1; }
+          echo "release binary resolves without test-connector"
 
   coverage:
     name: coverage
@@ -247,16 +316,53 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - run: cargo llvm-cov --workspace --all-targets --features oxigent-model/mock,oxigent-model/test-connector --lcov --output-path lcov.info
-      - name: Per-crate line coverage (report only; gate from C001-T-095)
+        env:
+          # C001-TS-01055 (C001-T-095): the shared test helpers append the terminal reason of each
+          # result message they read to this file.
+          OXIGENT_TERMINAL_REASONS: ${{ github.workspace }}/terminal-reasons.txt
+      - name: Per-crate line coverage (gate, C001-T-095; C001-NFR-012, C001-DOD-027)
+        # Fails when one of the five library crates is below 80 % line coverage.
         run: |
-          python3 scripts/ci/coverage_by_crate.py lcov.info | tee coverage-by-crate.md
+          set -o pipefail
+          python3 scripts/ci/coverage_by_crate.py lcov.info --min 80 | tee coverage-by-crate.md
           cat coverage-by-crate.md >> "$GITHUB_STEP_SUMMARY"
+      - name: terminal-reasons (C001-TS-01055, C001-DOD-001)
+        run: python3 scripts/ci/terminal_reasons.py terminal-reasons.txt
       - uses: actions/upload-artifact@v4
         with:
           name: coverage
           path: |
             lcov.info
             coverage-by-crate.md
+
+  coverage-doctests:
+    name: coverage-doctests
+    # C001-T-095 (SW-B-23, CR-80): cargo llvm-cov counts doc tests only on nightly. The per-crate
+    # figure with doc tests (C001-NFR-012 Metric) is reported; the pull-request gate keeps the
+    # stable figure of the coverage job, the stricter one.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-11-28
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: cargo +nightly-2026-11-28 llvm-cov --workspace --features oxigent-model/mock,oxigent-model/test-connector --doctests --lcov --output-path lcov-doctests.info
+      - name: Per-crate line coverage with doc tests (report)
+        run: |
+          python3 scripts/ci/coverage_by_crate.py lcov-doctests.info | tee coverage-doctests-by-crate.md
+          cat coverage-doctests-by-crate.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-doctests
+          path: |
+            lcov-doctests.info
+            coverage-doctests-by-crate.md
 
   metadata:
     name: metadata
@@ -293,6 +399,17 @@ jobs:
           fi
           cargo install cargo-semver-checks --locked
           cargo semver-checks -p oxigent -p oxigent-protocol
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          # The rustdoc JSON toolchain of the semver step (SW-B-19), the doc job's nightly.
+          toolchain: nightly-2026-11-28
+      - name: Install cargo-semver-checks (pinned, reads the rustdoc JSON format of that nightly)
+        run: cargo +stable install cargo-semver-checks --version 0.52.0 --locked
+      - name: C001-TS-01042 semver step (downstream_compat, C001-T-095)
+        # Rustdoc JSON of the normal and the cfg(oxigent_semver_probe) build of oxigent-protocol
+        # and oxigent; the pinned cargo-semver-checks with --release-type minor expects no
+        # failure. The compile-fail cases print their skip notice here (msrv job only).
+        run: cargo +stable test -p oxigent-it --test downstream_compat -- --nocapture
 
   doc:
     name: doc
@@ -307,6 +424,18 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --workspace --no-deps
+      - name: Links of C001-DOD-034 in the built documentation (C001-T-098)
+        # A link to each of the five targets, none broken (SW-C-18, CR-125); the two generated
+        # lists match their source tables.
+        # The oxigent-cli binary is also named `oxigent`, so `cargo doc --workspace` can overwrite
+        # target/doc/oxigent/index.html with the binary's page (output filename collision). The
+        # facade's library docs are rebuilt alone first, so the check reads the crate docs.
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          cargo doc -p oxigent --lib --no-deps
+          python3 scripts/ci/doc_links.py target/doc
+          python3 scripts/ci/doc_lists.py --check
       # Signature sheets (C001-T-008): syn parse of every rust block of C001-IF-001 and
       # C001-IF-002, then a lookup of each documented item in the rustdoc JSON of its crate.
       # Rustdoc JSON is unstable, so it comes from a pinned nightly; items not implemented yet
@@ -324,9 +453,8 @@ jobs:
 
   nfr:
     name: nfr (${{ matrix.os }})
-    # C001-NFR-002 and C001-NFR-008 loops in release builds. Each step skips with a printed
-    # notice while its test file does not exist (C001-T-090, C001-T-093 add them). Tests write
-    # their reports under target/nfr-reports/<report-name>/. Every loop this job runs has
+    # C001-NFR-002 and C001-NFR-008 loops in release builds. Tests write their reports under
+    # target/nfr-reports/<report-name>/. Every loop this job runs has
     # `nfr_loop` in its name (handoff.md rule "NFR loop test names (Q-slownfr-01)"), so the
     # slow-tests job of scheduled.yml can leave it out.
     if: github.event_name != 'pull_request'
@@ -343,20 +471,26 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: nfr002_latency (C001-TC-092)
-        run: |
-          if [ ! -f crates/oxigent-it/tests/nfr002_latency.rs ]; then
-            echo "notice: crates/oxigent-it/tests/nfr002_latency.rs does not exist yet (C001-T-090); skipped"
-            exit 0
-          fi
-          cargo test --release -p oxigent-it --test nfr002_latency
+        # Linux and macOS. The 50-run loop is the ignored test; the report goes to
+        # target/nfr-reports/latency-report/ (C001-DOD-015).
+        if: runner.os != 'Windows'
+        run: cargo test --release -p oxigent-it --test nfr002_latency -- --ignored --nocapture
+      - name: nfr002_latency (C001-TC-092, Windows, PowerShell)
+        # C001-ADR-011 rule 5: a process started from Git Bash inherits "ignore Ctrl+C", so the
+        # CLI Ctrl+C variant runs from pwsh; the test's preflight fails with a message naming the
+        # inherited flag if it does not. Git Bash stays installed for the Bash tool.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cargo test --release -p oxigent-it --test nfr002_latency -- --ignored --nocapture
       - name: nfr008_kill (C001-TC-096)
-        run: |
-          if [ ! -f crates/oxigent-it/tests/nfr008_kill.rs ]; then
-            echo "notice: crates/oxigent-it/tests/nfr008_kill.rs does not exist yet (C001-T-093); skipped"
-            exit 0
-          fi
-          cargo test --release -p oxigent-it --test nfr008_kill
+        # The 200-run kill-injection loop is the ignored test (sweep SW-B-10); its report goes to
+        # target/nfr-reports/kill-injection-report/ (C001-DOD-023).
+        # !cancelled() (C001-T-093, Q-d052blocking-01): a D-052 hang in the Windows CLI runs of
+        # nfr002_latency no longer skips this loop and the next one.
+        if: ${{ !cancelled() }}
+        run: cargo test --release -p oxigent-it --test nfr008_kill -- --ignored --nocapture
       - name: ts_0906 kill and resume, 200 runs (C001-TC-070)
+        if: ${{ !cancelled() }}
         run: cargo test --release -p oxigent-it --test resume -- --ignored --exact ts_0906_nfr_loop_killed_process_keeps_every_completed_record_200_runs --nocapture
       - uses: actions/upload-artifact@v4
         if: always()
@@ -373,9 +507,10 @@ jobs:
 
   bench:
     name: bench (${{ matrix.os }})
-    # C001-NFR-001 benchmark (C001-TC-091). Skips with a printed notice while the benchmark
-    # does not exist (C001-T-104 starts it). Linux is the gate platform once C001-T-089 adds the
-    # p95 reporter and the 5 ms gate; macOS and Windows run for information only.
+    # C001-NFR-001 benchmark (C001-TC-091): four scenarios, persistence on, rules from three
+    # settings layers (C001-T-089). Linux is the gate platform: the p95 of every scenario over the
+    # criterion samples must be at most 5 ms; macOS and Windows run for information only. The
+    # criterion folder with p95.json is the C001-DOD-014 evidence.
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
@@ -397,9 +532,15 @@ jobs:
             exit 0
           fi
           cargo bench -p oxigent-core --bench agent_step
-      - name: agent_step p95 (information only until C001-T-089)
+      - name: agent_step p95 (5 ms gate on Linux, C001-NFR-001)
         if: hashFiles('crates/oxigent-core/benches/agent_step.rs') != ''
-        run: python3 scripts/ci/bench_p95.py || python scripts/ci/bench_p95.py
+        run: |
+          py=python3; command -v python3 >/dev/null || py=python
+          if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
+            "$py" scripts/ci/bench_p95.py --gate
+          else
+            "$py" scripts/ci/bench_p95.py
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

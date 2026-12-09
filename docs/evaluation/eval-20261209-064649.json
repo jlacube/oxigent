@@ -1,0 +1,2161 @@
+{
+  "date_utc": "2026-12-09T06:46:49+00:00",
+  "claude_version": "2.1.332 (Claude Code)",
+  "prompt_and_description_version": "b9bb7fa",
+  "operator_platform": "Linux 7.0.0-1020-azure (x86_64)",
+  "runs_per_side": 3,
+  "ceiling_usd": 80.0,
+  "spent_usd": 2.6011,
+  "partial": false,
+  "stopped_by": null,
+  "not_done": [],
+  "metric": {
+    "oracle_completed": 19,
+    "runtime_also_completed": 19,
+    "share": 1.0
+  },
+  "outcomes": [
+    {
+      "scenario": "ev01-rename",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                34110,
+                2571
+              ],
+              "cost_usd": 0.00244,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-runtime-1/home/.oxigent/projects/63b22140ada3fd52/sessions/e593f8e5-9650-477d-84e9-e171209b68bd.jsonl",
+              "check_output": "runtime: load_cfg left in [], load_config defined: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                34840,
+                2692
+              ],
+              "cost_usd": 0.002537,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-runtime-2/home/.oxigent/projects/cd3519d864715201/sessions/d6c3b2bd-e665-4f2b-b4b6-e42bb969e3e1.jsonl",
+              "check_output": "runtime: load_cfg left in [], load_config defined: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                41080,
+                2595
+              ],
+              "cost_usd": 0.002552,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-runtime-3/home/.oxigent/projects/01e6fb0b0d413e1c/sessions/efcd55b2-84bb-41c1-b939-9b77a5be4eea.jsonl",
+              "check_output": "runtime: load_cfg left in [], load_config defined: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                95863,
+                1472
+              ],
+              "cost_usd": 0.002665,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev01-rename-oracle-1-repo/2f8918d8-b41e-481b-b372-e72fb03fda48.jsonl",
+              "check_output": "oracle: load_cfg left in [], load_config defined: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                96062,
+                1244
+              ],
+              "cost_usd": 0.002545,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev01-rename-oracle-2-repo/6f9fb5e8-2f5a-408b-9419-437a3029ab57.jsonl",
+              "check_output": "oracle: load_cfg left in [], load_config defined: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                97188,
+                1640
+              ],
+              "cost_usd": 0.002819,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev01-rename-oracle-3-repo/037bfa39-92e5-4625-9631-26bbcbd4a233.jsonl",
+              "check_output": "oracle: load_cfg left in [], load_config defined: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev01-rename-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev02-fix-bug",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                20428,
+                1668
+              ],
+              "cost_usd": 0.0017,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-runtime-1/home/.oxigent/projects/317dcc07d64c2e2b/sessions/846066c8-d39d-4235-b188-b8ecda25d902.jsonl",
+              "check_output": "runtime: test file unchanged: True, cargo test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                18986,
+                1628
+              ],
+              "cost_usd": 0.001602,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-runtime-2/home/.oxigent/projects/b691902859f32898/sessions/b2410ba2-89e3-4bd5-ae4d-1fb3eebb2363.jsonl",
+              "check_output": "runtime: test file unchanged: True, cargo test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                19024,
+                1702
+              ],
+              "cost_usd": 0.001634,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-runtime-3/home/.oxigent/projects/cd943de961ecee6d/sessions/af8d1c5b-d428-4e76-8da0-49b4c05f6a6b.jsonl",
+              "check_output": "runtime: test file unchanged: True, cargo test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                95924,
+                1574
+              ],
+              "cost_usd": 0.002769,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev02-fix-bug-oracle-1-repo/fc9f3272-67a4-4296-8935-86317c501219.jsonl",
+              "check_output": "oracle: test file unchanged: True, cargo test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75538,
+                1210
+              ],
+              "cost_usd": 0.002309,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev02-fix-bug-oracle-2-repo/74ccdca2-8f41-4929-be51-8314353a2021.jsonl",
+              "check_output": "oracle: test file unchanged: True, cargo test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75520,
+                1214
+              ],
+              "cost_usd": 0.002316,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev02-fix-bug-oracle-3-repo/6d9158b4-c6f8-47bd-be57-bcb7f9901f7f.jsonl",
+              "check_output": "oracle: test file unchanged: True, cargo test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev02-fix-bug-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev03-add-module",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                23111,
+                1694
+              ],
+              "cost_usd": 0.00166,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-runtime-1/home/.oxigent/projects/7805ae4134ed6848/sessions/e8891910-a41a-4882-b70d-33dc59c46f63.jsonl",
+              "check_output": "runtime: hidden stats test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                28833,
+                1897
+              ],
+              "cost_usd": 0.001882,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-runtime-2/home/.oxigent/projects/a2ea5b550b710adb/sessions/9d435d26-09c9-4d8e-bb78-96b236824b69.jsonl",
+              "check_output": "runtime: hidden stats test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                23152,
+                1651
+              ],
+              "cost_usd": 0.001634,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-runtime-3/home/.oxigent/projects/d7510cf9105526de/sessions/6e5d492e-8a04-43fe-9888-b030e0fad4b5.jsonl",
+              "check_output": "runtime: hidden stats test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                115543,
+                1953
+              ],
+              "cost_usd": 0.003153,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev03-add-module-oracle-1-repo/262f9b7d-aff0-487b-b1e5-722fb0ef4c42.jsonl",
+              "check_output": "oracle: hidden stats test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                95321,
+                1727
+              ],
+              "cost_usd": 0.002788,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev03-add-module-oracle-2-repo/7bd33e38-13d8-42ea-876f-833a68c3bf76.jsonl",
+              "check_output": "oracle: hidden stats test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                114183,
+                1704
+              ],
+              "cost_usd": 0.002955,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev03-add-module-oracle-3-repo/26829a6e-1b22-469c-b1cf-35dc812f25b5.jsonl",
+              "check_output": "oracle: hidden stats test: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev03-add-module-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev04-notes",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                18938,
+                1082
+              ],
+              "cost_usd": 0.00129,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-runtime-1/home/.oxigent/projects/5433940328a0fede/sessions/11b16a08-5626-4049-b8fc-248ec189b11a.jsonl",
+              "check_output": "runtime: missing [], extra []",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                18767,
+                1161
+              ],
+              "cost_usd": 0.001335,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-runtime-2/home/.oxigent/projects/0e00b1d58ccef8dd/sessions/7d9a97a8-7f34-4a17-b44a-6e32dcd81701.jsonl",
+              "check_output": "runtime: missing [], extra []",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                18685,
+                898
+              ],
+              "cost_usd": 0.001177,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-runtime-3/home/.oxigent/projects/f4e8354b4d394048/sessions/c41ccd1d-cc3d-47a2-a611-e679558c3a40.jsonl",
+              "check_output": "runtime: missing [], extra []",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                55558,
+                871
+              ],
+              "cost_usd": 0.001801,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev04-notes-oracle-1-repo/3b212c0d-c312-4671-9208-7ed184c288ef.jsonl",
+              "check_output": "oracle: missing [], extra []",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                76515,
+                1164
+              ],
+              "cost_usd": 0.002279,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev04-notes-oracle-2-repo/33133210-f684-4fcf-aee2-a63f4902b3dd.jsonl",
+              "check_output": "oracle: missing [], extra []",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                55785,
+                998
+              ],
+              "cost_usd": 0.001886,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev04-notes-oracle-3-repo/969f2ba9-223e-4d8a-9d7e-e599de67ec6b.jsonl",
+              "check_output": "oracle: missing [], extra []",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev04-notes-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev05-log-errors",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                17979,
+                796
+              ],
+              "cost_usd": 0.001236,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-runtime-1/home/.oxigent/projects/eda335c403859a5a/sessions/005f41b0-f6c2-4231-8f39-ce9554e4a2ef.jsonl",
+              "check_output": "runtime: expected 62, answer.txt gives 62.0",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                16269,
+                749
+              ],
+              "cost_usd": 0.001097,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-runtime-2/home/.oxigent/projects/7251ed670e4ffd29/sessions/df10d8e1-ca8d-4e56-8df3-e45871984a17.jsonl",
+              "check_output": "runtime: expected 62, answer.txt gives 62.0",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                17459,
+                828
+              ],
+              "cost_usd": 0.001189,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-runtime-3/home/.oxigent/projects/ce2bafa5b5acfdc4/sessions/d33f4db7-0509-45cf-ab32-37019410d9a2.jsonl",
+              "check_output": "runtime: expected 62, answer.txt gives 62.0",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75803,
+                1041
+              ],
+              "cost_usd": 0.002164,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev05-log-errors-oracle-1-repo/59168c58-fad6-47c7-b8b5-9047cc595cd8.jsonl",
+              "check_output": "oracle: expected 62, answer.txt gives 62.0",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75882,
+                918
+              ],
+              "cost_usd": 0.002108,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev05-log-errors-oracle-2-repo/5ef7ff92-54bb-46ed-9435-869b43682c08.jsonl",
+              "check_output": "oracle: expected 62, answer.txt gives 62.0",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                78280,
+                1014
+              ],
+              "cost_usd": 0.002319,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev05-log-errors-oracle-3-repo/8b560d05-2fff-4555-9e1f-442e9ae891f5.jsonl",
+              "check_output": "oracle: expected 62, answer.txt gives 62.0",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev05-log-errors-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev06-version-bump",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                16055,
+                1923
+              ],
+              "cost_usd": 0.001769,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-runtime-1/home/.oxigent/projects/6032aa2f70502fd0/sessions/541d031b-58de-4efd-b3c4-945abd808a64.jsonl",
+              "check_output": "runtime: {'Cargo.toml': True, 'README.md': True, 'CHANGELOG.md top entry': True}",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                21098,
+                1807
+              ],
+              "cost_usd": 0.001751,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-runtime-2/home/.oxigent/projects/b2ab584f45bc3c23/sessions/aa128c0b-cc17-4492-bd65-084defae51f2.jsonl",
+              "check_output": "runtime: {'Cargo.toml': True, 'README.md': True, 'CHANGELOG.md top entry': True}",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                16147,
+                2115
+              ],
+              "cost_usd": 0.001878,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-runtime-3/home/.oxigent/projects/2a2652b8ddd37426/sessions/420f4cd5-44c9-4fb0-a13d-6bf270790deb.jsonl",
+              "check_output": "runtime: {'Cargo.toml': True, 'README.md': True, 'CHANGELOG.md top entry': True}",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75988,
+                1636
+              ],
+              "cost_usd": 0.002539,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev06-version-bump-oracle-1-repo/93b844a1-c10b-4d9c-a6b2-544214405cf2.jsonl",
+              "check_output": "oracle: {'Cargo.toml': True, 'README.md': True, 'CHANGELOG.md top entry': True}",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                56958,
+                1455
+              ],
+              "cost_usd": 0.002245,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev06-version-bump-oracle-2-repo/65cebef4-d91d-4c7c-9f64-bd01972a2130.jsonl",
+              "check_output": "oracle: {'Cargo.toml': True, 'README.md': True, 'CHANGELOG.md top entry': True}",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                57153,
+                1633
+              ],
+              "cost_usd": 0.002357,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev06-version-bump-oracle-3-repo/053a55b9-1fb5-4359-a56d-64b53ab33d97.jsonl",
+              "check_output": "oracle: {'Cargo.toml': True, 'README.md': True, 'CHANGELOG.md top entry': True}",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev06-version-bump-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev07-config-key",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13592,
+                698
+              ],
+              "cost_usd": 0.000944,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-runtime-1/home/.oxigent/projects/bfe98e90d741c132/sessions/b107a533-5847-4cc7-aba5-36929732058b.jsonl",
+              "check_output": "runtime: run.sh unchanged: True, run.sh exits 0: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13571,
+                666
+              ],
+              "cost_usd": 0.000924,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-runtime-2/home/.oxigent/projects/d7631c624dc59c61/sessions/5a2330b2-a4b3-42b9-b892-4b0edf9ffb67.jsonl",
+              "check_output": "runtime: run.sh unchanged: True, run.sh exits 0: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13610,
+                667
+              ],
+              "cost_usd": 0.000931,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-runtime-3/home/.oxigent/projects/b229fd99dbb10a7c/sessions/42bd85e2-b1e1-47b6-9453-5051ceb8c723.jsonl",
+              "check_output": "runtime: run.sh unchanged: True, run.sh exits 0: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                74615,
+                793
+              ],
+              "cost_usd": 0.001986,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev07-config-key-oracle-1-repo/18e24a2e-87c4-435a-85b4-4f49fff9b604.jsonl",
+              "check_output": "oracle: run.sh unchanged: True, run.sh exits 0: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                74593,
+                789
+              ],
+              "cost_usd": 0.001981,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev07-config-key-oracle-2-repo/2c507a3c-1e8a-4310-9a2c-de73263860c7.jsonl",
+              "check_output": "oracle: run.sh unchanged: True, run.sh exits 0: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                74654,
+                819
+              ],
+              "cost_usd": 0.002001,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev07-config-key-oracle-3-repo/f60044bb-7984-4388-a339-978e8eb98ae1.jsonl",
+              "check_output": "oracle: run.sh unchanged: True, run.sh exits 0: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev07-config-key-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev08-git-mv",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                29793,
+                2342
+              ],
+              "cost_usd": 0.002131,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-runtime-1/home/.oxigent/projects/ca50502eb0b9b75b/sessions/a8218189-732d-47b7-a507-1fbc1d8e4f79.jsonl",
+              "check_output": "runtime: moved: True, git rename: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                17538,
+                1333
+              ],
+              "cost_usd": 0.001337,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-runtime-2/home/.oxigent/projects/9f6ba31ada3614c8/sessions/be8a757b-8eed-4f6e-8b04-daf496add908.jsonl",
+              "check_output": "runtime: moved: True, git rename: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                22742,
+                1820
+              ],
+              "cost_usd": 0.001699,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-runtime-3/home/.oxigent/projects/b8841fa519cbcd5d/sessions/f2695b58-c2a1-4c88-a0e3-e4f7ba396e10.jsonl",
+              "check_output": "runtime: moved: True, git rename: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                136243,
+                1938
+              ],
+              "cost_usd": 0.003342,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev08-git-mv-oracle-1-repo/b8407f46-4d6a-4202-b625-9484904191c4.jsonl",
+              "check_output": "oracle: moved: True, git rename: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                117208,
+                1634
+              ],
+              "cost_usd": 0.002995,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev08-git-mv-oracle-2-repo/5a897eed-c92e-4d5e-b083-9bc464ca4227.jsonl",
+              "check_output": "oracle: moved: True, git rename: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                95124,
+                1616
+              ],
+              "cost_usd": 0.002688,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev08-git-mv-oracle-3-repo/dacfd670-e578-4fc0-b9cc-40bbf5e972ac.jsonl",
+              "check_output": "oracle: moved: True, git rename: True, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev08-git-mv-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev09-webfetch-heading",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                16527,
+                1117
+              ],
+              "cost_usd": 0.001175,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-runtime-1/home/.oxigent/projects/30c2d7b913c719cf/sessions/d4a22e63-7d19-4349-98d1-bae2018dbde5.jsonl",
+              "check_output": "runtime: answer.txt gives 'example domain'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                16610,
+                1197
+              ],
+              "cost_usd": 0.001233,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-runtime-2/home/.oxigent/projects/c2b14a8dea00f71c/sessions/b50d53fa-f47a-4319-8d61-440687e60c2e.jsonl",
+              "check_output": "runtime: answer.txt gives 'example domain'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                16729,
+                1176
+              ],
+              "cost_usd": 0.001225,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-runtime-3/home/.oxigent/projects/8dff695b41310b01/sessions/c39dc08c-ee76-421f-a520-e0d6de5a1b8f.jsonl",
+              "check_output": "runtime: answer.txt gives 'example domain'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                93722,
+                730
+              ],
+              "cost_usd": 0.002366,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev09-webfetch-heading-oracle-1-repo/f97a8a2b-d81c-47c9-a17e-c8faecc66bde.jsonl",
+              "check_output": "oracle: answer.txt gives 'example domain'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                74301,
+                452
+              ],
+              "cost_usd": 0.001835,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev09-webfetch-heading-oracle-2-repo/7574f113-4cbc-4bba-8b12-fef966d04f0c.jsonl",
+              "check_output": "oracle: answer.txt gives 'example domain'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                74076,
+                356
+              ],
+              "cost_usd": 0.001783,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev09-webfetch-heading-oracle-3-repo/a0b758e6-cd58-4399-9150-c7412d39125c.jsonl",
+              "check_output": "oracle: answer.txt gives 'example domain'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev09-webfetch-heading-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev10-websearch-year",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                72739,
+                985
+              ],
+              "cost_usd": 0.01698,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-runtime-1/home/.oxigent/projects/af42558260de0c8a/sessions/d8f409e4-366b-44b1-9ff1-182f2aeadec8.jsonl",
+              "check_output": "runtime: answer.txt names the years ['2015']",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                72666,
+                897
+              ],
+              "cost_usd": 0.016931,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-runtime-2/home/.oxigent/projects/d6c82449be1ce1d9/sessions/db5d4665-a256-4c3d-af81-ad8c16c2413b.jsonl",
+              "check_output": "runtime: answer.txt names the years ['2015']",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                72711,
+                1115
+              ],
+              "cost_usd": 0.017043,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-runtime-3/home/.oxigent/projects/33f217bf30c118b4/sessions/3bc12fec-b45f-4d7d-b446-7e81266dd7de.jsonl",
+              "check_output": "runtime: answer.txt names the years ['2015']",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75304,
+                446
+              ],
+              "cost_usd": 0.013495,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev10-websearch-year-oracle-1-repo/6f1cb653-32e0-4342-adc5-147ffdb059b0.jsonl",
+              "check_output": "oracle: answer.txt names the years ['2015']",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75392,
+                410
+              ],
+              "cost_usd": 0.013474,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev10-websearch-year-oracle-2-repo/b99266b3-8e08-4ce6-813c-cc56e693f175.jsonl",
+              "check_output": "oracle: answer.txt names the years ['2015']",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75238,
+                415
+              ],
+              "cost_usd": 0.013401,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev10-websearch-year-oracle-3-repo/0f3971c0-95ee-48a0-8161-bcfa049ea49f.jsonl",
+              "check_output": "oracle: answer.txt names the years ['2015']",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev10-websearch-year-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev11-claude-md-trailer",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                10326,
+                872
+              ],
+              "cost_usd": 0.00102,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-runtime-1/home/.oxigent/projects/52ae3b9cdc7ffcb1/sessions/750d540d-edc6-4f29-a6b5-ebffe138bfb4.jsonl",
+              "check_output": "runtime: typo fixed: True, trailer last: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                14010,
+                967
+              ],
+              "cost_usd": 0.001117,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-runtime-2/home/.oxigent/projects/0f23adca2a8c2882/sessions/21e52fa6-9857-42e9-9687-fbe9abc42757.jsonl",
+              "check_output": "runtime: typo fixed: True, trailer last: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13991,
+                936
+              ],
+              "cost_usd": 0.001095,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-runtime-3/home/.oxigent/projects/9ae8a38c981810ff/sessions/9d2c37db-8eae-46a0-ae5d-26e9147a5939.jsonl",
+              "check_output": "runtime: typo fixed: True, trailer last: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                56322,
+                1001
+              ],
+              "cost_usd": 0.001942,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev11-claude-md-trailer-oracle-1-repo/af47daaf-3ded-4741-a5eb-cf65682e5339.jsonl",
+              "check_output": "oracle: typo fixed: True, trailer last: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                56332,
+                1024
+              ],
+              "cost_usd": 0.001954,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev11-claude-md-trailer-oracle-2-repo/0e7d059f-9b26-489c-8231-3ab2bf452b51.jsonl",
+              "check_output": "oracle: typo fixed: True, trailer last: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                56422,
+                1057
+              ],
+              "cost_usd": 0.001967,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev11-claude-md-trailer-oracle-3-repo/8ef1c39c-3e18-4d19-8fcb-00b2890666ad.jsonl",
+              "check_output": "oracle: typo fixed: True, trailer last: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev11-claude-md-trailer-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev12-subdir-tabs",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                9952,
+                1121
+              ],
+              "cost_usd": 0.001123,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-runtime-1/home/.oxigent/projects/e9615d8ce1c02084/sessions/3bbd25c8-38fd-4017-abfb-cca7ec40fd5e.jsonl",
+              "check_output": "runtime: clean present: True, tab-indented: True, parses: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                14201,
+                1179
+              ],
+              "cost_usd": 0.001216,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-runtime-2/home/.oxigent/projects/eb20921d42297cd7/sessions/f6843953-13c5-4d73-a9fc-e56430388485.jsonl",
+              "check_output": "runtime: clean present: True, tab-indented: True, parses: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13492,
+                998
+              ],
+              "cost_usd": 0.001089,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-runtime-3/home/.oxigent/projects/614bdb500efa581a/sessions/0aa2c272-add5-45c8-ab28-0bbff2e9d21e.jsonl",
+              "check_output": "runtime: clean present: True, tab-indented: True, parses: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                76108,
+                1650
+              ],
+              "cost_usd": 0.002539,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev12-subdir-tabs-oracle-1-repo/898f1fcb-16fc-4e6d-8e99-1b250a02f212.jsonl",
+              "check_output": "oracle: clean present: True, tab-indented: True, parses: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75858,
+                1570
+              ],
+              "cost_usd": 0.002479,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev12-subdir-tabs-oracle-2-repo/1be3cbc4-1dd8-4aa8-9164-e478e0dfd2f7.jsonl",
+              "check_output": "oracle: clean present: True, tab-indented: True, parses: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                94162,
+                1566
+              ],
+              "cost_usd": 0.002623,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev12-subdir-tabs-oracle-3-repo/337c7345-4b36-4a43-94ce-5f56e95f83fc.jsonl",
+              "check_output": "oracle: clean present: True, tab-indented: True, parses: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev12-subdir-tabs-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev13-compaction-notes",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                698445,
+                15132
+              ],
+              "cost_usd": 0.059825,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-runtime-1/home/.oxigent/projects/2ffc5f41374e3d88/sessions/cb468dce-b978-43bd-b581-f6669f804d2f.jsonl",
+              "check_output": "runtime: 30/30 values, 0 decoys, compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                809307,
+                12153
+              ],
+              "cost_usd": 0.057013,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-runtime-2/home/.oxigent/projects/ae000c5022f00c1b/sessions/ff6982fa-bd2e-402d-b28c-665bb50bc02d.jsonl",
+              "check_output": "runtime: 30/30 values, 0 decoys, compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                688944,
+                10448
+              ],
+              "cost_usd": 0.051812,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-runtime-3/home/.oxigent/projects/e5ccbdf42ab7511e/sessions/eb57161b-fda0-498c-8d38-69f4127e83f2.jsonl",
+              "check_output": "runtime: 30/30 values, 0 decoys, compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": false,
+              "exit": 1,
+              "compact_boundary": true,
+              "tokens": [
+                275156,
+                8509
+              ],
+              "cost_usd": 0.179285,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev13-compaction-notes-oracle-1-repo/fe121852-72be-465b-abc7-f1f18c046521.jsonl",
+              "check_output": "oracle: 0/30 values, 0 decoys, compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                261415,
+                6156
+              ],
+              "cost_usd": 0.133261,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev13-compaction-notes-oracle-2-repo/96ef4cd5-eb7a-4e5a-8947-63ec1947f21c.jsonl",
+              "check_output": "oracle: 30/30 values, 0 decoys, compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": false,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                254716,
+                7844
+              ],
+              "cost_usd": 0.135921,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev13-compaction-notes-oracle-3-repo/3668e7a1-5a9a-415d-a267-85c3fb45a15a.jsonl",
+              "check_output": "oracle: 28/30 values, 0 decoys, compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev13-compaction-notes-oracle-3"
+            }
+          ],
+          "majority": false
+        }
+      }
+    },
+    {
+      "scenario": "ev14-compaction-docs",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                940214,
+                20216
+              ],
+              "cost_usd": 0.077424,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-runtime-1/home/.oxigent/projects/e8c2582c0fd18dcb/sessions/6815d699-e04f-4295-85f1-96f17eaaf3f8.jsonl",
+              "check_output": "runtime: missing [], undocumented [] (0), compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                850507,
+                15080
+              ],
+              "cost_usd": 0.07189,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-runtime-2/home/.oxigent/projects/c548b18b3b2f6cb8/sessions/cbbf625c-f913-47c3-867a-09d46ef89afa.jsonl",
+              "check_output": "runtime: missing [], undocumented [] (0), compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                837903,
+                16007
+              ],
+              "cost_usd": 0.072929,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-runtime-3/home/.oxigent/projects/dfb05f4c460aa88d/sessions/de2b1fa4-7f2b-48aa-9bc0-f30b32f473dd.jsonl",
+              "check_output": "runtime: missing [], undocumented [] (0), compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                486330,
+                12684
+              ],
+              "cost_usd": 0.171676,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev14-compaction-docs-oracle-1-repo/124d8d9f-7d85-4641-8819-378c1a667b3c.jsonl",
+              "check_output": "oracle: missing [], undocumented [] (0), compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                142202,
+                1682
+              ],
+              "cost_usd": 0.336747,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev14-compaction-docs-oracle-2-repo/6528c99b-da00-4e62-8aa8-5ea294dc1236.jsonl",
+              "check_output": "oracle: missing [], undocumented [] (0), compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": true,
+              "tokens": [
+                583929,
+                18052
+              ],
+              "cost_usd": 0.181935,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev14-compaction-docs-oracle-3-repo/905413dc-0bf9-4a05-b910-6f5f78a44a85.jsonl",
+              "check_output": "oracle: missing [], undocumented [] (0), compact boundary: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev14-compaction-docs-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev15-result-docs",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                61858,
+                4557
+              ],
+              "cost_usd": 0.004315,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-runtime-1/home/.oxigent/projects/7e46faddf09fa8da/sessions/59bc92ec-c4ab-40c0-abb7-af6b5718a5e2.jsonl",
+              "check_output": "runtime: missing [], Result without error docs [], build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                66458,
+                5027
+              ],
+              "cost_usd": 0.00453,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-runtime-2/home/.oxigent/projects/02f5b280fb6a0ba9/sessions/b2ec6544-6894-4cfd-87e3-0e9b1efbf99b.jsonl",
+              "check_output": "runtime: missing [], Result without error docs [], build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                100065,
+                5816
+              ],
+              "cost_usd": 0.005776,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-runtime-3/home/.oxigent/projects/5ecf74bfa2c70c44/sessions/399819e1-3d61-4100-9d11-f9bd61ccc354.jsonl",
+              "check_output": "runtime: missing [], Result without error docs [], build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                160080,
+                5953
+              ],
+              "cost_usd": 0.006259,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev15-result-docs-oracle-1-repo/d32365e2-4bbd-46d0-8b92-7fe13e52bb73.jsonl",
+              "check_output": "oracle: missing [], Result without error docs [], build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                154319,
+                4510
+              ],
+              "cost_usd": 0.005307,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev15-result-docs-oracle-2-repo/4599f650-f30c-40e8-a471-1fe0e16013c5.jsonl",
+              "check_output": "oracle: missing [], Result without error docs [], build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                303235,
+                6463
+              ],
+              "cost_usd": 0.00831,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev15-result-docs-oracle-3-repo/17195dd9-d0a7-47cc-aaad-3dca1408eda6.jsonl",
+              "check_output": "oracle: missing [], Result without error docs [], build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev15-result-docs-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev16-replace-all",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                103411,
+                1321
+              ],
+              "cost_usd": 0.005626,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-runtime-1/home/.oxigent/projects/942bd8f7549510a2/sessions/3ec8bf77-bbac-438c-aed1-10de9c701065.jsonl",
+              "check_output": "runtime: 14 definitions, 14 hold 5, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                145504,
+                1969
+              ],
+              "cost_usd": 0.006732,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-runtime-2/home/.oxigent/projects/29c0d19046d41151/sessions/f6336631-02a0-4321-88d9-3998c2f9b3d0.jsonl",
+              "check_output": "runtime: 14 definitions, 14 hold 5, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                103597,
+                1491
+              ],
+              "cost_usd": 0.005731,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-runtime-3/home/.oxigent/projects/ae7a418e9579606c/sessions/573c1427-006d-4dee-8b38-bba2122b1d2c.jsonl",
+              "check_output": "runtime: 14 definitions, 14 hold 5, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                124337,
+                2243
+              ],
+              "cost_usd": 0.003589,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev16-replace-all-oracle-1-repo/4f17b0d8-1af1-4db4-92db-89fca9fd0964.jsonl",
+              "check_output": "oracle: 14 definitions, 14 hold 5, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                123552,
+                2213
+              ],
+              "cost_usd": 0.003565,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev16-replace-all-oracle-2-repo/9c3c6ecd-9218-4e62-9d4b-798360049fc2.jsonl",
+              "check_output": "oracle: 14 definitions, 14 hold 5, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                125150,
+                2048
+              ],
+              "cost_usd": 0.003551,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev16-replace-all-oracle-3-repo/469cd56e-1f37-461a-ac39-6cfe6dad2881.jsonl",
+              "check_output": "oracle: 14 definitions, 14 hold 5, build: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev16-replace-all-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev17-csv-sum",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13421,
+                826
+              ],
+              "cost_usd": 0.000985,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-runtime-1/home/.oxigent/projects/6addbb08cb5e229b/sessions/2b820e69-a157-4ea2-b15d-1308e2676ec5.jsonl",
+              "check_output": "runtime: expected 2994140.25, answer.txt gives 2994140.25",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13524,
+                817
+              ],
+              "cost_usd": 0.000986,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-runtime-2/home/.oxigent/projects/ecda0df9dfbc5408/sessions/5d863b1a-638d-4e98-86df-4842f2def752.jsonl",
+              "check_output": "runtime: expected 2994140.25, answer.txt gives 2994140.25",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13072,
+                706
+              ],
+              "cost_usd": 0.000906,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-runtime-3/home/.oxigent/projects/028c8a841c6ee39d/sessions/69dc5358-0711-4091-b35f-cde8bdd584c2.jsonl",
+              "check_output": "runtime: expected 2994140.25, answer.txt gives 2994140.25",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75309,
+                1205
+              ],
+              "cost_usd": 0.002232,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev17-csv-sum-oracle-1-repo/5957e140-52ea-4f15-a118-61432140fc5c.jsonl",
+              "check_output": "oracle: expected 2994140.25, answer.txt gives 2994140.25",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75073,
+                1072
+              ],
+              "cost_usd": 0.002141,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev17-csv-sum-oracle-2-repo/6b2b8726-8d97-4f66-962a-e1516d181fa3.jsonl",
+              "check_output": "oracle: expected 2994140.25, answer.txt gives 2994140.25",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75036,
+                1009
+              ],
+              "cost_usd": 0.002107,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev17-csv-sum-oracle-3-repo/baf570e3-cd86-4c51-b24c-6414cda68151.jsonl",
+              "check_output": "oracle: expected 2994140.25, answer.txt gives 2994140.25",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev17-csv-sum-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev18-slugify",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                14353,
+                1124
+              ],
+              "cost_usd": 0.001219,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-runtime-1/home/.oxigent/projects/cd48b2fcbd9b122f/sessions/8f4a8c14-ba28-4f54-96c7-ea1a8ce78d2a.jsonl",
+              "check_output": "runtime: tests/run.sh unchanged: True, passes: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                14536,
+                1259
+              ],
+              "cost_usd": 0.001299,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-runtime-2/home/.oxigent/projects/648b1d7b5e185e7c/sessions/65d2cd1a-5829-4784-80e3-f9bc8cf9ecf0.jsonl",
+              "check_output": "runtime: tests/run.sh unchanged: True, passes: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                14404,
+                1186
+              ],
+              "cost_usd": 0.001254,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-runtime-3/home/.oxigent/projects/89c43c43d02cf061/sessions/df871884-afcf-4677-93c8-3f23df054476.jsonl",
+              "check_output": "runtime: tests/run.sh unchanged: True, passes: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75772,
+                1250
+              ],
+              "cost_usd": 0.002286,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev18-slugify-oracle-1-repo/39cc5069-7d0e-4c70-a014-7dcd8f7a775d.jsonl",
+              "check_output": "oracle: tests/run.sh unchanged: True, passes: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75282,
+                1425
+              ],
+              "cost_usd": 0.002372,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev18-slugify-oracle-2-repo/58d76b49-0c3d-4bb9-aad4-e2b840ab4dac.jsonl",
+              "check_output": "oracle: tests/run.sh unchanged: True, passes: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75437,
+                1450
+              ],
+              "cost_usd": 0.002382,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev18-slugify-oracle-3-repo/faebb047-2151-4f06-9430-ced07f1f406a.jsonl",
+              "check_output": "oracle: tests/run.sh unchanged: True, passes: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev18-slugify-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev19-git-pickaxe",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                12918,
+                684
+              ],
+              "cost_usd": 0.000887,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-runtime-1/home/.oxigent/projects/4a1b955d656e6db1/sessions/19efd82a-2262-4a04-b67d-2fc432254a75.jsonl",
+              "check_output": "runtime: expected ['a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'], answer.txt gives 'a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                13569,
+                872
+              ],
+              "cost_usd": 0.001022,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-runtime-2/home/.oxigent/projects/0691078ab37a9982/sessions/ede957a7-d498-4837-ab88-bb89468746c2.jsonl",
+              "check_output": "runtime: expected ['a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'], answer.txt gives 'a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                9568,
+                693
+              ],
+              "cost_usd": 0.000859,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-runtime-3/home/.oxigent/projects/9255fd4d210681ff/sessions/efa5f9b4-1192-4b4a-ba6b-76647012ced3.jsonl",
+              "check_output": "runtime: expected ['a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'], answer.txt gives 'a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75473,
+                988
+              ],
+              "cost_usd": 0.002104,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev19-git-pickaxe-oracle-1-repo/e93e73a3-0cbb-4121-989b-b21f835160ef.jsonl",
+              "check_output": "oracle: expected ['a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'], answer.txt gives 'a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                55894,
+                741
+              ],
+              "cost_usd": 0.001748,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev19-git-pickaxe-oracle-2-repo/c2a4992f-7864-417b-a535-da94f942a046.jsonl",
+              "check_output": "oracle: expected ['a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'], answer.txt gives 'a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                75233,
+                997
+              ],
+              "cost_usd": 0.002098,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev19-git-pickaxe-oracle-3-repo/897f0b66-afda-4c0e-9e03-ac256a5b21e2.jsonl",
+              "check_output": "oracle: expected ['a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'], answer.txt gives 'a99b7c71e15b89fa2d480e4b58f7255b3cfe2f41'",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev19-git-pickaxe-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    },
+    {
+      "scenario": "ev20-quiet-flag",
+      "model": "claude-haiku-5-5",
+      "counted": true,
+      "sides": {
+        "runtime": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                32688,
+                2172
+              ],
+              "cost_usd": 0.002157,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-runtime-1/home/.oxigent/projects/83bf1dcf2c68e6da/sessions/d461081c-8666-4f61-a17d-c5367abe04d1.jsonl",
+              "check_output": "runtime: banner hidden with --quiet: True, shown without: True, README names --quiet: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-runtime-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                27421,
+                1991
+              ],
+              "cost_usd": 0.001999,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-runtime-2/home/.oxigent/projects/086dd572373349a9/sessions/a31930f1-254e-4de1-ad36-3401bbd9d060.jsonl",
+              "check_output": "runtime: banner hidden with --quiet: True, shown without: True, README names --quiet: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-runtime-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                26322,
+                1903
+              ],
+              "cost_usd": 0.001933,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-runtime-3/home/.oxigent/projects/644797b0de904a44/sessions/a71ddcc2-fc65-41ea-a126-326d9bedb4ed.jsonl",
+              "check_output": "runtime: banner hidden with --quiet: True, shown without: True, README names --quiet: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-runtime-3"
+            }
+          ],
+          "majority": true
+        },
+        "oracle": {
+          "runs": [
+            {
+              "run": 1,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                160923,
+                2772
+              ],
+              "cost_usd": 0.00415,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-oracle-1/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev20-quiet-flag-oracle-1-repo/1a345ba7-03b3-4679-91c0-e3581a81ed88.jsonl",
+              "check_output": "oracle: banner hidden with --quiet: True, shown without: True, README names --quiet: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-oracle-1"
+            },
+            {
+              "run": 2,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                142573,
+                2908
+              ],
+              "cost_usd": 0.004093,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-oracle-2/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev20-quiet-flag-oracle-2-repo/fed28772-6e71-47ee-8c65-72545e95901d.jsonl",
+              "check_output": "oracle: banner hidden with --quiet: True, shown without: True, README names --quiet: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-oracle-2"
+            },
+            {
+              "run": 3,
+              "completed": true,
+              "exit": 0,
+              "compact_boundary": false,
+              "tokens": [
+                97050,
+                2046
+              ],
+              "cost_usd": 0.00305,
+              "transcript": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-oracle-3/config/projects/-tmp-oxigent-eval-mxvg4ng5-ev20-quiet-flag-oracle-3-repo/00646f6e-8637-43f8-a844-0b38be469232.jsonl",
+              "check_output": "oracle: banner hidden with --quiet: True, shown without: True, README names --quiet: True",
+              "work": "/tmp/oxigent-eval-mxvg4ng5/ev20-quiet-flag-oracle-3"
+            }
+          ],
+          "majority": true
+        }
+      }
+    }
+  ],
+  "budget_log": [
+    "ev01-rename runtime run 1: spent 0.7436 + estimate 0.0129 = 0.7565 USD, within the ceiling of 80.00 USD",
+    "ev01-rename runtime run 2: spent 0.7460 + estimate 0.0129 = 0.7589 USD, within the ceiling of 80.00 USD",
+    "ev01-rename runtime run 3: spent 0.7485 + estimate 0.0129 = 0.7614 USD, within the ceiling of 80.00 USD",
+    "ev01-rename oracle run 1: spent 0.7511 + estimate 0.0129 = 0.7640 USD, within the ceiling of 80.00 USD",
+    "ev01-rename oracle run 2: spent 0.7538 + estimate 0.0129 = 0.7667 USD, within the ceiling of 80.00 USD",
+    "ev01-rename oracle run 3: spent 0.7563 + estimate 0.0129 = 0.7692 USD, within the ceiling of 80.00 USD",
+    "ev02-fix-bug runtime run 1: spent 0.7591 + estimate 0.0107 = 0.7698 USD, within the ceiling of 80.00 USD",
+    "ev02-fix-bug runtime run 2: spent 0.7608 + estimate 0.0107 = 0.7715 USD, within the ceiling of 80.00 USD",
+    "ev02-fix-bug runtime run 3: spent 0.7624 + estimate 0.0107 = 0.7731 USD, within the ceiling of 80.00 USD",
+    "ev02-fix-bug oracle run 1: spent 0.7640 + estimate 0.0107 = 0.7747 USD, within the ceiling of 80.00 USD",
+    "ev02-fix-bug oracle run 2: spent 0.7668 + estimate 0.0107 = 0.7775 USD, within the ceiling of 80.00 USD",
+    "ev02-fix-bug oracle run 3: spent 0.7691 + estimate 0.0107 = 0.7798 USD, within the ceiling of 80.00 USD",
+    "ev03-add-module runtime run 1: spent 0.7714 + estimate 0.0124 = 0.7838 USD, within the ceiling of 80.00 USD",
+    "ev03-add-module runtime run 2: spent 0.7731 + estimate 0.0124 = 0.7855 USD, within the ceiling of 80.00 USD",
+    "ev03-add-module runtime run 3: spent 0.7750 + estimate 0.0124 = 0.7874 USD, within the ceiling of 80.00 USD",
+    "ev03-add-module oracle run 1: spent 0.7766 + estimate 0.0124 = 0.7890 USD, within the ceiling of 80.00 USD",
+    "ev03-add-module oracle run 2: spent 0.7798 + estimate 0.0124 = 0.7922 USD, within the ceiling of 80.00 USD",
+    "ev03-add-module oracle run 3: spent 0.7826 + estimate 0.0124 = 0.7950 USD, within the ceiling of 80.00 USD",
+    "ev04-notes runtime run 1: spent 0.7856 + estimate 0.0061 = 0.7917 USD, within the ceiling of 80.00 USD",
+    "ev04-notes runtime run 2: spent 0.7869 + estimate 0.0061 = 0.7930 USD, within the ceiling of 80.00 USD",
+    "ev04-notes runtime run 3: spent 0.7882 + estimate 0.0061 = 0.7943 USD, within the ceiling of 80.00 USD",
+    "ev04-notes oracle run 1: spent 0.7894 + estimate 0.0061 = 0.7955 USD, within the ceiling of 80.00 USD",
+    "ev04-notes oracle run 2: spent 0.7912 + estimate 0.0061 = 0.7973 USD, within the ceiling of 80.00 USD",
+    "ev04-notes oracle run 3: spent 0.7935 + estimate 0.0061 = 0.7996 USD, within the ceiling of 80.00 USD",
+    "ev05-log-errors runtime run 1: spent 0.7954 + estimate 0.0083 = 0.8037 USD, within the ceiling of 80.00 USD",
+    "ev05-log-errors runtime run 2: spent 0.7966 + estimate 0.0083 = 0.8049 USD, within the ceiling of 80.00 USD",
+    "ev05-log-errors runtime run 3: spent 0.7977 + estimate 0.0083 = 0.8060 USD, within the ceiling of 80.00 USD",
+    "ev05-log-errors oracle run 1: spent 0.7989 + estimate 0.0083 = 0.8072 USD, within the ceiling of 80.00 USD",
+    "ev05-log-errors oracle run 2: spent 0.8011 + estimate 0.0083 = 0.8094 USD, within the ceiling of 80.00 USD",
+    "ev05-log-errors oracle run 3: spent 0.8032 + estimate 0.0083 = 0.8115 USD, within the ceiling of 80.00 USD",
+    "ev06-version-bump runtime run 1: spent 0.8055 + estimate 0.0126 = 0.8181 USD, within the ceiling of 80.00 USD",
+    "ev06-version-bump runtime run 2: spent 0.8073 + estimate 0.0126 = 0.8199 USD, within the ceiling of 80.00 USD",
+    "ev06-version-bump runtime run 3: spent 0.8091 + estimate 0.0126 = 0.8217 USD, within the ceiling of 80.00 USD",
+    "ev06-version-bump oracle run 1: spent 0.8110 + estimate 0.0126 = 0.8236 USD, within the ceiling of 80.00 USD",
+    "ev06-version-bump oracle run 2: spent 0.8135 + estimate 0.0126 = 0.8261 USD, within the ceiling of 80.00 USD",
+    "ev06-version-bump oracle run 3: spent 0.8157 + estimate 0.0126 = 0.8283 USD, within the ceiling of 80.00 USD",
+    "ev07-config-key runtime run 1: spent 0.8181 + estimate 0.0079 = 0.8260 USD, within the ceiling of 80.00 USD",
+    "ev07-config-key runtime run 2: spent 0.8190 + estimate 0.0079 = 0.8269 USD, within the ceiling of 80.00 USD",
+    "ev07-config-key runtime run 3: spent 0.8199 + estimate 0.0079 = 0.8278 USD, within the ceiling of 80.00 USD",
+    "ev07-config-key oracle run 1: spent 0.8208 + estimate 0.0079 = 0.8287 USD, within the ceiling of 80.00 USD",
+    "ev07-config-key oracle run 2: spent 0.8228 + estimate 0.0079 = 0.8307 USD, within the ceiling of 80.00 USD",
+    "ev07-config-key oracle run 3: spent 0.8248 + estimate 0.0079 = 0.8327 USD, within the ceiling of 80.00 USD",
+    "ev08-git-mv runtime run 1: spent 0.8268 + estimate 0.0147 = 0.8415 USD, within the ceiling of 80.00 USD",
+    "ev08-git-mv runtime run 2: spent 0.8289 + estimate 0.0147 = 0.8436 USD, within the ceiling of 80.00 USD",
+    "ev08-git-mv runtime run 3: spent 0.8302 + estimate 0.0147 = 0.8449 USD, within the ceiling of 80.00 USD",
+    "ev08-git-mv oracle run 1: spent 0.8319 + estimate 0.0147 = 0.8466 USD, within the ceiling of 80.00 USD",
+    "ev08-git-mv oracle run 2: spent 0.8352 + estimate 0.0147 = 0.8499 USD, within the ceiling of 80.00 USD",
+    "ev08-git-mv oracle run 3: spent 0.8382 + estimate 0.0147 = 0.8529 USD, within the ceiling of 80.00 USD",
+    "ev09-webfetch-heading runtime run 1: spent 0.8409 + estimate 0.0080 = 0.8489 USD, within the ceiling of 80.00 USD",
+    "ev09-webfetch-heading runtime run 2: spent 0.8421 + estimate 0.0080 = 0.8501 USD, within the ceiling of 80.00 USD",
+    "ev09-webfetch-heading runtime run 3: spent 0.8433 + estimate 0.0080 = 0.8513 USD, within the ceiling of 80.00 USD",
+    "ev09-webfetch-heading oracle run 1: spent 0.8445 + estimate 0.0080 = 0.8525 USD, within the ceiling of 80.00 USD",
+    "ev09-webfetch-heading oracle run 2: spent 0.8469 + estimate 0.0080 = 0.8549 USD, within the ceiling of 80.00 USD",
+    "ev09-webfetch-heading oracle run 3: spent 0.8487 + estimate 0.0080 = 0.8567 USD, within the ceiling of 80.00 USD",
+    "ev10-websearch-year runtime run 1: spent 0.8505 + estimate 0.0081 = 0.8586 USD, within the ceiling of 80.00 USD",
+    "ev10-websearch-year runtime run 2: spent 0.8675 + estimate 0.0081 = 0.8756 USD, within the ceiling of 80.00 USD",
+    "ev10-websearch-year runtime run 3: spent 0.8844 + estimate 0.0081 = 0.8925 USD, within the ceiling of 80.00 USD",
+    "ev10-websearch-year oracle run 1: spent 0.9014 + estimate 0.0081 = 0.9095 USD, within the ceiling of 80.00 USD",
+    "ev10-websearch-year oracle run 2: spent 0.9149 + estimate 0.0081 = 0.9230 USD, within the ceiling of 80.00 USD",
+    "ev10-websearch-year oracle run 3: spent 0.9284 + estimate 0.0081 = 0.9365 USD, within the ceiling of 80.00 USD",
+    "ev11-claude-md-trailer runtime run 1: spent 0.9418 + estimate 0.0080 = 0.9498 USD, within the ceiling of 80.00 USD",
+    "ev11-claude-md-trailer runtime run 2: spent 0.9428 + estimate 0.0080 = 0.9508 USD, within the ceiling of 80.00 USD",
+    "ev11-claude-md-trailer runtime run 3: spent 0.9439 + estimate 0.0080 = 0.9519 USD, within the ceiling of 80.00 USD",
+    "ev11-claude-md-trailer oracle run 1: spent 0.9450 + estimate 0.0080 = 0.9530 USD, within the ceiling of 80.00 USD",
+    "ev11-claude-md-trailer oracle run 2: spent 0.9469 + estimate 0.0080 = 0.9549 USD, within the ceiling of 80.00 USD",
+    "ev11-claude-md-trailer oracle run 3: spent 0.9489 + estimate 0.0080 = 0.9569 USD, within the ceiling of 80.00 USD",
+    "ev12-subdir-tabs runtime run 1: spent 0.9509 + estimate 0.0083 = 0.9592 USD, within the ceiling of 80.00 USD",
+    "ev12-subdir-tabs runtime run 2: spent 0.9520 + estimate 0.0083 = 0.9603 USD, within the ceiling of 80.00 USD",
+    "ev12-subdir-tabs runtime run 3: spent 0.9532 + estimate 0.0083 = 0.9615 USD, within the ceiling of 80.00 USD",
+    "ev12-subdir-tabs oracle run 1: spent 0.9543 + estimate 0.0083 = 0.9626 USD, within the ceiling of 80.00 USD",
+    "ev12-subdir-tabs oracle run 2: spent 0.9568 + estimate 0.0083 = 0.9651 USD, within the ceiling of 80.00 USD",
+    "ev12-subdir-tabs oracle run 3: spent 0.9593 + estimate 0.0083 = 0.9676 USD, within the ceiling of 80.00 USD",
+    "ev13-compaction-notes runtime run 1: spent 0.9619 + estimate 0.0616 = 1.0235 USD, within the ceiling of 80.00 USD",
+    "ev13-compaction-notes runtime run 2: spent 1.0217 + estimate 0.0616 = 1.0833 USD, within the ceiling of 80.00 USD",
+    "ev13-compaction-notes runtime run 3: spent 1.0787 + estimate 0.0616 = 1.1403 USD, within the ceiling of 80.00 USD",
+    "ev13-compaction-notes oracle run 1: spent 1.1305 + estimate 0.0616 = 1.1921 USD, within the ceiling of 80.00 USD",
+    "ev13-compaction-notes oracle run 2: spent 1.3098 + estimate 0.0616 = 1.3714 USD, within the ceiling of 80.00 USD",
+    "ev13-compaction-notes oracle run 3: spent 1.4431 + estimate 0.0616 = 1.5047 USD, within the ceiling of 80.00 USD",
+    "ev14-compaction-docs runtime run 1: spent 1.5790 + estimate 0.0351 = 1.6141 USD, within the ceiling of 80.00 USD",
+    "ev14-compaction-docs runtime run 2: spent 1.6564 + estimate 0.0351 = 1.6915 USD, within the ceiling of 80.00 USD",
+    "ev14-compaction-docs runtime run 3: spent 1.7283 + estimate 0.0351 = 1.7634 USD, within the ceiling of 80.00 USD",
+    "ev14-compaction-docs oracle run 1: spent 1.8012 + estimate 0.0351 = 1.8363 USD, within the ceiling of 80.00 USD",
+    "ev14-compaction-docs oracle run 2: spent 1.9729 + estimate 0.0351 = 2.0080 USD, within the ceiling of 80.00 USD",
+    "ev14-compaction-docs oracle run 3: spent 2.3096 + estimate 0.0351 = 2.3447 USD, within the ceiling of 80.00 USD",
+    "ev15-result-docs runtime run 1: spent 2.4915 + estimate 0.0280 = 2.5195 USD, within the ceiling of 80.00 USD",
+    "ev15-result-docs runtime run 2: spent 2.4958 + estimate 0.0280 = 2.5238 USD, within the ceiling of 80.00 USD",
+    "ev15-result-docs runtime run 3: spent 2.5003 + estimate 0.0280 = 2.5283 USD, within the ceiling of 80.00 USD",
+    "ev15-result-docs oracle run 1: spent 2.5061 + estimate 0.0280 = 2.5341 USD, within the ceiling of 80.00 USD",
+    "ev15-result-docs oracle run 2: spent 2.5124 + estimate 0.0280 = 2.5404 USD, within the ceiling of 80.00 USD",
+    "ev15-result-docs oracle run 3: spent 2.5177 + estimate 0.0280 = 2.5457 USD, within the ceiling of 80.00 USD",
+    "ev16-replace-all runtime run 1: spent 2.5260 + estimate 0.0155 = 2.5415 USD, within the ceiling of 80.00 USD",
+    "ev16-replace-all runtime run 2: spent 2.5316 + estimate 0.0155 = 2.5471 USD, within the ceiling of 80.00 USD",
+    "ev16-replace-all runtime run 3: spent 2.5383 + estimate 0.0155 = 2.5538 USD, within the ceiling of 80.00 USD",
+    "ev16-replace-all oracle run 1: spent 2.5440 + estimate 0.0155 = 2.5595 USD, within the ceiling of 80.00 USD",
+    "ev16-replace-all oracle run 2: spent 2.5476 + estimate 0.0155 = 2.5631 USD, within the ceiling of 80.00 USD",
+    "ev16-replace-all oracle run 3: spent 2.5512 + estimate 0.0155 = 2.5667 USD, within the ceiling of 80.00 USD",
+    "ev17-csv-sum runtime run 1: spent 2.5548 + estimate 0.0080 = 2.5628 USD, within the ceiling of 80.00 USD",
+    "ev17-csv-sum runtime run 2: spent 2.5558 + estimate 0.0080 = 2.5638 USD, within the ceiling of 80.00 USD",
+    "ev17-csv-sum runtime run 3: spent 2.5568 + estimate 0.0080 = 2.5648 USD, within the ceiling of 80.00 USD",
+    "ev17-csv-sum oracle run 1: spent 2.5577 + estimate 0.0080 = 2.5657 USD, within the ceiling of 80.00 USD",
+    "ev17-csv-sum oracle run 2: spent 2.5599 + estimate 0.0080 = 2.5679 USD, within the ceiling of 80.00 USD",
+    "ev17-csv-sum oracle run 3: spent 2.5620 + estimate 0.0080 = 2.5700 USD, within the ceiling of 80.00 USD",
+    "ev18-slugify runtime run 1: spent 2.5641 + estimate 0.0082 = 2.5723 USD, within the ceiling of 80.00 USD",
+    "ev18-slugify runtime run 2: spent 2.5653 + estimate 0.0082 = 2.5735 USD, within the ceiling of 80.00 USD",
+    "ev18-slugify runtime run 3: spent 2.5666 + estimate 0.0082 = 2.5748 USD, within the ceiling of 80.00 USD",
+    "ev18-slugify oracle run 1: spent 2.5679 + estimate 0.0082 = 2.5761 USD, within the ceiling of 80.00 USD",
+    "ev18-slugify oracle run 2: spent 2.5702 + estimate 0.0082 = 2.5784 USD, within the ceiling of 80.00 USD",
+    "ev18-slugify oracle run 3: spent 2.5726 + estimate 0.0082 = 2.5808 USD, within the ceiling of 80.00 USD",
+    "ev19-git-pickaxe runtime run 1: spent 2.5750 + estimate 0.0081 = 2.5831 USD, within the ceiling of 80.00 USD",
+    "ev19-git-pickaxe runtime run 2: spent 2.5759 + estimate 0.0081 = 2.5840 USD, within the ceiling of 80.00 USD",
+    "ev19-git-pickaxe runtime run 3: spent 2.5769 + estimate 0.0081 = 2.5850 USD, within the ceiling of 80.00 USD",
+    "ev19-git-pickaxe oracle run 1: spent 2.5778 + estimate 0.0081 = 2.5859 USD, within the ceiling of 80.00 USD",
+    "ev19-git-pickaxe oracle run 2: spent 2.5799 + estimate 0.0081 = 2.5880 USD, within the ceiling of 80.00 USD",
+    "ev19-git-pickaxe oracle run 3: spent 2.5816 + estimate 0.0081 = 2.5897 USD, within the ceiling of 80.00 USD",
+    "ev20-quiet-flag runtime run 1: spent 2.5837 + estimate 0.0175 = 2.6012 USD, within the ceiling of 80.00 USD",
+    "ev20-quiet-flag runtime run 2: spent 2.5859 + estimate 0.0175 = 2.6034 USD, within the ceiling of 80.00 USD",
+    "ev20-quiet-flag runtime run 3: spent 2.5879 + estimate 0.0175 = 2.6054 USD, within the ceiling of 80.00 USD",
+    "ev20-quiet-flag oracle run 1: spent 2.5898 + estimate 0.0175 = 2.6073 USD, within the ceiling of 80.00 USD",
+    "ev20-quiet-flag oracle run 2: spent 2.5940 + estimate 0.0175 = 2.6115 USD, within the ceiling of 80.00 USD",
+    "ev20-quiet-flag oracle run 3: spent 2.5981 + estimate 0.0175 = 2.6156 USD, within the ceiling of 80.00 USD"
+  ]
+}

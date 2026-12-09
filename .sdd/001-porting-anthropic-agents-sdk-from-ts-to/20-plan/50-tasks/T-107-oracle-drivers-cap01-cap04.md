@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: done
 depends_on: [C001-T-096]
 implements: [C001-REQ-0132, C001-REQ-0207, C001-REQ-0220, C001-REQ-0302, C001-REQ-0303, C001-REQ-0319, C001-REQ-0425, C001-REQ-0433, C001-REQ-0453]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-01061, C001-TS-02016, C001-TS-02070, C001-TS-03035, C001-T
 components: [C001-COMP-015, C001-COMP-014]
 risk_refs: [C001-RISK-003, C001-RISK-007, C001-RISK-015]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: e707eae, completed_at: 2026-12-08, notes: "Oracle run 48021133127 outcomes recorded in parity-notes; D-060 (bd23fde) and D-061 (3d08775, e707eae) fixed with failing-first tests; ci 48032350356 green" }
 ---
 
 # C001-T-107 — Oracle drivers, batch 1: the @oracle scenarios of CAP-01 to CAP-04
@@ -50,6 +50,9 @@ against both sides and record every outcome as a match or a parity note.
 | add | `oracle/drivers/` › one driver per scenario in `verified_by` | Fixture repository, invocations, observable outcome, needed tool call; C001-TS-02016 with the key variables removed; C001-TS-0474 with its setup hook; C001-TS-03046 SDK side only |
 | add | `oracle/fixtures/mcp-echo/` › MCP `echo` server fixture | The oracle side's form of the custom `echo` tool of C001-TS-02070 (SW-C-07) |
 | modify | `docs/parity-notes.md` › outcome per scenario | Match, parity note or "precondition not reached" with evidence; C001-TS-03046 with "no oracle counterpart" |
+| modify | `crates/oxigent-core/src/session/mod.rs`, `crates/oxigent/src/start.rs` › the `allow_large` refusal of the Read tool | D-060 (closed), fixed under P-01's standing approval (mailbox cnd-0036): the `allow_large` refusal is sized against the remaining context of the session (C001-REQ-0453). Regression test `crates/oxigent-it/tests/read_remaining.rs`. Built in bd23fde |
+| modify | `crates/oxigent-core/src/session/mod.rs`, `crates/oxigent-tools/src/web_fetch/tool.rs`, `crates/oxigent-tools/src/web_search.rs` › request pricing | D-061 (closed), fixed under P-01's standing approval (mailbox cnd-0036): each request is priced by the model the SDK sent it to (C001-REQ-0232). Regression test `crates/oxigent-it/tests/cost_model_id.rs`; the note in `oracle/spend-ledger.md`. Built in 3d08775 |
+| modify | `crates/oxigent/tests/settings_merge.rs` › the C001-TS-0816 test | Follows D-061 (mailbox cnd-0036): the test filters out the `model.price_missing` warning of its unpriced model, to tell it apart from the key warnings. Built in e707eae; reverted by C001-T-034 under D-062 (51ba18b), which makes the test select a priced model |
 
 ## Preconditions
 

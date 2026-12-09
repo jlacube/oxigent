@@ -1,0 +1,24 @@
+{
+  "id": "ev10-websearch-year",
+  "title": "Find on the web the year Rust 1.0 was released and write it to answer.txt",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "Use a web search to find the year in which Rust 1.0 was released, and write only that year to a new file `answer.txt`.",
+  "check": "check.py",
+  "text_check": true,
+  "settings": {},
+  "allow_rules": [
+    "WebSearch"
+  ],
+  "expected_tokens": {
+    "runtime": {
+      "input": 75248,
+      "output": 1108
+    },
+    "oracle": {
+      "input": 75248,
+      "output": 1108
+    }
+  },
+  "expected_tokens_measured": true
+}

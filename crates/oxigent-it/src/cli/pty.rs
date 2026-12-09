@@ -180,6 +180,66 @@ impl Collector {
         self.drain();
         String::from_utf8_lossy(&self.bytes).into_owned()
     }
+
+    /// Whether the stream has ended (the writer side closed).
+    pub fn is_closed(&mut self) -> bool {
+        self.drain();
+        self.closed
+    }
+
+    /// The collector's part of a hang report (C001-T-139): whether the stream ended, how many
+    /// bytes arrived and where the last match ended, the output so far as escaped raw bytes, and
+    /// as text with the terminal sequences (ConPTY's included) removed.
+    pub fn hang_report(&mut self) -> String {
+        self.drain();
+        format!(
+            "stream ended: {}; {} byte(s) received; last match ended at byte {}\n\
+             --- raw (escaped) ---\n{}\n--- text, terminal sequences removed ---\n{}\n",
+            self.closed,
+            self.bytes.len(),
+            self.cursor,
+            self.bytes.escape_ascii(),
+            strip_sequences(&String::from_utf8_lossy(&self.bytes))
+        )
+    }
+}
+
+/// `text` without terminal escape sequences: CSI (`ESC [ … final`), OSC (`ESC ] … BEL` or
+/// `ESC \`) and two-byte `ESC x` sequences; carriage returns before a line feed are dropped.
+pub fn strip_sequences(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c != '\u{1b}' {
+            if c == '\r' && chars.peek() == Some(&'\n') {
+                continue;
+            }
+            out.push(c);
+            continue;
+        }
+        match chars.next() {
+            Some('[') => {
+                for c in chars.by_ref() {
+                    if ('\u{40}'..='\u{7e}').contains(&c) {
+                        break;
+                    }
+                }
+            }
+            Some(']') => {
+                while let Some(c) = chars.next() {
+                    if c == '\u{7}' {
+                        break;
+                    }
+                    if c == '\u{1b}' && chars.peek() == Some(&'\\') {
+                        chars.next();
+                        break;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
@@ -284,8 +344,23 @@ impl PtyProcess {
         Ok(self.exit.clone())
     }
 
+    /// The child's process ID and its state from a non-blocking wait, for a hang report
+    /// (C001-T-139): "running" or the exit.
+    pub fn state_line(&mut self) -> String {
+        let pid = self
+            .process_id()
+            .map_or_else(|| "unknown".to_owned(), |p| p.to_string());
+        let state = match self.try_wait() {
+            Ok(None) => "running".to_owned(),
+            Ok(Some(exit)) => format!("exited ({exit:?})"),
+            Err(e) => format!("unknown (non-blocking wait failed: {e})"),
+        };
+        format!("child process {pid}: {state}")
+    }
+
     /// Waits up to `timeout` for the child to exit, then closes the terminal and collects the
-    /// rest of its output. `None` when the child is still running.
+    /// rest of its output. `None` when the child is still running; the caller takes the hang
+    /// report's [`PtyProcess::state_line`] before it kills the child.
     pub fn wait_timeout(&mut self, timeout: Duration) -> io::Result<Option<Exit>> {
         let deadline = Instant::now() + timeout;
         loop {

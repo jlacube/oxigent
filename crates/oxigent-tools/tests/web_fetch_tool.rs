@@ -279,6 +279,39 @@ async fn web_fetch_tool_http_errors_and_unreachable_hosts_ts_0632_ts_0633() {
     );
 }
 
+/// ERR-TOOL-020 (C001-T-018, Q-dod017obs-01): a URL in `<cause>` shows its user info as `***@`
+/// (errors.md "URLs in texts", rule 2), for a page request and for a secondary request.
+#[tokio::test]
+async fn web_fetch_tool_a_url_in_the_cause_masks_its_user_info() {
+    let w = world(HashMap::new()).await;
+    let out = call(
+        &w,
+        "http://canary-user:canary-pass@down.example.test/x",
+        "Summarise",
+    )
+    .await;
+    let t = text(&out);
+    assert_eq!(out.error_kind, Some(ToolErrorKind::NetworkFailure), "{t}");
+    assert!(!t.contains("canary"), "{t}");
+
+    let w = world(faq()).await;
+    w.model.push(Turn::failure(ModelFailure::Connection {
+        message:
+            "error sending request for url (https://canary-user:canary-pass@gw.example/v1/messages)"
+                .into(),
+    }));
+    let out = call(
+        &w,
+        "http://docs.example.test/faq.txt",
+        "What is the answer?",
+    )
+    .await;
+    let t = text(&out);
+    assert!(out.is_error, "{t}");
+    assert!(!t.contains("canary"), "{t}");
+    assert!(t.contains("https://***@gw.example/v1/messages"), "{t}");
+}
+
 #[tokio::test]
 async fn web_fetch_tool_a_failed_secondary_request_ts_0634() {
     let w = world(faq()).await;

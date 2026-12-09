@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.oxigent.invalid/v1/cli-session-list.schema.json",
+  "title": "C001-IF-016 oxigent CLI session-list record, schema version 1",
+  "description": "One line per session on standard output with --list-sessions and --output-format json or jsonl; both formats write the same lines (C001-REQ-1260; C001-IF-004, section \"Session list\"). Lines are ordered from the most recently modified transcript to the least recently modified one (C001-REQ-1258), end with \\n and are flushed after each line; a working directory without sessions writes no line (C001-REQ-1261). An unreadable transcript gets no record: it is reported on standard error (C001-REQ-1266). The values come from oxigent::list_sessions (C001-IF-001 section 10) and follow the listing rules of C001-IF-010 section 4. The app's own documented format, not a compatibility promise (C001-CON-09).",
+  "type": "object",
+  "required": ["session_id", "modified", "turns", "first_prompt"],
+  "properties": {
+    "session_id": {
+      "description": "The session ID: the file name of the transcript without .jsonl.",
+      "$ref": "message.schema.json#/$defs/Uuid"
+    },
+    "modified": {
+      "description": "Last modification time of the transcript file in UTC, cut to whole seconds, RFC 3339 form with the Z suffix (for example 2026-12-06T14:03:27Z). The same text as the second field of the text line.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "turns": {
+      "description": "Number of exchanges of the transcript (C001-IF-010 section 4, \"Exchanges\").",
+      "type": "integer",
+      "minimum": 0
+    },
+    "first_prompt": {
+      "description": "Prompt start (C001-REQ-1259, C001-REQ-1260): the prompt of the transcript's first exchange with white space at both ends removed and each inner run of white space (Rust char::is_whitespace) replaced by one space, then cut to its first 50 characters (Unicode scalar values) and followed by ... when it was longer; no visible escape sequence, JSON string escaping only (C001-IF-004, section \"Session list\", steps 1 and 2). Empty when the transcript holds no exchange or that prompt holds white space only.",
+      "type": "string",
+      "maxLength": 53
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    { "session_id": "3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b", "modified": "2026-12-06T14:03:27Z", "turns": 4, "first_prompt": "fix the failing test in crates/oxigent-cli and run..." },
+    { "session_id": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e", "modified": "2026-12-05T09:12:00Z", "turns": 0, "first_prompt": "" }
+  ]
+}

@@ -9,7 +9,9 @@ mod help;
 mod input;
 mod output;
 mod prompts;
+mod resume;
 mod run;
+mod sessions;
 mod signals;
 mod stdin;
 mod terminal;
@@ -18,8 +20,9 @@ use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use args::{CliArgs, Command, Detail, UsageError};
+use conversation::Session as _;
 use escape::StderrText;
-use exit::{FAILED_RUN, SDK_ERROR, TERMINATED, USAGE_ERROR, finish, sdk_error};
+use exit::{SDK_ERROR, USAGE_ERROR, finish, sdk_error};
 use output::control_tracker::ControlTracker;
 
 fn write_out(text: &str) {
@@ -53,20 +56,47 @@ fn usage_error(error: &UsageError) -> ExitCode {
     ExitCode::from(USAGE_ERROR)
 }
 
+/// The `-C` check (C001-REQ-1226, C001-REQ-1267): a path that does not exist or is not a
+/// directory is a usage error, for a run and for `--list-sessions` alike.
+fn check_cwd(args: &CliArgs) -> Result<(), UsageError> {
+    match &args.cwd {
+        Some(dir) if !dir.is_dir() => Err(UsageError::InvalidValue {
+            flag: args::CWD,
+            value: dir.display().to_string(),
+            detail: Detail::Reason("no such directory".to_owned()),
+        }),
+        _ => Ok(()),
+    }
+}
+
+/// `--list-sessions` (C001-T-142): after the parse step and the `-C` check, before standard
+/// input is touched and before any run routing; no `Client` is created.
+fn list_sessions(args: &CliArgs) -> ExitCode {
+    let runtime = match runtime() {
+        Ok(runtime) => runtime,
+        Err(code) => return code,
+    };
+    let code = runtime.block_on(async {
+        let mut signals = signals::Signals::install();
+        sessions::listing(
+            sessions::options(args.cwd.as_deref()),
+            args.output_format,
+            oxigent::list_sessions,
+            &mut signals,
+            &mut std::io::stdout(),
+            &mut std::io::stderr(),
+        )
+        .await
+    });
+    ExitCode::from(code)
+}
+
 /// The usage checks that need I/O, run right after the parse step and before any SDK call
 /// (C001-ADR-007 rule 2): the working directory exists; `--interactive` and a missing prompt
 /// need a terminal, or text, on standard input (ERR-CLI-005). Returns what a non-terminal
 /// standard input held (C001-T-080), `None` for a terminal.
 fn check_environment(args: &CliArgs) -> Result<Option<stdin::Piped>, UsageError> {
-    if let Some(dir) = &args.cwd
-        && !dir.is_dir()
-    {
-        return Err(UsageError::InvalidValue {
-            flag: args::CWD,
-            value: dir.display().to_string(),
-            detail: Detail::Reason("no such directory".to_owned()),
-        });
-    }
+    check_cwd(args)?;
     let stdin = std::io::stdin();
     let terminal = stdin.is_terminal();
     if args.interactive && !terminal {
@@ -102,6 +132,13 @@ fn main() -> ExitCode {
         Ok(Command::Run(args)) => args,
         Err(error) => return usage_error(&error),
     };
+    // C001-IF-004 "Session list" item 3: standard input is never read for a listing.
+    if args.list_sessions {
+        if let Err(error) = check_cwd(&args) {
+            return usage_error(&error);
+        }
+        return list_sessions(&args);
+    }
     let (piped, terminal) = match check_environment(&args) {
         Ok(Some(stdin::Piped::TooLarge)) => return too_large(),
         Ok(Some(stdin::Piped::Text(text))) => (Some(text), false),
@@ -190,7 +227,23 @@ fn line_based(args: &CliArgs) -> ExitCode {
             state,
             &tracker,
         )?;
+        // The resume display (C001-T-143): after the connect, before the first turn or input
+        // line; standard input is a terminal on this route.
+        let resumed = args.continue_session || args.resume.is_some();
+        let show_display = resume::wanted(
+            resumed,
+            args.output_format == args::OutputFormat::Text,
+            true,
+            state.is_terminal,
+        );
+        // The options the conversation was started with: the resume display and the read-back
+        // check of the session line (C001-T-144) use them after the connect.
+        let started_with = options.clone();
         let mut session = conversation::ClientSession::connect(options).await?;
+        let id = session.session_id();
+        if show_display {
+            resume::display(&started_with, &id, &mut std::io::stderr()).await;
+        }
         let mut signals = signals::Signals::install();
         let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
         let mut writers = conversation::Writers {
@@ -200,35 +253,42 @@ fn line_based(args: &CliArgs) -> ExitCode {
             state,
             tracker: &mut tracker,
         };
-        Ok::<_, oxigent::Error>(
-            conversation::converse(
-                &mut session,
-                &mut lines,
-                &mut signals,
-                args.prompt.clone(),
-                &mut writers,
-            )
-            .await,
+        let end = conversation::converse(
+            &mut session,
+            &mut lines,
+            &mut signals,
+            args.prompt.clone(),
+            &mut writers,
         )
+        .await;
+        // Every end of the conversation goes to the end routine: error line, read-back check,
+        // restore sequence, session line (C001-IF-004 "Session line", "Order at the end").
+        let ending = conversation::Ending {
+            id,
+            resumed,
+            options: &started_with,
+        };
+        let code = conversation::end_conversation(
+            end,
+            &ending,
+            tracker.armed(),
+            state,
+            &mut std::io::stderr().lock(),
+        )
+        .await;
+        Ok::<_, oxigent::Error>(code)
     });
-    let err = &mut std::io::stderr().lock();
-    let code = match end {
-        Ok(conversation::End::Closed) => ExitCode::SUCCESS,
-        Ok(conversation::End::Failed(error)) | Err(error) => {
+    match end {
+        Ok(code) => ExitCode::from(code),
+        // A failed start (C001-TS-1376): its error line, exit 3 and the restore when due; no
+        // read-back check and no session line.
+        Err(error) => {
+            let err = &mut std::io::stderr().lock();
             write_err_to(err, &sdk_error(&error));
+            let _ = terminal::write_restore(tracker.armed(), state, err);
             ExitCode::from(SDK_ERROR)
         }
-        Ok(conversation::End::NoResult) => {
-            write_err_to(
-                err,
-                &StderrText::fixed("error: the run ended without a result\n"),
-            );
-            ExitCode::from(FAILED_RUN)
-        }
-        Ok(conversation::End::Terminated) => ExitCode::from(TERMINATED),
-    };
-    let _ = terminal::write_restore(tracker.armed(), state, err);
-    code
+    }
 }
 
 /// The single-turn run on the app's own multi-thread runtime (C001-T-079). With a terminal on
@@ -249,7 +309,13 @@ fn single_turn(args: &CliArgs, prompt: String, stdin_terminal: bool) -> ExitCode
         // Each line is written and flushed as its message arrives (C001-REQ-1207); an
         // informational message is also a warning on standard error (C001-REQ-1232).
         let mut signals = signals::Signals::install();
-        run::single_turn(options, prompt, &mut signals, |message| {
+        let show = resume::wanted(
+            args.continue_session || args.resume.is_some(),
+            format == args::OutputFormat::Text,
+            stdin_terminal,
+            state.is_terminal,
+        );
+        run::single_turn(options, prompt, &mut signals, show, |message| {
             if let Some(text) = output::render(format, message) {
                 emit(&text, &mut tracker, &mut std::io::stdout().lock());
             }

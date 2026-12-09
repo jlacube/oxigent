@@ -33,6 +33,37 @@ otherwise:
   the default CI run, and the parity notes (DOD-G-07) record any difference from Claude Code
   2.1.332; `@case-insensitive-fs` = jobs whose temporary directory lies on a case-insensitive
   file system (macOS default volume, Windows).
+- **Console checks** (`@windows-gitbash` scenarios of C001-AC-0532.1; also used by C001-AC-0242.1
+  and C001-AC-0775.1; Q-consoletest-01, questions-log Round 54):
+  - **The runtime test process.** Each such test has a parent test, which starts the runtime
+    test process: a test process of its own that runs the query and is the runtime process. The
+    parent sets its creation flags through std's safe `CommandExt::creation_flags`
+    (`std::os::windows::process`). **The runtime process has a console**: the parent started it
+    with `CREATE_NEW_CONSOLE`, so it has a console of its own and the rule is not met trivially
+    (C001-REQ-0532). **The runtime process has no console**: the parent started it with
+    `DETACHED_PROCESS`. Neither test process calls a Windows console function such as
+    `AllocConsole` or `FreeConsole`. The runtime's console then holds only the runtime process and
+    the processes that it attaches; cargo, sibling tests and the parent are not on it.
+  - **The helper program.** The console probe and the console-list reader are a small Windows
+    console program kept outside the workspace crates, so that the workspace crates keep no
+    `unsafe` code (C001-CON-16); 20-plan decides where it lives and how it is built. **The
+    console probe** is started by the command or helper under test with default creation flags;
+    with the argument `<ms>` it prints one probe line `pid=<its process ID> console=<the process
+    IDs attached to its console, or none when it has no console>`, then waits `<ms>` milliseconds
+    and exits with status 0. The env option sets `OXI_PROBE` to the probe's path in Git Bash drive
+    form, without spaces. **The console-list reader** is started by the runtime test process with
+    default creation flags, so it inherits the runtime's console; it prints the process IDs
+    attached to that console, leaving out its own. **The runtime's console list** is what the
+    reader prints. "Read while the probe waits" means read at least once between the probe line
+    and the probe's exit.
+  - **The rule of the checks.** "The runtime's console list holds no process of the tree" means
+    that the list holds none of the tree's known process IDs: the process ID of each probe line
+    that the tree printed, and every process ID that the scenario has recorded. The list is never
+    compared with an earlier list, so another process that shares the runtime's console, for
+    example a process that the test starts to record process IDs, does not change the outcome. A
+    process started with default creation flags inherits its parent's console, so a process of
+    the tree attached to the runtime's console passes that console on to the probe below it, and
+    the probe's ID shows in the list.
 
 ## C001-REQ-0501
 
@@ -817,6 +848,67 @@ Scenario: C001-TS-0536 — The shell on Windows is Git Bash
   Then the standard output in the tool result starts with "MINGW" or "MSYS"
 ```
 
+## C001-REQ-0532
+
+#### C001-AC-0532.1 — On Windows, no process of a command's process tree is attached to the console of the runtime process, and output, exit code and termination are unchanged
+```gherkin
+@windows-gitbash
+Scenario Outline: C001-TS-0570 — No process of the command's tree joins the runtime's console: <case>
+  Given the runtime process has a console
+  When the model calls Bash with command "<command>" and timeout 30000
+  Then the runtime's console list, read while the probe waits, holds no process of the tree
+  And the standard output in the tool result holds exactly one probe line, whose console list does not hold the runtime process's ID
+  And the tool result holds the exit code 0
+
+  Examples:
+    | case                                      | command                          |
+    | the probe is the shell's direct child     | $OXI_PROBE 2000                  |
+    | the probe is started by a nested bash     | bash -c '$OXI_PROBE 2000'        |
+    | the probe runs in the background          | $OXI_PROBE 2000 & wait           |
+```
+Every process of the tree (the shell, a nested bash and the probe) is alive when the list is read,
+so any of them attached to the runtime's console would show. A process inherits its parent's
+console, so the probe line shows the console that the tree has (C001-REQ-0532 Rationale).
+
+```gherkin
+@windows-gitbash
+Scenario: C001-TS-0571 — Output, the empty standard input and the exit code are unchanged off the console
+  Given the runtime process has a console
+  When the model calls Bash with command "echo out; echo err 1>&2; read line; echo rc=$?; exit 3" and timeout 10000
+  Then the tool result arrives within 3 seconds of the call
+  And the tool result holds the standard output "out" and "rc=1" on two lines, the standard error "err" and the exit code 3
+```
+
+```gherkin
+@windows-gitbash
+Scenario Outline: C001-TS-0572 — The process tree is still terminated as a unit off the console: <trigger>
+  Given the runtime process has a console
+  And the model calls Bash with command "$OXI_PROBE 60000 & $OXI_PROBE 60000 & wait" and timeout <timeout>
+  And the test has recorded the operating-system process IDs of the shell and its two probes
+  When <trigger>
+  Then none of the three recorded processes exists when the call is reported as ended
+  And the runtime's console list, read between the recording and the trigger, held no process of the tree
+
+  Examples:
+    | trigger                                           | timeout |
+    | the developer interrupts the turn (C001-REQ-0137) | 120000  |
+    | the timeout elapses                               | 3000    |
+```
+
+```gherkin
+@windows-gitbash
+Scenario: C001-TS-0573 — A runtime process without a console runs commands as before
+  Given the runtime process has no console
+  When the model calls Bash with command "$OXI_PROBE 0; echo done" and timeout 10000
+  Then the tool result holds the exit code 0 and its standard output ends with "done"
+  And the probe line in the standard output does not hold the runtime process's ID in its console list
+```
+The race that D-057 names, a key typed at the runtime's console while a command runs, is not
+scripted: it is inferred, not caught, and its evidence is the count of Windows runs under CPU load
+that closes D-057 and D-052 in 20-plan (Q-winconsole-02, questions-log Round 53). The mechanism
+(C001-IF-012 §9, C001-COMP-016) is not checked: a process with a console of its own and a process
+with no console both meet the rule.
+
 ## C001-REQ-0520
 
 #### C001-AC-0520.1 — A configured Git Bash path is used
@@ -1045,6 +1137,7 @@ the drive form: the mount form of the last row names no Windows directory and is
 | C001-REQ-0526 | TS-0553 | TS-0553 | TS-0555 | TS-0553, TS-0554 | n/a | n/a | TS-0554 |
 | C001-REQ-0518 | TS-0534 | TS-0534 | TS-0551 | n/a: the requirement states no failure | n/a | n/a | TS-0535, TS-0551 |
 | C001-REQ-0519 | TS-0536 | n/a: one shell | n/a: no limit | TS-0543 | n/a | n/a | TS-0542 |
+| C001-REQ-0532 | TS-0570 | TS-0570, TS-0571 | TS-0570, TS-0573 | TS-0572 | n/a | n/a | n/a: a process of the command that attaches itself to the runtime's console through the Windows console API is outside the rule (C001-REQ-0532); the key race of D-057 is counted in 20-plan (Q-winconsole-02) |
 | C001-REQ-0520 | TS-0537 | n/a: one option | TS-0552 | TS-0538, TS-0552, TS-0564 | n/a | n/a | TS-0552 |
 | C001-REQ-0521 | TS-0539 | TS-0540 | TS-0540 | TS-0543 | n/a | n/a | n/a: PATH is the user's own environment |
 | C001-REQ-0522 | TS-0541 | TS-0542, TS-0564 | TS-0552, TS-0564 | TS-0541, TS-0552, TS-0564 | n/a | n/a | TS-0541, TS-0552, TS-0564 |

@@ -97,9 +97,17 @@ pub async fn single_turn(
     options: Options,
     prompt: String,
     signals: &mut impl SignalSource,
+    show_resume_display: bool,
     mut on_message: impl FnMut(&Message),
 ) -> Result<Turn, Error> {
+    // The resume display (C001-T-143) reads the session with the run's options, after the
+    // connect (its warnings and any trust prompt) and before the turn is sent; a failed connect
+    // writes none.
+    let display_options = show_resume_display.then(|| options.clone());
     let (client, mut stream) = Client::connect(options).await?;
+    if let Some(options) = &display_options {
+        crate::resume::display(options, &client.session_id(), &mut std::io::stderr()).await;
+    }
     client.send(prompt).await?;
     let mut turn = Turn {
         result: None,

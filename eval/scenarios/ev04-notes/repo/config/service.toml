@@ -1,0 +1,9 @@
+[service]
+name = "reports"
+
+# NOTE(owner): raise the limit when the archive moves.
+max_reports = 500
+
+[log]
+# Debug logs leak request paths; NOTE(owner) entries above say why.
+level = "info"

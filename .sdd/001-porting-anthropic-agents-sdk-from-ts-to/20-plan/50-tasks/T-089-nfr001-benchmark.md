@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: done
 depends_on: [C001-T-043, C001-T-047, C001-T-066, C001-T-069, C001-T-074, C001-T-102, C001-T-104]
 implements: [C001-NFR-001, C001-REQ-1001, C001-REQ-0318]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TC-091]
 components: [C001-COMP-003, C001-COMP-004, C001-COMP-005, C001-COMP-008]
 risk_refs: [C001-RISK-026]
 estimate: M
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: 6bae547, completed_at: 2026-12-06, notes: "Dispatched ci 47680453366 (PR run 47680454758 green): bench gate passed on Linux, p95 per step a 384.0 us, b 305.5 us, c 340.4 us, d 306.2 us (budget 5 ms). Info: macOS a 4333.9, b 1269.2, c 1103.4, d 1175.3 us; Windows a 7734.9, b 4211.1, c 3924.1, d 3911.0 us. Local Windows dev machine 39-49 ms, almost all transcript file creation per query (settings+engine ~0.6 ms). Gate red run on a fixture (missing c/d and a 6 ms sample: exit 1)." }
 ---
 
 # C001-T-089 — NFR-001 benchmark: SDK overhead per agent step

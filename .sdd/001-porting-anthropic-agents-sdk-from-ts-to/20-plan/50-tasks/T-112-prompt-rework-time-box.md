@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 20-plan
 artifact: plan/task
 milestone: "C001-M-07"
-status: todo
+status: done
 depends_on: [C001-T-111]
 implements: [C001-NFR-016, C001-REQ-1003, C001-REQ-1102]
 satisfies_ac: []
@@ -13,7 +13,7 @@ verified_by: [C001-TS-1009, C001-TS-1103, C001-TC-100]
 components: [C001-COMP-008, C001-COMP-009, C001-COMP-011, C001-COMP-012, C001-COMP-013]
 risk_refs: [C001-RISK-008, C001-RISK-015]
 estimate: L
-report: { commit: null, completed_at: null, notes: null }
+report: { commit: "6203123", completed_at: 2026-12-09, notes: "no rework needed: C001-T-111 ratio 100 % (eval 48241406090, docs/evaluation/README.md), at least 80 %" }
 ---
 
 # C001-T-112 — Time-boxed prompt and description rework after the evaluation
@@ -35,6 +35,11 @@ at once with the note "no rework needed".
     much as the C001-T-111 run, so check the room left in the ledger before each re-run. A re-run
     that does not fit is not started; the defect of step 4 then names the ceiling as the reason.
 - **DoD:** C001-DOD-031 (final report).
+- **Outcome (closed 2026-12-09, 780a507; mailbox cnd-0064):** the C001-T-111 ratio is 100 %
+  (eval 48241406090, `docs/evaluation/README.md`), so step 1 applied: the task is `done` with the
+  note "no rework needed" and the C001-T-111 report as its evidence, not dropped. No prompt or
+  description changed, no re-run was dispatched and no spend was added; its 2 days were not used
+  (`10-strategy.md` §6). The C001-T-111 report is the final report of C001-DOD-031.
 
 ## Targets
 

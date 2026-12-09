@@ -56,6 +56,17 @@ acceptance scenario becomes an automated test as soon as its requirement is impl
   C001-T-119 to C001-T-121 in C001-M-03, C001-T-122 to C001-T-124 in C001-M-04 and C001-M-05, and
   C001-T-125 to C001-T-132 in C001-M-04 for the spec revision of 2026-12-02, §4.4). No task depends
   on a task of a later milestone.
+- **Late scope in the last milestone (Q-cliplacement-01).** The CLI session additions that P-01
+  added after the C001-M-06 tag (§4.6) are built in C001-M-07 by C001-T-140 to C001-T-144, SDK
+  first, before the documentation and review tasks that cover them. The D-052 investigation
+  (C001-T-139) keeps the Windows CLI terminal tests in a non-blocking job while D-052 is open and
+  runs its search now, before C001-T-140; its counted runs follow C001-T-144 (§4.7, §4.8). Its
+  search named D-057, the cause, which P-01 chose to fix in the repository: C001-T-145 and
+  C001-T-146 come after C001-T-144, and C001-T-139's closing count and counted runs after them
+  (§4.9).
+  C001-T-096 is started too (edd6dfe): its remaining D-054 work and its operator runs need the real
+  API and the operator, not the Windows test step, so it may finish before or after C001-T-139
+  (`handoff.md`, rule "Defects D-052, D-053 and D-054").
 - **Oracle and evaluation stay opt-in.** `@oracle` scenarios (C001-T-096, C001-T-107, C001-T-108)
   and the C001-NFR-016 evaluation (C001-T-097, C001-T-109 to C001-T-112) run only in manual jobs with
   secrets; each functional task leaves its `@oracle` scenario to them. C001-T-112 is a time-boxed
@@ -84,11 +95,14 @@ acceptance scenario becomes an automated test as soon as its requirement is impl
 | Fix of defects D-012 and D-013 (C001-T-133) at the end of the sessions milestone, after its own spec revision | In the CLI milestone the app saves the suggested updates on "allow always" (C001-T-085). A suggestion that does not approve the call would then save a rule that never takes effect. The revision runs while the sessions milestone is built, so its gates overlap that work; the edge C001-T-133 → C001-T-085 keeps the CLI prompts after the fix | Q-redirfix-01 (20-plan questions-log Round 7); Q-bashassignsuggest-01 (10-spec Round 24); plan critic CR-23 |
 | The further Bash-analysis defects in two more tasks after C001-T-133, path resolution (C001-T-134) before read paths (C001-T-135), all before the CLI milestone | P-01 split C001-T-133 and opened a new task for the read paths; both tasks change `wrapper_len`, `read_only_operands` and `operand_path` (C001-IF-011 §11 "Shared code"), and C001-T-135 builds on the adapter, the `~` and the mount rules of C001-T-134; scenarios of both expect the redirection-target rules of C001-T-133. The CLI saves suggestions that both change, hence their edges to C001-T-085 | Q-t133split-01, Q-readonlypaths-01, Q-bashgapsfix-01 (10-spec Rounds 33 to 35); `60-test-plan.md` §11 item 72 |
 | NFR evidence, oracle and evaluation in the last milestone | Their methods need the full runtime and the binary | `30-nfr/nfr.md` |
+| The CLI session additions in the last milestone, right after C001-T-093 and C001-T-094 and before C001-T-139 step 4, the oracle drivers, the evaluation, C001-T-098 and C001-T-099; the SDK functions (C001-T-140, C001-T-141) before the CLI tasks (C001-T-142 to C001-T-144) | P-01 added them to CHG-001 after C001-M-06 was tagged; the CLI app uses only the public SDK, so the two functions come first; placed before the evaluation and the reviews so that the alpha.7 binary, its docs and its review records hold them; placed before C001-T-139 step 4 because the CI legs stay red until C001-T-142 lands (D-055, §4.7) | Q-cliplacement-01, Q-sessionhelpers-01 (10-spec questions-log Rounds 48 and 50); C001-DEC-004; Q-d055-01 (20-plan questions-log Round 24) |
+| The D-052 investigation (C001-T-139): step 1 early in the last milestone (built, its Linux and macOS evidence due in run R); the Windows CLI job and steps 2 and 3 now, before C001-T-140; step 4, the restoring commit and the counted runs, after C001-T-144, with the edge C001-T-144 → C001-T-139 binding step 4 only and no edge to the three CLI tasks; C001-T-096, also started (edd6dfe, 5edbe6c), is not held behind it | A hanging CLI test stops the Windows test step and hides the Windows evidence of every later test binary; step 1 gave the hang report and `--no-fail-fast` before the new CLI scenarios ran in the same harness. The hang recurred on main's code, so it is real and its cause must be found; the non-blocking Windows CLI job cuts the CI cost of hangs at once and keeps them out of the blocking legs while the search runs. The counted runs need green legs, which only come after C001-T-142 (D-055), and run after C001-T-144 on the restored configuration, so they also cover the new terminal tests. C001-T-096's operator runs use the real API, not the Windows test step, so they may come before or after C001-T-139 | Q-d052-01 (20-plan questions-log Round 21); plan critic CR-90; Q-d055-01 (Round 24); Q-t139early-01 (Round 25; critic CR-97, CR-98); Q-d052recur-01 (Round 26); Q-d052windows-01 (Round 27) |
+| The D-057 fix after C001-T-144 and before C001-T-139's closing count: C001-T-145 (a key-helper run ends on interrupt or cancel) before C001-T-146 (every Git Bash start off the runtime's console) | A key helper started off the console that waits on its own console has no time limit, so its run must be stoppable before any commit starts it that way; the 100 Windows jobs of the full test step under load (Q-d057count-01) confirm the inferred cause only on a commit with the fix, and the `cli_*` targets leave `test-windows-cli` only after that count; placed after C001-T-144 because C001-T-143 is under way and the session tasks rely on `test-windows-cli` meanwhile | P-01 ruling on D-057 ("Fix in repo: revise spec", mailbox cnd-0014); Q-winconsole-01, Q-winconsole-02 (10-spec questions-log Round 53); Q-helperinterrupt-01 (Round 54); C001-ADR-013 |
 
 ## 3. Milestones
 Exit criteria name the test cases of the "Test cases" column of `60-test-plan.md` §8, which are the
 test-case ranges of §4 plus the test cases numbered outside them (C001-TC-102 to C001-TC-105,
-C001-TC-107, C001-TC-108) and the extensions that tasks of the same milestone add. A test case meets
+C001-TC-107 to C001-TC-124) and the extensions that tasks of the same milestone add. A test case meets
 the exit only when its extending tasks of that milestone are done. A scenario that one milestone's
 capability defines but a later task runs (for example C001-TS-0762 in C001-TC-059, C001-TS-0811 in
 C001-TC-080, the Bash-output steps of C001-TS-0856 and C001-TS-0857) is part of the later
@@ -102,7 +116,7 @@ milestone's exit. If this table and §8 disagree, §8 wins and the planner corre
 | C001-M-04 | Built-in tools | The eight built-in tools are offered by default with their C001-IF-013 schemas | C001-TC-046 to C001-TC-067, C001-TC-102, C001-TC-104 and C001-TC-108 pass on the three platforms (C001-TS-0762 in C001-TC-059 included), each with its extensions of this milestone (C001-T-122 for C001-TC-052, C001-T-123 for C001-TC-065 and C001-TC-108, C001-T-130 for C001-TC-043, C001-T-131 for C001-TC-065 to C001-TC-067 and C001-TC-108); the C001-T-125 to C001-T-132 extensions of C001-TC-002, C001-TC-004, C001-TC-013 and C001-TC-022 (C001-T-125), C001-TC-008 (C001-T-126), C001-TC-012 (C001-T-127), C001-TC-014 (C001-T-128), C001-TC-016 (C001-T-132, C001-TS-01087 on Linux in the `doc` job) and C001-TC-035 (C001-T-129) pass; the C001-T-053 extension of C001-TC-045 (C001-TS-0856 and C001-TS-0857 with their Bash-output steps), the C001-T-064 extension of C001-TC-006 and the C001-T-050 extensions of C001-TC-015 and C001-TC-034 (the key-helper parts of C001-TS-0830, C001-TS-0832 and C001-TS-0848, with a real script helper) pass; C001-TC-047 and the shell-not-found runs pass in the job without Git Bash; C001-TC-051 and C001-TC-064 pass in the latest `slow-tests` run; the real-API WebSearch run of C001-T-065 is recorded or its defect raised; after the spec revision of 2026-12-02 (§4.4), before C001-M-05 starts: C001-T-018, C001-T-030, C001-T-046, C001-T-050 and C001-T-051 are done against the revised text, C001-T-125 to C001-T-132 are done with their scenarios passing on the three platforms (C001-TS-01087 on Linux), the `metadata` job's schema check passes with the revised `model-table.schema.json` copied by C001-T-126 and the revised `message.schema.json` copied by C001-T-125 (D-014), D-014 and D-015 are closed, and the pre-release `v0.1.0-alpha.4.1` is tagged (`75-rollout.md`) | C001-T-048, C001-T-049, C001-T-050, C001-T-051, C001-T-053, C001-T-052, C001-T-122, C001-T-054, C001-T-055, C001-T-056, C001-T-057, C001-T-058, C001-T-059, C001-T-060, C001-T-061, C001-T-062, C001-T-063, C001-T-064, C001-T-123, C001-T-065, C001-T-066, C001-T-125, C001-T-126, C001-T-127, C001-T-128, C001-T-129, C001-T-130, C001-T-131, C001-T-132 |
 | C001-M-05 | Sessions, compaction and prompts | Sessions persist and resume; compaction works end to end; system prompt and project context are built | C001-TC-068 to C001-TC-077 pass in CI on the three platforms with their extensions of this milestone (C001-T-124 for C001-TC-074), and the C001-T-124 extension of C001-TC-024 passes. Before C001-M-06 starts, C001-T-133, C001-T-134 and C001-T-135 are done (§4.5): the spec revision for D-012, D-013 and D-019 to D-037 and its Round 39 revision for D-038 to D-041 are done with G2 and G3 approved again; the C001-T-133 extension of C001-TC-043 (C001-TS-07509 to C001-TS-07514, without the rows that C001-TC-112 runs) passes on the three platforms; C001-TC-109 to C001-TC-113 (C001-T-134, with the rows of C001-TS-0711, C001-TS-0712, C001-TS-0732, C001-TS-0747, C001-TS-07511 and C001-TS-07512 that `60-test-plan.md` §4 gives them) and C001-TC-114 to C001-TC-116 (C001-T-135) pass on their platforms, C001-TC-110 also in its release-build step of the `test` job; the C001-T-135 extension of C001-TC-039 (the two D-034 rows of C001-TS-0756) passes; C001-TS-0743 passes in C001-TC-037 with its rows 6 and 7 (C001-T-133, critic CR-93); C001-TS-0764, C001-TS-07504, C001-TS-07505 and C001-TS-07507 still pass; the report of C001-T-134 records the outcomes of the D-023 and D-031 confirmation runs (each shell named with its version; nesting kind and form × build × outcome), of the session-query format and `/cygdrive` check on `win-gb` (critic CR-36) and of the D-037 test-first check, and the analysis times of D-040 (8 nested `case` commands and 7 steps of `( case x in a) …;; esac )`, debug and release; C001-RISK-032), and the report of C001-T-135 the test-first run of C001-TS-07533; and the conductor has closed D-012, D-013 and D-019 to D-041 (Q-redirfix-01). For defects D-016 to D-018 (§4.4): C001-T-067 is done against the revised text, C001-TS-0909 and C001-TS-0946 pass in C001-TC-070, C001-TS-0906 passes there as its smoke run in the `test` job and with its 200 runs per platform in the latest `nfr` run (critic CR-32), the compaction-summary part of C001-TS-0908 passes in C001-T-074, and the conductor has closed D-016, D-017 and D-018 | C001-T-067, C001-T-068, C001-T-069, C001-T-070, C001-T-071, C001-T-072, C001-T-073, C001-T-074, C001-T-124, C001-T-075, C001-T-076, C001-T-133, C001-T-134, C001-T-135 |
 | C001-M-06 | CLI app | The `oxigent` binary meets C001-IF-004 on the public crates only | C001-TC-078 to C001-TC-090 pass against the binary through the PTY harness on the three platforms (C001-TS-0811 in C001-TC-080 and C001-TS-0823 in C001-TC-088 included; C001-TC-079, C001-TC-084 and C001-TC-085 with every extending task done, C001-TC-079 extended by C001-T-079, C001-T-081 and C001-T-087; C001-TC-080 extended by C001-T-081, C001-T-084 and C001-T-087, and C001-TC-081 by C001-T-087, rule D-042 in `handoff.md`; C001-TC-083 extended by C001-T-084 (C001-TS-1216), C001-T-085 (C001-TS-1224), C001-T-087 (the standard-error steps of C001-TS-1215 and C001-TS-1223 and the exit-status step of C001-TS-1215) and C001-T-088 (the interrupted-turn run), rule D-043; C001-TC-086 extended by C001-T-085, C001-T-086 and C001-T-106, rule "Placement sweep" in `handoff.md`), the Windows leg of the `test` job starting `cargo test` from PowerShell (C001-ADR-011 rule 5), C001-TC-081 in the job without Git Bash; C001-TS-1326 to C001-TS-1331 and C001-TS-1333 on Linux and macOS (`@unix`, D-044), and on Windows checks (4) and (5) of the note under C001-TS-1332 passing in `win-gb` with every write point covered by C001-T-083, C001-T-084, C001-T-086, C001-T-087 (`<F>` and status 3), C001-T-088 and C001-T-106 (C001-DOD-037); C001-TS-1301, C001-TS-1302, C001-TS-1320 and C001-TS-1321 on Linux and macOS (`@unix`, D-045), and on Windows the escaping check of the note under C001-TS-1321 passing in `win-gb` with every input covered by C001-T-106 (C001-TS-1301, C001-TS-1302, C001-TS-1318), C001-T-086 (C001-TS-1303) and C001-T-087 (C001-TS-1320, C001-TS-1321) (C001-DOD-037); the ConPTY probe of C001-T-083 recorded (a2a3d48: parts (a) and (c) passed, part (b) raised D-045, answered by Q-ctrlwindows-01); 100 % of the `json` and JSON-lines records validate, the line-based and the interrupted-turn runs of C001-NFR-011 included (C001-DOD-026); the metadata check passes (C001-DOD-028); D-043 to D-048 closed; C001-T-136 done: the turn-start proxy merge follows the Windows name rule of C001-IF-014 §2, its unit tests pass on the three platforms and its regression test on Windows (C001-TC-045 extension); C001-TS-1302 and C001-TS-1328 pass as `#[cfg(unix)]` handler unit tests on Linux and macOS and D-050 is closed (Q-d050-01, `handoff.md` rule "Handler tests of D-050"); C001-T-137 done: the CLI harness sets the canonical `<home>` and answers end_turn "OK" after a run's script, and the 14 CAP-12 scenarios revised at G2 065fd8e that done tasks hold pass as revised on the three platforms (Q-sweepcli-01); C001-T-138 done before the merge of the milestone pull request and the tag: the `slow-tests` job skips every `real_api_` test (Q-d051-01) and every `nfr_loop` test (Q-slownfr-01), and a run dispatched on the milestone branch is green on the three platforms with C001-TS-0506, C001-TS-0508 and C001-TS-0631 passed and no real-API or NFR loop test run; the 200-run loop of C001-TS-0906 carries `nfr_loop` in its name, and a dispatched `nfr` run is green on the three platforms with it; D-051 is closed | C001-T-077, C001-T-078, C001-T-079, C001-T-080, C001-T-081, C001-T-082, C001-T-083, C001-T-084, C001-T-085, C001-T-106, C001-T-087, C001-T-086, C001-T-088, C001-T-136, C001-T-137, C001-T-138 |
-| C001-M-07 | Hardening, NFR evidence and release readiness | Every NFR and DoD item has its evidence | C001-TC-091 to C001-TC-101 have recorded evidence, C001-TC-092 with the Windows CLI variants run from PowerShell in ConPTY mode (C001-T-090); the C001-T-095 extension of C001-TC-003 (C001-TS-01055) passes; C001-DOD-013 to C001-DOD-036 each have recorded evidence; every library crate has ≥ 80 % line coverage; `sdd trace 001` shows every requirement traced to a passing test; the change is archived (C001-T-101) | C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-095, C001-T-096, C001-T-107, C001-T-108, C001-T-097, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-098, C001-T-099, C001-T-101 |
+| C001-M-07 | Hardening, NFR evidence, CLI session additions and release readiness | Every NFR and DoD item has its evidence; sessions can be listed and resumed with their last exchanges shown, from the SDK and the CLI; on Windows no Git Bash start of the runtime shares the runtime's console | C001-TC-091 to C001-TC-101 have recorded evidence, C001-TC-092 with the Windows CLI variants run from PowerShell in ConPTY mode (C001-T-090); the C001-T-095 extension of C001-TC-003 (C001-TS-01055) passes; C001-T-093 is done with the Bash spill file written owner-only and D-053 closed; C001-T-093, C001-T-094, C001-T-140 and C001-T-141 are reported done on the first `ci` run after C001-T-142 landed in which every blocking leg is green, by run ID, or by "run ID / attempt" when it is a green rerun attempt of a run whose blocking leg hung (Q-d055evidence-01, §4.7; Q-d052windows-01 and Q-d052blocking-01, §4.8); the Windows evidence of every scenario of C001-T-142 to C001-T-144 that runs in a `cli_*` target of `oxigent-it` is a green attempt of `test-windows-cli` on the task's commit, by "run ID / attempt", while the `oxigent-cli` unit tests (C001-TS-1339, the Windows check of C001-TS-1374) count in the blocking Windows leg of `test` (§4.8); C001-T-145 is done: C001-TC-123 passes on the three platforms (C001-TS-02101 to C001-TS-02103), with no public signature changed; C001-T-146 is done: C001-TC-124 passes on `win-gb` in the blocking Windows step of `test` after its step "Build the console-check helper program" (C001-TS-0570 to C001-TS-0573, C001-TS-02100, C001-TS-07546), with the test-first runs in its report, the `deny`, `fmt` and `clippy` jobs covering `tools/console-check/`, the job check and the Windows loop of C001-NFR-002 recorded in `docs/dependencies.md` (C001-ADR-013, C001-ADR-014; §4.9); C001-T-139 is done: a timed-out CLI test writes its hang report on every timeout path, both Windows test steps run with `--no-fail-fast`, the temporary reproduction workflow is removed, and one of two outcomes holds: the cause is named and fixed, with a regression test where the cause allows one (for D-057 the fix of C001-T-145 and C001-T-146), 100 green Windows jobs of the full test step under CPU load on its count commit, under its count rule, before the restoring commit (Q-winconsole-02, Q-d057count-01, task file "Closing count"), its restoring commit has brought the `cli_*` targets back into the Windows leg of `test` and removed `test-windows-cli`, and 10 counted runs on the counted-run commit (that restoring commit, made after C001-T-144 is reported done, or the head after a reset, or the fix commit of an external cause, the count spanning both commits; Q-d055-01, Q-d052windows-01; §4.11) count under the counted-run rule: every job green, both Windows legs included, and no CLI test reaching its harness timeout (one `ci` attempt at a time, a new run or a re-run of all jobs, recorded as "run ID / attempt"; task file, "Counted runs"; Q-cievidence-01; critic CR-111; C001-NFR-015, C001-DOD-030; the red `deny` leg of run 10, an external cause, waived by P-01 under Q-countedyank-01, §4.11); or a defect names a cause outside the repository and P-01 has ruled how CI treats it, CI and the C001-DOD-030 evidence following that ruling (Q-d052recur-01); D-052 and D-057 are closed, as fixed or as P-01's ruling on that defect states (a stop at the end of C001-T-139's time box closes nothing); D-059 is closed with the ERR-DIAG-015 text fixed under C001-T-143 (Q-d059-01, 20-plan questions-log Round 30); D-053 and D-058 are closed (2026-12-07); D-055 is closed (at the G3 approval of the D-055 plan revision, Q-d055close-01); C001-T-096 has run the C001-TS-01015 driver with the gateway's `max_tokens` cap of 16 and the `thinking` parameter removed on both sides (Q-d054-02), its outcome recorded as a match, a parity note or "precondition not reached", and D-054 is closed; the CLI session additions (§4.6) pass: C001-TS-0949 to C001-TS-0977 against the public functions on the three platforms, the `@unix` examples on Linux and macOS, C001-TS-0977 on Linux and C001-TS-0974 as a unit test (C001-T-140, C001-T-141; C001-DOD-009), and C001-TS-1336 to C001-TS-1383 as their task files state (C001-T-142 to C001-T-144; C001-DOD-012), the session-list records validating against C001-IF-016 (C001-DOD-026) and the Windows check of C001-TS-1374 passing in `win-gb` (C001-DOD-038); D-065 and D-066 are closed, with the follow-ups of §4.12 reported, each with its commits and a green `ci` run: the D-066 rows of C001-T-072 (C001-TC-125 passing on its platforms, the C001-CON-15 done-check), the O1 and O2 rows of C001-T-018, the URL user-info runs of C001-T-091 and the C001-DOD-032 re-review of C001-T-099; C001-DOD-009, C001-DOD-012 and C001-DOD-013 to C001-DOD-038 each have recorded evidence; every library crate has ≥ 80 % line coverage; `sdd trace 001` shows every requirement traced to a passing test; the change is archived (C001-T-101) | C001-T-089, C001-T-090, C001-T-091, C001-T-092, C001-T-093, C001-T-094, C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144, C001-T-145, C001-T-146, C001-T-139, C001-T-095, C001-T-096, C001-T-107, C001-T-108, C001-T-097, C001-T-109, C001-T-110, C001-T-111, C001-T-112, C001-T-098, C001-T-099, C001-T-101 |
 
 ## 4. Spec-revision items (recorded by C001-T-100)
 Under Q-specrev-01 one spec revision, C001-T-100 at the end of C001-M-01, records every item below.
@@ -267,6 +281,179 @@ stay with C001-T-134, and the last row of the table holds them.
 | Order of the two new tasks (planner, C001-IF-011 §11 "Shared code") | `model.rs` › `wrapper_len`, `readonly.rs` › `read_only_operands`, `engine.rs` › `Inner::operand_path` changed by both | — | C001-T-134 before C001-T-135 (edge C001-T-134 → C001-T-135) |
 | Q-mountparse-01, Q-casenesting-01 and Q-ts07518rows-01 (Round 39; facts of the step 1 (c) run recorded by the conductor, critic CR-97): each mount line read from the right with an ambiguous line refused, `/tmp` as the table gives it (`usertemp`) and no `/cygdrive` drive form; each `case` counts 8 levels; `$(make)` in rows 2 and 3 of C001-TS-07518; D-039 reworded to "may evaluate" with the rule unchanged (P-01's request) | C001-IF-011 §4.1 "Nesting bound", §4.2 "Evaluating subcommands" item 3, §8 "Git Bash paths without a drive" items 3, 4 and 6; C001-REQ-0728, C001-REQ-0729, C001-REQ-0773, C001-REQ-0774; C001-AC-0773.1, C001-AC-0774.1; C001-NFR-009; C001-TS-07518 rows 2 and 3, C001-TS-07520 rows 18 and 19, C001-TS-07537 rows 6 and 7, C001-TS-07545 (`60-test-plan.md` §11 item 73, §12) | D-038, D-040, D-041; D-039 without code change | C001-T-134 (L; overrun rule of C001-RISK-031; C001-RISK-032 for the `case` parse time) |
 
+### 4.6 Spec revision of 2026-12-06 (CLI session additions, D-054) and the plan answers for D-052 and D-053
+After a manual try of the alpha.6 CLI, P-01 asked for three CLI additions and put them in CHG-001
+(10-spec questions-log Round 48, Q-cliplacement-01, "Revise CHG-001 now"); Rounds 50 and 51 settled
+the spec-writer, architect and test-designer questions. Round 49 answered defect D-054, which
+C001-T-096 raised. The plan answers of 20-plan questions-log Round 21 settle D-053 and D-052, which
+C001-T-093 and the CI runs of C001-M-07 raised. The spec critic's re-review of that revision
+(CR-127 to CR-139) was fixed with 10-spec questions-log Round 52 (Q-cliexitid-03, Q-d054-02), and
+20-plan questions-log Round 22 (Q-cievidence-01) settled the clean runs of C001-T-139; the
+rows from Q-cliexitid-03 on hold them. 20-plan questions-log Round 23 (Q-d052repro-01) settled
+the outcome of C001-T-139 when the hang does not reproduce, from the plan critic's re-review
+(CR-89 to CR-96); the last row holds it, and Q-d052recur-01 (Round 26, §4.8) has dropped and
+superseded it since the hang recurred. The revision adds one schema file,
+`cli-session-list.schema.json` (C001-IF-016), copied by step 1 of C001-T-142 as the first commit
+after G3 (`handoff.md`, rules "Schema copies" and "CLI session additions").
+
+| Decision | Spec reference | Code change | Task |
+|---|---|---|---|
+| Q-sessionhelpers-01 (Round 50): two public SDK functions, `list_sessions` and `recent_exchanges`, brought forward from the session helpers of C001-DEC-005 | C001-IF-001 §10, C001-IF-010 §4 "Listing" and "Exchanges", C001-IF-002 (ERR-DIAG-016), errors.md; C001-REQ-0931 to C001-REQ-0944; C001-TS-0949 to C001-TS-0976 | `oxigent/src/sessions.rs`, `oxigent-core/src/store/reading.rs`, the shared continue candidates of `store/lookup.rs`, one `DiagnosticCode` variant | C001-T-140 (content, order, the listing's warning, the lookup failures of `recent_exchanges`; C001-TC-117 and C001-TC-118, 22 scenarios, L) and C001-T-141 (reads-only guarantees and the two start checks; C001-TC-119, 6 scenarios, M): 28 scenarios, above the split threshold of §6 |
+| Q-clilist-01 (Round 48) and Q-clilistjson-01 (Round 51): `--list-sessions`, text lines and C001-IF-016 records, no side effects | C001-IF-004 "Session list", "Signals", "Exit codes"; C001-IF-016; C001-REQ-1258 to C001-REQ-1267, revised C001-REQ-1208, C001-REQ-1209, C001-REQ-1235, C001-REQ-1236; C001-NFR-011 method; C001-TS-1336, C001-TS-1337, C001-TS-1340 to C001-TS-1342, C001-TS-1356 to C001-TS-1371, C001-TS-1378, C001-TS-1380 | `oxigent-cli` flag, dispatch, `sessions.rs`; schema copy | C001-T-142 (23 scenarios, L; 24 after the critic row below) |
+| Q-clireplay-01 (Round 48) and Q-clireplay-02 (Round 50): the resume display, prompts and replies shown whole | C001-IF-004 "Resume display"; C001-REQ-1254 to C001-REQ-1257, C001-REQ-1270, revised C001-REQ-1242; C001-TS-1338, C001-TS-1339, C001-TS-1343 to C001-TS-1355 | `oxigent-cli/src/resume.rs` and the start of each run kind | C001-T-143 (15 scenarios, L) |
+| Q-cliexitid-01 (Round 48) and Q-cliexitid-02 (Round 51): the session line at the end of a conversation with a transcript | C001-IF-004 "Session line"; C001-REQ-1268, C001-REQ-1269; C001-TS-1372 to C001-TS-1377, C001-TS-1379; the Windows check of C001-TS-1374 (C001-DOD-038) | conversation ends and the termination path of `oxigent-cli` | C001-T-144 (7 scenarios and the Windows check, M; 9 scenarios after the Q-cliexitid-03 row) |
+| Q-d054-01 (Round 49, "Gateway caps it"): C001-TS-01015's Given sets `max_tokens` 16 through the recording gateway on both sides | C001-TS-01015 | `oracle/gateway` rewrite mode, the driver field and a runner check | C001-T-096 (no estimate change) |
+| Q-d053-01 (20-plan Round 21, "Extend C001-T-093"): the Bash spill file is written owner-only | C001-REQ-0907, C001-NFR-007 | `oxigent-tools/src/bash/output.rs` › `bounded` through `private_file_options` | C001-T-093 (no estimate change) |
+| Q-d052-01 (20-plan Round 21, "Investigation task"): Windows CLI tests that hang | C001-NFR-015; C001-TS-0823, C001-TS-1237 | hang report in the harness, `--no-fail-fast` on both Windows test steps, the fix at the fault | C001-T-139 (M) |
+| Q-cliexitid-03 (Round 52, "Follow exactly"; critic CR-127, CR-131): a new session gets the session line only when `recent_exchanges(&options, &id, 0)` succeeds at the end; the fifth end, an SDK error after the start with exit 3 | C001-IF-004 "Session line"; C001-REQ-1268, C001-REQ-1269; C001-TS-1381, C001-TS-1383 | read-back check and the session ID on the session trait of `conversation.rs`; `conversation_end_` unit tests | C001-T-144 (9 scenarios, keeps M; edges C001-T-140 → C001-T-144 and C001-T-143 → C001-T-144) |
+| Q-d054-02 (Round 52, "Gateway drops thinking"; critic CR-130): the gateway's `max_tokens` mode also removes `thinking` on both sides; a side without a `max_tokens` response is "precondition not reached" | C001-TS-01015 | second body rewrite in `oracle/gateway`, required-stop-reason driver field, runner check | C001-T-096 (keeps L) |
+| Critic CR-128, CR-129, CR-137, CR-139 (fixed within Rounds 48 to 52): C001-TS-1343, C001-TS-1344, C001-TS-1349, C001-TS-1350 `@unix` with rows of the C001-TS-1351 capture as their Windows check; the Linux lock watch (C001-TS-0977, C001-TS-1382) and file modes in the tree snapshots; the whole-line check of C001-TS-1380; sorted keys in a tool line | C001-IF-004 "Resume display", C001-IF-010 §5; `60-test-plan.md` §11 item 86 | the `inotify` feature of the pinned `nix` as a Linux dev-dependency of `oxigent-it` (no new crate); the display's key sort | C001-T-141 (7 scenarios, M), C001-T-142 (24, L), C001-T-143 (15, L) |
+| Q-cievidence-01 (20-plan Round 22, "10 runs"): the clean CI runs that close D-052 | D-052 | none | C001-T-139 (Done-when unchanged at 10 runs) |
+| Q-d052repro-01 (20-plan Round 23, "Done, close as not reproduced"; plan critic CR-89): **superseded by Q-d052recur-01 (Round 26, §4.8); no longer applies.** It had let C001-T-139 end as "not reproduced" after 60 loop iterations without a hang | D-052 | none | C001-T-139 (the counted-run rule of its Intent stays; the counted-run commit redefined in §4.7 and §4.8) |
+
+### 4.7 D-055 reorder (Rounds 24 and 25)
+Defect D-055 (head 875fd5e, `ci` run 47747510186) showed that the plan order could not proceed
+after spec G2 9da6ea8, which changed the C001-IF-004 synopsis (`--list-sessions`) and the
+signature sheet. The `args.rs` help test is red on every test leg until C001-T-142 lands, the
+`doc` job is red until C001-T-140 lands, and on Linux and macOS cargo stops at `args.rs`, so
+`oxigent-it` never runs there. C001-T-142 to C001-T-144 depended on C001-T-139, whose step 4
+needs 10 counted runs with green Windows legs; C001-T-093 and C001-T-094 had no Linux or macOS
+evidence. C001-T-139's step 1 is built (a48f47a, green on Windows; its Linux and macOS evidence is
+due in run R, the first `ci` run after C001-T-142 lands) and its step 2 is done (no hang in 60
+iterations, runs 47743950464 and 47745963084; loop removed in 8107426) (superseded by §4.8: step 2
+runs again since Round 26; the counted-run commit is the restoring commit since Round 27). P-01 answered in 20-plan
+questions-log Round 24, and in Round 25 on the plan critic's re-review (CR-97 to CR-102); no spec
+reference changes. The rule that binds the implementer is `handoff.md`, "D-055 order and evidence
+(20-plan questions-log Round 24)".
+
+| Decision | Plan change | Task |
+|---|---|---|
+| Q-d055-01 (option A, "session tasks first") | Order C001-T-140, C001-T-141, C001-T-142, C001-T-143, C001-T-144, then C001-T-139 step 4. The edges C001-T-139 → C001-T-142, C001-T-143 and C001-T-144 are removed; the three tasks rely on C001-T-139 steps 1 and 2. The edge C001-T-144 → C001-T-139 is added: the counted runs run on the commit that reports C001-T-144 done, and any commit on the branch before the 10th counted run restarts the count on the new head (superseded by §4.8: step 2 runs again since Round 26; the counted-run commit is the restoring commit since Round 27). A hang of a done task's test in a CI run of C001-T-140 to C001-T-144 is added to D-052 and sends C001-T-139 back to step 2 (Round 25 refines this below). N = 10 (Q-cievidence-01) stays; the not-reproduced outcome is dropped since Round 26 (§4.8); D-052 closes when C001-T-139 is done | C001-T-139, C001-T-142, C001-T-143, C001-T-144 (no estimate change) |
+| Q-d055evidence-01 ("First all-green run") | C001-T-093 (D-053), C001-T-094, C001-T-140 and C001-T-141 are reported done in the first `ci` run after C001-T-142 lands in which every leg is green and their tests passed on Linux and macOS (Windows too where they run there), by run ID; no dedicated run. The place of C001-T-093 and C001-T-094 before C001-T-140 is not a wait | C001-T-093, C001-T-094, C001-T-140, C001-T-141 (Intent and Done when) |
+| Consequence of Q-d055-01, option A (critic CR-99) | Start before `done`: C001-T-141 may start when C001-T-140, and C001-T-142 when C001-T-140 and C001-T-141, have all their commits and pass their tests locally and in the CI legs that reach them, because their `done` run comes only after C001-T-142 lands; it holds for nothing else (C001-T-143 waits for C001-T-140 and C001-T-141 done) and waives no red leg | C001-T-141, C001-T-142, C001-T-143 (Preconditions) |
+| Q-t139early-01 (Round 25, "Yes, at once"; critic CR-97, CR-98) | Two named exceptions to the list order: C001-T-139 commits under its own ID before C001-T-144 when its step-1 code fails on Linux or macOS in run R, and runs steps 2 and 3 at once when a hang recurs on a done task's test so that no all-green run comes; its counted runs still follow C001-T-144, and the edge C001-T-144 → C001-T-139 binds step 4 and the `done` report only. A timeout in a test that the task in progress added is that task's own failure, not added to D-052 (critic CR-106 keeps P-01's word "added" and adds a hang report that points to the task's own changes, §4.8). Case (b) applies since Round 26 (§4.8) | C001-T-139 (Order, hang rule, Preconditions), C001-T-142 to C001-T-144 (D-055 bullet), C001-RISK-021 |
+| Q-d055close-01 (Round 25, "At this G3 approval"; critic CR-102) | The conductor closes D-055 when G3 approves this revision. C001-T-139 is `blocked` ("waits for C001-T-144 (step 4)") until C001-T-144 is done, except in an early-commit case (superseded by §4.8: step 2 runs again since Round 26; the counted-run commit is the restoring commit since Round 27); since Round 27 its restoring commit moves it to `in-progress` for step 4 and is the first counted-run commit (§4.8) | C001-T-139 (Status), `handoff.md` C001-M-07 gate row, `75-rollout.md` |
+| Critic CR-101 | C001-T-096's operator runs and their commits may come before or after the session tasks; its `done` report names the first all-green `ci` run after its last commit, so it comes no earlier than C001-T-142 landing | C001-T-096 (Intent, Done when) |
+| Q-oracleroute-01 ("CI route") | The operator runs of C001-T-096 go through `oracle.yml`: P-01 adds the repository secret `ANTHROPIC_API_KEY`; the implementer brings `oracle.yml` to `main` in a pull request that carries only that file and dispatches it on the milestone branch; the workflow already installs Claude Code 2.1.332 and `rg` 14.1.1 | C001-T-096 (Intent "Oracle route", Preconditions, step 5, Verification) |
+
+The reorder changes no estimate, and the Round 25 answers change no edge and no estimate. The
+critical path falls from 44.5 to 43.5 days (§6 and
+`40-work-breakdown.md`); the calendar, the sum of the estimates, stays at about 200 working days,
+and the counted runs cost CI time, not implementer time.
+
+### 4.8 D-052 recurrence (Rounds 26 to 29)
+The D-052 hang recurred on main's code: PR #13, `ci` run 47769870441 attempt 1, `test
+(windows-latest)`, C001-TS-0823 timed out with no output and no hang report (main has none of
+C001-T-139 step 1); the job was rerun as attempt 2. The 60 isolated loop iterations of
+C001-T-139's first reproduction round had given no hang. P-01 answered in 20-plan questions-log
+Rounds 26 and 27, then in Round 28 on the planner's question and in Round 29 on the plan critic's
+re-review (CR-103 to CR-109); no spec reference changes. The rule that binds the implementer is
+`handoff.md`, "D-052 recurrence and the Windows CLI job (20-plan questions-log Rounds 26 to 29)";
+C001-T-139 holds the details.
+
+| Decision | Plan change | Task |
+|---|---|---|
+| Q-d052recur-01 (Round 26, option 1, "No, find the cause") | The "not reproduced" outcome is dropped; Q-d052recur-01 supersedes Q-d052repro-01 (§4.6). Run 47769870441 attempt 1 is recorded as D-052 evidence in C001-T-139 and in the hand-off rule, because the CLI cannot amend the defect. C001-T-139 runs steps 2 and 3 now, under its own ID, before C001-T-140 (case (b) of Q-t139early-01, §4.7). Step 2 triggers the hang the way CI does: the full Windows test step from PowerShell, repeated, with hang reports, in place of the isolated loop. The time box of one working day for steps 2 and 3 covers the reproduction attempts. The task is done when the cause is fixed (regression test where possible, then the 10 counted runs), or when a defect names a cause outside the repository and P-01 rules how CI treats it. When the time box ends without a cause, the stop rule applies: `blocked`, P-01 decides, D-052 stays open. D-052 closes as fixed or as P-01's ruling states | C001-T-139 (Intent, Preconditions, steps 2 to 5, Done when; L), C001-T-099, C001-RISK-021, `75-rollout.md` |
+| Q-d052windows-01 (Round 27, "Targeted: CLI tests apart") | While D-052 is open, the blocking Windows `test` leg skips only the `cli_*` test targets of `oxigent-it`; the non-blocking job `test-windows-cli` runs them from PowerShell with `--no-fail-fast` and the hang-report artifact; no test is marked ignored. `test-windows-no-gitbash` is not split: its only `cli_*` test runs without a pseudo-terminal. The split is C001-T-139's first commit now; the `cli_*` targets rejoin the blocking leg in its last commit (the restoring commit, after C001-T-144 is reported done), before the counted runs. Evidence: "all-green run" and run R mean the blocking legs; the Windows evidence of a scenario in a `cli_*` target is a green attempt of `test-windows-cli` on the same commit, by "run ID / attempt"; the `oxigent-cli` unit tests (C001-TS-1339, the Windows check of C001-TS-1374) stay in the blocking leg; every hung attempt is recorded as D-052 evidence; a timeout in a test that the task in progress added, or whose hang report points to the task's own changes, stays that task's own failure, while a timeout in a done test changed in its assertions only stays D-052 evidence (critic CR-106). The plan reads "the CLI tests rejoin the leg when D-052 closes" as "in the restoring commit whose counted runs close D-052"; a hang during the count restores the split by a commit of C001-T-139 until it is back at step 4 (critic CR-105) | C001-T-139 (Targets), C001-T-093, C001-T-094, C001-T-096, C001-T-140 to C001-T-144 (evidence), `handoff.md` C001-M-07 gate row, `75-rollout.md`, `78-observability.md` (C001-NFR-015) |
+| Order of the counted runs when the cause is fixed early (planner; settled by Q-d055-01 option A and Q-t139early-01) | The counted runs still follow C001-T-144. Before C001-T-142 lands, the `args.rs` help test keeps every test leg red. Between C001-T-142 and C001-T-144 they would freeze the branch for C001-T-143 and C001-T-144 and miss their terminal tests. Meanwhile `test-windows-cli` keeps running the `cli_*` targets, so the fix gets non-blocking evidence through C001-T-140 to C001-T-144 | C001-T-139 (Order) |
+| Q-d052order-01 (Round 28, "Go on with T-140"; critic CR-104) | C001-T-140 starts when C001-T-139's step 3 has ended: the fix committed, an outside-cause defect raised, or the time box used. It does not wait for P-01's decision on a stop or a defect: the Windows CLI job keeps a hang of the Windows `cli_*` targets out of the blocking legs, and a hang in a blocking leg is rerun under Q-d052blocking-01 (next row) | C001-T-139 (Order, stop rule), C001-T-140 (Preconditions), `handoff.md` rule "D-052 recurrence and the Windows CLI job", point 2 |
+| Q-d052blocking-01 (Round 29, "Keep blocking, rerun counts"; critic CR-103) | The Windows CLI runs of `nfr002_latency` (its smoke run in the Windows step of `test`, its 50-run loop in the `nfr` job) are no `cli_*` targets and stay blocking, as do the Linux and macOS `cli_*` targets in `test`, `msrv` and `coverage`; "keeps a hang out of the blocking legs" holds for the Windows `cli_*` targets only. A hung attempt of a blocking leg is recorded in D-052 with its run ID and hang report and rerun by hand; its green rerun attempt counts as the all-green run or the `nfr` evidence of the other tasks, by "run ID / attempt", as for `test-windows-cli`. The counted runs of C001-T-139 keep their own rule, the counted-run rule of C001-T-139 "Counted runs" (critic CR-111): a CLI test that reaches its harness timeout in any job of a counted attempt resets the count and sends the task back to step 2, any other red leg resets it too (since Round 35 except a leg with an external cause and every test green, §4.11), and a re-run of failed jobs only is never a counted attempt. The `nfr008_kill` and `ts_0906` steps of `nfr` run even when `nfr002_latency` fails (`!cancelled()`), set by C001-T-093 in its step 5, a commit made at its place in the list before C001-T-140, after which its `done` run comes (critic CR-112), because the condition is no part of the split and stays after D-052 closes. Critic CR-107, CR-108 and CR-110 add the trigger and end of the temporary reproduction workflow (a `push` to the milestone branch with `paths` limited to its own file, as in f4e23e7, since a workflow off the default branch cannot be dispatched; new attempts by a re-run or a push that changes the file; removed when step 3 ends, after a stop too) and the list of the every-target check | C001-T-093 (Targets, step 5, Done when), C001-T-139 (Windows CLI job, Counted runs, Targets, stop rule), C001-RISK-021, `handoff.md` rule "D-052 recurrence and the Windows CLI job", points 3 to 5, `78-observability.md` (C001-NFR-002, C001-NFR-015) |
+
+C001-T-139 rises from M to L: the Windows CLI job and its restore are new work, and the search of
+steps 2 and 3 now has to end in a cause or a stop and repeats the full Windows test step (task file,
+"Size"). No edge changes. The critical path returns to 44.5 days (§6, `40-work-breakdown.md`).
+Rounds 28 and 29 change no edge and no estimate: the reruns cost CI time, the `!cancelled()`
+condition is one line in a step C001-T-093 already changes, and re-adding the split after a hang
+during the count reuses the first commit of C001-T-139.
+
+### 4.9 D-057 fix (10-spec Rounds 53 to 55; 20-plan Rounds 30 and 31)
+C001-T-139's steps 2 and 3 ended on 2026-12-07 with D-057: Git Bash, started on the runtime's
+console, can take a console input record typed right after a Bash call. P-01 ruled "Fix in repo:
+revise spec" (mailbox cnd-0014). The 10-spec revision (Rounds 53 and 54; G2 approved 2026-12-07)
+added C001-REQ-0242, C001-REQ-0243, C001-REQ-0532 and C001-REQ-0775, and Round 55 answered D-058.
+The architect recorded the mechanism in C001-ADR-013 and the test helper in C001-ADR-014. The rules
+that bind the implementer are in `handoff.md`, "Defects D-052, D-053 and D-054" and "D-052
+recurrence and the Windows CLI job".
+
+| Decision | Plan change | Task |
+|---|---|---|
+| Q-winconsole-01 (Round 53, "All three"): Bash commands, key-helper runs and the session query start off the runtime's console | One rule in the process runner: `CREATE_NO_WINDOW` through `process-wrap`'s `CreationFlags` with `JobObject`, feature `creation-flags`, no new crate (C001-ADR-013); the console checks of C001-TC-124 | C001-T-146 (L) |
+| Q-helperinterrupt-01 (Round 54, "Interrupt ends it") | An interrupt or cancel stops a key-helper run and its tree; the turn's token reaches the setup hook through the internal `TurnStart` seam; a stopped run is no failed attempt | C001-T-145 (M), before C001-T-146 |
+| Q-consoletest-01 (Round 54, "Safe flags + outside helper") | The console probe, reader and wrapper are one standalone package `tools/console-check/` with no dependency, built by a Windows-only step of `test` and by the test support, covered by extra `deny`, `fmt` and `clippy` commands (C001-ADR-014) | C001-T-146 |
+| Q-winconsole-02 (Round 53, "100 under load") | Closing count of D-057 and D-052: 100 Windows jobs under CPU load without a hang on a commit with C001-T-146, before the restoring commit; then the 10 counted runs (`60-test-plan.md` §7, D-052 note). Edge C001-T-146 → C001-T-139. D-052 and D-057 close together when C001-T-139 is done | C001-T-139 (keeps L) |
+| Q-d057count-01 (20-plan Round 31, "Full step, like the repro"; critic CR-113 to CR-116) | Each count job runs the full Windows test step under the CPU load of d052-repro (`cargo test --workspace --all-targets --no-fail-fast`, features of `test`, default threads, `cli_*` targets included), so a job without the fix would hang at the measured rate. The count counts green jobs; a hang, or a failing CLI test with no cause other than unread input shown, resets it; runner faults and cancelled jobs neither count nor reset. The count commit is the head a push changing `d057-count.yml` starts; the freeze of the count binds every task, C001-T-096 included; a return to step 2 removes the count workflow and uses the 2 h 01 min left of the time box (C001-T-139, "Closing count", "Time box and stop rule") | C001-T-139 (keeps L; about one working day of CI time) |
+| Q-t141deviation-01 (20-plan Round 30, "Record in plan revision") | The Linux lock watch is declared in each test file that uses it (`#[cfg(target_os = "linux")]` with `#[path]`), not in `tests/support/mod.rs` (442d0b9) | C001-T-141, C001-T-142 (done; Targets corrected) |
+| Q-d059-01 (20-plan Round 30, "Fix under T-143") | The ERR-DIAG-015 text of `start.rs` follows errors.md; one line, any old-text test brought along, named D-059 | C001-T-143 (Targets row; keeps L) |
+| Q-d058-01 (10-spec Round 55, "Fix the scenario row") | Spec only; the C001-TS-1340 row 4 test fixed under C001-T-142 (6f5a6e7); D-058 closed 2026-12-07 | C001-T-142 (done) |
+
+The revision adds two tasks (+3 person-days) and the edges C001-T-030, C001-T-049, C001-T-050 →
+C001-T-145; C001-T-048, C001-T-049, C001-T-050, C001-T-090, C001-T-134, C001-T-145 → C001-T-146;
+and C001-T-146 → C001-T-139. The critical path stays at 44.5 days (§6).
+
+### 4.10 The Windows reader and the follow-ups of 2026-12-08 (20-plan Rounds 32 to 34; 10-spec Round 56)
+The first attempt of C001-T-139's closing count was reset by a hang that D-057 does not explain.
+A new step-2 box then gave a reading at the lost read: the CLI's line-mode console read missed
+key events that were waiting (C001-T-139, Intent, "The Windows reader"). G2 of 2026-12-08
+(a0dcb76) approved C001-IF-004, "Line reading on a Windows console", and C001-TS-0816 (D-062).
+C001-ADR-015 records the reader and supersedes the Windows reader part of C001-ADR-010. The rules
+that bind the implementer are in `handoff.md`: "Defects D-052, D-053 and D-054", "D-052
+recurrence and the Windows CLI job", point 2, and "Mailbox and standing approval".
+
+| Decision | Plan change | Task |
+|---|---|---|
+| Q-t145retry-01 (Round 32, "Allow under T-145") | `Driver::step` (the private retry driver of `retry.rs`) awaits a cancelled attempt instead of dropping it (bea2bce); a Targets row | C001-T-145 (done; keeps M) |
+| Standing approval (Round 32, extracted instruction; mailbox `PROTOCOL.md`, "Who decides what") | The conductor decides small fixes that the approved spec and plan already require; each gets its Targets row in the next touch-up. Applied in cnd-0027 (C001-T-143), cnd-0036 (D-060, D-061 under C001-T-107) and cnd-0044 (C001-T-139) | `handoff.md` rule "Mailbox and standing approval" |
+| cnd-0027 (standing approval) | `#[cfg_attr(not(unix), allow(dead_code))]` on the `@unix`-only helpers of `cli_resume_display.rs` (2871070); a Targets row | C001-T-143 (done; keeps L) |
+| D-062 (P-01 ruling "Use a priced model", mailbox cnd-0038; spec G2 2026-12-08) | After G2, the C001-TS-0816 test uses "claude-haiku-5-5" and drops the `model.price_missing` filter of e707eae; that commit with a green `ci` run closes D-062 | C001-T-034 (done; one test-only commit) |
+| Q-d052stop-02 (Round 33, "One more day of repro") | A new step-2 time box of 8 h for C001-T-139, 05:51Z to 13:51Z on 2026-12-08, used up with a reading at the lost read | C001-T-139 (keeps L; +1 calendar day) |
+| Q-d052fix-01 (Round 34, "Rewrite Windows reader") | Step 3 fixes the CLI's Windows reader under C001-T-139, with a type-ahead regression test looped under load; a step-3 box of 2 working days from 2334c95; then the closing count and the counted runs as planned | C001-T-139 (keeps L; +2 calendar days) |
+| Q-adr010-01 (Round 34, "Amend ADR-010, poll") | The reader polls the console event count about every 10 ms through the pinned `crossterm_winapi`; no crate, feature, console-mode change or `unsafe` code; the editor extras become a parity note; C001-ADR-015 | C001-T-139 |
+| Q-minttyahead-01 (10-spec Round 56, "Read ahead on a pipe") | On Windows, a standard input that is no console reads ahead into the type-ahead queue (287a7ac); C001-RISK-016 updated | C001-T-139 |
+| cnd-0044 (standing approval; C001-IF-004) | The line editor adds and echoes nothing for U+007F to U+009F; a unit test | C001-T-139 |
+
+This update adds no task, no edge and no estimate change. C001-T-139's time boxes add about 3
+working days to the calendar outside the sum of the estimates (§6).
+
+### 4.11 External causes in counted runs and the defects closed on 2026-12-09 (20-plan Round 35)
+C001-T-139's counted run 10 had every test green; only the `deny` job was red, for a crates.io
+yank. P-01 waived that leg and asked that the plan let a count recover from an external failure
+instead of restarting from 0. The rules that bind the implementer are in `handoff.md`, "D-052
+recurrence and the Windows CLI job", points 2 and 4, and in C001-T-139, "Counted runs" and
+"Closing count".
+
+| Decision | Plan change | Task |
+|---|---|---|
+| Q-countedyank-01 (Round 35, option 2; extracted instruction 1) | Run 10 (48149211267 / 10) waived for D-052 and D-057 only; C001-T-139 done on d9de1a5; the lock fix 55881ad (`Cargo.lock` only, serde 1.0.230) green in `ci` 48185019326; D-052 and D-057 closed 2026-12-09 | C001-T-139 (done; Outcome, Targets row) |
+| Q-countedyank-01 (extracted instruction 2) | Counted-run rule: a red leg with a cause outside the repository and every test green neither counts nor resets; the implementer classifies it with evidence and reports at once, an unclear case goes to P-01; a needed fix is a separate commit with its own green `ci` that carries the count on; a failing test, a harness timeout or a hang still resets. The full rule, with the P-01 gate for a larger fix, is `handoff.md`, "D-052 recurrence and the Windows CLI job", point 4, bullet "External cause" | C001-T-139, C001-RISK-021, `handoff.md` |
+| Planner readings (Round 35) | Readings of the planner, not of P-01's instruction text; the G3 approval of this revision confirms them. (a) An attempt red for an external cause does not count, and does not break "in a row"; run 10 counted only through P-01's one-off waiver. Reason: the counted-run rule counts an attempt only when every job is green, and the waiver names run 10 alone. (b) A fix that needs more than `Cargo.lock` or a CI setup step (a manifest, product code or a test) goes to P-01 before it is committed. Reason: such a fix changes what the count measures, so whether the count may carry on across it is for P-01, not the implementer. (c) The exception extends to the closing count: a job red for an external cause with every test passed neither counts nor resets, and its fix commit carries the count on despite the freeze. Reason: the closing-count jobs meet the same external causes, and its count rule already lets a job without a failing test neither count nor reset; without the reading, only the freeze would reset it | C001-T-139, C001-RISK-021, `handoff.md` |
+| cnd-0049 (standing approval; D-063, D-064) | Test-only fixes from the closing count: TS-0572's tree check matches process ID and creation time (a65c371); the concurrent-writers store test reads until both writers end (c32a32a); Targets rows | C001-T-146, C001-T-031 (done) |
+
+This update adds no task, no edge and no estimate change.
+
+### 4.12 D-065, D-066, observations O1 and O2, and the evaluation (20-plan Rounds 36 to 38; 10-spec Round 57)
+The evaluation tasks ran on 2026-12-09 and raised D-065; the release reviews of C001-T-099 raised
+D-066 (C001-DOD-032 failed) and two observations of the C001-DOD-017 review. The 10-spec revision
+for D-066, O1 and O2 was approved at G2 on 2026-12-09 (e4173e5). The rules that bind the
+implementer are in `handoff.md`, "Defects D-065 and D-066, observations O1 and O2, and the
+evaluation".
+
+| Decision | Plan change | Task |
+|---|---|---|
+| Q-evalformat-01 (Round 36, "Approve, Haiku 5.5"); API key only (cnd-0058 to cnd-0060) | Format runs on claude-haiku-5-5 on both sides; the runners take `--runs` and stop unless Claude Code reports the API key as its key source (e5a13b7); check choices decided under the standing approval (cnd-0057) | C001-T-109, C001-T-110 (done; Outcome, Targets rows) |
+| Q-ev09-01 (Round 37, "Ask for the title"; D-065) | ev09 asks for the title of https://example.com; URL, check, proof and intent unchanged (06694b3); §9 corrected by the test designer; D-065 closes with this touch-up | C001-T-109 (done; keeps L) |
+| Q-evcompact-01 (Round 37, "Deny rules + re-run") | ev13 denies Bash and Grep; ev14 denies Bash and asks to read each module in full; checks unchanged (62daf0b); a compact boundary on both sides in eval 48207305689 | C001-T-110 (done; keeps L) |
+| Q-evalrun-01 (Round 38, "Approve, worst case $4.50") | One dispatch of 20 scenarios × 3 runs per side: ratio 100 %, eval 48241406090, $1.8575; ledger $2.60 of $80. The `eval.yml` full-history fix goes to `main` as a one-file pull request (cnd-0068) | C001-T-111 (done; Outcome, Targets row) |
+| C001-T-112 step 1 (cnd-0064) | Closed `done` with "no rework needed"; its 2 days are not used | C001-T-112 (done) |
+| Q-d066-01 (10-spec Round 57, "Route through the runner"; D-066) | The OS-version lookup goes through the process runner as the fourth start of C001-DOD-032: `cmd /D /C ver`, `unknown` for blank output, the first completed lookup reused and a stopped one not kept (C001-REQ-1113 to C001-REQ-1115); the lookup async on the caller's runtime, with no runtime and no thread of its own (C001-CON-15 rework, cnd-0068, standing approval; its visible change is the last row); the lookup seam as a non-default feature with `CommandExt::raw_arg`; C001-TS-1138 to C001-TS-1142 in C001-TC-125. fe20914 is the first commit. C001-T-099 re-runs the C001-DOD-032 review after the fix | C001-T-072 (done until the fix is reported; M to L: 17 scenarios and the async rework); C001-T-099 (re-review row) |
+| Q-dod017obs-01 (10-spec Round 57, "Fix both"; O1, O2) | O1: errors.md "URLs in texts", rule 1 masks the ERR-CFG-016 value across the whole value, rule 2 (`://`) every other text in scope, `Debug` of `Options` masked by rule 2 (C001-IF-001 §3; cnd-0071), tool output unchanged. O2: the scrubber's secret list takes values added later, each key-helper key included. C001-NFR-003 adds URL user-info canary runs | C001-T-018 (done until the rows are reported; keeps M); C001-T-091 (same; keeps M) |
+| Q-dodreview-01 (10-spec Round 57, "AI reviewers are fine") | Independent AI review agents count as reviewers other than the implementer for the DoD review records | C001-T-099 |
+| Conductor decision under the standing approval (cnd-0068); for P-01 to confirm at G3 | After the C001-CON-15 rework of D-066, the first poll of a `query()` stream returns Pending; a start error still arrives as the stream's first item. No public signature and no spec statement changes; named in `CHANGELOG.md` [Unreleased]. P-01 confirms it with the G3 approval of this touch-up | C001-T-072 |
+
+This update adds no task and no edge. C001-T-072 rises from M to L (+1 person-day): with
+C001-TS-1138 to C001-TS-1142 it holds 17 scenarios, above the M bound of the sizing rule (§6), and
+the rework touches the session start of the facade. C001-T-018 and C001-T-091 keep M. The
+critical path stays at 44.5 days (`40-work-breakdown.md`).
+
 ## 5. Outcome rules for the "to verify" items
 Every to-verify item of C001-ADR-001 to C001-ADR-010 and of the pseudo-terminal spike has a row. A
 check that fails applies its rule; a failed check without a row stops the task (`blocked`) and goes
@@ -333,12 +520,20 @@ is an ADR choice like the others (plan critic CR-27). It passed the checks of th
 | Pseudo-terminal backend (C001-T-103, C001-ADR-011): candidate A `portable-pty` fails on a platform | Candidate B (`nix` `openpty` on Unix, a ConPTY wrapper crate on Windows), then C (`expectrl`); if none works on Windows without `unsafe` in the workspace, stop. **Outcome:** not triggered; `portable-pty` 0.9.0 works on the three runners (candidate B lacks a controlling terminal on Unix without `unsafe`; C fails `cargo deny`) | fallback; stop: P-01 if none works | only if none works | C001-T-077 |
 | Windows CTRL_C_EVENT delivery: byte `0x03` on the ConPTY input does not raise it | ConPTY win32-input-mode encoding of Ctrl+C; if that fails, stop. **Outcome:** not triggered; `0x03` works when the test process does not inherit "ignore Ctrl+C" (C001-RISK-028) | fallback; stop: P-01 | only if both fail | C001-T-077, C001-T-088 |
 | Windows CTRL_BREAK_EVENT delivery without `unsafe` in the workspace | Win32-input-mode encoding of Ctrl+Break, or a safe crate API; if neither, stop (a test-only helper outside the workspace with a reviewed `unsafe` call needs a C001-CON-16 decision; otherwise the Windows termination scenarios run manually with a recorded result). **Outcome:** the win32-input-mode encoding works (first mechanism; no stop) | fallback; stop: P-01 | only if neither works | C001-T-077, C001-T-088, C001-T-090 |
+| C001-ADR-013 rule 2: the `creation-flags` feature of `process-wrap` 11.0.0 adds a crate or a `windows` feature | Stop: a new crate or feature needs a P-01 decision (C001-CON-13); the task is `blocked` and the architect is told | stop: P-01 | yes | C001-T-146 |
+| C001-ADR-013 rule 6, items 2 and 3: the job does not empty when the tree ends (the shell's console host included), or the Windows loop of C001-NFR-002 fails with the flag | Rule 7: defect against C001-T-146, task `blocked`; P-01 chooses candidate B of C001-OA-014 (`DETACHED_PROCESS` through the same wrapper) or a stop; the flag is never switched without that decision | stop: P-01 | yes | C001-T-146, C001-T-139 |
+| C001-ADR-013 rule 4: Windows ignores `CREATE_NO_WINDOW` together with another flag (Win32 documentation, to verify) | Record only: the runner sets no other flag, so the check confirms rule 4 | record | no | C001-T-146 |
+| C001-ADR-014 rule 3: the hand-written `GetConsoleProcessList` declaration is wrong | The must-fail step of C001-T-146 (step 1) shows it; correct the declaration against the Win32 documentation, no dependency added | fallback | no | C001-T-146 |
+| C001-ADR-014 rule 6: the `clippy` run with `--target x86_64-pc-windows-msvc` does not work on Linux | Move it into the Windows build step of `test`, with the `clippy` component added there | fallback | no | C001-T-146 |
 
 ## 6. Effort and calendar
-138 tasks: 18 S, 56 M, 64 L, about 193 person-days at S = ½ day, M = 1 day, L = 2 days. Under
+146 tasks: 18 S, 58 M, 70 L, about 207 person-days at S = ½ day, M = 1 day, L = 2 days. Under
 Q-staffing-01 one implementer builds the milestones strictly in sequence, so the calendar is the sum
-of the estimates: about 191 working days (C001-T-100's 2 days are spec-writer and planner effort;
-C001-T-112's 2 days are used only when the evaluation falls short). C001-T-100 has a calendar
+of the estimates, about 205 working days, plus the time boxes P-01 set for C001-T-139 on
+2026-12-08 beyond its L estimate: about 208 working days (C001-T-100's 2 days are spec-writer and
+planner effort; C001-T-112's 2 days are used only when the evaluation falls short, and on
+2026-12-09 they were not used: C001-T-112 closed with "no rework needed", §4.12). C001-T-072 rose
+from M to L on 2026-12-09 for the D-066 follow-up (§4.12). C001-T-100 has a calendar
 allowance of up to 5 working days for the spec critic review and the G2 and G3 re-approvals, of
 which C001-T-006 to C001-T-008 overlap 4; a longer wait adds directly to the calendar
 (C001-RISK-014). The spec revision for defects D-012, D-013 and D-019 to D-037 runs while C001-M-05
@@ -358,10 +553,10 @@ task, because the hand-off writes every scenario as a test first.
 | Model client and agent loop | 30 | 4 | 11 | 15 | 43 |
 | Permissions, settings and workspace trust | 20 | 2 | 8 | 10 | 29 |
 | Built-in tools | 29 | 6 | 8 | 15 | 41 |
-| Sessions, compaction and prompts | 14 | 0 | 6 | 8 | 22 |
+| Sessions, compaction and prompts | 14 | 0 | 5 | 9 | 23 |
 | CLI app | 16 | 4 | 6 | 6 | 20 |
-| Hardening, NFR evidence and release readiness | 18 | 1 | 11 | 6 | 23.5 |
-| Total | 138 | 18 | 56 | 64 | 193 |
+| Hardening, NFR evidence, CLI session additions and release readiness | 26 | 1 | 14 | 11 | 36.5 |
+| Total | 146 | 18 | 58 | 70 | 207 |
 
 **History.** The first re-estimation after the plan review raised the figure from about 121 to
 151.5 person-days: tasks with more than 12 scenarios moved from M to L, C001-T-002, C001-T-096 and
@@ -574,5 +769,118 @@ Round 20, Q-slownfr-01, "Second rule nfr_loop") adds 0.5 person-day, from 192.5 
   their "Done when"; C001-T-090 and C001-T-093 name the second in their Targets and "Done when";
   no estimate changes.
 
-The critical path of `40-work-breakdown.md` (41.5 days since C001-T-096 rose to L in the sweep update, unchanged by C001-T-137 and C001-T-138; 40.5 days from the D-043 edge until then) shows the dependency chain only. Risks are
+The plan update for the CLI session additions and defects D-052 to D-054 (§4.6; 10-spec
+questions-log Rounds 48 to 51; 20-plan questions-log Round 21) adds 9 person-days, from 193 to
+202, all in C001-M-07:
+- C001-T-140 at L (+2) and C001-T-141 at M (+1): the two SDK functions. CAP-09 defines 28
+  scenarios for them, above the split threshold of 24, so they are two tasks along the test cases
+  of `60-test-plan.md` §4.8: the content, order and lookup failures with 22 scenarios, and the
+  reads-only guarantees and start checks with 6 scenarios, two of them in a child process and one
+  with 200 resumes;
+- C001-T-142 at L (+2): the listing, 23 scenarios near the top of the 13-to-24 band, with the schema
+  copy and the two C001-NFR-011 listing runs;
+- C001-T-143 at L (+2): the resume display, 15 scenarios, four of them through the capture seam;
+- C001-T-144 at M (+1): the session line, 7 scenarios and the Windows check of C001-TS-1374; the
+  code is one flag and one write at the end paths that exist;
+- C001-T-139 at M (+1): the D-052 investigation, time-boxed to its day (task file, "Size").
+
+C001-T-093 keeps M with the one-call fix of D-053 (its failing mode check is already written), and
+C001-T-096 keeps L with the gateway rewrite mode of D-054. C001-T-098 and C001-T-099 keep M: the
+docs and review items of the additions are a few more entries in work they do anyway. The critical
+path grows from 41.5 to 44.5 days (`40-work-breakdown.md`, last paragraph before the C001-T-100
+note).
+
+The plan update for the spec critic fixes CR-127 to CR-139 (§4.6; 10-spec questions-log Round 52;
+20-plan questions-log Round 22) changes no estimate:
+- C001-T-144 keeps M at 9 scenarios and 27 rows. The read-back check is one call, and the
+  conversation code already takes its session through a trait (C001-T-084), which gains the
+  session ID for the `conversation_end_` tests of C001-TS-1383;
+- C001-T-142 keeps L at 24 scenarios, the top of the 13-to-24 band, and C001-T-141 keeps M at 7;
+  the inotify helper is a small test module on a pinned crate;
+- C001-T-143 keeps L at 15 scenarios. It now also builds the `pty` mixed modes with their preflight
+  and the `mock-api` hold step (`60-test-plan.md` §2 `pty` row, §11 item 83), which the plan had not
+  yet placed in a task, and brings done CLI tests up to date for the resume display; C001-T-144
+  does the same for the session line. Both are test code; C001-RISK-034 watches the 1.5 × trigger;
+- C001-T-096 keeps L: the thinking removal is a second rewrite of the same body.
+Two edges are added, C001-T-140 → C001-T-144 and C001-T-143 → C001-T-144, both off the chain
+(`40-work-breakdown.md`).
+
+The plan update for the plan critic's re-review CR-89 to CR-96 (20-plan questions-log Round 23,
+Q-d052repro-01) changes no estimate and no edge:
+- C001-T-139 keeps M: the counted-run rule and the no-reproduction outcome (dropped in Round 26,
+  §4.8) define when it ends,
+  and the counted runs cost CI time, not implementer time; the hang report on the three further
+  timeout paths and the third self-test are part of the half day of step 1;
+- C001-T-096 keeps L: edd6dfe built most of it, and the harness-failure stop and the
+  prompt-request precondition are two runner checks of the same record;
+- C001-T-144 keeps M: the end routine moves the error line and the restore that `main.rs` ›
+  `line_based` writes today and adds the session line; C001-T-143 keeps L with the display wired
+  into `run.rs` › `single_turn`; C001-T-142 keeps L with its listing signals in its own module;
+- step 1 of C001-T-142, the schema copy, is committed first after G3 under that task's ID, the
+  one exception to the list order (`handoff.md`, rule "Schema copies"), with no new edge.
+
+The plan update for D-055 (§4.7; 20-plan questions-log Round 24, Q-d055-01, Q-d055evidence-01,
+Q-oracleroute-01) changes no estimate and no task count. It removes the edges C001-T-139 →
+C001-T-142, C001-T-139 → C001-T-143 and C001-T-139 → C001-T-144 and adds the edge C001-T-144 →
+C001-T-139. C001-T-139 keeps M: its step 1 is built and its step 2 done (superseded by §4.8: step
+2 runs again since Round 26; the counted-run commit is the restoring commit since Round 27), and
+its counted runs cost CI time; the early-commit cases of Q-t139early-01 (Round 25) change no edge and no estimate.
+C001-T-142 now starts after C001-T-137 (day 38) instead of C001-T-139 (day 39), so the critical
+path falls from 44.5 to 43.5 days (`40-work-breakdown.md`). Under serial milestones the calendar,
+the sum of the estimates, stays at about 200 working days; the wait for the 10 counted runs, during
+which no commit lands on the branch, adds CI time at the end of C001-T-139.
+
+The plan update for the D-052 recurrence (§4.8; 20-plan questions-log Rounds 26 and 27,
+Q-d052recur-01, Q-d052windows-01) adds 1 person-day, from 202 to 203, and no task and no edge:
+- C001-T-139 rises from M to L. Step 1 (half a day) is built. The Windows CLI job and its restoring
+  commit add about a quarter of a day. Steps 2 and 3 keep their time box of one working day, the
+  reproduction attempts of the full Windows test step included, and now end in a cause, an
+  outside-cause defect or a stop, since the "not reproduced" end is dropped. That is about 1¾
+  days, within the L cap;
+- C001-T-139 follows C001-T-144 (day 41) in the dependency view and now ends on day 43, so the
+  chain C001-T-144 → C001-T-139 → C001-T-099 → C001-T-101 is the critical path again at 44.5 days
+  (`40-work-breakdown.md`). In the schedule, its first commit and steps 2 and 3 run before
+  C001-T-140, and only step 4 (the restoring commit and the counted runs, CI time) runs after
+  C001-T-144;
+- the other tasks keep their estimates: the evidence wording of C001-T-093, C001-T-094, C001-T-096
+  and C001-T-140 to C001-T-144 changes no work.
+
+The plan update for 20-plan questions-log Rounds 28 and 29 (Q-d052order-01, Q-d052blocking-01;
+plan critic CR-103 to CR-109; §4.8) changes no estimate, no edge and no task count. C001-T-093
+keeps M with the `!cancelled()` condition of two `nfr` steps; C001-T-139 keeps L, since the
+push trigger and removal of its reproduction workflow, the every-target list and the split
+restored after a hang during the count reuse work it already does. Reruns of hung blocking legs
+cost CI time, not implementer time. The critical path stays at 44.5 days and the calendar at about
+201 working days.
+
+The plan update for the D-057 fix (§4.9; 10-spec questions-log Rounds 53 to 55; 20-plan
+questions-log Round 30) adds 3 person-days, from 203 to 206, and two tasks, both in C001-M-07:
+- C001-T-145 at M (+1): the interrupt and cancel of a key-helper run, three scenarios with seven
+  rows, a token through the setup hook and a stopped outcome in the helper run;
+- C001-T-146 at L (+2): one creation flag in the runner, but six Windows console checks with a
+  parent and child process each, the helper program with three roles, its CI build and coverage
+  steps, and two verifications on the Windows runner;
+- C001-T-139 keeps L: the count workflow of its closing count reuses the step 2 workflow, and the
+  100 jobs cost CI time. Since Q-d057count-01 (Round 31) each job runs the full Windows test step
+  under load; an attempt of 10 such jobs took about 45 min in d052-repro, so the 10 attempts, one
+  at a time, take about one working day of CI time, not of implementer time. C001-T-141,
+  C001-T-142 and C001-T-143 keep their estimates (a Targets correction and a one-line fix).
+
+The critical path stays at 44.5 days: C001-T-145 ends on day 24 after C001-T-050, and C001-T-146
+on day 35 after C001-T-090, long before C001-T-139 starts on day 41 after C001-T-144
+(`40-work-breakdown.md`). The calendar grows by the 3 days to about 204 working days; the 100 jobs
+of the closing count add about one working day of CI time before the restoring commit of
+C001-T-139, outside the sum of the estimates, as the wait for the counted runs does.
+
+The plan update of 2026-12-08 (§4.10; 20-plan questions-log Rounds 32 to 34, 10-spec
+questions-log Round 56) adds no task, no edge and no estimate change. Two P-01 time boxes take
+C001-T-139 above the 2 days of the sizing rule: 8 h for step 2 (Q-d052stop-02) and 2 working days
+for step 3 (Q-d052fix-01), about 3 working days beyond the 1¾ days of its L estimate. The task is
+not split, because P-01 placed both boxes in it and its step-3 work is under way under its ID. It
+stays L in the table, and the 3 days add to the calendar of C001-M-07 outside the sum of the
+estimates, as the CI time of its closing count does: about 207 working days. The critical path by
+estimate stays at 44.5 days (`40-work-breakdown.md`).
+
+The critical path of `40-work-breakdown.md` (44.5 days since C001-T-139 rose to L for the D-052
+recurrence; 43.5 days from the D-055 reorder until then; 44.5 days from the plan update for the CLI session additions until then, unchanged by the Round 52 fixes and by the CR-89 to CR-96 fixes; 41.5 days since C001-T-096 rose to L in the sweep update, unchanged by C001-T-137 and C001-T-138; 40.5 days from the D-043 edge until then) shows the dependency chain only. Risks are
 in `70-risks.md`, pre-releases and rollback in `75-rollout.md`.

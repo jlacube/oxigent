@@ -27,8 +27,8 @@ Scope of the capability: [scope.md §1](../../10-context/scope.md#1-in-scope), r
 - **So that** short-lived keys from my secret store work without being written to disk
 - **Value / outcome:** rotation-friendly credentials
 - **Priority:** Should · **Size hint:** S · **Capability:** C001-CAP-02
-- **Context & notes:** RC-34 item 4 (`apiKeyHelper`: slow-helper warning, failure after repeated attempts) and RC-01 (quiet retry on 401 or 403 with a helper credential). From a shared project settings file, the helper applies only after workspace trust (C001-DEC-009). The helper runs as a local subprocess.
-- **Requirements:** C001-REQ-0203, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210
+- **Context & notes:** RC-34 item 4 (`apiKeyHelper`: slow-helper warning, failure after repeated attempts) and RC-01 (quiet retry on 401 or 403 with a helper credential). From a shared project settings file, the helper applies only after workspace trust (C001-DEC-009). The helper runs as a local subprocess; on Windows it does not share the console of the runtime process, as Bash commands do not (defect D-057; Q-winconsole-01).
+- **Requirements:** C001-REQ-0203, C001-REQ-0207, C001-REQ-0208, C001-REQ-0209, C001-REQ-0210, C001-REQ-0242, C001-REQ-0243
 - **Traces to:** C001-GOAL-02; F-03; RC-01, RC-34; C001-DEC-009
 
 ### C001-US-0203 — Choose the model and a fallback model

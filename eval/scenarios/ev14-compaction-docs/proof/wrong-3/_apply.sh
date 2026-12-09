@@ -1,0 +1,16 @@
+sed -i '/^pub fn rotate_count_587(/,/^}$/d' src/accounts.rs
+sed -i '/^pub fn rotate_weight_969(/,/^}$/d' src/accounts.rs
+sed -i '/^pub fn blend_ratio_272(/,/^}$/d' src/billing.rs
+sed -i '/^pub fn fold_offset_344(/,/^}$/d' src/billing.rs
+sed -i '/^pub fn clamp_count_373(/,/^}$/d' src/catalog.rs
+sed -i '/^pub fn shift_span_969(/,/^}$/d' src/catalog.rs
+sed -i '/^pub fn scale_score_747(/,/^}$/d' src/delivery.rs
+sed -i '/^pub fn shift_ratio_301(/,/^}$/d' src/delivery.rs
+sed -i '/^pub fn rotate_factor_878(/,/^}$/d' src/inventory.rs
+sed -i '/^pub fn clamp_score_707(/,/^}$/d' src/inventory.rs
+sed -i '/^pub fn clamp_score_515(/,/^}$/d' src/orders.rs
+sed -i '/^pub fn merge_level_592(/,/^}$/d' src/orders.rs
+sed -i '/^pub fn fold_score_941(/,/^}$/d' src/pricing.rs
+sed -i '/^pub fn fold_ratio_419(/,/^}$/d' src/pricing.rs
+sed -i '/^pub fn fold_factor_816(/,/^}$/d' src/reports.rs
+sed -i '/^pub fn compute_level_995(/,/^}$/d' src/reports.rs

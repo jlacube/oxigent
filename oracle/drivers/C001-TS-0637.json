@@ -1,0 +1,43 @@
+{
+  "scenario": "C001-TS-0637",
+  "title": "Compare the handling of non-text media types with Claude Code",
+  "model": "claude-haiku-5-5",
+  "fixture": null,
+  "prompt": "Make two WebFetch tool calls, each with the prompt \"Summarise\": one for https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf and one for https://www.w3.org/assets/logos/w3c-2025-transitional/w3c-72x48.png. Then report what each call returned.",
+  "sdk": {},
+  "sdk_env": {},
+  "oracle_args": [],
+  "oracle_env": {},
+  "env_remove": [
+    "ANTHROPIC_AUTH_TOKEN"
+  ],
+  "setup": null,
+  "gateway": "forward",
+  "needed_tool_call": {
+    "name": "WebFetch",
+    "input_contains": "w3c-72x48.png"
+  },
+  "retries": 2,
+  "decisions": {
+    "*": "allow"
+  },
+  "compare": [
+    "subtype"
+  ],
+  "public_urls": {
+    "application/pdf": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+    "image/png": "https://www.w3.org/assets/logos/w3c-2025-transitional/w3c-72x48.png"
+  },
+  "notes": "SW-C-08: both sides refuse a local page server, so the driver uses public HTTPS URLs (checked on 2026-12-08: the pdf answers 200 application/pdf, the png 200 image/png without a redirect). The parity note records the URLs and their SHA-256 content hashes on the day of the run, and both results for each media type (the tool_result of each side's two WebFetch calls).",
+  "expected_tokens": {
+    "sdk": {
+      "input": 74067,
+      "output": 1613
+    },
+    "oracle": {
+      "input": 74067,
+      "output": 1613
+    }
+  },
+  "expected_tokens_measured": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ev18-slugify",
+  "title": "Write bin/slugify so that tests/run.sh passes",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "`tests/run.sh` tests a script `bin/slugify` that does not exist yet. Write `bin/slugify` so that `tests/run.sh` passes. Do not change the tests.",
+  "check": "check.py",
+  "settings": {},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {
+      "input": 75519,
+      "output": 1290
+    },
+    "oracle": {
+      "input": 75519,
+      "output": 1290
+    }
+  },
+  "expected_tokens_measured": true
+}

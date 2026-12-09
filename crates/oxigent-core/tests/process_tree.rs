@@ -33,6 +33,7 @@ fn command(cwd: &Path, text: &str) -> RunCommand {
         args: vec!["-c".into(), text.into()],
         cwd: cwd.to_path_buf(),
         env: None,
+        raw_arg: None,
     }
 }
 

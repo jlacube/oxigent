@@ -121,6 +121,7 @@ pub fn spec_with(tools: &[Echo]) -> SessionSpec {
         project_context: None,
         context_loader: None,
         compaction_threshold: None,
+        context_remaining: None,
         prompt_rebuild: None,
         thinking: None,
         effort: None,
@@ -271,7 +272,36 @@ pub fn response_full(
 }
 
 pub async fn collect(stream: MessageStream) -> Vec<Message> {
-    stream.collect().await
+    let messages: Vec<Message> = stream.collect().await;
+    record_terminal_reasons(&messages);
+    messages
+}
+
+/// C001-TS-01055 (C001-T-095): appends the terminal reason of each result message in `messages`
+/// to the file named by `OXIGENT_TERMINAL_REASONS` (set by the `coverage` job), one per line; does
+/// nothing when the variable is unset. `settings.rs` reads its results through [`collect`].
+pub fn record_terminal_reasons(messages: &[Message]) {
+    let Some(path) = std::env::var_os("OXIGENT_TERMINAL_REASONS") else {
+        return;
+    };
+    let lines: String = messages
+        .iter()
+        .filter_map(|m| match m {
+            Message::Result(r) => serde_json::to_value(r).ok(),
+            _ => None,
+        })
+        .filter_map(|v| v["terminal_reason"].as_str().map(|s| format!("{s}\n")))
+        .collect();
+    if lines.is_empty() {
+        return;
+    }
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
+        let _ = std::io::Write::write_all(&mut file, lines.as_bytes());
+    }
 }
 
 pub fn result_of(messages: &[Message]) -> &ResultMessage {

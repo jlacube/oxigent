@@ -115,6 +115,7 @@ impl KeyHelper {
             args: vec!["-c".into(), self.command.clone().into()],
             cwd: self.cwd.clone(),
             env: self.env.clone(),
+            raw_arg: None,
         };
         self.runs.fetch_add(1, Ordering::SeqCst);
         let running = run(&command, None, cancel);
@@ -139,7 +140,11 @@ impl KeyHelper {
                 if key.is_empty() {
                     Err(HelperFailure::Empty)
                 } else {
-                    Ok(Secret::from(key))
+                    let key = Secret::from(key);
+                    // The session's scrubber learns the key as soon as it is known (C001-T-018,
+                    // C001-NFR-003): the list was built before the helper ran.
+                    self.diagnostics.add_secret(key.clone());
+                    Ok(key)
                 }
             }
         }
@@ -155,8 +160,13 @@ impl KeyHelper {
         for _ in 0..ATTEMPTS {
             match self.run_once(cancel).await {
                 Ok(key) => return Ok(key),
+                // A stopped run is no failed attempt: no further attempt follows, and the text
+                // names the interrupt, never a helper failure (C001-REQ-0243; C001-T-145).
                 Err(HelperFailure::Cancelled) => {
-                    return Err(format!("the key helper ({}) was cancelled", self.source));
+                    return Err(format!(
+                        "the turn was interrupted while the key helper ({}) ran",
+                        self.source
+                    ));
                 }
                 Err(failure) => last = failure,
             }

@@ -6,7 +6,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test code (C001-T-018)
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use oxigent_core::store::atomic::{update, update_with};
@@ -231,25 +232,33 @@ async fn store_two_concurrent_writers_end_with_one_complete_file() {
             }
         })
     };
+    // D-064 (cnd-0049): the reader runs until both writers have ended, then reads once more, so
+    // under load it cannot finish before the first write and count nothing.
+    let writers_done = Arc::new(AtomicBool::new(false));
     let reader = {
         let target = target.clone();
+        let writers_done = Arc::clone(&writers_done);
         tokio::task::spawn_blocking(move || {
             let mut reads = 0;
-            for _ in 0..200 {
+            loop {
+                let last = writers_done.load(Ordering::SeqCst);
                 if let Ok(bytes) = std::fs::read(&target) {
                     serde_json::from_slice::<serde_json::Value>(&bytes)
                         .expect("a reader sees the old or the new content, never a mix");
                     reads += 1;
                 }
+                if last {
+                    return reads;
+                }
                 std::thread::sleep(Duration::from_millis(1));
             }
-            reads
         })
     };
     let (a, b) = (writer("a"), writer("b"));
     a.await.unwrap();
     b.await.unwrap();
-    assert!(reader.await.unwrap() > 0);
+    writers_done.store(true, Ordering::SeqCst);
+    assert!(reader.await.unwrap() > 0, "at least one successful read");
     let value: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&target).unwrap()).unwrap();
     assert_eq!(value["a"], UPDATES, "no lost update");

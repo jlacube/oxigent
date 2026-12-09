@@ -18,9 +18,10 @@ Conventions of this file:
 
 - Flags are named by function (prompt argument, output-format flag, model flag, permission-mode
   flag, bypass opt-in flag, allowed-tools and disallowed-tools flags, max-turns flag,
-  working-directory flag, continue flag, resume flag, interactive flag). Their exact names are in
-  C001-IF-004 (C001-DEC-010); the interactive flag and the bypass opt-in flag are the further
-  flags that C001-DEC-010 allows.
+  working-directory flag, continue flag, resume flag, interactive flag, list-sessions flag). Their
+  exact names are in C001-IF-004 (C001-DEC-010); the interactive flag, the bypass opt-in flag and
+  the list-sessions flag (Q-clilist-01, questions-log Round 48) are the further flags that
+  C001-DEC-010 allows.
 - Output formats: `text`, `json` and JSON-lines (C001-DEC-010). The JSON-lines format is the
   app's own documented format and is not compatible with Claude Code's `stream-json`
   (C001-CON-09, C001-NG-02).
@@ -32,6 +33,19 @@ Conventions of this file:
   (C001-REQ-1243).
 - Exit status values other than 0 and 143 are listed in C001-IF-004, section "Exit codes"
   (C001-US-1208).
+- A **session listing** is a start with the list-sessions flag (C001-REQ-1258); it is neither a
+  single-turn run nor a line-based conversation and starts no query.
+- An **exchange** of a session is a user prompt recorded in its transcript (a message record of
+  origin `prompt`, C001-IF-009) together with the tool calls and the final reply text recorded
+  after it and before the next user prompt; the **final reply text** is the text of the last model
+  response among those records. The number of turns of a session listing counts the exchanges.
+  The CLI app reads both through the SDK, which forms the exchanges (C001-REQ-0932, C001-REQ-0936,
+  C001-REQ-0937).
+- A **resume display** is the output of C001-REQ-1254 to C001-REQ-1256; the **session line** is
+  the line `session <session ID>` of C001-REQ-1268.
+- A start that meets a usage-error condition (C001-REQ-1223, C001-REQ-1235, C001-REQ-1262) ends
+  with that usage error, whatever other requirement its flags would trigger (C001-IF-004: the
+  usage checks run before any SDK call).
 
 These terms go into `40-domain/glossary-delta.md`.
 
@@ -97,8 +111,8 @@ These terms go into `40-domain/glossary-delta.md`.
 
 ### C001-REQ-1208 — Keep standard output free of non-JSON text in JSON formats
 - **Pattern:** state-driven
-- **Statement:** WHILE the output format is `json` or JSON-lines, THE CLI app SHALL write nothing to standard output except the JSON records of C001-REQ-1206 or C001-REQ-1207.
-- **Rationale:** Scripts parse standard output (C001-US-1202); prompts, warnings and errors go to standard error (C001-REQ-1214, C001-REQ-1232).
+- **Statement:** WHILE the output format is `json` or JSON-lines, THE CLI app SHALL write nothing to standard output except the JSON records of C001-REQ-1206, C001-REQ-1207 or C001-REQ-1260.
+- **Rationale:** Scripts parse standard output (C001-US-1202); prompts, warnings and errors go to standard error (C001-REQ-1214, C001-REQ-1232). Revised for Q-clilist-01 (questions-log Round 48): a session listing writes its session records (C001-REQ-1260). The resume display and the session line go to standard error (C001-REQ-1254, C001-REQ-1268).
 - **Stories:** C001-US-1202
 - **Priority:** Must
 - **Acceptance:** C001-AC-1208.1
@@ -107,8 +121,8 @@ These terms go into `40-domain/glossary-delta.md`.
 
 ### C001-REQ-1209 — Start a line-based conversation without a prompt argument
 - **Pattern:** event-driven
-- **Statement:** WHEN the CLI app is started without a prompt argument while standard input is a terminal, THE CLI app SHALL start a line-based conversation in which each line the user enters at the input prompt is sent as the next user message of one session.
-- **Rationale:** C001-DEC-004 (line-based multi-turn); built on the SDK `Client` (C001-US-0103). Lines entered while a turn runs are C001-REQ-1243; input around approval and trust prompts is C001-REQ-1244 and C001-REQ-1245 (Q-typeahead-02, questions-log Round 8).
+- **Statement:** WHEN the CLI app is started without a prompt argument and without the list-sessions flag while standard input is a terminal, THE CLI app SHALL start a line-based conversation in which each line the user enters at the input prompt is sent as the next user message of one session.
+- **Rationale:** C001-DEC-004 (line-based multi-turn); built on the SDK `Client` (C001-US-0103). Lines entered while a turn runs are C001-REQ-1243; input around approval and trust prompts is C001-REQ-1244 and C001-REQ-1245 (Q-typeahead-02, questions-log Round 8). Revised for Q-clilist-01 (questions-log Round 48): a start with the list-sessions flag is a session listing (C001-REQ-1258), not a conversation.
 - **Stories:** C001-US-1203
 - **Priority:** Must
 - **Acceptance:** C001-AC-1209.1
@@ -225,9 +239,9 @@ These terms go into `40-domain/glossary-delta.md`.
 
 ### C001-REQ-1242 — Escape control characters in standard-error output
 - **Pattern:** ubiquitous
-- **Statement:** THE CLI app SHALL write every control character (U+0000 to U+001F and U+007F to U+009F) and every Unicode bidirectional formatting character (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) that occurs in a value it writes to standard error — a tool name, tool input, folder path or permission update in a prompt, the text of a diagnostic, informational message or error, or the result text or errors of a turn result — as a visible escape sequence instead of the character itself, except a line feed at which the layout of C001-IF-004 starts a new line.
-- **Rationale:** Prompt spoofing (architecture.md §6.1, asset "The user's approval decision"). The tool input comes from the model, which file or web content can steer; a folder name comes from the file system; key names and rule texts of an untrusted, cloned `.claude/settings.json` reach standard error as warnings (C001-REQ-0817, C001-REQ-0720, C001-REQ-0723) just before the trust prompt (critic CR-4). Raw terminal control sequences or reordering characters in any of these could redraw or disguise a prompt, so that the user approves something other than what is shown. Escaping keeps the shown text equal to the data the runtime acts on. In the CLI app only built-in tool names reach the approval prompt, because a call to an unavailable tool ends before the permission engine (C001-REQ-0316); the tool-name clause guards custom tools of later releases. Standard output is not escaped, so scripts receive result text unchanged (C001-REQ-1202). Applies to the approval prompt (C001-REQ-1214, C001-REQ-1246), the trust prompt (C001-REQ-1218) and the reports of C001-REQ-1232; escape form and layout in C001-IF-004.
-- **Stories:** C001-US-1204, C001-US-1205
+- **Statement:** THE CLI app SHALL write every control character (U+0000 to U+001F and U+007F to U+009F) and every Unicode bidirectional formatting character (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) that occurs in a value it writes to standard error — a tool name, tool input, folder path or permission update in a prompt, the text of a diagnostic, informational message or error, the result text or errors of a turn result, or a user prompt, tool call or final reply text of a resume display — as a visible escape sequence instead of the character itself, except a line feed at which the layout of C001-IF-004 starts a new line.
+- **Rationale:** Prompt spoofing (architecture.md §6.1, asset "The user's approval decision"). The tool input comes from the model, which file or web content can steer; a folder name comes from the file system; key names and rule texts of an untrusted, cloned `.claude/settings.json` reach standard error as warnings (C001-REQ-0817, C001-REQ-0720, C001-REQ-0723) just before the trust prompt (critic CR-4). Raw terminal control sequences or reordering characters in any of these could redraw or disguise a prompt, so that the user approves something other than what is shown. Escaping keeps the shown text equal to the data the runtime acts on. In the CLI app only built-in tool names reach the approval prompt, because a call to an unavailable tool ends before the permission engine (C001-REQ-0316); the tool-name clause guards custom tools of later releases. Standard output is not escaped, so scripts receive result text unchanged (C001-REQ-1202). Applies to the approval prompt (C001-REQ-1214, C001-REQ-1246), the trust prompt (C001-REQ-1218), the reports of C001-REQ-1232 and the resume display (C001-REQ-1255, C001-REQ-1256); escape form and layout in C001-IF-004. Revised for Q-clireplay-01 (questions-log Round 48, "escaped"): the prompts, tool inputs and reply texts of a resumed session come from its transcript, and through the model from file or web content, and are shown just before the conversation goes on. The only escaped text on standard output is the prompt start of a text-format session list, which C001-REQ-1259 escapes in this form.
+- **Stories:** C001-US-1204, C001-US-1205, C001-US-1211
 - **Priority:** Must
 - **Acceptance:** C001-AC-1242.1
 
@@ -391,8 +405,8 @@ These terms go into `40-domain/glossary-delta.md`.
 
 ### C001-REQ-1235 — Reject unknown flags and invalid flag values
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF a command-line flag is unknown or has an invalid value, the prompt argument is empty or consists of white space only, the interactive flag is given while standard input is not a terminal, or no prompt argument is given while standard input is not a terminal and holds no text other than white space, THEN THE CLI app SHALL end with a usage error before any model request, with an exit status that differs from the status of a failed run.
-- **Rationale:** Scripts can tell a usage mistake from a failed run (C001-US-1208); status values and messages in C001-IF-004 and errors.md §4 (ERR-CLI-001, ERR-CLI-005). The empty-prompt cases give the Messages API no empty user message (RC-01) and cover a script whose prompt variable is empty (C001-REQ-1201, C001-REQ-1236); a line-based conversation needs a terminal on standard input (C001-REQ-1210).
+- **Statement:** IF a command-line flag is unknown or has an invalid value, the prompt argument is empty or consists of white space only, the interactive flag is given while standard input is not a terminal, or neither a prompt argument nor the list-sessions flag is given while standard input is not a terminal and holds no text other than white space, THEN THE CLI app SHALL end with a usage error before any model request, with an exit status that differs from the status of a failed run.
+- **Rationale:** Scripts can tell a usage mistake from a failed run (C001-US-1208); status values and messages in C001-IF-004 and errors.md §4 (ERR-CLI-001, ERR-CLI-005). The empty-prompt cases give the Messages API no empty user message (RC-01) and cover a script whose prompt variable is empty (C001-REQ-1201, C001-REQ-1236); a line-based conversation needs a terminal on standard input (C001-REQ-1210). Revised for Q-clilist-01 (questions-log Round 48): the empty-input case excludes a session listing, which does not read standard input (C001-REQ-1236); the flags that a session listing refuses are C001-REQ-1262.
 - **Stories:** C001-US-1208
 - **Priority:** Must
 - **Acceptance:** C001-AC-1235.1
@@ -401,8 +415,8 @@ These terms go into `40-domain/glossary-delta.md`.
 
 ### C001-REQ-1236 — Use piped input as the prompt
 - **Pattern:** event-driven
-- **Statement:** WHEN the CLI app is started without a prompt argument while standard input is not a terminal, THE CLI app SHALL read standard input to its end and run the text as the prompt of a single-turn run.
-- **Rationale:** RC-41 (piped standard input). C001-DEC-010 does not name piped input; P-01 kept C001-US-1209 in CHG-001 with priority Could (Q-pipedinput-01, questions-log Round 8, "Keep as Could"). Standard input that holds no text other than white space is a usage error (C001-REQ-1235).
+- **Statement:** WHEN the CLI app is started without a prompt argument and without the list-sessions flag while standard input is not a terminal, THE CLI app SHALL read standard input to its end and run the text as the prompt of a single-turn run.
+- **Rationale:** RC-41 (piped standard input). C001-DEC-010 does not name piped input; P-01 kept C001-US-1209 in CHG-001 with priority Could (Q-pipedinput-01, questions-log Round 8, "Keep as Could"). Standard input that holds no text other than white space is a usage error (C001-REQ-1235). Revised for Q-clilist-01 (questions-log Round 48): a session listing does not read standard input, so a script or CI job can list sessions whatever its standard input holds (C001-REQ-1258).
 - **Stories:** C001-US-1209
 - **Priority:** Could
 - **Acceptance:** C001-AC-1236.1
@@ -441,6 +455,150 @@ These terms go into `40-domain/glossary-delta.md`.
 - **Priority:** Should
 - **Acceptance:** C001-AC-1240.1
 
+## Resume display (C001-US-1211)
+
+### C001-REQ-1254 — Show the resumed session and its last exchanges
+- **Pattern:** complex
+- **Statement:** WHILE the output format is `text` and a terminal is attached, WHEN the CLI app has opened a session through the continue flag or the resume flag, THE CLI app SHALL write to standard error, before the first new turn starts and before it reads the first line at the input prompt, the line `resumed session <session ID>` followed by the resume display of the session's last three exchanges, or of all its exchanges when the session has fewer than three.
+- **Rationale:** Q-clireplay-01 (questions-log Round 48, "ID + last 3 exchanges"): the user sees which session goes on and where it stopped. It applies to every start that continues or resumes a session at a terminal, a single-turn run with a prompt argument included, because that run also continues the session. "At a terminal only … piped runs show nothing extra" is read with the term of this file: a terminal is attached when standard input and standard error are both terminals, so a run with piped input (C001-REQ-1236, C001-REQ-1237) or with standard error redirected shows nothing (C001-REQ-1257). A session with no exchange shows the `resumed session` line only. The exchanges are those that the SDK returns for a limit of 3 (C001-REQ-0935), counted over the whole transcript, the records before a compaction included (C001-REQ-0936). A continue or resume that fails (C001-REQ-1229, C001-REQ-0919) opens no session and shows nothing. A continued or resumed session always has a transcript, because the session lookup finds only transcripts (C001-IF-010 §4), so persistence settings do not change this requirement. Exchange content: C001-REQ-1255, C001-REQ-1256; layout, and the place of the display among start-up warnings such as C001-REQ-0930, in C001-IF-004.
+- **Stories:** C001-US-1211
+- **Priority:** Must
+- **Acceptance:** C001-AC-1254.1
+
+### C001-REQ-1255 — Show each exchange as its prompt, tool calls and reply
+- **Pattern:** ubiquitous
+- **Statement:** THE CLI app SHALL show each exchange of a resume display, oldest first, as its user prompt, then one line for each tool call of the exchange in call order, then its final reply text, with the user prompt and the final reply text in full.
+- **Rationale:** Q-clireplay-01 (questions-log Round 48: "the last 3 user prompts and final reply texts, escaped … tool calls one line each"). Oldest first, the order in which the SDK returns them (C001-REQ-0935), puts the most recent exchange right above the input prompt. The prompt, the tool calls and the final reply text are those of C001-REQ-0937, so tool results, context messages and the synthetic results of interrupted calls (C001-REQ-0917) are not shown, and an exchange whose last model response holds no text, for example a turn interrupted during a tool call, shows no reply text. The values are escaped as C001-REQ-1242 requires; a line feed in a prompt or a reply text starts a new line of the layout (C001-IF-004). Prompts and reply texts are shown in full, also a piped prompt of up to 10 MiB (C001-REQ-1238): P-01's answer "Show in full" to Q-clireplay-02 (questions-log Round 50).
+- **Stories:** C001-US-1211
+- **Priority:** Must
+- **Acceptance:** C001-AC-1255.1
+
+### C001-REQ-1256 — Show each tool call of a resume display on one line
+- **Pattern:** ubiquitous
+- **Statement:** THE CLI app SHALL show each tool call of a resume display as one line that holds the tool name and the first 80 characters of the tool input serialised as JSON on one line, followed by `...` when the serialised input is longer than 80 characters.
+- **Rationale:** Q-clireplay-01 (questions-log Round 48, "tool calls one line each"). The tool name and the whole tool input come from the SDK (C001-REQ-0937). A tool input can hold a whole file (Write), so the line shows only its start; the length of 80 characters is the one C001-IF-004 sets for this line. Characters are Unicode scalar values, as in C001-IF-012; the cut comes before the escape of C001-REQ-1242, and the JSON serialisation already writes every line feed of the input as an escape. Layout in C001-IF-004.
+- **Stories:** C001-US-1211
+- **Priority:** Must
+- **Acceptance:** C001-AC-1256.1
+
+### C001-REQ-1257 — No resume display in JSON formats or without a terminal
+- **Pattern:** state-driven
+- **Statement:** WHILE the output format is `json` or JSON-lines, or no terminal is attached, THE CLI app SHALL NOT write the `resumed session` line or a resume display.
+- **Rationale:** Q-clireplay-01 (questions-log Round 48: "JSON and piped runs show nothing extra"). Scripts and logs keep the standard-error content of C001-REQ-1232; a JSON consumer finds the session ID in the records (C001-REQ-1206, C001-REQ-1207).
+- **Stories:** C001-US-1211
+- **Priority:** Must
+- **Acceptance:** C001-AC-1257.1
+
+### C001-REQ-1270 — Warn when the last exchanges cannot be shown
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the CLI app cannot read the exchanges of the session it has continued or resumed for a resume display, THEN THE CLI app SHALL write a warning after the `resumed session` line and go on with the run without a change of its exit status.
+- **Rationale:** Q-clireplay-01 (questions-log Round 48) leaves this case open. The session itself is open, so the display is no reason to end the run; the warning keeps the missing exchanges visible (constitution Principle 5). The cases are the errors of the SDK's exchange reading (C001-REQ-0938, C001-REQ-0939, C001-REQ-0943, C001-REQ-0944). Warning text ERR-CLI-010 (errors.md §4), escaped (C001-REQ-1242); C001-IF-004, "Resume display".
+- **Stories:** C001-US-1211
+- **Priority:** Must
+- **Acceptance:** C001-AC-1270.1
+
+## Session list (C001-US-1212)
+
+### C001-REQ-1258 — List the sessions of the working directory
+- **Pattern:** event-driven
+- **Statement:** WHEN the CLI app is started with the list-sessions flag, THE CLI app SHALL write to standard output one entry for each session of the working directory, from the most recently modified transcript to the least recently modified one, each entry holding the session ID, the time the transcript was last modified, the number of turns and the start of the first user prompt, and exit with status 0.
+- **Rationale:** Q-clilist-01 (questions-log Round 48, "--list-sessions flag"). The working directory is the working-directory flag's directory when that flag is given (C001-REQ-1226). The entries, their order and their values are those that the SDK's session listing returns (C001-REQ-0931, C001-REQ-0932), so the first entry is the session that the continue flag picks (C001-REQ-1227), unless that transcript cannot be read (C001-REQ-1266). A transcript without a user prompt shows 0 turns and an empty prompt start. The list goes to standard output in every format because it is the result of the start; standard input is not read (C001-REQ-1236). Sessions of SDK queries with persistence off have no transcript (C001-REQ-0925) and are not listed; the CLI app itself has no way to switch persistence off (C001-IF-004, "Options set on every run"). Time format and entry layout in C001-IF-004.
+- **Stories:** C001-US-1212
+- **Priority:** Must
+- **Acceptance:** C001-AC-1258.1
+
+### C001-REQ-1259 — One line per session in the text format
+- **Pattern:** optional-feature
+- **Statement:** WHERE the output format is `text`, THE CLI app SHALL write each entry of a session list as one line whose prompt start is the first user prompt with white space removed at both ends and each inner run of white space replaced by one space, cut to its first 50 characters and followed by `...` when it is longer, with every control character and bidirectional formatting character of C001-REQ-1242 left in it written as its visible escape sequence.
+- **Rationale:** Q-clilist-01 (questions-log Round 48). The first user prompt is the whole prompt that the SDK returns (C001-REQ-0932). The spec has no display-length convention for the CLI app, so the length is set here: 50 characters keep an entry within a 120-column terminal next to the 36-character session ID, the time and the turn count. Characters are Unicode scalar values (C001-IF-012); the white-space step removes line feeds and tabs, so each session stays on one line, and the cut comes before the escape. The first prompt can hold control characters (piped text, C001-REQ-1236, or a session of another SDK application), so the prompt start is escaped although it is on standard output, unlike result text (C001-REQ-1242). The white-space step comes before the cut, so leading white space does not count towards the 50 characters. Field order and separators in C001-IF-004, "Session list".
+- **Stories:** C001-US-1212
+- **Priority:** Must
+- **Acceptance:** C001-AC-1259.1
+
+### C001-REQ-1260 — One JSON record per session in the JSON formats
+- **Pattern:** optional-feature
+- **Statement:** WHERE the output format is `json` or JSON-lines, THE CLI app SHALL write each entry of a session list to standard output as one JSON object on one line, whose prompt start is the prompt start of C001-REQ-1259, with the same white-space step, the same cut to 50 characters and the same `...` marker, without visible escape sequences.
+- **Rationale:** Q-clilist-01 (questions-log Round 48: "one record per line with json/jsonl"). The prompt start is cut as in the text format: P-01's answer "Cut, same as text" to Q-clilistjson-01 (questions-log Round 51), one rule for both outputs, so a record stays short also for a piped first prompt of up to 10 MiB (C001-REQ-1238). Both formats give the same records, since a session listing has neither turn results nor a message stream (C001-REQ-1206, C001-REQ-1207). The JSON serialiser escapes the text as data (C001-REQ-1208). Field names (the prompt start is `first_prompt`) and the time format: C001-IF-004, "Session list"; record schema C001-IF-016.
+- **Stories:** C001-US-1212
+- **Priority:** Must
+- **Acceptance:** C001-AC-1260.1
+
+### C001-REQ-1261 — Empty list when the working directory has no session
+- **Pattern:** event-driven
+- **Statement:** WHEN the CLI app is started with the list-sessions flag and session storage holds no session of the working directory, THE CLI app SHALL write nothing to standard output and exit with status 0.
+- **Rationale:** Q-clilist-01 (questions-log Round 48). An empty list is a result, not an error, so a script needs no special case. The SDK returns an empty list in this case, a storage directory that does not exist yet included (C001-REQ-0934), and the listing creates none (C001-REQ-1264).
+- **Stories:** C001-US-1212
+- **Priority:** Must
+- **Acceptance:** C001-AC-1261.1
+
+### C001-REQ-1262 — Reject the list-sessions flag with a prompt or a session flag
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the list-sessions flag is given together with a prompt argument, the continue flag, the resume flag or the interactive flag, THEN THE CLI app SHALL end with a usage error with exit status 2 before it reads session storage.
+- **Rationale:** Q-clilist-01 (questions-log Round 48). A session listing runs no turn, so these flags have no meaning with it. The output-format and working-directory flags apply to the listing (C001-REQ-1259, C001-REQ-1260, C001-REQ-1226); the other run option flags keep their value checks (C001-REQ-1223, C001-REQ-1235) and do not change the list. Message per C001-IF-004 and errors.md §4.
+- **Stories:** C001-US-1212
+- **Priority:** Must
+- **Acceptance:** C001-AC-1262.1
+
+## Session list without side effects (C001-US-1213)
+
+### C001-REQ-1263 — List sessions without a model request or a credential
+- **Pattern:** event-driven
+- **Statement:** WHEN the CLI app is started with the list-sessions flag, THE CLI app SHALL produce the session list without sending a model request and without showing an approval or trust prompt, also when no credential source is available.
+- **Rationale:** Q-clilist-01 (questions-log Round 48: "no model call"). A session listing starts no query, so the credential check of C001-REQ-1205, which applies when a run starts, the settings layers of C001-REQ-1204 and the trust question of C001-REQ-1218 do not apply to it; the SDK's listing sends no model request and needs no credential (C001-REQ-0942).
+- **Stories:** C001-US-1213
+- **Priority:** Must
+- **Acceptance:** C001-AC-1263.1
+
+### C001-REQ-1264 — Leave every file unchanged while listing
+- **Pattern:** state-driven
+- **Statement:** WHILE the CLI app produces a session list, THE CLI app SHALL NOT create, modify or delete a file or directory.
+- **Rationale:** Q-clilist-01 (questions-log Round 48): the listing reads session storage through the SDK, which changes no file while it reads (C001-REQ-0940), so a listing on a fresh installation leaves no storage directory behind.
+- **Stories:** C001-US-1213
+- **Priority:** Must
+- **Acceptance:** C001-AC-1264.1
+
+### C001-REQ-1265 — List sessions without taking a session lock
+- **Pattern:** state-driven
+- **Statement:** WHILE the CLI app produces a session list, THE CLI app SHALL NOT take or wait for a session lock.
+- **Rationale:** Q-clilist-01 (questions-log Round 48: no session lock that blocks a running session). The session lock marks a session open and makes a resume fail with session-in-use (C001-REQ-0919; C001-IF-010 §5); a listing that took or waited for it could hold up a session open in another process, or make a resume started at the same moment fail. The SDK's listing takes no session lock (C001-REQ-0941).
+- **Stories:** C001-US-1213
+- **Priority:** Must
+- **Acceptance:** C001-AC-1265.1
+
+### C001-REQ-1266 — Leave out a transcript that cannot be read, with a warning
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF a transcript of the working directory cannot be read while the CLI app produces a session list, THEN THE CLI app SHALL leave that session out of the list and write to standard error a warning that names the transcript file.
+- **Rationale:** Q-clilist-01 (questions-log Round 48) leaves this case open. The SDK's listing leaves the transcript out and emits the warning diagnostic ERR-DIAG-016 (C001-REQ-0933), which the CLI app writes as a `warning:` line (C001-IF-004, "Session list"); a file that is no transcript is no session and is left out without a warning (C001-REQ-0931). The other sessions are listed and the exit status stays 0 (C001-REQ-1258). The warning is escaped (C001-REQ-1242).
+- **Stories:** C001-US-1213
+- **Priority:** Must
+- **Acceptance:** C001-AC-1266.1
+
+### C001-REQ-1267 — Fail the listing when the working or storage directory is unavailable
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the working directory does not exist or is not a directory, or the storage directory cannot be resolved, when the CLI app is started with the list-sessions flag, THEN THE CLI app SHALL end with nothing written to standard output and with the error and exit status that a run gets in that case: the usage error with exit status 2 when the working-directory flag names a path that does not exist or is not a directory, and exit status 3 in the other cases.
+- **Rationale:** The same outcome as a run, so a mistyped working-directory flag is not reported as a folder without sessions (C001-REQ-1261). A run whose working-directory flag names a path that does not exist or is not a directory ends with the usage error of C001-REQ-1235 (an invalid flag value, ERR-CLI-001) before any SDK call (C001-TS-1264); as every usage error, it comes before session storage is read (conventions of this file; C001-REQ-1262). A current directory that no longer exists, when the flag is not given, and a storage directory that cannot be resolved are SDK errors (ERR-CFG-004, ERR-STO-001) that end a run with exit status 3 (ERR-CLI-003); the SDK's listing fails with these errors (C001-REQ-0943, C001-REQ-0944). A storage directory that does not exist yet is no error (C001-REQ-1261). Status values and messages: C001-IF-004, "Exit codes", and errors.md §4.
+- **Stories:** C001-US-1213
+- **Priority:** Must
+- **Acceptance:** C001-AC-1267.1
+
+## Session line at the end of a conversation (C001-US-1214)
+
+### C001-REQ-1268 — Write the session ID when a conversation of a session that can be resumed ends
+- **Pattern:** complex
+- **Statement:** WHILE the session of a line-based conversation is a continued or resumed session, or a new session whose transcript can be read back, WHEN the conversation ends through end of input, the word `exit` or an interrupt signal at the input prompt, through a termination signal, or through an SDK error that ends the CLI app after the session has opened, THE CLI app SHALL write the line `session <session ID>` to standard error before it exits.
+- **Rationale:** Q-cliexitid-01 (questions-log Round 48, "Conversations only": "at every end of a terminal conversation"): the user can resume the session just left (C001-REQ-1228). Narrowed by P-01's answers "Leave it out" to Q-cliexitid-02 (questions-log Round 51) and "Follow exactly" to Q-cliexitid-03 (questions-log Round 52): the line names only a session that the resume flag can open. A continued or resumed session always qualifies, because the session lookup finds only transcripts (C001-IF-010 §4). A new session qualifies only when its transcript can be read back when the conversation ends; the transcript is created during the setup of the session's first turn (C001-IF-010 §1), since the CLI app has no way to switch persistence off (C001-IF-004, "Options set on every run"). There is no exception for a new session: when its transcript cannot be read back, no line is written (C001-REQ-1269). The five ends are those of C001-REQ-1211 (end of input, `exit`, interrupt at the input prompt; exit status 0), of C001-REQ-1234 (termination signal, at the input prompt or while a turn runs; exit status 143) and of C001-REQ-1231 (an SDK error after the session has opened; exit status 3, C001-IF-004, "Exit codes"). The line is written in every output format and whether or not standard error is a terminal; standard output keeps its content (C001-REQ-1208). The exit status stays that of the end. A start that fails before the session opens (C001-REQ-1229, C001-REQ-1235) holds no conversation and writes no line. The read-back check, the other conditions under which the CLI app writes the line, and its place relative to the terminal restore sequence (C001-REQ-1248) are in C001-IF-004, "Session line".
+- **Stories:** C001-US-1214
+- **Priority:** Must
+- **Acceptance:** C001-AC-1268.1
+
+### C001-REQ-1269 — No session line after other runs or for a new session that cannot be resumed
+- **Pattern:** event-driven
+- **Statement:** WHEN a single-turn run or a session listing ends, or a line-based conversation started without the continue flag and without the resume flag ends while the transcript of its session cannot be read back, THE CLI app SHALL NOT write a `session <session ID>` line.
+- **Rationale:** Q-cliexitid-01 (questions-log Round 48: "single-turn runs unchanged"); a single-turn run keeps the standard error of C001-REQ-1232, also when it is interrupted (C001-REQ-1239) or terminated (C001-REQ-1234), and its JSON formats carry the session ID (C001-REQ-1206). A session listing opens no session (C001-REQ-1263). The conversation case is P-01's answers "Leave it out" to Q-cliexitid-02 (questions-log Round 51) and "Follow exactly" to Q-cliexitid-03 (questions-log Round 52), with no exception: a resume of the ID of a session whose transcript cannot be read back would fail (C001-REQ-0918, ERR-SES-001). A new session's transcript is created during the setup of its first turn (C001-IF-010 §1), so this holds for a new conversation that ends before a user message was sent in it, and also for one in which a user message was sent but no turn passed its setup: the first turn failed its setup (a storage failure) or was ended by an interrupt or a termination signal before its setup finished, and no later turn passed it. The read-back check is in C001-IF-004, "Session line".
+- **Stories:** C001-US-1214
+- **Priority:** Must
+- **Acceptance:** C001-AC-1269.1
+
 ## Parity notes (input to DOD-G-07)
 
 Reference: Claude Code 2.1.332 headless and interactive modes (C001-DEC-007; RC-41, RC-44).
@@ -456,4 +614,6 @@ Reference: Claude Code 2.1.332 headless and interactive modes (C001-DEC-007; RC-
 | C001-REQ-1230, C001-REQ-1231, C001-REQ-1234 | 0 on success, non-zero on failure, 143 on SIGTERM (RC-41) | Same | Holds |
 | C001-REQ-1238 | Piped input capped at 10 MB (RC-41) | Error above 10 485 760 bytes | Difference: error instead of a cap |
 | C001-REQ-1239 | An interrupt signal (Ctrl+C) ends the running turn properly (RC-09) | Same, except on Windows when the parent process started the CLI app with Ctrl+C ignored: the CLI app inherits that setting, Ctrl+C does not interrupt the turn, and Ctrl+Break still cancels the query and ends the run with status 143 (C001-REQ-1234). Restoring Ctrl+C would need an `unsafe` console call (C001-CON-16) | Difference: accepted residual risk (Q-ctrlcinherit-01, 10-spec questions-log Round 14; C001-ADR-011 rule 8) |
+| C001-REQ-1254, C001-REQ-1258 | `--continue` and `--resume` reopen a session in the interactive UI; sessions are chosen in a picker (RC-30) | A list-sessions flag prints the sessions of a folder; a continue or resume at a terminal shows the resumed session and its last 3 exchanges on standard error | Difference: no TUI (C001-NG-05); Q-clilist-01, Q-clireplay-01 |
+| C001-REQ-1268 | Not documented in C001-R-003 | `session <id>` on standard error at the end of a line-based conversation of a continued or resumed session, or of a new session whose transcript can be read back | Rust-specific (Q-cliexitid-01, Q-cliexitid-02, Q-cliexitid-03) |
 | — | `--bare`, `--json-schema`, `--input-format`, the rest of RC-44 | Not in CHG-001 | Later (C001-DEC-010) |

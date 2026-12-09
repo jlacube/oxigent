@@ -196,11 +196,19 @@ Scenario: C001-TS-01014 — A truncated response with a tool call ends the turn
 ```gherkin
 @oracle
 Scenario: C001-TS-01015 — max_tokens outcome matches the reference
-  Given the SDK and the oracle use the same model with a maximum of 16 output tokens
+  Given the SDK and the oracle use the same model and the same recording gateway as base URL
+  And the gateway sets max_tokens to 16 in every model request of both sides before it forwards the request
+  And in this mode the gateway also removes the thinking parameter from every model request of both sides before it forwards the request
   When both run the prompt "Write a 500-word essay about rivers"
   Then the SDK's result subtype, terminal reason and stop reason equal the oracle's
   And any assistant-message error that the oracle reports is recorded as a match or as a parity note
 ```
+TS-01015 applies P-01's answers to Q-d054-01 (questions-log Round 49: the gateway rewrites
+max_tokens on both sides) and Q-d054-02 (Round 52, "Gateway drops thinking"): a thinking budget is
+at least 1024 tokens, so a request that kept it with max_tokens 16 would be rejected by the API.
+Precondition: the gateway records, for each side, a response with the stop reason `max_tokens`.
+When it records none for a side, the outcome is "precondition not reached" with the gateway record,
+not a match and not a parity note (the driver rule of SW-C-04).
 
 ## C001-REQ-0108 — Continue a paused turn
 
