@@ -29,7 +29,7 @@ use std::process::ExitCode;
 
 use serde_json::Value;
 
-const SPEC: &str = ".sdd/001-porting-anthropic-agents-sdk-from-ts-to/10-spec/50-interfaces";
+const SPEC: &str = ".sdd/_archive/001-porting-anthropic-agents-sdk-from-ts-to/10-spec/50-interfaces";
 /// Sheet file name and the crate whose rustdoc JSON documents it.
 const SHEETS: [(&str, &str); 2] = [
     ("oxigent-api.md", "oxigent"),

@@ -102,6 +102,14 @@ impl Sampler {
     }
 }
 
+/// Given of C001-TS-01003 and C001-TS-01004 (erratum E-001 to C001-AC-0102.1, cnd-0088): the
+/// process's OS-version lookup has completed (C001-REQ-1115). It is a start that C001-REQ-1113
+/// allows, and it runs once per process, so it is done before the sampling starts.
+async fn os_version_lookup_completed() {
+    let version = oxigent_core::prompt::environment::os_version().await;
+    assert!(!version.is_empty());
+}
+
 fn assert_no_child(samples: &[Sample]) {
     assert!(!samples.is_empty());
     for sample in samples {
@@ -124,6 +132,7 @@ async fn ts_01003_a_tool_using_query_starts_no_child_process() {
         &[common::text("pong")],
         "end_turn",
     ));
+    os_version_lookup_completed().await;
     let sampler = Sampler::start();
     let stream = start_query(
         common::spec_with(std::slice::from_ref(&echo)),
@@ -156,6 +165,7 @@ async fn ts_01004_the_real_model_client_talks_http_in_process() {
         .env("NO_PROXY", "*")
         .build()
         .expect("built");
+    os_version_lookup_completed().await;
     let sampler = Sampler::start();
     let messages: Vec<_> = query("Hi", options).collect().await;
     let samples = sampler.finish();
