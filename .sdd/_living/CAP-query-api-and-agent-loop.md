@@ -48,7 +48,8 @@ Scenario: C001-TS-01002 — A Client session delivers two turns on the same stre
 ```gherkin
 @mock-model
 Scenario: C001-TS-01003 — A tool-using query starts no child process
-  Given the mock model client scripts response 1: an "echo" call with text "ping" and stop reason "tool_use"
+  Given the process's OS-version lookup has completed (C001-REQ-1115)
+  And the mock model client scripts response 1: an "echo" call with text "ping" and stop reason "tool_use"
   And response 2: text "pong" with stop reason "end_turn"
   When the developer runs query() with the prompt "Ping" while the test samples the child processes of the test process every 10 ms
   Then no sample contains a child process
@@ -56,11 +57,22 @@ Scenario: C001-TS-01003 — A tool-using query starts no child process
 ```
 ```gherkin
 Scenario: C001-TS-01004 — The real model client talks HTTP in-process
-  Given the base URL points to a local mock Messages API server that answers with text "Hi" and stop reason "end_turn"
+  Given the process's OS-version lookup has completed (C001-REQ-1115)
+  And the base URL points to a local mock Messages API server that answers with text "Hi" and stop reason "end_turn"
   When the developer runs query() with the prompt "Hi" while the test samples the child processes of the test process every 10 ms
   Then no sample contains a child process
   And the mock server received exactly 1 request on the path "/v1/messages"
 ```
+
+> **Erratum E-001 (2026-12-09, after the archive of CHG-001):**
+> - **Change:** in C001-TS-01003 and C001-TS-01004, the Given "the process's OS-version lookup has completed" is
+>   added.
+> - **Why:** since D-066, the first preset session start of a process runs the OS-version lookup, a child start
+>   allowed by C001-REQ-1113 (`cmd /D /C ver`, `sw_vers -productVersion`). The scenarios therefore failed whenever
+>   they were the first in their test process (PR #16, ci 48362859119, Windows leg).
+> - **Unchanged:** the intent, that the loop and the model client start no process.
+> - **Decision:** P-01, "Erratum + test fix on PR #16 (Recommended)", 2026-12-09. Mailbox impl-0092 and cnd-0088.
+>   The archived acceptance file of CHG-001 is left unchanged.
 
 ### C001-REQ-0103 — End a one-shot query's stream after its result
 - **Source:** CHG-001, archived 2026-12-09
