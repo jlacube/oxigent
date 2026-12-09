@@ -4,9 +4,53 @@ artifact: critic-report
 change: "CHG-001"
 phase: 10-spec
 status: draft
-reviewed_ids: [C001-TS-0816, C001-IF-004, C001-AC-0814.1, C001-REQ-0814, C001-US-0802, C001-REQ-0232, C001-REQ-0234, C001-DOD-002, C001-DOD-008, C001-DOD-035, C001-REQ-1208, C001-REQ-1209, C001-REQ-1211, C001-REQ-1232, C001-REQ-1239, C001-REQ-1240, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-AC-1209.1, C001-AC-1211.1, C001-AC-1243.1, C001-AC-1244.1, C001-AC-1268.1, C001-TS-1229, C001-TS-1294, C001-TS-1295, C001-TS-1310, C001-TS-1311, C001-TS-1312, C001-TS-1313, C001-TS-1324, C001-TS-1372, C001-US-1203, C001-US-1204, C001-US-1205, C001-COMP-015, C001-DOD-012, C001-DOD-037]
+reviewed_ids: [C001-REQ-1113, C001-REQ-1114, C001-REQ-1106, C001-REQ-0532, C001-NFR-003, C001-REQ-0236, C001-REQ-0237, C001-AC-1113.1, C001-TS-1138, C001-AC-1114.1, C001-TS-1139, C001-TS-1140, C001-TS-1141, C001-AC-0236.1, C001-TS-02076, C001-AC-0237.1, C001-TS-02078, C001-US-1102, C001-DOD-011, C001-DOD-016, C001-DOD-017, C001-DOD-032, C001-IF-001, C001-IF-011, C001-IF-012, C001-IF-014, C001-COMP-009, C001-COMP-010, C001-COMP-016, C001-CON-15, C001-CON-16, C001-REQ-0242, C001-REQ-0775, C001-REQ-0815, C001-REQ-1105, C001-TS-1110, C001-CAP-02, C001-CAP-11]
 ---
 # Critic report — CHG-001 10-spec
+
+## Revision re-review — D-066 and the C001-DOD-017 observations (2026-12-09)
+
+*Written by the conductor from the critic's report (the critic run had no Edit tool). Findings are the critic's, condensed. Statuses and the post-fix check are the conductor's.*
+
+**Scope.** `git diff a0dcb76 -- 10-spec/`. P-01's Round 57 answers: Q-d066-01, Q-dodreview-01, Q-dod017obs-01.
+
+**Checks (critic).**
+- Lint: only the expected TR-06 and TR-08 errors.
+- The lookup rule reads the same across the requirement, C001-IF-012 §9 item 7, the glossary, C001-COMP-009 and -016, C001-DOD-032 and the session-start sequence.
+- O2 passes.
+- The C001-CON-15 breach is a code fix; the constraint text stays as it is.
+
+### Summary
+| blocker | major | minor |
+|---|---|---|
+| 0 | 3 | 9 |
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| CR-151 | major | "URLs in texts" left the user info visible in malformed ERR-CFG-016 values (`http//u:p@x` and similar) | resolved: errors.md rule 1 masks the whole value up to its last `@`; rule 2 keeps `://` for other texts; rows added to TS-02076 and TS-02078 |
+| CR-152 | major | `Options` `Debug` printed `base_url` unmasked; the rule covered only error and diagnostic texts | resolved: C001-IF-001 §3 states the masking; the scope of "URLs in texts" includes `Debug` of public options types |
+| CR-153 | major | TS-1141 checked "at most once per process", which no requirement stated | resolved: new C001-REQ-1115 and C001-AC-1115.1 (TS-1141 as an outline, new TS-1142 for a stopped lookup) |
+| CR-154 | minor | Blank output gave `macOS `/`Linux `, not `unknown`; the Linux file was not named | resolved: C001-REQ-1114 covers a blank Linux file (TS-1140 row); the rationale names the code fix; `/proc/sys/kernel/osrelease` is named |
+| CR-155 | minor | C001-CON-15 Affects left out C001-COMP-009 and -016; the outcome of a stopped lookup was open | resolved: Affects updated; C001-IF-012 §9 item 7 and C001-REQ-1115 say a stopped run is not kept |
+| CR-156 | minor | `cmd /C ver` without `/D` runs the user's AutoRun commands | resolved: `cmd /D /C ver` everywhere, in C001-DOD-032 and the TS-1138 note |
+| CR-157 | minor | TS-1139's expected values pointed to TS-1110 | resolved: compared with a block built in the same job without the seam |
+| CR-158 | minor | TS-1138 could not reach the probe through `OXI_PROBE` | resolved: the probe is named by its Windows path; the conventions note that `OXI_PROBE` does not apply |
+| CR-159 | minor | No component realized C001-REQ-1114; "three code paths"; the session-start guard | resolved: COMP-009 Realizes and the IF-012 register list REQ-1114 and -1115; "four code paths"; guard corrected |
+| CR-160 | minor | "URLs in texts" reached command output (ERR-TOOL-019) | resolved: limited to texts the runtime composes and library error texts; tool output passes through unchanged |
+| CR-161 | minor | Secret kinds overlapped for `ANTHROPIC_BASE_URL` and the proxy variables set through `env` | resolved: C001-NFR-003 counts only their user info as secret, from any source |
+| CR-162 | minor | Q-d066-01 and Q-dod017obs-01 lacked candidate counts and rejected candidates | resolved: added in Round 57 |
+
+**Post-fix check (conductor, 2026-12-09).**
+- `sdd lint 001` reports 0 errors.
+- Trace is 100 % (497 REQ, 1103 TS). The plan links are in place: C001-T-072 implements C001-REQ-1113 to -1115, and C001-TC-125 maps TS-1138 to TS-1142.
+- Two conductor edits:
+  - the errors.md rule 1 example now uses `ftp://u:p q@x`, because an `https` value with a space passes the parser;
+  - the architecture §6.2 note says that the rework removes the lookup's own runtime.
+- Open findings: 0 blockers, 0 majors, 0 minors.
+
+## Previous revision re-review — reviewed set (D-062 and Windows line reader)
+
+[C001-TS-0816, C001-IF-004, C001-AC-0814.1, C001-REQ-0814, C001-US-0802, C001-REQ-0232, C001-REQ-0234, C001-DOD-002, C001-DOD-008, C001-DOD-035, C001-REQ-1208, C001-REQ-1209, C001-REQ-1211, C001-REQ-1232, C001-REQ-1239, C001-REQ-1240, C001-REQ-1242, C001-REQ-1243, C001-REQ-1244, C001-REQ-1245, C001-AC-1209.1, C001-AC-1211.1, C001-AC-1243.1, C001-AC-1244.1, C001-AC-1268.1, C001-TS-1229, C001-TS-1294, C001-TS-1295, C001-TS-1310, C001-TS-1311, C001-TS-1312, C001-TS-1313, C001-TS-1324, C001-TS-1372, C001-US-1203, C001-US-1204, C001-US-1205, C001-COMP-015, C001-DOD-012, C001-DOD-037]
 
 ## Revision re-review — D-062 and the Windows line reader (2026-12-08)
 

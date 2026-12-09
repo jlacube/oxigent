@@ -357,9 +357,10 @@ Matching compares Unicode scalar values exactly, on the content on disk at the t
   500 ms grace, SIGKILL to the group. Windows: the shell runs in a Job Object
   with kill-on-close; stop = terminate the job. Mechanism: C001-ADR-003 (C001-CON-16). The call is
   reported ended only after the group or job is empty. Residual risks: architecture.md §6.1.
-- **Console on Windows** (C001-REQ-0532 for Bash commands, C001-REQ-0242 for key-helper runs;
-  defect D-057, the outside cause of defect D-052; Q-winconsole-01, answered by P-01 in Round 53
-  of the 10-spec questions log, "All three"). The process runner (C001-COMP-016) starts the shell
+- **Console on Windows** (C001-REQ-0532 for Bash commands, C001-REQ-0242 for key-helper runs,
+  C001-REQ-1113 for the OS-version lookup; defect D-057, the outside cause of defect D-052;
+  Q-winconsole-01, answered by P-01 in Round 53 of the 10-spec questions log, "All three"; defect
+  D-066, Q-d066-01, Round 57, item 7). The process runner (C001-COMP-016) starts the shell
   of each Bash command and of each key-helper run so that no process of its process tree is
   attached to the console of the runtime process (glossary). None of them reads the input records
   typed at that console or receives its Ctrl+C or Ctrl+Break event; a Ctrl+C that interrupts the
@@ -397,6 +398,24 @@ Matching compares Unicode scalar values exactly, on the content on disk at the t
      result.
   6. **Session query.** The session query of C001-IF-011 §8 ("Git Bash paths without a drive",
      items 3 and 5) follows the same rule (C001-REQ-0775).
+  7. **OS-version lookup** (C001-REQ-1113; defect D-066, Q-d066-01, "Route through the runner").
+     The OS-version lookup of the environment block (glossary; C001-REQ-1106) starts its program
+     through the process runner: `cmd /D /C ver` on Windows, `/D` so that `cmd` runs no AutoRun
+     command of the registry before `ver`; `sw_vers -productVersion` on macOS. On Linux the
+     runtime reads the version from the file `/proc/sys/kernel/osrelease` and starts no process.
+     The lookup runs once per process, at the first session start that builds an environment
+     block: every block of the process states the version, or `unknown` (C001-REQ-1114), that the
+     first completed lookup gave, and no lookup starts after that one (C001-REQ-1115). A run
+     stopped by an interrupt, cancel or drop of the session start is not kept; the next session
+     start runs the lookup again. The program is no
+     shell: the runner starts it directly, not through Git Bash, so the lookup needs no Git Bash.
+     On Windows it gets the rule above as the shells do: the no-console setting (item 2), the Job
+     Object with kill-on-close, assigned before the program's code runs (item 3), standard input an
+     empty pipe closed at once and the version read from standard output (item 4). It runs with the
+     host process environment, without the session's `env` overlay (C001-IF-001 §11), in the system
+     temporary directory, and a run that has not ended within its time limit is stopped with its
+     tree (`crates/oxigent-core/src/prompt/environment.rs` › `version_command`, `VERSION_LIMIT`,
+     10 s). On macOS the runner starts it in its own process group with no console change.
 
   Linux and macOS: no change; the shell's own process group (above) is unchanged.
 

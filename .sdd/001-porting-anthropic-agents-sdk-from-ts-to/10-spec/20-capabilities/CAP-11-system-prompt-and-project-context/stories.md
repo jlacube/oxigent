@@ -27,8 +27,8 @@ Scope of the capability: [scope.md §1](../../10-context/scope.md#1-in-scope), r
 - **So that** the agent picks commands and paths that work on the machine it runs on
 - **Value / outcome:** fewer failed commands
 - **Priority:** Should · **Size hint:** S · **Capability:** C001-CAP-11
-- **Context & notes:** RC-07 environment block. Whether a git status snapshot and other injected context (RC-07) are included is set in requirements. On Windows without Git Bash the block states that no shell is available (C001-REQ-1106). The block is placed so that the cached prefix stays stable (RC-04).
-- **Requirements:** C001-REQ-1106
+- **Context & notes:** RC-07 environment block. Whether a git status snapshot and other injected context (RC-07) are included is set in requirements. On Windows without Git Bash the block states that no shell is available (C001-REQ-1106). The block is placed so that the cached prefix stays stable (RC-04). On Windows the OS-version lookup does not share the console of the runtime process, as Bash commands do not (defect D-066; Q-d066-01). A lookup that gives no version leaves `unknown` in the block. One completed lookup serves every block of the process.
+- **Requirements:** C001-REQ-1106, C001-REQ-1113, C001-REQ-1114, C001-REQ-1115
 - **Traces to:** C001-GOAL-03; RC-04, RC-07
 
 ### C001-US-1103 — Load my project's CLAUDE.md instructions

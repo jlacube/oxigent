@@ -816,3 +816,40 @@ Implementer question (mailbox impl-0070): real-API format runs for C001-T-109 an
 - **Sources:** impl-0070, C001-T-109, C001-T-110, C001-T-111, C001-NFR-016, C001-DOD-031
 - **Answer:** Approve, Haiku 5.5 (Recommended)
 - **Extracted instructions:** none. T-111's own runs are asked separately (cnd-0057).
+
+## Round 37 — 2026-12-09
+
+Defect D-065 (mailbox impl-0072): eval scenario ev09's premise no longer holds.
+
+### Q-ev09-01 — https://example.com no longer has a heading element, only a <title>. How should ev09 change?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Ask for the title (Recommended): the prompt asks for the page's title, still "Example Domain". Same URL, check, proof and intent (WebFetch, then Write).
+  2. Use another page: a stable public page with a real <h1>. Changes §9's URL.
+  3. Keep as is: accept the noise.
+- **Sources:** D-065, impl-0072, C001-T-109, `60-test-plan.md` §9 (ev09)
+- **Answer:** Ask for the title (Recommended)
+- **Extracted instructions:** none. A fresh ev09 format run (about $0.003) follows the change. §9's text is corrected in the next 20-plan touch-up (G3).
+
+### Q-evcompact-01 — ev13 and ev14 reached no compact boundary on either side (both models used cat and grep instead of Read). How to fix, and approve one re-run?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Deny rules + re-run (Recommended): each scenario's settings deny the shortcut tools. ev13 denies Bash and Grep; ev14 denies Bash and asks to read each module in full. Checks unchanged. One re-run (ev13, ev14, plus ev09), worst case $2.10, within the approved $6.50.
+  2. Prompt only + re-run: the prompts ask to read every file with Read. A model can still grep.
+  3. Drop compaction from the check: changes §9's checks and T-110's Done-when.
+- **Sources:** impl-0073, C001-T-110, C001-NFR-016, `60-test-plan.md` §9 (ev13, ev14), C001-REQ-0706
+- **Answer:** Deny rules + re-run (Recommended)
+- **Extracted instructions:** none. The deny rules are recorded in §9 in the next 20-plan touch-up (G3).
+
+## Round 38 — 2026-12-09
+
+Implementer question (mailbox impl-0074): the C001-T-111 evaluation run.
+
+### Q-evalrun-01 — Approve the T-111 evaluation, one dispatch of 20 scenarios × 3 runs per side (120 runs) on claude-haiku-5-5, estimate $1.65, worst case $4.50?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Approve, worst case $4.50 (Recommended): one dispatch with the API key. Anything above comes back to P-01.
+  2. Not now.
+- **Sources:** impl-0074, C001-T-111, C001-NFR-016, C001-T-112
+- **Answer:** Approve, worst case $4.50 (Recommended)
+- **Extracted instructions:** none

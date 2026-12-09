@@ -119,7 +119,8 @@ pub enum ImageMediaType { Png, Jpeg, Gif, Webp }
 
 ## §3 Options and builder
 ```rust
-/// Validated options. `Debug` redacts secrets and `env` values (C001-INV-13).
+/// Validated options. `Debug` redacts secrets and `env` values and shows `base_url` with its
+/// user info as `***@` (errors.md "URLs in texts"; C001-INV-13).
 #[derive(Clone)]
 pub struct Options { inner: Private }
 
@@ -760,7 +761,9 @@ impl DiagnosticSink for TracingSink {
     fn record(&self, diagnostic: &Diagnostic) { unimplemented!() }
 }
 ```
-Default level: `Warning`. Records hold no secret (C001-INV-13). Codes: [errors.md](errors.md) §5.
+Default level: `Warning`. Records hold no secret (C001-INV-13). A URL in a record's message shows
+its user info as `***@` ([errors.md](errors.md), "URLs in texts"; Q-dod017obs-01). Codes:
+[errors.md](errors.md) §5.
 
 ## §13 Errors
 ```rust
@@ -827,6 +830,8 @@ pub enum ConfigErrorKind {
     ConflictingSessionOptions,
     ForkWithoutSession,
     CompactionThresholdTooLow { value: u64 },
+    /// ERR-CFG-016: `url` holds the rejected value masked value-wide, its user info shown as
+    /// `***@` (errors.md "URLs in texts", rule 1; Q-dod017obs-01); the value as set is never stored.
     InvalidBaseUrl { url: String },
     UnsupportedPermissionMode { mode: String },
     InvalidRetryPolicy { reason: String },
@@ -851,7 +856,9 @@ pub enum InvalidInputKind {
 }
 ```
 Error text names options, models, tools, paths and session IDs, never secret values
-(C001-NFR-003).
+(C001-NFR-003). A URL in it, inserted by the runtime or carried by a library error text that the
+runtime inserts, shows its user info as `***@` ([errors.md](errors.md), "URLs in texts";
+Q-dod017obs-01).
 
 **Scope of the one error enum** (C001-REQ-0144; Q-errscope-01, answered by P-01 in Round 17 of
 the 10-spec questions log; defect D-003). Every public function and method defined in the

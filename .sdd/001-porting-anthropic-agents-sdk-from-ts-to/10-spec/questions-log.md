@@ -1540,3 +1540,40 @@ Critic question on the Windows line reader touch-up (CR-146). D-062 was ruled ou
 - **Sources:** CR-146, C001-IF-004, C001-REQ-1244, C001-RISK-016, Q-mintty-01, Q-adr010-01, impl-0052
 - **Answer:** Read ahead on a pipe (Recommended)
 - **Extracted instructions:** none
+
+## Round 57 — 2026-12-09
+
+Defect D-066, raised in the C001-T-099 release review (C001-DOD-032 failed; mailbox impl-0076).
+
+### Q-d066-01 — The OS-version lookup of C001-REQ-1106 (`cmd /C ver` on Windows, `sw_vers` on macOS) starts a process outside the process runner at each session start, which C001-DOD-032 does not allow. How to fix?
+- **Blocking:** yes · **Material:** yes
+- **Options:**
+  1. Route through the runner (Recommended): the lookup goes through C001-COMP-016's runner (off the console, Job Object, cleanup), with a test. A spec touch-up names it as a fourth allowed start in C001-DOD-032 and the console requirements. Small code change under C001-T-072.
+  2. File on macOS, runner on Windows: same spec touch-up, slightly more code.
+  3. New crate on Windows: an ADR change and a new dependency.
+- **Candidates considered:** 4
+- **Rejected:** keep the direct start and document it as a fourth allowed start outside the runner. That leaves the lookup on the console with no Job Object, against C001-ADR-013.
+- **Sources:** D-066, impl-0076, C001-DOD-032, C001-REQ-1106, C001-REQ-0532, C001-COMP-016, C001-T-072
+- **Answer:** Route through the runner (Recommended)
+- **Extracted instructions:** none
+
+### Q-dodreview-01 — Are review records by independent AI review agents enough for the DoD review items (017, 021, 032, 033, 035, 036)?
+- **Blocking:** no · **Material:** no
+- **Options:**
+  1. AI reviewers are fine (Recommended): P-01 sees the outcomes at the implementation gate.
+  2. I review some myself.
+- **Sources:** impl-0076, C001-T-099
+- **Answer:** AI reviewers are fine (Recommended)
+- **Extracted instructions:** none
+
+### Q-dod017obs-01 — The C001-DOD-017 review passed with two observations: O1, a base URL with `user:pass@` shows the password in ERR-CFG-016 and in connection errors; O2, a key-helper key is not on the diagnostics scrubber's secret list. What should we do?
+- **Blocking:** no · **Material:** yes
+- **Options:**
+  1. Fix both (Recommended): O1 redacts the userinfo of any URL in errors and diagnostics (`***@`), a small change to the error text recorded in the error catalogue. O2 adds the helper's key to the scrubber's secret list. Tests for both.
+  2. Fix O2 only.
+  3. Record only.
+- **Candidates considered:** 4
+- **Rejected:** drop the value from ERR-CFG-016, as ERR-CFG-021 does. That loses the diagnostic value of the rejected URL.
+- **Sources:** impl-0077, C001-DOD-017, ERR-CFG-016, `docs/reviews/C001-DOD-017.md`
+- **Answer:** Fix both (Recommended)
+- **Extracted instructions:** none. Recorded in the current spec and plan touch-up.

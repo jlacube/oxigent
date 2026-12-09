@@ -182,23 +182,36 @@ Scenario Outline: C001-TS-02075 — An empty <empty> counts as not set
 
 ## C001-REQ-0236 — Reject an invalid base-URL option
 
-#### C001-AC-0236.1 — A non-empty base-URL option that is not an absolute http or https URL is a typed configuration error naming the URL
+#### C001-AC-0236.1 — A non-empty base-URL option that is not an absolute http or https URL is a typed configuration error naming the URL with its user info shown as `***@`
 ```gherkin
 @mock-http
 Scenario Outline: C001-TS-02076 — Base-URL option "<url>" is rejected
   Given an options builder with valid settings otherwise
   When the developer builds the options with the base-URL option "<url>"
-  Then building returns the typed configuration error (code ERR-CFG-016) naming "<url>"
+  Then building returns the typed configuration error (code ERR-CFG-016) naming "<shown>"
+  And the Display and Debug texts of the error hold "@" only as part of "***@"
   And the mock server received no request
 
   Examples:
-    | url                     |
-    | 127.0.0.1:8080          |
-    | /v1                     |
-    | ftp://gateway.local     |
-    | file:///tmp/socket      |
-    | http//missing-colon     |
+    | url                                  | shown                                |
+    | 127.0.0.1:8080                       | 127.0.0.1:8080                       |
+    | /v1                                  | /v1                                  |
+    | ftp://gateway.local                  | ftp://gateway.local                  |
+    | file:///tmp/socket                   | file:///tmp/socket                   |
+    | http//missing-colon                  | http//missing-colon                  |
+    | ftp://u:p@gateway.local              | ftp://***@gateway.local              |
+    | u:p@gateway.local:8080               | ***@gateway.local:8080               |
+    | file://user:p@ss@host/tmp/socket     | file://***@host/tmp/socket           |
+    | http//u:p@gateway.local              | ***@gateway.local                    |
+    | ftp://u:p w@gateway.local            | ftp://***@gateway.local              |
+    | u:p@gateway.local/v1?next=https://x  | ***@gateway.local/v1?next=https://x  |
 ```
+The last six rows carry user info, which the error shows as `***@` (C001-NFR-003;
+[errors.md](../../50-interfaces/errors.md) "URLs in texts", rule 1): the part replaced starts after
+a leading `<scheme>://`, or at the value's first character when the value does not start with one
+(`http//`, a `://` later in the value), and runs to the value's last `@`, white space included.
+The space row uses `ftp` so that its scheme rejects it whatever the URL parser does with a space
+in the user info (a WHATWG parser percent-encodes it and accepts the `https` form).
 ```gherkin
 Scenario Outline: C001-TS-02077 — Base-URL option "<url>" is accepted
   Given an options builder with valid settings otherwise
@@ -214,20 +227,25 @@ Scenario Outline: C001-TS-02077 — Base-URL option "<url>" is accepted
 
 ## C001-REQ-0237 — Fail the start on an invalid ANTHROPIC_BASE_URL
 
-#### C001-AC-0237.1 — With no option set, an invalid non-empty ANTHROPIC_BASE_URL fails the start with the configuration error naming the URL and sends nothing
+#### C001-AC-0237.1 — With no option set, an invalid non-empty ANTHROPIC_BASE_URL fails the start with the configuration error naming the URL, its user info shown as `***@`, and sends nothing
 ```gherkin
 @mock-http
 Scenario Outline: C001-TS-02078 — ANTHROPIC_BASE_URL "<url>" fails the <entry> start
   Given no base-URL option and ANTHROPIC_BASE_URL "<url>"
   When the developer <entry_action>
-  Then <surface> is the typed configuration error (code ERR-CFG-016) naming "<url>"
+  Then <surface> is the typed configuration error (code ERR-CFG-016) naming "<shown>"
+  And the Display and Debug texts of the error hold "@" only as part of "***@"
   And no Messages API request was sent to any host
 
   Examples:
-    | url                 | entry  | entry_action                              | surface                               |
-    | gateway.local:8080  | query  | runs query() with the prompt "Hi"         | the first item of the query stream    |
-    | ftp://gateway.local | Client | opens a Client session with Client::connect | the error returned by connecting      |
+    | url                                 | shown                               | entry  | entry_action                                | surface                               |
+    | gateway.local:8080                  | gateway.local:8080                  | query  | runs query() with the prompt "Hi"           | the first item of the query stream    |
+    | ftp://gateway.local                 | ftp://gateway.local                 | Client | opens a Client session with Client::connect | the error returned by connecting      |
+    | u:p@gateway.local:8080              | ***@gateway.local:8080              | query  | runs query() with the prompt "Hi"           | the first item of the query stream    |
+    | ftp://u:p@gateway.local             | ftp://***@gateway.local             | Client | opens a Client session with Client::connect | the error returned by connecting      |
+    | u:p@gateway.local/v1?next=https://x | ***@gateway.local/v1?next=https://x | Client | opens a Client session with Client::connect | the error returned by connecting      |
 ```
+The last three rows carry user info, shown as `***@` as in C001-TS-02076 (C001-NFR-003).
 ```gherkin
 @mock-http
 Scenario: C001-TS-02079 — An invalid variable is not read when the option is set

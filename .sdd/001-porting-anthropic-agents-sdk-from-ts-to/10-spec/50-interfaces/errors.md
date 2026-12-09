@@ -11,6 +11,38 @@ Rust shapes: `oxigent::Error`, `ConfigErrorKind` and `InvalidInputKind` (C001-IF
 `AssistantErrorCategory` (C001-IF-002). `Error::code()` returns the code of §1. Messages never
 contain a secret value (C001-NFR-003); `<…>` marks inserted values.
 
+**URLs in texts** (Q-dod017obs-01, answered by P-01 in Round 57 of the 10-spec questions log, "Fix
+both"; C001-DOD-017 review record, observation O1). Scope: the texts the runtime composes, that is
+the messages of this catalogue, the message of a diagnostic record (C001-IF-001 §12) and the
+`Debug` of public options types (`Options`, C001-IF-001 §3), and the library error texts it inserts
+into them: `<cause>` of ERR-TOOL-020 and a connection failure that names the request URL (§3,
+ERR-API-008). In these texts every URL shows its user info as `***@`, by one of the two rules
+below; the text outside the part a rule replaces is shown as it is. The rules apply where the
+text is made, before the text reaches an error value (its `Display` and `Debug`), a message, a
+tool result, a transcript or a diagnostic sink, so the CLI app's standard-error lines
+(ERR-CLI-003) show the masked form too. Output of a command or tool carried in a result passes
+through unchanged: a Bash command's output, that of a failed command included (ERR-TOOL-019), file
+and page content, and custom tool results, the handler's error text of ERR-TOOL-007 included. The
+user info is found in the text, without parsing the URL:
+
+1. **The `<url>` of ERR-CFG-016** (value-wide; the value is invalid by definition). When the
+   rejected value holds an `@`, everything from the end of a leading `<scheme>://` (`<scheme>`: a
+   letter, then any number of letters, digits, `+`, `-` or `.`), or from the value's first
+   character when it does not start with one, up to and including the value's last `@` is
+   replaced by `***@`. A value without `@` is shown unchanged. `https://user:p@ss@api.example.com/v1` is shown as
+   `https://***@api.example.com/v1`, `ftp://u:p q@x` (a space in the password) as
+   `ftp://***@x`, `http//u:p@x`, `http:/u:p@x` and `//u:p@x` as `***@x`,
+   `u:p@h/v1?next=https://x` as `***@h/v1?next=https://x`, `user:p@ss@proxy.local:3128` as
+   `***@proxy.local:3128`.
+2. **Every other URL of these texts** (`://` rule). A URL starts at a scheme followed by `://`
+   (`https://`, `ftp://`). Its authority runs from there to the first `/`, `?`, `#` or white
+   space, or to the end of the text. When the authority holds an `@`, the authority up to and
+   including its last `@` is the user info and is replaced by `***@`:
+   `https://user:pass@api.example.com/v1` is shown as `https://***@api.example.com/v1`. An
+   authority without `@` is shown unchanged. Text without `://` is not matched: no generic
+   `user:pass@` pattern runs over all texts, so an e-mail address or a `git@host:` form in a
+   library error text keeps its form.
+
 ## §1 SDK errors (`oxigent::Error`)
 | Code | Condition | Message | Fix | Spec |
 |---|---|---|---|---|
@@ -29,7 +61,7 @@ contain a secret value (C001-NFR-003); `<…>` marks inserted values.
 | ERR-CFG-013 | Continue and resume both set (`ConflictingSessionOptions`) | `continue_session and resume exclude each other` | Set only one | C001-REQ-0910 |
 | ERR-CFG-014 | Fork without continue or resume (`ForkWithoutSession`) | `fork_session needs continue_session or resume` | Add one of them | C001-REQ-0923 |
 | ERR-CFG-015 | Compaction threshold below 100 000 (`CompactionThresholdTooLow`) | `compaction_threshold must be at least 100000 tokens, got <value>` | Raise the value | C001-REQ-1017 |
-| ERR-CFG-016 | Non-empty base URL that is not an absolute http or https URL (`InvalidBaseUrl`): the `base_url` option at `build()`, or `ANTHROPIC_BASE_URL` at session start when the option is not set (`option` is then `ANTHROPIC_BASE_URL`) | `<option or variable>: <url> is not an absolute http or https URL` | Fix the URL, or unset it for the default | C001-REQ-0236, C001-REQ-0237 |
+| ERR-CFG-016 | Non-empty base URL that is not an absolute http or https URL (`InvalidBaseUrl`): the `base_url` option at `build()`, or `ANTHROPIC_BASE_URL` at session start when the option is not set (`option` is then `ANTHROPIC_BASE_URL`) | `<option or variable>: <url> is not an absolute http or https URL` (`<url>`: the rejected value masked value-wide, "URLs in texts" above, rule 1; `InvalidBaseUrl::url` holds that masked form, C001-IF-001 §13) | Fix the URL, or unset it for the default | C001-REQ-0236, C001-REQ-0237; Q-dod017obs-01 |
 | ERR-CFG-017 | Unsupported permission mode (`UnsupportedPermissionMode`) | `permission mode <mode> is not supported; use default, acceptEdits, dontAsk or bypassPermissions` | Use a supported mode | C001-REQ-0701 |
 | ERR-CFG-018 | Retry policy inconsistent (`InvalidRetryPolicy`): maximum backoff shorter than initial backoff, or header timeout 0 | `invalid retry policy: <reason>` | Initial backoff ≤ maximum; header timeout > 0 | C001-REQ-0235 |
 | ERR-CFG-019 | `Thinking::Enabled` budget below 1024 tokens (`InvalidThinkingBudget`) | `thinking budget must be at least 1024 tokens, got <value>` | Raise the budget | C001-REQ-0238 |
@@ -73,7 +105,7 @@ end the turn (C001-REQ-0310). JSON value in C001-IF-003.
 | ERR-TOOL-017 | `read_required`: prior-read rule | `Read <path> before changing it.` | — | C001-REQ-0418, C001-REQ-0419, C001-REQ-0429, C001-REQ-0430 |
 | ERR-TOOL-018 | `invalid_pattern`: Glob NUL byte, Grep regex error | `Invalid pattern: <diagnostic>` | — | C001-REQ-0436, C001-REQ-0450 |
 | ERR-TOOL-019 | `command_failed`: Bash non-zero exit counted as failure | result text with `[exit code <n>]` | — | C001-REQ-0506 |
-| ERR-TOOL-020 | `network_failure`: page request failed in transport; an 11th same-host redirect after 10 followed redirects; with the WebFetch proxy opt-in, a proxy that cannot be reached, refuses the connection or answers `CONNECT` with a status other than 2xx (C001-IF-012 §10); a WebFetch secondary request that fails in any way, the text naming the HTTP status when the API answered one; a WebSearch request that fails in any way other than HTTP 400; a WebSearch response whose `web_search_tool_result` blocks hold at least one error and no search result, the text naming the `error_code` of the first error block (C001-IF-012 §11 "Error blocks"; Q-websearcherr-01, critic CR-43). A proxy value that is not an `http` or `https` URL is ERR-CFG-021, not this kind (Q-ratifycode-01 for the secondary requests and the proxy text) | `Fetch failed: <cause>` / `Fetch failed: more than 10 redirects (last HTTP <status>).` / `Fetch failed: proxy <host>: <cause>` (`<host>`: the proxy URL's host, without port or user info) / `The secondary request for the page failed (HTTP <status>): <cause>` (the status part only when there is one) / `The search request failed (HTTP <status>): <API message>` / `The search request failed: <cause>` / `The search failed: <error_code>` | — | C001-REQ-0617, C001-REQ-0614, C001-REQ-0629, C001-REQ-0620, C001-REQ-0625 |
+| ERR-TOOL-020 | `network_failure`: page request failed in transport; an 11th same-host redirect after 10 followed redirects; with the WebFetch proxy opt-in, a proxy that cannot be reached, refuses the connection or answers `CONNECT` with a status other than 2xx (C001-IF-012 §10); a WebFetch secondary request that fails in any way, the text naming the HTTP status when the API answered one; a WebSearch request that fails in any way other than HTTP 400; a WebSearch response whose `web_search_tool_result` blocks hold at least one error and no search result, the text naming the `error_code` of the first error block (C001-IF-012 §11 "Error blocks"; Q-websearcherr-01, critic CR-43). A proxy value that is not an `http` or `https` URL is ERR-CFG-021, not this kind (Q-ratifycode-01 for the secondary requests and the proxy text) | `Fetch failed: <cause>` (a URL in `<cause>` with its user info shown as `***@`, "URLs in texts" above) / `Fetch failed: more than 10 redirects (last HTTP <status>).` / `Fetch failed: proxy <host>: <cause>` (`<host>`: the proxy URL's host, without port or user info) / `The secondary request for the page failed (HTTP <status>): <cause>` (the status part only when there is one) / `The search request failed (HTTP <status>): <API message>` / `The search request failed: <cause>` / `The search failed: <error_code>` | — | C001-REQ-0617, C001-REQ-0614, C001-REQ-0629, C001-REQ-0620, C001-REQ-0625 |
 | ERR-TOOL-021 | `http_status`: page request status ≥ 400 | `Fetch failed with HTTP <status>.` | — | C001-REQ-0617 |
 | ERR-TOOL-022 | `unsupported_media_type`: media type other than the text types of C001-IF-012 §10, or no `Content-Type` and content not valid UTF-8 or holding a NUL byte; a `Content-Encoding` other than `identity`, refused before the body is read (C001-IF-012 §10 "Content coding"). A response refused for both its media type and its content coding gets the media-type text (Q-ratifycode-01; critic CR-42) | `Content type <type> is not supported.` / `No content type given and the content is not UTF-8 text.` / `Content coding <coding> is not supported.` | — | C001-REQ-0618, C001-REQ-0635 |
 | ERR-TOOL-023 | `url_rejected`: scheme other than http or https, or a host the URL parser rejects; host `localhost`, dotless, a loopback, unspecified or link-local address or one of the cloud metadata addresses `100.100.100.200` and `fd00:ec2::254` in any spelling (C001-IF-012 §10), or, on a direct connection, a name with a resolved address of these kinds; both domain lists | `URL rejected: <reason>` / `Use allowed_domains or blocked_domains, not both.` | — | C001-REQ-0612, C001-REQ-0613, C001-REQ-0623 |
@@ -93,7 +125,7 @@ message (C001-REQ-0222). The API error `type` decides first, the HTTP status sec
 | ERR-API-005 | `rate_limit_error` | 429 | `rate_limit` | yes |
 | ERR-API-006 | `overloaded_error` | 529 | `overloaded` | yes; then fallback (C001-REQ-0215) |
 | ERR-API-007 | `api_error` | 500–599 except 529 | `server_error` | yes |
-| ERR-API-008 | — (connection failure, header timeout, unparseable data) | — | `unknown` | yes, except unparseable data |
+| ERR-API-008 | — (connection failure, header timeout, unparseable data; a connection-failure text that names the request URL shows its user info as `***@`, "URLs in texts" above) | — | `unknown` | yes, except unparseable data |
 | ERR-API-009 | — (redirect, never followed: C001-IF-014 §2 "Redirects"; C001-REQ-0241, Q-apiredirect-01) | 300–399 | `unknown` | no; the text names the status: `Messages API answered HTTP <status> (redirect not followed); check the base URL` |
 
 `max_output_tokens`, `account_on_hold`, `oauth_org_not_allowed` and `cloud_credential_error` are

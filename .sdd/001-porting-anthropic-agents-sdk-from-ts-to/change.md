@@ -4,11 +4,11 @@ title: "Porting Anthropic Agents SDK from TS to Rust - keeping spirit but can be
 kind: "greenfield"
 profile: "full"
 status: active
-phase: 20-plan
+phase: 10-spec
 phases:
   00-ideation: { status: approved, approved_hash: "sha256:266696a6e7f46db088be12ed44d33115c001a8042b9cfa7c6dba2da481845469", approved_at: 2026-12-04, approved_by: "Jerome LACUBE" }
-  10-spec: { status: approved, approved_hash: "sha256:e2a8747ceff8a03a29eabfd40a86db9187a61978190c0974841e4409009d34ca", approved_at: 2026-12-08, approved_by: "Jerome LACUBE" }
-  20-plan: { status: approved, approved_hash: "sha256:e9b11db7e86b020a06bd02272d5fd94c470627f30baa9e6c8d4fcf508e2dfeed", approved_at: 2026-12-09, approved_by: "Jerome LACUBE" }
+  10-spec: { status: approved, approved_hash: "sha256:225ba38fe201d1822260c9636dc71773e0fc577920c3d3e31a03bba646371534", approved_at: 2026-12-09, approved_by: "Jerome LACUBE" }
+  20-plan: { status: stale, approved_hash: "sha256:e9b11db7e86b020a06bd02272d5fd94c470627f30baa9e6c8d4fcf508e2dfeed", approved_at: 2026-12-09, approved_by: "Jerome LACUBE" }
 implementation: { status: not-started }
 stopped: null
 owners: []
@@ -157,3 +157,5 @@ waivers: []
 | 2026-12-08 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
 | 2026-12-09 | G3 (plan) | **Revise** | "Touch-up: counted-run rule for external causes (P-01, Q-countedyank-01, 20-plan Round 35); C001-T-139 run 10 waiver and lock fix 55881ad; Targets rows for D-063 (C001-T-146, a65c371) and D-064 (C001-T-031, c32a32a) decided under the standing approval (cnd-0049)" | none | unavailable |
 | 2026-12-09 | G3 (plan) | **Approved** | "Approve" | none | unavailable |
+| 2026-12-09 | G2 (spec) | **Revise** | "D-066 (C001-DOD-032 release review): the OS-version lookup of C001-REQ-1106 starts a process outside the runner; P-01 Q-d066-01 'Route through the runner (Recommended)' - name it as the fourth allowed start in C001-DOD-032 and the console requirements" | none | unavailable |
+| 2026-12-09 | G2 (spec) | **Approved** | "Approve" | none | unavailable |

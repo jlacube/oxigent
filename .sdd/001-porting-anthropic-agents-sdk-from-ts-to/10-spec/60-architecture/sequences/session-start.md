@@ -5,7 +5,7 @@ change: "CHG-001"
 phase: 10-spec
 status: draft
 ---
-# Session start: settings, trust, credential, init (realizes C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1241, C001-TS-1244, C001-TS-1248)
+# Session start: settings, trust, credential, init (realizes C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1138, C001-TS-1241, C001-TS-1244, C001-TS-1248)
 
 The CLI app selects the `user`, `project` and `local` sources and registers a trust handler
 (C001-IF-004). `.claude/settings.json` or `.claude/settings.local.json`, both loaded, holds an
@@ -24,7 +24,7 @@ Trust states: C001-SPEC-STATES §4; session states: §5.
 
 ```mermaid
 sequenceDiagram
-  %% Flow: session start — realizes C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1241, C001-TS-1244, C001-TS-1248
+  %% Flow: session start — realizes C001-TS-0801, C001-TS-0829, C001-TS-0833, C001-TS-0834, C001-TS-0843, C001-TS-02004, C001-TS-02012, C001-TS-01036, C001-TS-1138, C001-TS-1241, C001-TS-1244, C001-TS-1248
   participant C001_COMP_015 as CLI app
   participant C001_COMP_014 as SDK facade
   participant C001_COMP_003 as Agent runtime
@@ -32,6 +32,7 @@ sequenceDiagram
   participant C001_COMP_010 as Credential resolver
   participant C001_COMP_007 as Session store
   participant C001_COMP_009 as Prompt assembler
+  participant C001_COMP_016 as Process runner
   C001_COMP_015->>C001_COMP_014: OptionsBuilder::connect()
   C001_COMP_014->>C001_COMP_014: build(): validate options
   alt invalid option
@@ -72,6 +73,12 @@ sequenceDiagram
   C001_COMP_003->>C001_COMP_007: new session ID
   C001_COMP_007-->>C001_COMP_003: session ID, no file created before the first turn's setup
   C001_COMP_003->>C001_COMP_009: build system prompt (preset, environment block) and project context
+  opt preset selected, first environment block of the process, macOS or Windows (Linux reads /proc/sys/kernel/osrelease)
+    C001_COMP_009->>C001_COMP_016: OS-version lookup, sw_vers -productVersion or cmd /D /C ver (C001-REQ-1113)
+    C001_COMP_016->>C001_COMP_016: start in own process group or Job Object, on Windows off the runtime's console
+    C001_COMP_016-->>C001_COMP_009: standard output and exit status, process tree gone
+    C001_COMP_009->>C001_COMP_009: version, or unknown when the lookup gives none (C001-REQ-1114)
+  end
   C001_COMP_009-->>C001_COMP_003: snapshot and context block
   C001_COMP_003-->>C001_COMP_015: init message (session ID, cwd, model, mode, tools, credential source, version)
 ```

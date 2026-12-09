@@ -54,16 +54,16 @@ RC-06, RC-08, RK-10; format C001-IF-015, extended by Q-modeltable-01, defect D-0
 
 ### C001-REQ-0236 — Reject an invalid base-URL option
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF the developer sets the base-URL option to a non-empty value that is not an absolute URL with the scheme `http` or `https`, THEN THE SDK SHALL reject the options with a typed configuration error that names the rejected URL.
-- **Rationale:** Constitution Principle 5; story C001-US-0110 (invalid configurations are rejected before the first model request). Check list of `OptionsBuilder::build` (C001-IF-001 §3), code ERR-CFG-016 ([errors.md](../../50-interfaces/errors.md) §1). An empty option counts as not set (C001-REQ-0204).
+- **Statement:** IF the developer sets the base-URL option to a non-empty value that is not an absolute URL with the scheme `http` or `https`, THEN THE SDK SHALL reject the options with a typed configuration error that names the rejected URL with its user info shown as `***@`.
+- **Rationale:** Constitution Principle 5; story C001-US-0110 (invalid configurations are rejected before the first model request). Check list of `OptionsBuilder::build` (C001-IF-001 §3), code ERR-CFG-016 ([errors.md](../../50-interfaces/errors.md) §1). An empty option counts as not set (C001-REQ-0204). The user info is a secret (C001-NFR-003) and is masked by the rule of [errors.md](../../50-interfaces/errors.md) "URLs in texts", which also covers a value that is no valid URL; the rest of the URL is shown as it is (Q-dod017obs-01, 10-spec questions-log Round 57, "Fix both"; observation O1 of the C001-DOD-017 review).
 - **Stories:** C001-US-0201
 - **Priority:** Must
 - **Acceptance:** C001-AC-0236.1
 
 ### C001-REQ-0237 — Fail the start on an invalid ANTHROPIC_BASE_URL
 - **Pattern:** unwanted-behaviour
-- **Statement:** IF no base-URL option is set and the `ANTHROPIC_BASE_URL` environment variable holds a non-empty value that is not an absolute URL with the scheme `http` or `https` when a query or `Client` session starts, THEN THE SDK SHALL fail the start with a typed configuration error that names the rejected URL, without sending a Messages API request.
-- **Rationale:** Constitution Principle 5. The variable is read when the session starts, not by `OptionsBuilder::build`, so the error surfaces from `Client::connect` or as the first item of a `Query` (C001-IF-001 §3); code ERR-CFG-016 ([errors.md](../../50-interfaces/errors.md) §1). Failing instead of falling back to `https://api.anthropic.com` keeps a credential selected for a gateway from reaching another host (Q-baseurl-01, confirmed by P-01, Q-assumptions-01, 10-spec Round 12). The variable can come from the applied `env` settings key (C001-REQ-0815); with the option set it is not read (C001-REQ-0204).
+- **Statement:** IF no base-URL option is set and the `ANTHROPIC_BASE_URL` environment variable holds a non-empty value that is not an absolute URL with the scheme `http` or `https` when a query or `Client` session starts, THEN THE SDK SHALL fail the start with a typed configuration error that names the rejected URL with its user info shown as `***@`, without sending a Messages API request.
+- **Rationale:** Constitution Principle 5. The variable is read when the session starts, not by `OptionsBuilder::build`, so the error surfaces from `Client::connect` or as the first item of a `Query` (C001-IF-001 §3); code ERR-CFG-016 ([errors.md](../../50-interfaces/errors.md) §1). Failing instead of falling back to `https://api.anthropic.com` keeps a credential selected for a gateway from reaching another host (Q-baseurl-01, confirmed by P-01, Q-assumptions-01, 10-spec Round 12). The variable can come from the applied `env` settings key (C001-REQ-0815); with the option set it is not read (C001-REQ-0204). User info masked as for C001-REQ-0236 (C001-NFR-003; Q-dod017obs-01, 10-spec questions-log Round 57).
 - **Stories:** C001-US-0201
 - **Priority:** Must
 - **Acceptance:** C001-AC-0237.1

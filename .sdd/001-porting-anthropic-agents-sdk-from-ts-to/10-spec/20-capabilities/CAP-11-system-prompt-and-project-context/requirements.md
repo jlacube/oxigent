@@ -69,10 +69,34 @@ realized by C001-COMP-009; the files read are listed in C001-IF-010 §8.
 ### C001-REQ-1106 — Describe the working environment in the preset prompt
 - **Pattern:** optional-feature
 - **Statement:** WHERE the preset prompt is used, THE runtime SHALL end the system prompt with an environment block that states the working directory, the platform, the operating-system version, and either the shell that the Bash tool runs commands with or, when the runtime finds no shell for the Bash tool, that no shell is available.
-- **Rationale:** RC-07 environment block. On Windows the shell is Git Bash (Q-winshell-01, C001-US-0505); on Windows without Git Bash the Bash tool fails with the shell-not-found error (C001-REQ-0523, C001-REQ-0524), and stating that no shell is available lets the model avoid Bash calls that would fail. The block is built once per session (C001-REQ-1105), so it does not break the cached prefix (RC-04). A git status snapshot (`includeGitInstructions`), attribution lines and skill or subagent lists are not added in CHG-001: the model can run `git status` through the Bash tool, and the other items belong to later features (parity notes).
+- **Rationale:** RC-07 environment block. On Windows the shell is Git Bash (Q-winshell-01, C001-US-0505); on Windows without Git Bash the Bash tool fails with the shell-not-found error (C001-REQ-0523, C001-REQ-0524), and stating that no shell is available lets the model avoid Bash calls that would fail. The block is built once per session (C001-REQ-1105), so it does not break the cached prefix (RC-04). The version comes from the OS-version lookup (glossary; C001-REQ-1113); when the lookup gives none, C001-REQ-1114 applies; one completed lookup serves every block of the process (C001-REQ-1115). A git status snapshot (`includeGitInstructions`), attribution lines and skill or subagent lists are not added in CHG-001: the model can run `git status` through the Bash tool, and the other items belong to later features (parity notes).
 - **Stories:** C001-US-1102
 - **Priority:** Should
 - **Acceptance:** C001-AC-1106.1
+
+### C001-REQ-1113 — Keep the OS-version lookup off the console of the runtime process on Windows
+- **Pattern:** state-driven
+- **Statement:** WHILE the runtime runs on Windows, THE runtime SHALL start each OS-version lookup so that no process of the lookup's process tree is attached to the console of the runtime process.
+- **Rationale:** Defect D-066, found by the C001-DOD-032 release review: the OS-version lookup (glossary) of the environment block of C001-REQ-1106 started its process outside the process runner of C001-COMP-016. Q-d066-01 (10-spec questions-log Round 57, "Route through the runner (Recommended)"): the lookup goes through that runner, so the rule that C001-REQ-0532 sets for Bash commands, and Q-winconsole-01 for the key helper (C001-REQ-0242) and the session query (C001-REQ-0775), holds for it as a fourth start of the runtime. How often the lookup runs is C001-REQ-1115. Unchanged: the operating-system version that the block states (C001-REQ-1106). A runtime process without a console meets the rule as it is, and a process that attaches itself to that console through the Windows console API is outside the rule, as for C001-REQ-0532. Ending the lookup's process tree needs no requirement of its own: as for the session query, whose Job Object is an interface rule and no requirement (C001-REQ-0775; C001-IF-011 §8), the lookup runs in the runner's Job Object with kill-on-close, assigned before the lookup's code runs (C001-IF-012 §9 "Process tree" and "Console on Windows", item 3). On macOS the lookup goes through the same runner with no console change (Q-d066-01); on Linux the lookup reads the version file (glossary) and starts no process. The mechanism is shared with C001-REQ-0532 and fixed in 20-plan (C001-IF-012 §9, C001-COMP-016). Priority follows C001-REQ-1106, on whose lookup this requirement depends.
+- **Stories:** C001-US-1102
+- **Priority:** Should
+- **Acceptance:** C001-AC-1113.1
+
+### C001-REQ-1114 — State an unknown operating-system version when the lookup gives none
+- **Pattern:** unwanted-behaviour
+- **Statement:** IF the OS-version lookup fails to start, exits with a non-zero status, writes nothing other than white space to its standard output or does not end within its time limit, or on Linux the version file cannot be read or holds nothing other than white space, THEN THE runtime SHALL state the operating-system version as `unknown` in the environment block.
+- **Rationale:** C001-REQ-1106 names no outcome for a lookup that gives no version; this requirement records it in the revision for defect D-066 (Q-d066-01, 10-spec questions-log Round 57). The code that D-066 reported writes `unknown` when the lookup fails, but `macOS ` or `Linux ` with no version after it when the lookup's output or the version file holds nothing other than white space (`crates/oxigent-core/src/prompt/environment.rs` › `read_os_version`); the D-066 task (C001-T-072) changes these cases to `unknown` (critic CR-154). The version file is named in the glossary entry "OS-version lookup". The rest of the block and the session start are unaffected, so a host that cannot report its version still gets a working session (constitution Principle 5). The time limit is the one of C001-IF-012 §9 "Console on Windows", item 7, after which the runner stops the lookup with its process tree. A lookup that ends in one of these cases is completed, so every later block of the process keeps `unknown` and no later session start repeats the lookup (C001-REQ-1115). Priority follows C001-REQ-1106.
+- **Stories:** C001-US-1102
+- **Priority:** Should
+- **Acceptance:** C001-AC-1114.1
+
+### C001-REQ-1115 — Reuse the first completed OS-version lookup for the whole process
+- **Pattern:** ubiquitous
+- **Statement:** THE runtime SHALL state, in every environment block of a process, the operating-system version, or `unknown`, that the first completed OS-version lookup of the process gave, without starting an OS-version lookup after that one.
+- **Rationale:** Critic CR-153: C001-TS-1141 checks that a later session of the process keeps the first lookup's outcome and starts no lookup, a rule that only the rationales of C001-REQ-1113 and C001-REQ-1114 stated before. The operating-system version does not change while the process runs, so one lookup per process is enough, and later session starts add no process start and no wait (`crates/oxigent-core/src/prompt/environment.rs` › `os_version`). A lookup is completed when it gives a version or ends in one of the cases of C001-REQ-1114, the end at its time limit included. A lookup stopped by an interrupt, a cancel or the drop of the session start that runs it is not completed, so the next session start of the process runs the lookup again (C001-IF-012 §9 "Console on Windows", item 7). The rule covers the block rebuilt after a compaction (C001-REQ-1105, C001-REQ-1006). Priority follows C001-REQ-1106.
+- **Stories:** C001-US-1102
+- **Priority:** Should
+- **Acceptance:** C001-AC-1115.1
 
 ## Project CLAUDE.md files (C001-US-1103)
 
