@@ -14,7 +14,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use futures_util::StreamExt;
-use oxigent::{Error, OptionsBuilder, SystemPrompt, query};
+use oxigent::{OptionsBuilder, SystemPrompt, query};
 use oxigent_core::prompt::environment::seam::{self, LookupSeam};
 use oxigent_it::mock_api::{MockApi, Response};
 use support::{scrubbed, temp_dir, text_response};
@@ -352,7 +352,7 @@ async fn os_child_ts_1142_a_cancelled_lookup_runs_again() {
         last = Some(item);
     }
     assert!(
-        matches!(last, Some(Err(Error::Cancelled))),
+        matches!(last, Some(Err(oxigent::Error::Cancelled))),
         "the first query ends with the cancellation error: {last:?}"
     );
     assert!(api.requests().is_empty(), "no request of the first query");
