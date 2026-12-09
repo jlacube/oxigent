@@ -18,7 +18,7 @@ the run, per-run outcomes, tokens, cost, check output and compaction).
 | Model | `claude-haiku-5-5` on both sides |
 | Credential | `ANTHROPIC_API_KEY` on both sides; every Claude Code run reported `apiKeySource: ANTHROPIC_API_KEY` (60 of 60) |
 | Claude Code | 2.1.332 |
-| Prompt and description version | `af39e70` (the last commit of `crates/oxigent-core/prompts` and `crates/oxigent-tools/src/descriptions`, 2026-12-04). The JSON says `b9bb7fa`: the workflow's shallow checkout returned the head; the workflow now checks out full history |
+| Prompt and description version | `af39e70` (the last commit of `crates/oxigent-core/prompts` and `crates/oxigent-tools/src/descriptions`, 2026-12-04). The JSON says `b9bb7fa`: the workflow's shallow checkout returned the head. A full-history checkout of the `eval` workflow fixes it; it goes to `main` separately, so the next report names the version itself |
 | Operator platform | GitHub-hosted `ubuntu-latest`, Linux 7.0.0-1020-azure (x86_64) |
 | Spend | $1.8575 for the run (runtime $0.5387, oracle $1.3190); ledger $2.6011 of the $80 ceiling |
 
