@@ -7,7 +7,9 @@ The 20 counted scenarios (ev01 to ev20, `60-test-plan.md` §9) are C001-T-109 an
 `ev00-selftest` tests the runner and is not counted.
 
 Run: `eval/run.sh <scenario> ...` (or `--all`, `--dry-run`) on an operator machine, or the manual
-[`eval`](../.github/workflows/eval.yml) workflow.
+[`eval`](../.github/workflows/eval.yml) workflow. `--runs 1` makes a format run, one run per side
+to catch format errors (C001-T-109 and C001-T-110 step 4): it records completion per run, no
+majority, and enters no metric.
 
 ## A scenario
 

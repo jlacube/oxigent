@@ -202,14 +202,17 @@ def run_scenario(scenario: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any
     measured = {}
     for side in SIDES:
         runs = []
-        for n in range(1, RUNS + 1):
+        for n in range(1, ctx["runs"] + 1):
             runs.append(one_run(scenario, side, n, ctx))
             # Done only once dispatched: a run the ceiling stopped stays in "not_done".
             ctx["pending"].remove((scenario["id"], side, n))
         out["sides"][side] = {"runs": runs}
         if not ctx["dry_run"]:
-            out["sides"][side]["majority"] = majority([r["completed"] for r in runs])
             measured[side] = max((r["tokens"] for r in runs), key=lambda t: t[0])
+        # The majority rule needs the 3 runs of an evaluation; a format run (--runs 1, C001-T-109
+        # and C001-T-110 step 4) records completion per run only and enters no metric.
+        if not ctx["dry_run"] and ctx["runs"] == RUNS:
+            out["sides"][side]["majority"] = majority([r["completed"] for r in runs])
     if measured and not scenario.get("expected_tokens_measured"):
         # CR-81: the scenario's first run replaces the seeded default with measured counts.
         big_in = max(t[0] for t in measured.values())
@@ -239,6 +242,7 @@ def write_report(ctx: dict[str, Any], outcomes: list[dict[str, Any]], stopped: s
         "claude_version": ctx["claude_version"],
         "prompt_and_description_version": ctx["prompt_version"],
         "operator_platform": f"{platform.system()} {platform.release()} ({platform.machine()})",
+        "runs_per_side": ctx["runs"],
         "ceiling_usd": ctx["ceiling"],
         "spent_usd": round(budget.spent(ctx["ledger"]), 6),
         "partial": stopped is not None,
@@ -265,7 +269,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ledger", type=Path, default=budget.LEDGER)
     ap.add_argument("--oxigent", default=str(ROOT / "target" / "release" / "oxigent"))
     ap.add_argument("--claude", default="claude")
+    ap.add_argument("--runs", type=int, default=RUNS,
+                    help="runs per side: 3 for an evaluation, 1 for a format run (no majority)")
     args = ap.parse_args(argv)
+    if args.runs < 1:
+        ap.error("--runs must be at least 1")
     ids = sorted(p.name for p in SCENARIOS.iterdir() if (p / "scenario.json").is_file()) \
         if args.all else args.scenarios
     if not ids:
@@ -285,9 +293,9 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     ctx = {"dry_run": args.dry_run, "ledger": args.ledger, "ceiling": budget.CEILING_USD,
            "oxigent": args.oxigent, "claude": args.claude, "log": [],
-           "claude_version": claude_v, "prompt_version": prompt_v,
+           "claude_version": claude_v, "prompt_version": prompt_v, "runs": args.runs,
            "pending": [(s["id"], side, n) for s in scenarios for side in SIDES
-                       for n in range(1, RUNS + 1)]}
+                       for n in range(1, args.runs + 1)]}
     budget.ensure_ledger(args.ledger)
     outcomes: list[dict[str, Any]] = []
     stopped = None

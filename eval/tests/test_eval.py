@@ -96,6 +96,22 @@ class CeilingTest(unittest.TestCase):
             code = runner.main(["--dry-run", "--ledger", str(ledger), "ev00-selftest"])
             self.assertEqual(code, 0)
 
+    def test_a_format_run_dispatches_one_run_per_side(self) -> None:
+        """C001-T-109 and C001-T-110 step 4: --runs 1 estimates 2 runs, one per side."""
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "ledger.md"
+            before = set(runner.REPORTS.glob("eval-dry-run-*.json")) \
+                if runner.REPORTS.is_dir() else set()
+            code = runner.main(["--dry-run", "--runs", "1", "--ledger", str(ledger),
+                                "ev00-selftest"])
+            self.assertEqual(code, 0)
+            new = [p for p in runner.REPORTS.glob("eval-dry-run-*.json") if p not in before]
+            report = json.loads(max(new).read_text(encoding="utf-8"))
+            self.assertEqual(report["runs_per_side"], 1)
+            sides = report["outcomes"][0]["sides"]
+            self.assertEqual([len(s["runs"]) for s in sides.values()], [1, 1])
+            self.assertTrue(all("majority" not in s for s in sides.values()))
+
 
 if __name__ == "__main__":
     unittest.main()
