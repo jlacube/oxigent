@@ -143,8 +143,31 @@ pub(crate) fn reads_files(options: &Options) -> bool {
     !options.inner.setting_sources.is_empty()
 }
 
-pub(crate) fn prepare(options: &Options) -> Result<Prepared, Error> {
-    prepare_with(options, std::env::home_dir)
+/// The start of a query or client on the caller's runtime: the OS-version lookup first, awaited
+/// there and only when the preset prompt needs it (C001-REQ-1106, C001-REQ-1113; C001-CON-15, no
+/// runtime of its own), then [`prepare`], on a blocking thread when it reads files.
+pub(crate) async fn prepare_async(options: Options) -> Result<Prepared, Error> {
+    let os_version = if matches!(
+        options.inner.system_prompt,
+        Some(SystemPrompt::Preset { .. })
+    ) {
+        Some(oxigent_core::prompt::environment::os_version().await)
+    } else {
+        None
+    };
+    if reads_files(&options) {
+        tokio::task::spawn_blocking(move || prepare(&options, os_version))
+            .await
+            .map_err(|_| Error::Cancelled)?
+    } else {
+        prepare(&options, os_version)
+    }
+}
+
+/// The start checks and the session spec. `os_version` is the result of the OS-version lookup,
+/// `Some` when the preset prompt is used.
+pub(crate) fn prepare(options: &Options, os_version: Option<String>) -> Result<Prepared, Error> {
+    prepare_with(options, std::env::home_dir, os_version)
 }
 
 /// The storage directory of a persisted session, new, resumed, continued or forked, resolved
@@ -336,6 +359,7 @@ fn resumed_state(
 fn prepare_with(
     options: &Options,
     home: impl FnOnce() -> Option<std::path::PathBuf>,
+    os_version: Option<String>,
 ) -> Result<Prepared, Error> {
     let o = &options.inner;
     // C001-T-067: the first storage step of every persisted start (C001-IF-010 §1).
@@ -584,9 +608,15 @@ fn prepare_with(
             o.cwd.display().to_string(),
             Arc::clone(&shell),
         );
+        // C001-REQ-1113: the version was looked up before the start, on the caller's runtime.
+        let os_version = os_version.unwrap_or_else(|| "unknown".to_owned());
         Arc::new(move || {
             config.build(|| {
-                Environment::detect(cwd.clone(), shell.get().ok().map(|s| s.path.clone()))
+                Environment::detect(
+                    cwd.clone(),
+                    shell.get().ok().map(|s| s.path.clone()),
+                    os_version.clone(),
+                )
             })
         })
     };
@@ -1676,7 +1706,7 @@ mod tests {
 
     #[test]
     fn ts_0948_new_session_without_a_home_directory_fails_with_error_storage() {
-        assert_no_home_error(prepare_with(&options(true, None), || None));
+        assert_no_home_error(prepare_with(&options(true, None), || None, None));
     }
 
     #[test]
@@ -1684,12 +1714,13 @@ mod tests {
         assert_no_home_error(prepare_with(
             &options(true, Some("3f2b9c1e-8a4d-4c6b-9e7f-0a1b2c3d4e5f")),
             || None,
+            None,
         ));
     }
 
     #[test]
     fn ts_0948_persistence_off_without_a_home_directory_does_not_fail() {
-        assert!(prepare_with(&options(false, None), || None).is_ok());
+        assert!(prepare_with(&options(false, None), || None, None).is_ok());
     }
 
     // C001-T-136: the turn-start proxy merge follows the name rule of the session environment

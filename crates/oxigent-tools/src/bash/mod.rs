@@ -252,6 +252,7 @@ impl BashTool {
             args: vec!["-c".into(), script.into(), "oxigent".into(), command.into()],
             cwd: start.clone(),
             env: Some(command_env(self.env.as_deref(), report.path())),
+            raw_arg: None,
         };
         let timeout = Some(Duration::from_millis(timeout_ms));
         let mut first = run(&spec, timeout, &ctx.cancel).await;

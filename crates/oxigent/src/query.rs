@@ -77,6 +77,16 @@ impl std::fmt::Debug for Query {
     }
 }
 
+impl Drop for Query {
+    /// A query dropped while it starts stops its start task: an OS-version lookup still running
+    /// is stopped and not kept, so the next session start runs it again (C001-REQ-1115).
+    fn drop(&mut self) {
+        if let State::Starting { prepared, .. } = &self.state {
+            prepared.abort();
+        }
+    }
+}
+
 impl Query {
     /// Cancels the query (C001-REQ-0140): the running request and tools stop, no result message
     /// comes, and the stream ends with `Err(Error::Cancelled)`.
@@ -124,32 +134,14 @@ impl Stream for Query {
                 }
             };
             let id = prompt.id();
-            if crate::start::reads_files(options) {
-                let options = options.clone();
-                this.state = State::Starting {
-                    prepared: tokio::task::spawn_blocking(move || crate::start::prepare(&options)),
-                    content,
-                    id,
-                };
-            } else {
-                // Nothing to read: start inline, as the start checks are quick.
-                match crate::start::prepare(options) {
-                    Ok(prepared) => {
-                        let stream = oxigent_core::session::start_query_with(
-                            prepared.spec,
-                            prepared.client,
-                            content,
-                            id,
-                            this.cancel.clone(),
-                        );
-                        this.state = State::Running(Draining::new(stream, this.cancel.clone()));
-                    }
-                    Err(error) => {
-                        this.state = State::Done;
-                        return Poll::Ready(Some(Err(error)));
-                    }
-                }
-            }
+            // The start runs as a task on this runtime: the OS-version lookup is awaited there
+            // (C001-REQ-1113, C001-CON-15), then the start checks, on a blocking thread when they
+            // read files (C001-T-032). A start error is still the stream's first item.
+            this.state = State::Starting {
+                prepared: tokio::spawn(crate::start::prepare_async(options.clone())),
+                content,
+                id,
+            };
         }
         if let State::Starting {
             prepared,

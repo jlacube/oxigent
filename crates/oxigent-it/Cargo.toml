@@ -60,6 +60,13 @@ name = "gitbash-recorder"
 path = "src/bin/gitbash_recorder.rs"
 test = false
 
+[[bin]]
+# The stand-in for the OS-version lookup's program of C001-TC-125 (C001-T-072, D-066): logs each
+# start, writes a version, waits or exits with a status, as the lookup seam asks.
+name = "fake-version"
+path = "src/bin/fake_version.rs"
+test = false
+
 [[example]]
 # The SDK side of the opt-in Claude Code oracle (C001-T-096, C001-DEC-003): kept under oracle/,
 # built from this unpublished crate so that no published crate depends on it (C001-CON-01).
@@ -76,6 +83,8 @@ tokio = { workspace = true, features = ["test-util"] }
 # Transport tests of the HTTPS model client (C001-T-013); the mocked model client of the
 # in-process test C001-TC-007 (C001-T-028); the recording connector of C001-TC-107 (C001-T-116).
 oxigent-model = { workspace = true, features = ["mock", "test-connector"] }
+# The OS-version lookup seam of C001-TS-1138 to C001-TS-1141 (C001-T-072, D-066).
+oxigent-core = { workspace = true, features = ["lookup-seam"] }
 # Tracing forwarding and a recording subscriber for C001-TS-01103 (C001-T-117).
 oxigent = { workspace = true, features = ["tracing"] }
 tracing.workspace = true

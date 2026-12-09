@@ -268,6 +268,7 @@ impl SessionQuery {
                 .collect(),
             cwd: self.cwd.clone(),
             env: Some(env),
+            raw_arg: None,
         };
         let finished = run(&command, Some(QUERY_LIMIT), &CancellationToken::new())
             .await

@@ -49,6 +49,11 @@ nix = { workspace = true }
 [target.'cfg(unix)'.dev-dependencies]
 nix = { workspace = true }
 
+[features]
+# C001-T-072 (D-066): the OS-version lookup seam of the CAP-11 test setup (C001-AC-1113.1,
+# C001-AC-1114.1), enabled only from oxigent-it's dev-dependencies, never in a release build.
+lookup-seam = []
+
 [lints]
 workspace = true
 

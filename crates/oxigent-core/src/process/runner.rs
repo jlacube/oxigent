@@ -37,6 +37,10 @@ pub struct RunCommand {
     pub cwd: PathBuf,
     /// The whole environment of the process; `None` inherits the host's.
     pub env: Option<Vec<(OsString, OsString)>>,
+    /// Text appended after `args` as is: on Windows without quoting (`CommandExt::raw_arg`), for a
+    /// `cmd` command line that quotes itself; elsewhere as one more argument. `None` for every
+    /// release start; the OS-version lookup seam of the tests sets it (C001-TS-1138).
+    pub raw_arg: Option<OsString>,
 }
 
 /// Why a run was stopped.
@@ -80,8 +84,14 @@ pub async fn run(
     cancel: &CancellationToken,
 ) -> io::Result<Finished> {
     let mut inner = tokio::process::Command::new(&command.program);
+    inner.args(&command.args);
+    if let Some(raw) = &command.raw_arg {
+        #[cfg(windows)]
+        inner.raw_arg(raw);
+        #[cfg(not(windows))]
+        inner.arg(raw);
+    }
     inner
-        .args(&command.args)
         .current_dir(&command.cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

@@ -115,6 +115,7 @@ impl KeyHelper {
             args: vec!["-c".into(), self.command.clone().into()],
             cwd: self.cwd.clone(),
             env: self.env.clone(),
+            raw_arg: None,
         };
         self.runs.fetch_add(1, Ordering::SeqCst);
         let running = run(&command, None, cancel);

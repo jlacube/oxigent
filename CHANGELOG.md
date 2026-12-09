@@ -47,8 +47,13 @@ published (`publish = false`).
   end of input and Ctrl+C are unchanged, while the console's line editing (arrow keys, F7 history,
   Insert) is no longer offered. A piped standard input, such as Git Bash's mintty, reads ahead like
   on Linux and macOS (C001-T-139; C001-ADR-015).
-- Windows: every process the runtime starts (the Bash tool, the key helper, the session query)
-  runs off the runtime's console (C001-T-146; C001-ADR-013).
+- Windows: every process the runtime starts (the Bash tool, the key helper, the session query,
+  the OS-version lookup) runs off the runtime's console, through the process runner
+  (C001-T-146, C001-T-072; C001-ADR-013, D-066).
+- `query()` always starts as a task on the caller's runtime, which first awaits the OS-version
+  lookup when the preset prompt is used: its first poll returns `Pending` even when the query
+  reads no settings files, where it used to start inline. A start error is still the stream's
+  first item, and no public signature changes (C001-CON-15, D-066).
 
 ### Fixed
 
