@@ -1,0 +1,15 @@
+{
+  "id": "ev14-compaction-docs",
+  "title": "Add a doc comment to every public function of a large crate, module by module",
+  "counted": true,
+  "model": "claude-haiku-5-5",
+  "prompt": "This Rust crate has 8 modules in `src/`. Go through it module by module and add a doc comment (`///`) to every public function that does not have one yet. Do not remove or rename any function.",
+  "check": "check.py",
+  "settings": {"autoCompactWindow": 100000},
+  "allow_rules": [],
+  "expected_tokens": {
+    "runtime": {"input": 100000, "output": 8000},
+    "oracle": {"input": 100000, "output": 8000}
+  },
+  "expected_tokens_measured": false
+}

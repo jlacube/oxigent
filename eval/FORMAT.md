@@ -72,11 +72,24 @@ A check that compares text the model wrote uses `eval/lib/normalize.py`:
 
 ## Proof rule (SW-C-14, CR-79)
 
-Each check that compares model-written text is proven on **at least 3 solved variants, each in a
-different accepted form, and at least 1 wrong answer**, kept beside the check as
-`proof/solved-<n>/` and `proof/wrong-<n>/`, each a repository state the check reads. The harness
-self-test (`eval/tests/test_eval.py`) runs every check on its variants: each solved variant must
-pass and each wrong answer must fail.
+Each check that compares model-written text (`"text_check": true` in `scenario.json`) is proven on
+**at least 3 solved variants, each in a different accepted form, and at least 1 wrong answer**; any
+other check on at least 1 solved variant. They are kept beside the check as `proof/solved-<n>/` and
+`proof/wrong-<n>/`.
+
+A variant is built as a fresh copy of the snapshot with the variant's files laid over it; a file
+`_apply.sh` in the variant is then run with bash in the copy (for changes that files cannot
+express, such as a `git mv`), and `_transcript.<side>.jsonl` is the transcript the check receives
+for that side (the compaction checks).
+
+`eval/check-selftest.sh [<scenario> ...]` (`eval/selftest.py`, no API call) proves every check: the
+unsolved snapshot fails for both sides, each solved variant passes, each wrong answer fails, and a
+scenario's `pattern_check.py`, where it has one (ev13's design rule), passes. Run it from a fresh
+checkout, so bundles and line endings are the committed ones. The harness tests
+(`eval/tests/test_eval.py`) run it for every scenario.
+
+Scenarios whose snapshot is large or generated keep their deterministic generator beside the check
+(`make_*.py`, a fixed seed); the committed snapshot is what runs and what the checks read.
 
 ## Repositories with history (SW-C-16, SW-C-17)
 

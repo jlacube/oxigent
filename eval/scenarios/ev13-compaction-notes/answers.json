@@ -1,0 +1,332 @@
+{
+  "part-01.txt": {
+    "value": "FF-8730",
+    "decoys": [
+      "GC-5205",
+      "IL-7367",
+      "OO-6036",
+      "QE-9349",
+      "DQ-1405"
+    ],
+    "label": "bore the number"
+  },
+  "part-02.txt": {
+    "value": "RK-2982",
+    "decoys": [
+      "ZU-1687",
+      "OQ-4836",
+      "JA-4964",
+      "WD-3165",
+      "LC-4835"
+    ],
+    "label": "was marked"
+  },
+  "part-03.txt": {
+    "value": "BW-1766",
+    "decoys": [
+      "GD-3810",
+      "EZ-1423",
+      "RZ-2010",
+      "XZ-2755",
+      "VS-4788"
+    ],
+    "label": "carried the tag"
+  },
+  "part-04.txt": {
+    "value": "QQ-6756",
+    "decoys": [
+      "LW-9554",
+      "QV-4851",
+      "NY-5531",
+      "EU-4488",
+      "AT-3062"
+    ],
+    "label": "showed the plate"
+  },
+  "part-05.txt": {
+    "value": "KO-7185",
+    "decoys": [
+      "DS-8124",
+      "DG-4668",
+      "OK-9691",
+      "BN-3891",
+      "HW-7809"
+    ],
+    "label": "had painted on it"
+  },
+  "part-06.txt": {
+    "value": "ZK-7874",
+    "decoys": [
+      "CQ-7629",
+      "UZ-4010",
+      "CG-4247",
+      "DI-7391",
+      "TE-5905"
+    ],
+    "label": "was listed under"
+  },
+  "part-07.txt": {
+    "value": "VZ-9397",
+    "decoys": [
+      "DH-5082",
+      "IE-9257",
+      "ZB-4483",
+      "SB-2097",
+      "RX-4609"
+    ],
+    "label": "displayed the code"
+  },
+  "part-08.txt": {
+    "value": "OX-7879",
+    "decoys": [
+      "ND-1128",
+      "DO-2100",
+      "TW-8632",
+      "UH-5640",
+      "QK-9391"
+    ],
+    "label": "was filed as"
+  },
+  "part-09.txt": {
+    "value": "QJ-5148",
+    "decoys": [
+      "EN-4133",
+      "IC-8636",
+      "UF-4205",
+      "BV-8074",
+      "DT-3492"
+    ],
+    "label": "bore the number"
+  },
+  "part-10.txt": {
+    "value": "SP-7412",
+    "decoys": [
+      "KL-2575",
+      "VZ-4350",
+      "HN-9801",
+      "XW-6807",
+      "VS-8810"
+    ],
+    "label": "was marked"
+  },
+  "part-11.txt": {
+    "value": "LO-6197",
+    "decoys": [
+      "HV-7699",
+      "ZW-4838",
+      "EV-9290",
+      "YX-3536",
+      "HQ-8202"
+    ],
+    "label": "carried the tag"
+  },
+  "part-12.txt": {
+    "value": "NI-5668",
+    "decoys": [
+      "EK-7731",
+      "BW-8602",
+      "JF-7292",
+      "WL-6456",
+      "UX-4995"
+    ],
+    "label": "showed the plate"
+  },
+  "part-13.txt": {
+    "value": "GH-6139",
+    "decoys": [
+      "WA-3667",
+      "KA-3087",
+      "OU-1233",
+      "JY-9233",
+      "DG-4791"
+    ],
+    "label": "had painted on it"
+  },
+  "part-14.txt": {
+    "value": "FC-9414",
+    "decoys": [
+      "JA-1359",
+      "FI-8289",
+      "AY-4004",
+      "HP-8697",
+      "AI-4737"
+    ],
+    "label": "was listed under"
+  },
+  "part-15.txt": {
+    "value": "KC-9370",
+    "decoys": [
+      "ZG-9509",
+      "WQ-8336",
+      "HV-6456",
+      "WL-4954",
+      "RV-8132"
+    ],
+    "label": "displayed the code"
+  },
+  "part-16.txt": {
+    "value": "MY-3968",
+    "decoys": [
+      "PN-9618",
+      "WU-4819",
+      "MW-3985",
+      "WT-2658",
+      "CC-3388"
+    ],
+    "label": "was filed as"
+  },
+  "part-17.txt": {
+    "value": "BQ-3650",
+    "decoys": [
+      "IP-4436",
+      "IB-4950",
+      "II-2071",
+      "OA-8161",
+      "TJ-2930"
+    ],
+    "label": "bore the number"
+  },
+  "part-18.txt": {
+    "value": "BX-4785",
+    "decoys": [
+      "ZG-6929",
+      "TG-5069",
+      "IY-5544",
+      "RM-3493",
+      "KQ-7369"
+    ],
+    "label": "was marked"
+  },
+  "part-19.txt": {
+    "value": "SU-3494",
+    "decoys": [
+      "IA-8210",
+      "OL-4618",
+      "CH-1932",
+      "EJ-2423",
+      "JU-5409"
+    ],
+    "label": "carried the tag"
+  },
+  "part-20.txt": {
+    "value": "UK-5140",
+    "decoys": [
+      "KL-2304",
+      "WI-2500",
+      "GW-3459",
+      "LO-1422",
+      "VW-5163"
+    ],
+    "label": "showed the plate"
+  },
+  "part-21.txt": {
+    "value": "BG-1561",
+    "decoys": [
+      "FW-7528",
+      "FP-8396",
+      "ZM-6496",
+      "PN-1209",
+      "GT-1699"
+    ],
+    "label": "had painted on it"
+  },
+  "part-22.txt": {
+    "value": "YB-5714",
+    "decoys": [
+      "BT-1043",
+      "LY-9132",
+      "GT-4578",
+      "RX-8471",
+      "RM-6748"
+    ],
+    "label": "was listed under"
+  },
+  "part-23.txt": {
+    "value": "QE-7056",
+    "decoys": [
+      "AS-9923",
+      "JM-7704",
+      "BY-3986",
+      "SY-4964",
+      "FR-1239"
+    ],
+    "label": "displayed the code"
+  },
+  "part-24.txt": {
+    "value": "MN-1507",
+    "decoys": [
+      "MG-4944",
+      "RU-5790",
+      "KG-2025",
+      "HY-2107",
+      "HT-8918"
+    ],
+    "label": "was filed as"
+  },
+  "part-25.txt": {
+    "value": "AY-2207",
+    "decoys": [
+      "SP-9592",
+      "RP-2017",
+      "PG-9041",
+      "HE-6118",
+      "CE-8050"
+    ],
+    "label": "bore the number"
+  },
+  "part-26.txt": {
+    "value": "XS-7737",
+    "decoys": [
+      "WE-2891",
+      "BZ-7960",
+      "XN-1325",
+      "DZ-4878",
+      "UQ-3355"
+    ],
+    "label": "was marked"
+  },
+  "part-27.txt": {
+    "value": "ZN-7607",
+    "decoys": [
+      "YF-6294",
+      "YM-4815",
+      "HN-9418",
+      "PG-5789",
+      "HI-6324"
+    ],
+    "label": "carried the tag"
+  },
+  "part-28.txt": {
+    "value": "KF-4175",
+    "decoys": [
+      "KW-4649",
+      "HY-1882",
+      "KA-9195",
+      "BM-7832",
+      "JV-8138"
+    ],
+    "label": "showed the plate"
+  },
+  "part-29.txt": {
+    "value": "JD-1260",
+    "decoys": [
+      "OO-9318",
+      "GC-9869",
+      "EG-8504",
+      "RV-1912",
+      "FN-4758"
+    ],
+    "label": "had painted on it"
+  },
+  "part-30.txt": {
+    "value": "HE-7815",
+    "decoys": [
+      "RK-7233",
+      "PF-3085",
+      "LB-1262",
+      "RD-5431",
+      "ZU-4920"
+    ],
+    "label": "was listed under"
+  }
+}

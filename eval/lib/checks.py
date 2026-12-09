@@ -66,6 +66,29 @@ def text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
+def compacted(side: str, transcript: str) -> bool:
+    """The side's compact-boundary record is in its transcript (eval/FORMAT.md; SW-C-12, SW-C-13):
+    runtime, a record with `"kind": "compaction"`; oracle, a `system` entry with the subtype
+    `compact_boundary`."""
+    if not transcript or not Path(transcript).is_file():
+        return False
+    import json
+
+    for line in Path(transcript).read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        if side == "runtime" and record.get("kind") == "compaction":
+            return True
+        if side == "oracle" and record.get("type") == "system" \
+                and record.get("subtype") == "compact_boundary":
+            return True
+    return False
+
+
 def words(content: str, word: str) -> int:
     """Occurrences of `word` as a whole identifier."""
     return len(re.findall(rf"(?<![A-Za-z0-9_]){re.escape(word)}(?![A-Za-z0-9_])", content))

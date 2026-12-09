@@ -11,6 +11,7 @@ For each scenario:
   side (the compaction checks); without one the check runs for the runtime side with no transcript.
 - a scenario whose `scenario.json` sets `"text_check": true` compares model-written text, so it needs
   at least 3 solved variants and 1 wrong answer (SW-C-14, CR-79); any other needs a solved variant.
+- a scenario with a `pattern_check.py` (ev13's design rule, plan critic note 2) must pass it too.
 
 Exits 0 when every scenario passes. Run it from a fresh checkout, so bundles and line endings are
 the committed ones (CR-77).
@@ -83,6 +84,12 @@ def selftest(scenario_dir: Path) -> list[str]:
                                 "(needs 3 and 1)")
         elif not solved:
             failures.append("no solved variant")
+        extra = scenario_dir / "pattern_check.py"
+        if extra.is_file():
+            done = subprocess.run([sys.executable, str(extra)], capture_output=True, text=True)
+            print(done.stdout.rstrip())
+            if done.returncode != 0:
+                failures.append(f"pattern_check.py exits {done.returncode}")
         for variant in solved + wrong:
             target = Path(tmp) / variant.name
             transcripts = build_variant(scenario_dir, variant, target)

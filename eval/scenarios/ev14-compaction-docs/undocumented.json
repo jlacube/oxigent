@@ -1,0 +1,18 @@
+[
+  "accounts::rotate_count_587",
+  "accounts::rotate_weight_969",
+  "billing::blend_ratio_272",
+  "billing::fold_offset_344",
+  "catalog::clamp_count_373",
+  "catalog::shift_span_969",
+  "delivery::scale_score_747",
+  "delivery::shift_ratio_301",
+  "inventory::rotate_factor_878",
+  "inventory::clamp_score_707",
+  "orders::clamp_score_515",
+  "orders::merge_level_592",
+  "pricing::fold_score_941",
+  "pricing::fold_ratio_419",
+  "reports::fold_factor_816",
+  "reports::compute_level_995"
+]
